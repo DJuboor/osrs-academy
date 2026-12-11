@@ -28,6 +28,7 @@ import java.net.Socket;
  *   wclick x y             a click at window x y on the Swing component there (plugin panels)
  *   wmove x y              the mouse onto the Swing component at window x y: its hover, and its tooltip for the next wshot
  *   wtype x y <text>       type the rest of the line into the Swing component at window x y (a panel's text box)
+ *   wenter x y             Enter on the Swing component at window x y (a panel's search box sends its text)
  *   wshot <path.png>       the whole window, plugin panels and the tooltip of the last wmove included
  *   menu [text]            list the open right-click menu, or click its first entry (or sub-menu child) containing the text
  *   pick x y <text>        right-click x y and click the menu entry containing the text
@@ -367,6 +368,21 @@ public final class AcademyDriver {
 					t.requestFocusInWindow();
 					for (char ch : text.toCharArray()) {
 						t.dispatchEvent(new KeyEvent(t, KeyEvent.KEY_TYPED, System.currentTimeMillis(), 0, KeyEvent.VK_UNDEFINED, ch));
+					}
+				});
+				return "ok";
+			}
+			case "wenter": { // Enter on the Swing component at window x y (a panel's search box sends what was typed)
+				int x = Integer.parseInt(a[1]), y = Integer.parseInt(a[2]);
+				java.awt.Frame f = GameShell.frame;
+				java.awt.EventQueue.invokeAndWait(() -> {
+					java.awt.Component t = f.findComponentAt(x, y);
+					if (t instanceof javax.swing.JTextField) {
+						((javax.swing.JTextField) t).postActionEvent(); // what Enter in it does: its action listeners
+					} else if (t != null) {
+						long at = System.currentTimeMillis();
+						t.dispatchEvent(new KeyEvent(t, KeyEvent.KEY_PRESSED, at, 0, KeyEvent.VK_ENTER, '\n'));
+						t.dispatchEvent(new KeyEvent(t, KeyEvent.KEY_RELEASED, at, 0, KeyEvent.VK_ENTER, '\n'));
 					}
 				});
 				return "ok";
