@@ -372,8 +372,9 @@ def play_think(
         objectives=[{"text": args.goal}],
         owners=[account] if account else [],  # the player's own chat and `osrs-agent say` are instructions
         thinking=driver.local,  # a local reasoning model's switch; hosted APIs decide for themselves
-        # a small local model gets one fresh prompt a call, not the rolling conversation (48k tokens a turn)
-        compact=driver.local if args.compact is None else args.compact,
+        # one fresh prompt a call instead of the rolling conversation: half the tokens, but measured it gained no XP in
+        # an hour where the conversation's runs gained 69k-379k, so it is asked for, not the default
+        compact=bool(args.compact),
         llm_url=driver.url,
         llm_model=driver.model,
         max_tokens=4000 if driver.local else 2000,
@@ -889,7 +890,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--loop", choices=("think", "code"), default="think")
     p.add_argument("--steps", type=int, default=0, help="stop after this many decisions (default: never)")
     p.add_argument("--compact", action=argparse.BooleanOptionalAction, default=None,
-                   help="one fresh prompt a decision instead of the whole conversation (default: on for a local model)")
+                   help="one fresh prompt a decision instead of the whole conversation (default: off)")
     p.add_argument("--persona", help=argparse.SUPPRESS)
     p.add_argument("--traits", help=argparse.SUPPRESS)
     return p

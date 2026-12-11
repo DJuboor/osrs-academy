@@ -61,7 +61,7 @@ def test_the_crew_is_agents_with_their_characters():
         ("pip", "pip", False, "claude"),
     ]
     assert runs[1].persona.startswith("A cheerful woodcutter") and json.loads(runs[0].traits)["risk_appetite"]
-    assert [r.compact for r in runs] == [None] * 4  # unset: the driver decides (on for a local model)
+    assert [r.compact for r in runs] == [None] * 4  # unset: off
     # a roster, an agent or a character may set the compact prompt; the nearest one holds
     roster["compact"] = True
     roster["agents"][0]["characters"][0]["compact"] = False
