@@ -267,12 +267,22 @@ class LiveTests {
             assertEquals(200, code("/mcp", token, post = list))
 
             // a player's own: that player's session key (or the operator's token), never another player's key
-            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/panel?player=", "/api/copilot/spectate?player=", "/api/quest-helper?player=")) {
+            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/spectate?player=", "/api/quest-helper?player=")) {
                 assertEquals(401, code(path + "keyholder"), path)
                 assertEquals(401, code(path + "keyholder", Access.KEY_HEADER to "0000000000000000"), path)
                 assertEquals(401, code(path + "someone_else", Access.KEY_HEADER to key), "$path for someone else")
                 assertEquals(200, code(path + "Keyholder", Access.KEY_HEADER to key), path)
                 assertEquals(200, code(path + "keyholder", token), "$path as the operator")
+            }
+            // the co-pilot panel (its signed-in AIs): the key travels in the clear, so this login's secret comes with it
+            TestUtils.getMockPlayer("panelholder").use { p ->
+                val secret = "0123456789abcdef0123456789abcdef"
+                p.session.loginSecret = secret
+                val own = Access.issue(p)
+                assertEquals(401, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own), "the key alone")
+                assertEquals(401, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own, Access.LOGIN_HEADER to "f".repeat(32)))
+                assertEquals(200, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own, Access.LOGIN_HEADER to secret))
+                assertEquals(200, code("/api/copilot/panel?player=panelholder", token), "as the operator")
             }
         }
     }

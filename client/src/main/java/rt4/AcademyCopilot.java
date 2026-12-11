@@ -303,7 +303,7 @@ public final class AcademyCopilot {
 				java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
 				c.setConnectTimeout(2000);
 				c.setReadTimeout(3000);
-				AcademySession.sign(c);
+				AcademySession.signLogin(c); // the key and this login's secret: the key alone travels in the clear
 				if (c.getResponseCode() != 200) {
 					error = "co-pilot unavailable (" + c.getResponseCode() + ")";
 				} else {

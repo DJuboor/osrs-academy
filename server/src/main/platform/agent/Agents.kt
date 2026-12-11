@@ -230,8 +230,9 @@ class AgentLayer : TickListener, StartupListener {
         // (both are the player's own: they need the player's session key, or the operator token: platform.live.Access)
         Mcp.context("/api/copilot/panel") { ex ->
             val player = platform.live.Http.query(ex)["player"] ?: ""
-            // with My AI's: their signed-in AIs (platform.accounts.AgentRuns)
-            if (platform.live.Access.requirePlayer(ex, player)) platform.live.Http.json(ex, Copilot.panel(player) +
+            // with My AI's: their signed-in AIs (platform.accounts.AgentRuns). The session key travels in the clear, so this
+            // login's secret comes with it (the operator reads it with the token alone)
+            if (platform.live.Access.operator(ex) || platform.live.Access.requireLogin(ex, player)) platform.live.Http.json(ex, Copilot.panel(player) +
                 (try { platform.accounts.AgentRuns.panel(player) } catch (e: Exception) { emptyMap() }))
         }
         // My AI's approval of a machine's sign-in by the code its terminal shows: look, then approve or deny
