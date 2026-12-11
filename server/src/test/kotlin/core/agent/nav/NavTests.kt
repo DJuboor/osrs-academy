@@ -844,6 +844,15 @@ class NavTests {
         }
     }
 
+    @Test @Order(14) fun noRouteGoesThroughTheDigSitesWorkmensGates() {
+        // the Duel Arena to Edgeville went by the Dig Site's glider and then its workmen's gates, which never open
+        val walker = PlayerView(IntArray(24) { 99 }, emptyMap(), 1000, emptySet(), true)
+        val p = plan(Location(3316, 3235, 0), Location(3082, 3510, 0), walker, reach = 1)
+        assertTrue(p.found, p.reason)
+        val gates = crossings(p).filter { it.click.id == org.rs09.consts.Scenery.GATE_24560 || it.click.id == org.rs09.consts.Scenery.GATE_24561 }
+        assertTrue(gates.isEmpty(), "${p.legs}")
+    }
+
     @Test @Order(14) fun aLongWalkIsFoundRatherThanNamingABalloonItNeeds() {
         // Varrock to Eagles' Peak on foot ran the search out of tiles, and the open route's balloon was named as the block
         val walker = PlayerView(IntArray(24) { 30 }, emptyMap(), 1000, emptySet(), true)

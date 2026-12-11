@@ -369,6 +369,8 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
 
         val KEYED = mapOf(org.rs09.consts.Scenery.GATE_2623 to Req.Item(setOf(org.rs09.consts.Items.DUSTY_KEY_1590), "a dusty key"),
             55 to Req.Quest(Quests.FISHING_CONTEST), 57 to Req.Quest(Quests.FISHING_CONTEST),
+            // the Dig Site's workmen's gates never open (TheDigSiteListeners): routes through them stopped at "for Dig Site workmen only"
+            *intArrayOf(org.rs09.consts.Scenery.GATE_24560, org.rs09.consts.Scenery.GATE_24561).map { it to Req.Manual("the Dig Site's workmen's gate, which stays locked") }.toTypedArray(),
             // the Experiment Cave's entrance to the mausoleum ladder takes a cavern key each time (Creature of Fenkenstrain)
             // Trollheim's rocks are climbed in climbing boots (TrollheimPlugin "climb")
             *intArrayOf(3722, 3723, 3748, 3790, 3791, 3803, 3804, 9303, 9304, 9305, 9306, 9327).map { it to Req.Item(setOf(org.rs09.consts.Items.CLIMBING_BOOTS_3105), "climbing boots, worn") }.toTypedArray(),
