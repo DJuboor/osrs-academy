@@ -100,6 +100,12 @@ public class WLBelowCutscene extends CutscenePlugin {
 				reset();
 				player.face(king);
 				player.getDialogueInterpreter().sendDialogues(player, FacialExpression.ANNOYED, "Uh oh! King Roald looks evil!");
+				// academy: the king turns on the player here, not on that line's click: Surok's dialogue closed before it
+				// (a click elsewhere, a hit) left the player locked in the scene
+				player.unlock();
+				king.unlock();
+				player.getInterfaceManager().restoreTabs();
+				king.getProperties().getCombatPulse().attack(player);
 				return true;
 			}
 		});
