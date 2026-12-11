@@ -169,6 +169,8 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
         const val ANSWER_COST = 30
         const val CHAOS_PORTAL = 28779
         const val WILDERNESS_DITCH = 23271
+        const val KBD_LEVER = 1816
+        const val BRIMHAVEN_DUNGEON = 5083
 
         fun defaultRunelite() = File(ServerConstants.DATA_PATH ?: "data", "academy/transports.json")
     }
@@ -564,6 +566,14 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                 if (!map.walkable(from.x, from.y, 0) || !map.walkable(to.x, to.y, 0)) { note("Temple of Ikov stairs with no floor on a side"); continue }
                 edges.add(Edge(EdgeKind.STAIRS, from.key(), to.key(), 5, click, "Stairs", if (click.id == 35121) listOf(lit) else emptyList(), null, true, 8))
             }
+            // Isafdar's leaf-trap pits (RegicideListeners): the rocks that fill each pit climb back up beside its leaves, the
+            // only way out (a trip that fell in had no route from it)
+            for ((pit, up) in content.quest.regicide.RegicideListeners.PITS) {
+                val top = stand(up)
+                if (top == null) { note("Isafdar pit with no floor above"); continue }
+                for (dx in 0..1) for (dy in 0..1) edges.add(Edge(EdgeKind.OTHER, tileKey(pit.x + dx, pit.y + dy, 0), top, 5,
+                    Click(false, 3927, pit.x + dx, pit.y + dy, 0, "Climb"), "Protruding rocks", emptyList(), null, true, 8))
+            }
             val pirate = Req.Quest(Quests.PIRATES_TREASURE)
             val fare = Req.Coins(30)
             val sarimDock = Location(3027, 3218, 0)
@@ -576,6 +586,7 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
             npcEdge(EdgeKind.SHIP, intArrayOf(380), karamjaDock, "Talk-to", Ships.KARAMJAMA_TO_PORT_SARIM.location, "ship to Port Sarim", listOf(fare), "answer the customs officer: yes, pay 30 coins (and the search)")
             // Brimhaven customs officer to Ardougne, Captain Barnaby the other way (CaptainBarnabyListener)
             npcEdge(EdgeKind.SHIP, intArrayOf(380), Location(2772, 3227, 0), "Pay-fare", Ships.BRIMHAVEN_TO_ARDOUGNE.location, "ship to Ardougne", listOf(pirate, fare))
+            npcEdge(EdgeKind.SHIP, intArrayOf(380), Location(2772, 3227, 0), "Talk-to", Ships.BRIMHAVEN_TO_ARDOUGNE.location, "ship to Ardougne", listOf(fare), "answer the customs officer: yes, pay 30 coins (and the search)")
             npcEdge(EdgeKind.SHIP, intArrayOf(4974), Location(2683, 3271, 0), "Pay-fare", Ships.ARDOUGNE_TO_BRIMHAVEN.location, "ship to Brimhaven", listOf(fare))
             // Monks of Entrana (EntranaListeners): Take-boat, no weapons or armour going out
             npcEdge(EdgeKind.SHIP, intArrayOf(2728, 657, 2729), Location(3045, 3236, 0), "Take-boat", Ships.PORT_SARIM_TO_ENTRANA.location, "ship to Entrana", listOf(Req.NoWeapons))
@@ -782,7 +793,18 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                         KEYED[obj.id]?.let { reqs.add(it) }
                         // the Wilderness ditch's warning (interface 382) until the player turns it off: the trip presses "Enter Wilderness"
                         val press = if (obj.id == WILDERNESS_DITCH) Pair(382, 18) else null
-                        edges.add(Edge(rowKind, fromKey, land.key(), cost, click, form(obj)!!.name ?: obj.definition.name, reqs, null, scripted(obj.id, click.option.lowercase()), maxOf(ticks, 4) + 6, press = press))
+                        // the King Black Dragon's lever asks public room or a private instance (content.boss.instances): the trip goes public
+                        val pick = if (obj.id == KBD_LEVER) "Go into the public room." else null
+                        // Brimhaven Dungeon's entrance lets in whoever paid Saniboch beside it (BrimhavenDungeonListeners): the
+                        // trip pays his 875 coins as his Pay does, or the entrance only says "You can't go in there without paying!"
+                        val before: ((Player) -> Unit)? = if (obj.id == BRIMHAVEN_DUNGEON) { p ->
+                            if (!p.getAttribute("saniboch:paid", false) && !p.achievementDiaryManager.getDiary(core.game.node.entity.player.link.diary.DiaryType.KARAMJA).isComplete &&
+                                p.inventory.remove(core.game.node.item.Item(995, 875))) {
+                                p.setAttribute("saniboch:paid", true)
+                                core.api.sendMessage(p, "You pay Saniboch 875 coins.")
+                            }
+                        } else null
+                        edges.add(Edge(rowKind, fromKey, land.key(), cost, click, form(obj)!!.name ?: obj.definition.name, reqs, null, scripted(obj.id, click.option.lowercase()), maxOf(ticks, 4) + 6, press = press, pick = pick, before = before))
                         note("runelite ${if (rowKind == kind) group else "${rowKind.name.lowercase()} rows the scan missed,"} rows kept")
                         continue
                     }

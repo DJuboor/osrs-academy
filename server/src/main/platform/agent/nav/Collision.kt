@@ -181,6 +181,9 @@ class Collision private constructor(private val planes: Array<ShortArray?>) {
             val safe: ((core.game.node.entity.player.Player) -> Set<core.game.world.map.Location>)? = null) {
             fun near(x: Int, y: Int, z: Int, r: Int) = z == this.z && x >= x1 - r && x <= x2 + r && y >= y1 - r && y <= y2 + r
         }
+        /** Whether x,y,z is within [by] tiles of a [NEVER_WALKED] place: the engine's own path to a farther waypoint can cut over one. */
+        fun nearTrap(x: Int, y: Int, z: Int, by: Int = 3) = NEVER_WALKED.any { z == it.z && x in it.x1 - by..it.x2 + by && y in it.y1 - by..it.y2 + by }
+
         val NEVER_WALKED = listOf(
             // the Underground Pass grid of stones: the inner stones drop a walker to the spikes and back to the east
             // edge, and each player's safe path differs: a player's own plans walk that player's path a tile at a time,
