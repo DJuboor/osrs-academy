@@ -77,17 +77,23 @@ class Planner(val map: Collision, val graph: TransportGraph) {
                 // engine's walk would cut the corner over a trap), except along ice, where a step is a slide in its
                 // direction and the answer's lines run diagonally too
                 if ((dx != 0 || dy != 0) && (map.canStep(x, y, z, dx, dy) || (dx == 0 || dy == 0) && tileKey(x + dx, y + dy, z) in view.floor ||
-                        cur in view.slides && tileKey(x + dx, y + dy, z) in view.slides)) relax(cur, tileKey(x + dx, y + dy, z), Danger.step(x + dx, y + dy, z, view), null)
+                        cur in view.slides && tileKey(x + dx, y + dy, z) in view.slides)) relax(cur, tileKey(x + dx, y + dy, z), Danger.step(x + dx, y + dy, z, view) + into(x, y, x + dx, y + dy, free), null)
             }
             for (e in if (cur == from) graph.from(cur) + teleports else graph.from(cur)) {
                 if (!e.usable(view) || e.crossing in avoid) continue
-                // a lever, ladder or cave mouth into the Wilderness or the Underground Pass is no short cut between two
-                // places outside it: taken only when nothing else leads there
-                val into = Danger.zone(keyX(e.to), keyY(e.to))
-                relax(cur, e.to, if (into != 0 && into and free == 0 && Danger.zone(x, y) != into) e.cost + Danger.ZONE_COST else e.cost, e)
+                // a lever, ladder or cave mouth (or a walk) into the Wilderness or the Underground Pass is no short cut
+                // between two places outside it: taken only when nothing else leads there
+                relax(cur, e.to, e.cost + into(x, y, keyX(e.to), keyY(e.to), free), e)
             }
         }
         return Search(-1, g, parent, via, expansions, false)
+    }
+
+    /** What a step or crossing from x,y into x2,y2 adds for going into a [Danger.zone] the trip neither starts nor ends in:
+     *  on foot too, or the Wilderness Ditch (whose far side is short of the zone) let a walk north in for nothing. */
+    private fun into(x: Int, y: Int, x2: Int, y2: Int, free: Int): Int {
+        val zone = Danger.zone(x2, y2)
+        return if (zone != 0 && zone and free == 0 && Danger.zone(x, y) != zone) Danger.ZONE_COST else 0
     }
 
     private fun legs(s: Search): List<Leg> {
@@ -124,6 +130,10 @@ class Planner(val map: Collision, val graph: TransportGraph) {
         val free = Danger.zone(keyX(from), keyY(from)) or Danger.zone(tx, keyY(to))
         val s = search(from, goal, h, view, avoid, caps, free, teleports = teleports(from, view, avoid))
         if (s.found >= 0) return Plan(legs(s), s.g[s.found]!!, s.expansions, System.currentTimeMillis() - start)
+        // a long way on foot ran the search out of tiles (Varrock to Eagles' Peak): once more leaning on the heuristic, which
+        // finds a route a little longer than the best in far fewer tiles, before naming what some other route needs
+        val leaning = if (s.capped) search(from, goal, { k -> 3 * h(k) }, view, avoid, caps, free, teleports = teleports(from, view, avoid)) else null
+        if (leaning != null && leaning.found >= 0) return Plan(legs(leaning), leaning.g[leaning.found]!!, s.expansions + leaning.expansions, System.currentTimeMillis() - start)
         if (targets == null && reach == 0 && !map.walkable(tx, keyY(to), tz)) {
             return Plan(null, 0, s.expansions, System.currentTimeMillis() - start, "$tx,${keyY(to)},$tz is not a walkable tile (water, a wall, inside an object or no floor)")
         }
@@ -148,7 +158,7 @@ class Planner(val map: Collision, val graph: TransportGraph) {
         // (an unlit player's dark steps cost more, so it spreads wider: Juna's cave from the swamp)
         if (s.capped && blockers.isEmpty() && avoided.isEmpty()) return Plan(legs(open), open.g[open.found]!!, s.expansions + open.expansions, System.currentTimeMillis() - start)
         val why = buildList {
-            if (blockers.isNotEmpty()) add("needs ${blockers.joinToString(", ")}")
+            if (blockers.isNotEmpty()) add((if (s.capped) "no way of yours found within the search's cap (travel to a place on the way first); the way found " else "") + "needs ${blockers.joinToString(", ")}")
             if (avoided.isNotEmpty()) add("the only way is through a crossing that failed recently: ${avoided.joinToString("; ")}")
             if (locked.isNotEmpty()) add("its handler is the content's own (often a quest or key lock), so retrying will not open it")
         }.joinToString("; ")

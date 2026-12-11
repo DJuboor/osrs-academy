@@ -39,9 +39,15 @@ object Agents {
         try { return block() } finally { fromPlayer.remove() }
     }
 
-    /** Who hit [p]: the last damage's dealer (a boss's own hits never set the combat pulse's attacker), else his attacker. */
-    @JvmStatic fun hitBy(p: Player): String? =
-        (p.impactHandler.lastSource?.takeIf { it !== p } ?: p.getAttribute<core.game.node.entity.Entity?>("combat-attacker", null) ?: p.properties.combatPulse.getVictim())?.name
+    /** Who hit [p]: the last damage's dealer (a boss's own hits never set the combat pulse's attacker), else whoever is
+     *  attacking him now. Damage of no one's (a trap, a fall: the content hits the player as its own source) names nobody,
+     *  not the last monster fought long before. */
+    @JvmStatic fun hitBy(p: Player): String? {
+        val source = p.impactHandler.lastSource
+        if (source === p) return null
+        return (source ?: p.getAttribute<core.game.node.entity.Entity?>("combat-attacker", null)?.takeIf { it.isActive && it.properties.combatPulse.getVictim() === p }
+            ?: p.properties.combatPulse.getVictim()?.takeIf { p.properties.combatPulse.isAttacking })?.name
+    }
     /** How long the oldest closure still waiting has waited: under a tick on a healthy world. */
     fun oldestWaitMs(now: Long = System.currentTimeMillis()): Long = tasks.peek()?.let { now - it.first } ?: 0L
 
@@ -331,7 +337,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     private var hooked: Player? = null
     private val killHook = object : core.game.event.EventHook<core.game.event.NPCKillEvent> {
         override fun process(entity: core.game.node.entity.Entity, event: core.game.event.NPCKillEvent) {
-            log.add("kill", mapOf("npc" to event.npc.name, "id" to event.npc.id))
+            log.add("kill", mapOf("npc" to event.npc.name, "id" to event.npc.id, "index" to event.npc.index))
             (entity as? Player)?.let { Spectate.killed(it, event.npc.name) }
         }
     }

@@ -344,7 +344,8 @@ object GroupFinderWindow {
     fun findMatch(p: Player, name: String) {
         val c = Repository.getPlayerByName(name.trim().lowercase().replace(' ', '_'))
         val kit = c?.getAttribute<String?>(platform.rl.Env.CHAMPION, null)
-        if (c == null || kit == null || !c.location.withinDistance(p.location, 16)) { sendMessage(p, "That is not one of the arena's champions."); return }
+        if (c == null || kit == null) { sendMessage(p, "${name.ifBlank { "That" }} is not one of the arena's champions waiting now."); return }
+        if (!c.location.withinDistance(p.location, 16)) { sendMessage(p, "${c.username} waits in the Duel Arena lobby: find a match standing near it."); return }
         state(p).sel[Activities.DUELS] = Gallery.KITS.indexOf(kit).coerceAtLeast(0)
         open(p, Activities.DUELS)
     }

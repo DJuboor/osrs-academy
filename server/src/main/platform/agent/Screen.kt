@@ -37,6 +37,9 @@ object Screen {
             402 -> content.skill.construction.ConstructionInterface.MENU_ROOMS.zip(content.skill.construction.ConstructionInterface.MENU_BUTTONS).forEach { (room, button) ->
                 out[button] = "${room.name.lowercase().replace('_', ' ')}: level ${room.getLevel()}, ${room.getCost()} coins" to listOf("Build")
             }
+            // the house's teleport windows, drawn by the client from one packed line: their rows by name
+            content.skill.construction.JewelleryBox.IFACE -> out.putAll(content.skill.construction.JewelleryBox.buttons(p))
+            content.skill.construction.PortalNexus.IFACE -> out.putAll(content.skill.construction.PortalNexus.buttons(p))
         }
         val wi = p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)
         if (wi != null && wi.weaponInterface.interfaceId == id) {
@@ -140,7 +143,18 @@ object Screen {
                 if (mask != null && mask.third > 0) b["slots"] = listOf(mask.second, mask.third)
             }
         }
+        // pictures the server put on components (a telescope's constellation, a star chart's): the model by id, an item or
+        // NPC by name, so a picture can be matched to another without seeing it
+        val pictures = s.models[id].orEmpty().toSortedMap().filter { (c, _) -> !hidden(c) }.map { (c, m) ->
+            val (type, node) = m
+            linkedMapOf<String, Any?>("component" to c, type.lowercase() to when (type) {
+                "ITEM" -> core.cache.def.impl.ItemDefinition.forId(node).name
+                "NPC" -> core.cache.def.impl.NPCDefinition.forId(node).name
+                else -> node
+            })
+        }
         return linkedMapOf<String, Any?>("id" to id, "where" to where, "text" to page("text", shown), "items" to grids, "buttons" to page("buttons", buttons)).also {
+            if (pictures.isNotEmpty()) it["pictures"] = pictures
             if (more.isNotEmpty()) it["more"] = more
         }
     }

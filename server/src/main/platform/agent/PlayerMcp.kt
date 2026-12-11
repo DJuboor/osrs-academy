@@ -372,12 +372,14 @@ object PlayerMcp {
      * - a machine's (manager): a player's own character only as its co-pilot, while the person's /copilot request or the
      *   session it starts lives (requested, running or paused), and never by `login` (a co-pilot plays at their client).
      */
-    internal fun outOfScope(grant: McpTokens.Grant, name: String, world: Int, tool: String?): String? {
+    internal fun outOfScope(grant: McpTokens.Grant, name: String, world: Int, tool: String?, account: String): String? {
         val owner = AccountAgents.owner(name, world)
         val shown = "$name@${Characters.worldName(world)}"
         return when (grant.kind) {
+            // its own named, so an agent that took another's name (its player's, read in a message) plays on as itself
             McpTokens.Grant.AGENT -> if (owner == grant.agent) null
-                else "$shown is not agent ${grant.agent}'s: an agent plays the characters it makes (create_character) and those its player hands it (/agents give in the game, or /connect)"
+                else "$shown is not agent ${grant.agent}'s: an agent plays the characters it makes (create_character) and those its player hands it (/agents give in the game, or /connect). " +
+                    AccountAgents.agentCharacters(account, grant.agent!!).let { if (it.isEmpty()) "You have none yet: make one with create_character" else "Yours: ${it.joinToString()} (a call naming no character plays ${if (it.size == 1) "it" else "the one you name"})" }
             McpTokens.Grant.MANAGER -> when {
                 owner != null -> "$shown is agent $owner's: a machine plays none of its agents' characters itself (mint the agent's token: POST /api/agents/token)"
                 tool == "login" -> "a machine plays a character only as its player's co-pilot, at their client: it does not log one in"
@@ -608,7 +610,7 @@ object PlayerMcp {
                 // this world stopped for an update: no tick runs the call, so it is told to come back, its character and task kept
                 if (Restart.stopped) return Mcp.reply(ex, 200, Mcp.rpc(id, result(JSONValue.toJSONString(Restart.ANSWER), false)))
                 // checked on the character's own world (a call for another is carried there first, with the same token)
-                outOfScope(grant, character, world, params["name"]?.toString())?.let { return Mcp.reply(ex, 200, toolError(id, it, "out_of_scope")) }
+                outOfScope(grant, character, world, params["name"]?.toString(), account)?.let { return Mcp.reply(ex, 200, toolError(id, it, "out_of_scope")) }
                 // an agent its player paused or stopped (the AI Spectator's buttons, `just agent stop` from any machine:
                 // platform.accounts.AgentRuns) acts no more; its process hears it at its next beat
                 if (grant.kind == McpTokens.Grant.AGENT && (acts(params["name"]?.toString()) || params["name"] == "login"))

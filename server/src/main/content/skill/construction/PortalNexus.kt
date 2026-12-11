@@ -259,6 +259,24 @@ object PortalNexus {
 
     private fun send(player: Player) = player.packetDispatch.sendString(data(player), IFACE, DATA)
 
+    /** The open window's buttons as a player reads them (the client draws them from [data]): component to label and option. */
+    fun buttons(player: Player): Map<Int, Pair<String, List<String>>> {
+        val nexus = getAttribute(player, OPEN, MARBLE)
+        val out = linkedMapOf(CLOSE to ("Close" to listOf("Close")))
+        if (!getAttribute(player, CONFIG, false)) {
+            out[TELEPORT_MODE] = "Teleport Mode" to listOf("Select"); out[SCRY_MODE] = "Scry Mode" to listOf("Select")
+            slots(player, nexus).forEachIndexed { i, d -> out[ROW + i] = d.name to listOf(if (getAttribute(player, SCRY, false)) "Scry" else "Teleport") }
+            return out
+        }
+        available(player).forEachIndexed { i, d -> out[AVAILABLE + i] = "available: ${d.name}" to listOf("Select") }
+        slots(player, nexus).forEachIndexed { i, d -> out[SLOT + i] = "slot ${i + 1}: ${d.name}" to listOf("Select") }
+        out[ADD] = "Add the selected available teleport" to listOf("Add"); out[REMOVE] = "Remove the selected slot" to listOf("Remove")
+        out[LEFT_CLICK] = "Make the selected slot the left-click teleport" to listOf("Left-click")
+        if (getAttribute(player, PENDING, "").isNotEmpty()) { out[CONFIRM] = "Confirm" to listOf("Confirm"); out[CANCEL] = "Cancel" to listOf("Cancel") }
+        out[DONE] = "Done" to listOf("Done")
+        return out
+    }
+
     /** A click on the window. */
     fun click(player: Player, button: Int) {
         val nexus = getAttribute(player, OPEN, MARBLE)

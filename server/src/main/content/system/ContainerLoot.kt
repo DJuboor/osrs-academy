@@ -17,6 +17,10 @@ object ContainerLoot {
     const val PREFIX = "academy-loot:"
     const val PICKPOCKET = "academy-pickpocket:"
     private const val KEY = "academy:container-loot"
+    private val INTERNAL = Regex("^academy-[a-z]+(-[a-z]+)*:")
+
+    /** Whether [text] is one of the world's lines for the client's own use ("academy-<kind>:..."), never chat for a reader. */
+    fun internal(text: String): Boolean = INTERNAL.containsMatchIn(text)
 
     /** A kill's drops start (NPCDropTables.drop): what containers take until [end] is that kill's. */
     @JvmStatic fun start(player: Player?) = player?.setAttribute(KEY, ArrayList<Item>())

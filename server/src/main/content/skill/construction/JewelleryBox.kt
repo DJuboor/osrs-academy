@@ -95,6 +95,10 @@ object JewelleryBox {
         sendString(player, "${title(box)}#${panels(box)}", IFACE, PANELS)
     }
 
+    /** The open window's buttons as a player reads them (the client draws them from [panels]): component to label and option. */
+    fun buttons(player: Player): Map<Int, Pair<String, List<String>>> =
+        linkedMapOf(CLOSE to ("Close" to listOf("Close"))) + held(player.getAttribute(OPEN_BOX, -1)).withIndex().associate { (i, place) -> ROW + i to (place.name to listOf("Teleport")) }
+
     /** A click on the window: Close, or row n (its key sends the same), the nth place the box holds. */
     fun click(player: Player, button: Int) {
         val box = player.getAttribute(OPEN_BOX, -1)

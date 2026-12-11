@@ -57,5 +57,8 @@ public class AcademyLootTest {
 		assertEquals(2, picked.getItems().size());
 		assertTrue("a pickpocket's message stays out of the chat too", AcademyLoot.received(0, JagString.of("academy-pickpocket:Man|2|995:3")));
 		assertNull(AcademyLoot.parsePickpocket("academy-pickpocket:Man"));
+		assertTrue("a line of the world's for the client alone never shows, even one it can't read", AcademyLoot.received(0, JagString.of("academy-loot:garbage")));
+		assertTrue(AcademyLoot.received(0, JagString.of("academy-something-new:1|2")));
+		assertFalse(AcademyLoot.received(0, JagString.of("academy rules: be nice")));
 	}
 }

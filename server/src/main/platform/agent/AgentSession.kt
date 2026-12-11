@@ -101,7 +101,8 @@ class AgentSession(val agentName: String, caller: String? = null) : IoSession(nu
             }
         }
         val text = when (context) {
-            is GameMessageContext -> context.message
+            // the world's lines for the academy client alone (a kill's or a pickpocket's loot), hidden from its chat, are no message to read
+            is GameMessageContext -> context.message.takeUnless { content.system.ContainerLoot.internal(it) }
             is MessageContext -> when (context.opcode) {
                 MessageContext.RECIEVE_MESSAGE -> "PM from ${context.other}: ${context.message}"
                 MessageContext.CLAN_MESSAGE -> "Bots from ${context.other}: ${context.message}"

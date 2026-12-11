@@ -373,6 +373,9 @@ object Nav {
             // on or onto a player's own safe floor (the grid of stones) one tile at a time: the engine's own path between
             // farther waypoints would cut across the traps
             if ((at..next).any { leg.tiles[it] in floor }) next = minOf(next, at + 1)
+            // beside a trap no plan steps on (an Isafdar leaf trap) too: the engine's path to a waypoint farther on walked
+            // onto one and dropped the player into its pit
+            if ((at..next).any { keyLoc(leg.tiles[it]).let { t -> Collision.nearTrap(t.x, t.y, t.z) } }) next = minOf(next, at + 1)
             // a wall trap ahead whose markings this player hasn't disarmed: walk to the tile before its column and
             // search them from there (again after a failed search), then walk on
             for (i in at + 1..next) {
@@ -387,7 +390,9 @@ object Nav {
             }
             val ahead = (at + 1..next).map { keyLoc(leg.tiles[it]) }
             if (guardOnTheWay(ahead)) return hold()
-            if (noraOnTheWay(ahead)) return hold("Nora T. Hagg", "pass", "out of her sight")
+            // past her garden's whole stretch, not this span's tiles only: a span that ended in her stretch left the
+            // player standing in her sight as she came back
+            if (noraOnTheWay(ahead + (next + 1 until leg.tiles.size).asSequence().map { keyLoc(leg.tiles[it]) }.takeWhile { it.x in NORA_PATH })) return hold("Nora T. Hagg", "pass", "out of her sight")
             held = 0
             val target = keyLoc(leg.tiles[next])
             waypoint = target
@@ -575,7 +580,9 @@ object Nav {
         fun noraOnTheWay(steps: List<Location>): Boolean {
             if (steps.none { it.x in NORA_PATH }) return false
             val nora = core.api.findLocalNPCs(player, intArrayOf(896), 32).firstOrNull() ?: return false
-            return noraSees(nora.location, nora.direction, steps, if (run || player.walkingQueue.isRunning) 2 else 1)
+            if (!noraSees(nora.location, nora.direction, steps, if (run || player.walkingQueue.isRunning) 2 else 1)) return false
+            // a wait where she would see the player anyway is no wait: on, then
+            return !noraSees(nora.location, nora.direction, List(6) { player.location }, 1)
         }
 
         /** Where [npc] stands in [ticks]: a tile a tick along its walking queue, then where that ends. */

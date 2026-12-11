@@ -832,6 +832,39 @@ class NavTests {
         assertTrue(keep.found && crossings(keep).any { it.name == "Lever" }, "to the Deserted Keep: ${keep.legs} ${keep.reason}")
     }
 
+    @Test @Order(14) fun aWalkOverTheDitchIsNoShortCutEither() {
+        // the ditch's far side is short of the Wilderness: a walk north from it went in for nothing, and Varrock to
+        // Taverley went by the ditch, a level 48 web and the Mage Bank's lever (Nulodion to Ardougne by the same)
+        val walker = PlayerView(IntArray(24) { 99 }, emptyMap(), 1000, emptySet(), true)
+        for ((from, to) in listOf(Location(3258, 3382, 0) to Location(2780, 3515, 0), Location(3013, 3452, 0) to Location(2567, 3459, 0))) {
+            val p = plan(from, to, walker, reach = 1)
+            assertTrue(p.found, p.reason)
+            val wild = p.legs!!.flatMap { l -> if (l is Leg.Walk) l.tiles.toList() else listOf((l as Leg.Cross).edge.to) }.filter { Danger.wilderness(keyX(it), keyY(it)) }
+            assertTrue(wild.isEmpty(), "$from to $to through the Wilderness: ${wild.take(3).map { "${keyX(it)},${keyY(it)}" }} in ${p.legs}")
+        }
+    }
+
+    @Test @Order(14) fun aLongWalkIsFoundRatherThanNamingABalloonItNeeds() {
+        // Varrock to Eagles' Peak on foot ran the search out of tiles, and the open route's balloon was named as the block
+        val walker = PlayerView(IntArray(24) { 30 }, emptyMap(), 1000, emptySet(), true)
+        val p = plan(Location(3282, 3397, 0), Location(2328, 3496, 0), walker, reach = 1)
+        assertTrue(p.found, p.reason)
+    }
+
+    @Test @Order(14) fun aTripFromAnIsafdarLeafTrapPitClimbsItsRocks() {
+        // the rocks fill the pit the trap drops a walker into: travel had no route out of it
+        val pit = plan(Location(2336, 9656, 0), Location(2290, 3143, 0), PlayerView.EVERYTHING, reach = 1)
+        assertTrue(pit.found && crossings(pit).first().name == "Protruding rocks", "${pit.reason} ${pit.legs}")
+    }
+
+    @Test @Order(14) fun brimhavensCustomsOfficerSailsToArdougneWithoutPiratesTreasure() {
+        // her Talk-to (the search and 30 coins) sails as Karamja's does; only Pay-fare asks for the quest
+        val walker = PlayerView(IntArray(24) { 99 }, emptyMap(), 1000, emptySet(), true)
+        val p = plan(Location(2788, 3175, 0), Location(2605, 3093, 0), walker, reach = 1)
+        assertTrue(p.found, p.reason)
+        assertTrue(crossings(p).any { it.name == "ship to Ardougne" && it.click.option == "Talk-to" }, "${p.legs}")
+    }
+
     @Test @Order(14) fun lletyasTreesLetItsGuestsThrough() {
         // the trees at Lletya's west edge (8742, Pass) step a player two tiles across once Eluned has led them in
         val nobody = plan(Location(2352, 3172, 0), Location(2300, 3194, 0))
@@ -1026,6 +1059,23 @@ class NavTests {
                 assertEquals("arrived", r.result, "${r.reason} ${r.legs}")
                 assertTrue(r.legs.none { it.result == "answer" || it.result == "failed" }, "${r.legs}")
             } finally { platform.agent.Agents.online.remove("navtree") }
+        }
+    }
+
+    @Test @Order(15) fun theKingBlackDragonsLeverGoesIntoThePublicLair() {
+        // the lever asks public room or private instance: the trip picks the public room, not hand back each pull (an AI
+        // pulled it a dozen times beside the poison spiders)
+        content.area.wilderness.WildernessPlugin.KBDPlugin().newInstance(null)
+        val e = Nav.graph!!.edges.first { it.click.id == platform.agent.nav.TransportGraph.KBD_LEVER }
+        assertEquals("Go into the public room.", e.pick)
+        TestUtils.getMockPlayer("navkbd").use { p ->
+            platform.agent.Agents.online["navkbd"] = platform.agent.Agent("navkbd", live = true)
+            try {
+                p.location = keyLoc(e.from)
+                val r = drive(p, keyLoc(e.to), 80, reach = 3)
+                println("nav: the King Black Dragon's lever: ${r.result} ${r.reason} ${r.legs}")
+                assertEquals("arrived", r.result, "${r.reason} ${r.legs}")
+            } finally { platform.agent.Agents.online.remove("navkbd") }
         }
     }
 
