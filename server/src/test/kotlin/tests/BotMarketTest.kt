@@ -85,9 +85,9 @@ import java.io.File
             val value = core.cache.def.impl.ItemDefinition.forId(Items.BRONZE_ARROW_882).value
             assertEquals((value * BotMarket.ASK).toInt().coerceAtLeast(1), BotMarket.ask(Items.BRONZE_ARROW_882))
             assertEquals(true, BotMarket.bid(Items.BRONZE_ARROW_882) <= value * 0.8, "bought there, it sells to the bots at a loss")
-            val buy = offer(Items.BRONZE_ARROW_882, 20_000, BotMarket.ask(Items.BRONZE_ARROW_882), false)
+            val buy = offer(Items.BRONZE_ARROW_882, 10_000, BotMarket.ask(Items.BRONZE_ARROW_882), false) // its buy limit
             BotMarket.sellTo(buy)
-            assertEquals(20_000, buy.completedAmount, "the bots ran out of a shop item")
+            assertEquals(10_000, buy.completedAmount, "the bots ran out of a shop item")
             val sell = offer(Items.BRONZE_ARROW_882, 20_000, 0, true, uid = 4901)
             assertEquals(BotMarket.capPerHour(Items.BRONZE_ARROW_882), BotMarket.buyFrom(sell), "a shop item has the hour's cap too")
         } finally { core.game.shops.Shops.shopsById.remove(90001) }

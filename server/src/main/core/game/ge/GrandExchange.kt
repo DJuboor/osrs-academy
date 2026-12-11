@@ -275,12 +275,12 @@ class GrandExchange : StartupListener, Commands {
         fun exchange(offer: GrandExchangeOffer, other: GrandExchangeOffer)
         {
             if(offer.sell == other.sell) return //Don't exchange if they are both buy/sell offers
-            val amount = Integer.min(offer.amount - offer.completedAmount, other.amount - other.completedAmount)
-
-            if (amount == 0) return
-
             val seller = if(offer.sell) offer else other
             val buyer = if(offer == seller) other else offer
+            // academy: the buyer's buy limit (platform.market.BuyLimit): the rest of the offer waits for its window to reset
+            val amount = platform.market.BuyLimit.allow(buyer, Integer.min(offer.amount - offer.completedAmount, other.amount - other.completedAmount))
+
+            if (amount < 1) return
 
             val sellerBias = seller.timeStamp > buyer.timeStamp || (seller.timeStamp == buyer.timeStamp && seller.placed > buyer.placed) // academy: a tie in one tick goes by which offer was made first
 
@@ -289,6 +289,7 @@ class GrandExchange : StartupListener, Commands {
 
             seller.completedAmount += amount
             buyer.completedAmount += amount
+            platform.market.BuyLimit.bought(buyer, amount)
 
             val price = if(sellerBias) buyer.offeredValue else seller.offeredValue
             val tax = if (seller.isBot) 0 else platform.market.CoinFlow.geTax(price, amount) // academy: the GE tax (ge_tax), from a person's sale

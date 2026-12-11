@@ -113,9 +113,15 @@ object OsrsExchange {
     /** The last offer placed: item, sell (1 or 0), amount, price; null if none. */
     private fun last(player: Player): List<Int>? = getAttribute(player, LAST, "").split(":").mapNotNull { it.toIntOrNull() }.takeIf { it.size == 4 }
 
-    /** What 105:142 says under the item's name: OSRS's examine text in the academy client's window, else 530's market figures. */
-    @JvmStatic fun itemText(player: Player, item: Int, sell: Boolean): String =
-        if (getVarp(player, VARP) and 1 != 0) itemDefinition(item).examine else GrandExchange.getOfferStats(item, sell)
+    /**
+     * What 105:142 says under the item's name: OSRS's examine text in the academy client's window, else 530's market
+     * figures; for a buy, then what is left of the player's buy limit ([BuyLimit]) and when it resets.
+     */
+    @JvmStatic fun itemText(player: Player, item: Int, sell: Boolean): String {
+        val text = if (getVarp(player, VARP) and 1 != 0) itemDefinition(item).examine else GrandExchange.getOfferStats(item, sell)
+        val limit = if (sell) "" else BuyLimit.line(player.details.uid, item)
+        return if (limit.isEmpty()) text else "$text<br>$limit"
+    }
 
     /** The inventory beside the window (107), each item's Offer and Examine, as 530 showed it only for a sell offer. */
     @JvmStatic fun sidePanel(player: Player) {
