@@ -29,10 +29,10 @@ class ConstructionInterface : InterfaceListener {
 
         // academy: the 530 room menu's 21 buttons in order. It has no dungeon pit, so its 21st button (the treasure room) took
         // the pit's ordinal, whose chunk is a roof with no doors: "There's no space to build this room" wherever you stood
-        private val MENU_ROOMS = RoomProperties.values().take(20) + RoomProperties.TREASURE_ROOM +
+        val MENU_ROOMS = RoomProperties.values().take(20) + RoomProperties.TREASURE_ROOM +
             listOf(RoomProperties.SUPERIOR_GARDEN, RoomProperties.ACHIEVEMENT_GALLERY, RoomProperties.MENAGERIE) // academy: server/tools/cache IF_COPIES' rows
         // academy: each room's button, in MENU_ROOMS' order: 160-180 for 530's, then the added rows' (server/tools/cache IF_COPIES)
-        private val MENU_BUTTONS = (160..180).toList() + listOf(193, 197, 201)
+        val MENU_BUTTONS = (160..180).toList() + listOf(193, 197, 201)
 
         // Register furniture here when it is only obtainable by upgrading, to send the correct rejection message.
         /** Whether [deco] can be built from the menu: an upgrade-only piece only by upgrading, except under

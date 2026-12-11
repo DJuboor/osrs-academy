@@ -857,6 +857,21 @@ class AgentToolGapsTest {
         }
     }
 
+    /** A house's build menus read as their rows: the room menu's rooms with level and cost, the furniture menu's pieces with Build. */
+    @Test fun aHousesBuildMenusListTheirRoomsAndPieces() {
+        agent("gapbuild").use { p ->
+            p.interfaceManager.open(Component(402))
+            val rooms = rows(screen("gapbuild", "main", "id" to 402), "buttons")
+            assertTrue(rooms.any { it["component"] == 160 && it["label"] == "parlour: level 1, 1000 coins" && it["options"] == listOf("Build") }, "$rooms")
+            assertEquals(content.skill.construction.ConstructionInterface.MENU_ROOMS.size, rooms.size, "$rooms")
+            p.interfaceManager.close()
+            content.skill.construction.BuildingUtils.openBuildInterface(p, content.skill.construction.BuildHotspot.SMALL_PLANT_2)
+            val grid = (screen("gapbuild", "main", "id" to 396)["items"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf("Build"), grid["options"], "$grid")
+            assertEquals("Dock leaf", rows(grid, "items").first()["name"], "$grid")
+        }
+    }
+
     /** A player's slash commands run as the client sends them; /copilot stays the person's, and an unknown one is refused. */
     @Test fun aSlashCommandRunsAsTypedAndCopilotStaysThePersons() {
         platform.live.HiscoresPrivacyCommands().defineCommands()

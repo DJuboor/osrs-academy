@@ -33,6 +33,10 @@ object Screen {
             320 -> for (s in content.interfaces.StatsTabInterface.SkillConfig.values()) out[s.buttonID] = core.game.node.entity.skill.Skills.SKILL_NAME[s.skillID] to null
             271 -> for (t in core.game.node.entity.player.link.prayer.PrayerType.values()) out[t.button] = Character.name(t) to null
             274 -> out[content.system.CollectionLogInterface.QUEST_BUTTON] = "Collection Log" to listOf("Open")
+            // the house's room menu: the client draws its rows from its own tables, so its buttons carry no names or options
+            402 -> content.skill.construction.ConstructionInterface.MENU_ROOMS.zip(content.skill.construction.ConstructionInterface.MENU_BUTTONS).forEach { (room, button) ->
+                out[button] = "${room.name.lowercase().replace('_', ' ')}: level ${room.getLevel()}, ${room.getCost()} coins" to listOf("Build")
+            }
         }
         val wi = p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)
         if (wi != null && wi.weaponInterface.interfaceId == id) {
@@ -59,7 +63,8 @@ object Screen {
     }
 
     /** The bank's main grid takes its options from the client's script; the opcodes are BankInterface's, in press_button's order. */
-    private val GRID_OPTIONS = mapOf((762 to 73) to listOf("Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-last X", "Withdraw-X", "Withdraw-All", "Withdraw-All but one"))
+    private val GRID_OPTIONS = mapOf((762 to 73) to listOf("Withdraw-1", "Withdraw-5", "Withdraw-10", "Withdraw-last X", "Withdraw-X", "Withdraw-All", "Withdraw-All but one"),
+        (396 to 132) to listOf("Build")) // a house space's furniture menu: a piece's slot is pressed to build it
 
     /** Every interface open for [p] with where it is: main, chatbox, overlay, tab (the one beside a main interface), or a side tab's name. */
     fun open(p: Player): List<Pair<String, Int>> {
