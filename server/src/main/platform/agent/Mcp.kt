@@ -54,10 +54,59 @@ object Mcp {
      */
     fun plain(path: String?): Boolean = path != null && path.startsWith("/") && !UNPLAIN.containsMatchIn(path)
 
-    /** [handler], answering 400 to a path that is not [plain] before any route sees it. */
+    /** [handler], answering before any route sees it: 400 to a path that is not [plain], 421 to a name this world is not
+     *  ([named]), 403 to another site's browser ([foreign]). */
     private fun clean(handler: com.sun.net.httpserver.HttpHandler) = com.sun.net.httpserver.HttpHandler { ex ->
-        if (plain(ex.requestURI.path)) handler.handle(ex) else { ex.sendResponseHeaders(400, -1); ex.close() }
+        val refused = when {
+            !plain(ex.requestURI.path) -> 400
+            !named(ex.requestHeaders.getFirst("Host"), Access.enforced) -> 421
+            foreign(ex) -> 403
+            else -> 0
+        }
+        if (refused == 0) handler.handle(ex) else { ex.sendResponseHeaders(refused, -1); ex.close() }
     }
+
+    private val IP = Regex("""[0-9.]+|\[[0-9A-Fa-f:.]+]""")
+
+    /** Names this world answers to besides an address and a one-word name (localhost, a container's): `hosts` under
+     *  [world] in its config, separated by commas. */
+    @Volatile var hosts: () -> String = { try { core.game.system.config.ServerConfigParser.tomlData?.getString("world.hosts") ?: "" } catch (e: Exception) { "" } }
+
+    /**
+     * Whether [host] (a request's Host) names this world. On an open world (no token needed: agent_http_open) only an
+     * address, a one-word name (localhost, a container's) or one of [hosts] does: a page whose own name was made to point
+     * here (DNS rebinding) would otherwise read and drive the world from the visitor's browser. Where every route takes a
+     * credential, that page holds none of the visitor's, and any name does.
+     */
+    fun named(host: String?, enforced: Boolean): Boolean {
+        if (enforced || host == null) return true
+        val name = (if (host.startsWith("[")) host.substringBefore("]") + "]" else host.substringBefore(':')).lowercase()
+        return IP.matches(name) || '.' !in name || name in hosts().split(',').map { it.trim().lowercase() }
+    }
+
+    /** OAuth's endpoints any page may call (OAuth.cors: no cookie rides on them). */
+    private val ANY_PAGE = setOf("/token", "/register", "/revoke", "/device_authorization")
+
+    /**
+     * Whether [ex] is another site's browser asking to change something on the strength of what the browser holds or
+     * where it is (the operator's cookie; an open world on this machine): a write whose Origin is not this origin, nor the
+     * website beside a public world. The MCP transport asks this of a local server. A bearer token carries its own
+     * authority, and OAuth's own endpoints take any page.
+     */
+    fun foreign(ex: HttpExchange): Boolean {
+        val origin = ex.requestHeaders.getFirst("Origin") ?: return false
+        if (ex.requestMethod in setOf("GET", "HEAD", "OPTIONS") || ex.requestURI.path in ANY_PAGE) return false
+        if (ex.requestHeaders.getFirst("Authorization")?.trim()?.startsWith("Bearer ", ignoreCase = true) == true) return false
+        val host = ex.requestHeaders.getFirst("Host")?.lowercase() ?: return true
+        val o = try { java.net.URI(origin.trim()) } catch (e: Exception) { return true }
+        val from = o.host?.lowercase() ?: return true // "null": a sandboxed page, a file
+        if ((if (o.port == -1) from else "$from:${o.port}") == host) return false
+        return platform.accounts.OAuth.website("https://$host")?.equals(origin.trim(), ignoreCase = true) != true
+    }
+
+    /** Whether a POST's body is JSON as it says: application/json, or no type at all (a script's); a browser's plain
+     *  text or form (what another site can send unasked) is not. */
+    fun json(ex: HttpExchange): Boolean = ex.requestHeaders.getFirst("Content-Type")?.lowercase()?.let { "application/json" in it } ?: true
 
     /** The port the layer's HTTP is bound to (null until started). */
     val port: Int? get() = server?.address?.port
@@ -87,6 +136,7 @@ object Mcp {
     }
 
     private fun handle(ex: HttpExchange) {
+        if (ex.requestMethod == "POST" && !json(ex)) return reply(ex, 415, mapOf("error" to "POST JSON-RPC to /mcp as Content-Type: application/json"))
         // a player's own AI: its token says whose character, and it gets the players' tools and limits, never the operator's
         ex.requestHeaders.getFirst("Authorization")?.trim()?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }?.let { return PlayerMcp.handle(ex, it.substring(7).trim()) }
         val operator = Access.operator(ex)

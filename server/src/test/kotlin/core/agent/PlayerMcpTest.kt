@@ -64,7 +64,7 @@ class PlayerMcpTest {
 
     private fun post(path: String, body: Map<String, Any?>, headers: Map<String, String> = emptyMap()): Pair<Int, Map<*, *>> {
         val c = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection
-        c.requestMethod = "POST"; c.doOutput = true
+        c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json")
         headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
         c.outputStream.use { it.write(JSONValue.toJSONString(body).toByteArray()) }
         val code = c.responseCode

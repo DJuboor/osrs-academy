@@ -61,7 +61,7 @@ class AgentKeysTest {
         Mcp.start(0)
         fun call(tool: String, args: Map<String, Any?>, header: String? = null): String {
             val c = java.net.URL("http://127.0.0.1:${Mcp.port}/mcp").openConnection() as java.net.HttpURLConnection
-            c.requestMethod = "POST"; c.doOutput = true
+            c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json")
             c.setRequestProperty(Access.TOKEN_HEADER, "s3cret")
             header?.let { c.setRequestProperty(AgentKeys.HEADER, it) }
             c.outputStream.use { it.write(JSONValue.toJSONString(mapOf("jsonrpc" to "2.0", "id" to 1, "method" to "tools/call", "params" to mapOf("name" to tool, "arguments" to args))).toByteArray()) }
