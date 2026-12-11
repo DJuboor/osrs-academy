@@ -413,5 +413,5 @@ class LiveLayer : StartupListener, TickListener {
         // ticks 4 and 14 after a start took 0.9 and 1.6 s. Touched here on a thread of their own instead
         Thread({ Fights.hashCode(); Ratings.hashCode() }, "live-warm").apply { isDaemon = true }.start()
     }
-    override fun tick() { if (!platform.rl.Lean.on) Lines.tick() }
+    override fun tick() { if (!platform.rl.Lean.on) { Lines.tick(); Update.tick() } }
 }

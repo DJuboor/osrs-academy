@@ -96,6 +96,7 @@ object ClanWarsSetup {
             for (p in listOf(challenger, acceptor)) p.sendMessage("The clan war could not begin.")
             return
         }
+        platform.live.Update.refusal("clan wars")?.let { why -> for (p in listOf(challenger, acceptor)) p.sendMessage(why); return }
         challenger.setAttribute(ClanWarsActivityPlugin.SETTINGS, settings)
         try {
             ActivityManager.start(challenger, "Clan wars", false, acceptor)

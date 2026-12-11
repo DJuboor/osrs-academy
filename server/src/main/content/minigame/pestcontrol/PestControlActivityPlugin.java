@@ -96,7 +96,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 				}
 			}
 			if (ticks >= 500) {
-				if (waitingPlayers.size() >= MIN_TEAM_SIZE) {
+				if (waitingPlayers.size() >= MIN_TEAM_SIZE && !platform.live.Update.draining()) { // none while an update's countdown runs
 					PestControlActivityPlugin.this.start();
 				} else {
 					ticks = 400;

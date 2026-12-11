@@ -75,6 +75,9 @@ public final class PCObjectHandler extends OptionHandler {
 	 * @param destination The destination location (in the lander).
 	 */
 	private void startActivity(Player p, String name, Location destination) {
+		if (platform.live.Update.refuse(p, "Pest Control games")) {
+			return;
+		}
 		if (ActivityManager.start(p, name, false)) {
 			p.getPacketDispatch().sendMessage("You board the lander.");
 			p.getProperties().setTeleportLocation(destination);

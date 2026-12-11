@@ -74,7 +74,7 @@ object ZulAndra {
     }
 
     /** The boat's Board, after the High Priestess accepted the player. */
-    fun board(player: Player) = Zulrah.enter(player)
+    fun board(player: Player) { if (!platform.live.Update.refuse(player, "boss fights")) Zulrah.enter(player) }
 
     class Listener : InteractionListener {
         override fun defineListeners() {

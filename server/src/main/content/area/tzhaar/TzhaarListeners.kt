@@ -18,14 +18,14 @@ class TzhaarListeners : InteractionListener {
                 9356 -> {
                     if (player.familiarManager.hasFamiliar()) {
                         sendNPCDialogueLines(player, NPCs.TZHAAR_MEJ_JAL_2617, FacialExpression.ANGRY, false, "No Kimit-Zil in the cave! This is a fight for YOU,",  "not your friends!")
-                    } else ActivityManager.start(player, "fight caves", false)
+                    } else if (!platform.live.Update.refuse(player, "Fight Cave runs")) ActivityManager.start(player, "fight caves", false)
                 }
             }
             return@on true
         }
 
         on(9369, IntType.SCENERY, "pass") { player, _ ->
-            ActivityManager.start(player, "fight pits", false)
+            if (!platform.live.Update.refuse(player, "Fight Pit rounds")) ActivityManager.start(player, "fight pits", false)
             return@on true
         }
 

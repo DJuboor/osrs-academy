@@ -85,6 +85,7 @@ object FogLobby : MapArea, TickListener, LogoutListener, InteractionListener {
 
     /** Through the passage by Fiara: the checks, the supplies, then the waiting room. */
     fun enterWaitingRoom(p: Player): Boolean {
+        if (platform.live.Update.refuse(p, "Fist of Guthix matches")) return false
         if (!Fog.enabled()) { sendMessage(p, "Fist of Guthix is not open on this world yet."); return false }
         if (!getAttribute(p, Fog.MET_FIARA, false)) {
             sendNPCDialogue(p, Fog.FIARA, "Not so fast, human. Speak to me before you go through.")
@@ -138,7 +139,7 @@ object FogLobby : MapArea, TickListener, LogoutListener, InteractionListener {
         val now = core.game.world.GameWorld.ticks
         if (now >= nextWave) {
             nextWave = now + core.tools.secondsToTicks(WAVE_SECONDS)
-            for ((a, b) in pairs()) start(a, b)
+            if (!platform.live.Update.draining()) for ((a, b) in pairs()) start(a, b) // none while an update's countdown runs
         } else if ((nextWave - now) % core.tools.secondsToTicks(1).coerceAtLeast(1) == 0) {
             val secs = core.tools.ticksToSeconds(nextWave - now)
             for (p in waiting) if (!p.isArtificial) lobbyOverlay(p, "Next game in ${secs}s. Waiting: ${waiting.size}")

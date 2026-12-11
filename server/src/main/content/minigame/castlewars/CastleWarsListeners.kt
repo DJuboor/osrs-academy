@@ -440,6 +440,7 @@ class CastleWarsListeners : InteractionListener {
         container.toArray().any { it != null && (it.id == Items.COINS_995 || it.definition?.noteId == it.id) }
 
     private fun joinError(player: Player): String? {
+        platform.live.Update.refusal("Castle Wars games")?.let { return it }
         if (getItemFromEquipment(player, EquipmentSlot.CAPE) != null || getItemFromEquipment(player, EquipmentSlot.HEAD) != null)
             return "You can't wear hats, capes, or helms in the arena."
         if (hasNonCombatItems(player.inventory)) return "You can't take non-combat items into the arena."

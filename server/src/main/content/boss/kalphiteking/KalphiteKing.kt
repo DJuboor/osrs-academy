@@ -1058,6 +1058,7 @@ object KalphiteKing {
                 return@on true
             }
             on(HIVE_PIT, IntType.SCENERY, "enter") { player, _ ->
+                if (platform.live.Update.refuse(player, "boss fights")) return@on true
                 val lair = enter(player)
                 sendMessage(player, if (lair.players.size == 1) "You crawl down into the King's lair." else "You crawl down into the lair after your team.")
                 return@on true

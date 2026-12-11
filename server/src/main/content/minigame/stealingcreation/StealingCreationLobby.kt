@@ -87,6 +87,7 @@ object StealingCreationLobby : MapArea, TickListener, LoginListener, LogoutListe
                 climb(player, stile, outside(stile, pen))
                 return@on true
             }
+            if (platform.live.Update.refuse(player, "Stealing Creation games")) return@on true
             if (!player.inventory.isEmpty || !player.equipment.isEmpty) {
                 sendMessage(player, "You cannot take anything into the game. The bank chest by the Head mystic will hold it for you.")
                 return@on true
@@ -160,6 +161,8 @@ object StealingCreationLobby : MapArea, TickListener, LoginListener, LogoutListe
         countdown--
         if (countdown > 0 && countdown % ticksPerMinute == 0) (blue + red).forEach { sendMessage(it, "The game starts in ${countdown / ticksPerMinute} minute${if (countdown > ticksPerMinute) "s" else ""}.") }
         if (countdown == 0) {
+            // no new game while an update's countdown runs: the pens wait another minute
+            if (platform.live.Update.draining()) { countdown = ticksPerMinute; return }
             countdown = -1
             start()
         }

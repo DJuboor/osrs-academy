@@ -17,15 +17,37 @@ import kotlin.system.exitProcess
  * (bots, residents and the RL arena's fighters don't count) nothing starts and the answer's countdown is 0: the ship
  * restarts the world at once. Otherwise the engine's system update runs (the client's "System update in" timer, and a
  * chat line "Update in 2:00: <line>"); at zero the game saves everyone and stops, and the ship restarts it on the new build.
+ *
+ * The countdown drains: while it runs no new boss fight, Dungeoneering floor or minigame round starts ([refusal], at each
+ * one's way in), and while a real player is still inside one ([inside]) it is held at [HOLD_S] or more, [EXTEND_S] at a
+ * time, up to [CAP_S] from its start; once they are out (or at the cap) it runs out with a minute's warning at least.
+ * GET /api/update (the same token) says how long is left and whether the world has saved everyone and stopped, which
+ * the ship waits for.
  */
 object Update {
     private fun token(): String? = File(ServerConstants.DATA_PATH ?: "data", "academy/update.token").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** The longest a countdown runs, held for those inside and all. */
+    const val CAP_S = 600
+    /** While a real player is inside, the countdown never runs below this... */
+    const val HOLD_S = 60
+    /** ...and is set back to this when it would. */
+    const val EXTEND_S = 120
+
+    /** When this countdown started (wall clock), for [CAP_S]; 0 with none running. */
+    @Volatile private var startedAt = 0L
+    /** Whether the players inside were told the countdown waits for them (once a countdown). */
+    private var told = false
+    /** Set once the world has saved everyone and stopped (SystemTermination): the ship may restart it. */
+    @Volatile @JvmStatic var saved = false
 
     /** People's characters: a person at a client, a person's character with the co-pilot at the controls, or one their
      *  own AI plays with no client (PlayerMcp: it reads the countdown's line in its tools' results). The last was taken
      *  for a resident, so a ship restarted its world at once and dropped its dungeon floor unwarned. */
     fun realPlayers(players: Iterable<Player?> = Repository.players): Int =
-        players.count { it != null && it.isActive && (Actor.of(it).let { a -> a == Actor.PERSON || a == Actor.COPILOT } || platform.agent.PlayerMcp.headless(it.username)) }
+        players.count { it != null && real(it) }
+
+    private fun real(p: Player) = p.isActive && (Actor.of(p).let { a -> a == Actor.PERSON || a == Actor.COPILOT } || platform.agent.PlayerMcp.headless(p.username))
 
     /** Seconds left of the update countdown; 0 with none running. */
     fun remaining(): Int {
@@ -41,13 +63,61 @@ object Update {
 
     private fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
+    /** Whether an update's countdown runs: no new boss fight, floor or round starts (a minigame's lobby holds its next one). */
+    @JvmStatic fun draining(): Boolean = SystemManager.isUpdating()
+
+    /** Why a new [what] (boss fights, dungeon floors, a minigame's rounds) may not start now: an update's countdown runs. Null when it may. */
+    @JvmStatic fun refusal(what: String): String? = if (draining()) "A system update is coming: no new $what until it's done." else null
+
+    /** [refusal], told to [p]: true when refused. */
+    @JvmStatic fun refuse(p: Player, what: String): Boolean = refusal(what)?.also { sendMessage(p, it) } != null
+
+    /**
+     * What [p] is inside that the restart would end, or null: a Dungeoneering floor, a boss room (a shared one or a
+     * private copy), a minigame's game, or any other instance (a boss's lair, a minigame's round, a quest's fight) but a house.
+     */
+    fun inside(p: Player): String? = when {
+        content.minigame.dungeoneering.Dungeon.of(p) != null -> "a dungeon floor"
+        content.boss.instances.BossInstances.ROOMS.any { it.has(p.location) } || content.boss.instances.BossInstances.of(p) != null -> "a boss fight"
+        Games.of(p) != null -> "a minigame round"
+        p.location.region is core.game.world.map.build.DynamicRegion && p.zoneMonitor.zones.none { it.zone is content.skill.construction.HouseZone } -> "an instance"
+        else -> null
+    }
+
+    /** Each tick (LiveLayer): while a real player is inside, the countdown is held, up to [CAP_S]. */
+    fun tick(now: Long = System.currentTimeMillis()) {
+        if (!SystemManager.isUpdating()) { startedAt = 0L; told = false; return }
+        if (startedAt == 0L) startedAt = now
+        val left = remaining()
+        if (left >= HOLD_S) return
+        val room = ((startedAt + CAP_S * 1000L - now) / 1000).toInt()
+        if (room <= left) return
+        val inside = Repository.players.filter { it != null && real(it) && inside(it) != null }
+        if (inside.isEmpty()) return
+        hold(minOf(EXTEND_S, room))
+        if (!told) {
+            told = true
+            for (p in Repository.players) if (p != null && p.isActive)
+                sendMessage(p, "<col=ff0000>The update waits up to ${CAP_S / 60} minutes for the boss fights, dungeon floors and minigame rounds under way to end; no new ones start.</col>")
+        }
+    }
+
+    /** The countdown set to [seconds] from now, and every client's timer with it. */
+    private fun hold(seconds: Int) {
+        val u = SystemManager.getUpdater()
+        val ticks = (seconds * 1000L / ServerConstants.TICK_MS).toInt()
+        u.delay = u.ticksPassed + ticks
+        // the client counts its timer in 600 ms ticks whatever the world's tick (SystemUpdate.notifyPlayers)
+        val shown = (ticks.toLong() * ServerConstants.TICK_MS / 600).toInt()
+        for (p in Repository.players) if (p != null && p.isActive) p.packetDispatch.sendSystemUpdate(shown)
+    }
+
     /** On the game thread: start the update timer when a real player is online; the countdown started, in seconds (0: none). */
     fun countdown(seconds: Int, message: String?): Int {
-        if (SystemManager.isUpdating()) return seconds // one ship at a time: the timer already runs
+        if (SystemManager.isUpdating()) return remaining() // one ship at a time: the timer already runs
         if (realPlayers() == 0) return 0
-        val time = "%d:%02d".format(seconds / 60, seconds % 60)
         for (p in Repository.players) if (p != null && p.isActive) {
-            sendMessage(p, "<col=ff0000>Update in $time${if (message != null) ": $message" else "."}</col>")
+            sendMessage(p, "<col=ff0000>Update in ${clock(seconds)}${if (message != null) ": $message" else "."}</col>")
         }
         SystemManager.getUpdater().setCountdown((seconds * 1000L / ServerConstants.TICK_MS).toInt())
         SystemManager.flag(SystemState.UPDATING)
@@ -66,6 +136,7 @@ object Update {
             try {
                 val want = token()
                 if (want == null || !java.security.MessageDigest.isEqual((ex.requestHeaders.getFirst("X-Update-Token") ?: "").toByteArray(), want.toByteArray())) return@context Http.json(ex, mapOf("error" to "forbidden"), 403)
+                if (ex.requestMethod == "GET") return@context Http.json(ex, mapOf("updating" to SystemManager.isUpdating(), "remaining" to remaining(), "saved" to saved))
                 if (ex.requestMethod != "POST") return@context Http.json(ex, mapOf("error" to "POST"), 405)
                 val body = Http.body(ex)
                 val seconds = (body["seconds"] as? Number)?.toInt()?.coerceIn(10, 600) ?: 120

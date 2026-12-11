@@ -103,6 +103,7 @@ object SoulWarsGame {
 
     /** Why [player] may not cross into a waiting room, or null. The wiki: no capes, no food; deserters and the kicked wait. */
     fun joinError(player: Player): String? {
+        platform.live.Update.refusal("Soul Wars games")?.let { return it }
         // the clock's millisecond the ban ends at (an older save's ban holds world ticks, long past as a time)
         val left = getAttribute<Number>(player, BAN_UNTIL, 0).toLong() - GameClock.wallMillis()
         if (left > 0) return "You were removed from a game for inactivity: you may join again in ${(left + 59_999) / 60_000} minute(s)."
@@ -131,7 +132,7 @@ object SoulWarsGame {
         }
         if (!readyToStart()) {
             if (ticksLeft != lobbyTicks) ticksLeft = lobbyTicks
-        } else if (--ticksLeft <= 0) startGame()
+        } else if (--ticksLeft <= 0) { if (platform.live.Update.draining()) ticksLeft = lobbyTicks else startGame() } // none while an update's countdown runs
         refreshAll()
     }
 

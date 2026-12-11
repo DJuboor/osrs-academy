@@ -82,6 +82,7 @@ public final class SystemTermination {
 			e.printStackTrace();
 		}
 		log(this.getClass(), Log.INFO, "Server successfully terminated!");
+		platform.live.Update.setSaved(true); // academy: the ship's restart waits for this (GET /api/update)
 	}
 
 	/**
