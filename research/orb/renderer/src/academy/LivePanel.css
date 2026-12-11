@@ -253,3 +253,69 @@
     align-items: center;
     gap: 6px;
 }
+
+/* academy: the signed-in visitor's own characters, at the top of the Live panel */
+.live-yours {
+    padding: 2px 4px;
+    border-top: 1px solid #3e3529;
+}
+
+.live-yours .live-dot {
+    display: inline-block;
+}
+
+.live-player.off {
+    cursor: default;
+}
+
+.live-player.off .live-name {
+    color: #9f9f9f;
+}
+
+/* academy: the way back to the website, under the minimap in the dock's style */
+.live-home {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 0 8px;
+    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    color: #ff981f;
+    text-shadow: 1px 1px 0 black;
+    text-decoration: none;
+}
+
+.live-home:hover {
+    color: #ffff00;
+}
+
+/* academy: the followed player's side panel: the game's own frame alone, a line naming them over it */
+.lm-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.lm-side-head {
+    box-sizing: border-box;
+    width: 249px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0 4px;
+    background: rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+}
+
+.lm-side-head a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.lm-side-head a:hover {
+    color: #ffff00;
+}
+
+.lm-side-head .info-close {
+    margin-left: auto;
+}

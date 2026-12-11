@@ -888,6 +888,15 @@ def test_the_signup_page_carries_the_site_key_and_the_policy_lets_cloudflare_dra
     assert "frame-src https://challenges.cloudflare.com" in headers["Content-Security-Policy"]
 
 
+def test_the_map_page_alone_cannot_be_zoomed_by_the_browser(base):
+    # Given the live map's page and another
+    _, _, mapped = ask(base + "/map")
+    _, _, home = ask(base + "/")
+    # Then the map takes every pinch itself, and the rest of the site zooms as any page does
+    assert b'content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"' in mapped
+    assert b"user-scalable=no" not in home
+
+
 def test_the_credits_list_names_each_reporter_with_one_line_and_an_exploit_without_its_details(tmp_path):
     f = tmp_path / "credits.json"
     f.write_text(json.dumps([{"name": "bram_ble", "title": "Doors in Draynor stayed shut"},

@@ -1077,6 +1077,8 @@ class Handler(BaseHTTPRequestHandler):
         extra = {"Cache-Control": "private, no-cache" if who else "no-cache"}
         if name == "map":
             extra["Content-Security-Policy"] = MAP_CSP
+            # the map takes every pinch as its own: the page is never zoomed
+            text = text.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"', 1)
         self.send(code, text.encode(), "text/html; charset=utf-8", extra)
 
     def do_GET(self) -> None:  # noqa: N802 (http.server's name)

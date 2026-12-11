@@ -411,25 +411,30 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 .dials input[type="checkbox"] { width: auto; min-height: 0; accent-color: #ff981f; }
 
 /* ---- the live map (/map): the world in 3D, the world switch and the follow chip over it, the followed character's
-   game panels beside it (the orb's: interface 548's frame with a tab inside, 249 x 335, drawn here at 198 x 266) ---- */
+   game panels beside it (the orb's: interface 548's frame with a tab inside, 249 x 335, at the game's own size) ---- */
 body[data-page="map"] main { max-width: none; padding: 0; }
 /* the live map: the renderer's app over the whole window (its own panels and styles); the followed player's game panels below */
-.lm-root { position: fixed; inset: 0; z-index: 100; background: #000; }
+.lm-root { position: fixed; inset: 0; z-index: 100; background: #000; touch-action: none; }
+/* the dock's boxes and the Live list still scroll under a finger */
+.lm-root .live-box, .lm-root .live-players { touch-action: pan-y; }
 /* the site's form fields stay out of the map's own, its world map's too (its search boxes size themselves) */
 :where(body[data-page="map"]) input { width: revert; min-height: revert; padding: revert; color: revert; font: revert; background: revert; border: revert; }
 .lm-wait { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: var(--dim); margin: 0; }
-.lm-panel { position: relative; width: 198px; height: 266px; overflow: hidden; --s: 0.7952; }
-.lm-panel .lm-note { margin: 0; padding-top: 100px; text-align: center; font-size: 14px; }
-.lm-panel .pw { display: block; position: absolute; left: 0; top: 0; width: 249px; height: 335px; transform: scale(var(--s)); transform-origin: 0 0; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
+.lm-panel { position: relative; width: 249px; height: 335px; overflow: hidden; flex: none; }
+.lm-panel .pw { display: block; position: absolute; left: 0; top: 0; width: 249px; height: 335px; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
 .lm-panel .pf, .lm-panel .pf .frame, .lm-panel .pc .if { position: absolute; inset: 0; }
 .lm-panel .pc { position: absolute; left: 31px; top: 37px; width: 190px; height: 261px; }
-.lm-panel .ic.slot .nm { font-size: 8px; color: #e8d9b0; text-align: center; line-height: 1.1; display: block; padding-top: 10px; }
 .lm-panel .ic { position: absolute; image-rendering: pixelated; pointer-events: none; }
 .lm-panel .ic.it { display: flex; white-space: nowrap; }
 .lm-panel .ic.ly.scroll { overflow: hidden; }
-.lm-panel .pf .frame [data-lit] { filter: brightness(1.6) saturate(1.2); }
+/* the stones of the tabs shown here switch the panel; the rest are drawn and do nothing */
+.lm-panel .pf .frame [data-tab] { pointer-events: auto; cursor: pointer; }
+.lm-panel .note { position: absolute; left: 8px; right: 8px; top: 110px; margin: 0; text-align: center; font: 16px/1.2 "OSRS Small", Arial, sans-serif; color: #ff981f; text-shadow: 1px 1px 0 #000; }
+/* an item in its 32 x 32 slot at the game's size, its stack's count over its top left in the client's small font:
+   yellow, white with K from 100,000, green with M from 10 million */
 .lm-panel .ic.slot { width: 32px; height: 32px; pointer-events: auto; }
 .lm-panel .ic.slot img { width: 32px; height: 32px; display: block; image-rendering: pixelated; }
-.lm-panel .ic.slot .n { position: absolute; left: 0; top: -2px; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ffff00; text-shadow: 1px 1px 0 #000; }
-.lm-panel .n.k { color: #fff; } .lm-panel .n.m { color: #00ff80; }
+.lm-panel .ic.slot .nm { font-size: 8px; color: #e8d9b0; text-align: center; line-height: 1.1; display: block; padding-top: 10px; }
+.lm-panel .ic.slot .n { position: absolute; left: 0; top: -1px; font: 16px/1 "OSRS Small", Arial, sans-serif; color: #ffff00; text-shadow: 1px 1px 0 #000; }
+.lm-panel .ic.slot .n.k { color: #fff; } .lm-panel .ic.slot .n.m { color: #00ff80; }
 .hstip { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; background: #000; border: 1px solid #6b6453; color: var(--text); font-size: 14px; white-space: nowrap; }

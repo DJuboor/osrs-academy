@@ -56,6 +56,9 @@ const SLOTS = 1024; // players and NPCs drawn at once
 // drawn first. Bakes run on the page's thread, so a frame bakes a few, nearest first; the rest wait undrawn.
 const IDLE_MS = 2000;
 const BAKES_PER_FRAME = 4;
+/** Who stands in for a player whose look is not built yet (or cannot be): the client's default body, built first. */
+const PLACEHOLDER: Look = {};
+const PLACEHOLDER_KEY = JSON.stringify(PLACEHOLDER);
 
 type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; runSeqId?: number; size: number; bytes: number; used: number };
 type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number };
@@ -99,6 +102,7 @@ export class Players {
         this.spots = new IndexTypeLoader(SpotAnimType, mv.loadedCache.info, cs.getIndex(IndexType.RS2.spotAnims));
         const lf = (mv as any).loaderFactory;
         this.npcs = new NpcModelLoader(mv.npcTypeLoader, this.models, mv.textureLoader, mv.seqTypeLoader, mv.seqFrameLoader, lf?.getSkeletalSeqLoader?.(), mv.varManager);
+        this.prepare([PLACEHOLDER]);
     }
 
     /** The players to draw this frame (set by AcademyRenderer before each render). */
@@ -218,31 +222,49 @@ export class Players {
         const k = JSON.stringify(look) + "|" + (seqId ?? "");
         if (this.warmed.has(k)) return true;
         if (this.warming.has(k)) return false;
-        const missing = remote.deferring(() => {
-            const seqs: (SeqType | undefined)[] = [];
-            const seq = (id: number | undefined) => (id != null && id >= 0 ? this.mv.seqTypeLoader.load(id) : undefined);
-            if (look.npc != null) {
-                const type = this.mv.npcTypeLoader.load(look.npc);
-                this.npcs.getModel(type, -1, -1);
-                for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) for (let i = 0; i < (s?.frameIds?.length ?? 0); i++) this.npcs.getModel(type, s!.id, i);
-            } else {
-                this.body(look);
-                const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
-                seqs.push(seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId));
-                for (const s of seqs) for (const f of s?.frameIds ?? []) this.mv.seqFrameLoader.load(f);
-            }
-        });
+        const missing = remote.deferring(() => this.reads(look, seqId));
         this.npcs.clearCache();
         if (!missing.length) {
             this.warmed.add(k);
             return true;
         }
-        this.warming.add(k);
-        remote
-            .prefetch(missing)
-            .catch(() => this.warmed.add(k)) // a bundle that fails: the build reads what it lacks one by one
-            .finally(() => this.warming.delete(k));
+        this.fetch([k], missing);
         return false;
+    }
+
+    /** Reads what building the look (and its sequence) reads: in a dry run, what it lacks. */
+    private reads(look: Look, seqId?: number): void {
+        const seq = (id: number | undefined) => (id != null && id >= 0 ? this.mv.seqTypeLoader.load(id) : undefined);
+        if (look.npc != null) {
+            const type = this.mv.npcTypeLoader.load(look.npc);
+            this.npcs.getModel(type, -1, -1);
+            for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) for (let i = 0; i < (s?.frameIds?.length ?? 0); i++) this.npcs.getModel(type, s!.id, i);
+        } else {
+            this.body(look);
+            const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
+            for (const s of [seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId)]) for (const f of s?.frameIds ?? []) this.mv.seqFrameLoader.load(f);
+        }
+    }
+
+    private fetch(keys: string[], missing: number[]): void {
+        for (const k of keys) this.warming.add(k);
+        RemoteStore.active!.prefetch(missing)
+            .catch(() => keys.forEach((k) => this.warmed.add(k))) // a bundle that fails: the build reads what it lacks one by one
+            .finally(() => keys.forEach((k) => this.warming.delete(k)));
+    }
+
+    /** Starts fetching what the looks are built from, in one bundle (a camera that jumped somewhere new: its players'
+     *  looks, before they are first drawn). */
+    prepare(looks: Look[]): void {
+        const remote = RemoteStore.active;
+        if (!remote) return;
+        const keys = [...new Set(looks.map((l) => JSON.stringify(l) + "|"))].filter((k) => !this.warmed.has(k) && !this.warming.has(k));
+        if (!keys.length) return;
+        const missing = new Set<number>();
+        for (const k of keys) for (const m of remote.deferring(() => this.reads(JSON.parse(k.slice(0, -1))))) missing.add(m);
+        this.npcs.clearCache();
+        if (missing.size) this.fetch(keys, [...missing]);
+        else keys.forEach((k) => this.warmed.add(k));
     }
 
     /** The baked frames' buffers on the GPU, counted against the budget. */
@@ -397,13 +419,17 @@ export class Players {
         const app = r.app;
         const time = performance.now();
         if (!transparent) {
-            // who is drawn: those on a loaded square within the render distance of the camera, as the map draws its own
+            // who is drawn: those on a loaded square within the render distance of the camera, as the map draws its own;
+            // their looks build (nearest first) while their ground still loads, and the placeholder first of all
             const cam = this.mv.camera, cx = cam.getPosX(), cz = cam.getPosZ(), far = this.mv.renderDistance;
             const dist = (d: PlayerDraw) => Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz));
-            this.near = this.draws.filter((d) => dist(d) <= far && r.mapManager.getMap(Math.floor(d.x / 64), Math.floor(d.z / 64)));
-            this.near.sort((a, b) => dist(a) - dist(b));
-            if (this.near.length > SLOTS) this.near.length = SLOTS;
+            const close = this.draws.filter((d) => dist(d) <= far);
+            close.sort((a, b) => dist(a) - dist(b));
             this.bakes = 0;
+            this.bake(PLACEHOLDER);
+            for (const d of close) if (this.bakes < BAKES_PER_FRAME) this.bake(d.look);
+            this.near = close.filter((d) => r.mapManager.getMap(Math.floor(d.x / 64), Math.floor(d.z / 64)));
+            if (this.near.length > SLOTS) this.near.length = SLOTS;
             if (time - this.lastEvict > 500) {
                 this.lastEvict = time;
                 this.evict(time);
@@ -428,15 +454,16 @@ export class Players {
             const mapX = Math.floor(d.x / 64), mapY = Math.floor(d.z / 64);
             const square = r.mapManager.getMap(mapX, mapY);
             if (!square) continue;
-            const b = this.bake(d.look);
+            const own = this.bake(d.look);
+            const b = own ?? (d.look.spot == null ? this.baked.get(PLACEHOLDER_KEY) : undefined); // a spot effect waits for its own
             if (!b) continue;
             b.used = time;
             // the feed's animation plays once from when it started, then the stand or walk again
-            const played = d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
+            const played = own && d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
             if (played) played.used = time;
             const playing = played && d.anim && (d.anim.hold || time - d.anim.t0 < played.ms); // a held one stays on its last frame
             // a runner loops the look's run sequence, baked like a played one
-            const ran = !playing && d.moving && d.run && (b.runSeqId ?? -1) >= 0 ? this.bakeSeq(d.look, b.runSeqId!) : null;
+            const ran = own && !playing && d.moving && d.run && (b.runSeqId ?? -1) >= 0 ? this.bakeSeq(d.look, b.runSeqId!) : null;
             if (ran) ran.used = time;
             const anim = playing ? played!.frames : ran ? ran.frames : d.moving && b.walk ? b.walk : b.idle!;
             const seq = playing ? played!.seq : ran ? ran.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
@@ -466,7 +493,7 @@ export class Players {
     private evict(time: number): void {
         if (this.bytes <= this.budget) return;
         const idle: [string, Baked | BakedSeq, boolean][] = [];
-        for (const [k, b] of this.baked) if (time - b.used > IDLE_MS) idle.push([k, b, false]);
+        for (const [k, b] of this.baked) if (time - b.used > IDLE_MS && k !== PLACEHOLDER_KEY) idle.push([k, b, false]);
         for (const [k, b] of this.seqs) if (b && time - b.used > IDLE_MS) idle.push([k, b, true]);
         idle.sort((a, b) => a[1].used - b[1].used);
         for (const [k, b, seq] of idle) {
