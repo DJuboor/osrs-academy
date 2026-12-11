@@ -437,8 +437,10 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 .lm-panel { position: relative; width: 198px; height: 266px; overflow: hidden; --s: 0.7952; }
 .lm-panel .lm-note { margin: 0; padding-top: 100px; text-align: center; font-size: 14px; }
 .lm-private { margin: 0; font-size: 14px; }
-.lm-panel .pw { position: absolute; left: 0; top: 0; width: 249px; height: 335px; transform: scale(var(--s)); transform-origin: 0 0; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
+.lm-panel .pw { display: block; position: absolute; left: 0; top: 0; width: 249px; height: 335px; transform: scale(var(--s)); transform-origin: 0 0; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
 .lm-panel .pf, .lm-panel .pf .frame, .lm-panel .pc .if { position: absolute; inset: 0; }
+.lm-panel .pc { position: absolute; left: 31px; top: 37px; width: 190px; height: 261px; }
+.lm-panel .ic.slot .nm { font-size: 8px; color: #e8d9b0; text-align: center; line-height: 1.1; display: block; padding-top: 10px; }
 .lm-panel .ic { position: absolute; image-rendering: pixelated; pointer-events: none; }
 .lm-panel .ic.it { display: flex; white-space: nowrap; }
 .lm-panel .ic.ly.scroll { overflow: hidden; }

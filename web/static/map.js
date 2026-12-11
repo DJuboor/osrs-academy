@@ -222,6 +222,8 @@ function drawPanel(box, d, tab) {
     if (tab === 4) hooks.items = () => Object.entries(d.worn || {}).filter(([s, it]) => it && EQUIP_SLOTS[s] != null).map(([s, it]) => ({ ...it, slot: EQUIP_SLOTS[s] }));
     academyIfaces.render(box.querySelector('.if'), IFACES[PANEL.tabs[tab]], hooks);
 }
+// an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
+window.academyImgFail = img => img.replaceWith(Object.assign(document.createElement('span'), { className: 'nm', textContent: img.dataset.nm || '?' }));
 async function panel() {
     const name = st.follow;
     if (!name || !st.world || st.folded) return;

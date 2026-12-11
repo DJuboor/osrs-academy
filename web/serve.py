@@ -152,8 +152,11 @@ AI = ("residents", "own", "copilots")
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
 # the live map's page and the renderer's files (its workers take theirs): the renderer's WebAssembly (the cache's
 # decompressors), its libraries' generated functions and its workers, and the game panels' laid-out components (each
-# placed by its own style attribute). No inline script either way
-MAP_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+# placed by its own style attribute). No inline script but the panels' two image fallbacks, allowed by their hashes
+# (research/orb/web/ifaces.js: onerror="academyImgFail(this)" and "this.remove()")
+MAP_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'unsafe-hashes' "
+           "'sha256-z9jM8DVfuzLM7QDjSVGa8aPHxv/czIWg0bxXhNSVCvE=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c='; "
+           "worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 SECURITY = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
