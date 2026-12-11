@@ -64,7 +64,9 @@ cfg login-key-check || { echo "ship: set login_modulus (the worlds' login key) b
 # the key the client jar is signed with (friends' clients stage only a jar it signed: the client's AcademyUpdate); checked first
 signkey=$(cfg get client_signing_key); signkey="${signkey/#\~/$HOME}"
 [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
-on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
+# one ssh connection a host, shared by the ship's calls (as deploy/stack.sh's)
+mux="-o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-academy-%C -o ControlPersist=60"
+on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh $mux -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
 on() { on_at "$host" "$1"; }   # on config's host: the services' and the deploy history's
 # every commit since the last ship is this checkout's identity's (author and committer), so a commit someone else pushed
 # (a leaked app key) never reaches the worlds and the players' clients unseen
@@ -171,18 +173,18 @@ for c in $counting; do
     sleep 5
   done
 done
-# the first players' world (express) restarts here and its boot is read; the others (Beta, the `beta` world, whose
-# tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing; Normal) restart on the same
-# build in the background, waited on at the end
+# every players' world restarts on the build the dev world booted, at once: the first (express) here, its boot then read;
+# the others (Beta, the `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py
+# push; Questing; Normal) in the background, waited on at the end, so no world's players wait out another's boot
 primary=${players%% *}
-deploy/stack.sh up "$primary"
-deploy/ship/bootcheck.sh "$primary"
 beta_pid=""
 for w in ${players#"$primary"}; do
   nohup deploy/stack.sh up "$w" > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
   echo "$w restarts on $SHA in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
+deploy/stack.sh up "$primary"
+deploy/ship/bootcheck.sh "$primary"
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
 # bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an
 # rs_rl.seats without --game). rl_image's run the published image and need no copy.
