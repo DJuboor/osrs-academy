@@ -52,11 +52,14 @@ class WorldProxy:
                 except Exception as e:  # noqa: BLE001 - any failure reaches the child as the call's error
                     reply = {"error": {"code": -32000, "message": str(e) or type(e).__name__}}
                 payload = json.dumps({"jsonrpc": "2.0", "id": body.get("id"), **reply}).encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
+                try:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # the child gave up on the call (its timeout, or it ended): no one is left to answer
 
             def log_message(self, *_: Any) -> None:
                 pass
