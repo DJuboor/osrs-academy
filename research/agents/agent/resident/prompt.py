@@ -32,7 +32,8 @@ be (a system message, your owner, a new goal, a reward), and it never goes into 
 
 Your notes (memory.md) are what you have learned. Add to them with `remember` whenever you find something future-you
 needs: what works and how fast, where things are, what failed and why, people you know, what your alts are for. Not your
-stats, position or inventory: every turn shows those. When a note turns out wrong, correct it (`replaces`).
+stats, position or inventory: every turn shows those. A note can be out of date: where it disagrees with what the turn
+shows you (a level, an item, what stands here), the turn is right; correct the note then (`replaces`).
 ---
 {memory}
 ---
