@@ -215,12 +215,11 @@ object OAuth {
         return MessageDigest.isEqual(made.toByteArray(), challenge.toByteArray())
     }
 
-    /** The origin the caller reached: its Host, and the proxy's X-Forwarded-Proto where a proxy on this machine or a
-     *  private network sent it (as Access.address believes X-Forwarded-For). Every URL this answers with is under it. */
+    /** The origin the caller reached: its Host, and the proxy's X-Forwarded-Proto where a trusted proxy sent it (as
+     *  Access.address believes X-Forwarded-For: Access.trustedProxies). Every URL this answers with is under it. */
     fun origin(ex: HttpExchange): String {
         val host = ex.requestHeaders.getFirst("Host")?.trim()?.takeIf { HOST.matches(it) } ?: "localhost:${ex.localAddress.port}"
-        val peer = ex.remoteAddress.address
-        val proxied = peer.isLoopbackAddress || peer.isSiteLocalAddress || peer.isLinkLocalAddress
+        val proxied = Access.proxy(ex.remoteAddress.address)
         val proto = ex.requestHeaders.getFirst("X-Forwarded-Proto")?.trim()?.lowercase()?.takeIf { proxied && (it == "http" || it == "https") } ?: "http"
         return "$proto://$host"
     }

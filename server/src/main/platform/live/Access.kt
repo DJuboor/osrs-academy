@@ -88,6 +88,10 @@ object Access {
     /** Whether the world's config opens the port to anyone (a test puts its own answer here). */
     @Volatile var open: () -> Boolean = { ServerConfigParser.tomlData?.getBoolean("world.agent_http_open") == true }
         set(value) { field = value; checkedAt = 0 }
+    /** The proxies whose X-Forwarded-For (and -Proto) is believed: `trusted_proxies` under [world] in the world's config,
+     *  addresses or CIDR blocks separated by commas (the TLS proxy's, as the world sees it); none by default. A test puts
+     *  its own here. */
+    @Volatile var trustedProxies: () -> String = { try { ServerConfigParser.tomlData?.getString("world.trusted_proxies") ?: "" } catch (e: Exception) { "" } }
     @Volatile private var token: String? = null
     @Volatile private var checkedAt = 0L
 
@@ -283,14 +287,27 @@ object Access {
     fun address(ex: HttpExchange): String = address(ex.remoteAddress.address, ex.requestHeaders.getFirst("X-Forwarded-For"))
 
     /**
-     * The visitor behind [peer]: the peer itself, unless the peer is a proxy on this machine or a private network, which
-     * names the visitor as the last hop of X-Forwarded-For. A visitor who connects directly names nobody: the header is
-     * theirs to write, and with its first hop counted (as it was) each request came from a new address of its choosing,
-     * past every per-address limit.
+     * The visitor behind [peer]: the peer itself, unless the peer is one of [trustedProxies], which names the visitor as
+     * the last hop of X-Forwarded-For. Anyone else names nobody: the header is theirs to write, and believed from them
+     * (from any private-network peer, as it once was, which a published port's Docker gateway is) each request came from
+     * a new address of its choosing, past every per-address limit.
      */
     fun address(peer: java.net.InetAddress, forwarded: String?): String {
         val told = forwarded?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() && it.length <= 64 }
-        return if (told != null && (peer.isLoopbackAddress || peer.isSiteLocalAddress || peer.isLinkLocalAddress)) told else peer.hostAddress
+        return if (told != null && proxy(peer)) told else peer.hostAddress
+    }
+
+    /** Whether [peer] is one of [trustedProxies]. */
+    fun proxy(peer: java.net.InetAddress): Boolean = trustedProxies().split(',').map { it.trim() }.filter { it.isNotEmpty() }.any { within(peer, it) }
+
+    /** Whether [peer] is [block]: an address, or a CIDR block ("172.16.0.0/12"). */
+    private fun within(peer: java.net.InetAddress, block: String): Boolean {
+        val base = try { java.net.InetAddress.getByName(block.substringBefore('/').takeIf { b -> b.all { it.isDigit() || it in "abcdefABCDEF.:" } } ?: return false) } catch (e: Exception) { return false }
+        val a = peer.address; val b = base.address
+        if (a.size != b.size) return false
+        val bits = block.substringAfter('/', "").toIntOrNull() ?: (a.size * 8)
+        for (i in 0 until minOf(bits, a.size * 8)) if ((a[i / 8].toInt() shr (7 - i % 8) and 1) != (b[i / 8].toInt() shr (7 - i % 8) and 1)) return false
+        return true
     }
 
     /** [address] as a per-address limit counts it: an IPv6 address by its /64 (a host is handed a whole /64, and would

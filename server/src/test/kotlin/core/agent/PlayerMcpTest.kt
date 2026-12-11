@@ -48,6 +48,7 @@ class PlayerMcpTest {
         Access.file = { operator }; Access.open = { false }
         McpTokens.password = { _, password -> password == "hunter22" }
         McpTokens.staff = { it == "pmstaff" }
+        Access.trustedProxies = { "127.0.0.1" } // the tests' requests name their visitor as the TLS proxy does
         Mcp.start(0)
         Mcp.context("/api/mcp-token") { McpTokens.handle(it) }
         ticker.start()
@@ -58,6 +59,7 @@ class PlayerMcpTest {
         LoginTokens.connect = null; db.delete()
         Access.file = was.first; Access.open = was.second
         McpTokens.password = was.third.first; McpTokens.staff = was.third.second
+        Access.trustedProxies = { "" }
     }
 
     private fun post(path: String, body: Map<String, Any?>, headers: Map<String, String> = emptyMap()): Pair<Int, Map<*, *>> {
@@ -413,11 +415,20 @@ class PlayerMcpTest {
     @Test fun aVisitorNamesItsOwnAddressOnlyThroughAProxy() {
         val direct = java.net.InetAddress.getByName("203.0.113.9")
         val proxy = java.net.InetAddress.getByName("127.0.0.1")
+        val gateway = java.net.InetAddress.getByName("172.18.0.1")
         // connecting directly, the header is the visitor's to write: it is not believed
         assertEquals("203.0.113.9", Access.address(direct, "198.51.100.1"))
-        // a proxy on this machine names the visitor as its last hop, whatever the visitor put before it
+        // a proxy the config names names the visitor as its last hop, whatever the visitor put before it
         assertEquals("203.0.113.9", Access.address(proxy, "1.2.3.4, 203.0.113.9"))
         assertEquals("127.0.0.1", Access.address(proxy, null))
+        // a private-network peer the config does not name (a published port's Docker gateway, which every visitor is
+        // seen as) is no proxy: it names nobody
+        assertEquals("172.18.0.1", Access.address(gateway, "198.51.100.1"))
+        Access.trustedProxies = { "" }
+        assertEquals("127.0.0.1", Access.address(proxy, "198.51.100.1"), "none trusted by default")
+        Access.trustedProxies = { "10.0.0.5, 172.16.0.0/12" }
+        assertEquals("198.51.100.1", Access.address(gateway, "198.51.100.1"), "a CIDR block")
+        assertEquals("127.0.0.1", Access.address(proxy, "198.51.100.1"))
     }
 
     @Test fun aTokenReachesNoFixtureOrOperatorTool() {

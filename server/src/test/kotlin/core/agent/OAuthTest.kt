@@ -56,6 +56,7 @@ class OAuthTest {
         OAuth.userCodes = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
         OAuth.grants = Guesses(perAddress = 20, inAll = Int.MAX_VALUE, windowMs = 600_000L)
         OAuth.clock = { now }; OAuth.clear()
+        Access.trustedProxies = { "127.0.0.1" } // the tests' requests name their visitor as the TLS proxy does
         Mcp.start(0)
         OAuth.routes { path, h -> Mcp.context(path) { ex -> h(ex) } }
         ticker.start()
@@ -66,6 +67,7 @@ class OAuthTest {
         LoginTokens.connect = null; db.delete()
         Access.file = was.first; Access.open = was.second; McpTokens.password = was.third
         OAuth.clock = System::currentTimeMillis; OAuth.clear()
+        Access.trustedProxies = { "" }
     }
 
     private class Answer(val code: Int, val headers: Map<String, List<String>>, val body: String) {
