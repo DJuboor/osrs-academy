@@ -122,7 +122,22 @@ class GroupFinderTest {
         assertEquals(2, g.members.size, "one place every ${GroupFinder.FILL_EVERY_MS} ms")
         clock += GroupFinder.FILL_EVERY_MS; GroupFinder.tick()
         assertEquals(3, g.members.size)
-        assertNotSame(bots[0].communication.clan, g.clan, "a scripted bot keeps its own channel")
+        assertSame(g.clan, bots[0].communication.clan, "a scripted bot talks in the group's channel")
+        assertTrue(g.clan.players.any { it.name == bots[0].name }, "and is listed in it")
+        // When the group ends, Then the bot is out of the channel
+        GroupFinder.end(g, "done")
+        assertNull(bots[0].communication.clan)
+    }
+
+    @Test fun aScriptedBotWithAChannelOfItsOwnKeepsIt() {
+        val leader = person("gf_lead5c")
+        val own = ClanRepository("gf_bots_own").also { it.joinRequirement = ClanRank.NONE; ClanRepository.getClans()[it.owner] = it }
+        val b = bot("gf_bot5c").also { own.enter(it); it.communication.clan = own }
+        GroupFinder.idleBots = { listOf(b) }
+        val g = GroupFinder.create(leader, ba, kinds = Kind.PEOPLE.bit or Kind.BOT.bit, first = 0)!!
+        GroupFinder.tick()
+        assertEquals(2, g.members.size)
+        assertSame(own, b.communication.clan, "a Clan Wars bot keeps its own channel")
     }
 
     @Test fun aResidentIsInvitedAndHeldAPlace() {
