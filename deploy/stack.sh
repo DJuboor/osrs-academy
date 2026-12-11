@@ -72,12 +72,13 @@ sha=${SHA:-$(git rev-parse --short HEAD)}
 b=$data/builds/$sha
 
 # this commit's tree on one host, under builds/<sha>: what its images are built from, and what a world's data and the
-# services' compose files are taken from
+# services' compose files are taken from; of research/ only the orb, whose renderer the website's image builds (the map)
 tree_here() {
   server/tools/cache/build.sh   # the game cache goes with the tree: built here from its base when this tree's is stale
   on "mkdir -p $b"
   sync -a --delete --exclude .git --exclude .worktrees --exclude .claude --exclude /client --exclude /docs \
-    --exclude /research --exclude /server/src/test/kernel-golden --exclude node_modules --exclude 'server/data/players' \
+    --exclude node_modules --include /research/ --include '/research/orb/***' --exclude '/research/*' \
+    --exclude /server/src/test/kernel-golden --exclude 'server/data/players' \
     --exclude 'server/target' --exclude /config.yaml --exclude server/tools/cache/base \
     --exclude server/data/cache.build ./ "$b/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
