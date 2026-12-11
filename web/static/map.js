@@ -5,16 +5,21 @@
 // Roofs are never drawn: following, the planes stop at the character's own; free, at the plane the camera looks at.
 // Data: /api/map/worlds (the worlds and who plays them), /api/map/players?world= (the frames of a few seconds that
 // ended five minutes ago, played back here a second apart) and /api/map/player?world=&name= (the followed one's panels).
+// A poll asks only for what this viewer lacks: the frames after its last, the players around where it looks (and the
+// one it follows), and the looks of players new or changed since its last answer; who left, twice a minute.
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n).toLocaleString('en-US');
 const KINDS = [['people', 'People'], ['ai', 'AI'], ['rl', 'RL'], ['bots', 'Bots']];
 const PLAY_BEHIND = 2500; // ms behind the newest frame the playback runs, so the next frame is in hand when it is due
+const AROUND = 80; // tiles each way of where the camera looks that a poll asks for: the view and the world map inset
+const NAMES_MS = 30000; // how often a poll asks who is in the world, to forget who left
 const params = new URLSearchParams(location.search);
 const st = {
     world: Number(params.get('world')) || 0, worlds: [], follow: (params.get('follow') || '').toLowerCase().replace(/ /g, '_'),
     frames: new Map(), players: new Map(), fed: 0, offset: 0, delay: 300000, counts: null, view: null, panel: null,
+    now: 0, after: 0, namesAt: 0, at: null, polling: false,
     folded: localStorage.getItem('lm.folded') === '1', floor: 0, last: null,
 };
 let R = null;
@@ -124,25 +129,53 @@ function names(ctx, v, project) {
 
 // ---- the world's frames, five minutes behind ----
 async function poll() {
-    if (!st.world) return;
-    const world = st.world;
+    if (!st.world || st.polling) return;
+    const world = st.world, v = st.view, at = [Math.round(v ? v.lookX : 3222), Math.round(v ? v.lookZ : 3218)];
+    const names = Date.now() - st.namesAt > NAMES_MS;
+    const q = new URLSearchParams({ world, box: [at[0] - AROUND, at[1] - AROUND, at[0] + AROUND, at[1] + AROUND].map(n => Math.max(0, n)).join(','), since: st.now, after: st.after });
+    if (st.follow) q.set('follow', st.follow);
+    if (names) q.set('names', '1');
+    st.polling = true;
     try {
-        const r = await fetch(`/api/map/players?world=${world}`);
+        const r = await fetch(`/api/map/players?${q}`);
         const d = await r.json();
         if (world !== st.world) return;
         if (!r.ok) { $('lmcount').textContent = d.error || 'This world is not answering'; return; }
         st.offset = d.now - Date.now();
         st.delay = d.delay;
         st.counts = d.counts;
-        const rows = d.players || [];
-        for (const p of rows) st.players.set(p.n, p);
-        for (const f of d.frames || []) if (f.t > st.fed) st.frames.set(f.t, f.p.map(([i, x, y, z]) => ({ ...rows[i], x, y, z })));
+        st.at = at;
+        for (const p of d.players || []) st.players.set(p.n, p);
+        if (d.names) {
+            const here = new Set(d.names);
+            for (const n of st.players.keys()) if (!here.has(n)) st.players.delete(n);
+            st.namesAt = Date.now();
+        }
+        let lacking = false;
+        for (const f of d.frames || []) {
+            st.after = Math.max(st.after, f.t);
+            if (f.t <= st.fed) continue;
+            const rows = [];
+            for (const [n, x, y, z] of f.p) {
+                const p = st.players.get(n);
+                if (p) rows.push({ ...p, x, y, z }); else lacking = true;
+            }
+            st.frames.set(f.t, rows);
+        }
+        st.now = lacking ? 0 : d.now; // a player whose look this viewer lacks: every look again next time
         counts();
         names_list();
-        if (!(d.frames || []).length) $('lmcount').textContent = 'The map fills in five minutes after the world starts';
+        if (!st.after) $('lmcount').textContent = 'The map fills in five minutes after the world starts';
     } catch (e) {
         $('lmcount').textContent = 'This world is not answering';
+    } finally {
+        st.polling = false;
     }
+}
+/** A camera that moved well away from where the last poll asked about asks again at once. */
+function moved() {
+    const v = st.view;
+    if (v && st.at && Math.max(Math.abs(v.lookX - st.at[0]), Math.abs(v.lookZ - st.at[1])) > AROUND / 2) poll();
 }
 /** Each frame is fed to the renderer when its time comes (five minutes and a moment ago); it walks everyone between. */
 function play() {
@@ -183,7 +216,7 @@ $('lmworlds').addEventListener('click', e => {
     if (!b || Number(b.dataset.w) === st.world) return;
     st.world = Number(b.dataset.w);
     for (const n of R ? R.entities() : []) R.forget(n);
-    st.frames.clear(); st.players.clear(); st.fed = 0;
+    st.frames.clear(); st.players.clear(); st.fed = 0; st.now = 0; st.after = 0; st.namesAt = 0;
     $('lmnames').innerHTML = '';
     worlds();
     follow('');
@@ -312,6 +345,7 @@ window.academyIfaces?.load().then(d => { IFACES = d; showFollowed(); });
     setInterval(panel, 5000);
     setInterval(worlds, 30000);
     setInterval(inset, 1000);
+    setInterval(moved, 1000);
     try { await loadRenderer(); } catch (e) { $('lmwait').textContent = 'The map could not load here: ' + (e?.message || e); console.error(e); }
     if (st.follow) follow(st.follow);
 })();

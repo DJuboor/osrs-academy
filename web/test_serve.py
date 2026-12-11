@@ -935,6 +935,30 @@ def test_one_snapshot_a_second_serves_every_visitor_and_a_bad_name_is_never_aske
     assert site.map_view({"world": "6", "name": "../api/admin"}, True)[0] == 404 and len(world.calls) == 2
 
 
+def test_a_viewer_is_sent_what_it_lacks_only():
+    # Given Express's snapshot: two frames, Bramble at Lumbridge, Thorn far north and Rook in the desert
+    rows = [{"n": "bramble", "look": {"parts": [1]}}, {"n": "thorn", "look": {"parts": [2]}}, {"n": "rook", "look": {"parts": [3]}}]
+    snap = lambda now, rows, t: {"now": now, "delay": 300000, "counts": {"bots": 3}, "players": rows,
+                                 "frames": [{"t": t, "p": [[0, 3222, 3218, 0], [1, 3100, 3500, 0], [2, 3300, 3000, 0]]}, {"t": t + 1000, "p": [[0, 3223, 3218, 0]]}]}
+    world = World({"http://express/api/map/players": (200, snap(1000, rows, 10))})
+    site = serve.Site(MAPPED, fetch=world)
+    seen = lambda **q: json.loads(site.map_view({"world": "6", "box": "3142,3138,3302,3298", **q})[1])
+    # When a viewer at Lumbridge, following Rook, first asks
+    first = seen(follow="rook")
+    # Then it has both frames, with Bramble and Rook in them but not Thorn, and every player's look
+    assert [[p[0] for p in f["p"]] for f in first["frames"]] == [["bramble", "rook"], ["bramble"]]
+    assert [r["n"] for r in first["players"]] == ["bramble", "thorn", "rook"] and first["counts"] == {"bots": 3}
+    # And when the world has moved on, Thorn changing gear, and the viewer asks again after its first answer
+    world.answers["http://express/api/map/players"] = (200, snap(2000, [rows[0], {"n": "thorn", "look": {"parts": [9]}}, rows[2]], 11))
+    site.maps.items.clear()
+    second = seen(since="1000", after="1010", names="1")
+    # Then it has the one new frame, only Thorn's new look, and who is in the world
+    assert [f["t"] for f in second["frames"]] == [1011] and [r["n"] for r in second["players"]] == ["thorn"]
+    assert second["names"] == ["bramble", "thorn", "rook"]
+    # And a box that is not one is refused, with the plain snapshot unchanged for a viewer that names none
+    assert site.map_view({"world": "6", "box": "1,2,3"})[0] == 400 and json.loads(site.map_view({"world": "6"})[1])["now"] == 2000
+
+
 def fake_cache(root: Path, files: dict[tuple[int, int], bytes]) -> None:
     """A dat2 cache of [files] as the game writes it: each archive in 520-byte sectors chained by their headers."""
     dat, tables, n = bytearray(520), {}, 1
