@@ -179,7 +179,7 @@ public class HiscoresPlugin extends Plugin
 		});
 	}
 
-	/** A skill's small icon by its hiscores name; the overall icon for Overall and a skill RuneLite does not know. */
+	/** A skill's small icon by its hiscores name: the game's own for Dungeoneering, the combat icon for Combat, the overall icon for Overall. */
 	BufferedImage skillIcon(String name)
 	{
 		for (Skill s : Skill.values())
@@ -189,7 +189,12 @@ public class HiscoresPlugin extends Plugin
 				return skillIcons.getSkillImage(s, true);
 			}
 		}
-		return ImageUtil.loadImageResource(SkillIconManager.class, "/skill_icons_small/overall.png");
+		BufferedImage dungeoneering = rt4.AcademyRuneLiteClient.dungeoneeringIcon; // a skill RuneLite has no icon for: the game's own
+		if ("Dungeoneering".equalsIgnoreCase(name) && dungeoneering != null)
+		{
+			return ImageUtil.resizeImage(dungeoneering, dungeoneering.getWidth() * 16 / dungeoneering.getHeight(), 16);
+		}
+		return ImageUtil.loadImageResource(SkillIconManager.class, "/skill_icons_small/" + ("Combat".equalsIgnoreCase(name) ? "combat" : "overall") + ".png");
 	}
 
 	/** A stack's picture as the game draws it. */

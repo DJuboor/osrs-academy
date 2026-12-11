@@ -105,16 +105,7 @@ class HiscoresPanel extends PluginPanel
 	{
 		search.setIcon(IconTextField.Icon.SEARCH);
 		title.setText(HiscoresProfile.shown(p.name));
-		StringBuilder sub = new StringBuilder();
-		if (p.combat != null)
-		{
-			sub.append("Combat ").append(p.combat);
-		}
-		if ("resident".equals(p.who) || "bot".equals(p.who))
-		{
-			sub.append(sub.length() > 0 ? " · " : "").append("resident".equals(p.who) ? "AI resident" : "Bot");
-		}
-		subtitle.setText(sub.length() == 0 ? " " : sub.toString());
+		subtitle.setText("resident".equals(p.who) ? "AI resident" : "bot".equals(p.who) ? "Bot" : " ");
 		body.removeAll();
 
 		JPanel skills = new JPanel(new GridLayout(0, 3, 2, 2));
@@ -127,26 +118,18 @@ class HiscoresPanel extends PluginPanel
 				overall = s;
 				continue;
 			}
-			JLabel l = new JLabel(String.valueOf(s.level));
-			BufferedImage icon = skillIcon.apply(s.skill);
-			if (icon != null)
-			{
-				l.setIcon(new ImageIcon(icon));
-			}
-			l.setFont(FontManager.getRunescapeSmallFont());
-			l.setForeground(Color.WHITE);
-			l.setToolTipText(s.skill + ": level " + s.level + ", " + NUMBER.format(s.xp) + " XP" + (s.rank != null ? ", rank " + NUMBER.format(s.rank) : ""));
-			l.setBorder(new EmptyBorder(2, 4, 2, 4));
-			l.setOpaque(true);
-			l.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-			skills.add(l);
+			skills.add(cell(s.skill, NUMBER.format(s.level), s.skill + ": level " + s.level + ", " + NUMBER.format(s.xp) + " XP" + (s.rank != null ? ", rank " + NUMBER.format(s.rank) : "")));
 		}
-		section("Skills");
-		put(skills);
+		// RuneLite's last row: the combat level and the total, after the skills tab's own order
+		if (p.combat != null)
+		{
+			skills.add(cell("Combat", String.valueOf(p.combat), "Combat level " + p.combat));
+		}
 		if (overall != null)
 		{
-			line("Total level " + NUMBER.format(overall.level), overall.rank != null ? "rank " + NUMBER.format(overall.rank) : "", null);
+			skills.add(cell("Overall", NUMBER.format(overall.level), "Total level " + NUMBER.format(overall.level) + ", " + NUMBER.format(overall.xp) + " XP" + (overall.rank != null ? ", rank " + NUMBER.format(overall.rank) : "")));
 		}
+		put(skills);
 
 		HiscoresProfile.Wealth w = p.wealth;
 		section("Account value");
@@ -196,6 +179,24 @@ class HiscoresPanel extends PluginPanel
 		}
 		revalidate();
 		repaint();
+	}
+
+	/** A skill's cell as RuneLite's hiscore panel has it: its icon and level, rank and XP on hover. */
+	private JLabel cell(String skill, String level, String tip)
+	{
+		JLabel l = new JLabel(level);
+		BufferedImage icon = skillIcon.apply(skill);
+		if (icon != null)
+		{
+			l.setIcon(new ImageIcon(icon));
+		}
+		l.setFont(FontManager.getRunescapeSmallFont());
+		l.setForeground(Color.WHITE);
+		l.setToolTipText(tip);
+		l.setBorder(new EmptyBorder(2, 4, 2, 4));
+		l.setOpaque(true);
+		l.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		return l;
 	}
 
 	private void section(String text)

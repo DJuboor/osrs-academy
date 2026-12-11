@@ -355,6 +355,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 
 	/** The game's Summoning icon (sprite 222): RuneLite has no icon for 530's 24th skill. Decoded on the game thread. */
 	public static volatile java.awt.image.BufferedImage summoningIcon;
+	public static volatile java.awt.image.BufferedImage dungeoneeringIcon;
 
 	/** A cache sprite as an image (its black see-through), decoded as SpriteLoader does for software sprites. */
 	static java.awt.image.BufferedImage spriteImage(int id) {

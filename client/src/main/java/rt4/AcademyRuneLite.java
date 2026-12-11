@@ -33,6 +33,8 @@ public final class AcademyRuneLite {
 	private static BufferedImage raster;
 	private static int viewLeft, viewTop, viewWidth, viewHeight;
 	private static final int SUMMONING_SPRITE = 222;
+	/** The skills tab's Dungeoneering icon (601's sprite, ported with its tab). */
+	private static final int DUNGEONEERING_SPRITE = 3028;
 	private static int iconWait;
 
 	/** Every logic frame of the game thread: start once the login screen is up, then this frame's events. */
@@ -54,7 +56,8 @@ public final class AcademyRuneLite {
 			if (client.mainLoadState >= 10 && GameShell.frame != null && !"off".equals(System.getProperty("academy.plugins"))) { // -Dacademy.plugins=off: the game without RuneLite's layer
 				// the XP panel draws every skill's icon at start: Summoning's (the game's sprite) first, if it comes soon
 				AcademyRuneLiteClient.summoningIcon = AcademyRuneLiteClient.spriteImage(SUMMONING_SPRITE);
-				if (AcademyRuneLiteClient.summoningIcon == null && ++iconWait < 250) {
+				AcademyRuneLiteClient.dungeoneeringIcon = AcademyRuneLiteClient.spriteImage(DUNGEONEERING_SPRITE);
+				if ((AcademyRuneLiteClient.summoningIcon == null || AcademyRuneLiteClient.dungeoneeringIcon == null) && ++iconWait < 250) {
 					return; // isFileReady asks the cache for it; again next frame
 				}
 				started = true;
