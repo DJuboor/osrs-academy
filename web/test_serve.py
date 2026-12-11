@@ -49,13 +49,36 @@ def test_the_world_list_counts_who_plays_by_kind_and_lists_a_silent_world_as_off
     ranked, none = ["skills", "wealth"], {"people": 0, "ai": 0, "rl": 0, "bots": 0}
     assert first == second == [
         {"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "boards": ranked, "online": False, "players": 0, "kinds": none,
-         "aiParts": {"residents": 0, "own": 0, "copilots": 0}},
+         "aiParts": {"residents": 0, "own": 0, "copilots": 0}, "status": "offline"},
         {"id": 6, "number": 2, "name": "Express", "about": "Faster", "boards": ranked, "online": True, "players": 12,
-         "kinds": {"people": 10, "ai": 14, "rl": 170, "bots": 400}, "aiParts": {"residents": 9, "own": 3, "copilots": 2}}]
+         "kinds": {"people": 10, "ai": 14, "rl": 170, "bots": 400}, "aiParts": {"residents": 9, "own": 3, "copilots": 2}, "status": "online"}]
     assert len(world.calls) == 2
     # And a world from before the counts by kind still says its people and bots
     old = serve.Site(CONFIG, fetch=World({"http://express/api/world": (200, {"people": 4, "bots": 30})})).world_list()
     assert old[1]["kinds"] == {"people": 4, "ai": 0, "rl": 0, "bots": 30}
+
+
+def test_a_world_says_updating_through_a_ships_countdown_and_restart_and_offline_only_outside_one(tmp_path):
+    # Given Express counting down to a ship's restart (its update timer), Normal down, and the host's status file
+    status = tmp_path / "status.json"
+    world = World({"http://express/api/world": (200, {"people": 3, "updating": True})})
+    now = [1_000_000.0]
+    site = lambda: serve.Site(CONFIG, fetch=world, status=status, now=lambda: now[0])
+    incident = {"world": 5, "since": 999_000, "text": "not answering"}
+    # When no ship runs, Then Express is updating, Normal offline, and the monitor's incident is listed by its world's name
+    status.write_text(json.dumps({"updating": 0, "incidents": [incident]}))
+    s = site()
+    assert [w["status"] for w in s.world_list()] == ["offline", "updating"]
+    assert s.incidents() == [{"world": "Normal", "since": 999_000, "text": "not answering"}]
+    # When a ship is restarting the worlds, Then the down world is updating too, and its restart is no incident
+    status.write_text(json.dumps({"updating": now[0] + 600, "incidents": [incident]}))
+    s = site()
+    assert [w["status"] for w in s.world_list()] == ["updating", "updating"] and s.incidents() == []
+    # When the ship's window has passed (it died, or ended without clearing it), Then down is offline again
+    now[0] += 700
+    assert [w["status"] for w in site().world_list()] == ["offline", "updating"]
+    # And with no status file at all, nothing breaks: offline, no incidents
+    assert serve.Site(CONFIG, fetch=World({}), status=tmp_path / "none.json").incidents() == []
 
 
 def test_a_ranking_is_asked_of_its_world_once_and_only_with_known_parameters():
@@ -210,6 +233,38 @@ def test_a_signup_goes_to_the_account_home_with_the_token_and_the_visitors_addre
     url, headers, body = world.calls[0]
     assert url == "http://express/api/signup" and headers["X-Signup-Token"] == "s3cret"
     assert body == {"name": "Bramble", "password": "hunter22", "address": "203.0.113.9"}
+
+
+# Cloudflare's published test secrets: one that passes every token, one that fails every token
+PASS_SECRET, FAIL_SECRET = "1x0000000000000000000000000000000AA", "2x0000000000000000000000000000000AA"
+
+
+class Cloudflare(World):
+    """The worlds' stand-in, with siteverify answering as Cloudflare does for its test secrets."""
+
+    def __call__(self, url, headers=None, body=None):
+        if url == serve.TURNSTILE_VERIFY:
+            self.calls.append((url, headers or {}, json.loads(body)))
+            return 200, {"success": json.loads(body)["secret"] == PASS_SECRET}
+        return super().__call__(url, headers, body)
+
+
+def test_with_turnstile_on_a_signup_is_checked_with_cloudflare_before_the_world_is_asked():
+    world = Cloudflare({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})})
+    # Given the always-pass test keys, When a signup carries a token, Then Cloudflare is asked with the visitor's address first
+    ok = serve.Site(CONFIG, token="s3cret", fetch=world, turnstile=("1x00000000000000000000BB", PASS_SECRET))
+    assert ok.signup("bramble", "hunter22", "203.0.113.9", turnstile="XXXX.DUMMY.TOKEN.XXXX")[0] == 201
+    assert [c[0] for c in world.calls] == [serve.TURNSTILE_VERIFY, "http://express/api/signup"]
+    assert world.calls[0][2] == {"secret": PASS_SECRET, "response": "XXXX.DUMMY.TOKEN.XXXX", "remoteip": "203.0.113.9"}
+    # When it carries none, Then it is refused without asking anyone
+    world.calls.clear()
+    assert ok.signup("bramble", "hunter22", "203.0.113.9") == (403, {"error": "challenge"}) and world.calls == []
+    # Given the always-fail test secret, Then the token is refused and the world never asked
+    bad = serve.Site(CONFIG, token="s3cret", fetch=world, turnstile=("2x00000000000000000000AB", FAIL_SECRET))
+    assert bad.signup("bramble", "hunter22", "203.0.113.9", turnstile="XXXX.DUMMY.TOKEN.XXXX") == (403, {"error": "challenge"})
+    assert [c[0] for c in world.calls] == [serve.TURNSTILE_VERIFY]
+    # Given only one of the two keys, Then there is no challenge (a half-configured site still signs people up)
+    assert serve.Site(CONFIG, token="s3cret", fetch=world, turnstile=("", PASS_SECRET)).signup("bramble", "hunter22", "203.0.113.9")[0] == 201
 
 
 def test_an_optional_email_is_passed_on_only_when_it_looks_like_one():
@@ -823,3 +878,21 @@ def test_the_privacy_page_lists_what_a_bug_report_carries():
     line = next(l for l in (serve.HERE / "pages/privacy.html").read_text().splitlines() if "Bug reports you send" in l)
     for part in ("screenshot", "recent public chat", "never private messages", "log", "settings with passwords", "system", "IP address"):
         assert part in line, part
+
+
+def test_the_signup_page_carries_the_site_key_and_the_policy_lets_cloudflare_draw_the_challenge(base):
+    serve.Handler.site.turnstile = ("1x00000000000000000000BB", PASS_SECRET)
+    status, headers, body = ask(base + "/signup")
+    assert status == 200 and b'data-turnstile="1x00000000000000000000BB"' in body
+    assert "script-src 'self' https://challenges.cloudflare.com" in headers["Content-Security-Policy"]
+    assert "frame-src https://challenges.cloudflare.com" in headers["Content-Security-Policy"]
+
+
+def test_the_credits_list_names_each_reporter_with_one_line_and_an_exploit_without_its_details(tmp_path):
+    f = tmp_path / "credits.json"
+    f.write_text(json.dumps([{"name": "bram_ble", "title": "Doors in Draynor stayed shut"},
+                             {"name": "quietone", "title": "Dupe by trading during a hop", "exploit": True}]))
+    out = serve.credit_list(f)
+    assert "<b>Bram Ble</b> Doors in Draynor stayed shut" in out and "<b>Quietone</b> an exploit, reported privately" in out
+    assert "Dupe" not in out and out.index("Quietone") < out.index("Bram Ble"), "newest first"
+    assert "No one yet" in serve.credit_list(tmp_path / "none.json")

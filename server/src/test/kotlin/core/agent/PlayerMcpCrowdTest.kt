@@ -1,5 +1,6 @@
 package core.agent
 
+import MockSession
 import TestUtils
 import core.ServerConstants
 import core.auth.Auth
@@ -134,6 +135,29 @@ class PlayerMcpCrowdTest {
         assertEquals(emptyMap<String, Int>(), errors.filterKeys { "not_logged_in" in it || " failed" in it || " http" in it }.mapValues { it.value.get() }, "every call answered, none out of the world")
         // what is left is the players' game-thread budget at work (busy, a closure's 10 s), not the logins
         assertTrue(errors.values.sumOf { it.get() } < calls.get() / 20, "errors ${errors.values.sumOf { it.get() }} of ${calls.get()} calls")
+    }
+
+    /** One address has at most `characters_per_address` characters in the world at once, a client's and a player's own
+     *  AI's together (the AI's counted at its MCP caller's address); one more is refused with the client's "too many
+     *  connections" answer, in words, and logging one out makes room. */
+    @Test fun oneAddressHasAtMostItsCharactersOnlineAtOnce() {
+        world("characters_per_address = 3\n")
+        val client = TestUtils.getMockPlayer("crowdclient") // a client at the AIs' address (this test's 127.0.0.1)
+        client.details.session = MockSession("/127.0.0.1:50000")
+        try {
+            val tokens = (1..3).map { account("crowdhome$it") }
+            assertEquals("", call(tokens[0], "login").first)
+            assertEquals("", call(tokens[1], "login").first)
+            assertEquals("127.0.0.1", platform.agent.Agents.get("crowdhome1")!!.player!!.details.ipAddress, "the AI's character is its caller's")
+            val (code, text) = call(tokens[2], "login")
+            assertEquals("refused", code)
+            assertTrue(text.startsWith("too many characters are online from your address (at most 3"), text)
+            assertTrue(core.net.packet.`in`.Login.crowded("agent", 1) == false, "the operator's agents are never counted")
+            call(tokens[0], "logout")
+            val until = System.currentTimeMillis() + 10_000
+            while (core.game.world.repository.Repository.getPlayerByName("crowdhome1") != null && System.currentTimeMillis() < until) Thread.sleep(100)
+            assertEquals("", call(tokens[2], "login").first, "one logged out makes room")
+        } finally { core.game.world.repository.Repository.removePlayer(client) }
     }
 
     /** A login the engine turns away (here a full world) says why at once, and leaves nothing behind. */

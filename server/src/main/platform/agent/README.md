@@ -131,6 +131,7 @@ Set per world in `config.yaml` (`deploy/config.py` renders them under `[world]`)
 | `copilot_for_all` | off (on in config.example.yaml's `defaults`, as on every public world) | `/mcp` for every account; otherwise owners and staff only |
 | `characters_max`, `characters_per_day` | 50, 15 | an account's characters, and new ones a day |
 | `ai_at_once` | adaptive | an account's characters AI-driven at once: 10 under 60% of `player_cap`, down to 3 at 90%; 0 no cap |
+| `characters_per_address` | 20 | one address's characters in this world at once, every login path together: a client's, and a player's own AI's at its MCP caller's address (staff and the operator's agents aside); one more is refused as "too many connections from your address"; 0 no cap |
 | `minigame_bots` | per role | the scripted bots in the minigames and the everyday world |
 | `random_events` | the preset's dial | random events (forced on a fixture world with `setup {randomEvent: "<name>"}`, ended with `"none"`) |
 

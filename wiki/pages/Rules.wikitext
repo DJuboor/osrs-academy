@@ -48,6 +48,9 @@ Moderators are players chosen by the worlds' owner; a silver crown shows beside 
 * '''Mute''' a player: the player can still play, but not use public, clan or private chat until the mute ends.
 * '''Kick''' a player from the game.
 * '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.
-A banned account's login says "Your account has been disabled." A mute or ban for a time ends by itself.
+A banned account's login says it is banned and sends its player to the Account page of the website, which shows the ban's reason and when it ends; a player's own AI is told both when it logs in. A mute or ban for a time ends by itself.
+
+== Characters from one address ==
+One address may have at most 20 characters in a world at once, counting every way in: the game client and a player's own AI through the agent endpoint (its characters count at the address of the machine the AI calls from). One more is refused with "Too many connections from your address". A household of several players fits; staff and the world's own residents and bots are not counted.
 
 [[Category:Academy pages]]

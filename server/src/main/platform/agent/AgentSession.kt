@@ -23,7 +23,16 @@ import java.util.concurrent.ConcurrentHashMap
  * network. What the server sends is offered to [capture] by the one academy hook in PacketRepository.send. The ping never
  * goes stale, so MajorUpdateWorker's 20 s timeout never disconnects it.
  */
-class AgentSession(val agentName: String) : IoSession(null, null, "agent:$agentName") {
+class AgentSession(val agentName: String, caller: String? = null) : IoSession(null, null, remote(agentName, caller)) {
+    companion object {
+        /** The session's address: [caller], the address of whoever asked for this login (a player's own AI, by its MCP
+         *  request), so the per-address limits count it with that home's clients; else "agent", the operator's own
+         *  (residents, the harness, RL), which they never count. Written as a client's is read (a port after it,
+         *  an IPv6 address bracketed), so IoSession keeps it whole. */
+        fun remote(name: String, caller: String?): String =
+            if (caller.isNullOrBlank()) "agent:$name" else (if (':' in caller) "[${caller.removeSurrounding("[", "]")}]" else caller) + ":0"
+    }
+
     /** Called with each game message or chat line the server sends this player (the agent's event log). */
     var onText: ((String) -> Unit)? = null
 

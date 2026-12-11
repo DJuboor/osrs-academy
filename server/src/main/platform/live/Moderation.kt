@@ -206,6 +206,31 @@ object Moderation {
         return "${t.key} is banned ${span(until)}."
     }
 
+    /** [name]'s ban now, as {reason, until} (until 0: permanent), its reason the log's latest ban of it; null when not banned. */
+    fun banOf(name: String): Map<String, Any?>? {
+        val k = key(name)
+        val until = (try { store.getAccountInfo(k).banEndTime } catch (e: Exception) { 0L }).takeIf { it > now() } ?: return null
+        val reason = try { log(1, k, listOf("ban")).firstOrNull()?.get("reason")?.toString().orEmpty() } catch (e: Exception) { "" }
+        return mapOf("reason" to reason, "until" to if (until - now() > PERMANENT_MS / 2) 0L else until)
+    }
+
+    /** [address]'s ban now, as {reason, until, address: true} (until 0: permanent); null when it is not banned. */
+    fun addressBanOf(address: String?): Map<String, Any?>? {
+        if (address.isNullOrEmpty() || shared(address)) return null
+        return try {
+            db { c -> c.prepareStatement("SELECT until, reason FROM $ADDRESSES WHERE address = ?").use { s -> s.setString(1, address); s.executeQuery().use { r ->
+                if (r.next() && r.getLong(1) > now()) mapOf("reason" to r.getString(2), "until" to r.getLong(1).let { if (it - now() > PERMANENT_MS / 2) 0L else it }, "address" to true) else null
+            } } }
+        } catch (e: Exception) { null }
+    }
+
+    /** The words a login refused by a ban gets (an AI's login): [name]'s ban, or [address]'s, with its reason and when it ends. */
+    fun banLine(name: String, address: String? = null): String {
+        val ban = banOf(name) ?: addressBanOf(address) ?: return "this account is disabled"
+        val until = (ban["until"] as Long).takeIf { it > 0 }?.let { "until ${clock.format(Instant.ofEpochMilli(it))} UTC" } ?: "permanently"
+        return "${if (ban["address"] == true) "your address" else "this account"} is banned $until${why(ban["reason"].toString())}"
+    }
+
     fun unban(by: By, name: String, reason: String = ""): String {
         val t = target(by, name, lift = true)
         t.info.banEndTime = 0

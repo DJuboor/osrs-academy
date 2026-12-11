@@ -214,6 +214,18 @@ table.who td:nth-child(2) { text-align: right; }
 table.who .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 1px #000; }
 table.who tr.off .dot { background: var(--red); }
 table.who tr.off td.n { color: var(--red); text-align: left; }
+table.who tr.updating .dot { background: var(--orange); }
+table.who tr.updating td.n { color: var(--orange); text-align: left; }
+.incidents { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--red); }
+.incidents p { margin: 2px 0; }
+.incidents b { color: var(--red); margin-right: 6px; }
+.incidents small { color: var(--dim); font-size: inherit; }
+.challenge:empty { display: none; }
+.ban { color: var(--red); border: 1px solid var(--red); padding: 8px 12px; }
+.challenge { margin: 8px 0; }
+.credits { list-style: none; padding: 0; }
+.credits li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.credits b { color: var(--yellow); margin-right: 8px; }
 table.who tfoot td { color: var(--yellow); border-top: 1px solid #6b6453; }
 table.who abbr { text-decoration: none; cursor: help; }
 .worlds-page { width: 100%; max-width: 760px; margin: 24px auto 0; }

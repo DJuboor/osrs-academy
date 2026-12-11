@@ -46,7 +46,9 @@ defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {w
                                # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
                                # osrs-academy.org; without it, only the owners' and staff's
                                # characters_max (50), characters_per_day (15), ai_at_once (an account's AIs playing at
-                               # once; 0 no cap; unset: 10, down to 3 as the world nears its player_cap) are such settings
+                               # once; 0 no cap; unset: 10, down to 3 as the world nears its player_cap), characters_per_address
+                               # (20: one address's characters online at once, clients' and players' AIs' together; 0 no cap)
+                               # are such settings
 
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on the host (selfhost: true)
 agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (they need a model and the published academy-agents)

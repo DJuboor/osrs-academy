@@ -258,3 +258,11 @@ def test_nothing_of_a_report_goes_to_a_repository_that_is_public(tmp_path, monke
     with pytest.raises(SystemExit, match="public"):
         bugs.main(["dismiss", "20261208-120500-bob", "a test"])
     assert not any("PUT" in line for line in log.read_text().splitlines())
+
+
+def test_credit_adds_the_reporters_name_and_the_owners_line_and_an_exploit_without_one(tmp_path, monkeypatch):
+    stub_gh(tmp_path, monkeypatch)
+    monkeypatch.setattr(bugs, "CREDITS", tmp_path / "credits.json")
+    bugs.main(["credit", "#14", "Doors", "in", "Draynor", "stayed", "shut"])
+    bugs.main(["credit", "14", "--exploit"])
+    assert json.loads((tmp_path / "credits.json").read_text()) == [{"name": "bob", "title": "Doors in Draynor stayed shut"}, {"name": "bob", "exploit": True}]

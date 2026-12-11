@@ -177,7 +177,7 @@ object Agents {
     }
 
     fun login(username: String, password: String, skipTutorial: Boolean = true,
-              checked: Pair<core.auth.AuthResponse, core.auth.UserAccountInfo?>? = null, staff: Boolean = false): Agent {
+              checked: Pair<core.auth.AuthResponse, core.auth.UserAccountInfo?>? = null, staff: Boolean = false, caller: String? = null): Agent {
         val key = username.lowercase().replace(' ', '_')
         // a second login of a name an agent plays must know that agent's password, or it would be handed the key to
         // someone else's character; a co-pilot's live agent has none, so it is refused
@@ -192,7 +192,7 @@ object Agents {
         // rights are in force while it does (PlayerDetails.getRights)
         if (info.rights > 0 && !staff) throw IllegalStateException("login refused: $key is a staff account, which agents can't use")
         if (Repository.getPlayerByName(key) != null) throw IllegalStateException("$key is already online (a client or another agent has this player)")
-        val agent = Agent(key)
+        val agent = Agent(key, caller = caller) // a player's own AI's login is its caller's address's ([caller]); the operator's, "agent"
         agent.skipTutorial = skipTutorial
         agent.password = password
         val details = PlayerDetails(key)
@@ -298,8 +298,8 @@ class AgentLayer : TickListener, StartupListener {
  * One agent's player: its session, its event log, and the actions it sends as a client would. A [live] agent plays a
  * human's own character on their connection (a co-pilot session): its session only collects what the server sends.
  */
-class Agent(val name: String, val live: Boolean = false) {
-    val session = AgentSession(name)
+class Agent(val name: String, val live: Boolean = false, caller: String? = null) {
+    val session = AgentSession(name, caller)
     val log = EventLog()
     // the repository's key is the name as an agent's is kept (getPlayerByName's form): looked up as it is, a few times
     // an agent a tick

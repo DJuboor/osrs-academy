@@ -150,7 +150,7 @@ object PlayerMcp {
     // ---- the tools ----
 
     private val mine = listOf(
-        Tool("login", "Log your character in without the game client, to play it from here. Not needed (and refused) while your player is logged in with the game client: then every tool plays the character they are watching. Five minutes without a call logs the character out. If your player logs in with the client, you go on playing as their co-pilot: they watch, and their click pauses you.", emptyMap(), emptyList()) { args -> login(args["player"].toString()) },
+        Tool("login", "Log your character in without the game client, to play it from here. Not needed (and refused) while your player is logged in with the game client: then every tool plays the character they are watching. Five minutes without a call logs the character out. If your player logs in with the client, you go on playing as their co-pilot: they watch, and their click pauses you.", emptyMap(), emptyList()) { args -> login(args["player"].toString(), args["address"]?.toString()) },
         Tool("logout", "Stop playing: a character you logged in is logged out (the game saves it); in the game client, the player gets the controls back.", emptyMap(), emptyList()) { args -> logout(args["player"].toString()) },
         Tool("advise", "Say something to your player in their game chat while they are playing: advice, an answer, a warning. Only they see it.",
             mapOf("text" to mapOf("type" to "string", "description" to "what to tell them")), listOf("text")) { args ->
@@ -250,14 +250,15 @@ object PlayerMcp {
         try { Characters.resolve(owner, given["character"]?.toString()) } catch (e: Characters.Refused) { throw ToolError(e.message ?: "not one of your characters", "not_your_character") }
 
     /** Runs [name] as [account]'s character. */
-    internal fun call(account: String, name: String?, given: Map<String, Any?>): Any? {
+    internal fun call(account: String, name: String?, given: Map<String, Any?>, address: String? = null): Any? {
         val tool = tools[name] ?: throw ToolError("no tool named $name", "unknown_tool")
         elsewhere(tool.name)?.let { throw ToolError(it, "wrong_world") }
         var args = given - "player" - "character" - AgentKeys.ARG
         if (name == "chat") args = args - "channel" // the Bots channel is the residents'
         val missing = tool.required.filter { it != "player" && (args[it] == null || args[it].toString().isBlank()) }
         if (missing.isNotEmpty()) throw ToolError("missing required argument${if (missing.size > 1) "s" else ""}: ${missing.joinToString()}", "bad_arguments")
-        if (tool in mine) return tool.start(args + ("player" to account))
+        // the caller's address (the MCP request's, never an argument): a login counts against it ([login])
+        if (tool in mine) return tool.start(args - "address" + ("player" to account) + (if (address != null) mapOf("address" to address) else emptyMap()))
         val look = name in LOOKS
         // a status line or a finish only talks: neither takes the controls
         if ("player" in tool.required) {
@@ -298,12 +299,12 @@ object PlayerMcp {
      * others played waited a minute, and past the closures' 10 s their logins failed. A login the engine turns away (a
      * full world, the account online elsewhere) says why at once, not after 200 ticks of polling.
      */
-    private fun login(account: String): Any {
+    private fun login(account: String, caller: String? = null): Any {
         // the player's client is taking the character over: logging back in would turn their login away
         if (Copilot.handingOver(account)) throw ToolError("your player is logging in at the game client: you carry on as their co-pilot once they are in; call copilot_wait")
         // the account as a login reads it, off the game thread; the token stands in for the password
         val info = GameWorld.authenticator.storageProvider.getAccountInfo(account)
-        if (info.banEndTime > platform.clock.GameClock.wallMillis()) throw ToolError("this account is disabled")
+        if (info.banEndTime > platform.clock.GameClock.wallMillis()) throw ToolError(platform.live.Moderation.banLine(account))
         if (info.online && !platform.accounts.LoginLock.heldHere(account)) throw ToolError("your character is online in another world")
         if (!Copilot.forAll && !platform.live.WorldPreset.ownerName(account)) throw ToolError("this world does not let an AI play its characters")
         // read here as clientlessNow reads it: already in with no client, it answers in the world's next tick
@@ -312,7 +313,7 @@ object PlayerMcp {
             if (Repository.getPlayerByName(account) != null) throw ToolError("your player is in the world already (in the game client, or logging out): no login is needed; observe to see the character")
             if (account in Repository.disconnectionQueue.pendingSaves) throw ToolError("your character is still logging out (saving); try again in a few seconds")
             // a password nobody knows: the operator's login cannot be handed this agent
-            val fresh = try { synchronized(platform.accounts.LoginGuard) { Agents.login(account, java.util.UUID.randomUUID().toString(), platform.accounts.Characters.noPassword(account), core.auth.AuthResponse.Success to info, staff = true) } }
+            val fresh = try { synchronized(platform.accounts.LoginGuard) { Agents.login(account, java.util.UUID.randomUUID().toString(), platform.accounts.Characters.noPassword(account), core.auth.AuthResponse.Success to info, staff = true, caller = caller) } }
                 catch (e: Exception) { throw ToolError(e.message ?: "login refused") }
             clientless.add(account)
             fresh
@@ -329,7 +330,8 @@ object PlayerMcp {
                 null -> "the login did not reach the game world; try again"
                 core.auth.AuthResponse.FullWorld -> "the world is full; try again later"
                 core.auth.AuthResponse.AlreadyOnline -> "your character is online in another world, or still logging out; try again shortly"
-                core.auth.AuthResponse.AccountDisabled -> "this account is disabled"
+                core.auth.AuthResponse.AccountDisabled -> platform.live.Moderation.banLine(account, caller)
+                core.auth.AuthResponse.LoginLimitExceeded -> "too many characters are online from your address (at most ${core.net.packet.`in`.Login.perAddress()} in this world): log one out first"
                 core.auth.AuthResponse.Updating -> "the world is restarting for an update; try again after it"
                 else -> "the world turned the login away ($why); try again"
             })
@@ -640,7 +642,7 @@ object PlayerMcp {
                     // the call's own game work holds this thread; a wait it parks (Waits) is answered when it ends, from
                     // Waits.replies, and holds no thread meanwhile
                     try {
-                        val v = try { Agents.asPlayer { call(character, name, given) } } catch (e: Exception) { e }
+                        val v = try { Agents.asPlayer { call(character, name, given, address) } } catch (e: Exception) { e }
                         if (v is Parked) parked = v
                         else { val (text, isError, code) = outcome { if (v is Exception) throw v else v }; answer(text, isError, code) }
                     } finally { flight.release() }

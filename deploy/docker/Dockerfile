@@ -128,6 +128,7 @@ COPY server/data/academy/fonts /fonts
 COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
+COPY web/credits.json ./
 EXPOSE 7850
 USER nobody
-CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--port", "7850"]
+CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--port", "7850"]

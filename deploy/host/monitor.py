@@ -15,6 +15,10 @@ A check's level (ok, warn, alert) is kept in <data_dir>/monitor/state.json: a me
 and when it is ok again, never every five minutes; a noisy check must hold its new level for two runs first. Once a
 day (`digest_hour`, UTC) one line sums the day. Channels, each optional: a Discord webhook, an SNS topic (the AWS CLI
 with the instance's role) and email through config.yaml's `mail:`. A message no channel took is sent again next run.
+
+Each run, and each silence, also writes the website's status file (<data_dir>/web/status/status.json, web/serve.py's
+--status): until when a ship restarts the worlds (the `world.` checks' silence, which `just ship` sets and lifts) and the
+worlds down outside one, each since when.
 """
 
 from __future__ import annotations
@@ -278,6 +282,23 @@ def silenced(data: Path) -> dict:
     return {p[0]: float(p[1]) for p in pairs if len(p) == 2 and float(p[1]) > time.time()}
 
 
+def publish(cfg: dict, data: Path, state: dict, quiet: dict, incidents: bool = True) -> None:
+    """The website's status file: `updating` (epoch seconds; 0 none), the `world.` silence a ship holds while it restarts
+    the worlds, and `incidents`, each world whose check is at alert (down, or its tick stalled) and not silenced, as
+    {world (its id), since, text}. Written whole and swapped in, so the website never reads half of it."""
+    ids = {w["name"]: w["id"] for w in cfg["worlds"]}
+    down = [{"world": ids[k[6:]], "since": int(v["since"]), "text": "not answering"} for k, v in state.get("levels", {}).items()
+            if incidents and k[6:] in ids and k.startswith("world.") and v["level"] == "alert" and not any(k.startswith(q) for q in quiet)]
+    path = data / "web/status/status.json"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"at": int(time.time()), "updating": int(quiet.get("world.", 0)), "incidents": down}))
+        tmp.replace(path)
+    except OSError:
+        pass  # a host without the website: nothing reads it
+
+
 def changes(rows: list[Row], state: dict, quiet: dict) -> list[str]:
     """What to tell: each check whose level changed (and held for its `hold` runs), once."""
     levels, out, now = state.setdefault("levels", {}), [], time.time()
@@ -397,6 +418,13 @@ def main() -> int:
         (data / "monitor").mkdir(parents=True, exist_ok=True)
         (data / "monitor/silence").write_text("".join(f"{k} {v:.0f}\n" for k, v in keep.items()))
         print("\n".join(f"silenced: {k} until {time.strftime('%Y-%m-%d %H:%MZ', time.gmtime(v))}" for k, v in keep.items()) or "nothing is silenced")
+        # the website hears of a ship at once; a ship's end lists no incident until the next run has looked again (the
+        # levels a run took mid-restart are the ship's)
+        try:
+            levels = json.loads(path.read_text())
+        except (OSError, ValueError):
+            levels = {}
+        publish(cfg, data, levels, keep, incidents=o.mode == "silence")
         return 0
     if o.mode == "test":
         ok = send(cfg, f"{cfg['name']}: a test", f"A test from {socket.gethostname()}: the alerts of {cfg['name']} reach you.")
@@ -424,6 +452,7 @@ def main() -> int:
         print(f"{stamp} digest: {line}")
         if o.dry or send(cfg, f"{cfg['name']} daily: {worst}", line):
             state["digest"], state["day"] = state["today"], {"people": {}, "tick": {}, "restarts": 0}
+    publish(cfg, data, state, quiet)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state))
