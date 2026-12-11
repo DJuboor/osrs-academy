@@ -14,6 +14,11 @@ import java.io.File
  * Time to max (server/data/academy/presets.json, phase 8): each character's time played, in seconds of wall time, kept in its save
  * (the engine's own timePlayed is never counted), and a line in data/logs/live/milestones.jsonl when it reaches 99 in a
  * skill and when it has 99 in all of them, with the preset and dials in force. /api/milestones serves the file.
+ *
+ * Time in a skill (the hiscores' per-skill time): each XP drop credits the time played since the character's last drop
+ * in any skill, at most [GAP_CAP_MS], to every skill gaining on that tick (a melee hit's Attack and Hitpoints each get the
+ * fight's time). Banking and walking between drops count to the skill trained; time past the cap (idle, chatting) and
+ * before a session's first drop counts to none.
  */
 class Telemetry : TickListener {
     override fun tick() {
@@ -32,6 +37,31 @@ class Telemetry : TickListener {
         val file get() = File(ServerConstants.DATA_PATH, "logs/live/milestones.jsonl")
 
         fun played(p: Player): Int = getAttribute(p, PLAYED, 0)
+
+        /** When the time in each skill began to be counted (2026-12-11 UTC): XP from before it has no time. */
+        const val SKILL_TIME_SINCE = 1_796_947_200_000L
+        /** The longest gap between two XP drops that still counts as training: a runecrafting or farming trip's. */
+        const val GAP_CAP_MS = 180_000L
+        /** A skill's time in milliseconds, in the save (key and `academy:skill-ms:<id>` in a save's attributes). */
+        val SKILL_MS = Array(Skills.SKILL_NAME.size) { "/save:academy:skill-ms:$it" }
+        private const val XP_AT = "academy:xp-at"   // the played tick of the last XP drop, this session
+        private const val XP_GAP = "academy:xp-gap" // the time that tick's first drop credited, for the other skills gaining on it
+
+        fun skillMs(p: Player, skill: Int): Long = getAttribute(p, SKILL_MS[skill], 0L)
+
+        /** Skills.addExperience: [skill] gained XP now. */
+        @JvmStatic fun gained(p: Player, skill: Int) {
+            if (p.isArtificial) return
+            val now = ticks(p)
+            val at: Int = getAttribute(p, XP_AT, -1)
+            val ms = when {
+                at == now -> getAttribute(p, XP_GAP, 0L)
+                at < 0 -> 0L
+                else -> minOf((now - at) * ServerConstants.TICK_MS, GAP_CAP_MS)
+            }
+            setAttribute(p, XP_AT, now); setAttribute(p, XP_GAP, ms)
+            if (ms > 0) setAttribute(p, SKILL_MS[skill], skillMs(p, skill) + ms)
+        }
 
         private const val TICKS = "/save:academy:played-ticks"
         /** Ticks played, logged in only: the same on a world of any tick length (an account from before this counter

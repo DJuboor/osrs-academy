@@ -45,7 +45,7 @@ class HiscoresTableTest {
         // Then Attack ranks those with Attack XP, most first, and the fighter only among the bots
         val attack = Hiscores.view(t, 0, Actor.PERSON, 1, 25, null)
         assertEquals(listOf("bob", "alice"), names(attack))
-        assertEquals(mapOf("rank" to 1, "name" to "bob", "level" to 8, "xp" to 7000L, "ai" to 0), (attack["rows"] as List<*>)[0])
+        assertEquals(mapOf("rank" to 1, "name" to "bob", "level" to 8, "xp" to 7000L, "time" to 0L, "ai" to 0), (attack["rows"] as List<*>)[0])
         assertEquals(listOf("rl_fighter"), names(Hiscores.view(t, 0, Actor.BOT, 1, 25, null)))
         // And overall ranks everyone by total level
         assertEquals(listOf("carol", "alice", "bob"), names(Hiscores.view(t, -1, Actor.PERSON, 1, 25, null)))
@@ -62,7 +62,7 @@ class HiscoresTableTest {
         val t = Hiscores.build(dir, emptyList(), emptyMap())
         // Then Dungeoneering has its ranking, and overall counts its level and XP
         val view = Hiscores.view(t, Hiscores.skill("dungeoneering")!!, Actor.PERSON, 1, 25, null)
-        assertEquals(mapOf("rank" to 1, "name" to "delver", "level" to 51, "xp" to 50000L, "ai" to 0), (view["rows"] as List<*>).single())
+        assertEquals(mapOf("rank" to 1, "name" to "delver", "level" to 51, "xp" to 50000L, "time" to 0L, "ai" to 0), (view["rows"] as List<*>).single())
         assertEquals(25, (view["skills"] as List<*>).size - 1)
         val overall = (Hiscores.view(t, -1, Actor.PERSON, 1, 25, null)["rows"] as List<*>).single() as Map<*, *>
         assertEquals(23 + 3 + 51, overall["level"]); assertEquals(52000L, overall["xp"])
@@ -82,6 +82,54 @@ class HiscoresTableTest {
         assertEquals(0, share(0, "old"))
         // And a resident's is all of it by definition
         assertEquals(100, Hiscores.share(resident, 0, null))
+        // And a scripted bot's is none at all, and its time is not counted: it is no AI and has no player
+        val bot = Hiscores.Row("old_miner", Actor.BOT, t.rows[0].levels, t.rows[0].xp, 0)
+        assertNull(Hiscores.share(bot, 0, null)); assertNull(Hiscores.time(bot, -1))
+    }
+
+    /** The owner's character, once logged in by the agent layer for a test, stayed a resident and read 100% AI. */
+    @Test fun aCharacterSeenAtTheClientIsNeverAResident() {
+        TestUtils.getMockPlayer("clientpat").use { p ->
+            platform.live.Academy.live(p)
+            platform.live.Academy.sawAgent("clientpat")
+            assertEquals("person", platform.live.Academy.kind("clientpat"))
+            assertEquals(Actor.PERSON, Hiscores.who("clientpat", Actor.RESIDENT))
+        }
+    }
+
+    @Test fun aRowSaysTheTimePlayedAndTheTimeInEachSkill() {
+        // Given a save that has played an hour, 20 minutes of it in Attack
+        val dir = Files.createTempDirectory("hs").toFile()
+        File(dir, "timed.json").writeText("""{"skills":[{"id":"0","static":"10","experience":"1200.0"}],"attributes":[""" +
+            """{"type":"int","key":"academy:played-s","value":"3600"},{"type":"long","key":"academy:skill-ms:0","value":"1200000"}]}""")
+        val t = Hiscores.build(dir, emptyList(), emptyMap())
+        fun time(skill: Int) = ((Hiscores.view(t, skill, Actor.PERSON, 1, 25, null)["rows"] as List<*>).single() as Map<*, *>)["time"]
+        // Then overall says the hour and Attack its 20 minutes
+        assertEquals(3600L, time(-1)); assertEquals(1200L, time(0))
+        // And the cache file keeps both
+        val cache = File(dir, "cache/hiscores.tsv")
+        Hiscores.write(cache, t.rows)
+        val read = Hiscores.read(cache)["timed"]!!
+        assertEquals(3600L, read.played); assertEquals(1200L, read.skillSeconds[0])
+    }
+
+    @Test fun anXpDropCreditsTheTimeSinceTheLastToEverySkillGainingOnThatTick() {
+        TestUtils.getMockPlayer("timepat").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            val tick = core.ServerConstants.TICK_MS
+            fun at(ticks: Int) = core.api.setAttribute(p, "/save:academy:played-ticks", ticks)
+            fun ms(skill: Int) = platform.scaling.Telemetry.skillMs(p, skill)
+            // Given a session's first drop, which has nothing before it to count
+            at(100); p.skills.addExperience(Skills.ATTACK, 10.0)
+            assertEquals(0L, ms(Skills.ATTACK))
+            // When ten ticks later a hit gives Attack and Hitpoints XP together
+            at(110); p.skills.addExperience(Skills.ATTACK, 10.0); p.skills.addExperience(Skills.HITPOINTS, 10.0)
+            // Then each gets the ten ticks
+            assertEquals(10 * tick, ms(Skills.ATTACK)); assertEquals(10 * tick, ms(Skills.HITPOINTS))
+            // And a drop after a long idle counts only up to the cap
+            at(110 + (10 * platform.scaling.Telemetry.GAP_CAP_MS / tick).toInt()); p.skills.addExperience(Skills.ATTACK, 10.0)
+            assertEquals(10 * tick + platform.scaling.Telemetry.GAP_CAP_MS, ms(Skills.ATTACK))
+        }
     }
 
     /** A player's own AI playing their character with no client made them a resident, all their XP the AI's. */

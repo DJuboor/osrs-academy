@@ -2,6 +2,11 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n).toLocaleString('en-US');
+// a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is N/A
+const spent = s => s == null ? 'N/A' : s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
+    : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
+// an AI share in percent; null (a scripted bot's: it is no AI) is N/A
+const share = ai => ai == null ? 'N/A' : ai + '%';
 const shown = name => String(name).replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const get = async url => { const r = await fetch(url); return [r.status, await r.json().catch(() => ({}))]; };
 const page = document.body.dataset.page;
@@ -562,12 +567,12 @@ function hiscores() {
         if (st.board !== board) return;
         table.className = wealth ? 'wealth' : '';
         $('#hs-title').textContent = wealth ? 'Richest players' : st.skill;
-        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', '<abbr title="The share of this character\'s XP gained with an AI at the controls">% AI</abbr>'] : ['Rank', 'Name', 'Level', 'XP', '<abbr title="The share of this XP gained with an AI at the controls">% AI</abbr>']);
+        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', '<abbr title="The share of this character\'s XP gained with an AI at the controls">% AI</abbr>'] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : 'Time spent training this skill'}">Time</abbr>`, '<abbr title="The share of this XP gained with an AI at the controls">% AI</abbr>']);
         if (status !== 200) return fail(d);
         st.world = d.world; st.page = d.page; mark();
         const hl = st.name.trim().toLowerCase().replace(/ /g, '_');
         tbody.innerHTML = d.rows.map(r => `<tr class="${r.name === hl ? 'hl' : ''}"><td>${fmt(r.rank)}</td><td>${profile(r.name, d.world)}</td>`
-            + (wealth ? `<td>${fmt(r.wealth)} gp</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${r.ai || 0}%</td>` : `<td>${fmt(r.level)}</td><td>${fmt(r.xp)}</td><td>${r.ai || 0}%</td>`) + '</tr>').join('');
+            + (wealth ? `<td>${fmt(r.wealth)} gp</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai)}</td>` : `<td>${fmt(r.level)}</td><td>${fmt(r.xp)}</td><td>${spent(r.time)}</td><td>${share(r.ai)}</td>`) + '</tr>').join('');
         msg.className = 'msg' + (st.name && !d.found ? ' bad' : '');
         msg.textContent = st.name && !d.found ? `${shown(st.name)} is not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody is ranked here yet.';
         pager.hidden = d.pages <= 1;
@@ -595,13 +600,14 @@ async function player() {
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
     // alone; a resident's or a bot's is all of it
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    const pct = (ai, n) => ai ? ai + '%' : n > 0 ? '<1%' : '-';
+    const pct = (ai, n) => ai == null ? 'N/A' : ai ? ai + '%' : n > 0 ? '<1%' : '-';
     const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);
     $('#pl-sub').textContent = [who, d.combat ? 'Combat level ' + d.combat : '', d.questPoints != null ? fmt(d.questPoints) + ' quest points' : '',
         d.aiXp && !who ? `${short(d.aiXp)} XP (${pct(d.ai, d.aiXp)}) with an AI at the controls, counted since ${day(d.aiSince)}`
             : d.ai ? d.ai + '% of XP with an AI at the controls' : ''].filter(Boolean).join(' · ');
+    if (d.timeSince) $('#pl-skills abbr').title = `Overall: time played. A skill: time spent training it, counted since ${day(d.timeSince)}`;
     $('tbody', $('#pl-skills')).innerHTML = d.skills.map(s => `<tr><td><a href="/hiscores?${new URLSearchParams({ world: d.world, skill: s.skill, name: d.name })}">`
-        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${pct(s.ai, s.aiXp)}</td></tr>`).join('');
+        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${spent(s.time)}</td><td>${pct(s.ai, s.aiXp)}</td></tr>`).join('');
     const w = d.wealth || {};
     $('#pl-worth').textContent = fmt(w.value || 0) + ' gp';
     $('#pl-worth-rank').textContent = [w.rank ? `rank ${fmt(w.rank)} among the richest` : '', w.exchange ? fmt(w.exchange) + ' gp of it on the Grand Exchange' : ''].filter(Boolean).join(', ');
