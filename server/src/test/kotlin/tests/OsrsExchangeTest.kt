@@ -211,7 +211,8 @@ import java.io.File
     @Test fun theLabWindowShowsTheExamineTextUnderTheName() {
         player("ge-examine").use { p ->
             setVarp(p, OsrsExchange.VARP, 1)
-            assertEquals(itemDefinition(Items.LOBSTER_379).examine, OsrsExchange.itemText(p, Items.LOBSTER_379, false))
+            assertEquals(itemDefinition(Items.LOBSTER_379).examine, OsrsExchange.itemText(p, Items.LOBSTER_379, true))
+            assertEquals("${itemDefinition(Items.LOBSTER_379).examine}<br>Buy limit: 10000 of 10000 left", OsrsExchange.itemText(p, Items.LOBSTER_379, false), "a buy says its limit")
         }
     }
 

@@ -318,26 +318,29 @@ object BotMarket {
         if (offer.offeredValue < ask || !alwaysSells(offer.itemID)) return
         run {
             // the bots always have it, at their ask; the buyer gets back what they bid over it
-            val n = offer.amountLeft
+            val n = BuyLimit.allow(offer, offer.amountLeft)
+            if (n < 1) return
             offer.completedAmount += n
+            BuyLimit.bought(offer, n)
             offer.addWithdrawItem(offer.itemID, n)
             offer.addWithdrawItem(995, n * (offer.offeredValue - ask))
             offer.totalCoinExchange += n * ask
             History.trade(offer.itemID, n, ask, sellerBot = true, buyerBot = false)
             CoinFlow.outOfUid(offer.playerUID, "ge_bots", n.toLong() * ask)
-            offer.offerState = OfferState.COMPLETED
+            if (offer.amountLeft < 1) offer.offerState = OfferState.COMPLETED
             offer.update()
             Repository.uid_map[offer.playerUID]?.let { GrandExchangeRecords.getInstance(it).apply { visualizeRecords(); updateNotification = true } }
         }
     }
 
-    /** Once a minute: every open player offer meets the bots again (their stock restocks; their buying cap renews). */
+    /** Once a minute: every open player offer meets the bots again (their stock restocks; their buying cap renews), and a bid the market as a whole. */
     fun pass() {
         GEDB.run { conn -> conn.prepareStatement("DELETE FROM bot_caps WHERE since <= ?").apply { setLong(1, platform.clock.GameClock.millis() - HOUR); executeUpdate() } }
         for (offer in GrandExchange.getValidOffers()) {
             if (offer.amountLeft < 1) continue
             // under GrandExchange.LOCK: as it is now, not as listed at the pass's start; collected or aborted since, it is skipped
-            try { synchronized(GrandExchange.LOCK) { if (offer.refresh() && offer.isActive) { if (offer.sell) buyFrom(offer) else sellTo(offer) } } }
+            // a bid meets the whole market again, the players' sales too: what its buy limit (BuyLimit) held back buys once its window resets
+            try { synchronized(GrandExchange.LOCK) { if (offer.refresh() && offer.isActive) { if (offer.sell) buyFrom(offer) else GrandExchange.match(offer.uid) } } }
             catch (e: Exception) { log(BotMarket::class.java, Log.ERR, "bot market: offer ${offer.uid}: ${e.message}") }
         }
     }

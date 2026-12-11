@@ -602,7 +602,8 @@ async function player() {
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
     const pct = (ai, n) => ai == null ? 'N/A' : ai ? ai + '%' : n > 0 ? '<1%' : '-';
     const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);
-    $('#pl-sub').textContent = [who, d.combat ? 'Combat level ' + d.combat : '', d.questPoints != null ? fmt(d.questPoints) + ' quest points' : '',
+    // levels a staff command set: the character is on no board, its page says why
+    $('#pl-sub').textContent = [who, d.ironman ? 'Ironman' : '', d.staffSet ? 'Levels set by staff: not ranked' : '', d.combat ? 'Combat level ' + d.combat : '', d.questPoints != null ? fmt(d.questPoints) + ' quest points' : '',
         d.aiXp && !who ? `${short(d.aiXp)} XP (${pct(d.ai, d.aiXp)}) with an AI at the controls, counted since ${day(d.aiSince)}`
             : d.ai ? d.ai + '% of XP with an AI at the controls' : ''].filter(Boolean).join(' · ');
     if (d.timeSince) $('#pl-skills abbr').title = `Overall: time played. A skill: time spent training it, counted since ${day(d.timeSince)}`;

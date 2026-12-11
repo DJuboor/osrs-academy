@@ -60,7 +60,8 @@ object GEDB {
         "bot_caps" to "CREATE TABLE bot_caps(who TEXT, item_id INTEGER, since INTEGER, amount INTEGER, PRIMARY KEY (who, item_id))",
         "guide_day" to "CREATE TABLE guide_day(item_id INTEGER PRIMARY KEY, day INTEGER, anchor INTEGER)",
         "guide_pairs" to "CREATE TABLE guide_pairs(item_id INTEGER, a INTEGER, b INTEGER, time INTEGER, PRIMARY KEY (item_id, a, b))",
-        "guide_seasoned" to "CREATE TABLE guide_seasoned(uid INTEGER PRIMARY KEY)"
+        "guide_seasoned" to "CREATE TABLE guide_seasoned(uid INTEGER PRIMARY KEY)",
+        "buy_limits" to platform.market.BuyLimit.TABLE // academy: each account's buy limit window per item
     ).apply { putAll(platform.market.History.TABLES) } // academy: the market's history, trades and days
 
     private fun populateInitialPriceIndex()

@@ -296,8 +296,13 @@ object Economy {
             if (o.sell) "offer refused: you do not carry $quantity ${ItemDefinition.forId(id).name} (noted or not): an offer sells from your inventory, not your bank"
             else "offer refused: $quantity at $price each is ${quantity.toLong() * price} coins and you carry ${p.inventory.getAmount(995)}: an offer is paid from your inventory, not your bank")
         if (r != StockMarket.OfferConfirmResult.Success) throw ToolError("offer refused: $r")
-        return mapOf("slot" to slot, "item" to ItemDefinition.forId(id).name, "side" to if (o.sell) "sell" else "buy", "quantity" to quantity, "price" to price)
+        return mapOf("slot" to slot, "item" to ItemDefinition.forId(id).name, "side" to if (o.sell) "sell" else "buy", "quantity" to quantity, "price" to price) +
+            buyLimit(p, o)
     }
+
+    /** A buy's limit (platform.market.BuyLimit): how many more this account may buy and the minutes until its window resets; what is over waits. */
+    private fun buyLimit(p: Player, o: GrandExchangeOffer): Map<String, Any?> =
+        if (o.sell) emptyMap() else platform.market.BuyLimit.status(p.details.uid, o.itemID).takeIf { it.isNotEmpty() }?.let { mapOf("buyLimit" to it) } ?: emptyMap()
 
     fun status(p: Player): List<Map<String, Any?>> {
         val records = GrandExchangeRecords.getInstance(p)
@@ -305,7 +310,7 @@ object Economy {
             val o = records.getOffer(i) ?: return@mapNotNull null
             mapOf("slot" to i, "side" to if (o.sell) "sell" else "buy", "item" to ItemDefinition.forId(o.itemID).name, "quantity" to o.amount,
                 "price" to o.offeredValue, "traded" to o.completedAmount, "coins" to o.totalCoinExchange, "state" to o.offerState.name.lowercase(),
-                "collect" to o.withdraw.filterNotNull().map { "${it.name} x${it.amount}" })
+                "collect" to o.withdraw.filterNotNull().map { "${it.name} x${it.amount}" }) + buyLimit(p, o)
         }
     }
 

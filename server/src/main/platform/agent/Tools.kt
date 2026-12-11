@@ -638,7 +638,7 @@ object Tools {
             val r = game { Economy.shopSell(a.player!!, args["item"].toString(), n(args, "amount") ?: 1) }
             game { status(a, a.player!!, a.log.last) } + mapOf("transaction" to r)
         },
-        Tool("ge_offer", "Grand Exchange: place a buy or sell offer in a free slot (6 per player). Stand by a Grand Exchange clerk or booth (Varrock). Buying takes quantity x price coins from the inventory; selling takes the items (noted or not). Offers match other players' and the bots' offers; collect what traded with ge_collect.",
+        Tool("ge_offer", "Grand Exchange: place a buy or sell offer in a free slot (6 per player). Stand by a Grand Exchange clerk or booth (Varrock). Buying takes quantity x price coins from the inventory; selling takes the items (noted or not). Offers match other players' and the bots' offers; collect what traded with ge_collect. A buy fills up to the item's buy limit every 4 hours (buyLimit: left, resetsInMinutes); the rest waits for the reset.",
             player + mapOf("side" to str("buy or sell"), "item" to str("item name"), "quantity" to int("how many"), "price" to int("coins per item")), listOf("player", "side", "item", "quantity", "price")) { args ->
             val a = need(args)
             game { Economy.offer(a.player!!, args["side"].toString(), args["item"].toString(), n(args, "quantity")!!, n(args, "price")!!) } + game { status(a, a.player!!, a.log.last) }
@@ -646,7 +646,7 @@ object Tools {
         Tool("duel_standings", "The Duel Arena's standings: the RL champions in the lobby (who, their kit and label such as \"Tribrid · 1505\", the tile each stands on in the row along the lobby's wall, weakest first, what they play, their rating, the styles allowed, how to challenge them), the best-rated fighters of each kind of duel, and your own rating and rank. Every finished duel counts; beat a fighter rated above you to rise.", player, listOf("player")) { args ->
             val a = need(args); game { platform.live.Leaders.standings(a.player) }
         },
-        Tool("ge_status", "Grand Exchange: your offer slots (side, item, quantity, price, how many traded, coins, state) and what waits to be collected. Works anywhere.", player, listOf("player")) { args ->
+        Tool("ge_status", "Grand Exchange: your offer slots (side, item, quantity, price, how many traded, coins, state, a buy's buyLimit) and what waits to be collected. Works anywhere.", player, listOf("player")) { args ->
             val a = need(args); mapOf("slots" to game { Economy.status(a.player!!) }) + game { Economy.draft(a.player!!) }
         },
         Tool("ge_abort", "Grand Exchange: abort the offer in a slot; what is left waits to be collected.", player + mapOf("slot" to int("slot 0-7")), listOf("player", "slot")) { args ->
@@ -1176,8 +1176,8 @@ object Tools {
                 }
             }
         },
-        Tool("hiscores", "The hiscores, as the website shows them: one page of a ranking (overall, a skill's, or Wealth), among everyone or people, residents or bots alone, each row with its rank, name, level and XP (or wealth) and ai, the percent of that XP an AI gained. `name` gives the page that character is on and its rank as found. Rebuilt every five minutes. Works anywhere.",
-            mapOf("skill" to str("Overall (default), a skill's name, or Wealth"), "who" to str("all (default), person, resident or bot"), "page" to int("default 1"), "size" to int("rows a page, default 25, at most 50"), "name" to str("a character to find")), emptyList()) { args ->
+        Tool("hiscores", "The hiscores, as the website shows them: one page of a ranking (overall, a skill's, or Wealth), among everyone or people, residents, bots or ironmen alone, each row with its rank, name, level and XP (or wealth) and ai, the percent of that XP an AI gained. `name` gives the page that character is on and its rank as found. Rebuilt every five minutes. Works anywhere.",
+            mapOf("skill" to str("Overall (default), a skill's name, or Wealth"), "who" to str("all (default), person, resident, bot or ironman"), "page" to int("default 1"), "size" to int("rows a page, default 25, at most 50"), "name" to str("a character to find")), emptyList()) { args ->
             val skill = platform.live.Hiscores.skill(args["skill"]?.toString()) ?: throw ToolError("skill: Overall, Wealth or a skill's name")
             val who = args["who"]?.toString()?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: platform.live.Hiscores.EVERYONE
             if (who !in platform.live.Hiscores.WHO) throw ToolError("who: ${platform.live.Hiscores.WHO.joinToString()}")

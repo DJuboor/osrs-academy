@@ -71,6 +71,17 @@ def test_a_ranking_is_asked_of_its_world_once_and_only_with_known_parameters():
     assert site.hiscores({"world": "7"})[0] == 404
 
 
+def test_the_ironman_board_is_a_tab_asked_of_the_world_as_who_ironman():
+    # Given the hiscores page and a world with a table
+    page = (serve.HERE / "pages/hiscores.html").read_text()
+    world = World({"http://normal/api/hiscores/table": (200, {"rows": [], "page": 1})})
+    # When a visitor picks the Ironmen tab
+    assert '<button data-who="ironman">Ironmen</button>' in page
+    serve.Site(CONFIG, fetch=world).hiscores({"world": "5", "who": "ironman"})
+    # Then the world is asked for its ironman board
+    assert [c[0] for c in world.calls] == ["http://normal/api/hiscores/table?who=ironman"]
+
+
 def test_a_world_without_rankings_is_listed_but_never_asked_for_one():
     # Given Beta, a test world the config lists without boards
     world = World({"http://beta/api/hiscores/table": (200, {"rows": []})})

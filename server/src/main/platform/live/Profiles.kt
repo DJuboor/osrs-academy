@@ -16,8 +16,9 @@ import java.io.File
  * the bank's [BANK_TOP] most valuable stacks), boss kill counts, the collection log's obtained items and the Standard
  * quest speedruns' best times. Only what a hiscores page may show: never a whole bank, a position, an email or a run's kit.
  * A player may keep their bank private (`/bankprivacy`, [BANK_PRIVATE]; an opt-out): their page then
- * has no bank's best and no stack from the bank, and says so; their wealth and its rank stand. A character the table does
- * not hold (a new account before its first build) has no page.
+ * has no bank's best and no most valuable stacks, and says so; their wealth and its rank stand. A character whose levels
+ * a staff command set ([STAFF_SET]) keeps its page, marked, with no ranks. A character the table does not hold (a new
+ * account before its first build) has no page.
  */
 object Profiles {
     const val BANK_TOP = 8
@@ -25,6 +26,15 @@ object Profiles {
     const val BANK_PRIVATE = "/save:academy:hiscores:bank-private"
 
     fun bankPrivate(p: Player): Boolean = p.getAttribute(BANK_PRIVATE, false)
+
+    /** Set for good when a staff command (::max, ::setlevel, ::addxp, ::noobme) sets the character's levels or XP: it
+     *  leaves every hiscores board. Saved with the character. */
+    const val STAFF_SET = "/save:academy:hiscores:staff-set"
+
+    fun staffSet(p: Player): Boolean = p.getAttribute(STAFF_SET, false)
+
+    /** [p]'s levels were set by a staff command. */
+    @JvmStatic fun markStaffSet(p: Player) = p.setAttribute(STAFF_SET, true)
 
     /** What the table does not hold: the character as it is now, its kill counts by boss and its collection log (item to count). */
     class Details(val char: Academy.Char, val kills: Map<String, Int>, val log: Map<Int, Int>)
@@ -82,8 +92,8 @@ object Profiles {
         val worn = c?.let { ch -> Academy.gear(ch, wornOnly = true).filter { it["id"] != null }.map { g -> g + ("value" to Hiscores.item(g["id"] as Int, 1, t.guides)["value"]) } }
         val private = c?.bankPrivate == true
         val bank = c?.takeIf { !private }?.let { ch -> Hiscores.top(ch.bank, t.guides, BANK_TOP).map { (id, n) -> Hiscores.item(id, n, t.guides) } }
-        // the table's top stacks are as of its build: a player who has just hidden their bank is read again
-        val top = if (private) Hiscores.shown(c!!, t.guides, Hiscores.TOP) else r.top
+        // the table's top stacks are as of its build: a player who has just hidden their bank shows none at once
+        val top = if (private) emptyList() else r.top
         val log = details?.log.orEmpty()
         fun byAi(item: Int) = aiItems[item.toString()] ?: 0
         val categories = CollectionLog.CATEGORIES.mapNotNull { cat ->
@@ -93,7 +103,7 @@ object Profiles {
         }
         return mapOf(
             // never whether it is online: polled, it would time a player-killer's or scammer's approach
-            "name" to r.name, "who" to r.who, "at" to t.at, "tickMs" to core.ServerConstants.TICK_MS,
+            "name" to r.name, "who" to r.who, "ironman" to r.ironman, "staffSet" to r.staffSet, "at" to t.at, "tickMs" to core.ServerConstants.TICK_MS,
             "combat" to c?.let(Academy::combat), "questPoints" to c?.questPoints,
             "skills" to skills, "ai" to Hiscores.share(r, -1, ai), "aiXp" to (ai?.sum() ?: 0.0).toLong(), "aiSince" to Copilot.xpSince, "timeSince" to platform.scaling.Telemetry.SKILL_TIME_SINCE,
             "wealth" to mapOf("value" to t.wealth(r), "exchange" to t.exchange(r), "rank" to rank(Hiscores.BY_WEALTH),
@@ -114,8 +124,8 @@ class HiscoresPrivacyCommands : core.api.Commands {
         PlayerCommands.register("bankprivacy", "/bankprivacy", "hide your bank from the hiscores, or show it again") { player, _ ->
             val hide = !Profiles.bankPrivate(player)
             player.setAttribute(Profiles.BANK_PRIVATE, hide)
-            player.sendMessage(if (hide) "Your bank is now hidden from the hiscores: your page shows only what you wear and carry."
-                else "Your bank is now shown on the hiscores again.")
+            player.sendMessage(if (hide) "Your bank and your most valuable items are now hidden from the hiscores: your page shows only what you wear."
+                else "Your bank and your most valuable items are now shown on the hiscores again.")
         }
     }
 }
