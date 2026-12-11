@@ -11,11 +11,11 @@ document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.big');
     if (b) b.textContent = b.textContent === b.dataset.short ? b.title : b.dataset.short;
 });
-// a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is N/A
-const spent = s => s == null ? 'N/A' : s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
+// a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is -
+const spent = s => s == null || s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
     : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
-// an AI share in percent; null (a scripted bot's: it is no AI) is N/A
-const share = ai => ai == null ? 'N/A' : ai + '%';
+// an AI share in percent; null (a scripted bot's: it is no AI) is -
+const share = ai => ai == null ? '-' : ai + '%';
 const shown = name => String(name).replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const get = async url => { const r = await fetch(url); return [r.status, await r.json().catch(() => ({}))]; };
 const page = document.body.dataset.page;
@@ -608,7 +608,7 @@ function hiscores() {
         if (st.board !== board) return;
         table.className = wealth ? 'wealth' : '';
         $('#hs-title').textContent = wealth ? 'Richest players' : st.skill;
-        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', '<abbr title="The share of this character\'s XP gained with an AI at the controls">% AI</abbr>'] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : 'Time spent training this skill'}">Time</abbr>`, '<abbr title="The share of this XP gained with an AI at the controls">% AI</abbr>']);
+        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', '<abbr title="The share of this character\'s XP gained with an AI at the controls">% AI</abbr>'] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : st.skill === 'Dungeoneering' ? 'Time spent training to 120: XP past it counts, its time does not' : 'Time spent training to 99: XP past it counts, its time does not'}">Time</abbr>`, '<abbr title="The share of this XP gained with an AI at the controls">% AI</abbr>']);
         if (status !== 200) return fail(d);
         st.world = d.world; st.page = d.page; mark();
         const hl = st.name.trim().toLowerCase().replace(/ /g, '_');
@@ -641,7 +641,7 @@ async function player() {
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
     // alone; a resident's or a bot's is all of it
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    const pct = (ai, n) => ai == null ? 'N/A' : ai ? ai + '%' : n > 0 ? '<1%' : '-';
+    const pct = (ai, n) => ai == null ? '-' : ai ? ai + '%' : n > 0 ? '<1%' : '-';
     const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);
     // levels a staff command set: the character is on no board, its page says why
     $('#pl-sub').textContent = [who, d.ironman ? 'Ironman' : '', d.staffSet ? 'Levels set by staff: not ranked' : '', d.combat ? 'Combat level ' + d.combat : '', d.questPoints != null ? fmt(d.questPoints) + ' quest points' : '',
