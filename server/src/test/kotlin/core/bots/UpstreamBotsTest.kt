@@ -54,6 +54,19 @@ class UpstreamBotsTest {
 
     private fun dragonKiller(at: Location) = start(GreenDragonKiller(CombatStyle.MELEE), CombatBotAssembler().assembleMeleeDragonBot(CombatBotAssembler.Tier.MED, at))
 
+    /** A ranged bot held Integer.MAX_VALUE bolts or arrows: 2.15B gp on the richest board, at the stack's limit; and asking for a crossbow gave a bow. */
+    @Test
+    fun a_crossbow_bots_bolts_are_an_ordinary_stack() {
+        for (crossbow in listOf(true, false)) {
+            val bot = CombatBotAssembler().assembleRangedBot(CombatBotAssembler.Tier.MED, Location(3222, 3218, 0), crossbow = crossbow)
+            try {
+                val ammo = bot.equipment.get(core.game.container.impl.EquipmentContainer.SLOT_ARROWS)
+                assertEquals(if (crossbow) org.rs09.consts.Items.BRONZE_BOLTS_877 else org.rs09.consts.Items.BRONZE_ARROW_882, ammo?.id, "crossbow=$crossbow")
+                assertTrue(ammo!!.amount <= 100_000, "ammo: ${ammo.amount}")
+            } finally { AIPlayer.deregister(bot.uid) }
+        }
+    }
+
     @Test
     fun a_dragon_killer_on_its_way_to_the_exchange_goes_through_the_underwall_tunnel() {
         // where all six of the dev world's dragon killers stood for good, a tile short of a tile nobody can stand on

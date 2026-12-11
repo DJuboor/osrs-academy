@@ -53,7 +53,7 @@ class CombatBotAssembler {
         val bot = CombatBot(location)
 
         generateStats(bot, tier, Skills.RANGE, Skills.DEFENCE)
-        gearRangedBot(bot, (crossbow ?: (Random().nextInt() % 2)) == 0)
+        gearRangedBot(bot, crossbow ?: Random().nextBoolean())
         return bot
     }
 
@@ -172,8 +172,8 @@ class CombatBotAssembler {
         equipHighest(bot, CAPE)
         equipHighest(bot, NGLOVES)
         equipHighest(bot, NRBOOTS)
-        if(crossbow == true) { equipHighest(bot,CROSSBOWS); equipHighest(bot,MELEE_SHIELD); bot.equipment.add(Item(Items.BRONZE_BOLTS_877,Integer.MAX_VALUE),13,false,false) }
-        else {equipHighest(bot, BOWS); bot.equipment.add(Item(Items.BRONZE_ARROW_882,Integer.MAX_VALUE),13,false,false) }
+        if(crossbow == true) { equipHighest(bot,CROSSBOWS); equipHighest(bot,MELEE_SHIELD); bot.equipment.add(Item(Items.BRONZE_BOLTS_877,100000),13,false,false) }
+        else {equipHighest(bot, BOWS); bot.equipment.add(Item(Items.BRONZE_ARROW_882,100000),13,false,false) }
         bot.equipment.refresh()
     }
 
