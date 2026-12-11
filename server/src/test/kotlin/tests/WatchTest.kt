@@ -184,6 +184,9 @@ class WatchTest {
             c.producer = core.net.producer.LoginEventProducer()
             val buf = ByteBuffer.wrap(bytes.copyOf().also { it[0] = op.toByte() })
             LoginReadEvent(c, buf).read(c, buf)
+            // the block is opened on the login pool: its reply comes from there
+            val until = System.currentTimeMillis() + 5_000
+            while (c.replies.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(20)
             assertEquals(listOf<Any>(AuthResponse.InvalidCredentials), c.replies, "opcode $op")
         }
     }
