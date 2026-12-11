@@ -419,7 +419,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         }
 
         /** Null if [p] may go in, else why not: anything carried or worn but the ring, or a follower. */
-        fun canEnter(p: Player): String? = when {
+        fun canEnter(p: Player): String? = platform.live.Update.refusal("dungeon floors") ?: when {
             (p.inventory.toArray() + p.equipment.toArray()).any { it != null && !KinshipClasses.isRing(it.id) } ->
                 "You must bank everything but your ring of kinship before entering Daemonheim."
             p.familiarManager.hasFamiliar() || p.familiarManager.hasPet() -> "You can't take a follower into Daemonheim."

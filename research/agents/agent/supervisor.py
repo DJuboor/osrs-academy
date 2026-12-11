@@ -21,6 +21,7 @@ from typing import Any
 from agent.auth import home
 
 RESTART_S, MAX_RESTARTS = 30, 5
+HEALTHY_S = 600  # a run this long before it crashed was healthy: its restarts count again from none
 IDLE_EXIT_S = 300
 
 
@@ -111,6 +112,10 @@ class Supervisor:
                     continue
                 if not a.exited:
                     a.exited = now
+                    if now - a.started >= HEALTHY_S:
+                        a.restarts = (
+                            0  # a crash after a healthy stretch (a world's restart) is not a crash loop
+                        )
                 crashed = (
                     a.proc is not None and a.proc.returncode not in (0, -signal.SIGTERM) and not a.stopping
                 )

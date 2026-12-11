@@ -22,6 +22,7 @@ import platform.agent.Driver
 import platform.agent.Fights
 import platform.agent.Mcp
 import platform.agent.PlayerMcp
+import platform.agent.Restart
 import platform.live.Access
 import java.io.File
 import java.net.HttpURLConnection
@@ -575,6 +576,34 @@ class PlayerMcpTest {
             while (Copilot.session("pmgone")?.state != "stopped" && System.currentTimeMillis() < until) Thread.sleep(20)
             assertEquals("stopped", Copilot.session("pmgone")?.state)
             assertNull(Agents.get("pmgone"))
+        }
+    }
+
+    /** A restart (an update's zero): an AI's parked wait is answered, not dropped, and its next call is told to come
+     *  back; once the world is back, its player's client rejoining finds the co-pilot running again on the same goal. */
+    @Test fun aCopilotSessionAndAParkedWaitRideARestart() {
+        val token = McpTokens.issue("pmride", "")!!
+        val other = McpTokens.issue("pmridew", "")!!
+        TestUtils.getMockPlayer("pmride").use { p ->
+            driven(p, token, "mining copper")
+            TestUtils.getMockPlayer("pmridew").use { _ ->
+                val parked = CompletableFuture.supplyAsync { wait(other, 30) }
+                Thread.sleep(400); assertFalse(parked.isDone, "it waits for its player")
+                Restart.stopping()
+                assertEquals(Restart.MESSAGE, parked.get(5, java.util.concurrent.TimeUnit.SECONDS)["message"])
+                assertEquals(Restart.MESSAGE, (JSONValue.parse(call(token, "observe")) as Map<*, *>)["message"])
+            }
+        }
+        // the old world's client left with it: its session ended there
+        until { Copilot.session("pmride")?.state == "stopped" }
+        Restart.restore()
+        assertFalse(File(core.ServerConstants.DATA_PATH, "academy/ai-restart.json").exists(), "read once")
+        TestUtils.getMockPlayer("pmride").use { p ->
+            until { Copilot.session("pmride")?.state == "running" }
+            val s = Copilot.session("pmride")!!
+            assertTrue(s.own); assertEquals("mining copper", s.goal)
+            assertEquals("resumed: continue mining copper", wait(token)["next"])
+            Copilot.command(p, "stop")
         }
     }
 }

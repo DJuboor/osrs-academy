@@ -115,7 +115,8 @@ object CastleWarsGame {
         }
         ticksLeft--
         if (ticksLeft % ticksPerMinute == 0) refreshClocks()
-        if (ticksLeft <= 0) startGame()
+        // no new game while an update's countdown runs: the waiting rooms wait another minute
+        if (ticksLeft <= 0) { if (platform.live.Update.draining()) ticksLeft = ticksPerMinute else startGame() }
     }
 
     /** Varp 380 is the minutes shown by the lobby overlay (57) and the team overlays (58, 59). */

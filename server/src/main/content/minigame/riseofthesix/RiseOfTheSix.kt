@@ -899,6 +899,7 @@ object RiseOfTheSix {
         override fun defineListeners() {
             configure()
             on(WELL, IntType.SCENERY, "jump-in") { player, _ ->
+                if (platform.live.Update.refuse(player, "boss fights")) return@on true
                 val f = enter(player) ?: return@on true
                 sendMessage(player, if (f.players.size + f.below.size == 1) "You jump down into the dark below the Barrows." else "You jump down after your team.")
                 return@on true

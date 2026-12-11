@@ -4,6 +4,7 @@ import TestUtils
 import core.ServerConstants
 import core.game.system.SystemManager
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import platform.live.Update
@@ -11,6 +12,9 @@ import platform.live.Update
 /** `just ship`'s countdown (platform.live.Update): only real players hold a ship to the engine's two-minute timer. */
 class UpdateTest {
     companion object { init { TestUtils.preTestSetup() } }
+
+    /** The countdown called off: the state is back to active, though the engine's worker, which a JVM starts once, may refuse to start again. */
+    private fun cancel() = try { SystemManager.getUpdater().cancel() } catch (_: IllegalThreadStateException) {}
 
     @Test fun botsResidentsAndArenaFightersAreNotRealPlayers() {
         TestUtils.getMockPlayer("upd_person").use { person ->
@@ -48,7 +52,49 @@ class UpdateTest {
                 assertEquals(120, Update.countdown(120, "the friends' client"))
                 assertTrue(SystemManager.isUpdating())
                 assertEquals((120_000 / ServerConstants.TICK_MS).toInt(), SystemManager.getUpdater().delay)
-            } finally { SystemManager.getUpdater().cancel() }
+            } finally { cancel() }
+        }
+    }
+
+    /** While the countdown runs no new floor, boss fight or round starts: each one's way in says why. */
+    @Test fun noNewFloorOrBossFightStartsWhileTheCountdownRuns() {
+        TestUtils.getMockPlayer("upd_entry").use { p ->
+            assertNull(Update.refusal("dungeon floors"))
+            try {
+                assertEquals(120, Update.countdown(120, "drain"))
+                assertEquals("A system update is coming: no new dungeon floors until it's done.", content.minigame.dungeoneering.Dungeon.canEnter(p))
+                assertTrue(Update.refuse(p, "boss fights"))
+            } finally { cancel() }
+            assertTrue(content.minigame.dungeoneering.Dungeon.canEnter(p)?.startsWith("A system update") != true, "after it, the floor's own checks only")
+        }
+    }
+
+    /** A person inside a boss fight holds the countdown at a minute or more, two minutes at a time, never past ten
+     *  minutes from its start; once they are out it runs on. */
+    @Test fun theCountdownWaitsForThoseInsideUpToItsCap() {
+        TestUtils.getMockPlayer("upd_inside").use { p ->
+            p.location = content.boss.instances.BossInstances.room("graardor").inside
+            assertEquals("a boss fight", Update.inside(p))
+            val u = SystemManager.getUpdater()
+            fun left(seconds: Int) { u.ticksPassed = u.delay - (seconds * 1000L / ServerConstants.TICK_MS).toInt() }
+            try {
+                Update.countdown(120, "drain")
+                val t0 = System.currentTimeMillis()
+                Update.tick(t0)
+                assertTrue(Update.remaining() in 110..120, "above the hold: untouched")
+                left(30); Update.tick(t0 + 90_000)
+                assertTrue(Update.remaining() in 115..120, "held: ${Update.remaining()}")
+                // near the cap it is held only to the cap
+                left(30); Update.tick(t0 + Update.CAP_S * 1000L - 45_000)
+                assertTrue(Update.remaining() in 40..45, "to the cap: ${Update.remaining()}")
+                left(20); Update.tick(t0 + Update.CAP_S * 1000L - 10_000)
+                assertTrue(Update.remaining() <= 20, "at the cap it runs out")
+                // out of the room before the cap: it runs on
+                p.location = core.game.world.map.Location.create(3222, 3218, 0)
+                assertNull(Update.inside(p))
+                left(30); Update.tick(t0 + 120_000)
+                assertTrue(Update.remaining() <= 30, "nobody inside: it runs on")
+            } finally { cancel() }
         }
     }
 }

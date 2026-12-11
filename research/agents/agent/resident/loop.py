@@ -84,6 +84,13 @@ DRAGON_LATELY_S = 6 * 3600
 LEVEL_BAND = re.compile(r"(\d+)\s*[-\u2013]\s*(\d+)")
 
 
+def world_down(e: Exception) -> bool:
+    """Whether [e] says the world is down (restarting for an update): no connection, or a 5xx from what fronts it."""
+    return isinstance(e, httpx.TransportError) or (
+        isinstance(e, httpx.HTTPStatusError) and e.response.status_code >= 500
+    )
+
+
 def level_section(sections: list[Any], level: int) -> str | None:
     """The first section heading whose range holds this level ("Levels 40-70 (385 chars)"), leaving out the per-monster
     tables, whose ranges are the monster's level, not the player's."""
@@ -351,8 +358,11 @@ class Resident:
                         continue
                     self.record("wake", reason=wake.reason, events=wake.events, messages=wake.messages)
                     wait_s = self.turn(wake.reason, wake.events, wake.messages)
-                except httpx.TransportError as e:
-                    # the world restarting is not the character's fault: wait it out, keep the conversation
+                except (httpx.TransportError, httpx.HTTPStatusError) as e:
+                    # the world restarting is not the character's fault: wait it out, keep the conversation (a
+                    # 5xx is its proxy answering while it is down; any other status is a real error)
+                    if not world_down(e):
+                        raise
                     self.wait_for_world(e)
                     wait_s = 0
                 except McpError as e:
@@ -374,18 +384,23 @@ class Resident:
             time.sleep(WORLD_RETRY_S)
             try:
                 self.world.mcp.list_tools()
-            except httpx.TransportError:
+                self.login()
+            except (httpx.TransportError, httpx.HTTPStatusError) as e:
+                if not world_down(e):
+                    raise
                 continue
-            self.login()
+            except RuntimeError:  # it answers before it lets anyone in: the login is refused until it does
+                continue
             self.state.journal("session", action="relogin")
             return
 
     def shutdown(self) -> None:
         self.set_status("stopping")
+        result = "error: not logged out"
         try:
             self.alts.stop_all()
             result = self.world.logout()
-        except httpx.TransportError as e:
+        except (httpx.TransportError, httpx.HTTPStatusError) as e:
             result = f"error: world unreachable ({type(e).__name__})"
         finally:
             self.record("logout", result=result)

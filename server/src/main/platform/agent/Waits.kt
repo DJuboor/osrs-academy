@@ -68,6 +68,9 @@ object Waits {
         }
     }
 
+    /** Every parked call answered [answer] now, off the game thread: the world stops (Restart), and no tick will check them again. */
+    fun answerAll(answer: Any) { while (true) (waiting.poll() ?: break).f.complete(answer) }
+
     /** Tests: nothing parked. */
     fun clear() { while (true) (waiting.poll() ?: break).f.cancel(false) }
 }

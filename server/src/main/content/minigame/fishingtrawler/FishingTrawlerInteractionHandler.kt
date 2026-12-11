@@ -37,6 +37,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
                 player.dialogueInterpreter.sendDialogue("You need to be at least level 15 fishing to play.")
                 return@on true
             }
+            if (platform.live.Update.refuse(player, "Fishing Trawler trips")) return@on true
             player.properties.teleportLocation = Location.create(2672, 3170, 1)
             (ActivityManager.getActivity("fishing trawler") as FishingTrawlerActivity).addPlayer(player)
             return@on true

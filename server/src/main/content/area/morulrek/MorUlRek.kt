@@ -56,6 +56,7 @@ object MorUlRek {
             sendMessage(player, "TzHaar-Ket-Keh will not let you in until you have offered him a fire cape.")
             return
         }
+        if (platform.live.Update.refuse(player, "Inferno runs")) return
         Inferno.enter(player)
     }
 

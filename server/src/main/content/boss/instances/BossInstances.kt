@@ -125,6 +125,7 @@ object BossInstances {
      * done on the way into an instance.
      */
     fun door(p: Player, room: Room, pass: () -> Unit = {}, public: () -> Unit) {
+        if (platform.live.Update.refuse(p, "boss fights")) return
         if (automatic(p)) {
             val inst = auto(p, room)
             if (inst == null) public() else { pass(); enter(p, inst) }

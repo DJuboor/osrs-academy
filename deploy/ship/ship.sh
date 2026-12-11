@@ -39,7 +39,7 @@ plan() {
   if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
   elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
   else echo "ship: main $SHA, built in $tree, with config $RA_CONFIG (host $host)"
-    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer) and the services"
+    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer, held up to 10:00 for the boss fights, floors and rounds under way) and the services"
     registry=$(cfg get registry); [ -z "$registry" ] || echo "  images built on $(cfg get build_host) for $host and pulled from $registry"
     echo "  places the client jar for the worlds, pushes main$([ "$required" = true ] && echo ', older clients refused at login')"; fi
 }
@@ -64,7 +64,9 @@ cfg login-key-check || { echo "ship: set login_modulus (the worlds' login key) b
 # the key the client jar is signed with (friends' clients stage only a jar it signed: the client's AcademyUpdate); checked first
 signkey=$(cfg get client_signing_key); signkey="${signkey/#\~/$HOME}"
 [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
-on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
+# one ssh connection a host, shared by the ship's calls (as deploy/stack.sh's)
+mux="-o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-academy-%C -o ControlPersist=60"
+on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh $mux -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
 on() { on_at "$host" "$1"; }   # on config's host: the services' and the deploy history's
 # every commit since the last ship is this checkout's identity's (author and committer), so a commit someone else pushed
 # (a leaked app key) never reaches the worlds and the players' clients unseen
@@ -146,27 +148,43 @@ trap 'for c in $QUIET; do deploy/stack.sh status unsilence "$c" >/dev/null 2>&1 
 # world restarts at once, as does a world that does not answer. The ship waits for the longest countdown of them all
 # (its token in data/lab: a world still on a build from before the rename, before it restarts on this one)
 body=$(LINE="$line" python3 -c 'import json, os; print(json.dumps({"seconds": 120, "message": os.environ["LINE"]}))')
-wait=0
+update() {   # <world> [curl args]: the world's /api/update, with its token
+  local w=$1 port; shift; port=$(cfg env $w | sed -n 's/^AGENT_PORT=//p')
+  on_at "$(cfg host $w)" "curl -s -m 10 $* -H \"X-Update-Token: \$(cat $data/$w/data/academy/update.token 2>/dev/null || cat $data/$w/data/lab/update.token 2>/dev/null)\" http://localhost:$port/api/update"
+}
+counting=""; started=$SECONDS
 for w in $players; do
-  port=$(cfg env $w | sed -n 's/^AGENT_PORT=//p')
-  n=$(printf '%s' "$body" | on_at "$(cfg host $w)" "curl -s -m 10 -X POST -H \"X-Update-Token: \$(cat $data/$w/data/academy/update.token 2>/dev/null || cat $data/$w/data/lab/update.token 2>/dev/null)\" --data-binary @- http://localhost:$port/api/update" \
-    | python3 -c 'import json, sys; print(int(json.load(sys.stdin).get("countdown", 0)))' 2>/dev/null || echo 0)
-  if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; fi
-  [ "$n" -le "$wait" ] || wait=$n
+  n=$(printf '%s' "$body" | update $w -X POST --data-binary @- | python3 -c 'import json, sys; print(int(json.load(sys.stdin).get("countdown", 0)))' 2>/dev/null || echo 0)
+  if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; counting="$counting $w:$n"; fi
 done
-if [ "$wait" -gt 0 ]; then sleep $((wait + 10)); fi
-# the first players' world (express) restarts here and its boot is read; the others (Beta, the `beta` world, whose
-# tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing; Normal) restart on the same
-# build in the background, waited on at the end
+# a countdown is held while real players finish the boss fights, dungeon floors and minigame rounds they are in, up to
+# ten minutes in all (platform.live.Update), so each counting world is asked until it has saved everyone and stopped,
+# or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
+for c in $counting; do
+  w=${c%%:*} n=${c#*:} said=""
+  while [ $((SECONDS - started)) -lt 660 ]; do
+    s=$(update $w | python3 -c 'import json, sys; d = json.load(sys.stdin); print("saved" if d.get("saved") else d["remaining"] if "remaining" in d else "old")' 2>/dev/null || echo gone)
+    case $s in
+      saved) break ;;
+      gone) [ $((SECONDS - started)) -lt "$n" ] || break ;;   # a dropped connection before its zero is asked again
+      old) [ $((SECONDS - started)) -lt $((n + 10)) ] || break ;;
+      *) [ "$s" -le $((n - (SECONDS - started) + 5)) ] || [ -n "$said" ] || { said=1; echo "$w: the update waits for players inside a boss fight, floor or round (${s}s left)"; } ;;
+    esac
+    sleep 5
+  done
+done
+# every players' world restarts on the build the dev world booted, at once: the first (express) here, its boot then read;
+# the others (Beta, the `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py
+# push; Questing; Normal) in the background, waited on at the end, so no world's players wait out another's boot
 primary=${players%% *}
-deploy/stack.sh up "$primary"
-deploy/ship/bootcheck.sh "$primary"
 beta_pid=""
 for w in ${players#"$primary"}; do
   nohup deploy/stack.sh up "$w" > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
   echo "$w restarts on $SHA in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
+deploy/stack.sh up "$primary"
+deploy/ship/bootcheck.sh "$primary"
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
 # bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an
 # rs_rl.seats without --game). rl_image's run the published image and need no copy.

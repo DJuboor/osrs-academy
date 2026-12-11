@@ -21,8 +21,11 @@ cmd=${1:?up, build, down, status or logs}; target=${2:-all}
 host=$(cfg get host); data=$(cfg get data_dir); worlds=$(cfg get worlds)
 # on, put and sync act on $host: `at <host> <command...>` runs one of them, or a function using them, on another host
 at() { local host=$1; shift; "$@"; }
-on() { if [ "$host" = local ]; then bash -c "$1"; else ssh -o ConnectTimeout=15 -o ConnectionAttempts=6 "$host" "$1"; fi; }  # a command on the host: a dropped connect is retried (a timeout after the update timer left Express on its old build)
-put() { if [ "$host" = local ]; then cat > "${1/#\~/$HOME}"; else ssh "$host" "cat > $1"; fi; }  # stdin to a file there
+# one ssh connection a host, shared by the command's many calls: a world's restart makes about twenty, and each new
+# connection's handshake is half a second more of its players' wait
+mux="-o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-academy-%C -o ControlPersist=60"
+on() { if [ "$host" = local ]; then bash -c "$1"; else ssh $mux -o ConnectTimeout=15 -o ConnectionAttempts=6 "$host" "$1"; fi; }  # a command on the host: a dropped connect is retried (a timeout after the update timer left Express on its old build)
+put() { if [ "$host" = local ]; then cat > "${1/#\~/$HOME}"; else ssh $mux "$host" "cat > $1"; fi; }  # stdin to a file there
 sync() { local dst=${@: -1}; if [ "$host" = local ]; then rsync "${@:1:$#-1}" "${dst/#\~/$HOME}"; else rsync "${@:1:$#-1}" "$host:${dst#\~/}"; fi; }  # last arg: a path on the host
 # a name the command does not know: `unknown <what was asked> <the usage> <the names it knows...>`, the nearest of them said
 unknown() { local asked=$1 usage=$2; shift 2; echo "$cmd: no '$asked' here$(python3 deploy/near.py "$asked" "$@")"; echo "$usage"; exit 2; }
@@ -220,7 +223,10 @@ up_world() {
   # the database first, and the worlds' user made (or its password set) in the group's one, before the server starts on it
   on "cd $d && env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d db >/dev/null"
   on "bash $b/deploy/host/db-user.sh academy-$home-db-1 $data/secrets.env"
-  on "cd $d && env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null && docker compose -p academy-$w restart server >/dev/null"
+  # a server the up made anew (a new build) is starting already, and a restart would begin its boot twice; one it left
+  # as it was restarts onto the data just copied
+  on "cd $d && was=\$(docker inspect -f '{{.Id}}' academy-$w-server-1 2>/dev/null); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
+    && { [ \"\$(docker inspect -f '{{.Id}}' academy-$w-server-1)\" != \"\$was\" ] || docker compose -p academy-$w restart server >/dev/null; }"
   # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
   on "for s in rlfight rlseats rlarena; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
   if [ "$host" != local ]; then   # a host that runs the worlds for good: the nightly backup and the five-minute health check

@@ -194,6 +194,7 @@ object BALobby {
             if (t.leader !in t.roles) t.leader = t.humans().first()
             if (t.countdown < 0) continue
             t.countdown--
+            if (t.countdown <= 0 && platform.live.Update.draining()) t.countdown = 50 // no new wave while an update's countdown runs
             if (t.countdown % 5 == 0) for (h in t.humans()) BAInterfaces.countdown(h, t.countdown)
             if (t.countdown <= 0) {
                 val present = LinkedHashMap<Player, Role>()

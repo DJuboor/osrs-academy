@@ -1554,6 +1554,81 @@ def test_run_waits_while_a_human_has_the_controls_and_logs_out_on_stop(tmp_path:
     assert llm.requests == []
 
 
+def bad_gateway() -> Exception:
+    import httpx
+
+    request = httpx.Request("POST", "http://world/mcp")
+    return httpx.HTTPStatusError("502", request=request, response=httpx.Response(502, request=request))
+
+
+def test_a_5xx_while_the_world_restarts_is_waited_out_and_the_character_logs_back_in(
+    tmp_path: Path, monkeypatch
+):
+    import agent.resident.loop as loop_mod
+
+    monkeypatch.setattr(loop_mod, "WORLD_RETRY_S", 0.01)
+    resident, mcp, _llm = make_resident(tmp_path, [])
+    real_call, down = (
+        mcp.call,
+        {"left": 2},
+    )  # the first wait meets the proxy's 502, and so does the first look after it
+
+    def call(name: str, args: dict[str, Any]) -> str:
+        if name == "wait_event" and down["left"] == 2:
+            down["left"] -= 1
+            raise bad_gateway()
+        if name == "wait_event" and sum(n == "login" for n, _ in mcp.calls) >= 2:
+            resident.stop.set()
+        return real_call(name, args)
+
+    def list_tools() -> list[McpTool]:
+        if down["left"]:
+            down["left"] -= 1
+            raise bad_gateway()
+        return FakeMcp.list_tools(mcp)
+
+    monkeypatch.setattr(mcp, "call", call)
+    monkeypatch.setattr(mcp, "list_tools", list_tools)
+    resident.run()
+    kinds = [e["kind"] for e in trajectory(resident)]
+    assert "world_down" in kinds and [n for n, _ in mcp.calls].count("login") == 2 and kinds[-1] == "logout"
+
+
+def test_shutdown_records_a_logout_that_failed_before_it_was_asked(tmp_path: Path, monkeypatch):
+    resident, _mcp, _llm = make_resident(tmp_path, [])
+
+    def stop_all() -> None:
+        raise bad_gateway()
+
+    monkeypatch.setattr(resident.alts, "stop_all", stop_all)
+    resident.shutdown()
+    assert trajectory(resident)[-1]["result"].startswith("error: world unreachable")
+
+
+def test_a_supervised_agent_that_crashes_after_a_healthy_stretch_is_restarted_again(
+    tmp_path: Path, monkeypatch
+):
+    import subprocess
+    import sys
+
+    from agent import supervisor
+
+    sup = supervisor.Supervisor()
+    a = supervisor.Agent(
+        "wren@express", [sys.executable, "-c", "raise SystemExit(3)"], {}, tmp_path / "a.log"
+    )
+    a.proc = subprocess.Popen(a.argv)
+    a.proc.wait()
+    a.restarts, a.started = supervisor.MAX_RESTARTS, time.time() - supervisor.HEALTHY_S
+    sup.agents[a.name] = a
+    monkeypatch.setattr(supervisor, "RESTART_S", 0)
+    crashed = a.proc
+    sup.tick()
+    # its fifth crash, but the first since a healthy run: restarted, the cap counted from there
+    assert a.restarts == 1 and a.proc is not crashed
+    a.proc.wait()
+
+
 def test_daemon_refuses_two_characters_with_the_same_name(tmp_path: Path):
     for d in ("a", "b"):
         (tmp_path / d).mkdir()

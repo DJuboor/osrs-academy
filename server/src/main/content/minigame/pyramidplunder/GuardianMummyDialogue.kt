@@ -58,7 +58,7 @@ class GuardianMummyDialogue(player: Player? = null) : DialoguePlugin(player) {
             100 -> npcl(FacialExpression.OLD_NOT_INTERESTED, "Alright, fine.").also { stage++ }
             101 -> {
                 end()
-                PyramidPlunderMinigame.join(player)
+                if (!platform.live.Update.refuse(player, "Pyramid Plunder runs")) PyramidPlunderMinigame.join(player)
                 setAttribute(player, "/save:pp:mummy-spoken-to", true)
             }
         }

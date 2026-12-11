@@ -33,6 +33,9 @@ public final class BHOptionHandler extends OptionHandler {
 	public boolean handle(final Player player, Node node, String option) {
 		Scenery object = (Scenery) node;
 		final BountyHunterActivity activity = player.getExtension(BountyHunterActivity.class);
+		if (object.getId() >= 28119 && object.getId() <= 28121 && platform.live.Update.refuse(player, "Bounty Hunter craters")) {
+			return true;
+		}
 		switch (object.getId()) {
 		case 28119:
 			ActivityManager.start(player, "BH low_level", false);
