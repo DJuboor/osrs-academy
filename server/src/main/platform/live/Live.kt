@@ -383,7 +383,7 @@ object Live {
                     if (resident && !platform.agent.PlayerMcp.plays(name)) Academy.sawAgent(name) // a person's own AI is not a resident
                     Positions.record(name, p.location.x, p.location.y, p.location.z, now)
                     mapOf(
-                        "username" to name, "actor" to Actor.of(p), "owner" to Academy.owner(name), "x" to p.location.x, "y" to p.location.y, "z" to p.location.z, "place" to try { platform.agent.Knowledge.place(p.location.x, p.location.y)["name"] } catch (e: Exception) { null },
+                        "username" to name, "actor" to Actor.of(p), "owner" to Academy.owner(name), "x" to p.location.x, "y" to p.location.y, "z" to p.location.z, "place" to try { platform.agent.Knowledge.place(p.location)["name"] } catch (e: Exception) { null },
                         "hitpoints" to p.skills.lifepoints, "maxHitpoints" to p.skills.maximumLifepoints, "busy" to busy, "combat" to victim,
                         "controlledBy" to null, "idleSeconds" to ((now - (idleSince[name] ?: now)) / 1000), "lastMessage" to (agentLines(name).lastOrNull()?.get("text") ?: ""),
                         "objective" to objectives[name], "score" to scores[name], "since" to since[name], "copilot" to Copilot.session(name)?.takeIf { it.state != "stopped" }?.view(), "arena" to platform.rl.Duel.arenaName(name),

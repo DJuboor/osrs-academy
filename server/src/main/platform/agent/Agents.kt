@@ -333,6 +333,8 @@ class Agent(val name: String, val live: Boolean = false) {
 
     init {
         session.onText = onText@{ text ->
+            // the loot lines the academy client keeps out of its chat box (its loot tracker reads them): no one's message
+            if (text.startsWith(content.system.ContainerLoot.PREFIX) || text.startsWith(content.system.ContainerLoot.PICKPOCKET)) return@onText
             // another player's words (a PM, a clan line): marked untrusted, and never read as a game message below
             val said = text.startsWith("PM from ") || text.startsWith("Bots from ")
             // a clan, trade or assist line as the client draws it: without the suffix that routes it to its channel
