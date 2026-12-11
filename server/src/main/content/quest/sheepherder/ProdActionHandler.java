@@ -51,18 +51,15 @@ public class ProdActionHandler extends PluginInteraction {
                 if(p.getEquipment().containsItem(SheepHerder.CATTLE_PROD)){
                     p.getAnimator().reset();
                     p.getAnimator().animate(new Animation(412));
-                    int diffX = n.getLocation().getX() - p.getLocation().getX();
-                    int diffY = n.getLocation().getY() - p.getLocation().getY();
-                    if (diffX == 0 && diffY == 0 && facing != null) {
-                        diffX = facing.getStepX();
-                        diffY = facing.getStepY();
-                    }
-                    int steps = RandomFunction.random(3,5);
-                    Location destination = n.getLocation().transform((diffX) * steps, (diffY) * steps,0);
+                    // academy: away from the player, a few tiles, short of a fence; a stuck sheep nudged aside (SheepHerding.pushed).
+                    // A player on the sheep's own tile pushes it the way they face, as from the tile behind them
+                    Location from = p.getLocation();
+                    if (from.equals(n.getLocation()) && facing != null) from = from.transform(-facing.getStepX(), -facing.getStepY(), 0);
+                    Location destination = SheepHerding.INSTANCE.pushed(n.getLocation(), from, RandomFunction.random(3,5), SheepHerding.INSTANCE::step);
                     n.sendChat("BAAAAA!");
                     n.moveTo(destination);
                     n.setAttribute("recently-prodded",true);
-                    n.ticksTilReturn = GameWorld.getTicks() + platform.scaling.Scaling.waits(20); // academy: a wait for a person (wait_scale): the next prod has time to come on a fast tick
+                    n.ticksTilReturn = GameWorld.getTicks() + SheepHerding.INSTANCE.holdTicks(); // academy: it stands there a while: the next prod has time to come
                     return true;
                 } else {
                     p.sendMessage("You can't prod a sheep with your bare hands.");

@@ -92,7 +92,7 @@ object Kits {
         for (q in Quests.values()) {
             val g = guide(q)
             if (g == null) missing = true
-            (rows[q] ?: g?.let { derive(q, it) })?.let { kits[q] = outfit(it, g) }
+            (rows[q] ?: g?.let { derive(q, it) })?.let { kits[q] = outfit(complete(it, g), g) }
         }
         cache = f.lastModified() to kits
         built = platform.clock.GameClock.wallMillis()
@@ -122,8 +122,43 @@ object Kits {
     @Suppress("UNCHECKED_CAST")
     private fun steps(g: Map<String, Any?>) = (g["steps"] as? List<Map<String, Any?>>).orEmpty()
 
-    /** Whether the guide fights: a step with a `fight`. */
-    fun fights(g: Map<String, Any?>?) = g != null && steps(g).any { it.containsKey("fight") }
+    /** Whether the guide fights: a step with a `fight`, or one whose action is Attack (Holy Grail's Titan). */
+    fun fights(g: Map<String, Any?>?) = g != null && steps(g).any { it.containsKey("fight") || attack(it) }
+
+    private fun attack(step: Map<String, Any?>) = ((step["action"] as? Map<*, *>)?.get("option") as? String).equals("Attack", true)
+
+    /** The combat skills a kit is given. */
+    val COMBAT = listOf("Attack", "Strength", "Defence", "Hitpoints", "Ranged", "Prayer", "Magic")
+
+    /** The NPCs' combat levels by name, the lowest where a name has several (read once from the cache). */
+    private val levels: Map<String, Int> by lazy {
+        val out = HashMap<String, Int>()
+        for (id in 0 until core.cache.Cache.getNPCDefinitionsSize()) {
+            val d = try { core.cache.def.impl.NPCDefinition.forId(id) } catch (e: Exception) { continue }
+            val name = d.name?.lowercase() ?: continue
+            if (d.combatLevel > 0) out[name] = minOf(out[name] ?: Int.MAX_VALUE, d.combatLevel)
+        }
+        out
+    }
+
+    /** The combat level of the toughest NPC the guide fights: its `fight` steps' NPCs (by id, else name) and its Attack
+     *  steps' targets; 0 where it names none. */
+    fun foe(g: Map<String, Any?>?): Int = if (g == null) 0 else steps(g).maxOfOrNull { s ->
+        val f = s["fight"] as? Map<*, *>
+        val id = (f?.get("id") as? Number)?.toInt()
+        val name = f?.get("npc") as? String ?: (s["target"] as? Map<*, *>)?.get("name")?.takeIf { attack(s) } as? String
+        when {
+            id != null -> core.cache.def.impl.NPCDefinition.forId(id).combatLevel.takeIf { it > 0 } ?: levels[name?.lowercase()] ?: 0
+            name != null -> levels[name.lowercase()] ?: 0
+            else -> 0
+        }
+    } ?: 0
+
+    /**
+     * The combat skills a kit fights [foe] (a combat level) with, in the melee set and with the food [outfit] gives: 40,
+     * or 0.4 of the foe's level up to the next 5 where that is more, at most 75 (Contact!'s level 191 Giant Scarab: 75).
+     */
+    fun combat(foe: Int) = ((foe * 2 + 24) / 25 * 5).coerceIn(40, 75)
 
     /** A derived kit's length by its guide's steps (the rows' OSRS lengths run Very Short ~12 steps, Short ~19, Medium ~27, Long ~55). */
     fun length(steps: Int) = when { steps < 13 -> "Very Short"; steps < 22 -> "Short"; steps < 40 -> "Medium"; else -> "Long" }
@@ -163,6 +198,69 @@ object Kits {
         if (fights) inv.add(Item(379, 5))
         return Kit(q, STANDARD, stats, worn, inv, emptyList(), quests, emptyMap(), emptyMap(), Location(x, y, (t["z"] as? Number)?.toInt() ?: 0), null,
             (req?.get("questPoints") as? Number)?.toInt() ?: 0, true, length(steps.size))
+    }
+
+    /**
+     * [kit] with all its quest asks of the character, whatever its row says: the skills and quest points the game's own
+     * requirements give the quest (core.game.requirement.QuestRequirements) and its guide's [g]; the quests both name done,
+     * and every prerequisite's own prerequisites with them (Troll Stronghold's Death Plateau: its climbing boots are worn
+     * only with it done); where the guide fights, the combat skills for its toughest foe ([combat]). A derived kit also
+     * carries what the guide's items and recommended items it lacks (a recommended wearable of a fighting kit is left to
+     * [outfit], which wears it).
+     */
+    fun complete(kit: Kit, g: Map<String, Any?>?): Kit {
+        val req = g?.get("requirements") as? Map<*, *>
+        val code = core.game.requirement.QuestRequirements.values().firstOrNull { it.quest == kit.quest }?.requirements.orEmpty()
+        val stats = LinkedHashMap(kit.stats)
+        fun atLeast(skill: String, level: Int) {
+            val name = Skills.SKILL_NAME.firstOrNull { it.equals(skill, true) } ?: return
+            if ((stats[name] ?: if (name == "Hitpoints") 10 else 1) < level) stats[name] = level
+        }
+        code.filterIsInstance<core.game.requirement.SkillReq>().forEach { atLeast(Skills.SKILL_NAME[it.skillId], it.level) }
+        (req?.get("skills") as? Map<*, *>).orEmpty().forEach { (k, v) -> (v as? Number)?.let { atLeast(k.toString(), it.toInt()) } }
+        if (fights(g)) combat(foe(g)).let { l -> COMBAT.forEach { atLeast(it, l) } }
+
+        fun canon(n: String) = try { quest(n).questName } catch (e: IllegalArgumentException) { n }
+        fun named(q: Quests): List<String> =
+            core.game.requirement.QuestRequirements.values().firstOrNull { it.quest == q }?.requirements.orEmpty()
+                .filterIsInstance<core.game.requirement.QuestReq>().map { it.questReq.quest.questName } +
+                ((guide(q)?.get("requirements") as? Map<*, *>)?.get("quests") as? List<*>).orEmpty().map { it.toString() }
+        val quests = LinkedHashMap<String, Int>()
+        kit.quests.forEach { (n, s) -> quests[canon(n)] = s }
+        val todo = ArrayDeque(quests.filterValues { it >= 100 }.keys + named(kit.quest))
+        val seen = HashSet<String>()
+        while (todo.isNotEmpty()) {
+            val n = canon(todo.removeFirst())
+            if (n == kit.quest.questName || !seen.add(n)) continue
+            quests[n] = 100
+            Quests.values().firstOrNull { it.questName == n }?.let { todo.addAll(named(it)) }
+        }
+        val points = maxOf(kit.questPoints, (req?.get("questPoints") as? Number)?.toInt() ?: 0,
+            code.filterIsInstance<core.game.requirement.QPReq>().maxOfOrNull { it.amount } ?: 0)
+
+        val inv = ArrayList(kit.inventory)
+        if (kit.derived) {
+            fun have(id: Int): Int {
+                val note = ItemDefinition.forId(id).noteId
+                return (kit.worn + inv + kit.bank).filter { it.id == id || (note > 0 && it.id == note) }.sumOf { it.amount }
+            }
+            fun spec(e: Any?): Item? {
+                val m = e as? Map<*, *> ?: return null
+                val id = (m["id"] as? Number)?.toInt() ?: return null
+                return Item(id, (m["count"] as? Number)?.toInt()?.coerceAtLeast(1) ?: 1)
+            }
+            fun alts(e: Any?) = ((e as? Map<*, *>)?.get("alt") as? List<*>).orEmpty().mapNotNull(::spec)
+            val wanted = (req?.get("items") as? List<*>).orEmpty().map { it to false } + (req?.get("recommended") as? List<*>).orEmpty().map { it to true }
+            for ((e, recommended) in wanted) {
+                val item = spec(e) ?: continue
+                if (recommended && fights(g) && slot(item) >= 0) continue
+                val got = have(item.id) + alts(e).sumOf { have(it.id) }
+                if (got < item.amount) inv.add(Item(item.id, item.amount - got))
+            }
+        }
+        if (stats == kit.stats && quests == kit.quests && points == kit.questPoints && inv.size == kit.inventory.size) return kit
+        return Kit(kit.quest, kit.category, stats, kit.worn, inv, kit.bank, quests, kit.varps, kit.attributes, kit.at, kit.trophies,
+            points, kit.derived, kit.length)
     }
 
     /** The melee set by the kit's Defence, best first (530's ids): full helm, chainbody (a rune platebody needs Dragon
@@ -205,9 +303,16 @@ object Kits {
             wear(Item(WEAPON.first { level("Attack") >= it.first }.second))
             ARMOUR.first { level("Defence") >= it.first }.second.forEach { wear(Item(it)) }
             EXTRAS.forEach { wear(Item(it)) }
-            if (inv.none(::food)) inv.addAll(recommended.filter(::food).ifEmpty { listOf(Item(379, 10)) })
+            // ten lobsters, fifteen sharks against a foe of level 100 or more; the guide's recommended food first
+            val (meal, need) = if (foe(g) >= 100) 385 to 15 else 379 to 10
+            val carried = inv.filter(::food).sumOf { it.amount }
+            if (carried < need) {
+                val rec = recommended.filter(::food)
+                if (rec.isNotEmpty() && carried == 0) inv.addAll(rec) else inv.add(Item(rec.firstOrNull()?.id ?: meal, need - carried))
+            }
         }
-        val (pack, banked) = fit(inv)
+        val own = ((g?.get("requirements") as? Map<*, *>)?.get("items") as? List<*>).orEmpty().mapNotNull { ((it as? Map<*, *>)?.get("id") as? Number)?.toInt() }.toSet()
+        val (pack, banked) = fit(inv, own, if (fights(g)) inv.filter(::food).map { it.id }.toSet() else emptySet())
         if (worn.size == kit.worn.size && banked.isEmpty() && pack.size == kit.inventory.size && pack.zip(kit.inventory).all { (a, b) -> a.id == b.id && a.amount == b.amount }) return kit
         return Kit(kit.quest, kit.category, kit.stats, worn, pack, kit.bank + banked, kit.quests, kit.varps, kit.attributes, kit.at, kit.trophies,
             kit.questPoints, kit.derived, kit.length)
@@ -219,19 +324,24 @@ object Kits {
     /**
      * [items] fitted to a pack's 28 slots (Desert Treasure's kit asked for 59, and the setup dropped what did not
      * fit, its waterskins among it): first what is neither eaten nor drunk goes noted where it has a note, the biggest
-     * first; then the biggest stack of food or potions gives one to the bank at a time, so each keeps a share (the quest's
-     * own items stay carried). Returns the pack and what went to the bank.
+     * first and the quest's [own] items (its guide's) last; then the biggest stack of food or potions gives one to the
+     * bank at a time, so each keeps a share, and the quest's own (Death Plateau's ten bread for Tenzing) only once
+     * nothing else is left to bank. The food [kept] for a fight counts as the quest's own, and its last five are banked
+     * last of all (Recipe for Disaster's sharks beside its 35 ingredients). Returns the pack and what went to the bank.
      */
-    fun fit(items: List<Item>): Pair<List<Item>, List<Item>> {
+    fun fit(items: List<Item>, own: Set<Int> = emptySet(), kept: Set<Int> = emptySet()): Pair<List<Item>, List<Item>> {
         val pack = items.map { Item(it.id, it.amount) }.toMutableList()
         val bank = ArrayList<Item>()
-        for (i in pack.indices.sortedByDescending { pack[it].amount }) {
+        for (i in pack.indices.sortedWith(compareBy({ pack[it].id in own }, { -pack[it].amount }))) {
             if (slots(pack) <= SLOTS) break
             val it = pack[i]
             if (it.amount > 1 && !it.definition.isStackable && !consumed(it) && it.noteChange != it.id) pack[i] = Item(it.noteChange, it.amount)
         }
         while (slots(pack) > SLOTS) {
-            val i = pack.indices.filter { !pack[it].definition.isStackable }.maxByOrNull { (if (consumed(pack[it])) 1000 else 0) + pack[it].amount } ?: break
+            val eat = pack.filter { it.id in kept }.sumOf { it.amount }
+            fun band(item: Item) = when { item.id in kept -> if (eat > 5) 10_000 else 0; item.id in own -> 10_000; else -> 20_000 }
+            val i = pack.indices.filter { !pack[it].definition.isStackable }
+                .maxByOrNull { band(pack[it]) + (if (consumed(pack[it])) 1000 else 0) + pack[it].amount } ?: break
             val it = pack[i]
             if (it.amount > 1) pack[i] = Item(it.id, it.amount - 1) else pack.removeAt(i)
             val b = bank.indexOfFirst { x -> x.id == it.id }
@@ -250,10 +360,20 @@ object Kits {
             (m["stats"] as? Map<*, *>).orEmpty().map { (k, v) -> k.toString() to (v as Number).toInt() }.toMap(),
             items("worn"), items("inventory"), items("bank"),
             (m["quests"] as? Map<*, *>).orEmpty().map { (k, v) -> k.toString() to (v as Number).toInt() }.toMap(),
-            (m["varps"] as? Map<*, *>).orEmpty().map { (k, v) -> k.toString().toInt() to (v as Number).toInt() }.toMap(),
+            varps(m),
             (m["attributes"] as? Map<*, *>).orEmpty().map { (k, v) -> k.toString() to v }.toMap(),
             Location((at["x"] as Number).toInt(), (at["y"] as Number).toInt(), (at["z"] as? Number)?.toInt() ?: 0),
             (m["trophies"] as? List<*>)?.map { (it as Number).toInt() }, (m["questPoints"] as? Number)?.toInt() ?: 0, m["derived"] == true, m["length"]?.toString() ?: "Medium")
+    }
+
+    /** A row's varps, with its varbits ({id: value}: Temple at Senntisten's museum Kudos) set in the varps that hold them. */
+    private fun varps(m: Map<*, *>): Map<Int, Int> {
+        val out = (m["varps"] as? Map<*, *>).orEmpty().map { (k, v) -> k.toString().toInt() to (v as Number).toInt() }.toMap(LinkedHashMap())
+        (m["varbits"] as? Map<*, *>).orEmpty().forEach { (k, v) ->
+            val d = core.cache.def.impl.VarbitDefinition.forId(k.toString().toInt())
+            out[d.varpId] = (out[d.varpId] ?: 0) or (((v as Number).toInt() and d.mask) shl d.startBit)
+        }
+        return out
     }
 
     /** Open: [q]'s Standard kit with the runner's own [worn] and [inventory] ({id, count} each), checked before anything is applied. */
