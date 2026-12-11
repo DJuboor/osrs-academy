@@ -1,0 +1,110 @@
+{{Academy note|The '''Max cape''' and '''Max hood''' are OSRS's cape for 99 in every skill. In this world the cape carries every skillcape's functions and passive effects at once, the best bonuses of any cape, a teleport menu covering the guilds and house portals, and a choice of five colours; the hood holds a [[Slayer helmet]]. Both are always kept on death.}}
+The '''Max cape''' and its '''Max hood''' are the reward for reaching level 99 in every skill, [[Dungeoneering]] included. Neither can be traded.
+
+== Getting it ==
+* '''Who sells it:''' the [[Wise Old Man]] in [[Draynor Village]]. Once you have 99 in every skill, talking to him offers ''Max cape.'' (next to ''Quest Point Cape.'').
+* '''Price:''' 2,277,000 coins for the cape and the hood together. You need the coins in your inventory and two free inventory slots.
+* '''Wearing:''' the cape and the hood each need 99 in every skill.
+
+== Stats ==
+Every Max cape, in every colour and as the [[Fire max cape]], has the same bonuses; so does every Max hood.
+{| class="wikitable"
+! Bonus !! Max cape !! Max hood
+|-
+| Stab / Slash / Crush attack || +1 / +1 / +1 || +5 / +5 / +6
+|-
+| Magic attack || +15 || +8
+|-
+| Ranged attack || +4 || +13
+|-
+| Stab / Slash / Crush defence || +11 / +11 / +11 || +65 / +70 / +63
+|-
+| Magic defence || +15 || +50
+|-
+| Ranged defence || +11 || +71
+|-
+| Summoning defence || +11 || +50
+|-
+| Strength || +4 || +8
+|-
+| Prayer || +4 || +5
+|-
+| Magic damage || +2% || 0
+|-
+| Ranged strength || 0 || +1
+|}
+Each cape bonus is at least the best other cape's in this world (the [[Fire cape]]'s melee bonuses, the god capes' Magic attack, [[Ava's accumulator]]'s Ranged attack, a trimmed skillcape's Prayer) plus OSRS's imbued god cape's Magic attack, Magic defence and Magic damage. Each hood bonus is the best any helmet has. Both weigh 0.4 kg.
+
+== What it does without clicking ==
+Worn, the cape counts as every [[skillcape]] at once, so every skillcape passive applies (see [[Skillcape#Extra effects]] for the list): food never burns, double Hitpoints regeneration, the ring of life save, Ava's accumulator for arrows and bolts, every rune altar's ruins open, extra ore, fish and logs, more Warriors' Guild tokens, and the rest. It also:
+* counts as a [[Fire cape]] in the [[TzHaar Fight Pit]] (double tokkul);
+* counts as the Smithing cape for the [[mining bag]], which holds 36 coal instead of 27;
+* saves potion secondaries and Fletching feathers, tips and bowstrings 10% of the time, as the Herblore and Fletching capes do, '''worn or just carried'''.
+
+== Menu ==
+The cape's right-click menu is the same in the backpack and worn (there is no Operate and no Boost). Sub-menus open beside the menu; the Teleport menu lists its places under category headers.
+
+=== Teleport > ===
+{| class="wikitable"
+! Category !! Option !! Lands
+|-
+| rowspan="7" | Home & POH || Home || inside your [[player-owned house]] (needs a house)
+|-
+| Rimmington || outside the Rimmington house portal
+|-
+| Taverley || outside the Taverley house portal
+|-
+| Pollnivneach || outside the Pollnivneach house portal
+|-
+| Rellekka || outside the Rellekka house portal
+|-
+| Brimhaven || outside the Brimhaven house portal
+|-
+| Yanille || outside the Yanille house portal
+|-
+| rowspan="4" | Guilds || Warriors' Guild || outside the [[Warriors' Guild]]
+|-
+| Fishing Guild || outside the [[Fishing Guild]]
+|-
+| Crafting Guild || beside the [[Crafting Guild]]'s bank chest
+|-
+| Mining Guild || outside the [[Mining Guild]]
+|-
+| rowspan="3" | Skilling areas || Otto's Grotto || outside Otto Godblessed's hut, by [[Baxtorian Falls]]
+|-
+| Catherby patches || the [[Catherby]] allotments
+|-
+| Carnivorous chinchompas || the [[Feldip Hills]] hunting area
+|-
+| Misc || Wizards' Tower || by the [[Wizards' Tower]]
+|}
+These are ordinary teleports with no charges and no daily limit. Like every teleport they do not work above level 20 [[Wilderness]] or while teleblocked.
+
+=== Other options ===
+* '''Spellbook >''' (not in PvP zones or minigames) Standard, Ancient or Lunar: switches straight to that book and tells you how many swaps are left. It shares the [[Magic cape]]'s limit of 5 swaps a day. Ancient needs [[Desert Treasure]], Lunar needs [[Lunar Diplomacy]]'s requirements; a swap clears any autocast spell.
+* '''Ring of Life''' turns the cape's ring of life save on or off (it starts on): worn outside a safe area and PvP zones, at most once every 5 minutes, a hit that leaves you at 10% of your Hitpoints or less teleports you to Lumbridge, and the cape stays. Same as the [[Defence cape]]'s; see [[Skillcape#Defence cape]].
+* '''Scrolls >''' Fill and Check: the [[Summoning cape]]'s scroll store (every scroll type, up to 1,000 of each). Using a summoning scroll on the cape also stores it. The store is your account's, shared with your Summoning capes.
+* '''Invigorate''' and '''Remove heart''' are listed only once an [[imbued heart]] is set in the cape (use the heart on any Max cape). Invigorate raises Magic by 1 + 10% of your level, on the heart's own cooldown of 700 ticks (7 minutes). Remove heart gives the heart back (needs a free slot). The heart is set for your account, so it stays through recolours and the fire cape, in every Max cape you own.
+* '''Recolour >''' lists the other colours (below).
+* '''Remove fire cape''', on the [[Fire max cape]] only.
+
+== Colours ==
+'''Recolour >''' offers Red (OSRS's own), Blue, Green, Black and Rainbow, each the cape with its red parts changed; Rainbow runs the red parts through red to violet. Recolouring swaps the cape where it is (worn or in the backpack) and the Max hood with it, if the hood is worn or in the backpack, keeping any slayer helmet in the hood. "Your cape is now blue." Recolouring is free and as often as you like.
+
+Every colour is the same item for bank placeholders and [[Bank presets]].
+
+== The hood ==
+The Max hood does what any [[skillcape]] hood does in this world: use a slayer helmet on it (plain, (e), (charged), or a [[Slayer helmet (ring)]]) and it is fitted in. Worn, the hood then '''counts as that slayer helmet''' (its damage and accuracy on task, the protection it gives, the wall beast's guard) on top of the hood's own bonuses, and keeps the hood's look.
+
+With a helmet fitted, the hood has the helmet's options: worn, ''Check'', ''Get new task'', ''Task master'', ''Slayer Tower'', ''Fremennik Dungeon'', ''Tarn's Lair'' and ''Remove helmet''; in the backpack the teleports sit in a ''Teleport >'' sub-menu. The three places need a ring of slaying set in the helmet (and use its charges); Task master does not. An [[eternal gem]] can be set in a hood that holds a helmet. ''Remove helmet'' (needs a free slot) gives the helmet back as it went in, ring and charges included. How the helmet's options work: [[Slayer helmet (ring)]] and [[Slayer rewards]].
+
+== Death ==
+Every Max cape and hood, Fire max ones included, is '''always kept on death''' [[Death#Items always kept|outside player-versus-player]], on top of the usual 3 items (4 with Protect Item), skulled or not. A hood keeps the slayer helmet in it. See [[Death#Items always kept]].
+
+== Skillcape emote ==
+Worn, the Skillcape emote plays a montage: the Attack, Magic, Fishing and Agility capes' emotes in turn, 3 ticks each.
+
+== Fire max cape ==
+Using a [[Fire cape]] on the Max cape, with the Max hood in your backpack, makes the [[Fire max cape]] and hood in the cape's colour. Full details there.
+
+[[Category:Academy pages]] [[Category:Equipment]]

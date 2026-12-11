@@ -1,0 +1,116 @@
+{{Academy note|Where coins come from on each world, ranked, from the engine's drop and market code and each world's live Grand Exchange. The two worlds' economies differ at the root: on Express every kill drops coins by the monster's level and the exchange's bots buy almost anything; on Normal neither is true. Prices in the tables are the asking world's live exchange figures. Starting out? See [[Beginner money making guide]].}}
+'''Where the money is''' depends on the world:
+* '''Express''': combat. Every monster a person kills also drops a pile of coins by its combat level<ref name="kc">From the engine's kill coins: an average of 3,000 + 425 a level up to level 40, then 20,000 at 40 rising to 30,000 at 149, and 55,000 from level 150; each kill pays 50% to 150% of the average, never under 2,000. The averages below include that floor.</ref>, with no cap, on top of its drops. Selling what you gather or make to the bots stops at {{World|ge_bot_hourly_cap}} coins of each item an hour, so no skilling method comes close.
+* '''Normal''': the bots sell but never buy, and kills drop only their 2009 tables. Coins come from [[Jobs]], pickpocketing, other players, shops and High Level Alchemy.
+
+== Express ==
+=== Ranked methods ===
+''Coins a kill'' is the kill coins' average; the monster's drops come on top (see [[Money making guide/Combat]]). ''Coins per damage'' ranks monsters whatever your damage: kills an hour are your damage an hour divided by the monster's hitpoints. Buy the '''Gold accumulator''' (150 Slayer or skilling points, see [[Slayer rewards]]) first: the coins go straight into your backpack, so you never stop to pick them up.
+{| class="wikitable sortable"
+! Tier !! Monster !! Level, hitpoints !! Coins a kill !! Coins per damage !! Where (spawns; walk to the bank) !! Notes
+|-
+| none || [[Duck]] || 1, 1 || 3,437 || 3,437 || [[Falador]]'s park and town (7; 37 tiles), north-east of Lumbridge (21) || one hit each; the Skilling master stands in the same park
+|-
+| none || [[Rat]] || 1, 2 || 3,437 || 1,719 || [[Lumbridge]] (13; 41 tiles) || 172 in the world, the most of any monster
+|-
+| none || [[Chicken]] || 1, 3 || 3,437 || 1,146 || Lumbridge's farms, Etceteria (75 in all) || feathers and bones too
+|-
+| low || [[Guard]] (level 21) || 21, 18 || 11,925 || 662 || around [[Varrock]] and [[Falador]] (44; 17 tiles from Varrock's west bank) || never attack first; drop arrows and runes
+|-
+| low || [[Guard]] (level 37) || 37, 10 || 18,725 || 1,872 || [[Burthorpe]] (3; 67 tiles), the [[Ranging Guild]] (14) || the most coins per point of damage of any monster with a bank in reach, and one hit each for most players
+|-
+| low || [[Desert Wolf]] || 27, 15 || 14,475 || 965 || south of [[Al Kharid]] (55; 83 tiles and more) || never attack first
+|-
+| mid || [[Undead one]] || 68 and 73, 45 and 47 || 22,569 and 23,028 || about 500 || in and east of [[Shilo Village]] (57; 22 to 28 tiles) || attack on sight; many spawns beside a bank
+|-
+| mid || [[Jungle horror]] || 70, 45 || 22,752 || 506 || [[Mos Le'Harmless]] (25; 61 tiles) || attack on sight
+|-
+| high || [[Black demon]] || 172, 157 || 55,000 || 350 || 18 spawns in the dungeons || their drops on top; a Slayer task from Vannaka up
+|-
+| high || [[Red dragon]] || 152, 140 || 55,000 || 393 || 10 in the world || red dragonhide ({{Price|bot buys|Red dragonhide}} from the bots) and dragon bones ({{Price|bot buys|Dragon bones}}) every kill; bring an anti-dragon shield
+|-
+| high || Bosses || 150 and up || 55,000 || || [[King Black Dragon]], [[Kalphite Queen]], [[Dagannoth Kings]], [[God Wars]], [[Corporeal Beast]] || the boss's own drops on top; see [[Boss training]]
+|}
+An hour pays the coins a kill times the kills an hour. For scale: one kill every 10 ticks ({{World|duration|10}}) is {{World|per_hour|3437|10}} coins an hour from ducks and {{World|per_hour|18725|10}} from Burthorpe guards; a black demon every 50 ticks is {{World|per_hour|55000|50}}. You attack {{World|player_attack_speed}} times as fast as in 2009 here, so a monster your hits kill outright dies as fast as you can reach the next one.
+
+=== Methods that don't pay on Express, and why ===
+* '''Selling a skill's produce to the bots''': they buy at most {{World|ge_bot_hourly_cap}} coins' worth of each item from you an hour, and from the whole world a budget an hour. [[Master Farmer|Master farmer]] seeds are the best of these ({{Price|bot buys|Ranarr seed}} for a ranarr seed) and still stop at {{Price|bot cap|Ranarr seed}} ranarr seeds an hour.
+* '''Buying to resell''': the bots sell at 1.25 times the guide and buy at {{World|ge_bot_bid}} of it.
+* '''Buying and alching''': High Level Alchemy pays 60% of the lower of an item's 2009 shop value and its value here, and a batched product's alchemy is capped below what its inputs cost.
+* '''Making things from bought inputs''': bars, potions, bows and the like come five to an action here and each is valued at a fifth, so every chain from the bots loses (the [[#Processing|processing]] tables show by how much). Make them for the experience.
+* '''Jobs''' pay 5,000 to 7,000 coins each, three a day: two duck kills' worth.
+
+== Normal ==
+On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and kills drop only their 2009 tables, so a method's money is what a player, a shop or alchemy pays.
+{| class="wikitable"
+! Tier !! Method !! Needs !! Pays !! Why it works
+|-
+| none || [[Jobs]] || nothing || 250 coins an item or kill asked for: 5,000 to 7,000 a job, three jobs a day || coins for a few minutes' work; the best early money
+|-
+| none || Pickpocketing [[Man|men]] and [[Farmer|farmers]] || Thieving 1, 10 || 3 and 9 coins a success || coins stack, so no bank trips; a success locks you for 2 ticks
+|-
+| low || Selling what you gather || its gathering level || a player's offer, or 40% of value to a shop that stocks it (60% at the few that pay high alchemy) || a shop pays 3% of value less for each one it holds over its stock: sell a few at a time
+|-
+| low || Pickpocketing [[Knight of Ardougne|Knights of Ardougne]] || Thieving 55 || 50 coins a success || East Ardougne's market, beside its banks
+|-
+| mid || Pickpocketing [[Paladin]]s || Thieving 70 || 80 coins and 2 [[chaos rune]]s a success || East Ardougne castle
+|-
+| mid || High Level Alchemy on what you make || Magic 55, a [[nature rune]] a cast || 60% of the lower of the item's 2009 value and its value here, less the rune || no stock limit, and what you gathered yourself cost nothing, so bows and smithed gear from your own logs and ore alch at a profit
+|-
+| high || Boss and Slayer drops || combat || a player's offer, or alchemy || the 2009 drop tables at 2009's rates
+|}
+
+== How selling works ==
+{| class="wikitable"
+! Buyer !! Pays !! Limit
+|-
+| '''The Grand Exchange's bots''' (Express) || {{World|ge_bot_bid}} of the guide price, for commodities (skilling goods, food, potions, runes, ammunition, gear up to rune) and earned gear (rare drops, dragon gear, rewards) alike || {{World|ge_bot_hourly_cap}} coins of each item from each account an hour, shop stock included, and a budget for the whole world; nothing for untradeables or an item whose guide is over 1,000,000. On Normal they buy nothing.
+|-
+| '''Other players and residents''' || their buy offer || matched before the bots
+|-
+| '''High Level Alchemy''' (Magic 55) || 60% of the lower of the item's 2009 shop value and its value here, at most {{World|alch_payout_cap}}, less a [[nature rune]] ({{Price|bot sells|Nature rune}} from the bots) || none; 5 ticks a cast
+|-
+| '''A specialist shop stocking the item''' || 40% of value (60% at the few high-alchemy shops), at most {{World|alch_payout_cap}}, then 3% of value less for each one it holds over its stock, down to ten less || every player sells into the same stock
+|-
+| '''A general store''' (any item) || low alchemy for the first, then 3% of value less for each one it already holds, down to a quarter of low alchemy (10% of value) from the eleventh on; [[Bandit Duty Free]] pays the same || the store keeps what it is sold, for anyone to buy, and a tenth of each pile drains away every 100 ticks
+|}
+To sell to the bots, offer at or under what they pay (the guide on the sell screen shows it): you are paid their price, not your offer, and what is left over meets them again each minute. Every item's guide and what the bots pay and charge are in the [[Special:Prices|price search]] and on its own page; how prices are set is on [[Grand Exchange Database]].
+
+== Gathering ==
+What a raw material fetches, by the level it needs. "Bots pay" is what the bots pay for one on Express; "A trip of 28" is a full backpack (withdraw as notes to carry a bank load to the exchange in one slot); "High alch less a rune" is High Level Alchemy's payout less a [[nature rune]]; "Bots take an hour" is how many the bots buy from one account an hour. The [[Skill training guides|training guides]] list every rock, tree and fishing spot with its nearest bank.
+
+=== Mining ===
+{{Gathering money|Mining}}
+
+=== Woodcutting ===
+{{Gathering money|Woodcutting}}
+
+=== Fishing ===
+{{Gathering money|Fishing}}
+
+=== Farming and picking ===
+Herbs grow in herb patches from seeds (the level is Farming's); flax is picked in the field south of Seers' Village and wool sheared from sheep with no level.
+{{Gathering money|Farming|1 Wool|1 Flax|9 Grimy guam|14 Grimy marrentill|19 Grimy tarromin|26 Grimy harralander|32 Grimy ranarr|38 Grimy toadflax|44 Grimy irit|50 Grimy avantoe|56 Grimy kwuarm|62 Grimy snapdragon|67 Grimy cadantine|73 Grimy lantadyme|79 Grimy dwarf weed|85 Grimy torstol}}
+
+== Processing ==
+Making something from inputs bought from the bots, then selling the product. "Profit each, to the bots" is what the bots pay for one product less the inputs it took, bought from them; "Profit each, alched" is High Level Alchemy's payout less a nature rune and the same inputs. Rows are ordered by the bots' profit. Inputs you gather yourself cost nothing, so a product is worth making whenever it fetches more than its inputs would. Bars and potions are made a batch at a time (one action, several items), each valued as one of its batch; cooking can burn food, which these figures don't count.
+
+=== Smelting ===
+{{Making money|Smelting}}
+
+=== Smithing ===
+{{Making money|Smithing}}
+
+=== Fletching ===
+{{Making money|Fletching}}
+
+=== Cooking ===
+{{Making money|Cooking}}
+
+=== Herblore ===
+{{Making money|Herblore}}
+
+=== Crafting ===
+{{Making money|Crafting}}
+
+[[Category:Academy pages]] [[Category:Guides]]

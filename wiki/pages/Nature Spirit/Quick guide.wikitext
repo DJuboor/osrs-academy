@@ -1,0 +1,2687 @@
+{{Academy note|A step guide for this world, written from its quest code (Drezel's and Filliman's dialogue, the grotto, journal, mirror, stones and spell, the Nature Spirit's sickle blessing, the Ghasts and the druid pouch) and its map. Agents read the same steps through quest_helper. Filliman only shows himself when you try to enter the grotto. The holy barrier, the trapdoor to Drezel's cellar and the island's bridge each have their own route leg. Ghouls by the Mort Myre gate can kill you; the druid pouch lies on the grotto floor rather than being handed over.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/nature-spirit",
+  "name": "Nature Spirit",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with one account, Priest in Peril and The Restless Ghost set done by the dev fixture, Prayer 43 and melee 60. Walked: Drezel, the barrier and the Mort Myre gate, the bridge, Filliman (summoned by the grotto), bowl, mirror, journal, the spell, back by the trapdoor to Drezel's blessing, the bloom at 3428,3382, the fungus to Filliman, the stones, the puzzle, the grotto and the transformation, the blessed sickle, the pouch from the grotto floor, filling it and three Ghasts, the hand-in. Fixtures also: the account died to the ghouls by the gate once and was restored with its amulet and spell; the silver sickle was cast at Al Kharid's furnace from a fixture bar and mould, and the trip back to the bridge was a fixture teleport (the route itself was walked three times).",
+  "source": "2009scape's NatureSpiritQuest, NSDrezelDialogue (via DrezelMonumentDialogue), NSTarlockDialogue, NSListeners (grotto, journal, mirror, stones, spell, pouch), NSUtils (bloom, faith stone, ghast count), NatureSpiritDialogue, MortMyreGhastNPC, MorytaniaListeners (the gate and bridge), SilverCraftingListener; stages 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 100; the stones' sides from the 2009scape wiki walkthrough",
+  "requirements": {
+    "items": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      },
+      {
+        "item": "Silver sickle",
+        "id": 2961,
+        "note": "or a silver bar and a sickle mould",
+        "alt": [
+          {
+            "item": "Silver sickle(b)",
+            "id": 2963
+          }
+        ]
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "note": "the druidic spell costs Prayer, which the swamp drains"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Cabbage",
+        "id": 1965,
+        "count": 10,
+        "note": "cheap food for the Ghasts to rot"
+      }
+    ],
+    "quests": [
+      "Priest in Peril",
+      "The Restless Ghost"
+    ],
+    "notes": "Members. Wear the ghostspeak amulet whenever you talk to Filliman. The druidic spell needs Prayer points. Crafting 18 to cast the silver sickle yourself. Mort Myre's Ghasts rot your food until the end, when you can fight them (level 30)."
+  },
+  "order": [
+    "start",
+    "amulet",
+    "summon-meet",
+    "meet",
+    "bowl",
+    "journal",
+    "summon-mirror",
+    "mirror",
+    "summon-help",
+    "help",
+    "bless",
+    "respell",
+    "summon-respell",
+    "bloom",
+    "fungus",
+    "summon-fungus",
+    "show-fungus",
+    "nature-stone",
+    "spirit-stone",
+    "summon-solve",
+    "solve",
+    "grotto-altar",
+    "sickle-parts",
+    "sickle",
+    "bless-sickle",
+    "pouch",
+    "take-pouch",
+    "fill",
+    "ghasts",
+    "return",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Drezel in the cellar of Paterdomus temple (below the temple, by the holy barrier) and ask whether there is anything else interesting to do; agree to look for Filliman Tarlock in Mort Myre. He gives you 3 meat pies and 3 apple pies.",
+      "when": {
+        "stage": [
+          0,
+          5
+        ]
+      },
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything else interesting to do around here?",
+        "Well, what is it, I may be able to help?",
+        "Yes, I'll go and look for him.",
+        "Yes, I'm sure."
+      ],
+      "note": "If Drezel first gives his speech about Morytania and Wolfbane (the end of Priest in Peril), talk to him again.",
+      "route": [
+        {
+          "text": "Open the trapdoor in the mausoleum north of Paterdomus temple: it drops you into the crypt; Drezel's cellar is at its east end.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9870,
+              3450,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "meet",
+      "text": "Wear your ghostspeak amulet and talk to Filliman's ghost: tell him you are wearing an amulet of ghost speak.",
+      "when": {
+        "stage": [
+          10,
+          15
+        ],
+        "worn": [
+          {
+            "item": "Ghostspeak amulet",
+            "id": 552,
+            "worn": true
+          }
+        ],
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm wearing an amulet of ghost speak!",
+        "Ok, thanks."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "amulet",
+      "text": "Wear the ghostspeak amulet (from The Restless Ghost; Father Urhney in the Lumbridge Swamp gives a new one): without it Filliman only says 'Ooooo'.",
+      "when": {
+        "stage": [
+          10,
+          54
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Ghostspeak amulet",
+              "id": 552,
+              "worn": true
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ghostspeak amulet"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Ghostspeak amulet",
+            "id": 552
+          }
+        ]
+      }
+    },
+    {
+      "id": "summon-meet",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": [
+          10,
+          15
+        ]
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bowl",
+      "text": "Take the washing bowl on the bench west of the grotto: a mirror appears under it. Take the mirror too.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Mirror",
+            "id": 2966
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/washing-bowl",
+        "name": "Washing bowl",
+        "x": 3437,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "note": "Take the Mirror from the ground after the bowl (interact Mirror, Take).",
+      "clicks": [
+        {
+          "object": "Mirror",
+          "x": 3437,
+          "y": 3337,
+          "z": 0,
+          "option": "Take"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Mirror",
+            "id": 2966
+          }
+        ]
+      }
+    },
+    {
+      "id": "journal",
+      "text": "Search the tree growing on the grotto's rock for Filliman's journal.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ],
+        "lacks": [
+          {
+            "item": "Journal",
+            "id": 2967
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/grotto-tree",
+        "name": "Grotto tree",
+        "x": 3439,
+        "y": 3338,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "text": "Talk to Filliman: you show him the mirror and he accepts he is dead; you give him his journal; then ask how you can help: he gives you a druidic spell.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ],
+        "has": [
+          {
+            "item": "Mirror",
+            "id": 2966
+          },
+          {
+            "item": "Journal",
+            "id": 2967
+          }
+        ],
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I help?"
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "summon-mirror",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ]
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Mirror",
+            "id": 2966
+          },
+          {
+            "item": "Journal",
+            "id": 2967
+          }
+        ]
+      }
+    },
+    {
+      "id": "help",
+      "text": "Talk to Filliman and ask how you can help: he gives you a druidic spell and sends you to be blessed at the temple.",
+      "when": {
+        "stage": 30,
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I help?"
+      ],
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
+      }
+    },
+    {
+      "id": "summon-help",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bless",
+      "text": "Go back to Drezel in the cellar of Paterdomus and ask him to bless you; talk to him once more after the blessing.",
+      "when": {
+        "stage": [
+          35,
+          40
+        ]
+      },
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Leave the island: jump the bridge south.",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3432,
+                3331,
+                3446,
+                3345,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Mort Myre by its gate and open the trapdoor east of Paterdomus temple, by the river: it leads down to Drezel's cellar.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3420,
+              9880,
+              3450,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "Finish every line of Drezel's dialogue."
+    },
+    {
+      "id": "show-fungus",
+      "text": "Talk to Filliman with the fungus in your pack: it is 'something from nature'.",
+      "when": {
+        "stage": 45,
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ],
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "summon-fungus",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": 45,
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fungus",
+      "text": "Pick the fungus that has grown on the log (Pick).",
+      "when": {
+        "stage": [
+          45,
+          54
+        ],
+        "lacks": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ],
+        "has": [
+          {
+            "item": "A used spell",
+            "id": 2969
+          }
+        ],
+        "attribute": {
+          "ns:fungus_placed": false
+        }
+      },
+      "target": {
+        "name": "Fungi on log",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "note": "If it is gone, you need another spell: ask Filliman for another bloom scroll.",
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        }
+      ]
+    },
+    {
+      "id": "bloom",
+      "text": "Stand at 3428,3382 exactly, between two rotting logs and a branch in the middle of the swamp, and cast the druidic spell (its Cast option): fungus grows on the logs beside you. It costs a few Prayer points.",
+      "when": {
+        "stage": [
+          45,
+          54
+        ],
+        "lacks": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ],
+        "has": [
+          {
+            "item": "Druidic spell",
+            "id": 2968
+          }
+        ],
+        "attribute": {
+          "ns:fungus_placed": false
+        }
+      },
+      "target": {
+        "name": "Between the rotting logs",
+        "x": 3428,
+        "y": 3382,
+        "z": 0,
+        "exact": true
+      },
+      "action": {
+        "option": "Cast",
+        "item": "Druidic spell"
+      },
+      "items": [
+        {
+          "item": "Druidic spell",
+          "id": 2968
+        },
+        {
+          "item": "Prayer potion(4)",
+          "id": 2434
+        }
+      ],
+      "note": "The logs only count if they touch the tile you stand on: travel to 3428,3382 with exact. The spell is used up only when something grows.",
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "A used spell",
+            "id": 2969
+          }
+        ]
+      }
+    },
+    {
+      "id": "respell",
+      "text": "Ask Filliman for another bloom scroll.",
+      "when": {
+        "stage": [
+          35,
+          54
+        ],
+        "lacks": [
+          {
+            "item": "Druidic spell",
+            "id": 2968
+          },
+          {
+            "item": "A used spell",
+            "id": 2969
+          },
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ],
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        },
+        "attribute": {
+          "ns:fungus_placed": false
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Could I have another bloom scroll please?",
+        "Can I have another bloom scroll please?"
+      ]
+    },
+    {
+      "id": "summon-respell",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": [
+          35,
+          54
+        ],
+        "lacks": [
+          {
+            "item": "Druidic spell",
+            "id": 2968
+          },
+          {
+            "item": "A used spell",
+            "id": 2969
+          },
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ],
+        "attribute": {
+          "ns:fungus_placed": false
+        }
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nature-stone",
+      "text": "Use a fungus on the western stone in front of the grotto (it bears a nature symbol). Do this before the used spell.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          },
+          {
+            "item": "A used spell",
+            "id": 2969
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/stone",
+        "name": "Stone",
+        "x": 3439,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "use": "Mort myre fungus"
+      }
+    },
+    {
+      "id": "spirit-stone",
+      "text": "Use the used spell on the eastern stone (it bears a spirit symbol).",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "A used spell",
+            "id": 2969
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/stone",
+        "name": "Stone",
+        "x": 3441,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "use": "A used spell"
+      }
+    },
+    {
+      "id": "solve",
+      "text": "Stand on the southern stone (the faith symbol: you are 'something with faith') and, standing there, talk to Filliman: tell him you've solved the puzzle.",
+      "when": {
+        "stage": 50,
+        "near": {
+          "npc": "npc/filliman-tarlock",
+          "radius": 12
+        }
+      },
+      "target": {
+        "npc": "npc/filliman-tarlock",
+        "name": "Filliman Tarlock",
+        "x": 3440,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I think I've solved the puzzle!"
+      ],
+      "route": [
+        {
+          "text": "Stand on the southern stone, at 3440,3335 exactly.",
+          "target": {
+            "name": "Faith stone",
+            "x": 3440,
+            "y": 3335,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3440,
+              3335,
+              3440,
+              3335,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "If he says something is missing, the fungus or the used spell is not on its stone yet, or you are not on the southern stone.",
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "summon-solve",
+      "text": "Filliman only appears when you try to enter the grotto: Enter the grotto (the hole under the tree on the island in the south of Mort Myre) and he appears beside you for 100 game ticks (⟦duration(100)⟧), then fades; enter again to call him back.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "loc": "loc/grotto-enter",
+        "name": "Grotto",
+        "x": 3440,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "grotto-altar",
+      "text": "Enter the grotto and search the altar inside: Filliman becomes the Nature Spirit. Listen to him.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "loc": "loc/grotto-search",
+        "name": "Grotto",
+        "x": 3441,
+        "y": 9740,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the grotto.",
+          "target": {
+            "loc": "loc/grotto-enter",
+            "name": "Grotto",
+            "x": 3440,
+            "y": 3337,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3430,
+              9725,
+              3455,
+              9750
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          60,
+          100
+        ]
+      }
+    },
+    {
+      "id": "bless-sickle",
+      "text": "Talk to the Nature Spirit in the grotto with a silver sickle in your pack: he blesses it and gives you a druid pouch.",
+      "when": {
+        "stage": [
+          60,
+          70
+        ],
+        "has": [
+          {
+            "item": "Silver sickle",
+            "id": 2961
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/nature-spirit",
+        "name": "Nature spirit",
+        "x": 3440,
+        "y": 9738,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the grotto.",
+          "target": {
+            "loc": "loc/grotto-enter",
+            "name": "Grotto",
+            "x": 3440,
+            "y": 3337,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3430,
+              9725,
+              3455,
+              9750
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pouch",
+      "text": "Talk to the Nature Spirit again: he gives you an empty druid pouch.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/nature-spirit",
+        "name": "Nature spirit",
+        "x": 3440,
+        "y": 9738,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "sickle",
+      "text": "Cast a silver sickle: use a silver bar on a furnace with a sickle mould in your pack and choose the sickle (Crafting 18). The mould is sold at the Al Kharid crafting shop.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ],
+        "has": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          },
+          {
+            "item": "Sickle mould",
+            "id": 2976
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Silver sickle",
+            "id": 2961
+          },
+          {
+            "item": "Silver sickle(b)",
+            "id": 2963
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3272,
+        "y": 3185,
+        "z": 0
+      },
+      "action": {
+        "use": "Silver bar"
+      },
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        },
+        {
+          "item": "Sickle mould",
+          "id": 2976
+        }
+      ],
+      "route": [
+        {
+          "text": "Leave the grotto by its exit (Exit).",
+          "target": {
+            "loc": "loc/grotto",
+            "name": "Grotto",
+            "x": 3442,
+            "y": 9733,
+            "z": 1
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3430,
+                9725,
+                3455,
+                9750
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave the island: jump the bridge south.",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3432,
+                    3331,
+                    3446,
+                    3345,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3430,
+                    9725,
+                    3455,
+                    9750
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sickle-parts",
+      "text": "Get a silver bar (smelt silver ore, or buy one) and a sickle mould (Al Kharid crafting shop) for a silver sickle.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ],
+        "lacks": [
+          {
+            "item": "Silver sickle",
+            "id": 2961
+          },
+          {
+            "item": "Silver sickle(b)",
+            "id": 2963
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave the grotto by its exit (Exit).",
+          "target": {
+            "loc": "loc/grotto",
+            "name": "Grotto",
+            "x": 3442,
+            "y": 9733,
+            "z": 1
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3430,
+                9725,
+                3455,
+                9750
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave the island: jump the bridge south.",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3432,
+                    3331,
+                    3446,
+                    3345,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3430,
+                    9725,
+                    3455,
+                    9750
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        },
+        {
+          "item": "Sickle mould",
+          "id": 2976
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          },
+          {
+            "item": "Sickle mould",
+            "id": 2976
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to the Nature Spirit: tell him you have killed three Ghasts.",
+      "when": {
+        "stage": 75,
+        "area": [
+          3430,
+          9725,
+          3455,
+          9750
+        ],
+        "attribute": {
+          "ns:ghasts_killed": [
+            3,
+            99
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/nature-spirit",
+        "name": "Nature spirit",
+        "x": 3440,
+        "y": 9738,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I've killed all three and their spirits have been released!"
+      ],
+      "note": "Only once the game has said 'That's it! I've killed all 3 Ghasts!'; until then he sends you back.",
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "take-pouch",
+      "text": "Pick up the druid pouch from the grotto floor, by the altar (the Nature Spirit says he gives you one, but in this world it lies on the floor).",
+      "when": {
+        "stage": 75,
+        "lacks": [
+          {
+            "item": "Druid pouch",
+            "id": 2958
+          },
+          {
+            "item": "Druid pouch",
+            "id": 2957
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/druid-pouch",
+        "name": "Druid pouch",
+        "x": 3443,
+        "y": 9742,
+        "z": 1
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "From Drezel's cellar, pass through the holy barrier east into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3420,
+                9880,
+                3450,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the Mort Myre gate (Ulizius stands by it) and accept the warning that opens (its Yes button: press_button interface 580, component 17).",
+          "target": {
+            "name": "Gate",
+            "x": 3443,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3392,
+                  3328,
+                  3519,
+                  3456,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          },
+          "note": "Ghouls (level 42) roam just west of the gate, inside and outside the fence: do not linger there."
+        },
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the grotto.",
+          "target": {
+            "loc": "loc/grotto-enter",
+            "name": "Grotto",
+            "x": 3440,
+            "y": 3337,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3430,
+              9725,
+              3455,
+              9750
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "text": "Stand at 3428,3382 between the rotting logs, use the blessed sickle's Cast Bloom, pick 3 fungi (cast again for more) and fill the druid pouch (its Fill option): 3 fungi make 3 charges.",
+      "when": {
+        "stage": 75,
+        "not": {
+          "has": [
+            {
+              "item": "Druid pouch",
+              "id": 2958
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Between the rotting logs",
+        "x": 3428,
+        "y": 3382,
+        "z": 0
+      },
+      "action": {
+        "option": "Cast Bloom"
+      },
+      "items": [
+        {
+          "item": "Silver sickle(b)",
+          "id": 2963
+        }
+      ],
+      "route": [
+        {
+          "text": "Leave the grotto by its exit (Exit).",
+          "target": {
+            "loc": "loc/grotto",
+            "name": "Grotto",
+            "x": 3442,
+            "y": 9733,
+            "z": 1
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3430,
+                9725,
+                3455,
+                9750
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump the bridge south off the island.",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3432,
+                    3331,
+                    3446,
+                    3345,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3430,
+                    9725,
+                    3455,
+                    9750
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "text": "Three Ghasts are dead: go back to the Nature Spirit in the grotto and talk to him.",
+      "when": {
+        "stage": 75,
+        "attribute": {
+          "ns:ghasts_killed": [
+            3,
+            99
+          ]
+        },
+        "not": {
+          "area": [
+            3430,
+            9725,
+            3455,
+            9750
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/nature-spirit",
+        "name": "Nature spirit",
+        "x": 3440,
+        "y": 9738,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Go south through the swamp to 3440,3327, below the island, and jump the bridge north onto the island (a failed jump also lands you on it).",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3329,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3432,
+                  3331,
+                  3446,
+                  3345,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  9725,
+                  3455,
+                  9750
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the grotto.",
+          "target": {
+            "loc": "loc/grotto-enter",
+            "name": "Grotto",
+            "x": 3440,
+            "y": 3337,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3430,
+              9725,
+              3455,
+              9750
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "area": [
+          3430,
+          9725,
+          3455,
+          9750
+        ]
+      }
+    },
+    {
+      "id": "ghasts",
+      "text": "With charges in the druid pouch, go to the Ghasts' haunt around 3444,3374 and wait: a Ghast that comes for you uses a charge, turns visible (level 30) and fights. Kill three (the game counts them: 'That's one down...'), then go back to the Nature Spirit in the grotto.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "npc": "npc/ghast",
+        "name": "Ghast",
+        "x": 3445,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Revealed Ghasts are level 30; an account with 60 melee killed each in a few hits. Invisible Ghasts roam Mort Myre and rot one piece of food in your pack each time they strike, or drain 3 to 6 hitpoints when you carry none; the swamp also hurts you now and then. Carry cheap food as a buffer.",
+      "note": "The kill count is kept across logouts. Ghasts that come for you without a pouch charge rot food instead.",
+      "route": [
+        {
+          "text": "Leave the grotto by its exit (Exit).",
+          "target": {
+            "loc": "loc/grotto",
+            "name": "Grotto",
+            "x": 3442,
+            "y": 9733,
+            "z": 1
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3430,
+                9725,
+                3455,
+                9750
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump the bridge south off the island.",
+          "target": {
+            "loc": "loc/bridge-mort-myre-swamp",
+            "name": "Bridge",
+            "x": 3440,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3432,
+                    3331,
+                    3446,
+                    3345,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3430,
+                    9725,
+                    3455,
+                    9750
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Ghast",
+        "id": 1053,
+        "x": 3445,
+        "y": 3374,
+        "z": 0,
+        "appears": "an invisible Ghast (1052) that comes for you while the druid pouch has a charge turns into the attackable one",
+        "count": 3,
+        "ends": {
+          "attribute": {
+            "ns:ghasts_killed": 3
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "ns:ghasts_killed": [
+            3,
+            99
+          ]
+        }
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

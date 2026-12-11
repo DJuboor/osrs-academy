@@ -1,0 +1,88 @@
+{{Academy note|Every special attack this world's engine implements, with its energy cost and exactly what it does here, read from the engine's special attack handlers. Several work differently from Old School RuneScape; the differences are noted in the table. Times are in game ticks ({{World|seconds|1}} s each on this world).}}
+A '''special attack''' is a stronger or stranger attack that some weapons can make by spending '''special attack energy'''. Click the special bar in the combat tab to arm it; your next swing with that weapon uses it and spends the energy. If you do not have enough energy, the special does not fire.
+
+== Special attack energy ==
+* You have 100% energy at most. It refills by 10% every 50 ticks ({{World|duration|50}} on this world), so a full bar takes 500 ticks.
+* Dying refills it to 100%.
+* The [[Granite maul]], [[Dragon battleaxe]], [[Excalibur]] and [[Enhanced Excalibur]] fire the moment you click the bar, without waiting for your next swing.
+* Multipliers in the table are applied to your normal [[Maximum hit#Accuracy|accuracy roll]] ("accuracy x2") and to your normal [[maximum hit]] ("damage x1.25"). "Always lands" means there is no accuracy roll at all.
+
+== Melee weapons ==
+{| class="wikitable"
+! Weapon !! Energy !! Effect here
+|-
+| [[Dragon dagger]] (all poisoned versions) || 25% || Two hits at once, each with accuracy x1.15 and damage x1.15.
+|-
+| [[Dragon longsword]] || 25% || One hit with damage x1.25.
+|-
+| [[Dragon mace]] || 25% || One hit with accuracy x1.25 and damage x1.5.
+|-
+| [[Dragon scimitar]] || 55% || Accuracy x1.25. If it lands on a player, it switches off their protection prayers (they can switch them back on at once; there is no lockout).
+|-
+| [[Dragon spear]], [[Zamorakian spear]] || 25% || No damage. Pushes the target one tile away and stuns it for 5 ticks. Does not work on monsters bigger than one tile.
+|-
+| [[Dragon halberd]] || 30% || Damage x1.1. In a multicombat area it also hits the monster on each side of the target. A target bigger than one tile is hit a second time (accuracy x0.75).
+|-
+| [[Dragon 2h sword]] || 60% || In a multicombat area, hits the target and up to 14 others standing next to you. In single combat, a normal hit.
+|-
+| [[Dragon battleaxe]] || 100% || No attack. Lowers your Attack, Defence, Ranged and Magic by 10% each and adds the total to your Strength.
+|-
+| [[Dragon axe]] || 100% || A normal hit that lowers the target's Defence and Magic by the damage dealt. (The Old School version, a Woodcutting boost, is a world option that is off here.)
+|-
+| [[Dragon claws]] || 50% || Four hits in one swing. If the first lands it hits between half and all of your max, and the next three hit half, a quarter and a quarter plus 1 of it. If it misses, the later hits each get their own chance, so some damage is likely.
+|-
+| [[Abyssal whip]] || 50% || Accuracy x1.25. Against a player, takes 10% of their run energy and gives it to you.
+|-
+| [[Granite maul]] || 50% || A normal hit, fired instantly. Reduced by Protect from Melee like any melee hit.
+|-
+| [[Rune claws]] || 25% || Accuracy x1.1 and damage x1.1.
+|-
+| [[Bone dagger]] || 75% || Always lands if the target is not fighting anyone. Lowers the target's Defence by the damage dealt, if their Defence is not already lowered.
+|-
+| [[Darklight]] || 50% || A normal hit that, if it lands, lowers the target's Attack, Strength and Defence by 5% + 1 each. No extra effect on demons here. Engine quirk: the hit lands as many ticks late as its damage.
+|-
+| [[Ancient mace]] || 100% || Accuracy x1.1. Drains the target's prayer by the damage dealt and restores yours by the same amount.
+|-
+| [[Excalibur]] || 100% || No attack. Raises your Defence by 8. The [[Enhanced Excalibur]] instead raises Defence by 15% and heals you over time.
+|-
+| [[Saradomin sword]] || 100% || Accuracy x1.1, damage x1.1. If it lands, a second magic hit of 1 to 16 follows.
+|-
+| [[Armadyl godsword]] || 50% || Accuracy x2, damage x1.375 (x1.1, then x1.25).
+|-
+| [[Bandos godsword]] || 100% || Accuracy x2, damage x1.21. The damage dealt is drained from the target's Defence first, and what is left over from Strength, then Prayer, Attack, Magic and Ranged in that order.
+|-
+| [[Saradomin godsword]] || 50% || Accuracy x2, damage x1.1. Heals you by half the damage (at least 10) and restores prayer by a quarter of it (at least 5).
+|-
+| [[Zamorak godsword]] || 60% || Accuracy x2, damage x1.1. If it does any damage, the target is frozen for 33 ticks.
+|-
+| [[Vesta's longsword]] || 25% || Rolls against only a quarter of the target's defence; damage from 20% to 120% of your max.
+|-
+| [[Vesta's spear]] || 50% || In a multicombat area, hits the target and up to 9 others around it. No damage immunity afterwards (unlike Old School).
+|-
+| [[Statius's warhammer]] || 35% || Damage from 25% to 125% of your max. If it lands, lowers the target's current Defence by 30%.
+|-
+| [[Brine sabre]] || none || Needs to be underwater, which nowhere in this world is, so the special never fires; the swing is a normal hit.
+|}
+
+== Ranged weapons ==
+{| class="wikitable"
+! Weapon !! Energy !! Effect here
+|-
+| [[Magic shortbow]] || 55% || Two arrows at once, each with accuracy x1.43 and a normal max hit.
+|-
+| [[Magic longbow]], [[Magic composite bow]] || 35% || One arrow that always lands; normal max hit.
+|-
+| [[Dark bow]] || 55% || Two arrows, each with damage x1.3 and at least 5 damage even on a miss. With dragon arrows, damage x1.5 and at least 8. Accuracy x1.15. There is no damage cap, unlike Old School.
+|-
+| [[Seercull]] || 100% || One arrow that always lands; lowers the target's Magic by the damage dealt, if their Magic is not already lowered.
+|-
+| [[Dorgeshuun crossbow]] || 75% || Always lands if the target is not fighting anyone. Lowers the target's Defence by the damage dealt, if not already lowered.
+|-
+| [[Rune thrownaxe]] || 10% per target || In a multicombat area, the axe bounces to another target within 5 tiles after each hit, spending 10% more energy per bounce while you have it. Bounce hits always land.
+|-
+| [[Morrigan's javelin]] || 50% || A normal hit, then the target bleeds the same amount again, 5 damage every 3 ticks.
+|-
+| [[Morrigan's throwing axe]] || 50% || Damage from 20% to 120% of your max. A player hit is hamstrung for 100 ticks: their run energy drains four times faster.
+|}
+
+[[Category:Academy pages]] [[Category:Combat]]

@@ -1,0 +1,8 @@
+{{Academy note|September 2009's cavefish, as the wiki gave it in 2010.}}
+'''Cavefish''' heals 20 life points and boosts one combat skill by 2: Attack, Strength, Defence, Ranged or Magic, at random.
+
+* '''Where to get it''': caught at the cavefish shoals in the [[Living Rock Caverns]], below, or bought on the [[Grand Exchange]], where raw and cooked cavefish both trade.
+* '''Catching''': 85 [[Fishing]], {{XP here|300}} xp, with a [[fishing rod]] and [[fishing bait]] at the cavefish shoals in the [[Living Rock Caverns]].
+* '''Cooking''': 88 [[Cooking]], {{XP here|214|Cooking}} xp. It never stops burning on a fire or range; in [[cooking gauntlets]] it stops at 94.
+
+[[Category:Academy pages]] [[Category:Fish]] [[Category:Food]]

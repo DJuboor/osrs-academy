@@ -1,0 +1,623 @@
+{{Academy note|A step guide for this world, written from its quest code (Martin and the gardeners, the Fairy Godfather, Fairy Nuff's symptoms list, Zandar, Mortifer's skull and three items, the Nature Spirit's ceremony, the Tanglefoot) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/fairytale-i-growing-pains",
+  "name": "Fairytale I - Growing Pains",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code; walked on dev 2026-11-11 by hand with the agent layer's tools.",
+  "source": "This world's FairytaleI, FairytaleListeners and FairytaleIDialogues, with the step order of the OSRS quest helper, ids and tiles from this cache and Mortifer's list from the 2009 wiki",
+  "requirements": {
+    "notes": "A level 111 Tanglefoot that only wielded magic secateurs can hurt (max hit 11; Protect from Melee works), with level 45 baby tanglefoots on the way. Trips: Draynor, five farmers, Zanaris, the Dark Wizards' Tower, south of Falador, Draynor Manor, the Nature Grotto in Mort Myre.",
+    "quests": [
+      "Lost City",
+      "Nature Spirit"
+    ],
+    "skills": {},
+    "items": [
+      {
+        "item": "Dramen staff",
+        "id": 772,
+        "worn": true
+      },
+      {
+        "item": "Secateurs",
+        "id": 5329
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "note": "or any good food"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Martin the Master Gardener in Draynor Village market, ask about the quest and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Martin the Master Gardener",
+        "x": 3077,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the quest.",
+        "Anything I can help with?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "gardeners",
+      "text": "Ask five different farmers who watch crop patches whether they are members of the Group of Advanced Gardeners. Near Draynor: Elstan (south of Falador), Frizzy Skernip (Port Sarim), Heskel (Falador Park), Dreven (south of Varrock), Treznor (Varrock Palace), Fayeth (Lumbridge). Then go back to Martin and ask about the quest.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Elstan",
+        "x": 3056,
+        "y": 3306,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are you a member of the Group of Advanced Gardeners?"
+      ],
+      "note": "The journal counts how many are left. When it says to go back, the next step applies.",
+      "clicks": [
+        {
+          "npc": "Frizzy Skernip",
+          "x": 3062,
+          "y": 3260,
+          "z": 0,
+          "option": "Talk-to",
+          "say": "Are you a member of the Group of Advanced Gardeners?"
+        },
+        {
+          "npc": "Heskel",
+          "x": 3007,
+          "y": 3373,
+          "z": 0,
+          "option": "Talk-to",
+          "say": "Are you a member of the Group of Advanced Gardeners?"
+        },
+        {
+          "npc": "Dreven",
+          "x": 3181,
+          "y": 3359,
+          "z": 0,
+          "option": "Talk-to",
+          "say": "Are you a member of the Group of Advanced Gardeners?"
+        },
+        {
+          "npc": "Fayeth",
+          "x": 3196,
+          "y": 3231,
+          "z": 0,
+          "option": "Talk-to",
+          "say": "Are you a member of the Group of Advanced Gardeners?"
+        },
+        {
+          "npc": "Martin the Master Gardener",
+          "x": 3077,
+          "y": 3257,
+          "z": 0,
+          "option": "Talk-to",
+          "say": "Ask about the quest."
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "report",
+      "text": "When five have answered, go back to Martin and ask about the quest: the fifth theory, fairies, is the one he believes.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Martin the Master Gardener",
+        "x": 3077,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the quest."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "godfather",
+      "text": "In Zanaris, talk to the Fairy Godfather in the throne room and ask where the Fairy Queen is.",
+      "when": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Godfather",
+        "x": 2447,
+        "y": 4429,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Where's the Fairy Queen?"
+      ],
+      "items": [
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "nuff",
+      "text": "Talk to Fairy Nuff in her grotto in the north-west of Zanaris: she gives you a symptoms list.",
+      "when": {
+        "stage": 30
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Nuff",
+        "x": 2388,
+        "y": 4470,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "zandar",
+      "text": "Take the symptoms list to Zandar Horfyre on the top floor of the Dark Wizards' Tower west of Falador.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Zandar Horfyre",
+        "x": 2905,
+        "y": 3333,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Symptoms list",
+          "id": 7411
+        }
+      ],
+      "note": "Fairy Nuff gives another list if it is lost.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "skull",
+      "text": "Dig with a spade on the grave just south of the gravestone behind (north of) Draynor Manor for a skull: stand at 3106, 3383.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Draynor skull",
+            "id": 7408
+          }
+        ]
+      },
+      "target": {
+        "name": "Grave",
+        "x": 3106,
+        "y": 3383,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig",
+        "item": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Draynor skull",
+            "id": 7408
+          }
+        ]
+      }
+    },
+    {
+      "id": "mortifer",
+      "text": "Give the skull to Malignius Mortifer south of Falador (ask about fighting a Tanglefoot): he names three items, different for every account.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Malignius Mortifer",
+        "x": 3002,
+        "y": 3267,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need help with fighting a Tanglefoot.",
+        "I was asking you about fighting a Tanglefoot..."
+      ],
+      "items": [
+        {
+          "item": "Draynor skull",
+          "id": 7408
+        }
+      ]
+    },
+    {
+      "id": "enchant",
+      "text": "Gather the three items in the journal, and take them with secateurs to the Nature Spirit in the grotto in Mort Myre, wearing the ghostspeak amulet.",
+      "when": {
+        "stage": 60
+      },
+      "route": [
+        {
+          "text": "Enter the grotto in the south of Mort Myre.",
+          "target": {
+            "name": "Grotto",
+            "x": 3440,
+            "y": 3337,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3435,
+              9733,
+              3448,
+              9746
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Nature Spirit",
+        "x": 3440,
+        "y": 9738,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Secateurs",
+          "id": 5329
+        },
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "note": "Mortifer repeats the list. Ghasts rot food carried through the swamp.",
+      "expect": {
+        "stage": 70
+      },
+      "puzzle": "fairytale1-items"
+    },
+    {
+      "id": "tanglefoot",
+      "text": "In the south of Zanaris, squeeze through the gap in the wall north-west of the Cosmic Altar ruins, pass the baby tanglefoots and kill the Tanglefoot at the end of the grove, wielding the magic secateurs. Pick up the Queen's secateurs it drops.",
+      "when": {
+        "stage": 70
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the gap; the gatekeeper lets you pass.",
+          "target": {
+            "name": "A gap through the wall",
+            "x": 2399,
+            "y": 4379,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2398,
+              4399
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Tanglefoot",
+        "x": 2375,
+        "y": 4385,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Magic secateurs",
+          "id": 7409,
+          "worn": true
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "note": "If the magic secateurs are lost, the Nature Spirit enchants another pair for the same three items.",
+      "expect": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Queen's secateurs",
+            "id": 7410
+          }
+        ]
+      }
+    },
+    {
+      "id": "regain",
+      "text": "Lost the Queen's secateurs? Squeeze through the gap into the Tanglefoot's grove again: you find them there.",
+      "when": {
+        "stage": 80,
+        "lacks": [
+          {
+            "item": "Queen's secateurs",
+            "id": 7410
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "A gap through the wall",
+        "x": 2399,
+        "y": 4379,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Queen's secateurs",
+            "id": 7410
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give the Queen's secateurs to the Fairy Godfather.",
+      "when": {
+        "stage": 80
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "If you are still in the Tanglefoot's grove, squeeze back through the gap (2397,4379) into Zanaris.",
+          "target": {
+            "name": "A gap through the wall",
+            "x": 2397,
+            "y": 4379,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ],
+            "not": {
+              "area": [
+                2370,
+                4356,
+                2398,
+                4397
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Godfather",
+        "x": 2447,
+        "y": 4429,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Queen's secateurs",
+          "id": 7410
+        }
+      ],
+      "note": "If they are lost, squeeze through the gap again: they are found inside.",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "gardeners",
+    "report",
+    "godfather",
+    "nuff",
+    "zandar",
+    "mortifer",
+    "skull",
+    "enchant",
+    "tanglefoot",
+    "regain",
+    "finish"
+  ],
+  "differences": "Stage numbers are the quest's own varbit values (varbit 1803), with complete at 100 (the varbit reads 90). Dialogue is written from the OSRS transcript's outline, not word for word. Mortifer picks three of 27 items: the 2009 list without crushed gem, proboscis, red vine worm and volencia moss, which this world cannot yet supply. The grove is the shared map, not an instance. The Tanglefoot's and baby tanglefoots' attack animations and the enchanting cutscene are not shown."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

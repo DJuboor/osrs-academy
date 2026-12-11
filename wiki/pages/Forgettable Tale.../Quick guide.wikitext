@@ -1,0 +1,1901 @@
+{{Academy note|A step guide for this world, written from its quest code (Commander Veldaban, the Drunken Dwarf, four Kelda seeds, the palace garden's patch, the Laughing Miner's vat, the boarded-up tunnel and its three track puzzles, the Red Axe's rooms) and its map. Agents read the same steps through the quest_helper tool.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/forgettable-tale",
+  "name": "Forgettable Tale...",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's ForgettableTale, ForgettableTaleListeners and the generated FtTalk (the OSRS transcript word for word), with the step order and the nine junction answers of the OSRS quest helper, and ids, varbits, interfaces and tiles from this cache",
+  "requirements": {
+    "notes": "No combat. Stages are this world's: 10 to 80 as the cache's varbit 822, then 85 the open tunnel, 86/88/90 the three chasms, 87 the eavesdropping room, 89 the library, 91 the last cavern, 92 the report, 95 the kebab.",
+    "quests": [
+      "The Giant Dwarf",
+      "Fishing Contest"
+    ],
+    "skills": {
+      "Cooking": 22,
+      "Farming": 17
+    },
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 500
+      },
+      {
+        "item": "Barley malt",
+        "id": 6008,
+        "count": 2
+      },
+      {
+        "item": "Bucket of water",
+        "id": 1929,
+        "count": 2
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343,
+        "consumed": false
+      },
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false
+      },
+      {
+        "item": "Rake",
+        "id": 5341,
+        "consumed": false,
+        "note": "one lies south of the patch"
+      },
+      {
+        "item": "Beer",
+        "id": 1917,
+        "count": 3,
+        "note": "2 coins each in Keldagrim's pubs"
+      },
+      {
+        "item": "Kebab",
+        "id": 1971,
+        "note": "1 coin at Kjut's"
+      },
+      {
+        "item": "Amulet mould",
+        "id": 1595,
+        "note": "the Rowdy dwarf asks for one of these 23 by chance (amulet mould to white apron): keep them banked, or fetch the one he names"
+      },
+      {
+        "item": "Potion",
+        "id": 195
+      },
+      {
+        "item": "Anchovy pizza",
+        "id": 2297
+      },
+      {
+        "item": "Ashes",
+        "id": 592
+      },
+      {
+        "item": "Banana",
+        "id": 1963
+      },
+      {
+        "item": "Bat bones",
+        "id": 530
+      },
+      {
+        "item": "Broken glass",
+        "id": 1469
+      },
+      {
+        "item": "Burnt chicken",
+        "id": 2144
+      },
+      {
+        "item": "Cabbage",
+        "id": 1965
+      },
+      {
+        "item": "Eye patch",
+        "id": 1025
+      },
+      {
+        "item": "Fake beard",
+        "id": 4593
+      },
+      {
+        "item": "Flier",
+        "id": 956
+      },
+      {
+        "item": "Pink skirt",
+        "id": 1013
+      },
+      {
+        "item": "Potato",
+        "id": 1942
+      },
+      {
+        "item": "Cape",
+        "id": 1007
+      },
+      {
+        "item": "Studded chaps",
+        "id": 1097
+      },
+      {
+        "item": "Toy horsey",
+        "id": 2520
+      },
+      {
+        "item": "Vampire dust",
+        "id": 3325
+      },
+      {
+        "item": "Spinning plate",
+        "id": 4613
+      },
+      {
+        "item": "Ugthanki dung",
+        "id": 4601
+      },
+      {
+        "item": "King worm",
+        "id": 2162
+      },
+      {
+        "item": "Swamp tar",
+        "id": 1939
+      },
+      {
+        "item": "White apron",
+        "id": 1005
+      },
+      {
+        "item": "Dwarven stout",
+        "id": 1913,
+        "note": "or the one on the pub table beside Khorvak"
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931,
+        "note": "Blandebir fills it with ale yeast for 25 coins"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Beer glass",
+        "id": 1919,
+        "note": "left over from the toast with Gauss; the Rowdy dwarf's item is named when you ask him"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Commander Veldaban in the Black Guard headquarters in Keldagrim-West and take the job. A cutscene leaves you at the drunken dwarf's house.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Commander Veldaban",
+        "x": 2827,
+        "y": 10214,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Very interested!",
+        "Yes.",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "drunk",
+      "text": "Talk to the Drunken Dwarf in the north-east of Keldagrim-East.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Drunken Dwarf",
+        "x": 2912,
+        "y": 10222,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to know about the Red Axe..."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "beer",
+      "text": "Bring the Drunken Dwarf a beer (2 coins from the barmaid in the Laughing Miner, just south). He gives the first Kelda seed.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Drunken Dwarf",
+        "x": 2912,
+        "y": 10222,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to know about the Red Axe..."
+      ],
+      "items": [
+        {
+          "item": "Beer",
+          "id": 1917
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "rind",
+      "text": "With four Kelda seeds, talk to Rind the gardener in the palace garden, Keldagrim-West.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "826": 1,
+          "827": 1,
+          "828": 1
+        }
+      },
+      "target": {
+        "name": "Rind the gardener",
+        "x": 2853,
+        "y": 10196,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "A lost seed is replaced by the Drunken Dwarf.",
+      "expect": {
+        "varbit": {
+          "826": 0,
+          "829": 0
+        }
+      }
+    },
+    {
+      "id": "rowdy-ask",
+      "text": "Talk to the Rowdy dwarf outside the Laughing Miner. He names an item he wants.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "826": 0,
+          "829": 0
+        }
+      },
+      "target": {
+        "name": "Rowdy dwarf",
+        "x": 2906,
+        "y": 10198,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "rowdy-give",
+      "text": "Bring the Rowdy dwarf the item he asked for (his line repeats it) and talk to him for his seed.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "826": 0
+        }
+      },
+      "target": {
+        "name": "Rowdy dwarf",
+        "x": 2906,
+        "y": 10198,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "One of: amulet mould, acne potion (the Varrock apothecary's 'Potion'), anchovy pizza, ashes, banana, bat bones, broken glass, burnt chicken, cabbage, eye patch, fake beard, flier, pink skirt, potato, red cape, studded chaps, toy horsey, vampire dust, spinning plate, ugthanki dung, king worm, swamp tar, white apron.",
+      "expect": {
+        "varbit": {
+          "826": 1
+        }
+      },
+      "items": [
+        {
+          "item": "{attr:forgettable:rowdy-item}"
+        }
+      ]
+    },
+    {
+      "id": "gauss",
+      "text": "Carry a beer and talk to Gauss in the King's Axe Inn, Keldagrim-West, and toast with him for his seed.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "827": 0
+        }
+      },
+      "target": {
+        "name": "Gauss",
+        "x": 2838,
+        "y": 10196,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Beer",
+          "id": 1917
+        }
+      ],
+      "note": "Keep the empty beer glass for the brewery.",
+      "expect": {
+        "varbit": {
+          "828": 0
+        }
+      }
+    },
+    {
+      "id": "khorvak",
+      "text": "Take the cart to White Wolf Mountain (the Cart conductor, 100 coins each way). In the dwarves' pub, pick up the dwarven stout beside Khorvak and use it on him for his seed.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "828": 0
+        }
+      },
+      "target": {
+        "name": "Khorvak, a dwarven engineer",
+        "x": 2864,
+        "y": 9876,
+        "z": 0
+      },
+      "action": {
+        "use": "Dwarven stout"
+      },
+      "note": "Talking to him works too: Talk about Kelda hop seeds, then 'What if I offer you a drink?' or 'No wait, I want to borrow it after all.'",
+      "expect": {
+        "stage": 40
+      },
+      "items": [
+        {
+          "item": "Dwarven stout",
+          "id": 1913
+        }
+      ]
+    },
+    {
+      "id": "harvest",
+      "text": "The Kelda hops are grown. Harvest them with a spade.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "823": 8
+        }
+      },
+      "target": {
+        "name": "Kelda Hops",
+        "x": 2854,
+        "y": 10203,
+        "z": 0
+      },
+      "action": {
+        "option": "Harvest"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "wait-hops",
+      "text": "Wait for the Kelda hops to grow (four stages, about 20 minutes at normal farming speed; they grow while you are away). Rind has a letter for Elstan south of Falador if you want something to do.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "823": [
+            4,
+            7
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "823": 8
+        }
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Use the four Kelda seeds on the raked patch, with a seed dibber.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "823": 3
+        }
+      },
+      "target": {
+        "name": "Kelda Hops Patch",
+        "x": 2854,
+        "y": 10203,
+        "z": 0
+      },
+      "action": {
+        "use": "Kelda seed"
+      },
+      "items": [
+        {
+          "item": "Kelda seed",
+          "id": 6112,
+          "count": 4
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ]
+    },
+    {
+      "id": "rake",
+      "text": "Rake the Kelda patch in the palace garden until it is clear (a rake lies just south of it).",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Kelda Hops Patch",
+        "x": 2854,
+        "y": 10203,
+        "z": 0
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "note": "No compost or water is needed and the patch cannot be diseased.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "pour",
+      "text": "Use a beer glass on the barrel beside the vat for the Kelda stout.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "738": 3
+        }
+      },
+      "target": {
+        "name": "Barrel",
+        "x": 2917,
+        "y": 10193,
+        "z": 1
+      },
+      "action": {
+        "use": "Beer glass"
+      },
+      "items": [
+        {
+          "item": "Beer glass",
+          "id": 1919
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "736": 71
+        }
+      }
+    },
+    {
+      "id": "valve",
+      "text": "The stout has brewed. Turn the valve beside the vat.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": 71
+        }
+      },
+      "target": {
+        "name": "Valve",
+        "x": 2918,
+        "y": 10193,
+        "z": 1
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "varbit": {
+          "736": [
+            69,
+            70
+          ]
+        }
+      }
+    },
+    {
+      "id": "wait-brew",
+      "text": "Wait for the Kelda stout to ferment (about ten minutes; a message tells you when).",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": [
+            69,
+            70
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "736": 71
+        }
+      }
+    },
+    {
+      "id": "buy-yeast",
+      "text": "Ask Blandebir, in the brewery with the vat, for ale yeast: he fills an empty pot for 25 coins.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": 68
+        },
+        "lacks": [
+          {
+            "item": "Ale yeast",
+            "id": 5767
+          }
+        ]
+      },
+      "target": {
+        "name": "Blandebir",
+        "x": 2913,
+        "y": 10193,
+        "z": 1,
+        "npc": "npc/blandebir"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Empty pot",
+          "id": 1931
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 25
+        }
+      ],
+      "dialogue": [
+        "Do you have any spare ale yeast?",
+        "That's a good deal - please fill my pot with ale yeast for 25GP."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ale yeast",
+            "id": 5767
+          }
+        ]
+      }
+    },
+    {
+      "id": "yeast",
+      "text": "Add the pot of ale yeast to the vat.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": 68
+        }
+      },
+      "target": {
+        "name": "Fermenting vat",
+        "x": 2917,
+        "y": 10194,
+        "z": 1
+      },
+      "action": {
+        "use": "Ale yeast"
+      },
+      "expect": {
+        "varbit": {
+          "736": 2
+        }
+      },
+      "items": [
+        {
+          "item": "Ale yeast",
+          "id": 5767
+        }
+      ]
+    },
+    {
+      "id": "hops",
+      "text": "Add the Kelda hops to the vat.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": 2
+        }
+      },
+      "target": {
+        "name": "Fermenting vat",
+        "x": 2917,
+        "y": 10194,
+        "z": 1
+      },
+      "action": {
+        "use": "Kelda hops"
+      },
+      "expect": {
+        "varbit": {
+          "736": 1
+        }
+      }
+    },
+    {
+      "id": "malt",
+      "text": "Add two barley malt to the vat.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "736": 1
+        }
+      },
+      "target": {
+        "name": "Fermenting vat",
+        "x": 2917,
+        "y": 10194,
+        "z": 1
+      },
+      "action": {
+        "use": "Barley malt"
+      },
+      "items": [
+        {
+          "item": "Barley malt",
+          "id": 6008,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "text": "Go upstairs in the Laughing Miner and add two buckets of water to the vat.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Fermenting vat",
+        "x": 2917,
+        "y": 10194,
+        "z": 1
+      },
+      "action": {
+        "use": "Bucket of water"
+      },
+      "items": [
+        {
+          "item": "Bucket of water",
+          "id": 1929,
+          "count": 2
+        }
+      ],
+      "note": "If the hops are lost, Rind has some more.",
+      "expect": {
+        "stage": [
+          60,
+          100
+        ]
+      }
+    },
+    {
+      "id": "stout",
+      "text": "Give the Kelda stout to the Drunken Dwarf and hear his tale.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ]
+      },
+      "target": {
+        "name": "Drunken Dwarf",
+        "x": 2912,
+        "y": 10222,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to know about the Red Axe..."
+      ],
+      "note": "A lost glass is replaced by the Laughing Miner's barmaid.",
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "conductor",
+      "text": "Talk to the Cart conductor at Keldagrim's cart station.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Cart conductor",
+        "x": 2908,
+        "y": 10176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about closed off tunnel."
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "director",
+      "text": "Talk to the director of your company, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Director",
+        "x": 2880,
+        "y": 10200,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "note": "The director of the company joined in The Giant Dwarf; any director if you joined none.",
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "tunnel",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 85
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 86
+      }
+    },
+    {
+      "id": "back-86",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 86,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 87
+      }
+    },
+    {
+      "id": "back-87",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 87,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "back-88",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 88,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 89
+      }
+    },
+    {
+      "id": "back-89",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 89,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "back-90",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 90,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "stage": 91
+      }
+    },
+    {
+      "id": "back-91",
+      "text": "Ride the train cart on the southern track of Keldagrim's station, with nothing in your hands.",
+      "when": {
+        "stage": 91,
+        "not": {
+          "area": [
+            1856,
+            4928,
+            1919,
+            4991
+          ]
+        }
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 2919,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Ride"
+      }
+    },
+    {
+      "id": "r0-start",
+      "text": "Search the box beside the controls for the first stones.",
+      "when": {
+        "stage": 86,
+        "varbit": {
+          "863": 0
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1862,
+        "y": 4954,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 1
+        },
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      }
+    },
+    {
+      "id": "r0-b0-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 86,
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 1
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1898,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r0-b0-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 86,
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1897,
+        "y": 4987,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 2
+        },
+        "varbit": {
+          "865": 0
+        }
+      }
+    },
+    {
+      "id": "r0-b1-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 86,
+        "varbit": {
+          "865": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 2
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1898,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r0-b1-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 86,
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1897,
+        "y": 4987,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "varbit": {
+          "864": 0
+        }
+      }
+    },
+    {
+      "id": "r0-p0",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 86,
+        "varbit": {
+          "864": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 128: junction 1 (component 27): yellow, two clicks; junction 3 (component 29): green, one click. Then Ride the Train cart at 1864,4957.",
+      "expect": {
+        "varbit": {
+          "865": 0
+        }
+      }
+    },
+    {
+      "id": "r0-p1",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 86,
+        "varbit": {
+          "865": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 128: junction 1 (component 27): green, one click; junction 2 (component 28): yellow, two clicks; junction 5 (component 31): green, one click. Then Ride the Train cart at 1864,4957."
+    },
+    {
+      "id": "r0-p2",
+      "text": "Control the dwarven machinery and set the junctions for the way on, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 86
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 128: junction 1 (component 27): yellow, two clicks; junction 3 (component 29): yellow, two clicks; junction 6 (component 32): green, one click; junction 7 (component 33): green, one click. Then Ride the Train cart at 1864,4957.",
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "r1-start",
+      "text": "Search the box beside the controls for the first stones.",
+      "when": {
+        "stage": 88,
+        "varbit": {
+          "863": 0
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1862,
+        "y": 4954,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 1
+        },
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      }
+    },
+    {
+      "id": "r1-b0-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 88,
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 1
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1898,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r1-b0-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 88,
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1897,
+        "y": 4987,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 2
+        },
+        "varbit": {
+          "865": 0
+        },
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ]
+      }
+    },
+    {
+      "id": "r1-b1-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 88,
+        "varbit": {
+          "865": 0
+        },
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 2
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1905,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r1-b1-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 88,
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1906,
+        "y": 4984,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "varbit": {
+          "864": 0
+        }
+      }
+    },
+    {
+      "id": "r1-p0",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 88,
+        "varbit": {
+          "864": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 129: junction 1 (component 38): green, one click; junction 2 (component 39): yellow, two clicks; junction 5 (component 42): yellow, two clicks. Then Ride the Train cart at 1864,4957.",
+      "expect": {
+        "varbit": {
+          "865": 0
+        }
+      }
+    },
+    {
+      "id": "r1-p1",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 88,
+        "varbit": {
+          "865": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 129: junction 1 (component 38): yellow, two clicks; junction 3 (component 40): yellow, two clicks; junction 6 (component 43): green, one click; junction 11 (component 48): green, one click. Then Ride the Train cart at 1864,4957."
+    },
+    {
+      "id": "r1-p2",
+      "text": "Control the dwarven machinery and set the junctions for the way on, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 88
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 129: junction 1 (component 38): green, one click; junction 2 (component 39): green, one click; junction 4 (component 41): yellow, two clicks; junction 10 (component 47): green, one click; junction 12 (component 49): yellow, two clicks. Then Ride the Train cart at 1864,4957.",
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "r2-start",
+      "text": "Search the box beside the controls for the first stones.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "863": 0
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1862,
+        "y": 4954,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 1
+        },
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ]
+      }
+    },
+    {
+      "id": "r2-b0-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "864": 0
+        },
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 1
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1905,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r2-b0-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 90,
+        "area": [
+          1904,
+          4984,
+          1908,
+          4988,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1906,
+        "y": 4984,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "attribute": {
+          "forgettable:at": 2
+        },
+        "varbit": {
+          "865": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      }
+    },
+    {
+      "id": "r2-b1-search",
+      "text": "Search the box on the platform.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "865": 0
+        },
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ],
+        "attribute": {
+          "forgettable:at": 2
+        }
+      },
+      "target": {
+        "name": "Box",
+        "x": 1898,
+        "y": 4985,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "r2-b1-return",
+      "text": "Ride the cart back to the controls.",
+      "when": {
+        "stage": 90,
+        "area": [
+          1896,
+          4984,
+          1899,
+          4987,
+          3
+        ]
+      },
+      "target": {
+        "name": "Train cart",
+        "x": 1897,
+        "y": 4987,
+        "z": 3
+      },
+      "action": {
+        "option": "Ride"
+      },
+      "expect": {
+        "varbit": {
+          "864": 0
+        }
+      }
+    },
+    {
+      "id": "r2-p0",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "864": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 130: junction 1 (component 59): green, one click; junction 2 (component 60): green, one click; junction 4 (component 62): yellow, two clicks; junction 6 (component 64): yellow, two clicks. Then Ride the Train cart at 1864,4957.",
+      "expect": {
+        "varbit": {
+          "865": 0
+        }
+      }
+    },
+    {
+      "id": "r2-p1",
+      "text": "Control the dwarven machinery and set the junctions for the next box, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "865": 0
+        }
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 130: junction 1 (component 59): yellow, two clicks; junction 3 (component 61): yellow, two clicks; junction 5 (component 63): yellow, two clicks; junction 7 (component 65): green, one click; junction 9 (component 67): green, one click; junction 12 (component 70): green, one click. Then Ride the Train cart at 1864,4957."
+    },
+    {
+      "id": "r2-p2",
+      "text": "Control the dwarven machinery and set the junctions for the way on, close the board, then Ride the train cart beside it. Clicking a junction puts in a green stone, a second click a yellow one, a third takes it out; empty every other junction.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "name": "Dwarven machinery",
+        "x": 1860,
+        "y": 4955,
+        "z": 1
+      },
+      "action": {
+        "option": "Control"
+      },
+      "note": "Interface 130: junction 1 (component 59): green, one click; junction 2 (component 60): green, one click; junction 4 (component 62): yellow, two clicks; junction 6 (component 64): green, one click; junction 8 (component 66): yellow, two clicks; junction 11 (component 69): green, one click; junction 14 (component 72): yellow, two clicks; junction 17 (component 75): yellow, two clicks. Then Ride the Train cart at 1864,4957."
+    },
+    {
+      "id": "listen",
+      "text": "Listen to the Red Axe, then leave by the cave on the east side.",
+      "when": {
+        "stage": 87,
+        "varbit": {
+          "870": 0
+        }
+      },
+      "target": {
+        "name": "Red Axe Director",
+        "x": 1880,
+        "y": 4986,
+        "z": 2
+      },
+      "action": {
+        "option": "Listen-to"
+      }
+    },
+    {
+      "id": "listen-leave",
+      "text": "Enter the cave entrance on the east side of the room.",
+      "when": {
+        "stage": 87
+      },
+      "target": {
+        "name": "Cave entrance",
+        "x": 1889,
+        "y": 4982,
+        "z": 2
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": 89
+      }
+    },
+    {
+      "id": "lib-book",
+      "text": "Search the bookcase holding the Red Axe Employee Records.",
+      "when": {
+        "stage": 89,
+        "varbit": {
+          "833": 0
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 1904,
+        "y": 4967,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "834": 0
+        }
+      }
+    },
+    {
+      "id": "lib-crate1",
+      "text": "Search the crate with the boatman's letter.",
+      "when": {
+        "stage": 89,
+        "varbit": {
+          "834": 0
+        }
+      },
+      "target": {
+        "name": "Crate",
+        "x": 1906,
+        "y": 4965,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "835": 0
+        }
+      }
+    },
+    {
+      "id": "lib-crate2",
+      "text": "Search the crate with the report on the intruder.",
+      "when": {
+        "stage": 89,
+        "varbit": {
+          "835": 0
+        }
+      },
+      "target": {
+        "name": "Crate",
+        "x": 1910,
+        "y": 4966,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lib-leave",
+      "text": "Enter the cave entrance on the east side of the library.",
+      "when": {
+        "stage": 89
+      },
+      "target": {
+        "name": "Cave entrance",
+        "x": 1914,
+        "y": 4965,
+        "z": 2
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 91
+      }
+    },
+    {
+      "id": "finale",
+      "text": "Watch the Red Axe's chaos dwarves. Grunsh wipes your memory and you wake at Keldagrim's station.",
+      "when": {
+        "stage": 91
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "stage": 92
+      }
+    },
+    {
+      "id": "report",
+      "text": "Talk to Commander Veldaban.",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "Commander Veldaban",
+        "x": 2827,
+        "y": 10214,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "feast",
+      "text": "Buy a kebab from Kjut's kebab shop and a beer from the barmaid, then eat the kebab and drink the beer inside the Laughing Miner (ground floor).",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "name": "Barmaid",
+        "x": 2916,
+        "y": 10195,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like a beer please."
+      ],
+      "items": [
+        {
+          "item": "Kebab",
+          "id": 1971
+        },
+        {
+          "item": "Beer",
+          "id": 1917
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "drunk",
+    "beer",
+    "rind",
+    "rowdy-ask",
+    "rowdy-give",
+    "gauss",
+    "khorvak",
+    "harvest",
+    "wait-hops",
+    "plant",
+    "rake",
+    "pour",
+    "valve",
+    "wait-brew",
+    "buy-yeast",
+    "yeast",
+    "hops",
+    "malt",
+    "water",
+    "stout",
+    "conductor",
+    "director",
+    "tunnel",
+    "back-86",
+    "back-87",
+    "back-88",
+    "back-89",
+    "back-90",
+    "back-91",
+    "r0-start",
+    "r0-b0-search",
+    "r0-b0-return",
+    "r0-b1-search",
+    "r0-b1-return",
+    "r0-p0",
+    "r0-p1",
+    "r0-p2",
+    "r1-start",
+    "r1-b0-search",
+    "r1-b0-return",
+    "r1-b1-search",
+    "r1-b1-return",
+    "r1-p0",
+    "r1-p1",
+    "r1-p2",
+    "r2-start",
+    "r2-b0-search",
+    "r2-b0-return",
+    "r2-b1-search",
+    "r2-b1-return",
+    "r2-p0",
+    "r2-p1",
+    "r2-p2",
+    "listen",
+    "listen-leave",
+    "lib-book",
+    "lib-crate1",
+    "lib-crate2",
+    "lib-leave",
+    "finale",
+    "report",
+    "feast"
+  ],
+  "differences": "The tracks across the chasms are not simulated: the cart reaches a box or the way on only with the quest helper's nine junction settings, and anything else is a dead end; the fourth, empty box of the second chasm cannot be reached. Cart rides are a fade, not a ride. The boxes and return carts on the two platforms and the cart on Keldagrim's southern track are placed by the server at fixed tiles. Khorvak also takes the stout by Use. Keldagrim's carts are paid at the conductor here, not by ticket."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

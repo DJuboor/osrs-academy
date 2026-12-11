@@ -1,0 +1,33 @@
+{{Academy note|The sleeping guards room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''sleeping guards''' room is one of the puzzle rooms of [[Dungeoneering]]. Only Furnished floors (18 to 29) have it, in the place Frozen floors give the [[Icy pressure pad]].
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until one is opened with a guard's key.
+
+== The room ==
+* Four '''brutes''' sleep about the room. Each carries a '''guard room key''', and any one key opens the room's doors.
+* Empty '''bottles''' lie all over the floor.
+
+== Solving it ==
+# '''Walk''', don't run, to a guard, round the bottles where you can.
+# ''Take-key'' from the guard: "You carefully take the key from the guard." You need a free inventory space.
+# Open one of the locked doors with the key in your inventory. The key is used up: "The key turns in the lock. All the doors in the room are now unlocked."
+If the guards wake, the other way is to fight: kill a brute that still has its key and the key falls where it dies. Pick it up and use the door.
+
+== What can go wrong ==
+The guards wake, all four at once ("The guards wake up!"), shout "Intruder!" and attack whoever woke them. They are brutes of the level of the floor's monsters. Three things wake them:
+* '''A bottle''': running onto a bottle's tile always wakes them, and walking onto one wakes them one time in twenty: "You knock over a bottle with a clatter!"
+* '''A fumbled key''': "You fumble the key and the guard stirs!" At exactly the room's Thieving level three tries in ten fumble, 3% fewer for each level you have above it (none at ten levels above) and 3% more for each level below.
+* '''A door tried without a key''': "The door is locked. Your rattling at it wakes the guards!"
+Once they are awake, ''Take-key'' does nothing. A guard whose key was already taken ("This guard has no key.") drops none when it dies.
+
+== Skills and experience ==
+* '''Thieving''' sets your chance of a fumble; no level is needed to try.
+* The room's Thieving level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105.
+* A key taken quietly pays five times that level plus ten Thieving experience, for the first four keys taken in the room, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Seeker sentinel]], [[Icy pressure pad]], [[Coloured bookcases]], [[Portal maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

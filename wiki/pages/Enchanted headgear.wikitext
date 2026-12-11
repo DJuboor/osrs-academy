@@ -1,0 +1,39 @@
+{{Academy note|Pikkupstix in Taverley enchants helms to hold combat Summoning scrolls (his Enchant option, after [[Wolf Whistle]]). Wear the charged helm and your familiar casts its special from the stored scrolls on its own during multiway fights.}}
+'''Enchanted headgear''' holds [[Summoning scrolls]] for your familiar's combat special move. [[Pikkupstix]] enchants a helm with his ''Enchant'' option if your Summoning level is high enough; he removes the enchantment the same way. Antlers, lizard skulls and feather headdresses hold scrolls without being enchanted.
+
+== Using it ==
+* Use a combat scroll on the enchanted helm: it takes as many as fit, one scroll type at a time, and becomes ''charged''.
+* Only one helm can be charged at a time ("You already have some charged headgear.").
+* ''Commune'' tells you how many scrolls are inside; ''Uncharge'' (or ''Operate'' while worn) gives them back.
+* While the charged helm is worn in a multiway fight, a familiar whose scroll it holds uses its special move on your opponent about every half a minute, taking one scroll each time. An empty helm turns back into its enchanted form.
+* Enchanted and charged helms can't be traded; have Pikkupstix disenchant one first. A slayer helmet must be disenchanted before it can be taken apart.
+
+== Helms ==
+{| class="wikitable"
+! Helm !! Summoning to enchant !! Scrolls held
+|-
+| [[Antlers]] || 10 (no enchanting) || 40
+|-
+| [[Adamant full helm]], [[Slayer helmet]], [[Snakeskin bandana]] || 20 || 50
+|-
+| [[Lizard skull]] || 30 (no enchanting) || 65
+|-
+| [[Splitbark helm]] || 30 || 50
+|-
+| [[Rune full helm]] || 30 || 60
+|-
+| [[Warrior helm]], [[Berserker helm]], [[Archer helm]], [[Farseer helm]] || 35 || 70
+|-
+| [[Helm of neitiznot]] || 45 || 90
+|-
+| [[Feather headdress]] (any colour) || 50 (no enchanting) || 150
+|-
+| [[Dragon med helm]] || 50 || 110
+|-
+| [[Lunar helm]] || 55 || 110
+|-
+| [[Armadyl helmet]] || 60 || 120
+|}
+
+== Scrolls it holds ==
+Combat specials only: Howl, Dreadfowl Strike, Slime Spray, Pester, Electric Lash, Fireball Assault, Sandstorm, Vampyre Touch, the Bull Rushes, Evil Flames, Petrifying Gaze, Abyssal Drain, Dissolve, Ambush, Rending, Doomsphere, Dust Cloud, Poisonous Blast, Toad Bark, Famine, Arctic Blast, Rise from the Ashes, Crushing Claw, Mantis Strike, Inferno, Deadly Claw, Acorn Missile, Spike Shot, Ebon Thunder, Swamp Plague, Boil, Iron Within and Steel of Legends.

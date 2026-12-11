@@ -1,0 +1,19 @@
+<section class="panel narrow">
+  <h1>Forgot your password?</h1>
+  <form id="forgot" class="account-form" novalidate>
+    <label for="account">Username or email</label>
+    <input id="account" name="account" maxlength="254" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="account-hint">
+    <p class="hint" id="account-hint" aria-live="polite">We mail a link to the account's email. It works once, for 30 minutes.</p>
+    <button class="btn big primary" type="submit">Send the link</button>
+    <p class="msg" id="forgot-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div id="forgot-done" hidden>
+    <h2 class="good" tabindex="-1">If that account has an email, a link is on its way.</h2>
+    <p class="dim">No mail after a few minutes? Check spam. An account with no email cannot be recovered here.</p>
+  </div>
+  <div id="forgot-closed" hidden>
+    <p>Password recovery by email is not available yet.</p>
+    <p class="cta"><a class="btn big" href="{{link.contact}}" data-needs>Contact the operator</a></p>
+  </div>
+  <p class="dim aside">Know your password? Change it on the <a href="/account">Account</a> page.</p>
+</section>

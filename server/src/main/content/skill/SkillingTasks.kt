@@ -1,0 +1,255 @@
+package content.skill
+
+import content.skill.slayer.Capability
+import content.skill.slayer.Master
+import core.api.PersistPlayer
+import core.api.isQuestComplete
+import core.game.node.Node
+import core.game.node.entity.player.Player
+import core.tools.RandomFunction
+import content.skill.slayer.OneOff
+import content.skill.slayer.Points
+import content.skill.slayer.SlayerRewards
+import content.skill.slayer.TaskBoard
+import org.json.simple.JSONArray
+import org.json.simple.JSONObject
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** A player's skilling tasks: the current one, the points, the streak and tally, the blocked tasks, the unlocks. */
+class SkillingState {
+    var task: Target? = null
+    var amount = 0
+    var points = 0
+    var streak = 0
+    var completed = 0
+    val blocked = ArrayList<Target>()
+    /** Whether Task storage, since removed, has been refunded (content.skill.slayer.TaskStorageRefund). */
+    var storageRefunded = false
+    /** A save from before Task storage was removed: its stored task and amount, read once by TaskStorageRefund, not saved. */
+    var legacyStored: Target? = null
+    var legacyStoredAmount = 0
+    /** [SkillingUnlock] names. */
+    val unlocks = LinkedHashSet<String>()
+
+    val active: Target? get() = if (amount > 0) task else null
+}
+
+/**
+ * The Skilling master's tasks, Slayer's shape for the gathering skills (the owner's design): a target the
+ * player has the level for, picked with weight towards their level; progress on each successful gather, reported by
+ * the skills' reward points ([gathered], a `// academy:` line in each); points on completion with Slayer's streak bonuses
+ * ([points]); and cancel and block on the Rewards window's Tasks tab ([SkillingBoard]).
+ */
+object SkillingTasks {
+    private const val KEY = "academy:skilling"
+    const val MAX_POINTS = 64_000
+    /** How much more a target at the player's level weighs than one [NEAR] or more levels below it. */
+    const val NEAR = 20
+
+    @JvmStatic fun of(player: Player): SkillingState = player.getAttribute(KEY, null as SkillingState?)
+        ?: SkillingState().also { player.setAttribute(KEY, it) }
+
+    fun level(player: Player, target: Target) = player.skills.getStaticLevel(target.kind.skill)
+
+    /** Whether [target] may be assigned: the level, its quest, not blocked, and the unlock it waits for ([SkillingUnlock.allows]). */
+    fun canAssign(player: Player, target: Target): Boolean = level(player, target) >= target.level &&
+        target !in of(player).blocked && (target.quest?.let { isQuestComplete(player, it) } ?: true) && SkillingUnlock.allows(player, target)
+
+    /** A target's weight: 1 far below the player's level, up to [NEAR] + 1 at it. */
+    fun weight(player: Player, target: Target) = 1 + max(0, NEAR - (level(player, target) - target.level))
+
+    /** A target for [player], weighted towards their level, in [skill] when one is given (Pick a skill); null when nothing can be assigned. */
+    fun pick(player: Player, skill: Int? = null): Target? {
+        val pool = Target.values().filter { canAssign(player, it) && (skill == null || it.kind.skill == skill) }
+        var roll = RandomFunction.random(pool.sumOf { weight(player, it) })
+        for (t in pool) {
+            roll -= weight(player, t)
+            if (roll < 0) return t
+        }
+        return pool.lastOrNull()
+    }
+
+    /** The masters' default ranges (Master), the skill level standing in for the combat level that picks a master. */
+    private val RANGES = listOf(85 to Master.SUMONA, 70 to Master.CHAELDAR, 40 to Master.VANNAKA, 20 to Master.MAZCHNA, 1 to Master.TURAEL)
+
+    /** [target]'s count range at [level]: twice the Slayer master's for that level (gathering is quicker than killing), times its [Target.scale]. */
+    fun range(target: Target, level: Int): IntRange {
+        val r = RANGES.first { level >= it.first }.second.default_assignment_range
+        return (r[0] * 2 * target.scale).roundToInt()..(r[1] * 2 * target.scale).roundToInt()
+    }
+
+    /** Gives [target] as the task, its count from [range] and the preset's task size, as Slayer's (SlayerUtils.assign); longer with its skill's extend. */
+    fun assign(player: Player, target: Target) {
+        val s = of(player)
+        val r = range(target, level(player, target))
+        s.task = target
+        s.amount = (platform.scaling.Scaling.count(RandomFunction.random(r.first, r.last)) * SkillingExtend.factor(player, target.kind.skill)).roundToInt()
+    }
+
+    enum class Assignment { STILL_GATHERING, NONE, ASSIGNED }
+
+    /** "I need another assignment.": the current one first, else a new one. */
+    fun newTask(player: Player): Assignment {
+        if (of(player).active != null) return Assignment.STILL_GATHERING
+        val t = pick(player) ?: return Assignment.NONE
+        assign(player, t)
+        return Assignment.ASSIGNED
+    }
+
+    /** The current task as a line with what's left ("Mine 120 iron ore"), or null: the master's, and the Slayer gem's Check (SlayerItems.check). */
+    fun describe(player: Player): String? {
+        val s = of(player)
+        val t = s.active ?: return null
+        return t.describe(s.amount)
+    }
+
+    /** The points for the [streak]th task in a row: 10, and Slayer's bonuses' shape at every 10th, 50th, 100th and 1,000th. */
+    fun points(streak: Int): Int = when {
+        streak % 1000 == 0 -> 500
+        streak % 100 == 0 -> 250
+        streak % 50 == 0 -> 150
+        streak % 10 == 0 -> 50
+        else -> 10
+    }
+
+    private const val COUNTED = "academy:skilling-counted"
+
+    /**
+     * A successful gather of [amount] of [id] by [kind] (the skills' reward points), from [node] where there is one:
+     * counts towards the task when it is one, and completes it at zero. A bountiful [node] counts down (RichPickings),
+     * and an on-task gather may bring one.
+     */
+    @JvmStatic @JvmOverloads fun gathered(player: Player, kind: Kind, id: Int, amount: Int, node: Node? = null) {
+        player.removeAttribute(COUNTED)
+        val bountiful = node != null && RichPickings.gathered(player, node)
+        val s = of(player)
+        val t = s.active ?: return
+        if (amount <= 0 || t.kind != kind || id !in t.ids) return
+        player.setAttribute(COUNTED, id)
+        s.amount = max(0, s.amount - amount)
+        if (!bountiful) RichPickings.roll(player, kind, node)
+        if (s.amount == 0) complete(player)
+    }
+
+    /** Whether the last [gathered] was [id] and counted towards the task: the satchel's test (Satchel.collect). */
+    fun counted(player: Player, id: Int): Boolean = player.getAttribute(COUNTED, -1) == id
+
+    /** The task is done: the streak and tally, the points (Slayer's preset dial and cap), the cape's trim. */
+    fun complete(player: Player) {
+        val s = of(player)
+        s.amount = 0
+        s.streak++
+        s.completed++
+        var points = (points(s.streak) * SkillingExtend.factor(player, s.task?.kind?.skill)).roundToInt()
+        // as SlayerManager: the preset's slayer_points above 1 multiplies the points
+        if (platform.scaling.Scaling.slayerPoints > 1) points = (points * platform.scaling.Scaling.slayerPoints).toInt()
+        s.points = minOf(MAX_POINTS, s.points + points)
+        player.sendMessages("<col=CC6600>Skilling task done: ${s.streak} in a row, +$points points (${String.format("%,d", s.points)} total).",
+            "<col=CC6600>${s.completed} skilling tasks done. Return to the Skilling master.")
+        SkillingCape.upgrade(player)
+    }
+}
+
+/** The Skilling master's tasks on the Rewards window's Tasks tab: Slayer's buttons, the same prices and block slots. */
+object SkillingBoard : TaskBoard {
+    override val points = Points.SKILLING
+    override val noun = "skilling"
+    override fun task(player: Player): String? = SkillingTasks.of(player).active?.noun
+    override fun amount(player: Player): Int = SkillingTasks.of(player).amount
+    /** Cancel (the Tasks tab's, and Get new task's replacing one), paid for in points: the task goes and the streak stays, as Slayer's cancel and as a block. */
+    override fun cancel(player: Player) { SkillingTasks.of(player).amount = 0 }
+    override fun blocked(player: Player): List<String> = SkillingTasks.of(player).blocked.map { it.noun }
+    override fun block(player: Player): String {
+        val s = SkillingTasks.of(player)
+        val t = s.active!!
+        s.blocked.add(t)
+        s.amount = 0
+        return t.noun
+    }
+    override fun unblock(player: Player, i: Int): String? {
+        val s = SkillingTasks.of(player)
+        val t = s.blocked.getOrNull(i) ?: return null
+        s.blocked.remove(t)
+        return t.noun
+    }
+}
+
+/**
+ * The Skilling master's one-off unlocks, on the skilling mode's Unlock tab. [targets] are the assignments an unlock lets
+ * the master give, as Slayer's Capability.tasks ([allows]).
+ */
+enum class SkillingUnlock(override val label: String, override val icon: Int, override val text: String, override val cost: Int,
+    val targets: List<Target> = emptyList()) : OneOff {
+    RICH_PICKINGS("Rich pickings", org.rs09.consts.Items.GOLD_ORE_444, "On-task gathers may bring a bountiful node, yours for 2 minutes, worth 10 gathers and a task's points.", 150),
+    BIRDS_EYE("Bird's eye", org.rs09.consts.Items.BIRDS_NEST_5073, "Bird's nests from on-task chopping go into your inventory, or their seeds into a carried seed box.", SkillingPerks.BIRDS_EYE_COST),
+    GREEN_THUMB("Green thumb", org.rs09.consts.Items.PLANT_CURE_6036, "Nothing you plant can become diseased.", SkillingPerks.GREEN_THUMB_COST),
+    /** The Slayer master's unlock of the same name, for skilling points: one unlock, whichever points bought it (kept with Slayer's). */
+    GOLD_ACCUMULATOR(Capability.GOLD_ACCUMULATOR.label, Capability.GOLD_ACCUMULATOR.icon, Capability.GOLD_ACCUMULATOR.text, Capability.GOLD_ACCUMULATOR.cost),
+    BROADER_HORIZONS("Broader horizons", org.rs09.consts.Items.SEXTANT_2574, "The master may assign Agility laps, Firemaking, Cooking and Smithing. The satchel and Rich pickings don't apply to them.",
+        SkillingPerks.BROADER_HORIZONS_COST, Target.values().filter { it.kind in Kind.HORIZONS }),
+    RICH_VEINS("Rich veins", org.rs09.consts.Items.RUNITE_ORE_451, "The Skilling master may assign runite ore.", SkillingPerks.TOP_TIER_COST, listOf(Target.RUNITE_ORE)),
+    ANCIENT_GROVES("Ancient groves", org.rs09.consts.Items.MAGIC_LOGS_1513, "The Skilling master may assign magic logs.", SkillingPerks.TOP_TIER_COST, listOf(Target.MAGIC_LOGS)),
+    DEEP_WATERS("Deep waters", org.rs09.consts.Items.RAW_SHARK_383, "The Skilling master may assign sharks and monkfish.", SkillingPerks.TOP_TIER_COST, listOf(Target.SHARKS, Target.MONKFISH));
+
+    /** The panel's two lines ([text] is the confirm box's). */
+    override val cell: String get() = if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.cell else CELLS[this] ?: text
+    override val gear: Boolean get() = false
+    override val points: Points get() = Points.SKILLING
+    override fun has(player: Player): Boolean =
+        if (this == GOLD_ACCUMULATOR) Capability.GOLD_ACCUMULATOR.has(player) else name in SkillingTasks.of(player).unlocks
+    override fun buy(player: Player): String = when {
+        has(player) -> "You have already unlocked $label."
+        this == GOLD_ACCUMULATOR && !platform.scaling.Power.on -> "$label has no power in this world."
+        !Points.SKILLING.spend(player, cost) -> ""
+        this == GOLD_ACCUMULATOR -> { SlayerRewards.of(player).unlocks.add(name); "You have unlocked $label." }
+        else -> { SkillingTasks.of(player).unlocks.add(name); "You have unlocked $label." }
+    }
+
+    companion object {
+        private val CELLS: Map<SkillingUnlock, String> by lazy { mapOf(
+            RICH_PICKINGS to "On-task gathers may bring a bountiful node, worth 10 gathers.",
+            BIRDS_EYE to "On-task nests go to your pack, or seeds to a carried seed box.",
+            GREEN_THUMB to "Patches planted on a Farming task can't become diseased.",
+            BROADER_HORIZONS to "Adds Agility, Firemaking, Cooking and Smithing tasks.",
+        ) }
+
+        /** Whether the master may assign [target] to [player]: the targets an unlock adds wait for it, as Slayer's Capability.allows. */
+        @JvmStatic fun allows(player: Player, target: Target): Boolean = values().none { target in it.targets && !it.has(player) }
+    }
+}
+
+/** Saves the skilling tasks under "academySkilling". */
+class SkillingSave : PersistPlayer {
+    override fun savePlayer(player: Player, save: JSONObject) {
+        val s = SkillingTasks.of(player)
+        if (s.task == null && s.points == 0 && s.completed == 0 && s.blocked.isEmpty() && !s.storageRefunded && s.unlocks.isEmpty()) return
+        save["academySkilling"] = JSONObject().also {
+            s.task?.let { t -> it["task"] = t.name }
+            it["amount"] = s.amount.toString()
+            it["points"] = s.points.toString()
+            it["streak"] = s.streak.toString()
+            it["completed"] = s.completed.toString()
+            it["blocked"] = JSONArray().also { a -> s.blocked.forEach { t -> a.add(t.name) } }
+            if (s.storageRefunded) it["storageRefunded"] = true
+            it["unlocks"] = JSONArray().also { a -> a.addAll(s.unlocks) }
+        }
+    }
+
+    override fun parsePlayer(player: Player, data: JSONObject) {
+        val json = data["academySkilling"] as? JSONObject ?: return
+        val s = SkillingTasks.of(player)
+        fun target(key: String) = json[key]?.toString()?.let { runCatching { Target.valueOf(it) }.getOrNull() }
+        fun int(key: String) = json[key]?.toString()?.toInt() ?: 0
+        s.task = target("task")
+        s.amount = if (s.task == null) 0 else int("amount")
+        s.points = int("points")
+        s.streak = int("streak")
+        s.completed = int("completed")
+        (json["blocked"] as? JSONArray)?.forEach { n -> runCatching { Target.valueOf(n.toString()) }.getOrNull()?.let { s.blocked.add(it) } }
+        s.storageRefunded = json["storageRefunded"] == true
+        s.legacyStored = target("stored")
+        s.legacyStoredAmount = if (s.legacyStored == null) 0 else int("storedAmount")
+        (json["unlocks"] as? JSONArray)?.forEach { s.unlocks.add(it.toString()) }
+    }
+}

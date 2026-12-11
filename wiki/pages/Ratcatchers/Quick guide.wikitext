@@ -1,0 +1,649 @@
+{{Academy note|A step guide for this world, written from its quest code (Gertrude, the Sisters Grime, Jimmy Dazzler's mansion, Hooknosed Jack's warehouse and the King rat, Smokin' Joe's rats, Felkrash and the snake charmer's tune). The dialogue is the 2005 text. The stages are the quest's own varbit halved.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/ratcatchers",
+  "name": "Ratcatchers",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Ratcatchers (Ratcatchers, RatcatchersTalk, RatcatchersListeners, Mansion), the RuneScape Wiki transcript it plays, and the OSRS quest helper's step order",
+  "requirements": {
+    "notes": "A cat or kitten that is not overgrown: it does the catching and fights the King rat (a grown cat is best; a kitten catches rats only now and then). Keep it following you except where a step says to pick it up. Keldagrim must be reachable (The Giant Dwarf started). Bring fish to heal your cat against the King rat: it can die in that fight. A catspeak amulet lets the cat speak and is needed for the Keldagrim step.",
+    "quests": [
+      "Icthlarin's Little Helper"
+    ],
+    "items": [
+      {
+        "item": "Catspeak amulet",
+        "id": 4677,
+        "worn": true,
+        "note": "from Icthlarin's Little Helper"
+      },
+      {
+        "item": "Cheese",
+        "id": 1985,
+        "count": 4
+      },
+      {
+        "item": "Clean kwuarm",
+        "id": 263,
+        "note": "with the eggs and the vial, for Jack's rat poison"
+      },
+      {
+        "item": "Red spiders' eggs",
+        "id": 223
+      },
+      {
+        "item": "Vial",
+        "id": 229
+      },
+      {
+        "item": "Bucket of milk",
+        "id": 1927
+      },
+      {
+        "item": "Unicorn horn dust",
+        "id": 235
+      },
+      {
+        "item": "Clean marrentill",
+        "id": 251
+      },
+      {
+        "item": "Weeds",
+        "id": 6055
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 101,
+        "note": "for the snake charmer: one for his pot and 100 for his flute and music"
+      },
+      {
+        "item": "Trout",
+        "id": 333,
+        "count": 8,
+        "note": "any fish: dropped through the hole in the wall to heal your cat"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "With your cat, talk to Gertrude in her house west of Varrock and ask about the Ratcatchers quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/gertrude",
+        "name": "Gertrude",
+        "x": 3151,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the 'Ratcatchers' quest.",
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "sisters",
+      "text": "Climb down the manhole east of Varrock's palace into the sewers and talk to Phingspet or Grimesquit, with your cat.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/phingspet",
+        "name": "Phingspet",
+        "x": 3245,
+        "y": 9868,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "eight-rats",
+      "text": "Have your cat catch eight rats in the Varrock sewers, in the rats' corner west of the ladder: stand near a rat, Interact-with your cat and choose Chase vermin. Only the cat's catches count ({attr:ratcatchers:sewer-rats} so far).",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Cat",
+        "x": 3222,
+        "y": 9863,
+        "z": 0,
+        "spawned": true
+      },
+      "note": "A cat catches more than half the rats it chases, a kitten about one in five; an overgrown cat will not chase at all.",
+      "action": {
+        "option": "Interact-with"
+      },
+      "dialogue": [
+        "Chase vermin"
+      ],
+      "expect": {
+        "stage": 7
+      },
+      "repeat": 40
+    },
+    {
+      "id": "sisters-again",
+      "text": "Talk to the sisters again: they give you a rat pole and send you to Jimmy Dazzler in Ardougne.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/phingspet",
+        "name": "Phingspet",
+        "x": 3245,
+        "y": 9868,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "jimmy",
+      "text": "Talk to Jimmy Dazzler in the house west of the Flying Horse Inn in East Ardougne. He gives you his directions. Keep a free inventory space.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/jimmy-dazzler",
+        "name": "Jimmy Dazzler",
+        "x": 2562,
+        "y": 3320,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          12,
+          100
+        ]
+      }
+    },
+    {
+      "id": "directions",
+      "text": "In Ardougne, read Jimmy's directions and follow them to the mansion.",
+      "when": {
+        "stage": [
+          12,
+          15
+        ],
+        "area": [
+          2420,
+          3200,
+          2750,
+          3400
+        ]
+      },
+      "dialogue": [
+        "Follow the directions to the house."
+      ],
+      "action": {
+        "option": "Read",
+        "item": "Directions"
+      },
+      "items": [
+        {
+          "item": "Directions",
+          "id": 6770
+        }
+      ],
+      "expect": {
+        "area": [
+          2821,
+          5061,
+          2874,
+          5120
+        ]
+      }
+    },
+    {
+      "id": "mansion",
+      "text": "Catch the mansion's six rats with your cat without a guard or guest seeing you. A guard sees about four tiles ahead of him; a guest only someone right beside him. Being seen puts you back at the last place you reached: the gates, the hedge in the middle of the garden, or the balcony. Go west and north around the garden to the trellis at the back and climb it; one rat is in the north-west room upstairs, two in the south-east room (wait until the guards on the balcony and in the hall turn away); then down the ladder in that room: three rats in the two rooms below.",
+      "when": {
+        "stage": 15,
+        "area": [
+          2821,
+          5061,
+          2874,
+          5120
+        ]
+      },
+      "target": {
+        "loc": "loc/trellis-off-the-main-map-exit-to-underground-below-cairn-isle",
+        "name": "Trellis",
+        "x": 2844,
+        "y": 5105,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 17
+      },
+      "puzzle": "ratcatchers-mansion",
+      "repeat": 150
+    },
+    {
+      "id": "mansion-leave",
+      "text": "All six rats are caught: climb down the trellis to be taken back to Ardougne, or teleport out.",
+      "when": {
+        "stage": 17,
+        "area": [
+          2821,
+          5061,
+          2874,
+          5120
+        ]
+      },
+      "target": {
+        "loc": "loc/trellis-top",
+        "name": "Trellis top",
+        "x": 2844,
+        "y": 5104,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "jimmy-again",
+      "text": "Talk to Jimmy Dazzler again. He opens the Ardougne rat pits to you and sends you to Hooknosed Jack in Varrock.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "npc": "npc/jimmy-dazzler",
+        "name": "Jimmy Dazzler",
+        "x": 2562,
+        "y": 3320,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "jack",
+      "text": "Talk to Hooknosed Jack in south-east Varrock, by the manhole. With a clean kwuarm, red spiders' eggs and a vial he makes you rat poison. Use the poison on four cheeses.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/hooknosed-jack",
+        "name": "Hooknosed Jack",
+        "x": 3265,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "poison-holes",
+      "text": "Climb the ladder in the warehouse south of Jack and use poisoned cheese on each of the four rat holes upstairs (3265,3378; 3273,3377; 3273,3381; 3271,3384).",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Rat hole",
+        "x": 3265,
+        "y": 3378,
+        "z": 1
+      },
+      "action": {
+        "use": "Poisoned cheese"
+      },
+      "expect": {
+        "stage": [
+          27,
+          100
+        ]
+      }
+    },
+    {
+      "id": "jack-pox",
+      "text": "Tell Jack the holes are poisoned. His cat Pox ate the poisoned rats: offer to help.",
+      "when": {
+        "stage": [
+          27,
+          28
+        ]
+      },
+      "target": {
+        "npc": "npc/hooknosed-jack",
+        "name": "Hooknosed Jack",
+        "x": 3265,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I help?"
+      ],
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "apothecary",
+      "text": "Talk to the Apothecary in west Varrock about cats. With a bucket of milk, unicorn horn dust and a clean marrentill he makes cat antipoison.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ]
+      },
+      "target": {
+        "npc": "npc/apothecary",
+        "name": "Apothecary",
+        "x": 3195,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about cats."
+      ],
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
+      }
+    },
+    {
+      "id": "jack-cure",
+      "text": "Take the cat antipoison to Hooknosed Jack. One rat survived the poison.",
+      "when": {
+        "stage": [
+          35,
+          37
+        ]
+      },
+      "target": {
+        "npc": "npc/hooknosed-jack",
+        "name": "Hooknosed Jack",
+        "x": 3265,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "king-rat",
+      "text": "Back upstairs in the warehouse, pick up your cat and use it on the hole in the wall. Tell it to be careful. While it fights the King rat, use fish on the hole (not on the cat) to heal it. Leaving the warehouse's upper floor calls the cat back.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Hole in wall",
+        "x": 3270,
+        "y": 3379,
+        "z": 1
+      },
+      "action": {
+        "use": "Cat"
+      },
+      "dialogue": [
+        "Yes",
+        "Be careful in there, cat!"
+      ],
+      "note": "The King rat has 10 hitpoints and hits 1. A cat that loses all its hitpoints dies and is gone. The fish heals 3 a time (raw karambwanji 1).",
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "jack-joe",
+      "text": "Tell Hooknosed Jack the King rat is dead. He opens the Varrock rat pits and sends you to Smokin' Joe in Keldagrim.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "npc": "npc/hooknosed-jack",
+        "name": "Hooknosed Jack",
+        "x": 3265,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "joe",
+      "text": "In Keldagrim, talk to Smokin' Joe east of the mining shop and offer to help.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "npc": "npc/smokin-joe",
+        "name": "Smokin' Joe",
+        "x": 2930,
+        "y": 10213,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I could help you."
+      ],
+      "expect": {
+        "stage": 47
+      }
+    },
+    {
+      "id": "smoke",
+      "text": "Use weeds on an empty pot, light it with a tinderbox, put your cat down and wear the catspeak amulet. Use the smouldering pot on the rat hole beside Joe: the first time the rats get away; the second time your cat offers to wait at the far hole and catches them.",
+      "when": {
+        "stage": 47
+      },
+      "target": {
+        "name": "Rat hole",
+        "x": 2933,
+        "y": 10212,
+        "z": 0
+      },
+      "action": {
+        "use": "Smouldering pot"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "joe-again",
+      "text": "Talk to Smokin' Joe. He shows you the Keldagrim pits and sends you to The Face in Port Sarim.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/smokin-joe",
+        "name": "Smokin' Joe",
+        "x": 2930,
+        "y": 10213,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 52
+      }
+    },
+    {
+      "id": "felkrash",
+      "text": "In Port Sarim, The Face (by the manhole north of the fishing shop) wants you to see Felkrash. Climb down the manhole and talk to Felkrash in the east room of the rat pits.",
+      "when": {
+        "stage": 52
+      },
+      "target": {
+        "npc": "npc/felkrash",
+        "name": "Felkrash",
+        "x": 2977,
+        "y": 9639,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "face-story",
+      "text": "Climb back up and talk to The Face: sweet-talk her into telling how Felkrash once drowned every rat in the port.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/the-face",
+        "name": "The Face",
+        "x": 3020,
+        "y": 3229,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 57
+      }
+    },
+    {
+      "id": "charmer",
+      "text": "In Pollnivneach, use a coin on the snake charmer's money pot, south of the bar. Ask about animal charming, offer money, then say you don't care and walk away slowly until you can stop: he sells you a flute and music for 100 coins (50 if you wear a ring of charos (a) and charm him).",
+      "when": {
+        "stage": 57
+      },
+      "target": {
+        "loc": "loc/money-pot",
+        "name": "Money pot",
+        "x": 3355,
+        "y": 2953,
+        "z": 0
+      },
+      "action": {
+        "use": "Coins"
+      },
+      "dialogue": [
+        "Yes.",
+        "I want to talk to you about animal charming.",
+        "What if I offered you some money?",
+        "Forget about it. I don't care.",
+        "Walk away slowly",
+        "Stop"
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "tune",
+      "text": "Stand beside the rat pits' manhole in Port Sarim (not down it) and play the snake charm: one note a page, D, G, E, F#, D raised an octave, B, C#, A, then PLAY.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/manhole-climb-down",
+        "name": "Manhole",
+        "x": 3018,
+        "y": 3232,
+        "z": 0
+      },
+      "puzzle": "ratcatchers-flute",
+      "note": "The flute screen (interface 282): a note is components 13 (D) to 20 (high D), Up Octave is 12, Next 25, PLAY 21; quest_helper lists the clicks.",
+      "expect": {
+        "stage": 62
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Climb down the manhole and talk to Felkrash.",
+      "when": {
+        "stage": 62
+      },
+      "target": {
+        "npc": "npc/felkrash",
+        "name": "Felkrash",
+        "x": 2977,
+        "y": 9639,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+== Rewards ==
+* 2 quest points and 4,500 Thieving experience.
+* A rat pole: rats your cat catches can be added to it.
+* Felkrash trains overgrown cats into wily cats (which tire into lazy cats over time; a lazy cat that hunts is wily again) and names wily and lazy cats.
+* The four rat pits: Ardougne (kittens), Varrock (cats), Keldagrim (overgrown cats), Port Sarim (wily cats). The pits' gamblers take wagers of 100 to 20,000 coins; two owners asking for the same stake are matched against each other.

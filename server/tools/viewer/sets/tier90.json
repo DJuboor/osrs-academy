@@ -1,0 +1,678 @@
+{
+ "outfits": [
+  {
+   "name": "plain",
+   "label": "Default male, no gear",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "block",
+     "seq": 424
+    },
+    {
+     "name": "punch",
+     "seq": 422
+    }
+   ]
+  },
+  {
+   "name": "malevolent",
+   "label": "Malevolent set",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "block",
+     "seq": 424
+    },
+    {
+     "name": "punch",
+     "seq": 422
+    }
+   ]
+  },
+  {
+   "name": "rapier",
+   "label": "Malevolent + drygore rapier",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "slash",
+     "seq": 390
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "longsword",
+   "label": "Malevolent + drygore longsword",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16301
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "slash",
+     "seq": 390
+    },
+    {
+     "name": "stab",
+     "seq": 381
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "mace",
+   "label": "Malevolent + drygore mace",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16302
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "crush",
+     "seq": 401
+    },
+    {
+     "name": "stab",
+     "seq": 400
+    },
+    {
+     "name": "block",
+     "seq": 403
+    }
+   ]
+  },
+  {
+   "name": "dual-rapiers",
+   "label": "Malevolent + dual rapiers",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300,
+    16303
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "dual-longswords",
+   "label": "Malevolent + dual longswords",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16301,
+    16304
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "dual swing",
+     "seq": 11360
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "dual-maces",
+   "label": "Malevolent + dual maces",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16302,
+    16305
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "dual swing",
+     "seq": 11360
+    },
+    {
+     "name": "block",
+     "seq": 403
+    }
+   ]
+  },
+  {
+   "name": "dual-maces-cape",
+   "label": "Malevolent + dual maces, skillcape and fury (#128, #129)",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16302,
+    16305,
+    9790,
+    6585,
+    7462,
+    11732
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "dual swing",
+     "seq": 11360
+    },
+    {
+     "name": "block",
+     "seq": 403
+    }
+   ]
+  },
+  {
+   "name": "dual-rapiers-cape",
+   "label": "Malevolent + dual rapiers, skillcape and fury (#130)",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300,
+    16303,
+    9790,
+    6585,
+    7462,
+    11732
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "plain-dual-rapiers",
+   "label": "No armour + dual rapiers",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16300,
+    16303
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "rapier-malevolent-ks",
+   "label": "Rapier + malevolent kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300,
+    16306
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "rapier-merciless-ks",
+   "label": "Rapier + merciless kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300,
+    16307
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "rapier-vengeful-ks",
+   "label": "Rapier + vengeful kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16300,
+    16308
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "stab",
+     "seq": 11361
+    },
+    {
+     "name": "block",
+     "seq": 397
+    }
+   ]
+  },
+  {
+   "name": "staff",
+   "label": "Malevolent + staff of light",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16329
+   ],
+   "bas": 28,
+   "anims": [
+    {
+     "name": "bash",
+     "seq": 419
+    },
+    {
+     "name": "block",
+     "seq": 420
+    },
+    {
+     "name": "power of light",
+     "seq": 11362,
+     "spot": {
+      "model": 54045,
+      "seq": 11363,
+      "scaleX": 150,
+      "scaleY": 230,
+      "recol": {
+       "31871": 8804
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "staff-ks",
+   "label": "Staff of light + malevolent kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16309,
+    16310,
+    16311,
+    16329,
+    16306
+   ],
+   "bas": 28,
+   "anims": [
+    {
+     "name": "bash",
+     "seq": 419
+    },
+    {
+     "name": "block",
+     "seq": 420
+    }
+   ]
+  }
+ ],
+ "items": [
+  16300,
+  16301,
+  16302,
+  16303,
+  16304,
+  16305,
+  16306,
+  16307,
+  16308,
+  16309,
+  16310,
+  16311,
+  16312,
+  16313,
+  16314,
+  16315,
+  16316,
+  16317,
+  16318,
+  16319,
+  16320,
+  16321,
+  16322,
+  16323,
+  16324,
+  16325,
+  16326,
+  16327,
+  16328,
+  16329
+ ],
+ "glow": [
+  10192,
+  55258,
+  62426
+ ],
+ "extra": {
+  "sources": {
+   "16300": {
+    "inv": "src/drygore_rapier_inv.png",
+    "equipped": "src/drygore_rapier_equipped.png",
+    "detail": "src/drygore_rapier_detail.png"
+   },
+   "16301": {
+    "inv": "src/drygore_longsword_inv.png",
+    "equipped": "src/drygore_longsword_equipped.png",
+    "detail": "src/drygore_longsword_detail.png"
+   },
+   "16302": {
+    "inv": "src/drygore_mace_inv.png",
+    "equipped": "src/drygore_mace_equipped.png",
+    "detail": "src/drygore_mace_detail.png"
+   },
+   "16303": {
+    "inv": "src/offhand_drygore_rapier_inv.png",
+    "equipped": "src/offhand_drygore_rapier_equipped.png"
+   },
+   "16304": {
+    "inv": "src/offhand_drygore_longsword_inv.png",
+    "equipped": "src/offhand_drygore_longsword_equipped.png"
+   },
+   "16305": {
+    "inv": "src/offhand_drygore_mace_inv.png",
+    "equipped": "src/offhand_drygore_mace_equipped.png"
+   },
+   "16306": {
+    "inv": "src/malevolent_kiteshield_inv.png",
+    "equipped": "src/malevolent_kiteshield_equipped.png",
+    "detail": "src/malevolent_kiteshield_detail.png"
+   },
+   "16307": {
+    "inv": "src/merciless_kiteshield_inv.png",
+    "equipped": "src/merciless_kiteshield_equipped.png",
+    "detail": "src/merciless_kiteshield_detail.png"
+   },
+   "16308": {
+    "inv": "src/vengeful_kiteshield_inv.png",
+    "equipped": "src/vengeful_kiteshield_equipped.png",
+    "detail": "src/vengeful_kiteshield_detail.png"
+   },
+   "16309": {
+    "inv": "src/malevolent_helm_inv.png"
+   },
+   "16310": {
+    "inv": "src/malevolent_cuirass_inv.png"
+   },
+   "16311": {
+    "inv": "src/malevolent_greaves_inv.png"
+   },
+   "16312": {
+    "inv": "src/malevolent_energy_inv.png",
+    "detail": "src/malevolent_energy_detail.png"
+   },
+   "16313": {
+    "inv": "src/malevolent_energy_unstable_inv.png"
+   },
+   "16314": {
+    "inv": "src/barrows_totem_inv.png",
+    "detail": "src/barrows_totem_detail.png"
+   },
+   "16315": {
+    "inv": "src/chitin_scraps_inv.png"
+   },
+   "16316": {
+    "inv": "src/reinforcing_plate_inv.png"
+   },
+   "16317": {
+    "inv": "src/drygore_rapier_broken_inv.png"
+   },
+   "16323": {
+    "inv": "src/malevolent_kiteshield_broken_inv.png"
+   },
+   "16329": {
+    "inv": "src/staff_of_light_inv.png",
+    "equipped": "src/staff_of_light_equipped.png",
+    "detail": "src/staff_of_light_detail.png"
+   }
+  },
+  "outfitSources": {
+   "malevolent": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "rapier": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "longsword": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "mace": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "dual-rapiers": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "dual-longswords": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "dual-maces": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "rapier-malevolent-ks": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "rapier-merciless-ks": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "rapier-vengeful-ks": [
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "staff": [
+    "src/power_of_light.png",
+    "src/malevolent_armour_equipped_male.png"
+   ],
+   "staff-ks": [
+    "src/malevolent_armour_equipped_male.png"
+   ]
+  },
+  "title": "Tier-90 items: 3D viewer"
+ }
+}

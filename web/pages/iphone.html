@@ -1,0 +1,29 @@
+<section class="panel narrow prose">
+  <h1>The game on your iPhone</h1>
+  <p class="lead">A Mac builds the app and puts it on your iPhone with one command, signed with your own Apple ID.</p>
+  <p>There is no App Store app: the game and its art are Jagex's and the client's open-source licence clashes with Apple's store terms, so Apple won't list it or pass it through TestFlight's public review. You build it yourself instead.</p>
+  <h2>Once, on the Mac</h2>
+  <ol>
+    <li>Install <b>Xcode</b> from the Mac App Store and open it once.</li>
+    <li>In Xcode: <b>Settings &gt; Accounts &gt; +</b>, sign in with your Apple ID (a free one will do), then <b>Manage Certificates... &gt; + &gt; Apple Development</b>.</li>
+    <li>Install <a href="https://brew.sh">Homebrew</a>, then in Terminal:
+      <pre>brew install just uv maven git-lfs &amp;&amp; brew install --cask temurin@21
+git lfs install &amp;&amp; git clone {{repo.clone}}</pre></li>
+  </ol>
+  <h2>Each time</h2>
+  <ol>
+    <li>Plug in the iPhone, unlock it, tap <b>Trust</b>.</li>
+    <li>In Terminal: <pre>cd {{repo.name}} &amp;&amp; just ios phone</pre></li>
+    <li>Do what it asks, then run it again until it says the app is on the phone.</li>
+    <li>Open <b>RS Academy</b> and log in. No account? <a href="/signup">Create one</a>.</li>
+  </ol>
+  <details class="how">
+    <summary>Good to know</summary>
+    <ul>
+      <li>With a free Apple ID the app stops opening after seven days: run the same command to renew it.</li>
+      <li>Xcode takes several GB, and the first build takes a while.</li>
+      <li>The command may ask you to turn on <b>Developer Mode</b>: on the phone, <b>Settings &gt; Privacy &amp; Security &gt; Developer Mode</b>, restart, <b>Turn On</b>.</li>
+      <li>The first time, trust your Apple ID on the phone: <b>Settings &gt; General &gt; VPN &amp; Device Management</b>, your Apple ID, <b>Trust</b>.</li>
+    </ul>
+  </details>
+</section>

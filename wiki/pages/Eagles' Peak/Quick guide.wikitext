@@ -1,0 +1,625 @@
+{{Academy note|A step guide for this world, written from its quest code (Charlie, Nickolaus' camp, the metal feather, the nest, Asyff's eagle costumes, the bronze, silver and golden feather caves, the stone door, the ferret lesson) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/eagles-peak",
+  "name": "Eagles' Peak",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's EaglesPeak, EaglesPeakListeners and EaglesPeakDialogues (dialogue from the OSRS transcript), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Level 27 Hunter. One level 13 giant kebbit to beat. Trips: Ardougne Zoo, the camp north of Eagles' Peak (west of the Gnome Stronghold; fairy ring AKQ and run south), Varrock's fancy dress shop.",
+    "skills": {
+      "Hunter": 27
+    },
+    "items": [
+      {
+        "item": "Yellow dye",
+        "id": 1765
+      },
+      {
+        "item": "Swamp tar",
+        "id": 1939
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Charlie, the keeper in the south-west of Ardougne Zoo, and offer to find Nickolaus.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/charlie",
+        "name": "Charlie",
+        "x": 2607,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ah, you sound like someone who needs a quest doing!",
+        "Sure.  Any idea where I should start looking?"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "books",
+      "text": "Go to Nickolaus' empty camp north of Eagles' Peak and inspect the scattered books: one has something between its pages.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          "Bird book"
+        ]
+      },
+      "target": {
+        "name": "Books",
+        "x": 2319,
+        "y": 3506,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "expect": {
+        "has": [
+          "Bird book"
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the bird book: a metal feather falls out.",
+      "when": {
+        "stage": 5,
+        "has": [
+          "Bird book"
+        ]
+      },
+      "items": [
+        {
+          "item": "Bird book",
+          "id": 10173
+        }
+      ],
+      "action": {
+        "option": "Read",
+        "item": "Bird book"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "outcrop",
+      "text": "Use the metal feather on the rocky outcrop on the mountain south-east of the camp (climb the rocks by the camp with 25 Agility, or follow the path). The cliff opens.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Rocky outcrop",
+        "x": 2328,
+        "y": 3494,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Metal feather"
+      },
+      "items": [
+        {
+          "item": "Metal feather",
+          "id": 10174
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "meet",
+      "text": "Enter the tunnel. In the cave go east to the junction, then south to the chasm's edge, and take an eagle feather from the pile there: Nickolaus calls from the eagle's nest across the chasm.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "3110": 0
+        }
+      },
+      "target": {
+        "loc": "loc/giant-feathers",
+        "name": "Giant feathers",
+        "x": 2003,
+        "y": 4969,
+        "z": 3
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Enter the cave by the Cave entrance the metal feather opened.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2328,
+            "y": 3494,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              1930,
+              4850,
+              2070,
+              5000
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shout",
+      "text": "Shout to Nickolaus across the chasm and offer to help him out of the nest.",
+      "when": {
+        "stage": 15,
+        "any": [
+          {
+            "varbit": {
+              "3110": 1
+            }
+          },
+          {
+            "varbit": {
+              "3110": 2
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Nickolaus",
+        "x": 2006,
+        "y": 4959,
+        "z": 3,
+        "npc": "npc/nickolaus-off-the-main-map"
+      },
+      "action": {
+        "option": "Shout-to"
+      },
+      "dialogue": [
+        "The Ardougne zookeeper sent me to find you.",
+        "Well if you gave me a ferret I could take it back for you.",
+        "Could I help at all?"
+      ],
+      "expect": {
+        "varbit": {
+          "3110": 3
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the cave by the Cave entrance the metal feather opened.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2328,
+            "y": 3494,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              1930,
+              4850,
+              2070,
+              5000
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eagle-feathers",
+      "text": "In the cave, take eagle feathers from the giant feathers at the chasm edge until you have 10.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "3110": [
+            3,
+            4
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Eagle feather",
+              "id": 10167,
+              "count": 10
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/giant-feathers",
+        "name": "Giant feathers",
+        "x": 2003,
+        "y": 4969,
+        "z": 3
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Eagle feather",
+            "id": 10167,
+            "count": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "asyff",
+      "text": "Talk to Asyff in the fancy dress shop in south-east Varrock about bird costumes.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "3110": 3
+        }
+      },
+      "target": {
+        "npc": "npc/fancy-dress-shop-owner",
+        "name": "Fancy-dress shop owner",
+        "x": 3281,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Well, specifically I'm after a couple of bird costumes."
+      ],
+      "expect": {
+        "varbit": {
+          "3110": 4
+        }
+      },
+      "route": [
+        {
+          "text": "Leave the cave by the tunnel in its north-west corner (1992,4982).",
+          "target": {
+            "name": "Entrance",
+            "x": 1992,
+            "y": 4982,
+            "z": 3
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1930,
+                4850,
+                2070,
+                5000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "costumes",
+      "text": "Bring Asyff 10 eagle feathers, swamp tar, yellow dye and 50 coins: he makes two eagle capes and two fake beaks.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "3110": 4
+        }
+      },
+      "target": {
+        "npc": "npc/fancy-dress-shop-owner",
+        "name": "Fancy-dress shop owner",
+        "x": 3281,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Eagle feather",
+          "id": 10167,
+          "count": 10
+        },
+        {
+          "item": "Swamp tar",
+          "id": 1939
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 50
+        }
+      ],
+      "dialogue": [
+        "I've got the feathers and materials you requested.",
+        "Okay, here are the materials. Eagle me up."
+      ],
+      "expect": {
+        "varbit": {
+          "3110": 5
+        }
+      }
+    },
+    {
+      "id": "feathers",
+      "text": "Back in the peak, win the three metal feathers and put them in the stone door south of the nest. Bronze (south-west tunnel): reach for the feather, wind all four winches, take it. Silver (west tunnel): inspect the pedestal, the rocks east of it, the rocks north-east of those, then the opening; beat the giant kebbit and inspect the opening again. Gold (north-east tunnel): take 6 bird seed, then lever 1943,4911 down; seed in the feeders at 1966,4890 and 1962,4894; lever 1978,4891 down; lever 1943,4911 up; seed at 1947,4898; lever 1935,4902 down; seed at 1945,4915; lever 1925,4915 down; seed at 1935,4897, then 1947,4898 again; take the golden feather. The reset lever outside the gold cave starts it over.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "3110": 5
+        }
+      },
+      "puzzle": "eagles-peak",
+      "target": {
+        "name": "Stone door",
+        "x": 2003,
+        "y": 4948,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bronze feather"
+      },
+      "note": "quest_helper's clicks name the next object (and its option, or the item to use on it) in whichever cave is unfinished.",
+      "expect": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Enter the cave by the Cave entrance the metal feather opened.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2328,
+            "y": 3494,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              1930,
+              4850,
+              2070,
+              5000
+            ]
+          }
+        }
+      ],
+      "repeat": 150
+    },
+    {
+      "id": "nest",
+      "text": "Wear an eagle cape and fake beak, go through the stone door, choose Walk-past on the eagle guarding the nest and talk to Nickolaus with the second costume in your pack.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/nickolaus-off-the-main-map",
+        "name": "Nickolaus",
+        "x": 2006,
+        "y": 4959,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Eagle cape",
+          "id": 10171,
+          "worn": true
+        },
+        {
+          "item": "Fake beak",
+          "id": 10172,
+          "worn": true
+        },
+        {
+          "item": "Eagle cape",
+          "id": 10171
+        },
+        {
+          "item": "Fake beak",
+          "id": 10172
+        }
+      ],
+      "route": [
+        {
+          "text": "Enter the cave by the Cave entrance the metal feather opened.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2328,
+            "y": 3494,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              1930,
+              4850,
+              2070,
+              5000
+            ]
+          }
+        },
+        {
+          "text": "Walk past the eagle into its nest, in the costume.",
+          "target": {
+            "name": "Eagle",
+            "x": 2007,
+            "y": 4954,
+            "z": 3,
+            "npc": "npc/eagle-off-the-main-map"
+          },
+          "action": {
+            "option": "Walk-past"
+          },
+          "done": {
+            "area": [
+              2002,
+              4956,
+              2010,
+              4962,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          25,
+          100
+        ]
+      }
+    },
+    {
+      "id": "camp",
+      "text": "Leave the peak and talk to Nickolaus back at his camp: he shows you how to catch a ferret with a box trap.",
+      "when": {
+        "any": [
+          {
+            "stage": 25
+          },
+          {
+            "stage": 30
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/nickolaus",
+        "name": "Nickolaus",
+        "x": 2316,
+        "y": 3501,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Well I was originally sent to find you because of a ferret.",
+        "That sounds good to me."
+      ],
+      "route": [
+        {
+          "text": "Walk past the eagle again, out of its nest.",
+          "target": {
+            "name": "Eagle",
+            "x": 2007,
+            "y": 4954,
+            "z": 3,
+            "npc": "npc/eagle-off-the-main-map"
+          },
+          "action": {
+            "option": "Walk-past"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2002,
+                4956,
+                2010,
+                4962,
+                3
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recatch",
+      "text": "Lost the ferret? Lay a box trap among the ferrets around the camp and catch another.",
+      "when": {
+        "stage": 35,
+        "lacks": [
+          "Ferret"
+        ]
+      },
+      "optional": true,
+      "items": [
+        {
+          "item": "Box trap",
+          "id": 10008
+        }
+      ],
+      "judgement": "Hunting, not one action: lay a box trap among the wandering ferrets, wait for a catch that can fail, then check or re-lay the trap; no state the reader sees tells the phases apart.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ferret",
+            "id": 10092
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give the ferret to Charlie at Ardougne Zoo.",
+      "when": {
+        "stage": 35,
+        "has": [
+          "Ferret"
+        ]
+      },
+      "target": {
+        "npc": "npc/charlie",
+        "name": "Charlie",
+        "x": 2607,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ferret",
+          "id": 10092
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "As in 2009, the giant kebbit with the silver feather is fought (it has Attack, not OSRS's Threaten). The gold cave's stone eagles are tracked by the quest but not drawn moving; the pedestal is out of reach until the last one has gone. After the quest, a rope on any giant eagle in the peak's eyrie flies you to the desert (Uzer), jungle (Feldip) or polar (Rellekka) eyrie and back; box traps need the quest."
+}
+</questhelper>
+
+[[Category:Quick guides]]

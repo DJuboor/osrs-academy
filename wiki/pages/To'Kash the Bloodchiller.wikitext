@@ -1,0 +1,33 @@
+{{Academy note|To'Kash the Bloodchiller is a boss of Dungeoneering, later content brought into this world: he reached RuneScape in April 2010, after this world's 2009 snapshot. His fight is the 2010-11 one; the numbers are this world's.}}
+'''To'Kash the Bloodchiller''' is one of the six bosses of [[Daemonheim]]'s Frozen floors, and the last of them to appear. He can guard any of floors 9 to 11 of [[Dungeoneering]], which are free floors. He shuts a player in a block of ice that shatters on them.
+
+== Getting there ==
+* His room lies behind the '''boss door''', at the end of a floor. Floor 9, his first, asks Dungeoneering level 17.
+* A floor's boss is chosen when the floor is made, from those the floor may have. On floors 9 to 11 that is any of Frozen's six.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+
+== The fight ==
+* He swings in '''melee''' and with '''magic'''. The matching protection prayer stops a swing whole.
+* '''"DEEP FREEZE!"''': every 25 to 40 ticks he fights, he freezes the player he is fighting in a block of ice ("You have been frozen solid!"). They cannot move or act.
+* '''The ice shatters''' 8 ticks later, for 90% to 100% of the larger of his usual melee and magic hits, through any prayer ("The ice encasing you shatters violently.").
+* '''Rescue''': a teammate who stands within one tile of the frozen player breaks the ice at once, and nothing is taken ("... breaks the ice around you.").
+* '''Alone''' in his room, the ice shatters after 2 ticks. There is nobody to break it, so the damage always lands.
+* He freezes one player at a time, and not again until that ice is gone. If he dies first, the frozen player is let out unhurt.
+
+== Killing it ==
+* In a party, fight close together. Whoever is not frozen steps beside whoever is: 8 ticks is the whole window.
+* Alone, every deep freeze is a hit near his best. Keep your life points above that before each one, about every 25 to 40 ticks.
+* Protection prayers still stop his plain swings. They do nothing for the shatter.
+
+== Drops ==
+* '''Gloves''' of his tier, every kill, where he died, for anyone in the party to take.
+* The tier follows his combat level, one tier for every 13 levels: Salve below level 26, then Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic and Spiritbloom, and Celestial from level 143.
+* One kill in ten, the gloves are of any of the eleven tiers instead, each as likely.
+* By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Kal'gerion notes (part 1)''', for every party member who has not kept them.
+* A '''ladder''' rises in the far wall when he dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Frozen's other bosses: [[Gluttonous behemoth]], [[Astea Frostweb]], [[Icy Bones]], [[Luminescent icefiend]], [[Plane-freezer Lakhrahnaz]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

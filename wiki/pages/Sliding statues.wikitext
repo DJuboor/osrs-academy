@@ -1,0 +1,34 @@
+{{Academy note|The sliding statues room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''sliding statues''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Four squares of five by five tiles: two side by side in the half of the room you came in by, and two beyond them in the far half.
+* Each square holds two '''statues''', a ranger and a warrior: eight in all.
+* The four statues in the far squares stand fast. The four in the near squares can be pushed.
+* If one of the floor's keys lies in this room, it lies on the open tile nearest the room's middle that you can walk to from the door you came in by.
+
+== Solving it ==
+Each near square must come to match the far square straight beyond it: its ranger on the same tile of its square as the far ranger has in its own, and its warrior likewise. In tiles, each pushed statue ends seven tiles nearer the way in than its fixed partner, in the same line. When all four match: "You hear a click. All the doors in the room are now unlocked."
+# Find a movable statue's partner: the same kind of statue in the far square on the same side of the room.
+# Stand directly beside the statue (north, east, south or west of it, not at a corner) on the side away from where it should go, and ''Push''. It moves one tile away from you and you step into its place.
+# Push it tile by tile to its partner's place, then do the other three.
+* Statues can't be pulled. To bring one back, walk round to its other side and push again.
+
+== What can go wrong ==
+Nothing in the room hurts you. A push that can't be made tells you why and nothing moves:
+* "You need to stand beside the statue to push it."
+* "You cannot push the statue there.": a statue never leaves its own square.
+* "A statue is blocking the way."
+* "A party member is blocking the way."
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Sliding tiles]], [[Coloured recess]], [[Statue bridge]], [[Three statue weapon]], [[Ten statue weapon]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

@@ -1,0 +1,25 @@
+<section class="panel narrow">
+  <h1>New password</h1>
+  <form id="reset" class="account-form" novalidate hidden>
+    <p>For the account <b id="reset-who"></b>.</p>
+    <label for="password">New password</label>
+    <div class="pw">
+      <input id="password" name="password" type="password" minlength="5" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="password-hint">
+      <button class="show" type="button" aria-controls="password again" aria-pressed="false">Show</button>
+    </div>
+    <p class="hint" id="password-hint" aria-live="polite">5 to {{password.max}} characters: letters, numbers, symbols and spaces. Not your username.</p>
+    <label for="again">Confirm new password</label>
+    <input id="again" name="again" type="password" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="again-hint">
+    <p class="hint" id="again-hint" aria-live="polite">Type it once more.</p>
+    <button class="btn big primary" type="submit">Set password</button>
+  </form>
+  <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
+  <div id="reset-done" hidden>
+    <h2 class="good" tabindex="-1">Your password is changed.</h2>
+    <p>Log in with it in the game. Every remembered device and connected AI was signed out.</p>
+  </div>
+  <div id="reset-dead" hidden>
+    <p>This link has expired or was already used.</p>
+    <p class="cta"><a class="btn big" href="/forgot">Send a new link</a></p>
+  </div>
+</section>

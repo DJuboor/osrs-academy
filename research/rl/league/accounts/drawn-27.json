@@ -1,0 +1,506 @@
+[
+ {
+  "id": "a00",
+  "melee": 70,
+  "ranged": 85,
+  "defence": 65,
+  "prayer": 70,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 65,
+    "Ranged": 85,
+    "Prayer": 70
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a01",
+  "melee": 99,
+  "ranged": 85,
+  "defence": 65,
+  "prayer": 70,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 65,
+    "Ranged": 85,
+    "Prayer": 70
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a02",
+  "melee": 99,
+  "ranged": 99,
+  "defence": 99,
+  "prayer": 70,
+  "gear": "kit",
+  "supplies": 0.3,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 99,
+    "Ranged": 99,
+    "Prayer": 70
+   },
+   "gear": "kit",
+   "supplies": 0.3
+  }
+ },
+ {
+  "id": "a03",
+  "melee": 70,
+  "ranged": 70,
+  "defence": 99,
+  "prayer": 45,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 99,
+    "Ranged": 70,
+    "Prayer": 45
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a04",
+  "melee": 99,
+  "ranged": 70,
+  "defence": 80,
+  "prayer": 70,
+  "gear": "kit",
+  "supplies": 0.3,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 80,
+    "Ranged": 70,
+    "Prayer": 70
+   },
+   "gear": "kit",
+   "supplies": 0.3
+  }
+ },
+ {
+  "id": "a05",
+  "melee": 85,
+  "ranged": 99,
+  "defence": 65,
+  "prayer": 70,
+  "gear": "kit",
+  "supplies": 0.3,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 65,
+    "Ranged": 99,
+    "Prayer": 70
+   },
+   "gear": "kit",
+   "supplies": 0.3
+  }
+ },
+ {
+  "id": "a06",
+  "melee": 99,
+  "ranged": 99,
+  "defence": 80,
+  "prayer": 70,
+  "gear": "kit",
+  "supplies": 0.3,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 80,
+    "Ranged": 99,
+    "Prayer": 70
+   },
+   "gear": "kit",
+   "supplies": 0.3
+  }
+ },
+ {
+  "id": "a07",
+  "melee": 99,
+  "ranged": 99,
+  "defence": 80,
+  "prayer": 45,
+  "gear": "kit",
+  "supplies": 0.6,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 80,
+    "Ranged": 99,
+    "Prayer": 45
+   },
+   "gear": "kit",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a08",
+  "melee": 99,
+  "ranged": 99,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 65,
+    "Ranged": 99,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a09",
+  "melee": 70,
+  "ranged": 70,
+  "defence": 80,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 80,
+    "Ranged": 70,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a10",
+  "melee": 85,
+  "ranged": 99,
+  "defence": 80,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 80,
+    "Ranged": 99,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a11",
+  "melee": 85,
+  "ranged": 70,
+  "defence": 99,
+  "prayer": 45,
+  "gear": "kit",
+  "supplies": 1.0,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 99,
+    "Ranged": 70,
+    "Prayer": 45
+   },
+   "gear": "kit",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a12",
+  "melee": 70,
+  "ranged": 85,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 65,
+    "Ranged": 85,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a13",
+  "melee": 85,
+  "ranged": 85,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 65,
+    "Ranged": 85,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a14",
+  "melee": 70,
+  "ranged": 70,
+  "defence": 99,
+  "prayer": 70,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 99,
+    "Ranged": 70,
+    "Prayer": 70
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a15",
+  "melee": 70,
+  "ranged": 99,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 65,
+    "Ranged": 99,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a16",
+  "melee": 70,
+  "ranged": 70,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "kit",
+  "supplies": 0.3,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 65,
+    "Ranged": 70,
+    "Prayer": 99
+   },
+   "gear": "kit",
+   "supplies": 0.3
+  }
+ },
+ {
+  "id": "a17",
+  "melee": 85,
+  "ranged": 99,
+  "defence": 80,
+  "prayer": 45,
+  "gear": "kit",
+  "supplies": 1.0,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 80,
+    "Ranged": 99,
+    "Prayer": 45
+   },
+   "gear": "kit",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a18",
+  "melee": 85,
+  "ranged": 85,
+  "defence": 65,
+  "prayer": 70,
+  "gear": "kit",
+  "supplies": 1.0,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 65,
+    "Ranged": 85,
+    "Prayer": 70
+   },
+   "gear": "kit",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a19",
+  "melee": 70,
+  "ranged": 99,
+  "defence": 65,
+  "prayer": 99,
+  "gear": "kit",
+  "supplies": 0.6,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 65,
+    "Ranged": 99,
+    "Prayer": 99
+   },
+   "gear": "kit",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a20",
+  "melee": 70,
+  "ranged": 85,
+  "defence": 80,
+  "prayer": 99,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 80,
+    "Ranged": 85,
+    "Prayer": 99
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ },
+ {
+  "id": "a21",
+  "melee": 99,
+  "ranged": 99,
+  "defence": 80,
+  "prayer": 99,
+  "gear": "kit",
+  "supplies": 0.6,
+  "familiar": "none",
+  "account": {
+   "stats": {
+    "Attack": 99,
+    "Strength": 99,
+    "Defence": 80,
+    "Ranged": 99,
+    "Prayer": 99
+   },
+   "gear": "kit",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a22",
+  "melee": 85,
+  "ranged": 99,
+  "defence": 99,
+  "prayer": 45,
+  "gear": "rune",
+  "supplies": 0.6,
+  "familiar": "yak",
+  "account": {
+   "stats": {
+    "Attack": 85,
+    "Strength": 85,
+    "Defence": 99,
+    "Ranged": 99,
+    "Prayer": 45
+   },
+   "gear": "rune",
+   "supplies": 0.6
+  }
+ },
+ {
+  "id": "a23",
+  "melee": 70,
+  "ranged": 85,
+  "defence": 99,
+  "prayer": 70,
+  "gear": "rune",
+  "supplies": 1.0,
+  "familiar": "unicorn",
+  "account": {
+   "stats": {
+    "Attack": 70,
+    "Strength": 70,
+    "Defence": 99,
+    "Ranged": 85,
+    "Prayer": 70
+   },
+   "gear": "rune",
+   "supplies": 1.0
+  }
+ }
+]

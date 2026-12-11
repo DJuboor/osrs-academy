@@ -1,0 +1,3383 @@
+{{Academy note|A step guide for this world, written from its quest code (Sir Amik Varze, Sir Tiffy Cashien and the seven rooms of the Temple Knights' training grounds) and its map. Agents read the same steps through quest_helper, which knows the room you are standing in. Five of the seven rooms come up, in a random order; Sir Kuam's room needs a female character.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/recruitment-drive",
+  "name": "Recruitment Drive",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one male account following quest_helper (Black Knights' Fortress and Druidic Ritual by the dev fixture): Sir Amik Varze, Sir Tiffy and ten trips into the training grounds. Passed on dev: Sir Spishyus (5 times), Lady Table (5), Sir Tinley (5), Sir Ren Itchood (5), Miss Cheevers (4), and Ms. Hynn Terprett's wolves riddle. Sir Kuam's room: with Attack and Strength 99 the account could not kill Sir Leye in 60 ticks, so it quit by the portal each time. Hynn's daughter-age riddle (an Enter amount box) also forced a quit. The pass came on the ninth run, which drew no Sir Kuam and a choice riddle.",
+  "source": "2009scape's RecruitmentDrive, SirAmikVarzeDialogueFile, SirTiffyCashienDialogueFile, RecruitmentDriveListeners and the seven rooms (SirSpishyus, LadyTable, SirKuamFerentse with SirLeyeBehavior, SirTinley, SirRenItchwood with its lock, MissCheevers, MsHynnTerprett); stages 0 to 3 and 100",
+  "requirements": {
+    "quests": [
+      "Black Knights' Fortress",
+      "Druidic Ritual"
+    ],
+    "notes": "Members. You enter with nothing: bank everything first. Sir Kuam's room can only be passed by a female character."
+  },
+  "order": [
+    "start",
+    "tiffy",
+    "spishyus",
+    "sp-take-chicken",
+    "sp-chicken-cross",
+    "sp-chicken-drop",
+    "sp-back-1",
+    "sp-take-fox",
+    "sp-fox-cross",
+    "sp-fox-drop",
+    "sp-take-chicken-w",
+    "sp-chicken-back",
+    "sp-chicken-home",
+    "sp-take-grain",
+    "sp-grain-cross",
+    "sp-grain-drop",
+    "sp-back-2",
+    "sp-take-chicken-last",
+    "table",
+    "table-touch-1",
+    "table-touch-2",
+    "table-touch-3",
+    "table-touch-4",
+    "table-touch-5",
+    "table-touch-6",
+    "table-touch-7",
+    "table-touch-8",
+    "table-touch-9",
+    "table-touch-10",
+    "table-touch-11",
+    "table-touch-12",
+    "kuam",
+    "tinley",
+    "ren",
+    "ren-lock-bite",
+    "ren-lock-fish",
+    "ren-lock-last",
+    "ren-lock-meat",
+    "ren-lock-rain",
+    "ren-lock-time",
+    "cheevers-cupricsulphate",
+    "cheevers-vialofliquid",
+    "cheevers-gypsum",
+    "cheevers-tinorepowder",
+    "cheevers-cupricorepowder",
+    "cheevers-tin",
+    "cheevers-wire",
+    "cheevers-exit",
+    "cheevers-prise",
+    "cheevers-heat",
+    "cheevers-cupric",
+    "cheevers-tinpowder",
+    "cheevers-print",
+    "cheevers-wet",
+    "cheevers-gypsum",
+    "cheevers-pull",
+    "cheevers-door-liquid",
+    "cheevers-door-sulphate",
+    "cheevers-spade-in",
+    "cheevers-burn",
+    "cheevers-spade",
+    "hynn",
+    "next-room",
+    "next-room-table",
+    "next-room-kuam",
+    "next-room-tinley",
+    "next-room-ren",
+    "next-room-cheevers",
+    "next-room-hynn",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sir Amik Varze, upstairs in Falador castle, and let him put your name forward.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes please"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase in the west of Falador castle to the first floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2954,
+            "y": 3338,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2940,
+                  3325,
+                  2985,
+                  3360,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2940,
+                  3325,
+                  2985,
+                  3360,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the next staircase to the second floor, where Sir Amik Varze sits.",
+          "target": {
+            "name": "Staircase",
+            "x": 2960,
+            "y": 3338,
+            "z": 1,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2940,
+              3325,
+              2985,
+              3360,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Sir Tiffy Cashien in Falador Park: you are a Temple Knight initiate.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "next-room",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2470,
+          4966,
+          2492,
+          4978
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2472,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-table",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2447,
+        "y": 4979,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-kuam",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2463,
+        "y": 4963,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-tinley",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2466,
+          4950,
+          2482,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2480,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-ren",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-cheevers",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2478,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "next-room-hynn",
+      "text": "You passed this room: Open its exit door to go on to the next room.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2443,
+          4930,
+          2458,
+          4942
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2452,
+        "y": 4943,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": false
+        }
+      },
+      "note": "The exit door is the one opposite the portal you arrived by. The portal is the way out: using it fails the test."
+    },
+    {
+      "id": "sp-fox-cross",
+      "text": "Sir Spishyus' bridge: Carry the fox west over the bridge.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Fox",
+            "id": 5608
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2483,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      },
+      "note": "The fox, chicken and grain cross one at a time, never leaving the fox with the chicken or the chicken with the grain: chicken over, back; fox over, chicken back; grain over, back; chicken over. Each step here is the next move for where things stand now."
+    },
+    {
+      "id": "sp-fox-drop",
+      "text": "Sir Spishyus' bridge: Put the fox down on this side: Remove it (inventory_option Fox, Remove).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Fox",
+            "id": 5608
+          }
+        ]
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Fox"
+      }
+    },
+    {
+      "id": "sp-grain-cross",
+      "text": "Sir Spishyus' bridge: Carry the grain west over the bridge.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Grain",
+            "id": 5607
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2483,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sp-grain-drop",
+      "text": "Sir Spishyus' bridge: Put the grain down on this side: Remove it.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Grain",
+            "id": 5607
+          }
+        ]
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Grain"
+      }
+    },
+    {
+      "id": "sp-chicken-back",
+      "text": "Sir Spishyus' bridge: Carry the chicken back east over the bridge (it cannot stay with the fox).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Chicken",
+            "id": 5609
+          }
+        ],
+        "varbit": {
+          "681": 1,
+          "685": 0
+        }
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2477,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sp-chicken-home",
+      "text": "Sir Spishyus' bridge: Put the chicken down here on the east side: Remove it.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Chicken",
+            "id": 5609
+          }
+        ],
+        "varbit": {
+          "681": 1,
+          "685": 0
+        }
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Chicken"
+      }
+    },
+    {
+      "id": "sp-chicken-cross",
+      "text": "Sir Spishyus' bridge: Carry the chicken west over the bridge.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Chicken",
+            "id": 5609
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2483,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sp-chicken-drop",
+      "text": "Sir Spishyus' bridge: Put the chicken down on this side: Remove it.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Chicken",
+            "id": 5609
+          }
+        ]
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Chicken"
+      }
+    },
+    {
+      "id": "sp-back-1",
+      "text": "Sir Spishyus' bridge: Walk back east over the bridge, carrying nothing.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "683": 1,
+          "681": 0
+        }
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2477,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sp-take-chicken-w",
+      "text": "Sir Spishyus' bridge: Pick up the chicken on this west side to take it back.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "681": 1,
+          "683": 1,
+          "685": 0
+        }
+      },
+      "target": {
+        "loc": "loc/chicken",
+        "name": "Chicken",
+        "x": 2473,
+        "y": 4970,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      }
+    },
+    {
+      "id": "sp-back-2",
+      "text": "Sir Spishyus' bridge: Walk back east over the bridge, carrying nothing.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2471,
+          4967,
+          2478,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "685": 1,
+          "683": 0
+        }
+      },
+      "target": {
+        "loc": "loc/precarious-bridge",
+        "name": "Precarious bridge",
+        "x": 2477,
+        "y": 4972,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sp-take-chicken",
+      "text": "Sir Spishyus' bridge: Pick up the chicken (it wears it).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "683": 0,
+          "681": 0,
+          "685": 0
+        }
+      },
+      "target": {
+        "loc": "loc/chicken",
+        "name": "Chicken",
+        "x": 2487,
+        "y": 4974,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      }
+    },
+    {
+      "id": "sp-take-fox",
+      "text": "Sir Spishyus' bridge: Pick up the fox.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "683": 1,
+          "681": 0
+        }
+      },
+      "target": {
+        "loc": "loc/fox",
+        "name": "Fox",
+        "x": 2485,
+        "y": 4974,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      }
+    },
+    {
+      "id": "sp-take-grain",
+      "text": "Sir Spishyus' bridge: Pick up the grain.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "681": 1,
+          "683": 0,
+          "685": 0
+        }
+      },
+      "target": {
+        "loc": "loc/grain",
+        "name": "Grain",
+        "x": 2486,
+        "y": 4974,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      }
+    },
+    {
+      "id": "sp-take-chicken-last",
+      "text": "Sir Spishyus' bridge: Pick up the chicken for the last crossing.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2479,
+          4967,
+          2490,
+          4977,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Fox",
+                  "id": 5608
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Chicken",
+                  "id": 5609
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Grain",
+                  "id": 5607
+                }
+              ]
+            }
+          ]
+        },
+        "varbit": {
+          "685": 1,
+          "681": 1,
+          "683": 0
+        }
+      },
+      "target": {
+        "loc": "loc/chicken",
+        "name": "Chicken",
+        "x": 2487,
+        "y": 4974,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      }
+    },
+    {
+      "id": "spishyus",
+      "text": "Sir Spishyus: talk to him to hear the puzzle, then start by picking up the chicken.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2470,
+          4966,
+          2492,
+          4978
+        ]
+      },
+      "target": {
+        "name": "Chicken",
+        "x": 2487,
+        "y": 4974,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      },
+      "note": "Order: chicken over (cross the bridge at 2483,4972, Remove it), back (bridge at 2477,4972); fox over, Remove, pick up the chicken, back, Remove the chicken; grain over, Remove, back; chicken over, Remove. Carrying two at once is refused. Continue Sir Spishyus' greeting first and check each Pick-up and crossing worked: a crossing that leaves the fox with the chicken, or the chicken with the grain, fails the room.",
+      "expect": {
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ]
+      }
+    },
+    {
+      "id": "table-touch-1",
+      "text": "The lights are back: touch the statue that was added, the one at 2452,4976 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 1
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2452,
+        "y": 4976,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-2",
+      "text": "The lights are back: touch the statue that was added, the one at 2452,4979 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 2
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2452,
+        "y": 4979,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-3",
+      "text": "The lights are back: touch the statue that was added, the one at 2452,4982 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 3
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2452,
+        "y": 4982,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-4",
+      "text": "The lights are back: touch the statue that was added, the one at 2450,4976 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 4
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2450,
+        "y": 4976,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-5",
+      "text": "The lights are back: touch the statue that was added, the one at 2450,4979 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 5
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2450,
+        "y": 4979,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-6",
+      "text": "The lights are back: touch the statue that was added, the one at 2450,4982 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 6
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2450,
+        "y": 4982,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-7",
+      "text": "The lights are back: touch the statue that was added, the one at 2456,4982 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 7
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2456,
+        "y": 4982,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-8",
+      "text": "The lights are back: touch the statue that was added, the one at 2456,4979 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 8
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2456,
+        "y": 4979,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-9",
+      "text": "The lights are back: touch the statue that was added, the one at 2456,4976 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 9
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2456,
+        "y": 4976,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-10",
+      "text": "The lights are back: touch the statue that was added, the one at 2454,4976 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 10
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2454,
+        "y": 4976,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-11",
+      "text": "The lights are back: touch the statue that was added, the one at 2454,4979 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 11
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2454,
+        "y": 4979,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table-touch-12",
+      "text": "The lights are back: touch the statue that was added, the one at 2454,4982 (it was the empty place while Lady Table counted).",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-statuestatenumber": 12
+        },
+        "varbit": {
+          "658": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2454,
+        "y": 4982,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "table",
+      "text": "Lady Table: talk to her, note which statues stand in the room, and when the lights come back touch the statue that was not there before.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2446,
+          4972,
+          2464,
+          4986
+        ]
+      },
+      "target": {
+        "npc": "npc/lady-table",
+        "name": "Lady Table",
+        "x": 2458,
+        "y": 4980,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "observe right away, while she counts the ten seconds: eleven statues stand on a grid of twelve places. When the lights come back all twelve stand; Touch the statue on the place that was empty. Compare places, not ids: the ids change when the lights dim.",
+      "expect": {
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      }
+    },
+    {
+      "id": "kuam",
+      "text": "Sir Kuam Ferentse: kill Sir Leye. No man can beat him: a male character's killing blow heals him to full, so only a female character passes.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2448,
+          4958,
+          2466,
+          4971
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-kuam-ferentse",
+        "name": "Sir Kuam Ferentse",
+        "x": 2457,
+        "y": 4966,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Change to female at the Makeover Mage before starting (Sir Tiffy refunds you with a makeover voucher and 3000 coins at the end), or quit by the portal and try again for a different set of rooms.",
+      "combat": "Sir Leye is fought bare-handed and goes after 400 ticks.",
+      "fight": {
+        "npc": "Sir Leye",
+        "id": 2285,
+        "x": 2460,
+        "y": 4963,
+        "z": 0,
+        "appears": "talking to Sir Kuam Ferentse",
+        "ends": {
+          "attribute": {
+            "quest:recruitmentdrive-stagestate": 1
+          }
+        },
+        "requires": {
+          "note": "Only a female character can kill him: a male character's killing blow heals him to full. He leaves after 400 game ticks."
+        }
+      },
+      "expect": {
+        "area": [
+          2466,
+          4950,
+          2482,
+          4962
+        ]
+      }
+    },
+    {
+      "id": "tinley",
+      "text": "Sir Tinley: talk to him once, then stand still and say nothing until he speaks again: 'Patience'.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2466,
+          4950,
+          2482,
+          4962
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-tinley",
+        "name": "Sir Tinley",
+        "x": 2476,
+        "y": 4958,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "wait_event until he says 'Excellent work' (it took a few waits on dev). Moving or talking to him before that fails the room.",
+      "expect": {
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-bite",
+      "text": "Sir Ren's rhyme spells BITE: Open the door (2446,4956) and set its lock to BITE (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 0
+        },
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-cluenumber": null
+          }
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-fish",
+      "text": "Sir Ren's rhyme spells FISH: Open the door (2446,4956) and set its lock to FISH (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 1
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-last",
+      "text": "Sir Ren's rhyme spells LAST: Open the door (2446,4956) and set its lock to LAST (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 2
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 14
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-meat",
+      "text": "Sir Ren's rhyme spells MEAT: Open the door (2446,4956) and set its lock to MEAT (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 3
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 11
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 16
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-rain",
+      "text": "Sir Ren's rhyme spells RAIN: Open the door (2446,4956) and set its lock to RAIN (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 4
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren-lock-time",
+      "text": "Sir Ren's rhyme spells TIME: Open the door (2446,4956) and set its lock to TIME (each wheel starts at A), then enter.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-cluenumber": 5
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2446,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 10
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 13
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 15
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 17
+        },
+        {
+          "interface": 285,
+          "component": 18
+        }
+      ],
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      }
+    },
+    {
+      "id": "ren",
+      "text": "Sir Ren Itchood: talk to him; the first letters of his rhyme's four lines spell the door's password (BITE, FISH, LAST, MEAT, RAIN or TIME). Open the door and set the lock.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2434,
+          4950,
+          2447,
+          4962
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-ren-itchood",
+        "name": "Sir Ren Itchood",
+        "x": 2443,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The lock is interface 285: each wheel starts at A; components 11, 13, 15, 17 turn wheels 1 to 4 forward and 10, 12, 14, 16 back; 18 enters.",
+      "expect": {
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ]
+      },
+      "dialogue": [
+        "Can I have the clue for the door?"
+      ]
+    },
+    {
+      "id": "cheevers-cupricsulphate",
+      "text": "Search the shelves for the cupric sulphate.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-cupricsulphate": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/shelves",
+        "name": "Shelves",
+        "x": 2472,
+        "y": 4944,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "YES"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-cupricsulphate": true
+        }
+      },
+      "note": "In order: 1. Search the bookshelves (a metal spade, a knife, alchemical notes), the shelves (the vials and powders), the crates (a tin, a chisel, wire) and the chest. 2. Use the metal spade on the Bunsen burner to burn off its handle. 3. Use the spade on the stone door: it goes in the door's hole (the vials do nothing to a spade in your inventory). 4. Use the cupric sulphate on the stone door, then a vial of liquid on it. 5. Pull-spade on the stone door opens it. 6. For the key: use the gypsum on the tin, then a vial of liquid on the tin; use the tin on the key; add the tin ore powder and the cupric ore powder; heat the tin on the burner; prise the key out with the wire, chisel or knife. 7. With the bronze key, Walk-through the open stone door (it puts you on 2478,4940) and Open the exit door there."
+    },
+    {
+      "id": "cheevers-vialofliquid",
+      "text": "Search the shelves for the vial of liquid.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "lacks": [
+          {
+            "item": "Vial of liquid",
+            "id": 5582
+          }
+        ],
+        "any": [
+          {
+            "varbit": {
+              "686": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "has": [
+              {
+                "item": "Tin",
+                "id": 5600
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Tin",
+                "id": 5592
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/shelves",
+        "name": "Shelves",
+        "x": 2471,
+        "y": 4936,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Take all three vials."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Vial of liquid",
+            "id": 5582
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-gypsum",
+      "text": "Search the shelves for the gypsum.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-gypsum": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/shelves",
+        "name": "Shelves",
+        "x": 2473,
+        "y": 4944,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "YES"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-gypsum": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-tinorepowder",
+      "text": "Search the shelves for the tin ore powder.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-tinorepowder": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/shelves",
+        "name": "Shelves",
+        "x": 2473,
+        "y": 4936,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "YES"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-tinorepowder": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-cupricorepowder",
+      "text": "Search the shelves for the cupric ore powder.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-cupricorepowder": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/shelves",
+        "name": "Shelves",
+        "x": 2472,
+        "y": 4936,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "YES"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-cupricorepowder": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-tin",
+      "text": "Search the crate in the north-east corner for a tin.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-tin": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2476,
+        "y": 4943,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-tin": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-wire",
+      "text": "Search the crate beside it for bronze wire.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "not": {
+          "attribute": {
+            "quest:recruitmentdrive-wire": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2475,
+        "y": 4943,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-wire": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-exit",
+      "text": "With the bronze key, go through the open stone door and Open the exit door.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Bronze key",
+            "id": 5585
+          }
+        ],
+        "varbit": {
+          "686": 3
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2478,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2443,
+          4930,
+          2458,
+          4942
+        ]
+      }
+    },
+    {
+      "id": "cheevers-prise",
+      "text": "Prise the bronze key out of the tin with the bronze wire.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5598
+          },
+          {
+            "item": "Bronze wire",
+            "id": 5602
+          }
+        ]
+      },
+      "action": {
+        "use": "Bronze wire",
+        "on": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bronze key",
+            "id": 5585
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-heat",
+      "text": "Heat the tin on the Bunsen burner.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5597
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bunsen-burner",
+        "name": "Bunsen burner",
+        "x": 2472,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "use": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5598
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-cupric",
+      "text": "Add the cupric ore powder to the tin.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5595
+          },
+          {
+            "item": "Cupric ore powder",
+            "id": 5584
+          }
+        ]
+      },
+      "action": {
+        "use": "Cupric ore powder",
+        "on": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5597
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-tinpowder",
+      "text": "Add the tin ore powder to the tin with the key's print.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5594
+          },
+          {
+            "item": "Tin ore powder",
+            "id": 5583
+          }
+        ]
+      },
+      "action": {
+        "use": "Tin ore powder",
+        "on": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5595
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-print",
+      "text": "Press the tin of wet gypsum onto the key on the table.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5593
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/key",
+        "name": "Key",
+        "x": 2468,
+        "y": 4938,
+        "z": 0
+      },
+      "action": {
+        "use": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5594
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-wet",
+      "text": "Use a vial of liquid on the tin of gypsum.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5592
+          },
+          {
+            "item": "Vial of liquid",
+            "id": 5582
+          }
+        ]
+      },
+      "action": {
+        "use": "Vial of liquid",
+        "on": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5593
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-gypsum",
+      "text": "Use the gypsum on the empty tin.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5600
+          },
+          {
+            "item": "Gypsum",
+            "id": 5579
+          }
+        ]
+      },
+      "action": {
+        "use": "Gypsum",
+        "on": "Tin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin",
+            "id": 5592
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-pull",
+      "text": "Pull-spade on the stone door: it swings open.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "varbit": {
+          "686": 2
+        }
+      },
+      "target": {
+        "loc": "loc/stone-door-study",
+        "name": "Stone door",
+        "x": 2477,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull-spade"
+      },
+      "expect": {
+        "varbit": {
+          "686": 3
+        }
+      }
+    },
+    {
+      "id": "cheevers-door-liquid",
+      "text": "Use a vial of liquid on the spade in the stone door.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "varbit": {
+          "686": 1
+        },
+        "attribute": {
+          "quest:recruitmentdrive-doorcupricsulphate": true
+        },
+        "has": [
+          {
+            "item": "Vial of liquid",
+            "id": 5582
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/stone-door-study",
+        "name": "Stone door",
+        "x": 2477,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "use": "Vial of liquid"
+      },
+      "expect": {
+        "varbit": {
+          "686": 2
+        }
+      }
+    },
+    {
+      "id": "cheevers-door-sulphate",
+      "text": "Use the cupric sulphate on the spade in the stone door.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "varbit": {
+          "686": 1
+        },
+        "has": [
+          {
+            "item": "Cupric sulphate",
+            "id": 5577
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/stone-door-study",
+        "name": "Stone door",
+        "x": 2477,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "use": "Cupric sulphate"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-doorcupricsulphate": true
+        }
+      }
+    },
+    {
+      "id": "cheevers-spade-in",
+      "text": "Use the handleless spade on the stone door: it fits the hole.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "varbit": {
+          "686": 0
+        },
+        "has": [
+          {
+            "item": "Metal spade",
+            "id": 5587
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/stone-door-study",
+        "name": "Stone door",
+        "x": 2477,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "use": "Metal spade"
+      },
+      "expect": {
+        "varbit": {
+          "686": 1
+        }
+      }
+    },
+    {
+      "id": "cheevers-burn",
+      "text": "Burn the metal spade's handle off on the Bunsen burner.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "has": [
+          {
+            "item": "Metal spade",
+            "id": 5586
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bunsen-burner",
+        "name": "Bunsen burner",
+        "x": 2472,
+        "y": 4940,
+        "z": 0
+      },
+      "action": {
+        "use": "Metal spade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Metal spade",
+            "id": 5587
+          }
+        ]
+      }
+    },
+    {
+      "id": "cheevers-spade",
+      "text": "Pick up the metal spade on the floor.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2462,
+          4934,
+          2482,
+          4948
+        ],
+        "varbit": {
+          "686": 0
+        },
+        "lacks": [
+          {
+            "item": "Metal spade",
+            "id": 5586
+          },
+          {
+            "item": "Metal spade",
+            "id": 5587
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/metal-spade",
+        "name": "Metal spade",
+        "x": 2473,
+        "y": 4941,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Metal spade",
+            "id": 5586
+          }
+        ]
+      }
+    },
+    {
+      "id": "hynn",
+      "text": "Ms. Hynn Terprett: answer her riddle.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2443,
+          4930,
+          2458,
+          4942
+        ]
+      },
+      "target": {
+        "npc": "npc/ms-hynn-terprett",
+        "name": "Ms. Hynn Terprett",
+        "x": 2451,
+        "y": 4939,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The number of false statements here is three.",
+        "The wolves.",
+        "Bucket A (32 degrees)"
+      ],
+      "note": "The answers: 0 (fingers on everything's left hand, to the nearest million), three false statements, the wolves, 10 (the daughter's age), bucket A. The two number answers go in an Enter amount box: answer it with input. The riddle stays the same until you log out and back in.",
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        },
+        "area": [
+          2470,
+          4966,
+          2492,
+          4978
+        ]
+      }
+    },
+    {
+      "id": "tiffy",
+      "text": "With an empty inventory and nothing worn (bank it all, no familiar), talk to Sir Tiffy Cashien in Falador Park and go to the training grounds.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, let's go!"
+      ],
+      "note": "Five of seven rooms, in a random order. Failing a room sends you back here; talk to him again for a new set."
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

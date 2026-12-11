@@ -1,0 +1,153 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). Farming is the skill where that shows most: checking a grown tree's health pays its whole reward at once, so a single oak tree takes you from level 15 to 38 and a single magic tree from 75 to 90. Farming counts game time here, {{World|farming_growth}} times as fast as the game's own minutes at this world's tick, so a herb patch grows in {{World|crop_time|20|4}} and a magic tree in {{World|crop_time|40|12}}; crops keep growing while you are logged out. Numbers on this page are computed from the engine.}}
+'''Farming''' is trained by planting seeds in farming patches, looking after them while they grow and harvesting them. Experience comes from planting, from each crop you pick, and, for trees, bushes and cacti, from checking the plant's health once it is grown.
+
+== Fastest route ==
+Trees pay almost all their experience when you check their health, so the route is a tree a level band<ref>XP a tree is the game's listed figure (planting and checking its health). Counts are the experience between the levels on each world's curve over a tree's experience there (25 times on Express, 1 on Normal).</ref>:
+{| class="wikitable"
+! Levels !! Plant !! XP a tree (as listed) !! Express: trees !! Normal: trees
+|-
+| 1–15 || Potatoes in an allotment || 9 a potato || one patch || one patch
+|-
+| 15–30 || [[Oak tree|Oak]] || 481.3 || 1 || 23
+|-
+| 30–45 || [[Willow tree|Willow]] || 1,481.5 || 1 || 33
+|-
+| 45–60 || [[Maple tree|Maple]] || 3,448.4 || 1 || 62
+|-
+| 60–75 || [[Yew tree|Yew]] || 7,150.9 || 1 || 131
+|-
+| 75–99 || [[Magic tree|Magic]] || 13,913.8 || 3 || 850
+|}
+* '''Express: seven trees from 15 to 99.''' A crop is fully grown the moment it is planted (this world: {{World|instant_farming}}), so plant, check the tree's health, clear the patch and plant the next. The seeds are the cost: three [[magic seed]]s are {{Price|bot sells|Magic seed}} each from the bots, a [[yew seed]] {{Price|bot sells|Yew seed}}; the Master's seed box (skilling or Slayer points) turns tree seeds in it into saplings.
+* '''Normal''': five tree patches hold one tree each, and a tree grows for hours of 2009's time, so a run around every patch each growth is the route; fruit trees add more.
+
+== How farming works here ==
+* '''Growth''': each crop grows one stage at a time, when the farming timer runs (every 500 ticks, {{World|duration|500}}; a stage can finish up to 4 real minutes early). The game times a stage in minutes: herbs 4 stages of 20, allotments 4 to 8 of 10, trees 4 to 12 of 40, fruit trees 6 of 160. Here a stage of 10 minutes takes {{World|crop_time|10}}, of 20 {{World|crop_time|20}}, of 40 {{World|crop_time|40}} and of 160 {{World|crop_time|160}}. Growth catches up when you log back in.
+* '''Crops grow at once''' (this world: {{World|instant_farming}}): with it on, a seed is a fully grown crop the moment it is planted and never falls diseased (a tree is ready to check), so the growth times and disease below don't apply to it. Fruit growing back on a tree or bush, and compost bins, still take their time.
+* '''Weeds''': rake a patch clear before planting (a weedy patch has its own Rake option, with a rake carried or on your [[toolbelt]]); each weed raked pays {{XP here|4}} xp. An empty patch slowly grows its weeds back.
+* '''Disease''': at each stage a crop has an 18 in 128 chance (about 14%) to fall diseased; compost lowers it to 10 in 128, supercompost to 5. A watered crop, one a farmer protects, and an allotment guarded by the right flower in the flower patch beside it never fall ill. A diseased crop that is not cured with a [[plant cure]] dies at the next stage.
+* '''Compost''': fill a compost bin with 15 items and close it; it rots in {{World|crop_time|35|1|0}} to {{World|crop_time|50|1|0}}. Taking out compost pays {{XP here|4.5}} xp a bucket, supercompost {{XP here|8.5}}; spreading it pays {{XP here|18.5}} or {{XP here|26}}. Compost adds a harvest life to a crop, supercompost two.
+* '''Yield''': allotments, hops and herbs have 3 lives (4 with compost, 5 with supercompost). Herbs lose a life on most picks: about 1.2 herbs a life at low level, up to 1.46 once your level is high enough, so a supercomposted herb patch gives about 7 herbs. Allotments average about 8 crops a life.
+* No implemented quest pays Farming experience.
+
+== Tools and where to get them ==
+* A [[rake]], [[seed dibber]] (seeds), [[spade]] (saplings, and digging up), [[secateurs]] (cutting dead or diseased growth), a [[watering can]] and a [[gardening trowel]] (for plant pots). The farming shops (Sarah south of Falador, Richard at the Fishing Guild, Vanessa in Catherby, Alice near Port Phasmatys) sell them all with compost and plant pots; [[tool leprechaun|Tool leprechauns]] beside the patches store your tools and note crops for you.
+* Seeds: Olivia's seed market in Draynor sells allotment, hop and flower seeds. Herb seeds come from pickpocketing master farmers and from monster drops; tree and fruit tree seeds from bird nests (Woodcutting) and Vinesweeper.
+* '''Saplings''': fill a plant pot with soil, use a tree seed on it (with a trowel), water it, and in {{World|farm_time|5}} it is a sapling ready to plant. The Master's seed box turns tree and fruit tree seeds in it into saplings with no pot or watering.
+
+== Farming without carrying tools ==
+The [[Toolbelt]] and [[Seed box]] are tiered rewards bought with Slayer or skilling points (from a Slayer master or the [[Skilling master]]); the Tool leprechauns don't sell them.
+* '''Gardener's toolbelt''' (the toolbelt's second tier): holds the rake, spade, seed dibber, secateurs or magic secateurs, gardening trowel and a watering can on your account. They count as carried, so you farm with an empty backpack apart from seeds and compost.
+* '''Master gardener's toolbelt''' (third tier): every patch you plant is given supercompost (if it had no compost, paying the spreading experience) and, for allotments, flowers and hops, watered, with nothing carried. So a crop planted this way has two extra lives and a lower disease chance.
+* '''Seed box''': carried, it holds your seeds, and seeds you pick up go into it. Use a seed dibber (or the box) on a patch and it asks which of its seeds to plant, listing only those that fit; trees take a spade instead of the dibber. From the '''Grand seed box''', every empty, raked patch has a Plant option that plants the seed you last planted from the box in that kind of patch, or asks if it has run out.
+
+== Skilling tasks ==
+* The [[Skilling master]] in Falador Park gives Farming tasks: harvest a number of one crop (potatoes up to watermelons, or a grimy herb from guam to torstol), every crop of each harvest counting. Their counts are cut to a quarter (allotments) or a tenth (herbs) of other skills', and they pay the same skilling points.
+* The [[Skilling master's satchel]] sends the task's crops straight to your bank as you pick them.
+* '''[[Rich pickings]]''': on task, a harvest may make your next one a bumper harvest, half as many crops again.
+* The [[Gatherer's outfit]] does not add Farming experience.
+
+== Paying the farmers ==
+Each patch's farmer protects your crop from disease for a price, paid in produce (a pay option per patch); protected crops never die. For example: potatoes cost 2 buckets of compost; onions a sack of potatoes; tomatoes 2 sacks of cabbages; barley 3 buckets of compost; an oak tree a basket of tomatoes; a willow a basket of apples; a maple a basket of oranges; a yew 10 cactus spines; a magic tree 25 coconuts; an apple tree 9 sweetcorn; a palm tree 15 papayas. A farmer also chops down your grown tree for 200 coins.
+
+== You at levels 1-15: allotments and flowers ==
+Plant 3 potato seeds (level 1) in an allotment and marigolds (2) in the flower patch beside it, which protect potatoes, onions and tomatoes. One potato patch averages about 24 potatoes (40 with supercompost), {{XP here|9}} xp each, plus {{XP here|8}} for planting: one patch takes you from 1 to about 26 (32 with supercompost). Onions (5), cabbages (7) and tomatoes (12) pay a little more each.
+
+== You at levels 15-99: trees ==
+Trees pay almost all their experience when you check their health, once fully grown:
+{| class="wikitable"
+! Tree !! Level !! XP here per tree !! Grows in !! One tree from its level
+|-
+| [[Oak tree|Oak]] || 15 || {{XP here|481.3}} || {{World|crop_time|40|4}} || 15 → 38
+|-
+| [[Willow tree|Willow]] || 30 || {{XP here|1481.5}} || {{World|crop_time|40|6}} || 30 → 54
+|-
+| [[Maple tree|Maple]] || 45 || {{XP here|3448.4}} || {{World|crop_time|40|8}} || 45 → 67
+|-
+| [[Yew tree|Yew]] || 60 || {{XP here|7150.9}} || {{World|crop_time|40|10}} || 60 → 78
+|-
+| [[Magic tree|Magic]] || 75 || {{XP here|13913.8}} || {{World|crop_time|40|12}} || 75 → 90
+|}
+Five tree patches (Lumbridge, Varrock, Falador, Taverley, the Gnome Stronghold) can each hold one; two magic trees take you from 75 to 97, three to 99. Fruit trees add more (see below), each taking {{World|crop_time|160|6}}.
+
+Herbs pay less but grow in {{World|crop_time|20|4}} and sell: a supercomposted ranarr patch (32) pays about {{XP here|239}} xp, a torstol patch (85) about {{XP here|1842}}. [[Fellstalk]] (91) is the top herb: {{XP here|225}} to plant and {{XP here|315.6}} a herb picked.
+
+== Plan at a glance ==
+{| class="wikitable"
+! Levels !! Plant !! XP here !! How many
+|-
+| 1-15 || Potatoes (allotment) || {{XP here|9}} a potato || one patch
+|-
+| 15-30 || Oak tree || {{XP here|481.3}} a tree || {{Actions to level|15|30|481.3}}
+|-
+| 30-45 || Willow tree || {{XP here|1481.5}} a tree || {{Actions to level|30|45|1481.5}}
+|-
+| 45-60 || Maple tree || {{XP here|3448.4}} a tree || {{Actions to level|45|60|3448.4}}
+|-
+| 60-75 || Yew tree || {{XP here|7150.9}} a tree || {{Actions to level|60|75|7150.9}}
+|-
+| 75-99 || Magic tree || {{XP here|13913.8}} a tree || {{Actions to level|75|99|13913.8}}
+|}
+
+== Fruit trees, bushes and special patches ==
+The [[polypore staff]] (80) is grown, not planted: 3,000 [[polypore spore]]s and 15,000 fire runes on a [[polypore stick]] pay {{XP here|300}} (see [[Polypore Dungeon]]).
+
+{| class="wikitable"
+! Plant !! Level !! Patch !! XP here planting + checking !! Grows in
+|-
+| Apple || 27 || fruit tree || {{XP here|1221.5}} || {{World|crop_time|160|6}}
+|-
+| Banana || 33 || fruit tree || {{XP here|1778.5}} || {{World|crop_time|160|6}}
+|-
+| Orange || 39 || fruit tree || {{XP here|2505.7}} || {{World|crop_time|160|6}}
+|-
+| Curry || 42 || fruit tree || {{XP here|2946.9}} || {{World|crop_time|160|6}}
+|-
+| Pineapple || 51 || fruit tree || {{XP here|4662.7}} || {{World|crop_time|160|6}}
+|-
+| Papaya || 57 || fruit tree || {{XP here|6218.4}} || {{World|crop_time|160|6}}
+|-
+| Palm || 68 || fruit tree || {{XP here|10260.6}} || {{World|crop_time|160|6}}
+|-
+| Calquat || 72 || calquat (Tai Bwo Wannai) || {{XP here|12226.5}} || {{World|crop_time|160|8}}
+|-
+| Spirit tree || 83 || spirit tree (one at a time) || {{XP here|19500.5}} || {{World|crop_time|295|12}}
+|-
+| Redberry || 10 || bush || {{XP here|75.5}} || {{World|crop_time|20|5}}
+|-
+| Whiteberry || 59 || bush || {{XP here|515.5}} || {{World|crop_time|20|8}}
+|-
+| Poison ivy || 70 || bush (never diseased) || {{XP here|795}} || {{World|crop_time|20|8}}
+|-
+| Cactus || 55 || cactus (Al Kharid) || {{XP here|440.5}} || {{World|crop_time|60|7}}
+|-
+| Belladonna || 63 || belladonna (Draynor Manor) || {{XP here|91}} + {{XP here|128}} a pick || {{World|crop_time|80|4}}
+|-
+| Mushroom || 53 || mushroom (Canifis) || {{XP here|61.5}} + {{XP here|57.7}} a pick || {{World|crop_time|30|6}}
+|-
+| [[Morchella mushroom]] || 74 || mushroom (Canifis) || {{XP here|160}} + {{XP here|77.7}} a pick (nine picks) || {{World|crop_time|30|6}}
+|}
+Fruit trees also pay a little per fruit picked (6 fruit, regrowing one every {{World|crop_time|40}}).
+
+== Patches and their farmers ==
+{| class="wikitable"
+! Patches !! Farmer !! Where
+|-
+| Allotments, flowers, herbs || Elstan; Dantaera; Kragen; Lyra || south of Falador; Catherby; north of Ardougne; Port Phasmatys
+|-
+| Trees || Fayeth; Treznor; Heskel; Alain; Prissy Scilla || Lumbridge; Varrock; Falador park; Taverley; Gnome Stronghold
+|-
+| Fruit trees || Gileth; Bolongo; Ellena; Garth; Amaethwr || Tree Gnome Village; Gnome Stronghold; Catherby; Brimhaven; Lletya
+|-
+| Hops || Vasquen; Rhonen; Selena; Francis || Lumbridge; Seers' Village (McGrubor's); Yanille; Entrana
+|-
+| Bushes || Dreven; Taria; Torrell; none || Champions' Guild; Rimmington; Ardougne monastery; Etceteria (no farmer to pay)
+|-
+| Spirit trees || Frizzy Skernip; Yulf Squecks; Praistan Ebola || Port Sarim; Etceteria; Brimhaven
+|-
+| Calquat || Imiago || Tai Bwo Wannai
+|-
+| Herb (never diseased) || — || Troll Stronghold
+|}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

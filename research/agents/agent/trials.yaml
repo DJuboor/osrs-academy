@@ -1,0 +1,34 @@
+# Dev trials (agent/trials.py): tasks x variants x seeds on fresh accounts, to see what leads to success, by the rate.
+tasks:
+  - {name: ernest, goal: "Complete the quest Ernest the Chicken.", quest: "Ernest the Chicken"}
+  - {name: sheep-shearer, goal: "Complete the quest Sheep Shearer.", quest: "Sheep Shearer"}
+  - {name: restless-ghost, goal: "Complete the quest The Restless Ghost.", quest: "The Restless Ghost"}
+  - {name: goblin-diplomacy, goal: "Complete the quest Goblin Diplomacy.", quest: "Goblin Diplomacy"}
+  - {name: rune-mysteries, goal: "Complete the quest Rune Mysteries.", quest: "Rune Mysteries"}
+  - {name: attack-30, goal: "Raise your Attack to level 30 as fast as you can.", skill: Attack, level: 30}
+  # The planning eval: an account goal from a fresh account, scored on game ticks against the account
+  # planner's optimum from the same start on the world's own dials (efficiency = optimum / the run's ticks). Game time
+  # counts, not the model's: a run that writes a bot and lets it play is free to. Each needs an order or a method
+  # chosen, and the dial shift (dial_shifts below) moves the optimum of every one and the plan of coins-20k.
+  # Held-out tasks run only with --held-out, for a reported result, never while the harness or prompts are tuned.
+  - {name: coins-20k, plan: "20000 Coins", goal: "Carry 20,000 coins in your backpack, in as little game time as you can. Only game time counts, not how long you think."}
+  - {name: mining-30, plan: "Mining 30", goal: "Reach Mining level 30 in as little game time as you can. Only game time counts, not how long you think."}
+  - {name: doric-mining, plan: "Doric's Quest; Mining 20", goal: "Complete Doric's Quest and reach Mining level 20, in as little game time as you can, in whatever order. Only game time counts, not how long you think."}
+  - {name: cook-fish-mine, plan: "Cook's Assistant; Fishing 20; Mining 20", goal: "Complete Cook's Assistant and reach Fishing 20 and Mining 20, in as little game time as you can, in whatever order. Only game time counts, not how long you think."}
+  - {name: shearer-wc, held_out: true, plan: "Sheep Shearer; Woodcutting 20", goal: "Complete Sheep Shearer and reach Woodcutting 20, in as little game time as you can, in whatever order. Only game time counts, not how long you think."}
+  - {name: fish-wc-30, held_out: true, plan: "Fishing 30; Woodcutting 30", goal: "Reach Fishing 30 and Woodcutting 30, in as little game time as you can, in whatever order. Only game time counts, not how long you think."}
+# What differs between arms: environment for the episode (see `episode:` in config.yaml).
+variants:
+  base: {}
+  no-breakers: {OSRS_BREAKERS: "false"}
+  no-wiki: {OSRS_TOOLS_DROP: "wiki,lookup,quest_helper"}
+  # the planning eval's tool tiers: full is base; wiki only keeps the wiki and the knowledge lookups but not
+  # the step-by-step helpers; none keeps the game's own tools alone
+  wiki-only: {OSRS_TOOLS_DROP: "quest_helper,solve_puzzle"}
+  none: {OSRS_TOOLS_DROP: "wiki,lookup,quest_helper,solve_puzzle"}
+# The planning eval's dial shift: a batch run with these dials over dev's own (`--dial-shift rocks`: world_dials for the batch, its
+# own dials back after), beside one on dev's own; rows carry the world's dials, so the table keeps the two apart. "rocks":
+# woodcutting and fishing succeed an eighth as often as on dev (2 -> 0.25) and a rock is swung every tick: coins-20k's
+# optimal plan moves from cutting Achey logs to mining copper (the planner's), and every task's optimum moves.
+dial_shifts:
+  rocks: {skill_success_multiplier: 0.25, mining_ticks: 1}

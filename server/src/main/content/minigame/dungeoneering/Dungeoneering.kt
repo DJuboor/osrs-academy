@@ -1,0 +1,85 @@
+package content.minigame.dungeoneering
+
+import core.api.*
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+
+/** The way into a floor: the entrance's Climb-down for a player alone, the Group Finder for a party. */
+object Dungeoneering {
+    fun member(p: Player) = Member(p.username, getStatLevel(p, Skills.DUNGEONEERING), progress(p))
+
+    private const val DONE = "/save:dg:done"; private const val PREVIOUS = "/save:dg:previous"
+    private const val UNLOCKED = "/save:dg:unlocked"; private const val COMPLEXITY = "/save:dg:complexity"
+
+    fun progress(p: Player) = DungeonProgress(p.getAttribute(DONE, 0L), p.getAttribute(PREVIOUS, 0), p.getAttribute(UNLOCKED, 1), p.getAttribute(COMPLEXITY, 1))
+
+    private const val TOKENS = "/save:dg:tokens"
+    fun tokens(p: Player): Int = p.getAttribute(TOKENS, 0)
+    fun addTokens(p: Player, n: Int) { if (n > 0) setAttribute(p, TOKENS, tokens(p) + n) }
+    fun spendTokens(p: Player, n: Int): Boolean = (n in 1..tokens(p)).also { if (it) setAttribute(p, TOKENS, tokens(p) - n) }
+
+    fun save(p: Player, g: DungeonProgress) {
+        setAttribute(p, DONE, g.done); setAttribute(p, PREVIOUS, g.previous)
+        setAttribute(p, UNLOCKED, g.unlocked); setAttribute(p, COMPLEXITY, g.complexity)
+    }
+
+    /**
+     * The entrance's Climb-down: the party's leader (or a player alone) picks the floor size the party's numbers allow
+     * and the difficulty (up to the party's size), and goes down with every member on the peninsula. Floor and
+     * complexity are the party interface's ([Parties.floorAndComplexity]).
+     */
+    fun climbDown(p: Player) {
+        // 2010: a floor is a party's, even one of one, formed from the ring of kinship first
+        val g = Parties.group(p) ?: run { sendMessage(p, "You must be in a party to enter a dungeon. Form one from your ring of kinship."); return }
+        if (g.leader != p.name) { sendMessage(p, "Only the party leader can start a floor."); return }
+        val others = Parties.members(g).filter { it !== p && Parties.PENINSULA.insideBorder(it.location) && Dungeon.of(it) == null }
+        val party = listOf(p) + others
+        val (floor, complexity) = Parties.floorAndComplexity(p)
+        // hard mode, for a leader with the Elite tasks' aura and 95 Dungeoneering at complexity 6: its size by the party's, set for all of it
+        if (complexity == 6 && DaemonheimTasks.hardMode(p)) {
+            choose(p, "Activate Hard Mode?", listOf("Yes.", "No.")) { no ->
+                if (no == 1) normal(p, party, floor, complexity)
+                else start(party, DungeonSettings(floor, complexity, HardMode.size(party.size), party.size, hard = true, guide = Parties.guide(p)))
+            }
+            return
+        }
+        normal(p, party, floor, complexity)
+    }
+
+    /** The size and difficulty choices of a normal floor. */
+    private fun normal(p: Player, party: List<Player>, floor: Int, complexity: Int) {
+        val sizes = Floors.sizes(party.size)
+        fun go(size: DungeonSize, difficulty: Int) { start(party, DungeonSettings(floor, complexity, size, difficulty, guide = Parties.guide(p))) }
+        fun difficulty(size: DungeonSize) {
+            if (party.size == 1) go(size, 1)
+            else choose(p, "Difficulty: the party size the floor is made for", (1..party.size).map { "$it" }) { go(size, it + 1) }
+        }
+        if (sizes.size == 1) difficulty(sizes[0])
+        else choose(p, "Floor size", sizes.map { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }) { difficulty(sizes[it]) }
+    }
+
+    /** A chatbox choice of [options] (up to five); [then] gets the index picked. */
+    private fun choose(p: Player, title: String, options: List<String>, then: (Int) -> Unit) {
+        openDialogue(p, object : core.game.dialogue.DialogueFile() {
+            override fun handle(componentID: Int, buttonID: Int) {
+                when (stage) {
+                    0 -> { options(*options.toTypedArray(), title = title); stage = 1 }
+                    1 -> { end(); then(buttonID - 1) }
+                }
+            }
+        })
+    }
+
+    /** Starts [settings] for [party] (its leader first), or tells the leader why not. */
+    fun start(party: List<Player>, settings: DungeonSettings? = null): Dungeon? {
+        val leader = party.first()
+        party.firstNotNullOfOrNull { p -> Dungeon.canEnter(p)?.let { p to it } }?.let { (p, why) ->
+            sendMessage(p, why); if (p != leader) sendMessage(leader, "${p.username} can't enter yet.")
+            return null
+        }
+        val group = DungeonParty(member(leader)).apply { party.drop(1).forEach { join(member(it)) } }
+        val s = settings ?: group.defaults()
+        group.refuse(s)?.let { sendMessage(leader, it); return null }
+        return Dungeon(s, party).also { it.start() }
+    }
+}

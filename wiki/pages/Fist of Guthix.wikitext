@@ -1,0 +1,68 @@
+{{Academy note|Fist of Guthix as this world's code runs it: the way in, how a game is matched and played, the numbers of the stone, the tokens and rating, Reggie's shop and the bots. The 2009 article below describes the original game; where they differ, this note is right.}}
+'''Fist of Guthix''' is a one-on-one minigame in a cave under the [[Wilderness]] (level 7) north of [[Varrock]]: the cave entrance is at 3240,3575. A [[Ring of duelling]]'s "Fist of Guthix" teleport lands in the lobby. The game is switched on world by world; where it is off, the druids aren't letting anyone into the cave.
+
+== The cave ==
+* The '''lobby''': [[Reggie]]'s reward shop, a banker, the druids [[Getorix]], [[Pontimer]] and [[Alran]], three scoreboards, and [[Fiara]] by the passage at its east end. The overlay shows your rating.
+* '''Speak to Fiara once''' before the passage lets you through.
+* The passage checks what you carry, wear and have in a beast of burden's pack: '''no food, potions, runes, essence, talismans or crafting tools''', and nothing that holds or stands in for them: no [[rune pouch]] (or enhanced rune pouch), [[imbued heart]], [[overload]] (any dose), or Max cape with an imbued heart set in it (take the heart out first). The overlay names the first one it finds. You need 8 free inventory spaces. The [[toolbelt]] doesn't work in the arena.
+* Going through, you are given '''5 bandages, 1,000 elemental runes, 300 catalytic runes and a tele-orb'''. They are taken back when you leave the waiting room or the game ends.
+* The '''waiting room''' pairs players by combat level (Summoning counted): within 5 levels at first, widening by 5 every 15 seconds you wait. The match message names your opponent's level. Games start in waves every 20 seconds; the overlay counts down.
+
+== A game ==
+There are two rounds. The roles of the first are drawn at random; in the second they swap and every stat is restored. Each round starts the two players at opposite stone dispensers on the arena's rim, with a short countdown.
+* '''The hunted''' takes a [[Stone of power]] from a dispenser (Take-stone) and wields it. The stone is two-handed: while it is held you can't fight, and the hunted can never cast spells.
+* Every 5 game ticks (3 seconds at the 2009 tick) the wielded stone gathers a packet of charges by your distance from the Fist at the centre: '''28''' at the centre, '''21''' near it, '''15''' by the houses, '''10''' where the floor turns green, '''6''' further out and '''3''' at the rim.
+* The Fist's power weakens whoever gathers it: '''attack, defence, ranged and magic''' are drained by 20% at the rim up to 60% at the centre. Strength isn't, so the hunted's max hit stays.
+* Every sixth packet hurts its holder: 1 damage after a packet of up to 15 charges, 2 after a larger one.
+* '''The houses''': the hunted, with at least 10 charges, may pass a house's energy barrier. Inside, the hunter can't see or attack you, but you gather nothing, take 3 damage on entering and 3 more every 15 ticks inside, and can't re-enter for 10 ticks after leaving. The portal inside warps you to another house for 5% of your charges, and one time in five it misfires and drops you near the Fist.
+* '''The hunter''' has to kill the hunted, with any style. A hunter killed by the hunted is sent back to the rim.
+* '''Bandages''' heal 15 hitpoints. The '''tele-orb''' (one a game) takes you to the centre.
+* A round ends when the hunted dies, when the stone holds '''5,000''' charges, or after '''10 minutes'''; also early if the hunter neither moves nor fights for 3 minutes, or the hunted carries no stone for 3 minutes.
+* The overlay shows whom you are hunting or hunted by, the hunted's charges and what the stone is doing, the round and the time left.
+* A house only lets in a hunted whose stone holds 10 or more charges.
+* Nothing is lost on death. Teleports don't work in the arena; a '''forfeit tunnel''' on the rim, a logout or any other way out forfeits the game.
+
+== Winning ==
+Whoever stored more charges as the hunted wins.
+* '''Tokens''': the winner gets 2 to 25 [[Fist of Guthix token]]s: 2 plus one per 217 charges, times 60% (total level 0) to 100% (total level 2,376). The loser gets 1, or 2 "for good effort" with 1,000 charges or more. A tie pays both 1. A forfeit pays nothing and halves your next game's tokens. This world pays {{World|fog_tokens}} times that: a win storing 2,000 charges at total level 2,000 is {{World|fog_tokens|11}} tokens, against a prayer scroll's 400.
+* '''Rating''': the winner gains 10 plus one per 100 charges won by (at most 50); the loser loses 5 plus one per 200 charges lost by (at most 30). A tie costs both 2; a forfeit costs 40. Rating never drops below 0. A game against a bot moves your rating a quarter as much, rounded toward zero (a win is always worth at least 1), and the result line says so; tokens are the same.
+* If your opponent forfeits, you are credited with their charges as well as yours, and at least 40.
+* The '''scoreboards''' in the lobby list everyone rated '''500''' or more, as the 2009 hiscores did.
+
+== Reggie's shop ==
+Talk to [[Reggie]] or Trade with him. The prices are the 2009 shop's, printed on its window:
+{| class="wikitable"
+! Reward !! Tokens !! Recharge
+|-
+| Druidic mage top / bottom / hood || 300 / 200 / 100 || 100 / 70 / 35
+|-
+| Combat robe top / bottom / hood || 150 / 100 / 50 || 50 / 35 / 15
+|-
+| Battle robe top / bottom / hood || 1,500 / 1,000 / 250 || 500 / 350 / 80
+|-
+| Green / blue / red / black d'hide coif || 150 / 200 / 300 / 500 || 25 / 35 / 50 / 75
+|-
+| Bronze, iron, steel, black, mithril, adamant, rune, dragon gauntlets || 15, 30, 50, 75, 100, 150, 200, 300 || 3, 5, 8, 13, 17, 25, 35, 50
+|-
+| Adamant spikeshield / berserker shield || 50 / 100 || 8 / 17
+|-
+| Rune spikeshield / berserker shield || 200 / 300 || 35 / 50
+|-
+| Irit, avantoe, kwuarm, cadantine gloves || 75, 100, 200, 200 || –
+|-
+| Swordfish, shark, dragon slayer gloves || 200 each || –
+|-
+| Air, water, earth runecrafting gloves || 75 each || –
+|}
+* The robes, coifs and shields wear down in combat (about six hours from 100 to 0, in steps of 20), as [[Barrows equipment]] does; at 0 they are tradable. Use one on Reggie to recharge it for the price above.
+* Gauntlets keep their charge; Reggie recharges worn-out gauntlets for the price above.
+* Reggie takes the charge out of any of them for free, to make it tradable (he asks first).
+* '''Set effects''' while charged: druidic mage robes make Bind, Snare and Entangle land more often; a full combat robe set gives combat spells a 1 in 20 chance of using no catalytic runes; a full battle robe set a 1 in 8 chance of the robes supplying the mind, chaos, death or blood runes.
+* Charged gauntlets turn worn-out if you die wearing or carrying them outside a safe game.
+* '''Other rewards''' ("What else can my tokens buy?"): training with the druids in Attack, Strength, Defence, Hitpoints, Ranged, Magic or Prayer (25 or more in the skill; each token pays half of what a [[Pest Control]] point does, 10% more when spending 100 at once, paid as listed: the world's experience rate doesn't multiply it), a ring of duelling (8 tokens) and a Guthix rest (3 tokens).
+* The gloves work as their 2009 articles say and crumble when spent: herb gloves after 100 herb drops, the others after 1,000 uses (Inspect shows what is left).
+
+== Bots ==
+While a person is in the cave, a crowd of scripted bots plays games of their own and a person waiting is brought a bot near their combat level, so there is always an opponent. They bandage, pray against your style, use special attacks and switch styles. They have mixed combat levels (about 40 to 99), melee or ranged gear from iron to dragon, and a lean: brawlers and tanks camp on the Fist, archers and runners keep moving around the middle, and runners (and the sharpest bots) shelter in the houses when the hunter closes in. As the hunter they chase and fight, and wait by the Fist while you hide in a house. A bot plays one to four games, then leaves. Bots never appear on the scoreboards.
+
+{{2009 article}}

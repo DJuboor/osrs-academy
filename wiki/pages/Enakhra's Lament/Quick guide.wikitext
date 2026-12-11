@@ -1,0 +1,1834 @@
+{{Academy note|A step guide for this world, written from its quest code (Lazim's statue and its head, the temple's limb and sigil doors, the camel-head pedestal, the four elemental rooms, the two Boneguards and Akthanakos's wall) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/enakhras-lament",
+  "name": "Enakhra's Lament",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's EnakhrasLament, EnakhraListeners, EnakhraDialogues and EnakhraCutscenes (dialogue from the OSRS transcript, steps from the OSRS quest helper, ids, varbits and tiles from this world's cache and map)",
+  "requirements": {
+    "notes": "Standard spellbook. Runes for Fire Bolt, Wind Bolt and Crumble Undead (bring spares for splashes). Prayer points for a few seconds of Protect from Melee. 52 kg of sandstone (35 Mining in the quarry) and two Granite (5kg) (45 Mining) can be mined during the quest with a pickaxe. Soft clay comes from clay and water; the fountain on the middle floor gives water once its ice is melted.",
+    "skills": {
+      "Crafting": 50,
+      "Firemaking": 45,
+      "Prayer": 43,
+      "Magic": 39
+    },
+    "quests": [],
+    "items": [
+      {
+        "item": "Sandstone (10kg)",
+        "id": 6977,
+        "count": 5,
+        "note": "52 kg of sandstone in all, brought or mined in the quarry beside Lazim"
+      },
+      {
+        "item": "Sandstone (2kg)",
+        "id": 6973
+      },
+      {
+        "item": "Chisel",
+        "id": 1755,
+        "consumed": false
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Soft clay",
+        "id": 1761
+      },
+      {
+        "item": "Bread",
+        "id": 2309,
+        "note": "or a whole cake, pie, pizza or topped baked potato"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      },
+      {
+        "item": "Oak logs",
+        "id": 1521
+      },
+      {
+        "item": "Willow logs",
+        "id": 1519
+      },
+      {
+        "item": "Maple logs",
+        "id": 1517
+      },
+      {
+        "item": "Lit candle",
+        "id": 33
+      },
+      {
+        "item": "Coal",
+        "id": 453
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 6
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "count": 4
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "count": 2
+      },
+      {
+        "item": "Chaos rune",
+        "id": 562,
+        "count": 3
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Lazim at the quarry south of the Bandit Camp and agree to help with his statue.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3191,
+        "y": 2926,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!",
+        "Okay, I'll get on with it."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "chisel-base",
+      "text": "Use a chisel on the Sandstone (32kg) to make the statue's base.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Sandstone (32kg)",
+            "id": 6986
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Sandstone (32kg)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sandstone base",
+            "id": 6988
+          }
+        ]
+      }
+    },
+    {
+      "id": "place-base",
+      "text": "Use the Sandstone base on the flat ground next to Lazim.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Sandstone base",
+            "id": 6988
+          }
+        ]
+      },
+      "target": {
+        "name": "Flat ground",
+        "x": 3189,
+        "y": 2925,
+        "z": 0
+      },
+      "action": {
+        "use": "Sandstone base"
+      },
+      "expect": {
+        "varbit": {
+          "1593": 0
+        }
+      }
+    },
+    {
+      "id": "base-stone",
+      "text": "Mine sandstone in the quarry (or bring it) and give Lazim 32 kg in all: Talk-to and hand him blocks until he gives you a 32 kg block. A block bigger than he still needs splits with a chisel or pickaxe.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1593": 0
+        }
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3191,
+        "y": 2926,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have more stone.",
+        "Here's a large 10 kg block.",
+        "Here's a small 2 kg block.",
+        "Okay, I'll get on with it."
+      ],
+      "expect": {
+        "varbit": {
+          "1593": 1,
+          "1562": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Sandstone (10kg)",
+          "id": 6977,
+          "count": 3
+        },
+        {
+          "item": "Sandstone (2kg)",
+          "id": 6973
+        }
+      ]
+    },
+    {
+      "id": "ask-body",
+      "text": "Talk to Lazim about the body.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1593": 1,
+          "1562": 0
+        }
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3191,
+        "y": 2926,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll do it right away!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Sandstone (20kg)",
+            "id": 6985
+          }
+        ]
+      }
+    },
+    {
+      "id": "chisel-body",
+      "text": "Use a chisel on the Sandstone (20kg) to make the statue's body.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Sandstone (20kg)",
+            "id": 6985
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Sandstone (20kg)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sandstone body",
+            "id": 6987
+          }
+        ]
+      }
+    },
+    {
+      "id": "place-body",
+      "text": "Use the Sandstone body on the statue's base.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Sandstone body",
+            "id": 6987
+          }
+        ]
+      },
+      "target": {
+        "name": "Headless statue",
+        "x": 3189,
+        "y": 2925,
+        "z": 0
+      },
+      "action": {
+        "use": "Sandstone body"
+      },
+      "expect": {
+        "varbit": {
+          "1593": 1
+        }
+      }
+    },
+    {
+      "id": "body-stone",
+      "text": "Give Lazim 20 kg more sandstone for the body, the same way.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1593": 1
+        }
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3191,
+        "y": 2926,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have more stone.",
+        "Here's a large 10 kg block."
+      ],
+      "expect": {
+        "varbit": {
+          "1593": 2
+        }
+      },
+      "items": [
+        {
+          "item": "Sandstone (10kg)",
+          "id": 6977,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "chisel-statue",
+      "text": "Use a chisel on the headless statue.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1593": 2
+        }
+      },
+      "target": {
+        "name": "Headless statue",
+        "x": 3189,
+        "y": 2925,
+        "z": 0
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "expect": {
+        "varbit": {
+          "1593": 3,
+          "1563": 0
+        }
+      }
+    },
+    {
+      "id": "choose-head",
+      "text": "Talk to Lazim and choose the statue's head. Any choice works; the server remembers it and the next steps name it.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1593": 3,
+          "1563": 0
+        }
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3191,
+        "y": 2926,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I think it should have your head."
+      ]
+    },
+    {
+      "id": "place-head",
+      "text": "Use the stone head on the statue. Lazim checks it, the statue drops through the ground and Lazim pushes you in after it.",
+      "when": {
+        "stage": 10,
+        "any": [
+          {
+            "varbit": {
+              "1615": 0
+            },
+            "has": [
+              {
+                "item": "Stone head",
+                "id": 6989
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "1615": 1
+            },
+            "has": [
+              {
+                "item": "Stone head",
+                "id": 6990
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "1615": 2
+            },
+            "has": [
+              {
+                "item": "Stone head",
+                "id": 6991
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "1615": 3
+            },
+            "has": [
+              {
+                "item": "Stone head",
+                "id": 6992
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Headless statue",
+        "x": 3189,
+        "y": 2925,
+        "z": 0
+      },
+      "action": {
+        "use": "Stone head"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ],
+        "varbit": {
+          "1563": 1,
+          "1615": 0
+        }
+      }
+    },
+    {
+      "id": "carve-0",
+      "text": "Use a chisel on a Granite (5kg) and carve the head you chose: \"The head of Lazim, the sculptor\". A different head means Lazim sends you back for another.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1563": 1,
+          "1615": 0
+        },
+        "has": [
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Granite (5kg)"
+      },
+      "dialogue": [
+        "The head of Lazim, the sculptor"
+      ],
+      "expect": {
+        "varbit": {
+          "1615": 1
+        }
+      }
+    },
+    {
+      "id": "carve-1",
+      "text": "Use a chisel on a Granite (5kg) and carve the head you chose: \"The head of the god Zamorak\". A different head means Lazim sends you back for another.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1563": 1,
+          "1615": 1
+        },
+        "has": [
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Granite (5kg)"
+      },
+      "dialogue": [
+        "The head of the god Zamorak"
+      ],
+      "expect": {
+        "varbit": {
+          "1615": 2
+        }
+      }
+    },
+    {
+      "id": "carve-2",
+      "text": "Use a chisel on a Granite (5kg) and carve the head you chose: \"The head of the god Icthlarin\". A different head means Lazim sends you back for another.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1563": 1,
+          "1615": 2
+        },
+        "has": [
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Granite (5kg)"
+      },
+      "dialogue": [
+        "The head of the god Icthlarin"
+      ],
+      "expect": {
+        "varbit": {
+          "1615": 3
+        }
+      }
+    },
+    {
+      "id": "carve-3",
+      "text": "Use a chisel on a Granite (5kg) and carve the head you chose: \"The head of a camel\". A different head means Lazim sends you back for another.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1563": 1,
+          "1615": 3
+        },
+        "has": [
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Granite (5kg)"
+      },
+      "dialogue": [
+        "The head of a camel"
+      ]
+    },
+    {
+      "id": "granite",
+      "text": "Mine two pieces of Granite (5kg) in the quarry (level 45 Mining): one for the statue's head, one for later.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "1563": 1
+        }
+      },
+      "target": {
+        "name": "Rocks (10947)",
+        "x": 3166,
+        "y": 2908,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "temple-lazim",
+      "text": "Talk to Lazim in the temple.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1566": 0
+        }
+      },
+      "target": {
+        "npc": "npc/lazim",
+        "name": "Lazim",
+        "x": 3127,
+        "y": 9325,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "limb-left-arm",
+      "text": "Use a chisel on the fallen statue and take its left arm.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1589": 0
+        }
+      },
+      "target": {
+        "name": "Fallen statue",
+        "x": 3129,
+        "y": 9325,
+        "z": 0
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "dialogue": [
+        "Remove the statue's left arm"
+      ],
+      "expect": {
+        "varbit": {
+          "1589": 1
+        }
+      }
+    },
+    {
+      "id": "limb-right-arm",
+      "text": "Use a chisel on the fallen statue and take its right arm.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1590": 0
+        }
+      },
+      "target": {
+        "name": "Fallen statue",
+        "x": 3129,
+        "y": 9325,
+        "z": 0
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "dialogue": [
+        "Remove the statue's right arm"
+      ],
+      "expect": {
+        "varbit": {
+          "1590": 1
+        }
+      }
+    },
+    {
+      "id": "limb-left-leg",
+      "text": "Use a chisel on the fallen statue and take its left leg.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1591": 0
+        }
+      },
+      "target": {
+        "name": "Fallen statue",
+        "x": 3129,
+        "y": 9325,
+        "z": 0
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "dialogue": [
+        "Remove the statue's left leg"
+      ],
+      "expect": {
+        "varbit": {
+          "1591": 1
+        }
+      }
+    },
+    {
+      "id": "limb-right-leg",
+      "text": "Use a chisel on the fallen statue and take its right leg.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1592": 0
+        }
+      },
+      "target": {
+        "name": "Fallen statue",
+        "x": 3129,
+        "y": 9325,
+        "z": 0
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "dialogue": [
+        "Remove the statue's right leg"
+      ],
+      "expect": {
+        "varbit": {
+          "1592": 1
+        }
+      }
+    },
+    {
+      "id": "m-sigil",
+      "text": "Take-sigil from the pedestal south of Lazim for the M sigil.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1612": 0
+        },
+        "lacks": [
+          {
+            "item": "M sigil",
+            "id": 6994
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pedestal-take-sigil",
+        "name": "Pedestal",
+        "x": 3128,
+        "y": 9319,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-sigil"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone right arm",
+            "id": 6998
+          }
+        ],
+        "varbit": {
+          "1608": 0
+        }
+      }
+    },
+    {
+      "id": "north-door",
+      "text": "Open the north door: the stone right arm fits its lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1608": 0
+        },
+        "has": [
+          {
+            "item": "Stone right arm",
+            "id": 6998
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3126,
+        "y": 9337,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "1611": 0
+        }
+      }
+    },
+    {
+      "id": "z-sigil",
+      "text": "Take-sigil from the pedestal in the north room for the Z sigil.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1611": 0
+        },
+        "lacks": [
+          {
+            "item": "Z sigil",
+            "id": 6993
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pedestal-take-sigil",
+        "name": "Pedestal",
+        "x": 3097,
+        "y": 9336,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-sigil"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone left leg",
+            "id": 6999
+          }
+        ],
+        "varbit": {
+          "1609": 0
+        }
+      }
+    },
+    {
+      "id": "north-west-door",
+      "text": "Open the north-west door: the stone left leg fits its lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1609": 0
+        },
+        "has": [
+          {
+            "item": "Stone left leg",
+            "id": 6999
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3079,
+        "y": 9334,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "1614": 0
+        }
+      }
+    },
+    {
+      "id": "k-sigil",
+      "text": "Take-sigil from the pedestal in the west room for the K sigil.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1614": 0
+        },
+        "lacks": [
+          {
+            "item": "K sigil",
+            "id": 6996
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pedestal-take-sigil",
+        "name": "Pedestal",
+        "x": 3080,
+        "y": 9305,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-sigil"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone left arm",
+            "id": 6997
+          }
+        ],
+        "varbit": {
+          "1607": 0
+        }
+      }
+    },
+    {
+      "id": "south-west-door",
+      "text": "Open the south-west door: the stone left arm fits its lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1607": 0
+        },
+        "has": [
+          {
+            "item": "Stone left arm",
+            "id": 6997
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3082,
+        "y": 9287,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "1613": 0
+        }
+      }
+    },
+    {
+      "id": "r-sigil",
+      "text": "Take-sigil from the pedestal in the south room for the R sigil.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1613": 0
+        },
+        "lacks": [
+          {
+            "item": "R sigil",
+            "id": 6995
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pedestal-take-sigil",
+        "name": "Pedestal",
+        "x": 3111,
+        "y": 9288,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-sigil"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone right leg",
+            "id": 7000
+          }
+        ],
+        "varbit": {
+          "1610": 0
+        }
+      }
+    },
+    {
+      "id": "south-east-door",
+      "text": "Open the south-east door: the stone right leg fits its lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1610": 0
+        },
+        "has": [
+          {
+            "item": "Stone right leg",
+            "id": 7000
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3129,
+        "y": 9290,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Z sigil",
+            "id": 6993
+          }
+        ],
+        "varbit": {
+          "1611": 0
+        }
+      }
+    },
+    {
+      "id": "z-door",
+      "text": "Open the centre room's door with the Z sigil to place it in the lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1611": 0
+        },
+        "has": [
+          {
+            "item": "Z sigil",
+            "id": 6993
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3104,
+        "y": 9305,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "M sigil",
+            "id": 6994
+          }
+        ],
+        "varbit": {
+          "1612": 0
+        }
+      }
+    },
+    {
+      "id": "m-door",
+      "text": "Open the centre room's door with the M sigil to place it in the lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1612": 0
+        },
+        "has": [
+          {
+            "item": "M sigil",
+            "id": 6994
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3097,
+        "y": 9312,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "R sigil",
+            "id": 6995
+          }
+        ],
+        "varbit": {
+          "1613": 0
+        }
+      }
+    },
+    {
+      "id": "r-door",
+      "text": "Open the centre room's door with the R sigil to place it in the lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1613": 0
+        },
+        "has": [
+          {
+            "item": "R sigil",
+            "id": 6995
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3104,
+        "y": 9319,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "K sigil",
+            "id": 6996
+          }
+        ],
+        "varbit": {
+          "1614": 0
+        }
+      }
+    },
+    {
+      "id": "k-door",
+      "text": "Open the centre room's door with the K sigil to place it in the lock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "1614": 0
+        },
+        "has": [
+          {
+            "item": "K sigil",
+            "id": 6996
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3111,
+        "y": 9312,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "2609": 15
+        },
+        "area": [
+          3074,
+          9282,
+          3133,
+          9341,
+          0
+        ]
+      }
+    },
+    {
+      "id": "centre-ladder",
+      "text": "With all four sigils placed, go into the centre room and climb the ladder.",
+      "when": {
+        "stage": 20,
+        "area": [
+          3074,
+          9282,
+          3133,
+          9341,
+          0
+        ],
+        "varbit": {
+          "2609": 15
+        }
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3104,
+        "y": 9309,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone head",
+            "id": 7002
+          }
+        ]
+      }
+    },
+    {
+      "id": "camel-head",
+      "text": "Use the stone head (camel) on the pedestal: it fits the hollow exactly.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Stone head",
+            "id": 7002
+          }
+        ]
+      },
+      "target": {
+        "name": "Pedestal",
+        "x": 3104,
+        "y": 9312,
+        "z": 1
+      },
+      "action": {
+        "use": "Stone head"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Camel mould (p)",
+            "id": 7001
+          },
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      }
+    },
+    {
+      "id": "carve-camel",
+      "text": "Use a chisel on your second Granite (5kg): the mould is the guide.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Camel mould (p)",
+            "id": 7001
+          },
+          {
+            "item": "Granite (5kg)",
+            "id": 6983
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Granite (5kg)"
+      }
+    },
+    {
+      "id": "mould",
+      "text": "Use soft clay on the pedestal for a mould of its hollow (the statue's own head is too small for it).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Camel mould (p)",
+            "id": 7001
+          }
+        ]
+      },
+      "target": {
+        "name": "Pedestal",
+        "x": 3104,
+        "y": 9312,
+        "z": 1
+      },
+      "action": {
+        "use": "Soft clay"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "pentyn",
+      "text": "North-west room: use bread (or a whole cake, pizza, pie or topped baked potato) on Pentyn.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1576": 0
+        }
+      },
+      "target": {
+        "npc": "npc/pentyn",
+        "name": "Pentyn",
+        "x": 3091,
+        "y": 9324,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bread"
+      },
+      "dialogue": [
+        "It's okay, I don't need any help."
+      ],
+      "expect": {
+        "varbit": {
+          "1577": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Bread",
+          "id": 2309
+        }
+      ]
+    },
+    {
+      "id": "fountain",
+      "text": "South-west room: cast Fire Bolt, Blast or Wave on the crust of ice on the fountain.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1577": 0
+        }
+      },
+      "target": {
+        "npc": "npc/crust-of-ice",
+        "name": "Crust of ice",
+        "x": 3091,
+        "y": 9307,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Fire Bolt"
+      },
+      "expect": {
+        "varbit": {
+          "1578": 0
+        }
+      }
+    },
+    {
+      "id": "furnace",
+      "text": "North-east room: cast Wind Bolt, Blast or Wave on the furnace grate.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1578": 0
+        }
+      },
+      "target": {
+        "npc": "npc/furnace-grate",
+        "name": "Furnace grate",
+        "x": 3115,
+        "y": 9323,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Wind Bolt"
+      },
+      "expect": {
+        "varbit": {
+          "1581": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-1",
+      "text": "South-east room: use logs on the south-west brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1581": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3114,
+        "y": 9306,
+        "z": 1
+      },
+      "action": {
+        "use": "Logs"
+      },
+      "expect": {
+        "varbit": {
+          "1582": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-2",
+      "text": "South-east room: use oak logs on the south brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1582": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3116,
+        "y": 9306,
+        "z": 1
+      },
+      "action": {
+        "use": "Oak logs"
+      },
+      "expect": {
+        "varbit": {
+          "1583": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-3",
+      "text": "South-east room: use willow logs on the south-east brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1583": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3118,
+        "y": 9306,
+        "z": 1
+      },
+      "action": {
+        "use": "Willow logs"
+      },
+      "expect": {
+        "varbit": {
+          "1584": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-4",
+      "text": "South-east room: use maple logs on the north-west brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1584": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3114,
+        "y": 9309,
+        "z": 1
+      },
+      "action": {
+        "use": "Maple logs"
+      },
+      "expect": {
+        "varbit": {
+          "1585": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-5",
+      "text": "South-east room: use lit candle on the north brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1585": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3116,
+        "y": 9309,
+        "z": 1
+      },
+      "action": {
+        "use": "Lit candle"
+      },
+      "expect": {
+        "varbit": {
+          "1586": 0
+        }
+      }
+    },
+    {
+      "id": "brazier-6",
+      "text": "South-east room: use coal on the north-east brazier (a tinderbox lights it).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "1586": 0
+        }
+      },
+      "target": {
+        "loc": "loc/brazier",
+        "name": "Brazier",
+        "x": 3118,
+        "y": 9309,
+        "z": 1
+      },
+      "action": {
+        "use": "Coal"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "barrier",
+      "text": "Pass through the magic barrier north of the pedestal.",
+      "when": {
+        "stage": 40,
+        "area": [
+          3086,
+          9305,
+          3121,
+          9318,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/magic-barrier",
+        "name": "Magic barrier",
+        "x": 3104,
+        "y": 9319,
+        "z": 1
+      },
+      "action": {
+        "option": "Pass-through"
+      },
+      "expect": {
+        "area": [
+          3086,
+          9319,
+          3121,
+          9341,
+          1
+        ]
+      }
+    },
+    {
+      "id": "top-ladder",
+      "text": "Climb the ladder north of the barrier to the top floor.",
+      "when": {
+        "stage": 40,
+        "area": [
+          3086,
+          9319,
+          3121,
+          9341,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3104,
+        "y": 9332,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "crumble",
+      "text": "Cast Crumble Undead on the Boneguard.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/boneguard",
+        "name": "Boneguard",
+        "x": 3104,
+        "y": 9307,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Crumble Undead"
+      },
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "over-bones",
+      "text": "Climb over the pile of bones.",
+      "when": {
+        "stage": [
+          50,
+          60
+        ],
+        "area": [
+          3097,
+          9308,
+          3113,
+          9334,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/pile-of-bones",
+        "name": "Pile of bones",
+        "x": 3104,
+        "y": 9307,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-over"
+      }
+    },
+    {
+      "id": "down-ladder",
+      "text": "Climb down the stone ladder to the south.",
+      "when": {
+        "stage": [
+          50,
+          65
+        ],
+        "area": [
+          3097,
+          9299,
+          3113,
+          9306,
+          2
+        ]
+      },
+      "target": {
+        "name": "Stone Ladder",
+        "x": 3104,
+        "y": 9300,
+        "z": 2
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "boneguard",
+      "text": "Turn on Protect from Melee, then talk to the second Boneguard and agree to help.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/boneguard",
+        "name": "Boneguard",
+        "x": 3105,
+        "y": 9297,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Who's trapped you in this form?",
+        "Okay, I'll start building."
+      ],
+      "expect": {
+        "stage": [
+          60,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "The wall is built: talk to the Boneguard.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ],
+        "any": [
+          {
+            "varbit": {
+              "1602": 3
+            }
+          },
+          {
+            "stage": 65
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/akthanakos",
+        "name": "Akthanakos",
+        "x": 3105,
+        "y": 9297,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "trim",
+      "text": "Use a chisel on the wall to trim the stone you added.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "1620": 1
+        }
+      },
+      "target": {
+        "name": "Wall",
+        "x": 3105,
+        "y": 9291,
+        "z": 1
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sandstone (5kg)",
+            "id": 6975
+          }
+        ]
+      }
+    },
+    {
+      "id": "add-stone",
+      "text": "Use the sandstone on the wall.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Sandstone (5kg)",
+            "id": 6975
+          }
+        ]
+      },
+      "target": {
+        "name": "Wall",
+        "x": 3105,
+        "y": 9291,
+        "z": 1
+      },
+      "action": {
+        "use": "Sandstone (5kg)"
+      }
+    },
+    {
+      "id": "rubble",
+      "text": "Take-rock from the rubble for a block of sandstone. Three blocks finish the wall.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Rubble",
+        "x": 3108,
+        "y": 9295,
+        "z": 1
+      },
+      "action": {
+        "option": "Take-rock"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "chisel-base",
+    "place-base",
+    "base-stone",
+    "ask-body",
+    "chisel-body",
+    "place-body",
+    "body-stone",
+    "chisel-statue",
+    "choose-head",
+    "place-head",
+    "carve-0",
+    "carve-1",
+    "carve-2",
+    "carve-3",
+    "granite",
+    "temple-lazim",
+    "limb-left-arm",
+    "limb-right-arm",
+    "limb-left-leg",
+    "limb-right-leg",
+    "m-sigil",
+    "north-door",
+    "z-sigil",
+    "north-west-door",
+    "k-sigil",
+    "south-west-door",
+    "r-sigil",
+    "south-east-door",
+    "z-door",
+    "m-door",
+    "r-door",
+    "k-door",
+    "centre-ladder",
+    "camel-head",
+    "carve-camel",
+    "mould",
+    "pentyn",
+    "fountain",
+    "furnace",
+    "brazier-1",
+    "brazier-2",
+    "brazier-3",
+    "brazier-4",
+    "brazier-5",
+    "brazier-6",
+    "barrier",
+    "top-ladder",
+    "crumble",
+    "over-bones",
+    "down-ladder",
+    "boneguard",
+    "finish",
+    "trim",
+    "add-stone",
+    "rubble"
+  ],
+  "differences": "The four elemental rooms are the 2009 quest's: any food Pentyn takes heals him (bread, a whole cake, pie or pizza, or a topped baked potato), and the brazier answers are fixed, not random. The Camulet's four teleports are shared by every Camulet you own and recharge with a bucket of Ugthanki dung. Lazim on the top floor replaces a lost Camulet."
+}
+</questhelper>
+
+[[Category:Quick guides]]

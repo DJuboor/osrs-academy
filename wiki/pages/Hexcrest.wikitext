@@ -1,0 +1,9 @@
+{{Academy note|February 2010's hexcrest, as the wiki gave it that year.}}
+The '''hexcrest''' is a crest worn on the head, dropped now and then by jungle [[strykewyrms]].
+
+* '''Where to get it''': a drop of the jungle [[strykewyrms]] in the Feldip Hills, or the [[Grand Exchange]].
+* Worn against your Slayer task it adds 15% to your Magic damage (not your accuracy).
+* With a [[slayer helmet]] and a [[focus sight]] it makes the [[full slayer helmet]].
+* Bonuses: Magic attack +3; defence stab, slash, crush and Magic +5, Ranged -5. Needs Magic 20 and Defence 10. It can be traded.
+
+[[Category:Academy pages]] [[Category:Slayer]]

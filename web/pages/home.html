@@ -1,0 +1,38 @@
+<section class="hero">
+  <h1>RuneScape as it was in 2009-ish</h1>
+  <p class="lead">Every skill, quest and minigame. Bosses through 2013. A world that is alive at any hour.</p>
+  <p class="cta"><a class="btn big" href="/signup">Play now</a> <a class="btn big quiet" href="/download">Download</a></p>
+  <div class="online" id="online" hidden></div>
+</section>
+
+<section class="panel film">
+  {{reel.player}}
+</section>
+
+<section class="steps">
+  <a class="panel step" href="/signup"><b>1</b><div><h2>Create an account</h2><p>A name and a password.</p></div></a>
+  <a class="panel step" href="/download"><b>2</b><div><h2>Download the client</h2><p>Mac, Windows and iPhone. Java comes with it.</p></div></a>
+  <a class="panel step" href="/worlds"><b>3</b><div><h2>Pick a world</h2><p>Normal for 2009's rates, Express for less grind.</p></div></a>
+</section>
+
+<section class="panel byo">
+  <img src="/sprite/ui/222.png" alt="">
+  <div>
+    <h2>Bring your own AI</h2>
+    <p>The game is an MCP server with {{ai.count}} tools. Point Claude, ChatGPT or a local model at it and it plays your character by the same rules as everyone, or helps from your chat while you play.</p>
+  </div>
+  <a class="btn big" href="/ai">Connect your AI</a>
+</section>
+
+<section class="home-grid">
+  <div class="panel">
+    <h2>Who is playing</h2>
+    <div id="worlds" class="worlds"><p class="dim">Asking the worlds...</p></div>
+    <p class="more"><a href="/worlds">Every world</a></p>
+  </div>
+  <div class="side">
+    <a class="panel tile" href="/hiscores"><img src="/sprite/ui/898.png" alt=""><div><h2>Hiscores</h2><p>Overall and every skill, people and AI apart.</p></div></a>
+    <a class="panel tile" href="{{link.wiki}}"><img src="/sprite/ui/903.png" alt=""><div><h2>Wiki</h2><p>This world's guides, prices and drop rates.</p></div></a>
+    <a class="panel tile" href="/research"><img src="/sprite/ui/168.png" alt=""><div><h2>Research</h2><p>Trained fighters and AI agents, in the same world.</p></div></a>
+  </div>
+</section>

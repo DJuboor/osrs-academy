@@ -1,0 +1,44 @@
+{{Academy note|How this world's holiday and costume emotes and holiday music tracks unlock.}}
+'''Holiday emotes''' are the emotes the 2005 to 2008 holiday events taught. On this world each one comes with its event in [[Diango]]'s holiday system: an account that has earned any item of an event has that event's emote and music tracks for good.
+
+== How an event counts as earned ==
+* This season's gift: Easter (April), Hallowe'en (17 October to 7 November) and Christmas (December) each give the account one past event's items a year; Diango in [[Draynor Village]] hands them over.
+* Bought with Questing Points from Eliza's reward shop in Varrock Square (see [[Questing]]): every holiday item Diango once sold, the older the event the dearer. Diango no longer sells them for coins, but he hands back any you have earned and lost, free.
+
+== Emotes ==
+{| class="wikitable"
+! Emote !! Event !! Item that earns it
+|-
+| Scared || Hallowe'en 2005 || zombie head
+|-
+| Bunny Hop || Easter 2006 || Easter ring (this Easter's egg hunt also teaches it)
+|-
+| Zombie Hand || Hallowe'en 2007 || grim reaper hood
+|-
+| Snowman Dance || Christmas 2007 || snow globe or a snowman hat (the Christmas snowman random also teaches it)
+|-
+| Trick || Hallowe'en 2008 || any piece of the warlock or witch outfit (Grim's Hallowe'en task also teaches it)
+|-
+| Freeze || Christmas 2008 || any piece of the Santa costume, or the ice amulet
+|-
+| Give Thanks || Thanksgiving 2008 || no item: ask Diango to check your holiday items between 20 and 30 November
+|-
+| Zombie Walk, Zombie Dance || the zombie costume || own any piece of the zombie costume (worn, carried, banked or in the house's costume room); [[Thessalia]] keeps them
+|}
+An emote unlocks the moment its item is earned. One earned before you logged in unlocks at login, and clicking a locked emote you are owed unlocks it there and then.
+
+== Music ==
+{| class="wikitable"
+! Track !! Event
+|-
+| Land of Snow || Christmas 2005
+|-
+| Jungle Bells, Jungle Island XMAS, Sea Shanty XMAS || Christmas 2006
+|-
+| Easter Jig || Easter 2007
+|-
+| Bittersweet Bunny || Easter 2008
+|-
+| The Dance of the Snow Queen || Christmas 2008
+|}
+The login-screen themes (Scape Main, Scape Original, Scape Hunter, Scape Summon, Ground Scape, Homescape, The Adventurer, Scape Santa, Scape Scared) are unlocked for every account at login. Quest and area tracks that play over an area's own music unlock on entering that area.

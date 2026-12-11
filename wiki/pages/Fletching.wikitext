@@ -1,0 +1,335 @@
+{{Academy note|This world adds OSRS's [[dragon bolts]]: feathered from unfinished dragon bolts (dropped by [[Nex]], the [[King Black Dragon]] and mithril dragons) at 84 Fletching, 12 XP a bolt, and tipped with any gem's bolt tips at 84; and OSRS's toxic blowpipe, cut from a tanzanite fang at 78. What the 2009 article calls dragon bolts, runite bolts tipped with dragonstone, are called [[dragonstone bolts]] here, as in OSRS. The 2009 article follows, with the bolts table changed to match; for this world's rates see [[Fletching training]].}}
+{{topright|[[Image:Fletching.gif]]|Fletching}}
+
+[[Image:Runescape skills fletching.gif|right|frame|A player uses the Fletching skill to carve a log.]]
+[[Image:Flecthing.PNG|left|A detailed image of the Fletching icon]]
+
+The '''Fletching''' skill involves the making of bows and arrows. The products of this [[skill]] are primarily used in the [[Ranged]] skill. It also provides material with relatively high [[High Level Alchemy|alchemy]] prices, so its products are often used to train [[Magic]] as well.
+
+At a higher level, the skill can be trained without losing any coins, although a decent amount of working capital is very useful. A small profit can be generated at higher Fletching levels. {{Skill minimum rank|Fletching}} <br clear="left">
+
+== Materials used ==
+
+==='''General'''===
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Knife.PNG]]||[[Knife]]||Knives are used to whittle wood into unstrung bows or arrow shafts. You can find one in the [[Lumbridge Castle]] basement.
+|-
+|[[image:Beaver_pouch.gif]]|| [[Beaver]] ||Beaver can act as a knife. To fletch with beaver you use your log on your beaver. You will need 33 summoning to summon this familiar. Current Price for Beaver pouch: 1,212gp
+|-
+|[[image:chisel.png]]|| [[Chisel]] ||Used to cut gems the second time into bolt tips.
+|-
+|[[Image:Normal Logs.PNG]]||[[Woodcutting#Trees|Logs]]||Logs are obtained from [[Woodcutting#Trees|tree]]s via the [[woodcutting]] skill or bought from fellow players or the Grand Exchange.
+|-
+| [[Image:Sacred clay fletching knife.png]]|| [[Sacred clay fletching knife]]|| Knife is obtained from [[Stealing Creation]] with 20 [[Stealing Creation]] Points, They are used to cut logs. They give +100% experience bonus. It disintegrates after a certain amount of logs are cut ,estimated at about 500 logs.
+|}
+
+===Making weapons===
+
+===='''Bows'''====
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Bow string.png]]||[[Bow string]]s||Bowstrings are one of the materials used to make bows. They can be spun from flax.
+|-
+|[[Image:Flax.png]]||[[Flax]]||Flax can be picked in [[Seer's Village]], in the [[Taverley]] courtyard right next to the fountain, on the Lunar Isle, directly south-east of The Grand Tree, and in [[Lletya]].  It can be spun into a bowstring on a [[spinning wheel]].  There is a spinning wheel on the 2nd floor of the house north of the churchyard.  Spinning flax gains 15 [[Crafting]] experience. There is also one on [[Neitiznot]], which is the closest one to a bank. Another spinning wheel can also be found on the second floor of [[Lumbridge Castle]], which is just downstairs from a bank.
+|}
+
+===='''Crossbows'''====
+[[Image:Runescape skills fletching crossbow-string.gif|right|frame|A player attaches limbs to create a Crossbow.]]
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Crossbow string.png]]||[[Crossbow string]]s||Crossbow strings are one of materials used to make crossbows. They can be spun from [[sinew]] and tree roots below magic trees.
+|-
+|[[Image:Wood stock.png]]||[[Crossbow stock]]s||Fletched from logs and are used in the production of [[crossbows]]. Most can also be purchased at the crossbow stall in [[Keldagrim]].
+|-
+|[[Image:Blurite_crossbow_limbs.png]]||[[Metal Limb]]s||[[smithing|Smithed]] from metal bars, metal limbs are used in the production of [[crossbows]]. Most can also be purchased at the crossbow stall in [[Keldagrim]].
+|-
+|[[Image:Sinew.png]]||[[Sinew]]||Sinew can be made by using a piece of raw beef with a range and choosing to make sinew.
+|}
+
+===Making projectiles===
+
+===='''Arrows'''====
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Rune_Arrowheads.gif]]||[[Arrow head]]s||Arrow heads can be bought in a ranging shop or [[smithing|smithed]]. 15 arrowheads can be made from each bar.
+|-
+|[[Image:Arrowshafts.png]]||[[Arrow shaft]]s||Arrow shafts can be made by using a [[knife]] on a some [[logs]].  15 shafts can be made from each pile of logs.
+|-
+|[[Image:Grenwall spikes.PNG]]||[[Grenwall spikes]]||
+Grenwall Spikes can be used as an alternative for arrow shafts. These can be obtained by hunting [[Grenwall]]s
+|-
+|[[Image:Feather.PNG]]||[[Feather]]s||Feathers can be acquired by killing [[chicken]]s.  Chickens drop an average of about five feathers each.  Feathers can also be bought in [[Shantay Pass]].  [[Shantay]] has unlimited stock, and feathers can be bought for as low as one gold each.  You can use colored feathers for this too, but they are more expensive most of the time.  You can get colored feathers from hunting.
+|-
+|[[Image:Rune_nails.png]]||[[Nail]]s||Smithed from metal bars, nails are used in the production of [[Brutal arrows]].
+|-
+|[[Image:Wolf_Tips.gif]]||[[Wolfbone Tips]]||These can be made by using wolf bones with a chisel. They are used to create [[Ogre arrows]].
+|}
+
+===='''Bolts'''====
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Barbed_Tips.gif]]||[[Barbed bolt tips]]||Barbed tips are rewards from the [[Ranging Guild]] minigame.
+|-
+|[[Image:Feather.PNG]]||[[Feather]]s||Feathers can be acquired by killing [[chicken]]s.  Chickens drop an average of about five feathers each.  Feathers can also be bought in Port Sarim, the Fishing Guild, and [[Shantay Pass]].  Shantay has unlimited stock, and feathers can be bought for as low as one gold each.
+|-
+|[[Image:Dragon_Tips.gif]]||[[Gem bolt tips]]||Gem bolt tips are attached to finished bolts (use feathers with unfinished bolts) to make gem tipped bolts. They can be made by using the gem with a chisel. Every gem in ''RuneScape'', including the Shilo Gems, can be made into gem tips.
+|-
+|[[Image:Pearl_Tips.gif]]||[[Pearl bolt tips]]||Pearl bolt tips can be made by using a oyster pearl with a chisel.
+|-
+|[[Image:Rune_Unfinished_Bolts.gif]]||[[Unfinished Bolt]]s||Unfinished bolts can be smithed from metal bars. Each bar can smith 10 of these.
+|}
+
+===='''Darts'''====
+{| class="wikitable"
+|-
+!Picture!!Item!!Notes
+|-
+|[[Image:Rune_Dart_Tips.gif]]||[[Dart tip]]s||Dart tips can be [[smithing|smithed]] from metal bars.
+|-
+|[[Image:Feather.PNG]]||[[Feather]]s||Feathers can be acquired by killing [[chicken]]s.  Chickens drop an average of about five feathers each.  Feathers can also be bought in the Fishing Guild, [[Shantay Pass]], and [[Port Sarim]].  Both have an unlimited stock of feathers for about 6 gp each.
+
+|}
+
+==Making the items==
+
+===Weapons===
+
+==== Bows ====
+[[Image:Stringing a Bow.gif|frame|right|A player stringing a Yew Longbow (u).]]
+To fletch bows, a player must use a [[knife]] on a log to whittle a short bow or long bow of that wood.  Then, [[bow string]] must be attached to the unstrung bow.  Bows, especially [[Yew longbow]]s and [[Magic longbow]]s, are frequently [[High Alchemy|high alched]] as a means of income.
+
+{| class="wikitable"
+|-
+!Bow!!Level!!Experience (unstrung)<br>!!Total<br>[[Experience]]
+|-
+|[[Shortbow]]||5||5||10
+|-
+|[[Longbow]]||10||10||20
+|-
+|[[Oak shortbow]]||20||16.5||33
+|-
+|[[Oak longbow]]||25||25||50
+|-
+|[[Comp ogre bow]]||30||45||90
+|-
+|[[Willow shortbow]]||35||33.3||66.6
+|-
+|[[Willow longbow]]||40||41.5||83
+|-
+|[[Maple shortbow]]||50||50||100
+|-
+|[[Maple longbow]]||55||58.3||116.6
+|-
+|[[Yew shortbow]]||65||67.5||135
+|-
+|[[Yew longbow]]||70||75||150
+|-
+|[[Magic shortbow]]||80||83.3||166.6
+|-
+|[[Magic longbow]]||85||91.5||183
+|}
+Players may now gain twice the normal experience per log that is made into a bow (u) with the new [[Sacred clay fletching knife]] that is awarded through the minigame, [[Stealing Creation]]. The knife however will disintegrate after a certain amount of bonus experience. It costs 20 points to obtain.
+
+===Projectiles===
+
+==== Arrows ====
+
+To fletch regular arrows, use a [[knife]] on [[logs]] to create arrow shafts.  Each log yields 15 arrow shafts.  Add [[feather]]s and arrow heads.  
+
+[[Achey logs]] can be whittled into [[Ogre arrow]] shafts.  Each achey log yields between 2 and 6 arrow shafts.  '''Four feathers''' are needed for each shaft.  The shafts may be tipped with [[wolf bone]] arrow heads or with [[nail]]s.  Ogre shafts tipped with nails are called "[[Brutal arrows|brutals]]" and are especially useful for killing [[Zogre]]s.  Any type of metal may be used for the nails.
+
+The following table shows experience per item made, although 15 items are made at a time.
+
+{| class="wikitable"
+|-
+!Arrow!!Level Needed!!Experience!!Experience for 15
+|-
+|[[Arrow shafts]]||1||0.33||5
+|-
+|[[Headless arrows]]||1||1||15
+|-
+|[[Bronze arrows]]||1||2.6||39
+|-
+|[[Ogre arrows]]||5||3.8 ||57
+|-
+|[[Iron arrows]]||15||3.8||57.5
+|-
+|[[Steel arrows]]||30||6.3||95
+|-
+|[[Mithril arrows]]||45||8.8||132
+|-
+|[[Broad arrows]]<sup>1</sup>||52||15 || 225
+|-
+|[[Adamant arrows]]||60||11.3||169.5
+|-
+|[[Rune arrows]]||75||13.8||207.4
+|-
+|[[Dragon arrows]]||90||16.3||244.5
+|}
+<sup>1</sup>Broad arrows can be made after buying the knowledge with [[Slayer reward point]]s.
+
+==== Bolts ====
+
+[[Bolts]] are made by using a metal bar at an anvil while you have a [[hammer]] in your inventory.  This grants [[smithing]] experience.  The bolts created in this process are unfinished and still require fletching (they need feathers).  This part provides the [[fletching]] experience.
+Bolts are also the fastest way of xp and you will not lose much money also great combined with Smithing
+
+The following table shows experience per item made and per 10 items made (the amount made per metal bar).
+
+{| class="wikitable"
+|-
+!Bolt Type!!Required Fletching Level!!Experience (''per bolt'')!!Experience (''per 10 bolts'')
+|-
+|[[Bronze bolts]]||9||0.5||5
+|-
+|[[Opal bolts]]||11||1.6||16
+|-
+|[[Blurite bolts]]||24||1||10
+|-
+|[[Kebbit bolts]]||26||4.77||28.6 (per 6 bolts)
+|-
+|[[Iron bolts]]||39||1.5||15
+|-
+|[[Pearl bolts]]||41||3.2||32
+|-
+|[[Long kebbit bolts]]||42||7.95||47.7 (per 6 bolts)
+|-
+|[[Silver bolts]]||43||2.5||25
+|-
+|[[Steel bolts]]||46||3.5||35
+|-
+|[[Red topaz bolts]]||48||3.9||39
+|-
+|[[Barbed bolts]]||51||9.5||95
+|-
+|[[Mithril bolts]]||54||5||50
+|-
+|[[Broad-tipped bolts]]<sup>*</sup>||55||3||30
+|-
+|[[Sapphire bolts]]||56||4.7||47
+|-
+|[[Emerald bolts]]||58||5.5||55
+|-
+|[[Mithril grapple]]||59||59||590
+|-
+|[[Adamantite bolts]]||61||7||70
+|-
+|[[Ruby bolts]]||63||6.3||63
+|-
+|[[Diamond bolts]]||65||7||70
+|-
+|[[Runite bolts]]||69||10||100
+|-
+|[[Dragonstone bolts]]||71||8.2||82
+|-
+|[[Onyx bolts]]||73||9.4||94
+|-
+|[[Dragon bolts]]||84||12||120
+|}
+<sup>*</sup>Broad bolts may be made after buying the knowledge with [[Slayer reward point]]s.
+
+==== Darts ====
+
+You can fletch darts by adding feathers to a smithed dart, noted that finishing [[Tourist Trap]] Quest is needed for making these.
+
+{| class="wikitable"
+|-
+!Dart!!Level Needed!!Experience Given
+|-
+|[[Bronze dart]]||1||1.8
+|-
+|[[Iron dart]]||22||3.8
+|-
+|[[Steel dart]]||37||7.5
+|-
+|[[Mithril dart]]||52||11.2
+|-
+|[[Adamant dart]]||67||15
+|-
+|[[Rune dart]]||81||18.8
+|-
+|[[Dragon dart]]||95||25
+|}
+
+==Training==
+
+===Level advancement===
+
+{| class="wikitable"
+|-
+!Levels!!Items to make||Notes
+|-
+|1 - 35
+|[[Arrowshaft]]s / [[Oak longbow (u)]]s
+|The best way to pick up Fletching at this level is to grab a knife and an axe and go to a place with lots of normal trees. This makes the training area wide. Arrow shafts [[stack]], so proximity to a bank is no issue. It is best to switch to [[oak longbow|oak bow]]s when players can, around level 25 or so, as cutting normal logs can be very time consuming as they respawn slowly and have only one log per tree. Rather than cutting 67,230 arrow shafts (nearly 4,500 normal logs), one at a time, players can cut around 580 oak logs for the same effect. (Note: Since the introduction of [[Construction]], [[oak logs]] have seen an increase in value, but only if the player is looking to sell them without processing them into anything.)
+|-
+|35 - 40
+|[[Willow shortbow (u)]]s
+|Players can obtain [[Willow logs]] easily for a reasonably low price at the GE, or even lower at the general store in Lumbridge on an F2P world, or by [[Woodcutting|cutting]] the logs. These unstrung bows can then be sold back to a [[general store]] for a small amount of [[coins]], which results in losing money. Generally it is faster to not string the bows and use twice as many logs as these are cheaper and easier to get.
+|-
+|40 - 50||[[Willow longbow (u)]]s
+|The medium level fletcher will make thousands of willow longbows. As with shortbows, they should not be strung, as cutting and stringing give the same exp but stringing can cost 6 times as much.  Instead, unfinished bows should be sold to general stores or any specialty store as they are hard to sell in the Grand Exchange. Players looking to go further should be prepared for a loss of coins to train Fletching.
+|-
+|50-55||[[Maple shortbow (u)]]s
+|Players can now make maple shortbows. They give more experience than willow longbows, but the trees are few in numbers and are in less locations. Player should keep making Maple Short bows until level 55, when players can make Maple Longbows which provide more experience.
+|-
+|55-70||[[Maple longbow (u)]]s
+|Player can now make maple longbows. They give more experience than maple shortbows, but the trees are in fewer locations than willows.  [[Seers' Village]] is one place where [[Maple tree|Maple trees]] can be found close to a bank. The player should keep making Maple longbows until level 70 because then the player can make yew longbows.
+|-
+|70 - 85
+|[[Yew longbow]]s
+|Fletching yew longbows is the most popular method to gain fletching experience at this stage, It is normally possible to gain a small profit with this method.
+|-
+|85 - 99
+|[[Yew longbow]]s, [[magic longbow]]s, or [[Adamant arrow]]s
+|[[Magic logs]] are more difficult to obtain, but provide greater experience. As completed [[magic longbow]]s [[High level alchemy|high alch]] them for 1536 coins, the margin between items required to both fletch and high alchemy is better in comparison to yew longbows. Despite this, any gains made will be scraps, depending on log and [[bowstring]] prices due to Nature rune costs. As previously stated, users looking to go much higher than willow longbows should be very prepared to sacrifice large amounts of money for relatively small amounts of experience. <br>
+Another way to train to level 99 is attaching Adamant arrowtips. This way costs virtually twice as much, but goes much faster, considering Adamant Arrow Tips and Headless arrows are stackable.
+|}
+====Junk-Making Training Method====
+As the Lending system came out, you can have advantages on it, it is only suggested to use the following method if you have something that can be lent for a good price such as the Godswords.
+
+From 40-55, you can make [[Willow longbow (u)]] which these could be junks for lending items. 
+At 55+, Making [[Maple longbow(u)]]s is the best way to make money through junks, as [[Maple logs]] can be bought at 35-40 each, and the [[Maple longbow(u)]] are 144 each.
+
+====Fletching in the correct environment====
+A one-click bank can provide a minor advantage while fletching. These bank chests are at [[Castle Wars]], the [[Culinaromancer]]'s Chest in [[Lumbridge]] castle cellar, the [[Duel Arena]], the  island of [[Neitiznot]], and [[Shantay Pass]].
+
+At [[Yanille]]'s bank in world 132, there was a player made fletching guild where people could fletch and talk. The population of the bank has since gone down because of the 5k-60k max trade that has made it harder to trade supplies for longbows or sell longbows which used to be a popular method of training fletching very fast.
+
+==Temporary boosts==
+Currently, the only known method to give a boost to the fletching level is by eating orange [[spicy stew]]s. However, the amount of boost is random (between -6 to +6).
+
+As with all skills, your Fletching level will temporarily rise by one when a [[Fletching Cape|Fletching skillcape]] is operated, though it requires level 99 Fletching to buy/wear.
+
+== 99 Fletching ==
+[[Image:Runescape_controls_emotes_skillcape_fletching.gif|thumb|A player wearing a [[Fletching cape]] and demonstrating the [[Skillcape (emote)|Fletching skillcape emote]].]][[Image:Fletching_cape_(norm_and_trim).PNG]] Once a player has reached [[level 99]] Fletching, [[Hickton]] in [[Catherby]] will sell the [[Fletching cape]] for 99,000 coins.
+
+== Trivia ==
+
+* When Jagex updated the chat filter at one time, which broke the communication from Classic to RS2, "fletching" was accidentally censored in chat (because it resembled the word "felching").
+
+* There was a glitch while walking and fletching at the same time. The player can get the same effect to this date if they use the Dragon Battle axe Rampage special while moving.
+
+* When the string-x feature was added, it actually made fletching slower since the string-x was slower what players could manually do (since the feature is automatically used and cannot be disabled). However, most players consider this a worthy trade-off since it made fletching less physically tiring on their fingers.
+
+[[Image:Fletch + walk glitch.gif|thumb|150px|left|A player demonstrating the Fletching glitch.]]
+
+== See also ==
+
+* [[Quest experience rewards#Fletching|Quest experience rewards - Fletching]]
+
+{{wpalso}}
+{{skills}}
+
+[[Category:Skills]]
+[[Category:Fletching|*]]

@@ -1,0 +1,974 @@
+{{Academy note|A step guide for this world, written from its quest code (Bert and the Guard Captain in Yanille, Zavistic Rarve's bell, Sandy's office in Brimhaven, Betty's shop in Port Sarim, Mazion on Entrana) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-hand-in-the-sand",
+  "name": "The Hand in the Sand",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper, with fixture help: the fixture set Thieving 17 and Crafting 49, gave the beer, vials, berries, lantern lens, bucket of sand, earth runes and coins, and teleported the account between Yanille, Brimhaven, Port Sarim and Yanille again after travel_to's White Wolf Mountain route got it killed three times (the lost items were given back). Walked: Bert, the Guard Captain, Zavistic by the bell (four times), Bert's rota, Sandy's desk, the rota comparison, Betty's bottled water, the redberry juice, pink dye and rose-tinted lens, the pickpocketing, Betty and the sand, the herring distraction, the mug, the orb, the interrogation, the sandpit and Entrana's Mazion. Not walked: the rose-tinted lens on Betty's counter (the fixture gave the truth serum) and Zavistic's teleport. The distraction steps for the other two choices are written from the code.",
+  "source": "2009scape's TheHandintheSand, TheHandintheSandListeners (Sandy's desk, mug, pockets, the dyes and lens, Betty's counter, the orb), SandpitCutscene and the dialogues of Bert, the Guard Captain, Zavistic Rarve, Sandy, Betty and Mazion (stages 0 to 75 in fives, 100); places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Beer",
+        "id": 1917
+      },
+      {
+        "item": "Vial",
+        "id": 229,
+        "count": 2,
+        "note": "one for Zavistic's teleport to Port Sarim, one for Betty"
+      },
+      {
+        "item": "Redberries",
+        "id": 1951
+      },
+      {
+        "item": "White berries",
+        "id": 239
+      },
+      {
+        "item": "Lantern lens",
+        "id": 4542
+      },
+      {
+        "item": "Bucket of sand",
+        "id": 1783
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "count": 5
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 200,
+        "note": "boat fares between Ardougne and Brimhaven"
+      }
+    ],
+    "skills": {
+      "Thieving": 17,
+      "Crafting": 49
+    },
+    "notes": "No fighting, but the quest runs between Yanille, Brimhaven, Port Sarim and Entrana. Entrana allows no weapons or armour."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Bert at the sandpit in Yanille: he dug up a hand. Ask why he hasn't told the authorities, and offer to help (needs Thieving 17 and Crafting 49).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/bert",
+        "name": "Bert",
+        "x": 2549,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Eww a hand, in the sand! Why haven't you told the authorities?",
+        "Sure, I'll give you a hand."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "captain",
+      "text": "Give the Guard Captain in Yanille's pub a beer, then show him the hand: he drops it in his beer.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/guard-captain",
+        "name": "Guard Captain",
+        "x": 2551,
+        "y": 3079,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Beer",
+          "id": 1917
+        },
+        {
+          "item": "Sandy hand",
+          "id": 6945
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "zavistic-hand",
+      "text": "Show the beer-soaked hand to Zavistic Rarve : ring the bell outside the Wizards' Guild in Yanille and he comes out.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you."
+      ],
+      "items": [
+        {
+          "item": "Beer-soaked hand",
+          "id": 6946
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "bert-rota",
+      "text": "Ask Bert about his work: he gives you his copy of the rota.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/bert",
+        "name": "Bert",
+        "x": 2549,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "bert-rota-again",
+      "kind": "recovery",
+      "text": "You have lost Bert's rota: Bert gives you another copy.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ],
+        "lacks": [
+          {
+            "item": "Bert's rota",
+            "id": 6947
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bert",
+        "name": "Bert",
+        "x": 2549,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "sandy-desk",
+      "text": "Search Sandy's desk in his office in Brimhaven for the original rota.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "loc": "loc/sandys-desk",
+        "name": "Sandy's desk",
+        "x": 2788,
+        "y": 3174,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "bert-compare",
+      "text": "Show Bert both rotas: the times don't match. He gives you a magic scroll.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/bert",
+        "name": "Bert",
+        "x": 2549,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bert's rota",
+          "id": 6947
+        },
+        {
+          "item": "Sandy's rota",
+          "id": 6948
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "zavistic-scroll",
+      "text": "Ring the bell and give Zavistic Rarve the magic scroll: you get a magical scrying orb and are sent to Betty in Port Sarim for a truth serum. With a spare vial he teleports you there: say yes. Bring a second vial for Betty.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you.",
+        "Yes, that would be great!"
+      ],
+      "items": [
+        {
+          "item": "A magic scroll",
+          "id": 6949
+        }
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "betty-vial",
+      "text": "Talk to Betty in Port Sarim's magic shop about the Hand in the Sand and give her a vial: she gives you bottled water and puts a vial on her counter.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to Betty about the Hand in the Sand quest."
+      ],
+      "items": [
+        {
+          "item": "Vial",
+          "id": 229
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "betty-lens",
+      "text": "Show Betty the rose-tinted lens: she puts an empty vial on her counter.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          }
+        ],
+        "not": {
+          "varbit": {
+            "1537": 1
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to Betty about the Hand in the Sand quest."
+      ],
+      "expect": {
+        "varbit": {
+          "1537": 1
+        }
+      }
+    },
+    {
+      "id": "serum",
+      "text": "Stand in Betty's shop doorway (3016,3259, with the door open) and use the rose-tinted lens on her counter: the lens focuses the light on the vial and you get the truth serum.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          }
+        ],
+        "varbit": {
+          "1537": 1
+        }
+      },
+      "target": {
+        "name": "Counter",
+        "x": 3013,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "use": "Rose-tinted lens"
+      },
+      "note": "The lens works only from the doorway with the door open, after Betty has put the vial on her counter. Using the lens on the counter walks you to the doorway.",
+      "expect": {
+        "has": [
+          {
+            "item": "Truth serum",
+            "id": 6952
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Stand in the doorway of Betty's shop, with the door open.",
+          "target": {
+            "name": "Doorway",
+            "x": 3016,
+            "y": 3259,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3016,
+              3259,
+              3016,
+              3259,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "rose",
+      "text": "Use the pink dye on a lantern lens: a rose-tinted lens.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Pink dye",
+            "id": 6955
+          },
+          {
+            "item": "Lantern lens",
+            "id": 4542
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Truth serum",
+            "id": 6952
+          }
+        ]
+      },
+      "action": {
+        "use": "Pink dye",
+        "on": "Lantern lens"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye",
+      "text": "Use white berries on the redberry juice: pink dye (Betty also sells it for 20 coins).",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Redberry juice",
+            "id": 6954
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Pink dye",
+            "id": 6955
+          },
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          },
+          {
+            "item": "Truth serum",
+            "id": 6952
+          }
+        ]
+      },
+      "action": {
+        "use": "White berries",
+        "on": "Redberry juice"
+      },
+      "items": [
+        {
+          "item": "White berries",
+          "id": 239
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Pink dye",
+            "id": 6955
+          }
+        ]
+      }
+    },
+    {
+      "id": "juice",
+      "text": "Use redberries on the bottled water: redberry juice.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Bottled water",
+            "id": 6953
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Redberry juice",
+            "id": 6954
+          },
+          {
+            "item": "Pink dye",
+            "id": 6955
+          },
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          },
+          {
+            "item": "Truth serum",
+            "id": 6952
+          }
+        ]
+      },
+      "action": {
+        "use": "Redberries",
+        "on": "Bottled water"
+      },
+      "items": [
+        {
+          "item": "Redberries",
+          "id": 1951
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Redberry juice",
+            "id": 6954
+          }
+        ]
+      }
+    },
+    {
+      "id": "betty-sand",
+      "text": "Give Betty the sand you picked from Sandy's pockets: she sprinkles it into the serum.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Truth serum",
+            "id": 6952
+          },
+          {
+            "item": "Sand",
+            "id": 6958
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to Betty about the Hand in the Sand quest."
+      ]
+    },
+    {
+      "id": "pickpocket",
+      "text": "Pickpocket Sandy in Brimhaven until you get some sand (it can slip through your fingers).",
+      "when": {
+        "stage": [
+          20,
+          44
+        ],
+        "lacks": [
+          {
+            "item": "Sand",
+            "id": 6958
+          }
+        ],
+        "attribute": {
+          "thehandinthesand_truth_serum_made": true
+        }
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "distract-1",
+      "text": "Talk to Sandy in his Brimhaven office and distract him with: \"There's a herd of huge mutant herring about to drop from the sky!\" (each player gets one distraction that works).",
+      "when": {
+        "stage": 45,
+        "attribute": {
+          "thehandinthesand_sandy_distracted": false,
+          "thehandinthesand_sandy_distraction_option": 1
+        }
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "There's a herd of huge mutant herring about to drop from the sky!"
+      ],
+      "expect": {
+        "attribute": {
+          "thehandinthesand_sandy_distraction_option": 2
+        }
+      }
+    },
+    {
+      "id": "distract-2",
+      "text": "Talk to Sandy in his Brimhaven office and distract him with: \"But the pygmy shrews have eaten all the sand!\" (each player gets one distraction that works).",
+      "when": {
+        "stage": 45,
+        "attribute": {
+          "thehandinthesand_sandy_distracted": false,
+          "thehandinthesand_sandy_distraction_option": 2
+        }
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But the pygmy shrews have eaten all the sand!"
+      ],
+      "expect": {
+        "attribute": {
+          "thehandinthesand_sandy_distraction_option": 3
+        }
+      }
+    },
+    {
+      "id": "distract-3",
+      "text": "Talk to Sandy in his Brimhaven office and distract him with: \"A small parrot with a pink banana is sitting outside your window!\" (each player gets one distraction that works).",
+      "when": {
+        "stage": 45,
+        "attribute": {
+          "thehandinthesand_sandy_distracted": false,
+          "thehandinthesand_sandy_distraction_option": 3
+        }
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "A small parrot with a pink banana is sitting outside your window!"
+      ],
+      "expect": {
+        "attribute": {
+          "thehandinthesand_sandy_distraction_option": 0
+        }
+      }
+    },
+    {
+      "id": "distract-0",
+      "text": "Talk to Sandy in his Brimhaven office: he tells you to go away. Try a distraction; the one that works is picked for you the first time.",
+      "when": {
+        "stage": 45,
+        "attribute": {
+          "thehandinthesand_sandy_distracted": false,
+          "thehandinthesand_sandy_distraction_option": 0
+        }
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "mug",
+      "text": "While Sandy is distracted, use the truth serum on his coffee mug.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "loc": "loc/sandys-coffee-mug",
+        "name": "Sandy's coffee mug",
+        "x": 2789,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "use": "Truth serum"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "orb-lost",
+      "kind": "recovery",
+      "text": "No scrying orb: ring the bell at the Wizards' Guild in Yanille (2598,3085) and tell Zavistic Rarve \"I've lost my magical scrying orb!\": he gives another (keep a free slot). Then Activate it.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Magical orb",
+            "id": 6950
+          },
+          {
+            "item": "Magical orb (a)",
+            "id": 6951
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I've lost my magical scrying orb!"
+      ]
+    },
+    {
+      "id": "orb",
+      "text": "Activate the magical orb, then talk to Sandy and ask him all three questions: he confesses.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Magical orb",
+            "id": 6950
+          }
+        ]
+      },
+      "action": {
+        "option": "Activate",
+        "item": "Magical orb"
+      },
+      "items": [
+        {
+          "item": "Magical orb",
+          "id": 6950
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Magical orb (a)",
+            "id": 6951
+          }
+        ]
+      }
+    },
+    {
+      "id": "interrogate",
+      "text": "Talk to Sandy with the activated orb and ask about the rota, Bert's memory and the wizard's death.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Magical orb (a)",
+            "id": 6951
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sandy-talk-to-pickpocket",
+        "name": "Sandy",
+        "x": 2788,
+        "y": 3176,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why is Bert's rota different from the original?",
+        "Why doesn't Bert remember the change in his hours?",
+        "What happened to the wizard?",
+        "Ok, I'm done with you."
+      ],
+      "items": [
+        {
+          "item": "Magical orb (a)",
+          "id": 6951
+        }
+      ],
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "zavistic-orb",
+      "text": "Give Zavistic Rarve the activated orb: he needs a bucket of sand and 5 earth runes to fix the sandpit.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you."
+      ],
+      "items": [
+        {
+          "item": "Magical orb (a)",
+          "id": 6951
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "zavistic-sand",
+      "text": "Bring Zavistic Rarve a bucket of sand and 5 earth runes: he fills the sandpit.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you."
+      ],
+      "items": [
+        {
+          "item": "Bucket of sand",
+          "id": 1783
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "zavistic-clarence",
+      "text": "Talk to Zavistic Rarve again: the rest of the wizard Clarence is on Entrana.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you."
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "mazion",
+      "text": "Talk to Mazion on Entrana (no weapons or armour allowed on the boat): he gives you the wizard's head.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/mazion",
+        "name": "Mazion",
+        "x": 2815,
+        "y": 3344,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Bring the wizard's head to Zavistic Rarve.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "loc": "loc/bell",
+        "name": "Bell",
+        "x": 2598,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring"
+      },
+      "dialogue": [
+        "I have a rather sandy problem that I'd like to palm off on you."
+      ],
+      "items": [
+        {
+          "item": "Wizard's head",
+          "id": 6957
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "captain",
+    "zavistic-hand",
+    "bert-rota",
+    "sandy-desk",
+    "bert-compare",
+    "zavistic-scroll",
+    "betty-vial",
+    "betty-lens",
+    "serum",
+    "rose",
+    "dye",
+    "juice",
+    "betty-sand",
+    "pickpocket",
+    "distract-1",
+    "distract-2",
+    "distract-3",
+    "distract-0",
+    "mug",
+    "orb",
+    "interrogate",
+    "zavistic-orb",
+    "zavistic-sand",
+    "zavistic-clarence",
+    "mazion",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,5 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+The '''polypore stick''' is what a [[polypore staff]] grows on, and what one turns back into when its charges run out.
+* '''Getting it''': the [[ganodermic beast]]s of the [[Polypore Dungeon]] (95 [[Slayer]]) drop it, rarely.
+* '''Use''': use 3,000 [[polypore spore]]s on it, with 15,000 [[fire rune]]s in your pack, and 80 [[Farming]], to grow the staff ({{XP here|300|Farming}} Farming experience).
+* Tradeable on the [[Grand Exchange]], buy limit 10.

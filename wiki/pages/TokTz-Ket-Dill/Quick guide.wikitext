@@ -1,0 +1,762 @@
+{{Academy note|A step guide for this world, written from its quest code (the guards at the collapse, Ket-Grol's list, the library and Reldo's guide, Hur-Brekt's play and its four miners, the tunnels and the TokTz-Ket-Dill). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/toktz-ket-dill",
+  "name": "TokTz-Ket-Dill",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's TokTzKetDill, its dialogues (the RuneScape wiki transcript) and DillTunnels; the 2009 snapshot's walkthrough",
+  "requirements": {
+    "notes": "A level 100 boss and level 47 fire and lava monsters. Bring water runes and a staff, a bow or crossbow, a crushing melee weapon, food.",
+    "skills": {
+      "Construction": 50,
+      "Crafting": 43,
+      "Mining": 41,
+      "Strength": 45,
+      "Attack": 40
+    },
+    "items": [
+      {
+        "item": "Rune pickaxe",
+        "id": 1275
+      },
+      {
+        "item": "Oak plank",
+        "id": 8778,
+        "count": 14
+      },
+      {
+        "item": "Chisel",
+        "id": 1755,
+        "consumed": false
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to any of the three TzHaar by the collapsed tunnel in the south-east of TzHaar City and accept the quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/tzhaar-xil-tog",
+        "name": "TzHaar-Xil-Tog",
+        "x": 2510,
+        "y": 5178,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What has happened here?",
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "grol",
+      "text": "Talk to TzHaar-Ket-Grol at the crack in the south wall: it carves you a list in TzHaar.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/tzhaar-ket-grol",
+        "name": "TzHaar-Ket-Grol",
+        "x": 2513,
+        "y": 5168,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I was told to talk to you."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "library",
+      "text": "Go to the TzHaar library north-west of the plaza and ask TzHaar-Mej-Lor for help with the language.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/tzhaar-mej-lor",
+        "name": "TzHaar-Mej-Lor",
+        "x": 2458,
+        "y": 5212,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need help with the TzHaar language."
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "reldo",
+      "text": "Ask Reldo in the Varrock Palace library about the TzHaar language.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/reldo",
+        "name": "Reldo",
+        "x": 3210,
+        "y": 3492,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          17,
+          100
+        ]
+      }
+    },
+    {
+      "id": "bookcase",
+      "text": "Search the bookcase on the library's west wall for the TzHaar Tourist Guide, then read it (book or note).",
+      "when": {
+        "stage": [
+          17,
+          20
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3207,
+        "y": 3492,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "test",
+      "text": "Tell TzHaar-Ket-Grol what the list says: a pickaxe, oak planks, blocks of stone.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/tzhaar-ket-grol",
+        "name": "TzHaar-Ket-Grol",
+        "x": 2513,
+        "y": 5168,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I know what to bring now.",
+        "A pickaxe.",
+        "Oak planks.",
+        "Blocks of stone."
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "teach",
+      "text": "Go through the cave entrance east of Ket-Grol (TzHaar-Ket-Rok lets you in) and ask TzHaar-Hur-Brekt to teach magma mining.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-brekt",
+        "name": "TzHaar-Hur-Brekt",
+        "x": 2532,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you teach me magma mining?",
+        "But it's very important!"
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "plot",
+      "text": "Ask Hur-Brekt to change the plot: the humans started it.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:plot": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-brekt",
+        "name": "TzHaar-Hur-Brekt",
+        "x": 2532,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "We should change the plot.",
+        "The humans started it."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:plot": 2,
+          "toktz:hur": 0
+        }
+      }
+    },
+    {
+      "id": "klag",
+      "text": "Ask TzHaar-Hur-Klag (west wall) how to make the story better: the assaulted TzHaar is a TzHaar-Hur.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:plot": 2,
+          "toktz:hur": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-klag",
+        "name": "TzHaar-Hur-Klag",
+        "x": 2524,
+        "y": 5198,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I make the story better?",
+        "TzHaar who gets assaulted in its home is TzHaar-Hur.",
+        "Nevermind."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:hur": 2,
+          "toktz:mej": 0
+        }
+      }
+    },
+    {
+      "id": "kol",
+      "text": "Ask TzHaar-Mej-Kol (just north) the same: a TzHaar-Mej who is aware of the situation.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:hur": 2,
+          "toktz:mej": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-mej-kol",
+        "name": "TzHaar-Mej-Kol",
+        "x": 2524,
+        "y": 5202,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I make the story better?",
+        "One is a TzHaar-Mej who is aware of the situation.",
+        "Nevermind."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:mej": 2,
+          "toktz:xil": 0
+        }
+      }
+    },
+    {
+      "id": "mor",
+      "text": "Ask TzHaar-Xil-Mor (south-east) the same: the criminal could be a TzHaar-Xil.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:mej": 2,
+          "toktz:xil": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-xil-mor",
+        "name": "TzHaar-Xil-Mor",
+        "x": 2531,
+        "y": 5190,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I make the story better?",
+        "The criminal could be a TzHaar-Xil."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:xil": 1,
+          "toktz:ending": 0
+        }
+      }
+    },
+    {
+      "id": "ending",
+      "text": "Tell Hur-Brekt to decide an ending: the criminal's plans are foiled.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:xil": 1,
+          "toktz:ending": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-brekt",
+        "name": "TzHaar-Hur-Brekt",
+        "x": 2532,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "We should decide an ending.",
+        "The criminal's plans are foiled."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:ending": 1
+        }
+      }
+    },
+    {
+      "id": "sometimes",
+      "text": "Ask Xil-Mor again: the plans aren't always foiled.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "toktz:ending": 1
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-xil-mor",
+        "name": "TzHaar-Xil-Mor",
+        "x": 2531,
+        "y": 5190,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I make the story better?",
+        "The plans aren't always foiled."
+      ]
+    },
+    {
+      "id": "happy",
+      "text": "Tell Hur-Brekt they are all happy with the plot. (If it says a change was unpopular, it goes back to 'the humans started it': redo the changes above.)",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-brekt",
+        "name": "TzHaar-Hur-Brekt",
+        "x": 2532,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "They are all happy with the plot."
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "cast_jok",
+      "text": "Give TzHaar-Ket-Jok the role of JalYt-Jenny, then modify it, and refuse its wish to beat the TzHaar-Xil.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "toktz:mod-jok": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-ket-jok",
+        "name": "TzHaar-Ket-Jok",
+        "x": 2524,
+        "y": 5190,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You will play the role...",
+        "...JalYt-Jenny.",
+        "We should modify your current role.",
+        "No, we can't have that.",
+        "That was it."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:role-mor": 0
+        }
+      }
+    },
+    {
+      "id": "cast_mor",
+      "text": "Give Xil-Mor the role of TokTz-Ket-Ek-Mack.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "toktz:role-mor": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-xil-mor",
+        "name": "TzHaar-Xil-Mor",
+        "x": 2531,
+        "y": 5190,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You will play the role...",
+        "...TokTz-Ket-Ek-Mack.",
+        "That was it."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:mod-klag": 0
+        }
+      }
+    },
+    {
+      "id": "cast_klag",
+      "text": "Give Hur-Klag the TzHaar-Hur role, modify it and agree it may be called Hur-Klag.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "toktz:mod-klag": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-klag",
+        "name": "TzHaar-Hur-Klag",
+        "x": 2524,
+        "y": 5198,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You will play the role...",
+        "...TzHaar-Hur.",
+        "We should modify your current role.",
+        "Eh, I guess so.",
+        "That was it."
+      ],
+      "expect": {
+        "attribute": {
+          "toktz:mod-kol": 0
+        }
+      }
+    },
+    {
+      "id": "cast_kol",
+      "text": "Give Mej-Kol the role of KetKul-Schmul and modify it.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "toktz:mod-kol": 0
+        }
+      },
+      "target": {
+        "npc": "npc/tzhaar-mej-kol",
+        "name": "TzHaar-Mej-Kol",
+        "x": 2524,
+        "y": 5202,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You will play the role...",
+        "...KetKul-Schmul.",
+        "We should modify your current role.",
+        "That was it."
+      ]
+    },
+    {
+      "id": "roles",
+      "text": "Tell Hur-Brekt all roles have been given out: it teaches magma mining.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-brekt",
+        "name": "TzHaar-Hur-Brekt",
+        "x": 2532,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, all roles have been given out."
+      ],
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "slabs",
+      "text": "Mine stone slabs from the obsidian wall east of Hur-Brekt (two per wall) and chisel each into a pillar with a hammer in your pack: 17 pillars in all, 4 for the first tunnel.",
+      "when": {
+        "stage": [
+          40,
+          55
+        ],
+        "lacks": [
+          {
+            "item": "Pillar",
+            "id": 13246
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/obsidian-wall",
+        "name": "Obsidian wall",
+        "x": 2535,
+        "y": 5197,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Oak plank",
+            "id": 8778
+          }
+        ]
+      }
+    },
+    {
+      "id": "planks",
+      "text": "Have TzHaar-Hur-Frok at the collapse treat your 14 oak planks.",
+      "when": {
+        "stage": [
+          40,
+          55
+        ],
+        "has": [
+          {
+            "item": "Oak plank",
+            "id": 8778
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur-frok",
+        "name": "TzHaar-Hur-Frok",
+        "x": 2512,
+        "y": 5178,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you treat these oak planks for me?",
+        "Here you go."
+      ]
+    },
+    {
+      "id": "enter",
+      "text": "Tell TzHaar-Ket-Grol you can mine through magma now.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/tzhaar-ket-grol",
+        "name": "TzHaar-Ket-Grol",
+        "x": 2513,
+        "y": 5168,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I know how to mine through magma now."
+      ],
+      "expect": {
+        "stage": [
+          45,
+          100
+        ]
+      }
+    },
+    {
+      "id": "tunnels",
+      "text": "Go through the crack by Ket-Grol. In each tunnel fix every damage: examine it; walls take treated planks (one a tile) unless very bad, cave-ins take pillars unless the damage is light (then two planks). Place pillars from a tile away. Then mine through the collapsed tunnel. Kill the fire monster with water spells and the lava monsters with a bow or crossbow from range before using the stepping stones.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ]
+      },
+      "target": {
+        "loc": "loc/crack-in-wall",
+        "name": "Crack in wall",
+        "x": 2512,
+        "y": 5167,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      },
+      "puzzle": "toktz-repairs",
+      "expect": {
+        "stage": 57
+      }
+    },
+    {
+      "id": "hur",
+      "text": "Ask a trapped TzHaar-Hur in the mine about the TokTz-Ket-Dill; the main tunnel south is open again, so bank if you need to.",
+      "when": {
+        "stage": 57
+      },
+      "target": {
+        "npc": "npc/tzhaar-hur",
+        "name": "TzHaar-Hur",
+        "x": 2510,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you seen a big armadillo?"
+      ]
+    },
+    {
+      "id": "fight",
+      "text": "Go through the small cave north of the mine and answer Yes. Wield a rune pickaxe and hit the TokTz-Ket-Dill until its armour breaks (no prayers until then), then kill it with a crushing melee weapon.",
+      "when": {
+        "stage": 57
+      },
+      "target": {
+        "loc": "loc/cave-entrance",
+        "name": "Cave entrance",
+        "x": 2508,
+        "y": 5215,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell the three TzHaar at the collapse that the TokTz-Ket-Dill is dead.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/tzhaar-xil-tog",
+        "name": "TzHaar-Xil-Tog",
+        "x": 2510,
+        "y": 5178,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "The TokTz-Ket-Dill fights in your own copy of the third tunnel's east end: the cache holds no separate lair. A death in the tunnels or the lair is safe."
+}
+</questhelper>
+
+[[Category:Quick guides]]

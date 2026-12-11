@@ -1,0 +1,2 @@
+{{Academy note|Larry at the Ardougne Zoo trades penguin points for 6,500 coins each or for experience in a skill you pick. The experience is paid {{World|quest_xp_paid}} (other experience at x{{World|xp_multiplier}}): your level in the skill times 25 per point, so 10 points at level 60 give {{World|quest_xp_here|15000}} experience. Until you finish [[Cold War]] every penguin is worth one point; after it, each is worth its own one or two.}}
+{{2009 article}}

@@ -1,0 +1,974 @@
+{{Academy note|A step guide for this world, written from its quest code (Denulth, Dad and his arena, the troll generals and prison key, Twig, Berry and the cells, Dunstan) and its map. Agents read the same steps through quest_helper. Dad (level 101) and the troll generals (level 113) can kill an unprepared player; the stile and the rocks on the way up are crossed by interacting with each.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/troll-stronghold",
+  "name": "Troll Stronghold",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper; the dev fixture set Death Plateau done, melee 85, Agility 20, Thieving 35, rune armour, a whip and sharks. Walked: Denulth, Tenzing's boots, the stile and rocks (clicked by hand), the arena and Dad, the general, the staircase and prison door, Twig and Berry and both cells, the way out by the stile, Dunstan. Not walked: from the arena exit to the Stronghold door (travel_to found no route; a fixture put the account at the door).",
+  "source": "2009scape's TrollStronghold, DenulthDialogue, DadDialogue, DadDialogueFile, DadNpc, TrollGeneralsNpc, TrollStrongholdListener (arena, prison and cell doors, Twig and Berry), DunstanDialogueFile; stages 0, 1, 3, 4, 5, 8, 9, 10, 11, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Climbing boots",
+        "id": 3105,
+        "worn": true
+      },
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15,
+        "note": "or any food: there is no safe spot against Dad or the general",
+        "food": true
+      }
+    ],
+    "skills": {
+      "Agility": 15,
+      "Thieving": 30
+    },
+    "quests": [
+      "Death Plateau"
+    ],
+    "notes": "Members. You fight Dad (level 101) and a troll general (level 113) with no safe spot; bring food. Thieving 30 opens the cells."
+  },
+  "order": [
+    "start",
+    "boots",
+    "arena",
+    "dad",
+    "general",
+    "prison",
+    "twig",
+    "cell-1",
+    "berry",
+    "cell-2",
+    "dunstan"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Denulth at the Imperial Guard camp in Burthorpe: ask how the fight with the trolls goes and offer to rescue Godric, Dunstan's son.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/denulth",
+        "name": "Denulth",
+        "x": 2898,
+        "y": 3528,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How goes your fight with the trolls?",
+        "Is there anything I can do to help?",
+        "I'll get Godric back!"
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "boots",
+      "text": "Buy climbing boots from Tenzing in his house west of Burthorpe (12 coins), and wear them: the rocks on the way up refuse you without them.",
+      "when": {
+        "stage": [
+          1,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Climbing boots",
+            "id": 3105
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tenzing",
+        "name": "Tenzing",
+        "x": 2820,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 12
+        }
+      ],
+      "dialogue": [
+        "Can I buy some Climbing boots?",
+        "OK, sounds good."
+      ],
+      "route": [
+        {
+          "text": "Open Tenzing's front door (2823,3555) to get in.",
+          "target": {
+            "name": "Door",
+            "x": 2823,
+            "y": 3555,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2815,
+              3552,
+              2822,
+              3557,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "arena",
+      "text": "Wear the climbing boots and climb Death Plateau to the troll arena (out of Tenzing's back door, over the stile, then up the rocks), and open its entrance: Dad, the troll champion, bars the way.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ]
+      },
+      "target": {
+        "loc": "loc/arena-entrance",
+        "name": "Arena Entrance",
+        "x": 2897,
+        "y": 3618,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Climbing boots",
+          "id": 3105,
+          "worn": true
+        }
+      ],
+      "note": "The way up crosses the stile (2817,3562) and the Rocks (2857,3612, 2859,3626, 2878,3622): cross each by interacting with it (Stile Climb-over, Rocks Climb, with x,y), then travel on.",
+      "expect": {
+        "stage": [
+          3,
+          100
+        ]
+      }
+    },
+    {
+      "id": "dad",
+      "text": "Talk to Dad in the arena and accept his challenge, then fight him: at under 30 hitpoints he gives up.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ]
+      },
+      "target": {
+        "npc": "npc/dad",
+        "name": "Dad",
+        "x": 2911,
+        "y": 3612,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I accept your challenge!",
+        "I'll be going now."
+      ],
+      "combat": "Dad is a level 101 troll: an account with 85 melee in rune armour lost 27 of 85 hitpoints. He yields under 30 hitpoints; you need not kill him.",
+      "fight": {
+        "npc": "Dad",
+        "id": 1125,
+        "x": 2911,
+        "y": 3612,
+        "z": 0,
+        "ends": {
+          "stage": 5
+        },
+        "requires": {
+          "note": "He yields once under 30 hitpoints; he need not die."
+        }
+      },
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "general",
+      "text": "Leave the arena by its north exit and climb to the Troll Stronghold's entrance (2838,3689; enter it from its west side, 2837,3689): you come out on its top floor. Kill the troll general in the north room (2829,10100): he drops the prison key.",
+      "when": {
+        "stage": [
+          5,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Prison key",
+            "id": 3135
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/troll-general",
+        "name": "Troll general",
+        "x": 2831,
+        "y": 10086,
+        "z": 2
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Leave the arena by the exit on its north side.",
+          "target": {
+            "loc": "loc/arena-exit",
+            "name": "Arena Exit",
+            "x": 2916,
+            "y": 3629,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2895,
+                  3629,
+                  2925,
+                  3653,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2895,
+                  10010,
+                  2915,
+                  10040,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2820,
+                  3654,
+                  2925,
+                  3700,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2820,
+                  10050,
+                  2870,
+                  10120
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "North of the arena, Enter the cave entrance at 2904,3643.",
+          "target": {
+            "loc": "loc/cave-entrance",
+            "name": "Cave Entrance",
+            "x": 2903,
+            "y": 3644,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2895,
+                  10010,
+                  2915,
+                  10040,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2820,
+                  3654,
+                  2925,
+                  3700,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2820,
+                  10050,
+                  2870,
+                  10120
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk north through the cave and leave by its north exit (2907,10035): you come out at 2908,3654.",
+          "target": {
+            "name": "Cave Exit",
+            "x": 2907,
+            "y": 10035,
+            "z": 0
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2820,
+                  3654,
+                  2925,
+                  3700,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2820,
+                  10050,
+                  2870,
+                  10120
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go north-west over the rocks to the Troll Stronghold and Enter it from its west side (2837,3689): travel to 2840,3690 first, over the rocks.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10050,
+              2870,
+              10120
+            ]
+          }
+        }
+      ],
+      "combat": "Troll generals are level 113 and mountain trolls (level 69-71) attack you on the way; attack the general by his tile (interact with x,y) or you end up fighting the trolls.",
+      "note": "The general on the throne at 2831,10086 cannot be reached from the hall; the one at 2829,10100 can. From the arena, take the route's legs: the exit, the cave north of it and the rocks.",
+      "fight": {
+        "npc": "Troll general",
+        "id": 1117,
+        "x": 2829,
+        "y": 10100,
+        "z": 2,
+        "ends": {
+          "has": [
+            {
+              "item": "Prison key",
+              "id": 3135
+            }
+          ]
+        },
+        "requires": {
+          "note": "Any of the three generals (1115, 1116, 1117) drops the key; 1117 in the north room is the one that can be reached."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Prison key",
+            "id": 3135
+          }
+        ]
+      }
+    },
+    {
+      "id": "prison",
+      "text": "Go down the stone staircase at 2842,10108 and unlock the prison door on the middle floor with the prison key.",
+      "when": {
+        "stage": [
+          5,
+          7
+        ],
+        "has": [
+          {
+            "item": "Prison key",
+            "id": 3135
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/prison-door-troll-stronghold",
+        "name": "Prison door",
+        "x": 2848,
+        "y": 10107,
+        "z": 1
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cell-1",
+      "text": "Unlock Godric's cell with cell key 1.",
+      "when": {
+        "any": [
+          {
+            "stage": 8
+          },
+          {
+            "stage": 10
+          }
+        ],
+        "has": [
+          {
+            "item": "Cell key 1",
+            "id": 3136
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cell-door-unlock",
+        "name": "Cell door",
+        "x": 2832,
+        "y": 10082,
+        "z": 0
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the middle floor, go down the stone staircase at 2852,10106 to the cells.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2852,
+            "y": 10106,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cell-2",
+      "text": "Unlock Mad Eadgar's cell with cell key 2.",
+      "when": {
+        "any": [
+          {
+            "stage": 8
+          },
+          {
+            "stage": 9
+          }
+        ],
+        "has": [
+          {
+            "item": "Cell key 2",
+            "id": 3137
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cell-door-unlock",
+        "name": "Cell door",
+        "x": 2832,
+        "y": 10078,
+        "z": 0
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the middle floor, go down the stone staircase at 2852,10106 to the cells.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2852,
+            "y": 10106,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "twig",
+      "text": "Pickpocket Twig, the guard by the cells, for cell key 1 (Thieving 30).",
+      "when": {
+        "any": [
+          {
+            "stage": 8
+          },
+          {
+            "stage": 10
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Cell key 1",
+            "id": 3136
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/twig",
+        "name": "Twig",
+        "x": 2832,
+        "y": 10079,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "combat": "A failed pickpocket and he attacks you.",
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the middle floor, go down the stone staircase at 2852,10106 to the cells.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2852,
+            "y": 10106,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Cell key 1",
+            "id": 3136
+          }
+        ]
+      }
+    },
+    {
+      "id": "berry",
+      "text": "Pickpocket Berry, the other guard, for cell key 2 (Thieving 30).",
+      "when": {
+        "any": [
+          {
+            "stage": 8
+          },
+          {
+            "stage": 9
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Cell key 2",
+            "id": 3137
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/berry",
+        "name": "Berry",
+        "x": 2832,
+        "y": 10083,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "combat": "A failed pickpocket and he attacks you.",
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the middle floor, go down the stone staircase at 2852,10106 to the cells.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2852,
+            "y": 10106,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Cell key 2",
+            "id": 3137
+          }
+        ]
+      }
+    },
+    {
+      "id": "dunstan",
+      "text": "Tell Dunstan in Burthorpe that Godric is free. The exit by the cells leads out to 2827,3646; from there walk to Tenzing's stile (2816,3565), climb it and go on to Burthorpe.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/dunstan",
+        "name": "Dunstan",
+        "x": 2919,
+        "y": 3576,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "From the Stronghold's top floor, go down the stone staircase at 2842,10108.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the middle floor, go down the stone staircase at 2852,10106 to the cells.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone Staircase",
+            "x": 2852,
+            "y": 10106,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2815,
+                    10040,
+                    2870,
+                    10120,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave by the exit at the west end of the cells' level (2823,10048): it lets you out on the mountain at 2827,3646.",
+          "target": {
+            "loc": "loc/exit-troll-stronghold",
+            "name": "Exit",
+            "x": 2823,
+            "y": 10048,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                10040,
+                2870,
+                10120
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

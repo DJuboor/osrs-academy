@@ -1,0 +1,272 @@
+#!/usr/bin/env bash
+# The driven test client, on the worlds' host in a container with a virtual display: nothing opens on this machine's
+# screen. With config.yaml's `host: local` that host is this machine: the same commands, without ssh.
+#   tc up [ref] [name]        build the jar here (ref: "." this checkout, a worktree's name, a path with a /, or a commit), ship it,
+#                             start the container, tunnel its driver port to this Mac's localhost (TC_NET=host: on the host's
+#                             network, dialing the world at 127.0.0.1: an owner's World panel on a world without https)
+#   tc cmd "<line>" [name]    one AcademyDriver line; prints the reply
+#   tc shot <file> [name]     the game canvas's next frame, pulled back to <file> (wshot: TC_SHOT=wshot)
+#   tc login <user> <pass> [name]   make the account on dev if it is new (past the tutorial, in Lumbridge), type the
+#                             login on the title screen and wait for the game
+#   tc logout [name]          the Logout button; waits for the title screen, so the next login can follow
+#   tc agent <tool> '<json>'  a tool of dev's agent layer (login, setup, state_save, state_load, logout): the account's
+#                             state, set while the client is logged out
+#   tc ls                     what is up on the worlds' host
+#   tc down [name]            stop the container, close the tunnel, remove the instance's files from the worlds' host
+# At most MAX run at once, one per driver port; a name defaults to this checkout's directory name.
+# The client dials the dev world (dev; a config without one: its first world), or TC_WORLD=<a world of config.yaml>,
+# as config.py says (its address and ports), and agent and login use that world's agent layer on the world's own host.
+set -euo pipefail
+
+# ACADEMY_HOST (the machine the test clients run on, as ssh names it) and ACADEMY_REMOTE come from the environment
+# (client/justfile reads them from config.yaml)
+HOST="${ACADEMY_HOST:?set host in config.yaml (or ACADEMY_HOST) to the ssh name of the machine the test clients run on}"
+REMOTE="${ACADEMY_REMOTE:-~/osrs-academy}"; REMOTE="${REMOTE#\~/}/testclients"   # under the one remote root (ACADEMY_REMOTE), relative to the worlds' host user's home
+IMAGE="rs-testclient"
+PORTS="5331 5332 5333"            # the cap: one instance per port
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"   # the repository root: worktrees, and the default instance name per checkout
+STATE="/tmp/rs-testclient"        # this Mac: <name>.port, <name>.sock (the tunnel's control socket)
+mkdir -p "$STATE"
+cfg() { uv run -q --script "$REPO/deploy/config.py" "$@"; }
+if [ -z "${TC_WORLD:-}" ]; then
+    worlds=$(cfg get worlds)
+    if [[ " $worlds " == *" dev "* ]]; then TC_WORLD=dev; else TC_WORLD=${worlds%% *}; fi
+fi
+AGENT_HOST=$(cfg host "$TC_WORLD") || { echo "tc: no world '$TC_WORLD' in config.yaml (TC_WORLD names one)" >&2; exit 1; }
+[ "$AGENT_HOST" != local ] || AGENT_HOST=$HOST   # a world on config's own host
+TC_AGENT_PORT=$(cfg env "$TC_WORLD" | sed -n 's/^AGENT_PORT=//p')
+
+die() { echo "tc: $*" >&2; exit 1; }
+# a checkout without a config of its own (a worktree) never runs one here: its host would read as local
+[ "$HOST" != local ] || [ -f "$REPO/config.yaml" ] || [ -n "${RA_CONFIG:-}" ] || die "no config.yaml in this checkout: just setup makes one; from a worktree, just dev client <recipe>"
+# a command on a host, from its user's home (stdin passed on), and a path there as rsync names it: `local` is this machine
+run() { local h=$1; shift; if [ "$h" = local ]; then (cd "$HOME" && bash -c "$1"); else ssh "$h" "$1"; fi; }
+on() { run "$HOST" "$1"; }
+there() { if [ "$HOST" != local ]; then echo "$HOST:$1"; else case "$1" in /*) echo "$1" ;; *) echo "$HOME/$1" ;; esac; fi; }
+name_of() { local n="${1:-$(basename "$REPO")}"; [[ "$n" =~ ^[a-zA-Z0-9_-]+$ ]] || die "bad name '$n'"; echo "$n"; }
+
+# the instance's driver port: from the last up on this Mac, else from the container's label
+port_of() {
+    local n="$1" p=""
+    [ -f "$STATE/$n.port" ] && p=$(cat "$STATE/$n.port")
+    if [ -z "$p" ]; then
+        p=$(on "docker inspect -f '{{ index .Config.Labels \"rs-testclient.port\" }}' rs-testclient-$n" 2>/dev/null) || die "no test client '$n' (tc up)"
+        echo "$p" > "$STATE/$n.port"
+    fi
+    echo "$p"
+}
+
+tunnel() { # open the tunnel unless it is up
+    local n="$1" p="$2"
+    [ "$HOST" != local ] || return 0   # the driver port is this machine's own
+    ssh -S "$STATE/$n.sock" -O check "$HOST" 2>/dev/null && return 0
+    rm -f "$STATE/$n.sock"
+    ssh -M -S "$STATE/$n.sock" -fN -o ExitOnForwardFailure=yes -L "127.0.0.1:$p:127.0.0.1:$p" "$HOST" \
+        || die "could not forward localhost:$p to the worlds' host"
+}
+
+send() { # one driver line over the tunnel; prints the reply
+    local p="$1" line="$2" reply
+    exec 3<>"/dev/tcp/127.0.0.1/$p" || die "driver port $p does not answer"
+    printf '%s\n' "$line" >&3
+    IFS= read -r -t "${TC_TIMEOUT:-30}" reply <&3 || reply="err no reply"
+    exec 3<&- 3>&-
+    echo "$reply"
+}
+
+cmd_up() {
+    local ref="${1:-.}" src cleanup="" n p
+    if [ -d "$REPO/.worktrees/$ref" ] && [ "$ref" != "." ]; then src="$REPO/.worktrees/$ref"
+    elif [ "$ref" = "." ]; then src="$REPO"
+    elif [[ "$ref" == */* ]] && [ -d "$ref" ]; then src="$(cd "$ref" && pwd)"
+    else # a commit or branch: build it in a throwaway worktree
+        local sha; sha=$(git -C "$REPO" rev-parse --verify --short "$ref^{commit}") || die "'$ref' is not a worktree, a path or a commit"
+        src="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/../.worktrees/tc-build-$sha"
+        git -C "$REPO" worktree add -f --detach "$src" "$sha" >/dev/null
+        cleanup="$src"
+    fi
+    n=$(name_of "${2:-$( [ "$ref" = "." ] && basename "$REPO" || basename "$src" )}")
+    # built on the worlds' host in a JDK container (no JDK on this machine); the jar comes back to stage
+    echo "tc: building $src on $HOST"
+    local b="$REMOTE/build-$n"
+    on "mkdir -p $b $REMOTE/.m2" && rsync -a --delete --exclude target/ "$src/client/" "$(there "$b/")" || die "copying the client to $HOST failed"
+    # the commit the jar is built from, which a bug report names (AcademyBugReport)
+    on "echo '$(git -C "$src" rev-parse --short HEAD)$(git -C "$src" diff --quiet HEAD -- client || echo -dirty)' > $b/src/main/resources/academy-build.txt"
+    # the worlds' login key's public half (AcademyLoginKey), as `just client build` stamps it
+    on "echo '$(uv run -q --script "$REPO/deploy/config.py" get login_modulus)' > $b/src/main/resources/academy-login-key.txt"
+    # as the worlds' host's user, so the build's files stay removable; the Maven repository is kept across builds in .m2 (the
+    # image's entrypoint, which wants a root-owned ~/.m2, is skipped)
+    on "cd $b && docker run --rm -u \$(id -u):\$(id -g) -e HOME=/tmp -e MAVEN_CONFIG= --entrypoint mvn -v \$PWD:/c -v \$HOME/$REMOTE/.m2:/m2 -w /c \
+        maven:3.9-eclipse-temurin-11 -q -B -Dmaven.repo.local=/m2/repository -DskipTests package" || die "the build failed"
+    mkdir -p "$src/client/target"
+    rsync -a "$(there "$b/target/client-1.0.0.jar")" "$src/client/target/" || die "fetching the build failed"
+
+    # the client as the install has it: the jar, sprites, the title art, the world's config
+    local stage; stage=$(mktemp -d)
+    cp "$src/client/target/client-1.0.0.jar" "$stage/client.jar"
+    cfg client "$TC_WORLD" > "$stage/config.json"   # the world's own address and ports
+    # on this machine the container joins the world's own network and dials it by name: a world bound to loopback
+    # (the example config) answers no container otherwise
+    local net="" hostenv=""
+    if [ "$HOST" = local ]; then
+        net="academy-${TC_WORLD}_default"
+        # and its agent layer (the owner's World panel, the co-pilot tab) by the same name
+        sed -i.bak -E -e "s/\"(ip_address|ip_management)\": \"[^\"]*\"/\"\\1\": \"academy-$TC_WORLD-server-1\"/g" \
+            -e "s#\"(orb_url|copilot_url)\": \"http://[^:\"]*:#\"\\1\": \"http://academy-$TC_WORLD-server-1:#g" "$stage/config.json" && rm -f "$stage/config.json.bak"
+    elif [ "${TC_NET:-}" = host ]; then
+        # TC_NET=host: the container shares the worlds' host's network and dials the world at 127.0.0.1, as a client on
+        # that machine would; the owner's World panel needs it (the client POSTs an owner's login only over https or to
+        # loopback, and a world without a domain has no https). Its driver then listens on the host's loopback at the slot's port
+        net=host; hostenv="-e TC_PORT=\$p -e TC_BIND=127.0.0.1"
+        sed -i.bak -E -e "s/\"(ip_address|ip_management)\": \"[^\"]*\"/\"\\1\": \"127.0.0.1\"/g" \
+            -e "s#\"(orb_url|copilot_url)\": \"http://[^:\"]*:#\"\\1\": \"http://127.0.0.1:#g" "$stage/config.json" && rm -f "$stage/config.json.bak"
+    fi
+    cp -R "$src/client/sprites" "$stage/sprites"
+    mkdir -p "$stage/title"
+    # the title art is not in the repo; without it the login box is drawn plain. Never the saved login.
+    cp "$HERE/../title/"*.png "$HERE/../title/sprites.json" "$stage/title/"   # client/title
+    [ -n "$cleanup" ] && git -C "$REPO" worktree remove --force "$cleanup"
+
+    echo "tc: image"
+    # ustar, no xattrs: a legacy docker builder (no buildx) refuses macOS tar's pax headers and provenance xattr
+    tar --no-xattrs --format ustar -C "$HERE" -cf - Dockerfile entrypoint.sh | on "docker build -q -t $IMAGE - >/dev/null"
+    on "docker inspect rs-testclient-$n >/dev/null 2>&1" && die "'$n' is already up (tc down $n, or another name)"
+    echo "tc: shipping to $HOST:$REMOTE/$n"
+    on "mkdir -p $REMOTE/$n/client $REMOTE/$n/home $REMOTE/$n/shots"
+    rsync -a --delete "$stage/" "$(there "$REMOTE/$n/client/")"
+    rm -rf "$stage"
+
+    # a port is the slot: docker refuses a published port that is taken, so two ups cannot share one
+    p=$(on "bash -s -- $n ${TC_SIZE:-1024x768} $(printf '%q' "${TC_JAVA_OPTS:-}")" <<EOF
+set -u
+n=\$1; size=\$2; opts=\${3:-}
+for p in $PORTS; do
+    if docker run -d --name rs-testclient-\$n --label rs-testclient.port=\$p --user \$(id -u):\$(id -g) \
+        --cpus 2 --memory 2g ${net:+--network $net }$hostenv -e TC_SIZE=\$size -e TC_JAVA_OPTS="\$opts" -p 127.0.0.1:\$p:5301 -v \$HOME/$REMOTE/\$n:/work $IMAGE >/dev/null 2>&1; then
+        echo \$p; exit 0
+    fi
+    docker rm -f rs-testclient-\$n >/dev/null 2>&1
+done
+exit 1
+EOF
+    ) || { on "rm -rf $REMOTE/$n"; die "all of ports $PORTS are in use: $(on "docker ps --filter label=rs-testclient.port --format '{{.Names}}'" | tr '\n' ' ')(tc down one)"; }
+    echo "$p" > "$STATE/$n.port"
+    tunnel "$n" "$p"
+
+    # ready when the cache has loaded and the login screen is up (gameState 10)
+    local state="" i
+    for i in $(seq 180); do
+        state=$(TC_TIMEOUT=5 send "$p" "field client.gameState" 2>/dev/null || true)
+        [ "$state" = "10" ] && break
+        sleep 1
+    done
+    [ "$state" = "10" ] || die "'$n' did not reach the login screen (gameState '$state'): docker logs rs-testclient-$n on $HOST"
+    local size="${TC_SIZE:-1024x768}"
+    [ "$size" = "1024x768" ] || send "$p" "resize ${size%x*} ${size#*x}" >/dev/null
+    echo "tc: '$n' is at the login screen; driver on localhost:$p"
+}
+
+cmd_cmd() {
+    local n; n=$(name_of "${2:-}"); local p; p=$(port_of "$n")
+    tunnel "$n" "$p"
+    send "$p" "$1"
+}
+
+cmd_shot() {
+    local out="$1" n; n=$(name_of "${2:-}"); local p; p=$(port_of "$n")
+    tunnel "$n" "$p"
+    local f="shot-$$-$RANDOM.png" reply
+    reply=$(send "$p" "${TC_SHOT:-shot} /work/shots/$f")
+    [[ "$reply" == ok* ]] || die "$reply"
+    rsync -a "$(there "$REMOTE/$n/shots/$f")" "$out"
+    on "rm -f $REMOTE/$n/shots/$f"
+    echo "$reply $out"
+}
+
+cmd_agent() { # the world's agent layer (MCP on its own host, with that host's operator token, read there): prints the tool's reply
+    printf '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"%s","arguments":%s}}' "$1" "${2:-{\}}" \
+        | run "$AGENT_HOST" "curl -s -m 150 -X POST -H 'Content-Type: application/json' -H \"X-Academy-Token: \$(grep '^OPERATOR_TOKEN=' $REMOTE/../secrets.env | cut -d= -f2-)\" -d @- localhost:$TC_AGENT_PORT/mcp"
+    echo
+}
+
+cmd_logout() {
+    local n; n=$(name_of "${1:-}"); local p; p=$(port_of "$n")
+    tunnel "$n" "$p"
+    send "$p" "logout" >/dev/null
+    local state="" i
+    for i in $(seq 30); do
+        state=$(send "$p" "field client.gameState")
+        [ "$state" = "10" ] && return 0
+        sleep 1
+    done
+    die "logout did not reach the title screen (gameState $state): in combat, the world holds a player for ten seconds"
+}
+
+cmd_login() {
+    local user="$1" pass="$2" n; n=$(name_of "${3:-}"); local p; p=$(port_of "$n")
+    tunnel "$n" "$p"
+    [ "$(send "$p" "field client.gameState")" = "10" ] || die "'$n' is not at the login screen"
+    # a new name through the agent layer first: it is registered past the tutorial; an agent-held login is released
+    local made; made=$(cmd_agent login "{\"username\":\"$user\",\"password\":\"$pass\"}")
+    [[ "$made" == *'"isError":false'* ]] || die "dev would not log '$user' in: $made"
+    # a world served on the LAN takes the character from the login's key
+    local key; key=$(printf '%s' "$made" | python3 -c 'import sys, json; print(json.loads(json.load(sys.stdin)["result"]["content"][0]["text"]).get("key", ""))')
+    cmd_agent logout "{\"player\":\"$user\",\"key\":\"$key\"}" >/dev/null
+    # the login box, whatever it shows (Welcome back, a remembered name): back to the Welcome box (AcademyLogin.WELCOME), then
+    # Existing User opens an empty form (caret on the name); Enter moves to the password, Enter again logs in
+    local w h; w=$(send "$p" "field GameShell.canvasWidth"); h=$(send "$p" "field GameShell.canvasHeight")
+    local oy=$(( h / 2 - 251 )); [ "$oy" -lt 0 ] && oy=0
+    send "$p" "setint AcademyLogin.screen 0" >/dev/null
+    send "$p" "click $(( w / 2 - 383 + 463 )) $(( oy + 290 ))" >/dev/null
+    sleep 0.3
+    send "$p" "type $user" >/dev/null
+    send "$p" "key 10 10" >/dev/null
+    sleep 0.3
+    send "$p" "type $pass" >/dev/null
+    send "$p" "key 10 10" >/dev/null
+    local state="" i picked=""
+    for i in $(seq 150); do
+        state=$(send "$p" "field client.gameState")
+        [ "$state" = "30" ] && break
+        # the world keeps a player a moment after the agent's logout: press Login again
+        if [ "$state" = "10" ] && [[ "$(send "$p" "field AcademyLogin.status")" == *"already logged in"* ]]; then
+            send "$p" "click $(( w / 2 - 383 + 303 )) $(( oy + 318 ))" >/dev/null
+        fi
+        # the form signs the account in and lists its characters (AcademyLogin.CHARS): a click on the first row chooses it,
+        # then Welcome back's button (AcademyLogin.BACK) plays it
+        if [ "$state" = "10" ]; then
+            case "$(send "$p" "field AcademyLogin.screen")" in
+                5) send "$p" "click $(( w / 2 - 100 )) $(( oy + 232 ))" >/dev/null; picked=1 ;;
+                3) [ -z "$picked" ] || send "$p" "click $(( w / 2 - 16 )) $(( oy + 266 ))" >/dev/null ;;
+            esac
+        fi
+        sleep 1
+    done
+    [ "$state" = "30" ] || die "login did not reach the game (gameState $state, status: $(send "$p" "field AcademyLogin.status"))"
+    echo "tc: '$user' is in the game on '$n'"
+}
+
+cmd_ls() {
+    on "docker ps -a --filter label=rs-testclient.port --format '{{.Names}}\tport {{.Label \"rs-testclient.port\"}}\t{{.Status}}'"
+}
+
+cmd_down() {
+    local n; n=$(name_of "${1:-}")
+    [ "$HOST" = local ] || ssh -S "$STATE/$n.sock" -O exit "$HOST" 2>/dev/null || true
+    rm -f "$STATE/$n.sock" "$STATE/$n.port"
+    on "docker rm -f rs-testclient-$n >/dev/null 2>&1; rm -rf $REMOTE/$n; rmdir $REMOTE 2>/dev/null; echo \"tc: '$n' is down\""
+}
+
+sub="${1:-}"; shift || true
+case "$sub" in
+    up) cmd_up "$@" ;;
+    cmd) cmd_cmd "$@" ;;
+    shot) cmd_shot "$@" ;;
+    login) cmd_login "$@" ;;
+    logout) cmd_logout "$@" ;;
+    agent) cmd_agent "$@" ;;
+    ls) cmd_ls ;;
+    down) cmd_down "$@" ;;
+    *) sed -n '2,14p' "$0"; exit 1 ;;
+esac

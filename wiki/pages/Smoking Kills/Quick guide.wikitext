@@ -1,0 +1,365 @@
+{{Academy note|A step guide for this world, written from its quest code (Sumona and the well, the Ali Cat, Catolax's tomb in the ruins of Ullek, the masked earmuffs, the mighty banshees and the Banshee Mistress) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/smoking-kills",
+  "name": "Smoking Kills",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SmokingKills, SmokingKillsListeners, SmokingKillsDialogues and SmokingKillsNPCs (stages from the cache's varbit 4764; ids and tiles from this world's cache and map; the walkthrough from the 2009 wiki snapshot; dialogue from the RuneScape wiki transcript)",
+  "requirements": {
+    "notes": "Combat level 85. Skeletons out of melee reach in the tomb, two mummy warriors (level 54), mighty banshees (level 90) and the Banshee Mistress (level 111) with four insectoid assassins (level 141).",
+    "quests": [
+      "The Restless Ghost",
+      "Icthlarin's Little Helper"
+    ],
+    "skills": {
+      "Slayer": 35,
+      "Crafting": 25
+    },
+    "items": [
+      {
+        "item": "Catspeak amulet",
+        "id": 4677
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552
+      },
+      {
+        "item": "Earmuffs",
+        "id": 4166
+      },
+      {
+        "item": "Face mask",
+        "id": 4164
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sumona in her house in the north of Pollnivneach, with no cat following you, and agree to rescue her sister.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Sumona",
+        "x": 3358,
+        "y": 2993,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Certainly, I can help."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "well",
+      "text": "Try to climb down the well in the middle of Pollnivneach. A stray cat stops you.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "name": "Well",
+        "x": 3358,
+        "y": 2971,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "alicat",
+      "text": "Wearing a catspeak amulet, talk to the Ali Cat beside the well. It sends you to Catolax's tomb.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "name": "Ali Cat",
+        "x": 3360,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Catspeak amulet",
+          "id": 4677,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "ullek",
+      "text": "Go to the ruins of Ullek, east of the Agility Pyramid: through the swamp south-east of the pyramid, up the fallen pillar to the plateau, and search the sealed door of the first tomb on the left. Bring a cat, the catspeak and ghostspeak amulets, and ranged or magic attacks.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Sealed door",
+        "x": 3404,
+        "y": 2839,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "tomb",
+      "text": "In the tomb: search the tomb by the entrance for a steel pickaxe; with your cat following and the catspeak amulet on, search a holey wall, then search it again to step through to a side room. Destroy the broken door (four blows), search each Wall before the odd markings and hurry past, kill the two skeletons and two zombies in the far room with protection prayers off, kill the mummy warrior that rises and take its key, open the locked door and pull the lever. Do the other side the same way. Then talk to Catolax by the sarcophagus in the north room, wearing a ghostspeak amulet.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Catolax",
+        "x": 3488,
+        "y": 9258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "West side: ranged skeletons on the ledge, the ranged path key, lever at 3480,9260. East side: magic skeletons, the magic path key, lever at 3495,9260. Each lever disarms half of the middle path.",
+      "expect": {
+        "stage": 40
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "text": "Use the earmuffs on the face mask (25 Crafting) for masked earmuffs.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Masked earmuffs",
+            "id": 13277
+          }
+        ]
+      },
+      "action": {
+        "use": "Earmuffs",
+        "on": "Face mask"
+      },
+      "items": [
+        {
+          "item": "Earmuffs",
+          "id": 4166
+        },
+        {
+          "item": "Face mask",
+          "id": 4164
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Masked earmuffs",
+            "id": 13277
+          }
+        ]
+      }
+    },
+    {
+      "id": "make",
+      "text": "Wear the masked earmuffs and climb down the well in Pollnivneach.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Well",
+        "x": 3358,
+        "y": 2971,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "items": [
+        {
+          "item": "Masked earmuffs",
+          "id": 13277,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "banshee",
+      "text": "Kill mighty banshees north of the well bottom until one drops a banshee voice, and pick it up.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Banshee voice",
+            "id": 13276
+          }
+        ]
+      },
+      "target": {
+        "name": "Mighty banshee",
+        "x": 3355,
+        "y": 9420,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Mighty banshee",
+        "id": 7786,
+        "x": 3355,
+        "y": 9420,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Banshee voice",
+              "id": 13276
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Banshee voice",
+            "id": 13276
+          }
+        ]
+      },
+      "note": "Each has an even chance to drop the voice while you need it; keep the masked earmuffs on."
+    },
+    {
+      "id": "voice",
+      "text": "Kill mighty banshees north of the well bottom until one drops a banshee voice, then pass the wavering mystic barrier at the north end of their chamber. Do not take the dark stairs to the west.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Wavering mystic barrier",
+        "x": 3355,
+        "y": 9428,
+        "z": 0
+      },
+      "action": {
+        "option": "Pass"
+      },
+      "note": "Keep the masked earmuffs on: the air is smoke and the banshees scream.",
+      "expect": {
+        "stage": 70
+      },
+      "items": [
+        {
+          "item": "Banshee voice",
+          "id": 13276
+        }
+      ]
+    },
+    {
+      "id": "mistress",
+      "text": "Kill the Banshee Mistress (level 111). Protect from Melee at first; when she shouts 'Minions, assist me!' at half health, four assassins shoot for up to 18 each: switch to Protect from Missiles. A death in this chamber during the fight costs nothing; pass the barrier again to restart it.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Banshee mistress",
+        "x": 3358,
+        "y": 9435,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 80
+      },
+      "route": [
+        {
+          "text": "Pass the wavering mystic barrier again: the Banshee mistress and her assassins wait beyond it.",
+          "target": {
+            "name": "Wavering mystic barrier",
+            "x": 3355,
+            "y": 9428,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass"
+          },
+          "done": {
+            "near": {
+              "npc": "Banshee mistress",
+              "radius": 15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "text": "Return to Sumona with no cat following you.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Sumona",
+        "x": 3358,
+        "y": 2993,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "well",
+    "alicat",
+    "ullek",
+    "tomb",
+    "combine",
+    "make",
+    "banshee",
+    "voice",
+    "mistress",
+    "finish"
+  ],
+  "differences": "The broken walls of the tomb are each player's own, so a holey wall is searched again to step through it. The dart walls stay quiet for thirty ticks after their wall is searched. The guardians of the lower level are fought in the dungeon's second copy of each cave."
+}
+</questhelper>
+
+[[Category:Quick guides]]

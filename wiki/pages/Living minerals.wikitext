@@ -1,0 +1,8 @@
+{{Academy note|September 2009's living minerals, as the wiki gave them in 2010.}}
+'''Living minerals''' are the bait for [[rocktail]]. They stack, and they can be traded.
+
+'''Where to get them''': mined from the remains of Living Rock Creatures in the [[Living Rock Caverns]], as below, or bought on the [[Grand Exchange]].
+
+Mine them from the remains a Living Rock Creature leaves when it dies in the [[Living Rock Caverns]]: 73 [[Mining]], 5 to 24 minerals and {{XP here|25|Mining}} xp a time. The killer can mine the remains at once; anyone else can after a minute.
+
+[[Category:Academy pages]] [[Category:Fishing]] [[Category:Mining]]

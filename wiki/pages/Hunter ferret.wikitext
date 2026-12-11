@@ -1,0 +1,38 @@
+{{Academy note|The hunter ferret's room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''hunter ferret''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A ferret runs about the room, and the doors open when it is caught: in a trap, or by hand.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* The '''Ferret''', which takes a step every other tick: away from the nearest player when one is within three tiles, and any way it likes otherwise.
+* '''Dry branches''' to chop.
+
+== Solving it ==
+'''With a trap'''
+# ''Chop'' the dry branches with a hatchet you can use, for '''Dry logs'''.
+# ''Make-trap'' on the logs with a knife: "You make a simple trap."
+# Stand on a clear tile and ''Lay'' the '''Simple trap''': it is laid under you.
+# Drive the ferret toward it by walking up behind it. When the ferret steps onto the trap, the trap springs and holds it.
+# ''Pick-up'' the sprung trap: "You catch the ferret, and you hear a click. All the doors in the room are now unlocked."
+'''By hand'''
+# ''Catch'' the ferret. One try in three takes it, and the room is solved at once.
+
+== What can go wrong ==
+* A catch by hand that fails: "The ferret bites you and wriggles free." It costs a twentieth of your maximum life points.
+* "You can't lay a trap here.": something already stands on your tile.
+* A trap laid in the wrong place is not lost: ''Dismantle'' it to take it back.
+* Making the trap needs no level, but laying it and catching by hand both need the room's Hunter level.
+
+== Skills and experience ==
+* '''Woodcutting''' to chop the branches; '''Hunter''' to lay the trap and to catch by hand. Taking the ferret from the sprung trap asks no level and gives Hunter experience too.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* No step here has a chance to fail but the catch by hand, which is one in three whatever your level.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Coloured ferrets]]
+* [[Fishing ferret]]
+* [[Pondskaters]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

@@ -1,0 +1,39 @@
+# What is ignored everywhere in the tree. A folder's own build output and run state are in its own .gitignore
+# (server/, client/, ios/, wiki/, research/*).
+
+# OS and editors
+.DS_Store
+.idea/
+**/*.iml
+**/*.swp
+**/*.swo
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# secrets (on the host; never here)
+/.env
+/*.env
+db.password
+*.token
+*.pem
+
+# this machine's configs (`just setup` makes config.yaml from config.example.yaml; config.aws.yaml is the public
+# host's), the residents `just residents add` wrote, and the client's config of `just play`
+/config.yaml
+/config.aws.yaml
+/residents.yaml
+/client/config.local.json
+
+# worktrees, the coding agent's and the design tools' files, the browser tool's screenshots and logs
+/.worktrees/
+/.claude/
+/.impeccable/
+/.playwright-mcp/
+
+# bug reports copied from the worlds for triage (just bugs fetch <n>), and cache dumps
+/bugreports/
+/out/

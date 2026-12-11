@@ -1,0 +1,61 @@
+# The research half (README.md), from the repository root: `just research <recipe>`, and each folder's own recipes:
+# `just research rl eval jad`, `just research agents play woodcutting-10`, `just research orb build`. It needs uv, Rust
+# (the kernel), torch (rl's tests) and node (the orb); the server half needs none of it, and takes what it runs from
+# here as published images (`just research publish`).
+set positional-arguments
+set no-exit-message
+cfg := "uv run -q --script ../deploy/config.py"
+
+[private]
+default:
+    @echo "The research half (research/README.md): the RL environment and its released model (rl), the playing agents"
+    @echo "(agents), the guide harness and the spectator site (orb). From the repository root: just research <recipe>;"
+    @echo "a folder's own: just research rl, just research agents, just research orb"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# (the gate, `just test`, runs this where config.yaml's research is on; the kernel's own tests run on its test_host)
+# rl's, the harness's and the agents' tests, then the fast kernel's against the server's golden files
+test:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    step() { local name=$1; shift; local t=$(date +%s); "$@" || { echo "research: $name failed"; exit 1; }; echo "research: $name $(( $(date +%s) - t )) s"; }
+    step rl sh -c 'cd rl && uv run -q pytest -q'
+    step harness sh -c 'cd harness && uv run -q pytest -q'
+    step agents sh -c 'cd agents && env -u JUST_JUSTFILE just test'
+    h=$({{cfg}} get test_host)
+    if [ "$h" = local ]; then echo "research: the kernel's tests run on config.yaml's test_host (cargo there): none here"; exit 0; fi
+    # the kernel and the golden files it replays (server/src/test/kernel-golden: research/rl/kernel/tests/golden links
+    # to them) in the test host's copy of this checkout, laid out as the repo; its build output there is kept
+    R=$({{cfg}} get data_dir); name=$(basename "$(cd .. && pwd)"); d=${R#\~/}/compile/$name
+    ssh "$h" "mkdir -p $R/compile/$name/research/rl $R/compile/$name/server/src/test" &&
+      rsync -a --delete --exclude target rl/kernel "$h:$d/research/rl/" &&
+      rsync -a --delete ../server/src/test/kernel-golden "$h:$d/server/src/test/" || exit 1
+    cs=$({{cfg}} get test_cpuset)  # off the cores of worlds that run on the same host
+    step kernel ssh "$h" "cd $R/compile/$name/research/rl/kernel && ${cs:+taskset -c $cs} cargo test --release -q 2>&1 | grep -E '^test result|^error|FAILED|panicked'; exit \${PIPESTATUS[0]}"
+
+# (deploy/publish.sh: built on the host, or on build_host and pushed to config.yaml's registry; `--help rl`: the plan only)
+# one of the images the server half runs: `just research publish rl` (the RL servers), `agents` (the residents), `orb` (/live)
+publish *args:
+    @../deploy/publish.sh "$@"
+
+# (config.yaml's `rl: true`: the seat and fight servers and the Duel Arena's champions' wall, from the released model on
+# the CPU; deploy/README.md, The RL services. The model comes from the release; the academy-rl image is the one
+# deploy/published.json pins, or without a registry built from this tree's rl/ on the host)
+# the RL services on config.yaml's worlds, then `just up`: `just research enable rl`
+enable what="":
+    @[ "{{what}}" = rl ] || { echo "usage: just research enable rl   (the RL services on config.yaml's worlds: the seat, fight and wall servers)"; exit 2; }
+    @[ -f ../config.yaml ] || [ -n "${RA_CONFIG:-}" ] || { echo "no config.yaml in this checkout: just setup makes one"; exit 1; }
+    {{cfg}} set rl true
+    cd .. && env -u JUST_JUSTFILE just up
+
+# the RL environment and its released model: `just research rl setup`, `just research rl eval jad`
+rl *args:
+    @../deploy/folder.sh "research rl" rl "$@"
+
+# the playing agents: `just research agents play woodcutting-10`
+agents *args:
+    @../deploy/folder.sh "research agents" agents "$@"
+
+# the spectator site's renderer: `just research orb build`
+orb *args:
+    @../deploy/folder.sh "research orb" orb "$@"

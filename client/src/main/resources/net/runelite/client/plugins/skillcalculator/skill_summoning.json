@@ -1,0 +1,455 @@
+{
+ "bonuses": [],
+ "actions": [
+  {
+   "name": "Spirit wolf pouch",
+   "level": 1,
+   "xp": 4.8,
+   "icon": 12047
+  },
+  {
+   "name": "Dreadfowl pouch",
+   "level": 4,
+   "xp": 9.3,
+   "icon": 12043
+  },
+  {
+   "name": "Spirit spider pouch",
+   "level": 10,
+   "xp": 12.6,
+   "icon": 12059
+  },
+  {
+   "name": "Thorny snail pouch",
+   "level": 13,
+   "xp": 12.6,
+   "icon": 12019
+  },
+  {
+   "name": "Granite crab pouch",
+   "level": 16,
+   "xp": 21.6,
+   "icon": 12009
+  },
+  {
+   "name": "Spirit mosquito pouch",
+   "level": 17,
+   "xp": 46.5,
+   "icon": 12778
+  },
+  {
+   "name": "Desert wyrm pouch",
+   "level": 18,
+   "xp": 31.2,
+   "icon": 12049
+  },
+  {
+   "name": "Spirit scorpion pouch",
+   "level": 19,
+   "xp": 83.2,
+   "icon": 12055
+  },
+  {
+   "name": "Spirit tz-kih pouch",
+   "level": 22,
+   "xp": 96.8,
+   "icon": 12808
+  },
+  {
+   "name": "Albino rat pouch",
+   "level": 23,
+   "xp": 202.4,
+   "icon": 12067
+  },
+  {
+   "name": "Spirit kalphite pouch",
+   "level": 25,
+   "xp": 220.0,
+   "icon": 12063
+  },
+  {
+   "name": "Compost mound pouch",
+   "level": 28,
+   "xp": 49.8,
+   "icon": 12091
+  },
+  {
+   "name": "Giant chinchompa pouch",
+   "level": 29,
+   "xp": 255.2,
+   "icon": 12800
+  },
+  {
+   "name": "Vampire bat pouch",
+   "level": 31,
+   "xp": 136.0,
+   "icon": 12053
+  },
+  {
+   "name": "Honey badger pouch",
+   "level": 32,
+   "xp": 140.8,
+   "icon": 12065
+  },
+  {
+   "name": "Beaver pouch",
+   "level": 33,
+   "xp": 57.6,
+   "icon": 12021
+  },
+  {
+   "name": "Void ravager pouch",
+   "level": 34,
+   "xp": 59.6,
+   "icon": 12818
+  },
+  {
+   "name": "Void shifter pouch",
+   "level": 34,
+   "xp": 59.6,
+   "icon": 12814
+  },
+  {
+   "name": "Void spinner pouch",
+   "level": 34,
+   "xp": 59.6,
+   "icon": 12780
+  },
+  {
+   "name": "Void torcher pouch",
+   "level": 34,
+   "xp": 59.6,
+   "icon": 12798
+  },
+  {
+   "name": "Bronze minotaur pouch",
+   "level": 36,
+   "xp": 316.8,
+   "icon": 12073
+  },
+  {
+   "name": "Bull ant pouch",
+   "level": 40,
+   "xp": 52.8,
+   "icon": 12087
+  },
+  {
+   "name": "Macaw pouch",
+   "level": 41,
+   "xp": 72.4,
+   "icon": 12071
+  },
+  {
+   "name": "Evil turnip pouch",
+   "level": 42,
+   "xp": 184.8,
+   "icon": 12051
+  },
+  {
+   "name": "Sp. cockatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12095
+  },
+  {
+   "name": "Sp. coraxatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12105
+  },
+  {
+   "name": "Sp. guthatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12097
+  },
+  {
+   "name": "Sp. pengatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12103
+  },
+  {
+   "name": "Sp. saratrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12099
+  },
+  {
+   "name": "Sp. vulatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12107
+  },
+  {
+   "name": "Sp. zamatrice pouch",
+   "level": 43,
+   "xp": 75.2,
+   "icon": 12101
+  },
+  {
+   "name": "Pyrelord pouch",
+   "level": 46,
+   "xp": 202.4,
+   "icon": 12816
+  },
+  {
+   "name": "Iron minotaur pouch",
+   "level": 46,
+   "xp": 404.8,
+   "icon": 12075
+  },
+  {
+   "name": "Magpie pouch",
+   "level": 47,
+   "xp": 83.2,
+   "icon": 12041
+  },
+  {
+   "name": "Bloated leech pouch",
+   "level": 49,
+   "xp": 215.2,
+   "icon": 12061
+  },
+  {
+   "name": "Spirit terrorbird pouch",
+   "level": 52,
+   "xp": 68.4,
+   "icon": 12007
+  },
+  {
+   "name": "Spirit jelly pouch",
+   "level": 55,
+   "xp": 484.0,
+   "icon": 12027
+  },
+  {
+   "name": "Ibis pouch",
+   "level": 56,
+   "xp": 98.8,
+   "icon": 12531
+  },
+  {
+   "name": "Steel minotaur pouch",
+   "level": 56,
+   "xp": 492.8,
+   "icon": 12077
+  },
+  {
+   "name": "Spirit graahk pouch",
+   "level": 57,
+   "xp": 501.6,
+   "icon": 12810
+  },
+  {
+   "name": "Spirit kyatt pouch",
+   "level": 57,
+   "xp": 501.6,
+   "icon": 12812
+  },
+  {
+   "name": "Spirit larupia pouch",
+   "level": 57,
+   "xp": 501.6,
+   "icon": 12784
+  },
+  {
+   "name": "Karam. overlord pouch",
+   "level": 58,
+   "xp": 510.4,
+   "icon": 12023
+  },
+  {
+   "name": "Smoke devil pouch",
+   "level": 61,
+   "xp": 268.0,
+   "icon": 12085
+  },
+  {
+   "name": "Spirit cobra pouch",
+   "level": 63,
+   "xp": 276.8,
+   "icon": 12015
+  },
+  {
+   "name": "Stranger plant pouch",
+   "level": 64,
+   "xp": 281.6,
+   "icon": 12045
+  },
+  {
+   "name": "Barker toad pouch",
+   "level": 66,
+   "xp": 87.0,
+   "icon": 12123
+  },
+  {
+   "name": "Mithril minotaur pouch",
+   "level": 66,
+   "xp": 580.8,
+   "icon": 12079
+  },
+  {
+   "name": "War tortoise pouch",
+   "level": 67,
+   "xp": 58.6,
+   "icon": 12031
+  },
+  {
+   "name": "Bunyip pouch",
+   "level": 68,
+   "xp": 119.2,
+   "icon": 12029
+  },
+  {
+   "name": "Fruit bat pouch",
+   "level": 69,
+   "xp": 121.2,
+   "icon": 12033
+  },
+  {
+   "name": "Ravenous locust pouch",
+   "level": 70,
+   "xp": 132.0,
+   "icon": 12820
+  },
+  {
+   "name": "Arctic bear pouch",
+   "level": 71,
+   "xp": 93.2,
+   "icon": 12057
+  },
+  {
+   "name": "Phoenix pouch",
+   "level": 72,
+   "xp": 93.2,
+   "icon": 14623
+  },
+  {
+   "name": "Obsidian golem pouch",
+   "level": 73,
+   "xp": 642.4,
+   "icon": 12792
+  },
+  {
+   "name": "Granite lobster pouch",
+   "level": 74,
+   "xp": 325.6,
+   "icon": 12069
+  },
+  {
+   "name": "Praying mantis pouch",
+   "level": 75,
+   "xp": 329.6,
+   "icon": 12011
+  },
+  {
+   "name": "Forge regent pouch",
+   "level": 76,
+   "xp": 134.0,
+   "icon": 12782
+  },
+  {
+   "name": "Adamant minotaur pouch",
+   "level": 76,
+   "xp": 668.8,
+   "icon": 12081
+  },
+  {
+   "name": "Talon beast pouch",
+   "level": 77,
+   "xp": 1015.2,
+   "icon": 12794
+  },
+  {
+   "name": "Giant ent pouch",
+   "level": 78,
+   "xp": 136.8,
+   "icon": 12013
+  },
+  {
+   "name": "Fire titan pouch",
+   "level": 79,
+   "xp": 695.2,
+   "icon": 12802
+  },
+  {
+   "name": "Ice titan pouch",
+   "level": 79,
+   "xp": 695.2,
+   "icon": 12806
+  },
+  {
+   "name": "Moss titan pouch",
+   "level": 79,
+   "xp": 695.2,
+   "icon": 12804
+  },
+  {
+   "name": "Hydra pouch",
+   "level": 80,
+   "xp": 140.8,
+   "icon": 12025
+  },
+  {
+   "name": "Spirit dagannoth pouch",
+   "level": 83,
+   "xp": 364.8,
+   "icon": 12017
+  },
+  {
+   "name": "Lava titan pouch",
+   "level": 83,
+   "xp": 730.4,
+   "icon": 12788
+  },
+  {
+   "name": "Swamp titan pouch",
+   "level": 85,
+   "xp": 373.6,
+   "icon": 12776
+  },
+  {
+   "name": "Rune minotaur pouch",
+   "level": 86,
+   "xp": 756.8,
+   "icon": 12083
+  },
+  {
+   "name": "Unicorn stallion pouch",
+   "level": 88,
+   "xp": 154.4,
+   "icon": 12039
+  },
+  {
+   "name": "Geyser titan pouch",
+   "level": 89,
+   "xp": 783.2,
+   "icon": 12786
+  },
+  {
+   "name": "Wolpertinger pouch",
+   "level": 92,
+   "xp": 404.8,
+   "icon": 12089
+  },
+  {
+   "name": "Iron titan pouch",
+   "level": 95,
+   "xp": 417.6,
+   "icon": 12822
+  },
+  {
+   "name": "Pack yak pouch",
+   "level": 96,
+   "xp": 422.4,
+   "icon": 12093
+  },
+  {
+   "name": "Steel titan pouch",
+   "level": 99,
+   "xp": 435.2,
+   "icon": 12790
+  }
+ ]
+}

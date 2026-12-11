@@ -1,0 +1,4 @@
+# The compiler the kernel is built and tested with (the RL host's): 1.81 or later, where a panic reaching an
+# extern "C" fn aborts instead of unwinding into its caller. rustup reads this from the crate's folder.
+[toolchain]
+channel = "1.100.1"

@@ -1,0 +1,2120 @@
+{{Academy note|A step guide for this world, written from its quest code (the examiners, the curator's letter, the students and their exams, the panning point, the digs, the winches, Doug Deeping, the chemicals and the hidden cavern) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-dig-site",
+  "name": "The Dig Site",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with an account given the guide's items and all skills 99 by the dev fixture, started by the examiner: the letter, the curator and the way out of the museum, the three students and their skull (stolen by hand, three tries), teddy and cup (tea, tray, one pan), the three exams, the talisman (trowelled by hand, five digs), the invitation, both winches, the bricks, Doug Deeping, the chest, the expert twice, the barrel, the chemicals, the root, the compound, the blast, the tablet and the hand-in. While the guide was being corrected the account tied both ropes to the same winch and the fixture gave it a third rope, and its spare chest key was spent once on the chest before searching.",
+  "source": "2009scape's TheDigSite, TheDigSiteListeners, ExaminerDialogue, StudentsDialogue, PanningGuideDialogue, ArchaeologicalExpertListener, DigsiteWorkmanDialogue, DougDeepingDialogue and CuratorHaigHalenDialogue (stages 0-11, 100; the student, panning and winch attributes); the 2009-02-01 wiki walkthrough; places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Cup of tea",
+        "id": 712
+      },
+      {
+        "item": "Opal",
+        "id": 1609
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "count": 2
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Vial",
+        "id": 229,
+        "alt": [
+          {
+            "item": "Unidentified liquid",
+            "id": 702
+          },
+          {
+            "item": "Nitroglycerin",
+            "id": 703
+          }
+        ]
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Charcoal",
+        "id": 973,
+        "alt": [
+          {
+            "item": "Ground charcoal",
+            "id": 704
+          }
+        ]
+      }
+    ],
+    "skills": {
+      "Agility": 10,
+      "Herblore": 10,
+      "Thieving": 25
+    },
+    "notes": "The animal skull is stolen from a workman (Thieving 25). The chemicals are mixed with Herblore 10. Skeletons guard the hidden cavern."
+  },
+  "order": [
+    "start",
+    "curator",
+    "sealed",
+    "green-1",
+    "purple-1",
+    "brown-1",
+    "green-skull",
+    "skull",
+    "purple-teddy",
+    "teddy",
+    "brown-cup",
+    "search-tray",
+    "pan",
+    "tray",
+    "tea",
+    "exam-1",
+    "green-2",
+    "purple-2",
+    "brown-2",
+    "exam-2",
+    "purple-opal",
+    "purple-3",
+    "green-3",
+    "brown-3",
+    "exam-3",
+    "show-talisman",
+    "dig",
+    "invite",
+    "rope-ne",
+    "search-bricks",
+    "rope-west",
+    "doug",
+    "leave-doug",
+    "chest",
+    "identify-powder",
+    "barrel",
+    "identify-liquid",
+    "grind",
+    "mix-1",
+    "mix-2",
+    "root",
+    "mix-3",
+    "bricks",
+    "ignite",
+    "tablet",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to an examiner in the Exam Centre south of the dig site and ask to take an exam: she gives you a letter for the curator of Varrock Museum to stamp.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Examiner",
+        "x": 3362,
+        "y": 3341,
+        "z": 0,
+        "npc": "npc/examiner"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I take an exam?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "curator",
+      "text": "Take the unstamped letter to Curator Haig Halen in Varrock Museum: he stamps and seals it.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Curator Haig Halen",
+        "x": 3257,
+        "y": 3447,
+        "z": 0,
+        "npc": "npc/curator-haig-halen"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Unstamped letter",
+          "id": 682
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "sealed",
+      "text": "Give the examiner the sealed letter.",
+      "when": {
+        "stage": 2
+      },
+      "route": [
+        {
+          "text": "Leave Varrock Museum by its main doors on the north side: the guards keep the workmen's gate south-east of the museum shut.",
+          "target": {
+            "name": "North of Varrock Museum",
+            "x": 3260,
+            "y": 3460,
+            "z": 0
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3436,
+                3268,
+                3457,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Examiner",
+        "x": 3362,
+        "y": 3341,
+        "z": 0,
+        "npc": "npc/examiner"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Sealed letter",
+          "id": 683
+        }
+      ],
+      "note": "She starts the first exam at once. Its right answers only appear once the students have told you them: pick any answer now (you fail, at no cost) and come back after the students.",
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "green-1",
+      "text": "Talk to the student in green at the training dig: he has forgotten his answer and wants an animal skull to remind him.",
+      "when": {
+        "stage": 3,
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:thedigsite-studentgreenexam1talked": true
+              }
+            },
+            {
+              "attribute": {
+                "quest:thedigsite-studentgreenexam1obtainanswer": true
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3363,
+        "y": 3397,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "purple-1",
+      "text": "Talk to the student in purple by the level 2 dig: she lost her lucky teddy.",
+      "when": {
+        "stage": 3,
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:thedigsite-studentpurpleexam1talked": true
+              }
+            },
+            {
+              "attribute": {
+                "quest:thedigsite-studentpurplexam1obtainanswer": true
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3348,
+        "y": 3424,
+        "z": 0,
+        "npc": "npc/student-digsite"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "brown-1",
+      "text": "Talk to the student in brown by the level 1 dig: he lost his special cup.",
+      "when": {
+        "stage": 3,
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:thedigsite-studentbrownexam1talked": true
+              }
+            },
+            {
+              "attribute": {
+                "quest:thedigsite-studentbrownexam1obtainanswer": true
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3370,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want.",
+      "expect": {
+        "has": [
+          {
+            "item": "Animal skull",
+            "id": 671
+          }
+        ]
+      }
+    },
+    {
+      "id": "green-skull",
+      "text": "Give the student in green the animal skull: he tells you the first answer.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Animal skull",
+            "id": 671
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentgreenexam1obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3363,
+        "y": 3397,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want.",
+      "items": [
+        {
+          "item": "Animal skull",
+          "id": 671
+        }
+      ]
+    },
+    {
+      "id": "skull",
+      "text": "Steal from a digsite workman until you get an animal skull (Thieving 25; a failed try stuns you). The other loot (gloves, brushes, coins, a spade) can be dropped.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Animal skull",
+            "id": 671
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentgreenexam1obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Digsite workman",
+        "x": 3362,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/digsite-workman"
+      },
+      "action": {
+        "option": "Steal-from"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Teddy",
+            "id": 673
+          }
+        ]
+      }
+    },
+    {
+      "id": "purple-teddy",
+      "text": "Give the student in purple her teddy: she tells you the third answer.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Teddy",
+            "id": 673
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentpurplexam1obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3348,
+        "y": 3424,
+        "z": 0,
+        "npc": "npc/student-digsite"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want.",
+      "items": [
+        {
+          "item": "Teddy",
+          "id": 673
+        }
+      ]
+    },
+    {
+      "id": "teddy",
+      "text": "Search the bush at 3357,3372, by the relic in the middle of the campus: the teddy is under it.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Teddy",
+            "id": 673
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentpurplexam1obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Bush",
+        "x": 3357,
+        "y": 3372,
+        "z": 0,
+        "loc": "loc/bush"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Only that bush holds it; the others around it say you find nothing of interest.",
+      "expect": {
+        "has": [
+          {
+            "item": "Special cup",
+            "id": 672
+          }
+        ]
+      }
+    },
+    {
+      "id": "brown-cup",
+      "text": "Give the student in brown the special cup: he tells you the second answer.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Special cup",
+            "id": 672
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam1obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3370,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want.",
+      "items": [
+        {
+          "item": "Special cup",
+          "id": 672
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Panning tray",
+            "id": 679
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-tray",
+      "text": "Search the full panning tray.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Panning tray",
+            "id": 679
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam1obtainanswer": true
+          }
+        }
+      },
+      "action": {
+        "option": "Search",
+        "item": "Panning tray"
+      },
+      "items": [
+        {
+          "item": "Panning tray",
+          "id": 679
+        }
+      ],
+      "note": "Inventory item: Search it. It holds mud, coins, gold nuggets, an oyster, a gem or the special cup; pan again until the cup turns up.",
+      "expect": {
+        "has": [
+          {
+            "item": "Panning tray",
+            "id": 677
+          }
+        ],
+        "attribute": {
+          "quest:thedigsite-panningguidetea": true
+        }
+      }
+    },
+    {
+      "id": "pan",
+      "text": "Pan at the panning point in the stream east of the dig site with the panning tray.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Panning tray",
+            "id": 677
+          }
+        ],
+        "attribute": {
+          "quest:thedigsite-panningguidetea": true
+        },
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam1obtainanswer": true
+          }
+        },
+        "lacks": [
+          {
+            "item": "Special cup",
+            "id": 672
+          }
+        ]
+      },
+      "target": {
+        "name": "Panning point",
+        "x": 3378,
+        "y": 3374,
+        "z": 0,
+        "loc": "loc/panning-point"
+      },
+      "action": {
+        "option": "Pan"
+      },
+      "items": [
+        {
+          "item": "Panning tray",
+          "id": 677
+        }
+      ]
+    },
+    {
+      "id": "tray",
+      "text": "Take the panning tray from the panning area east of the dig site.",
+      "when": {
+        "stage": 3,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam1obtainanswer": true
+          }
+        },
+        "lacks": [
+          {
+            "item": "Special cup",
+            "id": 672
+          },
+          {
+            "item": "Panning tray",
+            "id": 677
+          }
+        ]
+      },
+      "target": {
+        "name": "Panning tray",
+        "x": 3369,
+        "y": 3378,
+        "z": 0,
+        "obj": "item/panning-tray"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "tea",
+      "text": "Give the panning guide a cup of tea: he lets you pan.",
+      "when": {
+        "stage": 3,
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:thedigsite-panningguidetea": true
+              }
+            },
+            {
+              "attribute": {
+                "quest:thedigsite-studentbrownexam1obtainanswer": true
+              }
+            }
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Special cup",
+            "id": 672
+          }
+        ]
+      },
+      "target": {
+        "name": "Panning guide",
+        "x": 3376,
+        "y": 3377,
+        "z": 0,
+        "npc": "npc/panning-guide"
+      },
+      "action": {
+        "use": "Cup of tea"
+      },
+      "items": [
+        {
+          "item": "Cup of tea",
+          "id": 712
+        }
+      ]
+    },
+    {
+      "id": "exam-1",
+      "text": "Take the first exam with the examiner and give the answers the students told you: she gives you a trowel and the level 1 certificate.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "name": "Examiner",
+        "x": 3362,
+        "y": 3341,
+        "z": 0,
+        "npc": "npc/examiner"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I certainly am.",
+        "The study of the earth, its contents and history.",
+        "All that have passed the appropriate Earth Sciences exam.",
+        "Gloves and boots to be warn at all times; proper tools must be used."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "green-2",
+      "text": "Ask the student in green about the second exam.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentgreenexam2obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3363,
+        "y": 3397,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "purple-2",
+      "text": "Ask the student in purple about the second exam.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentpurplexam2obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3348,
+        "y": 3424,
+        "z": 0,
+        "npc": "npc/student-digsite"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "brown-2",
+      "text": "Ask the student in brown about the second exam.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam2obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3370,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "exam-2",
+      "text": "Take the second exam with the examiner.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "name": "Examiner",
+        "x": 3362,
+        "y": 3341,
+        "z": 0,
+        "npc": "npc/examiner"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am ready for the next exam.",
+        "Samples taken in rough form; kept only in sealed containers.",
+        "Finds must be carefully handled.",
+        "Always handle with care; strike cleanly on its cleaving point."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "purple-opal",
+      "text": "Give the student in purple an opal: she tells you her answer.",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "quest:thedigsite-studentpurplexam3talked": true
+        },
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentpurplexam3obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3348,
+        "y": 3424,
+        "z": 0,
+        "npc": "npc/student-digsite"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want.",
+      "items": [
+        {
+          "item": "Opal",
+          "id": 1609
+        }
+      ]
+    },
+    {
+      "id": "purple-3",
+      "text": "Ask the student in purple about the third exam: she wants an opal.",
+      "when": {
+        "stage": 5,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentpurplexam3obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3348,
+        "y": 3424,
+        "z": 0,
+        "npc": "npc/student-digsite"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "green-3",
+      "text": "Ask the student in green about the third exam.",
+      "when": {
+        "stage": 5,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentgreenexam3obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3363,
+        "y": 3397,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "brown-3",
+      "text": "Ask the student in brown about the third exam.",
+      "when": {
+        "stage": 5,
+        "not": {
+          "attribute": {
+            "quest:thedigsite-studentbrownexam3obtainanswer": true
+          }
+        }
+      },
+      "target": {
+        "name": "Student",
+        "x": 3370,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/student"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Three students study at the dig site, told apart by their clothes: a man in green (the training dig, south), a man in brown (by the level 1 dig) and a woman in purple (by the level 2 dig, west). interact picks the nearest Student: stand by the one you want."
+    },
+    {
+      "id": "exam-3",
+      "text": "Take the third exam with the examiner.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Examiner",
+        "x": 3362,
+        "y": 3341,
+        "z": 0,
+        "npc": "npc/examiner"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am ready for the last exam...",
+        "Samples cleaned, and carried only in specimen jars.",
+        "Brush carefully and slowly using short strokes.",
+        "Handle bones very carefully and keep them away from other samples."
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "show-talisman",
+      "text": "Use the ancient talisman on the archaeological expert in the Exam Centre: he gives you an invitation letter.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Ancient talisman",
+            "id": 681
+          }
+        ]
+      },
+      "target": {
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0,
+        "npc": "npc/archaeological-expert"
+      },
+      "action": {
+        "use": "Ancient talisman"
+      },
+      "items": [
+        {
+          "item": "Ancient talisman",
+          "id": 681
+        }
+      ]
+    },
+    {
+      "id": "dig",
+      "text": "Dig with the trowel in the level 3 dig site (north-east, by the winch at 3370,3428) until you find an ancient talisman.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "name": "Soil",
+        "x": 3374,
+        "y": 3439,
+        "z": 0
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "items": [
+        {
+          "item": "Trowel",
+          "id": 676
+        }
+      ],
+      "note": "Use the trowel on the soil while standing inside the level 3 digs (3370-3377,3437-3442, or 3350-3357,3404-3412). Finds come at random; keep digging and drop the junk.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ancient talisman",
+            "id": 681
+          }
+        ]
+      }
+    },
+    {
+      "id": "invite",
+      "text": "Use the invitation letter on a digsite workman: he lets you use the winches.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Digsite workman",
+        "x": 3362,
+        "y": 3416,
+        "z": 0,
+        "npc": "npc/digsite-workman"
+      },
+      "action": {
+        "use": "Invitation letter"
+      },
+      "items": [
+        {
+          "item": "Invitation letter",
+          "id": 696
+        }
+      ],
+      "expect": {
+        "stage": [
+          8,
+          100
+        ]
+      }
+    },
+    {
+      "id": "rope-ne",
+      "text": "Tie a rope to the western winch (use the rope on it).",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-ropenortheastwinch": true
+          }
+        }
+      },
+      "target": {
+        "name": "Winch",
+        "x": 3352,
+        "y": 3417,
+        "z": 0,
+        "loc": "loc/winch"
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ]
+    },
+    {
+      "id": "search-bricks",
+      "text": "Go down the western winch and search the bricks blocking the cave's passage: there is a room beyond them.",
+      "when": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of Doug Deeping's cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3352,
+            "y": 9816,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9810,
+                3360,
+                9830,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the western winch to go down.",
+          "target": {
+            "name": "Winch",
+            "x": 3352,
+            "y": 3417,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3360,
+              9810,
+              3390,
+              9840,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Brick",
+        "x": 3378,
+        "y": 9824,
+        "z": 0,
+        "loc": "loc/brick"
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "rope-west",
+      "text": "Tie a rope to the north-eastern winch (use the rope on it).",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "not": {
+          "attribute": {
+            "quest:thedigsite-ropewestwinch": true
+          }
+        },
+        "lacks": [
+          {
+            "item": "Chest key",
+            "id": 709
+          },
+          {
+            "item": "Chemical powder",
+            "id": 700
+          },
+          {
+            "item": "Ammonium nitrate",
+            "id": 701
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "target": {
+        "name": "Winch",
+        "x": 3370,
+        "y": 3428,
+        "z": 0,
+        "loc": "loc/winch"
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ]
+    },
+    {
+      "id": "doug",
+      "text": "Operate the north-eastern winch to go down, and ask Doug Deeping how to move a large pile of rocks: he gives you a chest key.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "lacks": [
+          {
+            "item": "Chest key",
+            "id": 709
+          },
+          {
+            "item": "Chemical powder",
+            "id": 700
+          },
+          {
+            "item": "Ammonium nitrate",
+            "id": 701
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of this cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3369,
+            "y": 9826,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3360,
+                9810,
+                3390,
+                9840,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the north-eastern winch: you lower yourself into the shaft.",
+          "target": {
+            "name": "Winch",
+            "x": 3370,
+            "y": 3428,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3340,
+              9810,
+              3360,
+              9830,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Doug Deeping",
+        "x": 3351,
+        "y": 9820,
+        "z": 0,
+        "npc": "npc/doug-deeping"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How could I move a large pile of rocks?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Chest key",
+            "id": 709
+          }
+        ],
+        "area": [
+          3340,
+          9810,
+          3360,
+          9830,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leave-doug",
+      "text": "Climb the rope out of Doug Deeping's cave.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "area": [
+          3340,
+          9810,
+          3360,
+          9830,
+          0
+        ],
+        "has": [
+          {
+            "item": "Chest key",
+            "id": 709
+          }
+        ]
+      },
+      "target": {
+        "name": "Rope",
+        "x": 3352,
+        "y": 9816,
+        "z": 0,
+        "loc": "loc/rope"
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Use the chest key on the locked chest in the dig site's camp, by the panning area, and search it at once: chemical powder.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "lacks": [
+          {
+            "item": "Chemical powder",
+            "id": 700
+          },
+          {
+            "item": "Ammonium nitrate",
+            "id": 701
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 3374,
+        "y": 3378,
+        "z": 0,
+        "loc": "loc/chest"
+      },
+      "action": {
+        "use": "Chest key"
+      },
+      "items": [
+        {
+          "item": "Chest key",
+          "id": 709
+        }
+      ],
+      "note": "The key is used up and the chest locks again after 100 game ticks: search it straight after unlocking (interact Chest, Search). If it locked first, Doug Deeping gives you another key.",
+      "expect": {
+        "has": [
+          {
+            "item": "Chemical powder",
+            "id": 700
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Chest",
+          "x": 3374,
+          "y": 3378,
+          "z": 0,
+          "option": "Search"
+        }
+      ]
+    },
+    {
+      "id": "identify-powder",
+      "text": "Use the chemical powder on the archaeological expert: it is ammonium nitrate.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Chemical powder",
+            "id": 700
+          }
+        ]
+      },
+      "target": {
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0,
+        "npc": "npc/archaeological-expert"
+      },
+      "action": {
+        "use": "Chemical powder"
+      },
+      "items": [
+        {
+          "item": "Chemical powder",
+          "id": 700
+        }
+      ]
+    },
+    {
+      "id": "barrel",
+      "text": "Lever the lid off the barrel in the Exam Centre's yard with the trowel, then use a vial on it: unidentified liquid.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "lacks": [
+          {
+            "item": "Unidentified liquid",
+            "id": 702
+          },
+          {
+            "item": "Nitroglycerin",
+            "id": 703
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Lever the barrel's lid off with the trowel (use the trowel on it).",
+          "target": {
+            "name": "Barrel",
+            "x": 3364,
+            "y": 3378,
+            "z": 0,
+            "loc": "loc/barrel-exam-centre"
+          },
+          "action": {
+            "use": "Trowel"
+          },
+          "done": {
+            "varbit": {
+              "2547": 1
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Barrel",
+        "x": 3364,
+        "y": 3378,
+        "z": 0,
+        "loc": "loc/barrel-exam-centre"
+      },
+      "action": {
+        "use": "Vial"
+      },
+      "items": [
+        {
+          "item": "Trowel",
+          "id": 676
+        },
+        {
+          "item": "Vial",
+          "id": 229
+        }
+      ],
+      "note": "Do not drop the liquid.",
+      "expect": {
+        "has": [
+          {
+            "item": "Unidentified liquid",
+            "id": 702
+          }
+        ]
+      }
+    },
+    {
+      "id": "identify-liquid",
+      "text": "Use the unidentified liquid on the archaeological expert: it is nitroglycerin.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Unidentified liquid",
+            "id": 702
+          }
+        ]
+      },
+      "target": {
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0,
+        "npc": "npc/archaeological-expert"
+      },
+      "action": {
+        "use": "Unidentified liquid"
+      },
+      "items": [
+        {
+          "item": "Unidentified liquid",
+          "id": 702
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          }
+        ]
+      }
+    },
+    {
+      "id": "grind",
+      "text": "Grind the charcoal with the pestle and mortar.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Ground charcoal",
+            "id": 704
+          },
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Charcoal"
+      },
+      "items": [
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ammonium nitrate",
+            "id": 701
+          },
+          {
+            "item": "Nitroglycerin",
+            "id": 703
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-1",
+      "text": "Use the ammonium nitrate on the nitroglycerin (Herblore 10).",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Ammonium nitrate",
+            "id": 701
+          },
+          {
+            "item": "Nitroglycerin",
+            "id": 703
+          }
+        ]
+      },
+      "action": {
+        "use": "Ammonium nitrate",
+        "on": "Nitroglycerin"
+      },
+      "items": [
+        {
+          "item": "Ammonium nitrate",
+          "id": 701
+        },
+        {
+          "item": "Nitroglycerin",
+          "id": 703
+        }
+      ],
+      "note": "Inventory items only. Do not drop the mixture.",
+      "expect": {
+        "has": [
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Ground charcoal",
+            "id": 704
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-2",
+      "text": "Use the mixed chemicals on the ground charcoal.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Mixed chemicals",
+            "id": 705
+          },
+          {
+            "item": "Ground charcoal",
+            "id": 704
+          }
+        ]
+      },
+      "action": {
+        "use": "Mixed chemicals (705)",
+        "on": "Ground charcoal"
+      },
+      "items": [
+        {
+          "item": "Mixed chemicals",
+          "id": 705
+        },
+        {
+          "item": "Ground charcoal",
+          "id": 704
+        }
+      ]
+    },
+    {
+      "id": "root",
+      "text": "Go down the western winch and take an arcenia root from the cave floor.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "lacks": [
+          {
+            "item": "Arcenia root",
+            "id": 708
+          },
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of Doug Deeping's cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3352,
+            "y": 9816,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9810,
+                3360,
+                9830,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the western winch to go down.",
+          "target": {
+            "name": "Winch",
+            "x": 3352,
+            "y": 3417,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3360,
+              9810,
+              3390,
+              9840,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Arcenia root",
+        "x": 3370,
+        "y": 9826,
+        "z": 0,
+        "obj": "item/arcenia-root"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Arcenia root",
+            "id": 708
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-3",
+      "text": "Use the mixed chemicals on the arcenia root: a chemical compound.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "has": [
+          {
+            "item": "Mixed chemicals",
+            "id": 706
+          },
+          {
+            "item": "Arcenia root",
+            "id": 708
+          }
+        ]
+      },
+      "action": {
+        "use": "Mixed chemicals (706)",
+        "on": "Arcenia root"
+      },
+      "items": [
+        {
+          "item": "Mixed chemicals",
+          "id": 706
+        },
+        {
+          "item": "Arcenia root",
+          "id": 708
+        }
+      ]
+    },
+    {
+      "id": "bricks",
+      "text": "In the western shaft's cave, pour the chemical compound over the bricks.",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Chemical compound",
+            "id": 707
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of Doug Deeping's cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3352,
+            "y": 9816,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9810,
+                3360,
+                9830,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the western winch to go down.",
+          "target": {
+            "name": "Winch",
+            "x": 3352,
+            "y": 3417,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3360,
+              9810,
+              3390,
+              9840,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Brick",
+        "x": 3378,
+        "y": 9824,
+        "z": 0,
+        "loc": "loc/brick"
+      },
+      "action": {
+        "use": "Chemical compound"
+      },
+      "items": [
+        {
+          "item": "Chemical compound",
+          "id": 707
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "ignite",
+      "text": "Light the compound on the bricks with a tinderbox and get clear: the explosion opens the way to a hidden cavern.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of Doug Deeping's cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3352,
+            "y": 9816,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9810,
+                3360,
+                9830,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the western winch to go down.",
+          "target": {
+            "name": "Winch",
+            "x": 3352,
+            "y": 3417,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3360,
+              9810,
+              3390,
+              9840,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Brick",
+        "x": 3378,
+        "y": 9824,
+        "z": 0,
+        "loc": "loc/brick"
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "note": "Stand still afterwards: the game walks you clear and the blast drops you into the hidden cavern.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "tablet",
+      "text": "In the hidden cavern, take the stone tablet.",
+      "when": {
+        "stage": 11,
+        "lacks": [
+          {
+            "item": "Stone tablet",
+            "id": 699
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of Doug Deeping's cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3352,
+            "y": 9816,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9810,
+                3360,
+                9830,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of this cave first.",
+          "target": {
+            "name": "Rope",
+            "x": 3369,
+            "y": 9826,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3360,
+                    9810,
+                    3390,
+                    9840,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3340,
+                    9810,
+                    3360,
+                    9830,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Operate the western winch to go down into the cavern.",
+          "target": {
+            "name": "Winch",
+            "x": 3352,
+            "y": 3417,
+            "z": 0,
+            "loc": "loc/winch"
+          },
+          "action": {
+            "option": "Operate"
+          },
+          "done": {
+            "area": [
+              3340,
+              9740,
+              3390,
+              9775,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Stone tablet",
+        "x": 3373,
+        "y": 9746,
+        "z": 0,
+        "loc": "loc/stone-tablet-17367"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Skeletons guard the cavern.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Stone tablet",
+            "id": 699
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Use the stone tablet on the archaeological expert: the quest is done.",
+      "when": {
+        "stage": 11,
+        "has": [
+          {
+            "item": "Stone tablet",
+            "id": 699
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of the cavern.",
+          "target": {
+            "name": "Rope",
+            "x": 3369,
+            "y": 9762,
+            "z": 0,
+            "loc": "loc/rope"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3340,
+                9740,
+                3390,
+                9775,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0,
+        "npc": "npc/archaeological-expert"
+      },
+      "action": {
+        "use": "Stone tablet"
+      },
+      "items": [
+        {
+          "item": "Stone tablet",
+          "id": 699
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

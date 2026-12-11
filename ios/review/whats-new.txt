@@ -1,0 +1,1 @@
+Log in or make an account (New User), then walk, fight, bank and chat by touch. A tap is a click, a hold opens the menu, a drag turns the camera, a pinch zooms. Try the world switcher and the plugins sheet on the strip at the screen's edge. Report anything wrong with the bug button on the strip or with TestFlight's feedback.

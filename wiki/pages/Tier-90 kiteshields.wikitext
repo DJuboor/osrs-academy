@@ -1,0 +1,18 @@
+{{Academy note|The tier-90 kiteshields are 2013 rewards brought into this world. They come only from the [[Rise of the Six]] chest.}}
+The '''Malevolent''', '''Merciless''' and '''Vengeful kiteshields''' are tier-90 shields, one for each combat style. Each needs 90 Defence.
+
+{| class="wikitable"
+! Shield !! For !! Defence (stab/slash/crush/magic/ranged) !! Other
+|-
+| Malevolent kiteshield || Melee || +85 / +88 / +84 / -2 / +86 || +8 strength
+|-
+| Merciless kiteshield || Ranged || +78 / +80 / +76 / +4 / +95 || +14 ranged attack
+|-
+| Vengeful kiteshield || Magic || +62 / +64 / +60 / +90 / +70 || +16 magic attack
+|}
+
+== Getting one ==
+Each of the four rolls in a [[Rise of the Six]] chest has about a 1 in 40 chance of one of the three shields. They are tradeable.
+
+== Wear and mending ==
+A shield wears as you are hit and breaks after about 15,000 hits. Bob in [[Lumbridge]] mends a broken one for 200,000 coins. With 90 Smithing you can mend one yourself with a reinforcing plate (sold by Saro in [[Keldagrim]]).

@@ -1,0 +1,1098 @@
+{{Academy note|A step guide for this world, written from its quest code (King Arthur and his knights, Arhein's crate to Keep Le Faye, Sir Mordred and Morgan Le Faye, the candle maker and the beehives, the Lady of the Lake and her beggar, the Chaos altar, Thrantax and the crystal) and its map. Agents read the same steps through quest_helper. The black candle can only be had between beating Sir Mordred and visiting the Lady of the Lake.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/merlins-crystal",
+  "name": "Merlin's Crystal",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (melee 60, a scimitar, bread, tinderbox, bucket, bat bones, lobsters and 200 coins by the dev fixture): Arthur, Gawain, Lancelot, Arhein, the crate to Keep Le Faye, Mordred and Morgan, the insect repellent, the beehive's wax, the black candle, the Lady of the Lake, the beggar in Port Sarim, the Chaos altar, Thrantax at the pentagram, Excalibur on the crystal and Arthur.",
+  "source": "2009scape's MerlinCrystal, KingArthurDialogue, SirGawainDialogue, SirLancelotDialogue, ArheinDialogue and ArheinMCDialogue, MerlinCrystalPlugin (crates, keep doors, crystal, the beggar's stairs), SirMordredNPC, CandleMakerDialogue, BeehivePlugin, TheLadyOfTheLake, BeggarDialogue, PrayerAltarListener (the Chaos altar), MerlinListeners (the bat bones), ThrantaxDialogue; stages 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99, 100",
+  "requirements": {
+    "notes": "Members. Bring bread, a tinderbox, a bucket and bat bones; you fight Sir Mordred (level 39). The black candle can only be had while stage is 50 (after Mordred, before the Lady of the Lake).",
+    "items": [
+      {
+        "item": "Bread",
+        "id": 2309
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "alt": [
+          {
+            "item": "Bucket of wax",
+            "id": 30
+          }
+        ]
+      },
+      {
+        "item": "Bat bones",
+        "id": 530,
+        "count": 3,
+        "note": "one is dropped at the summoning; spares cover a drop on the wrong tile"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 10
+      }
+    ]
+  },
+  "order": [
+    "start",
+    "gawain",
+    "lancelot",
+    "arhein",
+    "crate",
+    "mordred",
+    "repellent",
+    "wax",
+    "candle",
+    "lady",
+    "beggar",
+    "altar",
+    "light",
+    "summon",
+    "smash",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Arthur in Camelot castle and offer to help free Merlin.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-arthur",
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "gawain",
+      "text": "Ask Sir Gawain in Camelot castle about Merlin: Morgan Le Faye trapped him in a crystal.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/sir-gawain",
+        "name": "Sir Gawain",
+        "x": 2760,
+        "y": 3501,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know how Merlin got trapped?",
+        "Thank you for the information."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "lancelot",
+      "text": "Ask Sir Lancelot, upstairs in Camelot castle, how to get into Morgan Le Faye's keep.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/sir-lancelot",
+        "name": "Sir Lancelot",
+        "x": 2758,
+        "y": 3516,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Any ideas on how to get into Morgan Le Faye's stronghold?"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase in the west of Camelot castle to the upper floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2750,
+            "y": 3509,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2740,
+              3480,
+              2790,
+              3525,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "arhein",
+      "text": "Ask Arhein on the Catherby docks whether he delivers to the fort down the coast and for a lift: he will not take you.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/arhein",
+        "name": "Arhein",
+        "x": 2803,
+        "y": 3430,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is that your ship?",
+        "Do you deliver to the fort just down the coast?",
+        "Can you drop me off on the way down please?"
+      ],
+      "route": [
+        {
+          "text": "Climb down the staircase to the ground floor of Camelot castle.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2750,
+            "y": 3511,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2740,
+                3480,
+                2790,
+                3525,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "mordred",
+      "text": "Climb to the top of Keep Le Faye and defeat Sir Mordred; when Morgan Le Faye begs for her son, spare him and listen: she tells you how to free Merlin.",
+      "when": {
+        "stage": 40,
+        "area": [
+          2755,
+          3395,
+          2785,
+          3410
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-mordred",
+        "name": "Sir Mordred",
+        "x": 2769,
+        "y": 3402,
+        "z": 2
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Sir Mordred is level 39.",
+      "note": "Attack him by his tile (interact with x,y).",
+      "route": [
+        {
+          "text": "Climb the staircase in Keep Le Faye to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3404,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2755,
+              3395,
+              2785,
+              3410,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the next staircase to the top floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3398,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2755,
+              3395,
+              2785,
+              3410,
+              2
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Sir Mordred",
+        "id": 247,
+        "x": 2769,
+        "y": 3402,
+        "z": 2,
+        "ends": {
+          "stage": 50
+        }
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Hide in the crate behind the candle shop in Catherby (2801,3442): it is shipped to Keep Le Faye.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "loc": "loc/crate-hide-in",
+        "name": "Crate",
+        "x": 2801,
+        "y": 3442,
+        "z": 0
+      },
+      "action": {
+        "option": "Hide-in"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "area": [
+          2755,
+          3395,
+          2785,
+          3410
+        ]
+      }
+    },
+    {
+      "id": "candle",
+      "text": "Give the candle maker in Catherby a bucket of wax for a black candle.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Bucket of wax",
+            "id": 30
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/candle-maker",
+        "name": "Candle-maker",
+        "x": 2799,
+        "y": 3438,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have any black candles?"
+      ],
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3399,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2755,
+                3395,
+                2785,
+                3410,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3405,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Black candle",
+            "id": 38,
+            "alt": [
+              {
+                "item": "Lit black candle",
+                "id": 32
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wax",
+      "text": "With the insect repellent and an empty bucket in your pack, Take-from a beehive west of Catherby: a bucket of wax.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Bucket of wax",
+            "id": 30
+          },
+          {
+            "item": "Black candle",
+            "id": 38
+          },
+          {
+            "item": "Lit black candle",
+            "id": 32
+          }
+        ],
+        "has": [
+          {
+            "item": "Insect repellent",
+            "id": 28
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/beehive",
+        "name": "Beehive",
+        "x": 2759,
+        "y": 3444,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-from"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        },
+        {
+          "item": "Insect repellent",
+          "id": 28
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3399,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2755,
+                3395,
+                2785,
+                3410,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3405,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket of wax",
+            "id": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "repellent",
+      "text": "Pick up the insect repellent in the house in north Catherby (2807,3450): the bees sting without it.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Bucket of wax",
+            "id": 30
+          },
+          {
+            "item": "Black candle",
+            "id": 38
+          },
+          {
+            "item": "Lit black candle",
+            "id": 32
+          },
+          {
+            "item": "Insect repellent",
+            "id": 28
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/insect-repellent",
+        "name": "Insect repellent",
+        "x": 2807,
+        "y": 3450,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3399,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2755,
+                3395,
+                2785,
+                3410,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor of Keep Le Faye.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2769,
+            "y": 3405,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2755,
+                    3395,
+                    2785,
+                    3410,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Insect repellent",
+            "id": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady",
+      "text": "Ask the Lady of the Lake, west of Taverley, for Excalibur: she wants you to prove yourself and sends you to Port Sarim's jewellery shop.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Black candle",
+            "id": 38,
+            "alt": [
+              {
+                "item": "Lit black candle",
+                "id": 32
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/the-lady-of-the-lake",
+        "name": "The Lady of the Lake",
+        "x": 2924,
+        "y": 3405,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek the sword Excalibur."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "beggar",
+      "text": "Climb the ladder in Port Sarim's jewellery shop (3013,3245) and give the beggar who appears your bread: the Lady gives you Excalibur.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Beggar",
+        "x": 3012,
+        "y": 3248,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bread",
+          "id": 2309
+        }
+      ],
+      "dialogue": [
+        "Yes certainly."
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder in Port Sarim's jewellery shop: a beggar appears upstairs.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3013,
+            "y": 3244,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3005,
+              3240,
+              3020,
+              3255,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "altar",
+      "text": "Check the Chaos altar in the small temple north-east of Varrock (3259,3381) for the magic words: Snarthon Candtrick Termanto.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "loc": "loc/chaos-altar-kingdom-of-misthalin",
+        "name": "Chaos altar",
+        "x": 3259,
+        "y": 3381,
+        "z": 0
+      },
+      "action": {
+        "option": "Check"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in Port Sarim's jewellery shop.",
+          "target": {
+            "loc": "loc/ladder-8746",
+            "name": "ladder",
+            "x": 3013,
+            "y": 3244,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3005,
+                3240,
+                3020,
+                3255,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the black candle (use a tinderbox on it).",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Black candle",
+            "id": 38
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Black candle"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lit black candle",
+            "id": 32
+          },
+          {
+            "item": "Bat bones",
+            "id": 530
+          }
+        ]
+      }
+    },
+    {
+      "id": "summon",
+      "text": "Behind Camelot castle, stand on the pentagram's middle (2780,3515 exactly) holding the lit black candle and drop the bat bones: Thrantax appears. Say the words: Snarthon Candtrick Termanto.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Lit black candle",
+            "id": 32
+          },
+          {
+            "item": "Bat bones",
+            "id": 530
+          }
+        ]
+      },
+      "target": {
+        "name": "Pentagram",
+        "x": 2780,
+        "y": 3515,
+        "z": 0
+      },
+      "action": {
+        "option": "Drop",
+        "item": "Bat bones"
+      },
+      "items": [
+        {
+          "item": "Bat bones",
+          "id": 530
+        }
+      ],
+      "dialogue": [
+        "Snarthon Candtrick Termanto"
+      ],
+      "note": "The pentagram is a spot on the ground, not an object: walk to 2780,3515 (ground floor, behind Camelot castle), then use inventory_option Bat bones, Drop on that very tile.",
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "buy-candle",
+      "kind": "recovery",
+      "text": "You have no black candle: since the Lady of the Lake, the candle maker in Catherby sells them (Trade, a few coins).",
+      "when": {
+        "stage": 80,
+        "lacks": [
+          {
+            "item": "Black candle",
+            "id": 38
+          },
+          {
+            "item": "Lit black candle",
+            "id": 32
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/candle-maker",
+        "name": "Candle-maker",
+        "x": 2799,
+        "y": 3438,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      }
+    },
+    {
+      "id": "bat-bones",
+      "text": "Get bat bones: kill a giant bat (the nearest live south-west of Keep Le Faye, around 2756,3400) and take its bones, or buy them on the Grand Exchange.",
+      "when": {
+        "stage": 80,
+        "lacks": [
+          {
+            "item": "Bat bones",
+            "id": 530
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/giant-bat",
+        "name": "Giant bat",
+        "x": 2756,
+        "y": 3400,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "tinderbox",
+      "text": "Get a tinderbox (any general store sells one) to light the black candle.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Black candle",
+            "id": 38
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      }
+    },
+    {
+      "id": "smash",
+      "text": "Wield Excalibur and smash the crystal holding Merlin, at the top of Camelot castle's north-east tower.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "loc": "loc/giant-crystal",
+        "name": "Giant crystal",
+        "x": 2767,
+        "y": 3493,
+        "z": 2
+      },
+      "action": {
+        "option": "Smash"
+      },
+      "items": [
+        {
+          "item": "Excalibur",
+          "id": 35,
+          "worn": true
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder in Camelot castle's north-east tower.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2769,
+            "y": 3493,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3485,
+              2775,
+              3500,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the next ladder to the top of the tower.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2767,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3485,
+              2775,
+              3500,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell King Arthur that Merlin is free.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "npc": "npc/king-arthur",
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the top of the north-east tower.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2767,
+            "y": 3491,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2760,
+                3485,
+                2775,
+                3500,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the ground floor.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2769,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2760,
+                    3485,
+                    2775,
+                    3500,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2760,
+                    3485,
+                    2775,
+                    3500,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

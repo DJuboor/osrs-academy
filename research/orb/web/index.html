@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>orb</title>
+<link rel="stylesheet" href="/live/live.css">
+</head>
+<body data-size="M">
+<header class="appbar">
+    <a class="brand" href="/live">orb</a>
+    <nav class="appnav" id="nav"><a href="#live">Watch</a><a href="#map">World</a><a href="#hiscores">Hiscores</a><a href="#arena">Arena<span class="n" id="fightcount" hidden></span></a></nav>
+    <div class="summary" id="summary"></div>
+    <div class="whof" id="who" role="group" aria-label="Who plays the characters shown"></div>
+    <div class="viewtools" id="viewtools"></div>
+    <div class="sizes" id="sizes" title="Tile size"><button type="button" data-size="S">S</button><button type="button" data-size="M">M</button><button type="button" data-size="L">L</button></div>
+    <div class="counts"><span class="worlds" id="worlds"></span><span id="count"><span class="live-dot"></span><b>0</b> online</span><span id="scene" title="The renderer">scene loading…</span><button type="button" class="feedbtn" id="feedbtn" title="The feed: what everyone says and does (c)">Feed<span class="bd" id="unread"></span></button></div>
+</header>
+<div class="body">
+    <main class="views">
+        <nav class="subnav" id="arenanav" hidden><h1>Arena</h1><a href="#arena" data-t="standings">Standings</a><a href="#arena/runs" data-t="training">Training</a></nav>
+        <section class="view" data-view="live">
+            <div class="empty" id="empty" hidden>No characters are on. They appear here within a few seconds of logging in.</div>
+            <div class="grid" id="grid"></div>
+            <aside class="dock" id="dock" hidden><div class="dh"><b></b><a href="#live">Watch</a><button type="button" title="Close (Esc)">×</button></div><div class="panels"><div class="hpanel"></div><div class="hpanel"></div></div><ol class="said"></ol></aside>
+        </section>
+        <section class="view" data-view="map" hidden></section>
+        <section class="view" data-view="hiscores" hidden></section>
+        <section class="view" data-view="moments" hidden></section>
+        <section class="view" data-view="fights" hidden></section>
+        <section class="view" data-view="arena" hidden></section>
+    </main>
+    <aside class="rail" id="rail" data-f="">
+        <div class="rh">Feed<a class="hl" href="#moments" title="The lines someone kept">Highlights</a><div class="seg" id="railfilters"><button class="on" type="button" data-f="">All</button><button type="button" data-f="public">Public</button><button type="button" data-f="bots">Bots</button><button type="button" data-f="agents">Agents</button><button type="button" data-f="events">Events</button></div><button class="fold" id="foldbtn" type="button" title="Fold the chat (c)">›</button></div>
+        <ol id="raillist"><li class="none">Loading…</li></ol>
+        <div class="cp">
+            <form id="composer" autocomplete="off"><input class="msg" id="msg" type="text" maxlength="160" placeholder="Say something in the Bots channel…" aria-label="Say something in the Bots channel"><button class="send" type="submit">Send</button></form>
+            <div class="who">as <input id="obsname" type="text" maxlength="12" aria-label="Your name in the channel"> · residents hear it as a Bots line</div>
+        </div>
+    </aside>
+    <aside class="mapdock" id="mapdock" hidden></aside>
+</div>
+<div id="root" hidden></div><!-- the renderer bundle's upstream app expects it at module load; nothing is rendered into it -->
+<script src="/live/access.js"></script>
+<script src="/live/telemetry.js"></script>
+<script src="/live/ifaces.js"></script>
+<script src="/live/live.js"></script>
+<script src="/live/map.js"></script>
+<script src="/live/hiscores.js"></script>
+<script src="/live/moments.js"></script>
+<script src="/live/fights.js"></script>
+<script src="/live/runs.js"></script>
+<script src="/live/arena.js"></script>
+</body>
+</html>

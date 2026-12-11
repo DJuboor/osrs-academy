@@ -1,0 +1,1595 @@
+{{Academy note|A step guide for this world, written from its quest code (Elena, Jerico and his pigeons, Omart and Kilron's rope ladder, the mourners' headquarters, the chemist and his three errand boys, Guidor and King Lathas) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/biohazard",
+  "name": "Biohazard",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Biohazard, BiohazardListeners and BiohazardDialogues (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "One level 13 mourner to kill. Three trips matter: East Ardougne, Rimmington, Varrock; teleports to each save the walking. The guard at the gate of Varrock's south-east quarter takes any of the three vials you carry in, which is why the errand boys carry them.",
+    "quests": [
+      "Plague City"
+    ],
+    "items": [
+      {
+        "item": "Gas mask",
+        "id": 1506,
+        "worn": true,
+        "note": "from Plague City; Alrena's wardrobe has a spare"
+      },
+      {
+        "item": "Priest gown",
+        "id": 426,
+        "note": "bought in Varrock during the quest"
+      },
+      {
+        "item": "Priest gown",
+        "id": 428,
+        "note": "bought in Varrock during the quest"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Elena in her house in East Ardougne, west of the north bank: the mourners took her distillator. Offer to get it back.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/elena",
+        "name": "Elena",
+        "x": 2592,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll try to retrieve it for you."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "jerico",
+      "text": "Talk to Jerico in his house next to the chapel, south of the north bank.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/jerico",
+        "name": "Jerico",
+        "x": 2612,
+        "y": 3324,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "feed",
+      "text": "Open the cupboard in Jerico's house, then Search it, for bird feed.",
+      "when": {
+        "stage": 2,
+        "lacks": [
+          {
+            "item": "Bird feed",
+            "id": 422
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2611,
+        "y": 3326,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open it first; the open cupboard has the Search option."
+    },
+    {
+      "id": "cage",
+      "text": "Take a pigeon cage from behind (east of) Jerico's house.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Pigeon cage",
+            "id": 424
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/pigeon-cage",
+        "name": "Pigeon cage",
+        "x": 2618,
+        "y": 3325,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "throw",
+      "text": "Use the bird feed on the watchtower fence by West Ardougne's gates.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "loc": "loc/watchtower-fence",
+        "name": "Watchtower fence",
+        "x": 2560,
+        "y": 3301,
+        "z": 0
+      },
+      "action": {
+        "use": "Bird feed"
+      },
+      "items": [
+        {
+          "item": "Bird feed",
+          "id": 422
+        }
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "release",
+      "text": "Stand beside the watchtower and Open the pigeon cage: the pigeons fly at the tower.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "loc": "loc/watchtower-fence",
+        "name": "Watchtower fence",
+        "x": 2562,
+        "y": 3300,
+        "z": 0
+      },
+      "action": {
+        "option": "Open",
+        "item": "Pigeon cage"
+      },
+      "items": [
+        {
+          "item": "Pigeon cage",
+          "id": 424
+        }
+      ],
+      "note": "The cage only empties within a few tiles of the tower (2559-2565, 3299-3307).",
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "omart",
+      "text": "Talk to Omart at the south end of the wall and say \"Ok, lets do it.\": he and Kilron put a rope ladder over the wall.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/omart",
+        "name": "Omart",
+        "x": 2559,
+        "y": 3266,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, lets do it."
+      ],
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true,
+          "note": "West Ardougne: keep it on"
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "apple",
+      "text": "Pick up the rotten apple in the yard behind the mourners' headquarters.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Rotten apple",
+            "id": 1984
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the fence into the yard behind the mourners' headquarters, in the north-east of West Ardougne.",
+          "target": {
+            "loc": "loc/fence-west-ardougne",
+            "name": "Fence",
+            "x": 2541,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2542,
+              3328,
+              2555,
+              3333,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/rotten-apple",
+        "name": "Rotten apple",
+        "x": 2549,
+        "y": 3332,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "stew",
+      "text": "Use the rotten apple on the cauldron in the yard: the mourners' stew is poisoned.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the fence into the yard behind the mourners' headquarters, in the north-east of West Ardougne.",
+          "target": {
+            "loc": "loc/fence-west-ardougne",
+            "name": "Fence",
+            "x": 2541,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2542,
+              3328,
+              2555,
+              3333,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Cauldron",
+        "x": 2543,
+        "y": 3332,
+        "z": 0
+      },
+      "action": {
+        "use": "Rotten apple"
+      },
+      "items": [
+        {
+          "item": "Rotten apple",
+          "id": 1984
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "gown",
+      "text": "Open the box in Nurse Sarah's house, south-west of the West Ardougne church, then Search it for a doctors' gown.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Doctors' gown",
+            "id": 430
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "If you are in the yard, squeeze back out through the fence.",
+          "target": {
+            "loc": "loc/fence-west-ardougne",
+            "name": "Fence",
+            "x": 2541,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2542,
+                3328,
+                2555,
+                3333,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/box-west-ardougne",
+        "name": "Box",
+        "x": 2516,
+        "y": 3278,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open it first; the open box has the Search option."
+    },
+    {
+      "id": "mourner",
+      "text": "Go into the mourners' headquarters wearing the gown, climb the stairs and talk to the sick mourner: whatever you prescribe he attacks. Kill him for the key.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 423
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "If you are in the yard, squeeze back out through the fence.",
+          "target": {
+            "loc": "loc/fence-west-ardougne",
+            "name": "Fence",
+            "x": 2541,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2542,
+                3328,
+                2555,
+                3333,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Wear the doctors' gown.",
+          "action": {
+            "option": "Wear",
+            "item": "Doctors' gown"
+          },
+          "items": [
+            {
+              "item": "Doctors' gown",
+              "id": 430
+            }
+          ],
+          "done": {
+            "worn": [
+              {
+                "item": "Doctors' gown",
+                "id": 430
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the front door of the mourners' headquarters (2551,3320): the guard lets a doctor in.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase in the west of the headquarters.",
+          "target": {
+            "name": "Staircase",
+            "x": 2543,
+            "y": 3325,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2542,
+              3321,
+              2555,
+              3327,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/mourner-level-13",
+        "name": "Mourner",
+        "x": 2549,
+        "y": 3325,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Just hold your breath and count to ten."
+      ],
+      "items": [
+        {
+          "item": "Doctors' gown",
+          "id": 430,
+          "worn": true
+        }
+      ],
+      "combat": "A level 13 mourner. Attack him directly if he will not talk.",
+      "fight": {
+        "npc": "Mourner",
+        "id": 370,
+        "x": 2549,
+        "y": 3325,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Key",
+              "id": 423
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Open the gate of the caged room upstairs (the key in your inventory) and search the crate for Elena's distillator.",
+      "when": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "If you are in the yard, squeeze back out through the fence.",
+          "target": {
+            "loc": "loc/fence-west-ardougne",
+            "name": "Fence",
+            "x": 2541,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2542,
+                3328,
+                2555,
+                3333,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Wear the doctors' gown.",
+          "action": {
+            "option": "Wear",
+            "item": "Doctors' gown"
+          },
+          "items": [
+            {
+              "item": "Doctors' gown",
+              "id": 430
+            }
+          ],
+          "done": {
+            "worn": [
+              {
+                "item": "Doctors' gown",
+                "id": 430
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the front door of the mourners' headquarters (2551,3320): the guard lets a doctor in.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase in the west of the headquarters.",
+          "target": {
+            "name": "Staircase",
+            "x": 2543,
+            "y": 3325,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2542,
+              3321,
+              2555,
+              3327,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the gate of the caged room.",
+          "target": {
+            "loc": "loc/gate",
+            "name": "Gate",
+            "x": 2552,
+            "y": 3325,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2553,
+              3324,
+              2555,
+              3327,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2554,
+        "y": 3327,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Key",
+          "id": 423
+        }
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "distillator-again",
+      "kind": "recovery",
+      "text": "No distillator: search the crate in the caged room upstairs in the mourners' headquarters again.",
+      "when": {
+        "stage": 7,
+        "lacks": [
+          {
+            "item": "Distillator",
+            "id": 420
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Talk to Omart at the south end of the wall (2559,3266) and choose \"Ok, lets do it.\": the rope ladder puts you in West Ardougne.",
+          "target": {
+            "npc": "npc/omart",
+            "name": "Omart",
+            "x": 2559,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Ok, lets do it."
+          ],
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Wear the doctors' gown.",
+          "action": {
+            "option": "Wear",
+            "item": "Doctors' gown"
+          },
+          "items": [
+            {
+              "item": "Doctors' gown",
+              "id": 430
+            }
+          ],
+          "done": {
+            "worn": [
+              {
+                "item": "Doctors' gown",
+                "id": 430
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the front door of the mourners' headquarters (2551,3320): the guard lets a doctor in.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase in the west of the headquarters.",
+          "target": {
+            "name": "Staircase",
+            "x": 2543,
+            "y": 3325,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2542,
+              3321,
+              2555,
+              3327,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2554,
+        "y": 3327,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "return",
+      "text": "Take the distillator to Elena. She tests the sample, learns nothing, and gives you three vials and the plague sample for her old mentor Guidor.",
+      "when": {
+        "stage": 7
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the headquarters, climb down the staircase.",
+          "target": {
+            "name": "Staircase",
+            "x": 2543,
+            "y": 3325,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2542,
+                3321,
+                2555,
+                3327,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Talk to Kilron by the wall in the south-east of West Ardougne (2556,3266) and say \"Yes I do.\" to go back over.",
+          "target": {
+            "npc": "npc/kilron",
+            "name": "Kilron",
+            "x": 2556,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes I do."
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2460,
+                3254,
+                2557,
+                3340
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/elena",
+        "name": "Elena",
+        "x": 2592,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Distillator",
+          "id": 420
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "replace",
+      "kind": "recovery",
+      "text": "Something Elena gave you is gone: tell her \"I'm afraid I've lost some of the stuff that you gave me...\" and she replaces it.",
+      "when": {
+        "stage": [
+          10,
+          12
+        ],
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Plague sample",
+                "id": 418
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Sulphuric broline",
+                "id": 417
+              }
+            ],
+            "attribute": {
+              "biohazard:hops": 0
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Liquid honey",
+                "id": 416
+              }
+            ],
+            "attribute": {
+              "biohazard:chancy": 0
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Ethenea",
+                "id": 415
+              }
+            ],
+            "attribute": {
+              "biohazard:da-vinci": 0
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/elena",
+        "name": "Elena",
+        "x": 2592,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm afraid I've lost some of the stuff that you gave me..."
+      ]
+    },
+    {
+      "id": "chemist",
+      "text": "Take the plague sample to the chemist in Rimmington. Say you are Elena's friend, then that the touch paper is for Guidor: any mention of the plague sample and he takes it.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/chemist",
+        "name": "Chemist",
+        "x": 2935,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It's ok, I'm Elena's friend.",
+        "I just need some touch paper for a guy called Guidor."
+      ],
+      "items": [
+        {
+          "item": "Plague sample",
+          "id": 418
+        }
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "paper-again",
+      "kind": "recovery",
+      "text": "No touch paper: the chemist in Rimmington gives you another.",
+      "when": {
+        "stage": 12,
+        "lacks": [
+          {
+            "item": "Touch paper",
+            "id": 419
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/chemist",
+        "name": "Chemist",
+        "x": 2935,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "give-hops",
+      "text": "Outside the chemist's house in Rimmington, give Hops the sulphuric broline: it is the only vial he brings to Varrock safely.",
+      "when": {
+        "stage": 12,
+        "has": [
+          {
+            "item": "Sulphuric broline",
+            "id": 417
+          }
+        ],
+        "attribute": {
+          "biohazard:hops": 0
+        },
+        "not": {
+          "area": [
+            3265,
+            3376,
+            3287,
+            3407
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/hops",
+        "name": "Hops",
+        "x": 2929,
+        "y": 3217,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You give him the vial of sulphuric broline..."
+      ],
+      "items": [
+        {
+          "item": "Sulphuric broline",
+          "id": 417
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Liquid honey",
+            "id": 416
+          }
+        ],
+        "attribute": {
+          "biohazard:chancy": 0
+        }
+      }
+    },
+    {
+      "id": "give-chancy",
+      "text": "Outside the chemist's house in Rimmington, give Chancy the liquid honey: it is the only vial he brings to Varrock safely.",
+      "when": {
+        "stage": 12,
+        "has": [
+          {
+            "item": "Liquid honey",
+            "id": 416
+          }
+        ],
+        "attribute": {
+          "biohazard:chancy": 0
+        },
+        "not": {
+          "area": [
+            3265,
+            3376,
+            3287,
+            3407
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/chancy",
+        "name": "Chancy",
+        "x": 2929,
+        "y": 3222,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You give him the vial of liquid honey..."
+      ],
+      "items": [
+        {
+          "item": "Liquid honey",
+          "id": 416
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ethenea",
+            "id": 415
+          }
+        ],
+        "attribute": {
+          "biohazard:da-vinci": 0
+        }
+      }
+    },
+    {
+      "id": "give-da-vinci",
+      "text": "Outside the chemist's house in Rimmington, give Da Vinci the ethenea: it is the only vial he brings to Varrock safely.",
+      "when": {
+        "stage": 12,
+        "has": [
+          {
+            "item": "Ethenea",
+            "id": 415
+          }
+        ],
+        "attribute": {
+          "biohazard:da-vinci": 0
+        },
+        "not": {
+          "area": [
+            3265,
+            3376,
+            3287,
+            3407
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/da-vinci",
+        "name": "Da Vinci",
+        "x": 2928,
+        "y": 3218,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You give him the vial of ethenea..."
+      ],
+      "items": [
+        {
+          "item": "Ethenea",
+          "id": 415
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "biohazard:hops": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "collect-hops",
+      "text": "Talk to Hops in the Dancing Donkey Inn, in the south-east of Varrock, for the sulphuric broline. Walk in with no vials on you: the guard at the gate takes any he finds.",
+      "when": {
+        "stage": 12,
+        "attribute": {
+          "biohazard:hops": [
+            1,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Hops",
+        "x": 3272,
+        "y": 3388,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "biohazard:chancy": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "collect-chancy",
+      "text": "Talk to Chancy in the Dancing Donkey Inn, in the south-east of Varrock, for the liquid honey. Walk in with no vials on you: the guard at the gate takes any he finds.",
+      "when": {
+        "stage": 12,
+        "attribute": {
+          "biohazard:chancy": [
+            1,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Chancy",
+        "x": 3269,
+        "y": 3388,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "biohazard:da-vinci": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "collect-da-vinci",
+      "text": "Talk to Da Vinci in the Dancing Donkey Inn, in the south-east of Varrock, for the ethenea. Walk in with no vials on you: the guard at the gate takes any he finds.",
+      "when": {
+        "stage": 12,
+        "attribute": {
+          "biohazard:da-vinci": [
+            1,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Da Vinci",
+        "x": 3272,
+        "y": 3390,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Buy a priest gown top and bottom from the Fancy Clothes Store just north of the inn (or Thessalia's in Varrock square) and wear both: Guidor's wife only lets a priest in.",
+      "when": {
+        "stage": 12,
+        "not": {
+          "worn": [
+            {
+              "item": "Priest gown",
+              "id": 426
+            },
+            {
+              "item": "Priest gown",
+              "id": 428
+            }
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Priest gown",
+            "id": 426
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/fancy-dress-shop-owner",
+        "name": "Fancy-dress shop owner",
+        "x": 3281,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "guidor",
+      "text": "Wearing the priest gown, open Guidor's bedroom door in the house south-east of the inn and talk to him with the sample, the three vials and the touch paper: there is no plague.",
+      "when": {
+        "stage": 12
+      },
+      "route": [
+        {
+          "text": "Wear the priest gown top and bottom.",
+          "action": {
+            "option": "Wear",
+            "item": "Priest gown"
+          },
+          "items": [
+            {
+              "item": "Priest gown",
+              "id": 426
+            },
+            {
+              "item": "Priest gown",
+              "id": 428
+            }
+          ],
+          "done": {
+            "worn": [
+              {
+                "item": "Priest gown",
+                "id": 426
+              },
+              {
+                "item": "Priest gown",
+                "id": 428
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the bedroom door.",
+          "target": {
+            "loc": "loc/bedroom-door",
+            "name": "Bedroom door",
+            "x": 3282,
+            "y": 3382,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3283,
+              3380,
+              3286,
+              3384,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/guidor",
+        "name": "Guidor",
+        "x": 3284,
+        "y": 3382,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've come to ask your assistance in stopping a plague.",
+        "I've been sent by your old pupil Elena.",
+        "So what does that mean exactly?"
+      ],
+      "items": [
+        {
+          "item": "Plague sample",
+          "id": 418
+        },
+        {
+          "item": "Ethenea",
+          "id": 415
+        },
+        {
+          "item": "Liquid honey",
+          "id": 416
+        },
+        {
+          "item": "Sulphuric broline",
+          "id": 417
+        },
+        {
+          "item": "Touch paper",
+          "id": 419
+        },
+        {
+          "item": "Priest gown",
+          "id": 426,
+          "worn": true
+        },
+        {
+          "item": "Priest gown",
+          "id": 428,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "tell-elena",
+      "text": "Tell Elena what Guidor found. She sends you to the King.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "npc": "npc/elena",
+        "name": "Elena",
+        "x": 2592,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "king",
+      "text": "Confront King Lathas upstairs in Ardougne Castle and hear him out (\"I don't understand...\") for the reward.",
+      "when": {
+        "stage": 15
+      },
+      "route": [
+        {
+          "text": "Climb the stairs in the castle.",
+          "target": {
+            "name": "Staircase",
+            "x": 2572,
+            "y": 3296,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2570,
+              3283,
+              2590,
+              3310,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I don't understand..."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "jerico",
+    "feed",
+    "cage",
+    "throw",
+    "release",
+    "omart",
+    "apple",
+    "stew",
+    "gown",
+    "mourner",
+    "crate",
+    "return",
+    "chemist",
+    "give-hops",
+    "give-chancy",
+    "give-da-vinci",
+    "collect-hops",
+    "collect-chancy",
+    "collect-da-vinci",
+    "priest",
+    "guidor",
+    "tell-elena",
+    "king"
+  ],
+  "differences": "The gown is in a box in Nurse Sarah's house, not a cupboard. Each errand boy has one vial he can be trusted with (Hops the sulphuric broline, Chancy the liquid honey, Da Vinci the ethenea); given another he loses it and Elena replaces it. Once the quest is done the mourners' headquarters door is shut again: the mourner outfit of Mourning's End Part I opens it."
+}
+</questhelper>
+
+[[Category:Quick guides]]

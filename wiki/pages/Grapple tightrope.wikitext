@@ -1,0 +1,39 @@
+{{Academy note|The grapple tightrope room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''grapple tightrope''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A chasm cuts the way in off from the doors on; a climbing hook thrown across makes a tightrope over it.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* '''Climbing hook heads''' and a '''Meatcorn stash'''.
+* An '''Anvil''' and a '''Spinning wheel'''.
+* The '''Chasm'''.
+
+== Solving it ==
+# ''Retrieve'' a '''Broken climbing hook head''' from the climbing hook heads.
+# ''Plunder'' the meatcorn stash for '''Meatcorn'''.
+# ''Smith'' at the '''Anvil''' with a hammer: "You hammer the hook head back into shape." You hold a '''Climbing hook head'''.
+# ''Spin'' at the '''Spinning wheel''' with the meatcorn in your pack: "You spin the meatcorn into a rope." You hold a '''Meatcorn rope'''.
+# Use the hook head on the rope: "You tie the hook head to the rope." You hold a '''Climbing hook'''.
+# ''Grapple'' the chasm: "You throw the hook across the chasm, and it catches on the other side." The hook is used up, and the room is solved there and then: "The hook catches, and you hear a click. All the doors in the room are now unlocked."
+# ''Walk-the'' '''Tightrope''' to cross. Each member of the party walks it for themselves.
+
+== What can go wrong ==
+* A slip on the rope: "You lose your balance and fall off the tightrope." You stay on your own side and lose a tenth of your maximum life points. Try again.
+* The heads and the stash give one at a time: "You already have one."
+* "You need a climbing hook to grapple across.": the head and the rope are not yet tied together.
+* The smithing, the spinning and the throw never fail once you have the level.
+
+== Skills and experience ==
+* '''Smithing''' to mend the head, '''Crafting''' to spin the rope, '''Ranged''' to throw the hook, '''Agility''' to walk the rope.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Only the walk over the rope can fail. A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Winch bridge]]
+* [[Plank bridge]]
+* [[Keystone bridge]]
+* [[Statue bridge]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

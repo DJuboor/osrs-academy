@@ -1,0 +1,8 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Ganodermic beast''' is the dungeon's biggest creature, on its bottom floor.
+
+* '''Finding them''': the [[Polypore Dungeon]]'s bottom floor, and the bottom floor of its resource dungeon (82 [[Dungeoneering]]).
+* '''Level''' 280, '''250''' life points; it casts (max hit 26).
+* '''Slayer''': 95 [[Slayer]] to hurt it. [[Duradel]] gives ganodermic creatures (70-263) to a player with 60 Magic; each kill pays {{XP here|263|Slayer}} Slayer experience.
+* '''Drops''': big bones; [[ganodermic flake]]s (up to 270), [[polypore spore]]s (up to 1,252), [[Gorajian mushroom]]s, sharks, flax, blood and death runes, tree and herb seeds, a [[fellstalk]] seed (uncommon), a runite bar, rune armour and weapons, coins, now and then a [[polypore stick]] and a roll on the [[rare drop table]]. Now and then (rare) a [[starved ancient effigy]], and very rarely a [[court summons]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
+* [[Neem oil]] weakens it for 20 seconds: it can no longer cast: it swings, more slowly.

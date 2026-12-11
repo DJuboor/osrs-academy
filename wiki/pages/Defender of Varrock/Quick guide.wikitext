@@ -1,0 +1,578 @@
+{{Academy note|A step guide for this world, written from its quest code (Captain Rovin and Hartwin, the zombies' trail from the Graveyard of Shadows, Zemouregal's base under the Chaos Temple, Thurgo and Camdozaal, the fallen palace and the Shield of Arrav).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. The next object on the trail and the adopted descendant are this player's own, given by the quest helper.
+
+<questhelper>
+{
+  "quest": "quest/defender-of-varrock",
+  "name": "Defender of Varrock",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's DefenderOfVarrock, DefenderListeners, DefenderDialogues and DefenderCutscenes (dialogue from the RS wiki transcript), with the 2009 walkthrough and this cache's ids and tiles",
+  "requirements": {
+    "notes": "Six or more level 85 armoured zombies to kill under the Chaos Temple (melee and thrown axes). The graveyard and temple are in the Wilderness: bring only what you can lose.",
+    "quests": [
+      "Shield of Arrav",
+      "The Knight's Sword",
+      "Demon Slayer",
+      "Temple of Ikov",
+      "Family Crest",
+      "What Lies Below",
+      "Garden of Tranquility"
+    ],
+    "skills": {
+      "Agility": 51,
+      "Hunter": 51,
+      "Mining": 59,
+      "Smithing": 54
+    },
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "alt": [
+          "Iron pickaxe",
+          "Steel pickaxe",
+          "Mithril pickaxe",
+          "Adamant pickaxe",
+          "Rune pickaxe"
+        ]
+      },
+      {
+        "item": "Blurite ore",
+        "id": 668
+      },
+      {
+        "item": "Lit candle",
+        "id": 33,
+        "note": "any lit light source"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Captain Rovin at the top of the north-west tower of Varrock Palace and accept his mission. Dismiss any familiar or pet first: Hartwin will not come with an animal about.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Captain Rovin",
+        "x": 3204,
+        "y": 3495,
+        "z": 2,
+        "npc": "npc/captain-rovin"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ooh, good, sounds like a quest.",
+        "Accept Quest",
+        "Okay, let's get going."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "graveyard",
+      "text": "Hartwin teleports you both to the Graveyard of Shadows. Walk into the graveyard and talk to Hartwin. If Hartwin has left, Captain Rovin calls him back.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "name": "Hartwin",
+        "x": 3220,
+        "y": 3680,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm ready now."
+      ],
+      "expect": {
+        "stage": [
+          8,
+          100
+        ]
+      }
+    },
+    {
+      "id": "trail",
+      "text": "Follow the zombies' footprints south out of the graveyard: inspect the rocks, bones, mushroom, tree stump and dead trees each set of prints leads to (51 Hunter for the first). The sixth, in the dead trees, hides a grubby key; the trail ends by the Chaos Temple. quest_helper's answer names the next object.",
+      "when": {
+        "stage": [
+          8,
+          12
+        ]
+      },
+      "puzzle": "defender-varrock",
+      "target": {
+        "name": "Rocks",
+        "x": 3211,
+        "y": 3657,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "simon",
+      "optional": true,
+      "text": "Simon the cape merchant by the temple saw the zombies walk in beside the altar.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "name": "Simon",
+        "x": 3234,
+        "y": 3633,
+        "z": 0,
+        "npc": "npc/simon"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you seen an army of zombies come this way?"
+      ]
+    },
+    {
+      "id": "trapdoor",
+      "text": "Use the grubby key on the trapdoor just south of the altar in the Chaos Temple. The key sticks in the lock.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "name": "Trapdoor",
+        "x": 3240,
+        "y": 3606,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Grubby key"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "balcony",
+      "text": "Enter the trapdoor (armoured zombies, level 85, attack at once), run north and look over the balcony to the east.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "name": "Balcony",
+        "x": 3244,
+        "y": 10009,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Look-over"
+      },
+      "expect": {
+        "stage": 28
+      },
+      "route": [
+        {
+          "text": "Enter the trapdoor south of the Chaos Temple's altar (the key is stuck in it).",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3240,
+            "y": 3606,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3200,
+              9960,
+              3290,
+              10040,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mist1",
+      "text": "Pick up the three bottles on the floor west of the balcony, kill armoured zombies and use a bottle on the red mist each one leaves. With three bottles of mist, open the door to the west.",
+      "when": {
+        "stage": 28
+      },
+      "target": {
+        "name": "Door",
+        "x": 3216,
+        "y": 10011,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "mist2",
+      "text": "The mist leaked while Arrav spoke. Fill three bottles again from armoured zombies and open the door to the north.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 3220,
+        "y": 10037,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 36
+      }
+    },
+    {
+      "id": "balcony2",
+      "text": "Follow the corridor east and look over the second balcony. Hartwin gives you a Varrock teleport tablet.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "name": "Balcony",
+        "x": 3241,
+        "y": 10031,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Look-over"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "report",
+      "text": "Report to Captain Rovin in the north-west tower of Varrock Palace.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Captain Rovin",
+        "x": 3204,
+        "y": 3495,
+        "z": 2,
+        "npc": "npc/captain-rovin"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 44
+      }
+    },
+    {
+      "id": "thurgo",
+      "text": "Ask Thurgo, in his hut south of Port Sarim, about the Shield of Arrav. He gives you a scrap of paper. Mine a blurite ore in the ice cave east of his hut if you have none.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0,
+        "npc": "npc/thurgo"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to ask about the Shield of Arrav."
+      ],
+      "expect": {
+        "stage": 48
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Dig with a spade on Ice Mountain beside the material caches north-east of the white tree, where the scrap's coordinates point (10 degrees 31 minutes north, 17 degrees 48 minutes east).",
+      "when": {
+        "stage": 48
+      },
+      "target": {
+        "name": "Ice Mountain",
+        "x": 3010,
+        "y": 3498,
+        "z": 0
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "rubble",
+      "text": "Use a pickaxe on the churned-up snow to clear the rubble.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Churned-up snow",
+        "x": 3010,
+        "y": 3498,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bronze pickaxe"
+      },
+      "expect": {
+        "stage": 64
+      }
+    },
+    {
+      "id": "ramarno",
+      "text": "With a lit light source, enter the hole and talk to Ramarno by the Sacred Forge (give him a redberry pie for 1,000 Smithing XP).",
+      "when": {
+        "stage": 64
+      },
+      "target": {
+        "name": "Ramarno",
+        "x": 3046,
+        "y": 9881,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I wish to use the Sacred Forge."
+      ],
+      "expect": {
+        "stage": 68
+      }
+    },
+    {
+      "id": "forge",
+      "text": "Use a blurite ore on the Sacred Forge.",
+      "when": {
+        "stage": 68
+      },
+      "target": {
+        "name": "The Sacred Forge",
+        "x": 3048,
+        "y": 9879,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Blurite ore"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "vision",
+      "text": "Talk to Ramarno again for the forge's vision.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Ramarno",
+        "x": 3046,
+        "y": 9881,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 72
+      }
+    },
+    {
+      "id": "invasion",
+      "text": "Hurry back to Varrock Palace: zombies hold it. Avoid them, climb to the top of the north-west tower and talk to Captain Rovin, who gives you the Shield of Arrav.",
+      "when": {
+        "stage": 72
+      },
+      "target": {
+        "name": "Captain Rovin",
+        "x": 3204,
+        "y": 3495,
+        "z": 2,
+        "npc": "npc/captain-rovin"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 76
+      }
+    },
+    {
+      "id": "reldo",
+      "text": "Talk to Reldo in the palace library about the invading zombies.",
+      "when": {
+        "stage": 76
+      },
+      "target": {
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to talk about the invading zombies."
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "scrolls",
+      "text": "Search the scrolls on the library floor for the list of elders (the Varrock Census on the lectern names the townsfolk).",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Scrolls",
+        "x": 3210,
+        "y": 3493,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 84
+      }
+    },
+    {
+      "id": "readlist",
+      "text": "Read the list of elders.",
+      "when": {
+        "stage": 84
+      },
+      "action": {
+        "option": "Read",
+        "item": "List of elders"
+      },
+      "items": [
+        {
+          "item": "List of elders",
+          "id": 13762
+        }
+      ],
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "descendants",
+      "text": "With the shield, talk to the elders' descendants: King Roald, Aeonisig Raispher and Sir Prysin in the palace, Curator Haig Halen in the museum, Horvik the armourer, Romeo, Juliet and Draul Leptoc. One of them was adopted and names the Fitzharmon family: for you that is {attr:dov:adopted-name}.",
+      "when": {
+        "stage": 88
+      },
+      "puzzle": "defender-varrock",
+      "target": {
+        "name": "Horvik",
+        "x": 3229,
+        "y": 3438,
+        "z": 0,
+        "npc": "npc/horvik"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the zombie invasion.",
+        "Talk about Zombies."
+      ],
+      "expect": {
+        "stage": 92
+      }
+    },
+    {
+      "id": "dimintheis",
+      "text": "Talk to Dimintheis in the house in the gated area south-east of Varrock where Family Crest begins, with the shield.",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "Dimintheis",
+        "x": 3281,
+        "y": 3403,
+        "z": 0,
+        "npc": "npc/dimintheis"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 96
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Captain Rovin to finish the quest.",
+      "when": {
+        "stage": 96
+      },
+      "target": {
+        "name": "Captain Rovin",
+        "x": 3204,
+        "y": 3495,
+        "z": 2,
+        "npc": "npc/captain-rovin"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

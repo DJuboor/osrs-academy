@@ -1,0 +1,165 @@
+package platform.agent
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import core.api.log
+import core.game.world.GameWorld
+import core.tools.Log
+import org.json.simple.JSONValue
+import java.net.InetSocketAddress
+import platform.live.Access
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+
+/**
+ * The agent layer's HTTP origin: the MCP (JSON-RPC over HTTP POST at /mcp) on port 7790 + world id (prod 7796, dev
+ * 7797). Calls run on their own threads and touch the engine only through Agents.onGame, so a slow call never holds a
+ * tick. /mcp needs the host's operator token (platform.live.Access: data/academy/operator.token, made at first start), or a
+ * player's own token, which plays that player's character and nothing else ([PlayerMcp]); every
+ * other route is public, a player's own or the operator's; only a world whose config says `agent_http_open = true`
+ * answers anyone who can reach the port, and it says so at startup. Requests run on at most [THREADS] threads.
+ */
+object Mcp {
+    private var server: HttpServer? = null
+    /** HTTP threads at most (AGENT_HTTP_THREADS): a tool call holds one for its own game work (a tick or two); its wait
+     *  for the game is parked (Waits) and answered from Waits.replies, so far more calls than threads can be waiting. */
+    private val THREADS = System.getenv("AGENT_HTTP_THREADS")?.toIntOrNull()?.coerceAtLeast(8) ?: 256
+    private val extra = LinkedHashMap<String, com.sun.net.httpserver.HttpHandler>()
+    /** Seconds a request may take to arrive (a bug report's megabytes on a slow line included). */
+    const val REQUEST_WITHIN_S = 120
+
+    /** The HTTP threads, with a queue of four calls a thread behind them: past that a call is refused (its connection
+     *  closed) rather than held, so a flood of calls can't grow the heap without bound. */
+    fun executor(threads: Int = THREADS): ThreadPoolExecutor =
+        ThreadPoolExecutor(threads, threads, 60, TimeUnit.SECONDS, LinkedBlockingQueue(threads * 4)).apply { allowCoreThreadTimeOut(true) }
+
+    /**
+     * Another part of the academy layer serving on this origin (the live page: /live, /caches, /sprite, /api): register its
+     * paths here, before or after startup, so the page and its data share one port.
+     */
+    @Synchronized
+    fun context(path: String, handler: com.sun.net.httpserver.HttpHandler) {
+        extra[path] = handler
+        server?.createContext(path, clean(handler))
+    }
+
+    private val UNPLAIN = Regex("""(^|/)\.{1,2}(/|$)|//|\\""")
+
+    /**
+     * Whether a request's path (as decoded, %2e and %2f included) is spelt plainly: no `.` or `..` element, no empty
+     * one, no backslash. The JDK's server picks a route by the path's start and resolves nothing, while the TLS proxy
+     * allows a path by its cleaned form: `/metrics/../api/world` passed the proxy as the public `/api/world` and was
+     * answered by /metrics, and so for every route the proxy keeps from the internet.
+     */
+    fun plain(path: String?): Boolean = path != null && path.startsWith("/") && !UNPLAIN.containsMatchIn(path)
+
+    /** [handler], answering 400 to a path that is not [plain] before any route sees it. */
+    private fun clean(handler: com.sun.net.httpserver.HttpHandler) = com.sun.net.httpserver.HttpHandler { ex ->
+        if (plain(ex.requestURI.path)) handler.handle(ex) else { ex.sendResponseHeaders(400, -1); ex.close() }
+    }
+
+    /** The port the layer's HTTP is bound to (null until started). */
+    val port: Int? get() = server?.address?.port
+
+    /** Starts the layer's HTTP on [port] (7790 + the world id, or AGENT_HTTP_PORT; 0 binds a free one, for tests that
+     *  run beside another session's world or tests). */
+    fun start(port: Int = (System.getenv("AGENT_HTTP_PORT")?.toIntOrNull()) ?: (7790 + (GameWorld.settings?.worldId ?: 0)), threads: Int = THREADS) {
+        if (server != null || System.getenv("AGENT_MCP") == "off") return
+        // every call here is a small request and a small reply (players' AIs, the fight service's env_steps, the site):
+        // without TCP_NODELAY the JDK's server holds each reply for the client's delayed ACK, 40 ms a call (measured: 23
+        // env_steps a second on a lockstep world, platform.rl.LockstepBenchTest; and the fight server's steps)
+        System.setProperty("sun.net.httpserver.nodelay", "true")
+        // a request has this long to arrive whole (the JDK's server reads it on one of the threads below, for as long as
+        // its sender takes): without a limit 256 connections that each sent half a request line held every thread, and
+        // the layer answered nobody. Read once, when the JDK's server is first made; a stream's or a tool call's answer
+        // may take as long as it likes (no maxRspTime)
+        if (System.getProperty("sun.net.httpserver.maxReqTime") == null) System.setProperty("sun.net.httpserver.maxReqTime", REQUEST_WITHIN_S.toString())
+        val s = HttpServer.create(InetSocketAddress(port), 1024) // a few hundred AI clients may connect at once
+        s.executor = executor(threads)
+        s.createContext("/mcp", clean { ex -> handle(ex) })
+        s.createContext("/env/step", clean { ex -> if (Access.requireOperator(ex)) platform.rl.Env.serve(ex) }) // an environment's step, binary
+        s.createContext("/health", clean { ex -> reply(ex, 200, mapOf("ok" to true, "tick" to GameWorld.ticks, "build" to platform.live.Build.current(), "agents" to if (Access.operator(ex)) Agents.online.keys.toList() else emptyList())) })
+        synchronized(this) { for ((path, h) in extra) s.createContext(path, clean(h)); server = s }
+        s.start()
+        log(this::class.java, Log.INFO, "agent MCP on port ${s.address.port}")
+        if (!Access.enforced) log(this::class.java, Log.WARN, "agent HTTP on port ${s.address.port} is open (agent_http_open = true in the world's config): /mcp and every route answer anyone who can reach the port")
+    }
+
+    private fun handle(ex: HttpExchange) {
+        // a player's own AI: its token says whose character, and it gets the players' tools and limits, never the operator's
+        ex.requestHeaders.getFirst("Authorization")?.trim()?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }?.let { return PlayerMcp.handle(ex, it.substring(7).trim()) }
+        val operator = Access.operator(ex)
+        // an MCP client with no credential at all is a player's whose setup lacks the token: told where to get one
+        if (!operator && ex.requestMethod != "POST") return PlayerMcp.unauthorized(ex)
+        if (ex.requestMethod != "POST") { if (Access.requireOperator(ex)) reply(ex, 405, mapOf("error" to "POST JSON-RPC to /mcp")); return }
+        // a stranger's body is read only far enough to see the one call anyone may make (below)
+        val req = try { JSONValue.parse(String(ex.requestBody.readNBytes(if (operator) Int.MAX_VALUE else 4096))) as Map<*, *> }
+            catch (e: Exception) { if (Access.requireOperator(ex)) reply(ex, 400, rpcError(null, -32700, "parse error")); return }
+        val id = req["id"]
+        val params = (req["params"] as? Map<*, *>) ?: emptyMap<Any, Any>()
+        // world_info says only how the world is set up (the wiki fills its numbers from it), so anyone may call it; the
+        // rest of the MCP is the operator's
+        if (!(req["method"] == "tools/call" && params["name"] == "world_info") && !operator) return PlayerMcp.unauthorized(ex)
+        when (req["method"]) {
+            "initialize" -> reply(ex, 200, rpc(id, mapOf(
+                "protocolVersion" to (params["protocolVersion"] ?: "2025-03-26"),
+                "capabilities" to mapOf("tools" to emptyMap<String, Any>()),
+                "serverInfo" to mapOf("name" to "osrs-academy", "version" to "1"))))
+            "notifications/initialized" -> { ex.sendResponseHeaders(202, -1); ex.close() }
+            "ping" -> reply(ex, 200, rpc(id, emptyMap<String, Any>()))
+            "tools/list" -> reply(ex, 200, rpc(id, mapOf("tools" to Tools.all.map {
+                mapOf("name" to it.name, "description" to it.description,
+                    // a player tool also takes the agent's key; where keys are required, player comes from the key
+                    "inputSchema" to mapOf("type" to "object",
+                        "properties" to if ("player" in it.properties) it.properties + (AgentKeys.ARG to AgentKeys.property) else it.properties,
+                        "required" to if (AgentKeys.enforced) it.required - "player" else it.required))
+            })))
+            "tools/call" -> {
+                val name = params["name"]?.toString()
+                val tool = Tools.all.find { it.name == name } ?: return reply(ex, 200, rpcError(id, -32602, "no tool named $name"))
+                @Suppress("UNCHECKED_CAST")
+                val given = (params["arguments"] as? Map<String, Any?>) ?: emptyMap()
+                // the character comes from the agent's key where one is sent (and must be, with keys required)
+                val args = try { AgentKeys.bind(given, platform.live.Access.header(ex, AgentKeys.HEADER), "player" in tool.properties) }
+                    catch (e: ToolError) { return reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to e.message)), "isError" to true))) }
+                // the schema's required arguments: a missing one is an error, not a "null" (login would make a player "Null")
+                val missing = tool.required.filter { args[it] == null || args[it].toString().isBlank() }
+                if (missing.isNotEmpty()) return reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to "missing required argument${if (missing.size > 1) "s" else ""}: ${missing.joinToString()}")), "isError" to true)))
+                fun answer(text: String?, isError: Boolean) = reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to text)), "isError" to isError)))
+                val v = try { if (platform.rl.Lockstep.on) platform.rl.Env.call(tool, args) else tool.start(args) } catch (e: Exception) { e }
+                // a parked wait (Waits) is answered when it ends, holding no thread meanwhile
+                if (v is Parked) {
+                    v.future.whenCompleteAsync({ r, e ->
+                        try { outcome { if (e != null) throw e else r }.let { (text, isError) -> answer(text, isError) } } catch (_: Exception) { ex.close() }
+                    }, Waits.replies)
+                    return
+                }
+                val (text, isError) = outcome { if (v is Exception) throw v else v }
+                answer(text, isError)
+            }
+            else -> reply(ex, 200, rpcError(id, -32601, "unknown method ${req["method"]}"))
+        }
+    }
+
+    /** A tool's answer as the text an MCP result carries, or its error's and true. */
+    internal fun outcome(run: () -> Any?): Pair<String?, Boolean> = try {
+        JSONValue.toJSONString(run()) to false
+    } catch (e: ToolError) {
+        e.message to true
+    } catch (e: Exception) {
+        // work done on the game thread comes back wrapped (ExecutionException); a ToolError is meant for the agent as it is
+        val cause = (e.cause ?: e)
+        (if (cause is ToolError) cause.message else "${cause::class.java.simpleName}: ${cause.message}") to true
+    }
+
+    internal fun rpc(id: Any?, result: Any) = mapOf("jsonrpc" to "2.0", "id" to id, "result" to result)
+    internal fun rpcError(id: Any?, code: Int, message: String) = mapOf("jsonrpc" to "2.0", "id" to id, "error" to mapOf("code" to code, "message" to message))
+
+    internal fun reply(ex: HttpExchange, status: Int, body: Any) {
+        val bytes = JSONValue.toJSONString(body).toByteArray()
+        ex.responseHeaders.add("Content-Type", "application/json")
+        ex.sendResponseHeaders(status, bytes.size.toLong())
+        ex.responseBody.use { it.write(bytes) }
+    }
+}

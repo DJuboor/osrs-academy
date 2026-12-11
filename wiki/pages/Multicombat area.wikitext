@@ -1,0 +1,116 @@
+{{Academy note|The rules for single and multi-way combat in this world and the full list of multicombat areas the engine defines, with the place names and monsters found in each from the game's own data.}}
+A '''multicombat area''' is a place where many fighters can attack the same target, and a target can be attacked by many at once. Everywhere else is '''single combat'''. Inside a multicombat area the game shows crossed swords at the bottom right of the screen.
+
+== Single combat ==
+In single combat, one fight at a time:
+* You cannot attack a monster or player that someone else is fighting: "Someone else is already fighting this."
+* You cannot attack something new while another fighter is attacking you: "You're already under attack!"
+* The lock lasts '''10 seconds''' after the last attack. After 10 seconds without being hit, you or your target is free again. This is real time, so it is the same on every world.
+* Your [[familiar]] counts as you: your familiar's target is your target.
+* Aggressive monsters do not pick a target who is already in a fight.
+
+== Multicombat ==
+When both the attacker and the target stand in a multicombat area, all of those limits are off:
+* Several monsters can attack you at once, and aggressive monsters join in even while you are fighting another.
+* Several players can attack one monster; the loot goes to the player who did the most damage to it.
+* Area attacks work: [[chinchompa]]s (up to 9 others within one tile of the target), the [[Dragon 2h sword]], [[Dragon halberd]], [[Vesta's spear]] and [[Rune thrownaxe]] specials (see [[Special attacks]]), and the burst and barrage spells.
+* Monsters cannot stand on top of each other here; they block each other's tiles.
+
+Multicombat is where you are most likely to die to monsters: three or four hitting at once outdamage most food. It is also where group bosses live.
+
+== Multicombat areas ==
+The areas the engine defines. The tile ranges are the engine's own boxes (or whole 64 by 64 map squares); the monsters are the ones the game's spawn data puts inside. A few boxes in the engine's list hold nothing in this world and are left out. Note that the east half of the Wilderness is multicombat from level 1.
+
+{| class="wikitable"
+! Area !! Tiles (x, y) !! Monsters there
+|-
+| [[Wilderness]], east part from level 1: east of x 3136, the [[Clan Wars]] and Fist of Guthix area north to the Graveyard of Shadows || 3136-3328, 3523-3710; 3190-3327, 3648-3839 || hill giants, thugs, imps, chaos dwarves, red dragons
+|-
+| [[Wilderness]]: [[Bandit Camp]] and [[Dark Warriors' Fortress]] || 3008-3071, 3600-3711 || bandits, dark warriors
+|-
+| [[Wilderness]]: the black unicorn strip || 3072-3327, 3608-3647 || black unicorns, hill giants
+|-
+| [[Wilderness]]: [[Red Dragon Isle]] || 3136-3199, 3776-3839 || red dragons, skeletons, moss giants
+|-
+| [[Wilderness]]: [[Lava Maze]] and the Deserted Keep || 3008-3199, 3856-3903 || hill giants, spiders
+|-
+| [[Wilderness]]: [[Rogues' Castle]] and the Demonic Ruins || 3200-3390, 3840-3967 || [[Chaos Elemental]], greater and lesser demons, rogues
+|-
+| [[Wilderness]]: by the agility course || 2992-3007, 3912-3967 || white wolves
+|-
+| [[Wilderness]]: small Elite Black Knight area || 2946-2959, 3816-3831 || Elite Black Knights
+|-
+| [[Al Kharid]] || the 64x64 square at 3264-3327, 3136-3199 || [[Al-Kharid warrior]]s, who call each other for help
+|-
+| [[Barbarian Village]] || 3072-3135, 3392-3455 || barbarians
+|-
+| [[Falador]], north side and park || 2949-3001, 3370-3392 || guards
+|-
+| [[East Ardougne]] market || 2607-2644, 3296-3332 || guards, guard dogs
+|-
+| [[Wizards' Tower]] || 3072-3135, 3136-3199 || wizards, a lesser demon
+|-
+| Draynor jail || 3107-3134, 3234-3259 || jail guards
+|-
+| [[Grand Exchange]], top floor || 3154-3176, 3483-3500, floor 2 || 
+|-
+| [[White Wolf Mountain]] || 2816-2879, 3456-3519 || wolves, white wolves
+|-
+| [[Death Plateau]] (troll arena) || 2896-2927, 3595-3630 || troll spectators
+|-
+| Path to the [[God Wars Dungeon]], Trollheim side || 2869-2940, 3687-3839 || undead trolls, thrower trolls
+|-
+| Small area at the Chaos Temple (goblin village) || 2931-2940, 3514-3518 || monks of Zamorak
+|-
+| [[God Wars Dungeon]] || 2820-2955, 5250-5370 || the generals and bodyguards, hellhounds, werewolves, goraks, imps
+|-
+| [[Kalphite Lair]] || 3456-3519, 9472-9535 || [[Kalphite Queen]], soldiers, guardians
+|-
+| Smoke Dungeon (desert) || 3210-3339, 9333-9424 || fire elementals, pyrefiends, fire giants, dust devils
+|-
+| Under Varrock || 3250-3342, 9800-9870 || angry bears, giant rats, goblins, unicorns
+|-
+| Rock crab beaches near [[Rellekka]] || 2624-2687, 3712-3775 and 2688-2751, 3712-3775 || [[Rock crab]]s
+|-
+| [[Waterbirth Island]] dungeon || 2487-2563, 10113-10174 and the deeper levels || dagannoth, wallasalki, giant rock crabs
+|-
+| [[Dagannoth Kings]] || 2892-2932, 4435-4464 || the three kings, spinolyps
+|-
+| Lighthouse dungeon || 2496-2559, 9984-10047 || dagannoth
+|-
+| Ice trolls north of [[Jatizso]] || 2368-2431, 3840-3903 || ice trolls
+|-
+| Cockroach dungeon (down the Edgeville stairs) || 3097-3225, 4224-4317 || cockroach soldiers, workers, drones
+|-
+| Large dungeon off the main map || 3116-3362, 5412-5584 || wolves, zombies, ice trolls, turoths
+|-
+| [[Stronghold of Security]], first level || 1856-1919, 5184-5247 || goblins, wolves
+|-
+| [[Tarn's Lair]] || 3136-3199, 4544-4671 || skeletons, zombies, terror dogs
+|-
+| The [[Abyss]] || 3008-3071, 4800-4863 || abyssal guardians, leeches, walkers
+|-
+| [[Giant Mole]] lair (under Falador park) || 1728-1791, 5120-5247 || [[Giant Mole]]
+|-
+| [[King Black Dragon]] lair || 2256-2287, 4680-4711 || [[King Black Dragon]]
+|-
+| [[Corporeal Beast]] lair || 2944-3007, 4352-4415 || [[Corporeal Beast]]
+|-
+| [[Tormented demon]] area || 2560-2623, 5696-5759 || tormented demons
+|-
+| [[TzHaar City]] || 2424-2536, 5105-5183 || TzHaar
+|-
+| [[TzHaar Fight Cave]] || 2371-2422, 5062-5117 || the waves
+|-
+| [[Ice Queen]]'s lair || 2855-2880, 9928-9968 || ice warriors, the Ice Queen
+|-
+| Ourania (ZMI) altar cave || 3264-3327, 4800-4863 || Zamorak warriors, rangers, mages, cave lizards
+|-
+| Desert bandit camp || 3136-3199, 2944-3007 || bandits
+|-
+| [[Pest Control]] island || 2624-2690, 2550-2619 || 
+|}
+
+The exact borders are coordinate boxes in the engine; the crossed-swords icon on screen is the reliable sign.
+
+[[Category:Academy pages]] [[Category:Combat]]

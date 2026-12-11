@@ -1,0 +1,40 @@
+{{Academy note|The Temple at Senntisten is later content brought into this world: it reached RuneScape on 3 December 2009, after this world's February 2009 snapshot. Its dialogue and steps are 2009's. Here the temple is the restored one from the start, the statue of Zamorak only shakes when it should break, and the Strange Old Man's spade shop is not built.}}
+'''The Temple at Senntisten''' is the last of this world's four Mahjarrat quests, and the one that gives the [[Ancient Curses]]. Ali the Wise sends you to Dr Nabanik at the [[Digsite]], who is Azzanadra in disguise. While his workmen restore the temple of Zaros under the site, he sends you for artefacts of power: the Barrows icon and the Frostenhorn from Ghorrock's frozen fortress. With them on the altar Azzanadra speaks with Zaros.
+
+== Starting it ==
+Talk to '''Ali the Wise''' in [[Nardah]] (about 3438, 2912) and accept his quest.
+
+== Requirements ==
+* [[Prayer]] 50.
+* [[Desert Treasure]], [[Devious Minds]] and [[The Curse of Arrav]].
+* 125 kudos from the [[Varrock Museum]].
+* [[Magic]] 33 to cast Telekinetic Grab in Ghorrock.
+
+== Items ==
+* A law rune and an air rune for Telekinetic Grab, brought with you: you need the spell before you reach the dungeon's rune crate.
+* A hammer (a crate by the pipe holds one) and a rope (Dr Nabanik gives you one).
+* An anti-dragon shield, good food and prayer potions.
+
+== What to expect ==
+* The '''Barrows icon''' comes from the [[Barrows]] chest, with every brother beaten first.
+* '''Ghorrock''' is reached through the [[Wilderness]] north of the Fremennik Province. Iron and steel dragons stand outside the fortress, waterfiends and icefiends in its dungeon.
+* The dungeon's '''heat globes''' are one puzzle for every player in it: a globe someone else has moved stays where they left it.
+* The '''ice demon''' guards the Frostenhorn with magic and ranged: armour against ranged helps.
+
+== Rewards ==
+* 2 Quest Points
+* {{Quest XP here|10000}} Prayer experience
+* Two '''combat lamps''': {{Quest XP here|20000}} experience each in Attack, Strength, Defence, Hitpoints, Ranged, Magic or Summoning, in a skill of level 50 or more
+* An '''experience lamp''': {{Quest XP here|23000}} experience in any skill of level 50 or more
+* The '''Ancient hymnal''': read it, then pray at the Altar of Zaros in the temple for the [[Ancient Curses]]. If you lose it, Azzanadra gives you another.
+
+== Guide ==
+[[The Temple at Senntisten/Quick guide]] has every step: Ali the Wise, Dr Nabanik and Terry Balando at the Digsite, the temple under the north-west winch, the Barrows chest, Ghorrock's fortress and its globes, the assassin by the winch, the communion and the Altar of Zaros. On a world where quests are done for you ([[Worlds|Express]]) the quest is already complete and the hymnal counts as read.
+
+== The Mahjarrat quests ==
+# [[The Tale of the Muspah]]
+# [[Missing My Mummy]]
+# [[The Curse of Arrav]] (needs both of the above)
+# '''The Temple at Senntisten'''
+
+[[Category:Academy pages]] [[Category:Quests]]

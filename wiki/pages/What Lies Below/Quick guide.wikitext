@@ -1,0 +1,722 @@
+{{Academy note|A step guide for this world, written from its quest code (Rat Burgiss and his folder, the outlaws west of Varrock, Surok Magis and the wand, the Chaos Altar, Zaff's beacon ring and the fight in the library) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/what-lies-below",
+  "name": "What Lies Below",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with an account given the guide's items, Rune Mysteries done and all skills 99 by the dev fixture, started by Rat Burgiss: Rat, the outlaws (five pages, picked up by hand) and the folder, Rat, Surok, the ruins and the altar, Surok, Rat, Zaff, the fight in the library (King Roald, the ring operated from the inventory, Surok) and Rat's reward. The first try at the fight left the account locked in the cutscene with the king idle; logging out returned it to the library and the second try went as written. A later disconnect inside the cutscene saved it in the void (136,38) and the fixture moved it back to the library.",
+  "source": "2009scape's WhatLiesBelow, WLBelowPlugin (the folder and the wand), OutlawNPC, RatBurgissDialogue, SurokMagisDialogue, WLBelowCutscene, KingRoaldNPC and ZaffPlugin (stages 0-90, 100); the 2009-02-01 wiki walkthrough; places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Chaos talisman",
+        "id": 1452
+      },
+      {
+        "item": "Chaos rune",
+        "id": 562,
+        "count": 15
+      },
+      {
+        "item": "Bowl",
+        "id": 1923
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Runecrafting": 35,
+      "Mining": 42
+    },
+    "quests": [
+      "Rune Mysteries"
+    ],
+    "notes": "You fight level 32 outlaws and King Roald (level 47), and go into the Wilderness to the Chaos Altar."
+  },
+  "order": [
+    "start",
+    "folder",
+    "page-first",
+    "page",
+    "outlaws",
+    "rat-folder",
+    "surok-letter",
+    "infuse",
+    "bowl",
+    "surok-wand",
+    "rat-report",
+    "zaff",
+    "arrest",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Rat Burgiss by the road south of Varrock: he is a secret agent and wants the papers some outlaws stole from him. He gives you an empty folder.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Rat Burgiss",
+        "x": 3267,
+        "y": 3334,
+        "z": 0,
+        "npc": "npc/rat-burgiss"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello there!"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "folder",
+      "text": "Ask Rat Burgiss for a new folder.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "An empty folder",
+            "id": 11003
+          },
+          {
+            "item": "Used folder",
+            "id": 11006
+          },
+          {
+            "item": "Full folder",
+            "id": 11007
+          }
+        ]
+      },
+      "target": {
+        "name": "Rat Burgiss",
+        "x": 3267,
+        "y": 3334,
+        "z": 0,
+        "npc": "npc/rat-burgiss"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello there!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rat's paper",
+            "id": 11008
+          },
+          {
+            "item": "An empty folder",
+            "id": 11003
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-first",
+      "text": "Use Rat's paper on the empty folder.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Rat's paper",
+            "id": 11008
+          },
+          {
+            "item": "An empty folder",
+            "id": 11003
+          }
+        ]
+      },
+      "action": {
+        "use": "Rat's paper",
+        "on": "An empty folder"
+      },
+      "items": [
+        {
+          "item": "Rat's paper",
+          "id": 11008
+        },
+        {
+          "item": "An empty folder",
+          "id": 11003
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Used folder",
+            "id": 11006
+          }
+        ]
+      }
+    },
+    {
+      "id": "page",
+      "text": "Use Rat's paper on the folder: 5 pages fill it.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Rat's paper",
+            "id": 11008
+          },
+          {
+            "item": "Used folder",
+            "id": 11006
+          }
+        ]
+      },
+      "action": {
+        "use": "Rat's paper",
+        "on": "Used folder"
+      },
+      "items": [
+        {
+          "item": "Rat's paper",
+          "id": 11008
+        },
+        {
+          "item": "Used folder",
+          "id": 11006
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are."
+    },
+    {
+      "id": "outlaws",
+      "text": "Kill outlaws in the camp west of Varrock until you have all 5 of Rat's papers: they drop the pages (not every kill) while you are short of them. Pick each page up.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Full folder",
+            "id": 11007
+          }
+        ]
+      },
+      "target": {
+        "name": "Outlaw",
+        "x": 3114,
+        "y": 3473,
+        "z": 0,
+        "npc": "npc/outlaw"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Outlaws are level 32 and come in numbers.",
+      "fight": {
+        "npc": "Outlaw",
+        "id": 5844,
+        "x": 3113,
+        "y": 3473,
+        "z": 0,
+        "count": 5,
+        "ends": {
+          "has": [
+            {
+              "item": "Rat's paper",
+              "id": 11008,
+              "count": 5
+            }
+          ]
+        },
+        "requires": {
+          "note": "Any outlaw of the camp (ids 5842 to 5850) drops one page per kill while you hold and bank fewer than 5."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rat's paper",
+            "id": 11008
+          }
+        ]
+      }
+    },
+    {
+      "id": "rat-folder",
+      "text": "Give Rat Burgiss the full folder: he gives you a letter for Surok Magis.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Full folder",
+            "id": 11007
+          }
+        ]
+      },
+      "target": {
+        "name": "Rat Burgiss",
+        "x": 3267,
+        "y": 3334,
+        "z": 0,
+        "npc": "npc/rat-burgiss"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello there!"
+      ],
+      "items": [
+        {
+          "item": "Full folder",
+          "id": 11007
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "surok-letter",
+      "text": "Take Rat's letter to Surok Magis in the library of Varrock Palace: he gives you a wand and Sin'keth's diary, and wants the wand infused at the Chaos Altar and a bowl.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Surok Magis",
+        "x": 3208,
+        "y": 3496,
+        "z": 0,
+        "npc": "npc/surok-magis-palace"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Rat's letter",
+          "id": 11009
+        }
+      ],
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "infuse",
+      "text": "Infuse the wand at the Chaos Altar: use the chaos talisman on the mysterious ruins in the Wilderness north of Edgeville (or wear a chaos tiara and Enter them), climb down three ladders through the altar's maze to the bottom floor, and use the wand on the altar with 15 chaos runes in your inventory (Runecrafting 35).",
+      "when": {
+        "stage": [
+          30,
+          40
+        ],
+        "has": [
+          {
+            "item": "Wand",
+            "id": 11012
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Use the chaos talisman on the mysterious ruins at 3059,3590 (Wilderness level 9), or Enter them wearing a chaos tiara: you arrive on the top floor of the chaos altar's maze at 2275,4847.",
+          "target": {
+            "name": "Mysterious ruins",
+            "x": 3059,
+            "y": 3590,
+            "z": 0,
+            "loc": "loc/mysterious-ruins-7103"
+          },
+          "action": {
+            "use": "Chaos talisman"
+          },
+          "done": {
+            "area": [
+              2240,
+              4810,
+              2300,
+              4870
+            ]
+          }
+        },
+        {
+          "text": "On the maze's top floor, walk to the ladder at 2255,4829 in the south-west and climb down.",
+          "target": {
+            "name": "Ladder",
+            "x": 2255,
+            "y": 4829,
+            "z": 3,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2240,
+              4810,
+              2300,
+              4870
+            ],
+            "not": {
+              "area": [
+                2240,
+                4810,
+                2300,
+                4870,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "text": "On the second floor, walk east to the ladder at 2275,4834 and climb down.",
+          "target": {
+            "name": "Ladder",
+            "x": 2275,
+            "y": 4834,
+            "z": 2,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2240,
+                  4810,
+                  2300,
+                  4870,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2240,
+                  4810,
+                  2300,
+                  4870,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On the third floor, walk north-west to the ladder at 2259,4845 and climb down to the altar's floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2259,
+            "y": 4845,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2240,
+              4810,
+              2300,
+              4870,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Altar",
+        "x": 2270,
+        "y": 4841,
+        "z": 0,
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield"
+      },
+      "action": {
+        "use": "Wand"
+      },
+      "items": [
+        {
+          "item": "Wand",
+          "id": 11012
+        },
+        {
+          "item": "Chaos rune",
+          "id": 562,
+          "count": 15
+        },
+        {
+          "item": "Chaos talisman",
+          "id": 1452
+        }
+      ],
+      "combat": "The Wilderness north of Edgeville: other players may attack.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Infused wand",
+            "id": 11013
+          }
+        ]
+      }
+    },
+    {
+      "id": "surok-wand",
+      "text": "Give Surok Magis the infused wand and a bowl: he casts his spell and gives you a letter, which turns out to be treasonous.",
+      "when": {
+        "stage": [
+          30,
+          40
+        ],
+        "has": [
+          {
+            "item": "Infused wand",
+            "id": 11013
+          },
+          {
+            "item": "Bowl",
+            "id": 1923
+          }
+        ]
+      },
+      "target": {
+        "name": "Surok Magis",
+        "x": 3208,
+        "y": 3496,
+        "z": 0,
+        "npc": "npc/surok-magis-palace"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Infused wand",
+          "id": 11013
+        },
+        {
+          "item": "Bowl",
+          "id": 1923
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "Surok Magis wants a bowl with the infused wand: buy one from the Edgeville general store (Trade the shopkeeper; a few coins).",
+      "when": {
+        "stage": [
+          30,
+          40
+        ],
+        "has": [
+          {
+            "item": "Infused wand",
+            "id": 11013
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Bowl",
+              "id": 1923
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/shopkeeper",
+        "name": "Shopkeeper",
+        "x": 3078,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bowl",
+            "id": 1923
+          }
+        ]
+      }
+    },
+    {
+      "id": "rat-report",
+      "text": "Show Rat Burgiss Surok's letter: he sends you to Zaff.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Rat Burgiss",
+        "x": 3267,
+        "y": 3334,
+        "z": 0,
+        "npc": "npc/rat-burgiss"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello there!"
+      ],
+      "items": [
+        {
+          "item": "Surok's letter",
+          "id": 11010
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "zaff",
+      "text": "Tell Zaff in his staff shop in Varrock that Rat Burgiss sent you: he gives you a beacon ring.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Zaff",
+        "x": 3203,
+        "y": 3433,
+        "z": 0,
+        "npc": "npc/zaff"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Rat Burgiss sent me."
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "arrest",
+      "text": "With the beacon ring in your inventory, confront Surok Magis in the library of Varrock Palace, in Varrock itself (the palace's north-west room on the ground floor, floor 0, where Reldo also stands; Surok is at 3208,3496,0): the mind-controlled King Roald attacks. Keep attacking the king until the game says 'Now would be a good time to summon Zaff!' (he cannot die: he stops at 1 hitpoint, and the message comes with your next attack after that). Then Operate the Beacon ring from your inventory (not Use it on the king). Once Zaff has freed the king, Talk-to Surok.",
+      "when": {
+        "stage": 70
+      },
+      "route": [
+        {
+          "text": "Go to Varrock: walk there, or cast Varrock Teleport (Magic 25; 1 law, 3 air and 1 fire rune), which lands in Varrock's square at 3213,3424 (or by the Grand Exchange at 3165,3472 if you chose that destination with the Varrock diary). From Zaff's shop you are already there: walk north through the palace's south entrance to the library.",
+          "target": {
+            "name": "Varrock square",
+            "x": 3213,
+            "y": 3424,
+            "z": 0
+          },
+          "action": {
+            "spell": "Varrock Teleport"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3160,
+                  3375,
+                  3295,
+                  3520
+                ]
+              },
+              {
+                "area": [
+                  0,
+                  0,
+                  1023,
+                  6399
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Surok Magis",
+        "x": 3208,
+        "y": 3496,
+        "z": 0,
+        "npc": "npc/surok-magis-palace"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Beacon ring",
+          "id": 11014
+        }
+      ],
+      "note": "Talk-to Surok Magis (id 5834) in the palace library. The dialogue has no choices: continue it to the end and the cutscene starts in a copy of the library (its own coordinates, far from 3208,3496): Surok's spell turns King Roald (level 47, id 5838), and after 'The room grows dark and you sense objects moving...' the king attacks. Attack him and keep attacking: no hit takes him below 1 hitpoint, and the first attack you make while he is at 1 hitpoint brings the message 'Now would be a good time to summon Zaff!' (once only). If you stop attacking when his bar is empty the message never comes, so keep swinging until it does. Only then: inventory_option Beacon ring, Operate (worn, Summon on the equipped ring does the same). Before the message the ring says 'Zaff isn't ready to be summoned.'; outside the cutscene it says 'You need to use this at the proper time.'; using the ring on the king does nothing ('Nothing interesting happens.'). Zaff appears, frees the king and teleports him away; continue Zaff's line. Then talk to Surok Magis (id 5835 in the cutscene; interact Surok Magis, Talk-To: before Zaff is summoned this does nothing): Zaff stops his teleport. Continue to the end: the quest moves on and you are back in the library.",
+      "combat": "King Roald is level 47.",
+      "fight": {
+        "npc": "King Roald",
+        "id": 5838,
+        "appears": "Surok's spell in the cutscene the dialogue starts",
+        "ends": {
+          "stage": 80
+        },
+        "requires": {
+          "note": "He cannot die: he stops at 1 hitpoint, and at 'Now would be a good time to summon Zaff!' the beacon ring's Summon ends the fight."
+        }
+      },
+      "expect": {
+        "stage": [
+          80,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Report to Rat Burgiss south of Varrock: he rewards you and the quest is done.",
+      "when": {
+        "stage": [
+          80,
+          90
+        ]
+      },
+      "target": {
+        "name": "Rat Burgiss",
+        "x": 3267,
+        "y": 3334,
+        "z": 0,
+        "npc": "npc/rat-burgiss"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello there!"
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

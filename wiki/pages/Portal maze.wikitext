@@ -1,0 +1,33 @@
+{{Academy note|The portal maze is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''portal maze''' is one of the puzzle rooms of [[Dungeoneering]]. Only Warped floors (48 to 60) have it, in the place Frozen floors give the [[Icy pressure pad]].
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* A block of nine walled chambers, three by three, each three tiles across, fills the middle of the room.
+* The chamber nearest the way in is open to it: you walk in and out freely.
+* The '''centre''' chamber holds the '''pressure pads''': one for each player the dungeon was set for (the lower of its difficulty and your party's size), up to five.
+* '''Portals''' stand in the walls between chambers and on the outside of the block.
+
+== Solving it ==
+# ''Enter'' a portal. It puts you in the middle of another chamber. On a floor each portal always leads to the same chamber, and never to either of the two it stands between.
+# Find the one portal that leads to the centre. It stands in a wall between a corner chamber and the chamber beside it, and is never one of the open chamber's own. From the way in it is at least three portals away, and it can be reached from every chamber.
+# In the centre, stand on the pads. Alone, stand on yours; in a party, every pad needs a player on it at the same moment (or every party member on the floor a pad, if they are fewer than the pads).
+# Hold them for 5 ticks: "The pads sink into the floor. All the doors in the room are now unlocked."
+* Note where each portal takes you: it will take you there again.
+* Once the room is solved every portal leads back to the open chamber by the way in.
+
+== What can go wrong ==
+* The maze takes 5% of your maximum life points every 3 ticks while you stand in any chamber but the centre and the open one by the way in.
+* It doesn't stop until you leave those chambers or the room is solved, so eat as you go, and go back to the open chamber to rest: nothing hurts you there.
+* Stepping off a pad before the 5 ticks are up starts the count again.
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Seeker sentinel]], [[Sleeping guards]], [[Coloured bookcases]], [[Icy pressure pad]], [[Toxin maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

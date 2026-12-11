@@ -1,0 +1,496 @@
+{{Dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Arresting officer|Party Pete|Mime}}
+
+==Court documents==
+===Court summons===
+{{Transcript|Court summons (The Mime v. The People)}}
+
+===Fingerprint report===
+{{Transcript|Case report 1 (The Mime vs The People)}}
+
+===Circumstances and evidence===
+{{Transcript|Case report 2 (The Mime vs The People)}}
+
+===Character background===
+{{Transcript|Case report 3 (The Mime vs The People)}}
+
+==Pre-trial==
+===Starting the case===
+====Talking to the Clerk about the Court summons====
+* '''Clerk:''' Would you like to defend or prosecute?
+* {{tselect|Select an option}}
+** {{topt|Defend.}}
+*** ''(continues below)''
+** {{topt|Prosecute.}}
+*** ''(continues below)''
+* '''Clerk:''' You choose to [prosecute/defend].
+* '''Clerk:''' Look in the filing cabinet by my desk for more details on your case. When you feel prepared, use the stairs to enter the courtroom.
+* ''(Dialogue terminates)''
+
+====Searching the File cabinet====
+* You search the filing cabinet and find some information relevant to your case.
+* ''Case reports 1, 2 and 3 are placed in your inventory''
+
+===Talking to The Mime===
+''Note: The mime has no dialogue himself, but will instead mime his responses.''
+* ''The mime waves at you''
+* '''Player:''' Can't you talk to me?
+* ''The mime shakes his head''
+* '''Player:''' How are you going to tell me what happened?
+* ''The mime mimes thinking''
+* '''Player:''' You're going to mime it to me, aren't you?
+* ''The mime nods''
+* '''Player:''' Okay, well, get started. I don't have all day.
+''Note: The following is a dialogue puzzle. If the player character says 'We better start again.', they will return to this point in the dialogue.''
+* The Mime performs a series of emotes (looking through a sextant, dancing)
+* {{tselect|Select an option}}
+* {{topt|You went looking for a party?}}
+** '''Player:''' You went looking for a party?
+** ''The Mime performs a series of emotes (bowing, beckoning, dancing, jig, curtsy, bow, dance)''
+** {{tselect|Select an option}}
+*** {{topt|You leant on a wall?}}
+**** '''Player:''' You leant on a wall?
+**** ''The mime shakes his head''
+**** '''Player:''' We better start again.
+*** {{topt|You went to the party and saw a pretty girl?}}
+**** '''Player:''' You went to the party and saw a pretty girl?
+**** ''The Mime performs a series of emotes (bowing, beckoning, dancing, jig, curtsy, bow, dance)''
+**** {{tselect|Select an option}}
+***** {{topt|You asked her to dance, and she agreed?}}
+****** '''Player:''' You asked her to dance, and she agreed?
+****** ''The Mime performs a series of emotes (scolding)''
+****** {{tselect|Select an option}}
+******* {{topt|A soldier threatened you?}}
+******** '''Player:''' A soldier threatened you?
+******** ''The mime shakes his head''
+******** '''Player:''' We better start again.
+******* {{topt|You joined the army?}}
+******** '''Player:''' You joined the army?
+******** ''The mime shakes his head''
+******** '''Player:''' We better start again.
+******* {{topt|Her boyfriend showed up?}}
+******** '''Player:''' Her boyfriend showed up? He was less than happy with you dancing together?
+******** ''The Mime performs a series of emotes (bowing, raspberry, taunt, angry, scared)''
+******** {{tselect|Select an option}}
+********* {{topt|You taunted the boyfriend and he got REALLY angry?}}
+********** '''Player:''' You taunted the boyfriend and he got REALLY angry?
+********** ''The mime nods''
+********** '''Player:''' Wait, what happened next? Did you fight him?
+********** ''The mime plays fainting''
+********** {{tselect|Select an option}}
+*********** {{topt|You fell asleep?}}
+************ '''Player:''' You fell asleep?
+************ ''The mime shakes his head''
+************ '''Player:''' Oh, you mean you got knocked out. So, you don't know what happened?
+************ ''The mime shakes his head''
+************ '''Player:''' Well, that's going to complicate things.
+************ ''The mime cries''
+************ ''(Dialogue terminates, finished)''
+*********** {{topt|You got knocked out and don't remember?}}
+************ '''Player:''' You got knocked out and don't remember?
+************ ''The mime nods''
+************ '''Player:''' So, you don't know what happened?
+************ ''The mime shakes his head''
+************ '''Player:''' Well, that's going to complicate things.
+************ ''The mime cries''
+************ ''(Dialogue terminates, finished)''
+*********** {{topt|Hey, I'm talking to you! Don't fall asleep!}}
+************ '''Player:''' Hey, I'm talking to you! Don't fall asleep!
+************ ''The mime shakes his head''
+************ '''Player:''' Oh, you mean you got knocked out. So, you don't know what happened?
+************ ''The mime shakes his head''
+************ '''Player:''' Well, that's going to complicate things.
+************ ''The mime cries''
+************ ''(Dialogue terminates, finished)''
+********* {{topt|You had a hissy fit and a little dry and now you feel better?}}
+********** '''Player:''' You had a hissy fit and a little dry and now you feel better?
+********** ''The mime shakes his head''
+********** '''Player:''' We better start again.
+********* {{topt|You didn't like other people's dances, so you got upset?}}
+********** '''Player:''' You didn't like other people's dances, so you got upset?
+********** ''The mime shakes his head''
+********** '''Player:''' We better start again.
+***** {{topt|You went to a dance recital?}}
+****** '''Player:''' You went to a dance recital?
+****** ''The mime shakes his head''
+****** '''Player:''' We better start again.
+***** {{topt|You danced at the passing women?}}
+****** '''Player:''' You danced at the passing women?
+****** ''The mime shakes his head''
+****** '''Player:''' We better start again.
+*** {{topt|You made rude gestures at passing women?}}
+**** '''Player:''' You made rude gestures at passing women?
+**** ''The mime shakes his head''
+**** '''Player:''' We better start again.
+* {{topt|You were exploring new dance moves?}}
+** '''Player:''' You were exploring new dance moves?
+** ''The mime shakes his head''
+** '''Player:''' We better start again.
+* {{topt|Ants went in your pants?}}
+** '''Player:''' Ants went in your pants?
+** ''The mime shakes his head''
+** '''Player:''' We better start again.
+
+===Enter the court room===
+====Entering the courtroom====
+* {{tselect|Are you sure you're ready for court?}}
+** {{topt|Yes}}
+*** {{Qact|Screen fades out, and court begins}}
+** {{topt|No}}
+*** ''(Dialogue terminates)''
+
+==Trial==
+===Commencement===
+* ''(Same as {{sl|Transcript:Court Cases|Trial commencement}})''
+
+===Opening statement===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Members of the Jury, I am going to present you with evidence that decisively proves this Mime was illegally mimicking and loitering in a public place. In this case, we have only witness testimony, Your Honour. I'd like to call a witness.
+** ''(Proceed to [[#Call witness|'Talking to the judge: Your Honour, I'd like to call a witness.']] below)''
+
+* {{tcond|Only if defending:}}
+** ''(Same as [[#Full case|'The prosecution's case: Full case']] below)''
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** ''(Same as {{sl|Transcript:Court Cases|Asking the judge for advice}})''
+** {{AnchorText|Your Honour, I'd like to present evidence.|Present evidence}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+*** '''Judge:''' There is no evidence to present for this case. You had best stick to calling witnesses.
+** {{AnchorText|Your Honour, I'd like to call a witness.|Call witness}}
+*** '''Player:'''  Your Honour, I would like to call a witness.
+*** {{tselect|Choose your witness:}}
+**** {{topt|The Mime.}}
+***** '''Player:''' The [Prosecution/Defence] calls The Mime.
+***** ''Bill is called to the stand.''
+***** ''(Proceed to [[#The Mime|'Cross-examination: The Mime']] below)
+**** {{topt|Arresting officer.}}
+***** '''Player:''' The [Prosecution/Defence] calls the arresting officer.
+***** ''The arresting officer is called to the stand.''
+***** ''(Proceed to [[#Arresting officer|'Cross-examination: Arresting officer']] below)
+**** {{topt|Party Pete.}}
+***** '''Player:''' The [Prosecution/Defence] calls Party Pete.
+***** ''Party Pete is called to the stand.''
+***** ''(Proceed to [[#Party Pete|'Cross-examination: Party Pete']] below)
+**** {{topt|No one at this time. I would like to present physical evidence.}}
+***** '''Player:''' No one at this time, Your Honour. I would like to present physical evidence.
+***** ''(Same as [[#Present evidence|'Your Honour, I'd like to present evidence']] above)''
+**** {{topt|No one at this time. I would like to finish and summarise my case.}}
+***** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+***** ''(Proceed to [[#Summary|'Summary']] below)''
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to finish by summarising my case to the Jury.
+*** ''(Proceed to [[#Summary|'Summary']] below)''
+
+===Cross-examination===
+====The Mime====
+* {{tcond|If prosecuting:}}
+** '''Player:''' To start with, could you take us through the events that led to your arrest?
+** ''The Mime performs a series of emotes''
+** '''Player:''' You went to a dance party.
+** ''The Mime performs a series of emotes''
+** '''Player:''' You met a girl.
+** ''The Mime performs a series of emotes''
+** '''Player:''' You danced with her.
+** ''The Mime performs a series of emotes''
+** '''Player:''' A man showed up and was angry. He was probably dating the girl.
+** ''The Mime performs a series of emotes''
+** '''Player:''' You teased the boyfriend, and he became angry with you.
+** ''The mime nods''
+** {{tselect|Ask about:}}
+*** {{topt|The boyfriend.}}
+**** '''Player:''' The boyfriend, according to you, seemed only mildly annoyed that you were dancing with his girlfriend. That is, until you provoked him by 'raspberrying' at him. Can you deny this?
+**** ''The mime shrugs''
+**** '''Player:''' So you went, uninvited, to a party. Then you danced with a girl you didn't know and purposefully provoked her boyfriend into knocking you unconscious. I think we can add troublemaking to your list of crimes!
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|Dancing.}}
+**** '''Player:''' Do you often go to parties?
+**** ''The mime nods''
+**** '''Player:''' Are you usually well-received when you arrive?
+**** ''The mime shrugs''
+**** '''Player:''' I see. Yet, you persist in attending these parties and forcing your mimicry upon innocent patrons?
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The girl.}}
+**** '''Player:''' Did you know the girl previously?
+**** ''The mime shrugs''
+**** '''Player:''' Did you think to ask her if she had a boyfriend?
+**** ''The mime shrugs''
+**** '''Player:''' Hmm, I suppose that would be difficult to mime out.
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** ''(Dialogue terminates)''
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The girl.}}
+**** '''Player:''' Was the girl a mime as well?
+**** ''The mime shakes his head''
+**** '''Player:''' So, she could have mentioned her boyfriend before flirting and dancing with you, but she failed to do so. How were you to know that she was taken? You were innocently asking for a dance.
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|Dancing.}}
+**** '''Player:''' Do you often go to parties?
+**** ''The mime nods''
+**** '''Player:''' Are you usually well-received when you arrive?
+**** ''The mime shakes his head''
+**** '''Player:''' I suppose mimes aren't well-received in many places. It must be difficult to fit in.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The mime mask.}}
+**** '''Player:''' Do you always wear that mask?
+**** ''The mime nods''
+**** '''Player:''' I suppose it's to hide your identity, since there is so much aggression towards mimes.
+**** ''The mime nods''
+**** '''Player:''' If you had done something wrong, you could easily have removed your mask and blended into the crowd. Clearly you didn't do anything wrong.
+**** ''The mime shakes his head''
+**** '''Player:''' Err, no. I suppose you couldn't have removed your mask if you were unconscious.
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+
+====Arresting officer====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The tip.}}
+**** '''Player:''' You received a tip that the Mime was acting inappropriately in public, correct?
+**** '''Arresting Officer:''' Yes, the tip said the Mime was loitering near the Party Room and mimicking people, which was causing irritation.
+**** '''Player:''' And this tipster was on the scene? Did you speak to them?
+**** '''Arresting Officer:''' No, it was anonymous. When we arrived on scene no one was around, so we had no proof the mime had done anything wrong. Still, he resisted arrest and was uncooperative during questioning, so we held him. We then discovered that Party Pete had witnessed events similar to what the tipster had said and felt it was enough to pursue charges against the Defendant.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The incident.}}
+**** '''Player:''' What do you believe happened at the party, based on the witness statements?
+**** '''Arresting Officer:''' I believe the Mime danced with a girl, who's boyfriend became angry. The Mime then mocked the boyfriend by mimicking him. The boyfriend reacted in an unknown manner and the Mime left the party by other means. We looked for the boyfriend, but gave up once it was clear that he had been provoked.
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+*** {{topt|The Mime.}}
+**** '''Player:''' Tell us about the mime.
+**** '''Arresting:''' There's not much to tell. He resisted arrest, refused to answer questions - except by acting them out - and neglected to identify himself by removing his mask. What little we do understand of his story, he admits to harassing a man at the Party Room, but doesn't remember what happened after that.
+**** '''Player:''' Rather CONVENIENTLY, he doesn't remember.
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** ''(Dialogue terminates)''
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The tip.}}
+**** '''Player:''' You received a tip that the mime was acting inappropriately in public, correct?
+**** '''Arresting officer:''' Yes, the tip said the mime was loitering near the party room and mimicking people, which was causing irritation.
+**** '''Player:''' And this tipster was on the scene? Did you speak to them?
+**** '''Arresting officer:''' No, the tip was anonymous. When we arrived on the scene, no one was around, so we had no proof that the mime had done anything wrong. Still, he resisted arrest and was uncooperative during questioning, so we held him. We then discovered that Party Pete had witnessed events similar to what the tipster had said, and felt it was enough to pursue charges against the Defendant.
+**** '''Player:''' That's a pretty weak reason to detain my client! No proof of any crime being committed, no witnesses, and an anonymous tip, which may or may not have been a prank.
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|The incident}}
+**** '''Player:''' What do you believe happened at the party, based on the witness statements?
+**** '''Arresting officer:''' I believe the Mime danced with a girl, who's boyfriend became angry. The Mime then mocked the boyfriend by mimicking him. The boyfriend reacted in an unknown manner and the mime left the party by other means. We looked for the boyfriend, but gave up once it was clear that he had been provoked.
+**** '''Player:''' Well, that's not very thorough investigation work, is it?
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The Mime.}}
+**** '''Player:''' Tell us about the Mime.
+**** '''Arresting officer:''' There's not much to tell. He resisted arrest, refused to answer questions - except by acting them out - and neglected to identify himself by removing his mask. What little we do understand of his story, he admits to harassing a man at the Party Room, but doesn't remember what happened after that.
+**** '''Player:''' He may have confessed to that, but clearly something happened to render him unconscious.
+**** '''Arresting officer:''' He had no injuries, and no one passing by was witness to an attack. It's possible he did it to himself. Maybe he mimed being underwater for too long.
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** ''(Dialogue terminates)''
+
+====Party Pete====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The party.}}
+**** '''Player:''' I believe you were hosting the party at the Party Room. Is that correct? What was the party like?
+**** '''Party Pete:''' Yup, I'm Mayor of Partytown and everyone gets a key to the city. This particular party was ramping up nicely, as I decided to roll out the dancing knights.
+**** '''Player:''' Do your parties often get rowdy? Do fights break out?
+**** '''Party Pete:''' Aw, no man. Everybody has a whale of a time. As my bouncers like to say: check your bad karma at the door.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The Mime.}}
+**** '''Player:''' You saw the mime at your party?
+**** '''Party Pete:''' Correctomundo. He was throwing some pretty righteous shapes on the dance floor.
+**** '''Player:''' Did you see whom he was dancing with?
+**** '''Party Pete:''' Nu-uh. I'm pretty sure it was a girl, but I didn't get a good look at her. I was too busy being bounced around the dancefloor by the beats.
+**** '''Player:''' Did you see the altercation between the mime and the alleged boyfriend?
+**** '''Party Pete:''' I think I caught a glance of a dude nearby. I dunno if they were talking to each other or not.
+**** '''Player:''' Did this 'dude' look angry?
+**** '''Party Pete:''' I told you, we check our bad karma at the door! He was red in the face, probably from the dancing and Molly's cocktails.
+**** '''Player:''' Or the mime was provoking him with mimicry, and he was getting angry!
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|After the party.}}
+**** '''Player:''' What happened after the party? Did you see the Mime again?
+**** '''Party Pete:''' I had my mop-shoes on and was doing the usual tidy up, but I didn't see the Mime. He must have left earlier and I hadn't noticed.
+**** '''Player:''' He was found hardly past your front door, unconscious! How did you not find him?
+**** '''Party Pete:''' I went straight to bed after tidying, man. Once the party shuts down, so do I. It's like the party and I are spirit-linked.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** ''(Dialogue terminates)''
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The Party.}}
+**** '''Player:''' I believe you were hosting the party at the Party Room. Is that correct? What was the party like?
+**** '''Party Pete:''' Yup, I'm Mayor of Partytown and everyone gets a key to the city. This particular party was ramping up nicely, so I decided to roll out the dancing knights.
+**** '''Player:''' Do your parties often get rowdy? Do fights break out?
+**** '''Party Pete:''' Aw, no man. Everybody has a whale of a time. As my bouncers like to say: check your bad karma at the door.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|The Mime.}}
+**** '''Player:''' You saw the mime at your party?
+**** '''Party Pete:''' Correctomundo. He was throwing some pretty righteous shapes on the dance floor.
+**** '''Player:''' Did you see whom he was dancing with?
+**** '''Party Pete:''' Nu-uh. I'm pretty sure it was a girl, but I didn't get a good look at her. I was too busy being bounced around the dancefloor by the beats.
+**** '''Player:''' Did you see the altercation between the mime and the boyfriend?
+**** '''Party Pete:''' I think I caught a glance of a dude nearby. I dunno if they were talking to each other or not.
+**** '''Player:''' So the didn't look like they were having a fight? The Mime wasn't provoking him or making rude gestures?
+**** '''Party Pete:''' No way, homey, he was dancing like he was possessed by the Demon of Funk. Dude has killer moves. I gotta get me an invisible box!
+**** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{topt|After the party.}}
+**** '''Player:''' After the party, did anyone talk about a Mime annoying them or complain of a Mime commiting acts of mimicry?
+**** '''Party Pete:''' No way! People said it was a Top 5 party. Everyone I saw left with a smile on their face, funk in their hearts, and memories in their back pocket. I didn't see everyone who left, though.
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** ''(Dialogue terminates)''
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending:}}
+** '''Player:''' Could you state your case for me?
+** '''Prosecutor:''' Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** ''(Same as [[#Summary_2|'The prosecution's case: Summary']] below)''
+*** {{topt|Full case}}
+**** ''(Same as [[#Full case|'The prosecution's case: Full case']] below)''
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure. Would you like a summary or the full case?
+** {{tselect|Select an option}}
+*** {{topt|Summary}}
+**** ''(Same as [[#Summary_3|'The defence's case: Summary']] below)''
+*** {{topt|Full case}}
+**** ''(Same as [[#Full case_2|'The defence's case: Full case']] below)''
+
+===All witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each witness:}}
+** '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+** ''(Proceed to [[#Summary|'Summary']] below)''
+
+===Summary===
+* '''Judge:''' We've had a request from the Mime's interpreter that you do it using emotes, so that he can better understand what is going on.
+* {{tselect|Choose an emote to represent the mime}} {{Anchor|mime}}
+** {{topt|Bow.}}
+*** ''You perform the 'bow' emote''
+*** {{tact|below|party}}
+** {{topt|Curtsey.}}
+*** ''You perform the 'curtsey' emote''
+*** {{tact|below|party}}
+** {{topt|Salute.}}
+*** ''You perform the 'salute' emote''
+*** {{tact|below|party}}
+* {{tselect|Choose an emote to represent the party}} {{Anchor|party}}
+** {{topt|Laugh.}}
+*** ''You perform the 'laugh' emote''
+*** {{tact|below|gesture}}
+** {{topt|Clap.}}
+*** ''You perform the 'clap' emote''
+*** {{tact|below|gesture}}
+** {{topt|Dance.}}
+*** ''You perform the 'dance' emote''
+*** {{tact|below|gesture}}
+* {{tselect|Choose an emote to represent the rude gesture}} {{Anchor|gesture}}
+** {{topt|Yawn.}}
+*** ''You perform the 'yawn' emote''
+*** {{tact|below|boyfriend}}
+** {{topt|Raspberry.}}
+*** ''You perform the 'raspberry' emote''
+*** {{tact|below|boyfriend}}
+** {{topt|Blow kiss.}}
+*** ''You perform the 'blow kiss' emote''
+*** {{tact|below|boyfriend}}
+* {{tselect|Choose an emote to represent the boyfriend's reaction}} {{Anchor|boyfriend}}
+** {{topt|Cheer.}}
+*** ''You perform the 'cheer' emote''
+*** {{tact|below|mimedone}}
+** {{topt|Laugh.}}
+*** ''You perform the 'laugh' emote''
+*** {{tact|below|mimedone}}
+** {{topt|Angry.}}
+*** ''You perform the 'angry' emote''
+*** {{tact|below|mimedone}}
+* {{tcond|If prosecuting:}} {{Anchor|mimedone}}
+** '''Judge:''' Very well. Now, the Defence may present their case.
+** ''(Same as [[#Full case_2|'The defence's case: Full case']] below)''
+* ''(Proceed to {{sl|Transcript:Court Cases|Pronouncing verdict}})''
+
+===The prosecution's case===
+* {{tcond|Only if defending:}}
+====Summary====
+* '''Prosecutor:''' My case rests on these points: The mime danced with a girl that had a boyfriend and taunted him. I called the arresting officer to the stand and asked him about the case. The Mime had been loitering and resisted questioning. I then called Party Pete. He maintains the mime wasn't bothering anyone.
+====Full case====
+* '''Prosecutor:''' Members of the Jury, I am going to present you with evidence that decisively proves this Mime was illegally mimicking and loitering in a public place.
+* '''Prosecutor:''' The Prosecution calls the Mime.
+* ''The Mime is called to the stand''
+* '''Prosecutor:''' Please state for the Jury what happened to you before your arrest.
+* ''The Mime performs a series of emotes''
+* '''Prosecutor:''' You went to a dance party.
+* ''The Mime performs a series of emotes''
+* '''Prosecutor:''' You met a girl.
+* ''The Mime performs a series of emotes''
+* '''Prosecutor:''' You danced with her.
+* ''The Mime performs a series of emotes''
+* '''Prosecutor:''' A man showed up and was angry. He was probably dating the girl.
+* ''The Mime performs a series of emotes''
+* '''Prosecutor:''' You teased the boyfriend, and he became angry with you.
+* '''Prosecutor:''' Well, clearly, you shouldn't have danced with the girl. You then proceeded to taunt the boyfriend with mimicry and he called in the constabulary. I think that's pretty cut and dry.
+* {{RSFont|The jury agrees with the prosecutor's argument.|shadow=no}}
+* '''Prosecutor:''' The Prosecution calls the arresting officer
+* ''The Mime is dismissed. The arresting officer is called to the stand''
+* '''Prosecutor:''' So, you found the Defendant unconscious near the Party Room in Falador, correct?
+* '''Arresting officer:''' Yes, the Defendant was exactly where the anonymous tip said he would be. He didn't look injured, so we brought him in for further questioning, which he resisted. Further questioning of witnesses led us to believe the tipster had been correct.
+* '''Prosecutor:''' That the Mime had been annoying people with mimicry and loitering?
+* '''Arresting officer:''' Yes. At least one other person spotted him in the vicinity, loitering.
+* {{RSFont|The jury agrees with the prosecutor's argument.|shadow=no}}
+* '''Prosecutor:''' The Prosecution calls Party Pete.
+* ''The arresting officer is dismissed. Party Pete is called to the stand''
+* '''Prosecutor:''' Party Pete, is it? In the case report, it says you saw the Defendant in the Party Room shortly before the tip was called in. Could you tell us what he was doing?
+* '''Party Pete:''' He was throwing some pretty righteous shapes on the dance floor!
+* '''Prosecutor:''' Was he bothering anyone?
+* '''Party Pete:''' Hardly, dude. I mean, he was getting down with some gnarly mime moves. I can only guesstimate that someone thought he was making fun of them, but I dug it. I gotta get myself an invisible box. He rocked that box.
+* {{RSFont|The jury disagrees with the prosecutor's argument.|shadow=no}}
+* '''Judge:''' I think that's enough. It's time for you to summarise your case to the Jury. We've had a request from the Mime's interpreter that you do it using emotes, so that he can better understand what is going on.
+* ''The prosecutor mimes his summary''
+* '''Prosecutor:''' Thank you, Ladies and Gentlemen of the Jury.
+* ''(Dialogue terminates)''
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+====Summary====
+* '''Defender:''' My case rests on these points: The mime was merely dancing and enjoying himself. He didn't taunt so much as tease and was grossly punished for it. I called Party Pete to the stand and asked him about the attack. He failed to see anything relevant. I then called the arresting officer. They arrested the mime purely on an anonymous tip and had no witnesses or evidence that he'd done anything wrong.
+====Full case====
+* '''Defender:''' Members of the jury, I am going to present you with evidence that decisively proves the Mime is innocent. The Defence calls the Mime.
+* ''The Mime is called to the stand''
+* '''Defender:''' Based on what you said happened to you at the party, it appears that you lightly taunted that man, as I'm sure many people would, and he brutally assaulted you afterward. It's atrocious that he was not caught by the authorities!
+* {{RSFont|The jury agrees with the defender's argument.|shadow=no}}
+* '''Defender:''' The Defence calls the arresting officer.
+* ''The Mime is dismissed. The arresting officer is called to the stand''
+* '''Defender:''' You received a tip that the mime was acting inappropriately in public, correct?
+* '''Arresting Officer:''' Yes, the tip said the mime was loitering near the party room and mimicking people, which was causing irritation.
+* '''Defender:''' And this tipster was on the scene? Did you speak to them?
+* '''Arresting Officer:''' No, the tip was anonymous. When we arrived on scene, no one was around, so we had no proof that the mime had done anything wrong. Still, he resisted arrest and was uncooperative during questioning, so we held him. We then discovered that Party Pete had witnessed events similar to the tipster and felt it was enough to pursue charges against the defendant.
+* '''Defender:''' That's a pretty weak reason to detain my client! No proof of any crime being committed, no witnesses, and an anonymous tip, which may or may not have been a prank.
+* {{RSFont|The jury agrees with the defender's argument.|shadow=no}}
+* '''Defender:''' The Defence calls Party Pete.
+* ''The arresting officer is dismissed. Party Pete is called to the stand''
+* '''Defender:''' You saw the mime at your party?
+* '''Party Pete:''' Correctomundo. He was throwing some pretty righteous shapes on the dance floor.
+* '''Defender:''' Did you see whom he was dancing with?
+* '''Party Pete:''' Nu-uh. I'm pretty sure it was a girl, but I didn't get a good look at her. I was too busy being bounced around the dancefloor by the beats.
+* '''Defender:''' Did you see the altercation between the mime and the boyfriend?
+* '''Party Pete:''' I think I caught a glance of a dude nearby. I dunno if they were talking to each other or not.
+* '''Defender:''' So, they didn't look like they were having a fight? The mime wasn't provoking him or making rude gestures?
+* '''Party Pete:''' No way, homey, he was dancing like he was possessed with the Demon of Funk. Dude has killer moves. I gotta get me an invisible box!
+* {{RSFont|The jury agrees with the defender's argument.|shadow=no}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury. We've had a request from the Mime's interpreter that you do it using emotes, so that he can better understand what is going on.
+* ''The defender mimes her summary''
+* '''Prosecutor:''' Thank you, Ladies and Gentlemen of the Jury.
+* ''(Proceed to {{sl|Transcript:Court Cases|Pronouncing verdict}})''
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

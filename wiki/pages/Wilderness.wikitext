@@ -1,0 +1,93 @@
+{{Academy note|The open Wilderness is player-versus-player on this world, as in 2009: past the ditch two players can fight when their [[combat level]]s are within the Wilderness level where each stands, from level 1. Residents and bots can be attacked like anyone. A skull comes only from striking first. Everything you carry is at risk here, including the rewards that are always kept elsewhere (see [[Death#Items always kept]]). On top of that: aggressive monsters, [[Revenants|revenants]] that freeze and teleport-block, no gravestone on death, and teleport limits.}}
+The '''Wilderness''' is the lawless region north of [[Edgeville]] and [[Varrock]], crossed into over the Wilderness ditch. Everything about it is built around risk: the deeper you go, the better the monsters and the harder it is to leave. For fighting other players see [[Player killing]]; for the skull that decides what you lose on death see [[Skulled]].
+
+== Wilderness levels ==
+Your Wilderness level is shown in the overlay at the bottom right while you are inside. It is computed from how far north you stand:
+
+* Above ground: '''level = floor((y − 3520) / 8) + 1'''. Every 8 tiles north is one more level. The Wilderness starts at y 3525 (level 1) and runs to y 3975 (level 57), between x 2944 and 3400.
+* Underground: '''level = floor((y − 9920) / 8) + 1''', for the Wilderness part of the [[Edgeville Dungeon]] (x 3070–3135, y 9924–10002, levels 1–11) and the dungeons under the deep Wilderness (the [[Lava Maze]] dungeon, the [[Pirates' Hideout]] and the pit under the agility course; levels 41–56).
+
+The level decides how you can leave:
+{| class="wikitable"
+! Level !! What changes
+|-
+| 1–20 || Every teleport works.
+|-
+| 21–30 || Teleport spells, tablets and most jewellery are refused ("You can't teleport this deep in the wilderness!"). An [[Amulet of glory]] or [[Ring of slaying]] still works up to level 30.
+|-
+| 31+ || No teleport works except the obelisks and levers (see below).
+|-
+|}
+
+The level also sets the '''combat range''': a player can attack another whose [[combat level]] is within the lower of the two players' Wilderness levels of their own. At level 1 that is one level either way; at level 5, five; at level 30 a level 80 player can fight anyone from 50 to 110. Going deeper widens the range, so the deep Wilderness is where mismatched fights happen. [[Revenants]] use the same rule against you (see [[Player killing]]).
+
+== What is different here ==
+* '''Monsters attack whatever your level.''' Outside the Wilderness an aggressive monster ignores a player more than twice its combat level, and stops attacking after you have stayed in its area a while. Inside, aggressive monsters attack every player in the Wilderness regardless of level and never get used to you.
+* '''Players can attack you.''' Within the combat range above, any player, resident or bot may attack you, and you them. Who strikes first is skulled. Bots do not start fights here. See [[Player killing]].
+* '''Everything is at risk.''' A death here keeps only your 3 most valuable items (4 with [[Protect Item]], 0 or 1 skulled), whatever killed you. The rewards that are always kept elsewhere (Max cape, skillcapes, slayer helmets, defenders and the rest) count among those 3 by value like any other item. See [[Death#Items always kept]].
+* '''No gravestone.''' A player who dies in the Wilderness (or while skulled anywhere) gets no [[gravestone]]. Everything not kept drops on the floor where you died. If a monster killed you, the items can only be picked up by you at first, and a lost untradeable stays yours alone; if a player killed you, they go to that player, with your untradeables turned to coins. See [[Player killing#Death]].
+* '''Containers spill.''' A rune pouch, herb sack, seed box, mining bag or charm collector dropped here drops what it holds beside it. A [[looting bag]] is lost when you die and its contents drop for your killer.
+* '''Multi-combat areas.''' Most of the east of the Wilderness and much of the deep north lets many attackers hit one target (see below). Elsewhere it is single-combat: only one attacker at a time.
+* '''Familiars change.''' Combat familiars take their Wilderness form when you enter and change back when you leave.
+* '''Random events do not happen here.'''
+* '''Summoning in your combat level.''' Inside the Wilderness your combat level for the combat range leaves out floor(Summoning / 8) unless you carry a Summoning pouch or have a familiar out.
+* '''Some effects are off.''' The Defence cape's and Max cape's ring-of-life effect, the Magic cape's spellbook swap, the [[imbued heart]] and [[Overload]]s do not work here.
+
+== Getting in and out ==
+* '''The ditch''' along the southern edge. Jumping it into the Wilderness shows a warning first; Enter Wilderness jumps. Once you have seen the warning six times it offers '''Don't ask me this again''', which turns it off; the [[Doomsayer]] in Lumbridge (Toggle-warnings) turns it on or off again.
+* '''Obelisks.''' Six stand at levels 13, 19, 27, 35, 44 and 50 (tiles 3156,3620; 3219,3656; 3035,3732; 3106,3794; 2980,3866; 3307,3916). Activating one sends everyone standing in its 3×3 square, after a short delay, to one of the other five at random. They are the only way to move fast past level 20 in either direction. A teleport-blocked player stays behind.
+* '''Levers.''' The lever in [[Ardougne]] (2561,3311) asks for confirmation, then drops you at 3154,3923, Wilderness level 51; the lever there takes you back. The lever at 3090,3956 (level 55) goes to the [[Mage Arena]]'s cave. A teleport-blocked player cannot use either.
+* '''Walking out''' is the only way left from level 31 up if you are teleport-blocked.
+
+== Multi-combat areas ==
+Inside these boxes any number of players or monsters can attack one target (x from–to, y from–to; Wilderness levels in brackets):
+{| class="wikitable"
+! x !! y !! Levels !! Roughly
+|-
+| 3136–3328 || 3523–3710 || 1–24 || the whole east side from the ditch north
+|-
+| 3008–3071 || 3600–3711 || 11–24 || west centre
+|-
+| 3072–3327 || 3608–3647 || 12–16 || a band across the middle
+|-
+| 3190–3327 || 3648–3839 || 17–40 || east, past the [[Graveyard of Shadows]]
+|-
+| 3200–3390 || 3840–3967 || 41–56 || far north-east
+|-
+| 3008–3199 || 3856–3903 || 43–48 || the band south of the deep Wilderness
+|-
+| 2946–2959 || 3816–3831 || 38–39 || a small patch in the far west
+|-
+| 2992–3007 || 3912–3967 || 50–56 || a strip in the far north-west
+|}
+
+== Notable places ==
+From the game's own spawn data, south to north:
+{| class="wikitable"
+! Place !! Levels !! Why go
+|-
+| [[Chaos Temple]], [[Dark Warriors' Fortress]] || 3–18 || a chaos altar (3239,3608), dark warriors
+|-
+| [[Graveyard of Shadows]], [[Bandit Camp]] || 16–27 || zombies, ghosts; Noterazzo and Fat Tony trade at the camp
+|-
+| [[Clan Wars]] challenge hall || 19–22 || the clan war portal; you cannot be attacked inside the hall
+|-
+| [[Bounty Hunter]] entrance || 20–30 || the crater entrance, with a banker (3189,3690)
+|-
+| [[The Forgotten Cemetery]], ruins || 30–40 || ghosts, greater demons
+|-
+| [[Red Dragon Isle]], [[Lava Maze]], [[Demonic Ruins]] || 33–48 || red, green and black dragons, greater demons
+|-
+| [[Frozen Waste Plateau]] || 43–52 || ice giants and ice warriors
+|-
+| [[Deserted Keep]], [[Rogues' Castle]], [[Scorpion Pit]] || 46–56 || the deep Wilderness; the keep has the lever to the [[King Black Dragon]]
+|-
+| [[Wilderness Agility Course]], [[Pirates' Hideout]] || 47–56 || Agility training; fire giants, chaos dwarves
+|-
+| [[Mage Arena]] || 50–55 || the god spells and capes
+|-
+| [[Chaos Elemental]] || 52 || a level 305 boss
+|}
+[[Revenants]] wander the whole Wilderness (30 at a time on this world): see [[Player killing#Revenants]]. Every activity above is inside the PvP area, the [[Mage Arena]] and its walk, the agility course, the green dragons and Wilderness clue steps included.
+
+[[Category:Academy pages]]

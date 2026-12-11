@@ -1,0 +1,30 @@
+{{Academy note|Which monsters attack on sight in this world, how far they look, who they ignore, and how tolerance works (10 minutes in the same 64 by 64 tile map square), from the engine's aggression code.}}
+An '''aggressive''' monster attacks players on its own, without being attacked first. Each monster page shows "Aggressive: Yes" in its "In this world" box when it is; about 640 kinds of monster in this world are.
+
+== How an aggressive monster picks a target ==
+Each tick, an aggressive monster that is not already fighting:
+# has about a 3 in 10 chance of looking around at all, so it may take a few ticks to notice you;
+# looks for players within its '''aggression radius''': 4 tiles for most monsters, more for some (bosses such as the [[King Black Dragon]], [[Kalphite Queen]] and the God Wars generals look 64 tiles, the Dagannoth Kings 8, Spinolyps 12, skeletal wyverns and thrower trolls 6, the Chaos Elemental 16, muggers only 2);
+# skips players it will not attack (below);
+# picks one, preferring players who are not already fighting, not busy, and not being attacked by something else.
+
+== Who it ignores ==
+* '''Players more than twice its combat level.''' A level 20 monster leaves a level 41 player alone. This does not apply in the [[Wilderness]], where aggressive monsters attack any level, nor to [[Rock crab]]s and gnome tortoises, which attack everyone.
+* '''Players already in a fight''', unless both are in a [[Multicombat area]].
+* '''Tolerant players''' (below).
+
+== Tolerance ==
+Outside the Wilderness, monsters grow used to you. The world is divided into map squares of 64 by 64 tiles (an area a bit bigger than the minimap shows). When you have been in the same square for '''10 minutes''', its aggressive monsters stop attacking you.
+
+* The 10 minutes start when you enter the square. Walk or teleport into a different square and back, and they start again: the monsters are aggressive towards you once more.
+* The time is real time, not game ticks, so it is the same 10 minutes on every world.
+* Monsters you attack still fight back; tolerance only stops them starting fights.
+* Aggressive monsters in the Wilderness never become tolerant.
+* A few monsters never become tolerant anywhere: the [[Dark beast]] is one.
+
+This makes long training trips at aggressive monsters ([[Rock crab]]s, for example) self-limiting: after 10 minutes the crabs stop waking up, and you have to walk away to another square and come back to reset them.
+
+== Monsters that leave you ==
+An aggressive monster still keeps to its home: once it has followed you more than one and a half times its wandering range from its spawn point, it walks back and cannot be attacked on the way. See [[Combat#Retreating]].
+
+[[Category:Academy pages]] [[Category:Combat]]

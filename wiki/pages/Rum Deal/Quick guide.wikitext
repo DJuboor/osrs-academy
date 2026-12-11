@@ -1,0 +1,877 @@
+{{Academy note|A step guide for this world, written from its quest code (Pirate Pete, Captain Braindeath and his brewery, 50% Luke, Davey, Captain Donnie) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/rum-deal",
+  "name": "Rum Deal",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's RumDeal, RumDealListeners and RumDealDialogues (dialogue from the OSRS wiki transcript), with the step order and varbits of the OSRS quest helper and tiles from this cache and the OSRS spawn list",
+  "requirements": {
+    "notes": "A level 150 evil spirit (melee only) and level 49 fever spiders to kill. Bring at least 47 Prayer points for Davey's blessing, slayer gloves, combat gear and food; the whole quest can be done without leaving the island. Pete takes you back and forth once the quest has begun.",
+    "quests": [
+      "Zogre Flesh Eaters",
+      "Priest in Peril"
+    ],
+    "skills": {
+      "Crafting": 42,
+      "Fishing": 50,
+      "Farming": 40,
+      "Prayer": 47,
+      "Slayer": 42
+    },
+    "items": [
+      {
+        "item": "Slayer gloves",
+        "id": 6708,
+        "worn": true,
+        "note": "from a Slayer Master; keeps the fever spiders' disease off"
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "count": 2,
+        "note": "Davey blesses only with 47 prayer points left"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Rake",
+        "id": 5341,
+        "note": "the basement cupboard has one"
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343,
+        "note": "the basement cupboard has one"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Pirate Pete on the dock north-east of the Ectofuntus. Agree to help, say you fear no demon and refuse his money: he knocks you out with a bottle and you wake on Braindeath Island.",
+      "when": {
+        "stage": [
+          0,
+          1
+        ]
+      },
+      "target": {
+        "name": "Pirate Pete",
+        "x": 3680,
+        "y": 3537,
+        "z": 0,
+        "npc": "npc/pirate-pete"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes!",
+        "Of course, I fear no demon!",
+        "Nonsense! Keep the money!",
+        "Because I came to offer to help.",
+        "I've decided to help you for free."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "captain",
+      "text": "Talk to Captain Braindeath in his office on the brewery's first floor. He gives you a blindweed seed.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What exactly do you want me to do?"
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "tools",
+      "text": "Go down to the basement (ladder by the captain's office, 2139,5105), open the cupboard in its south-east corner and Search it: take All of the above! (rake, seed dibber, watering can).",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "1366": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rake",
+              "id": 5341
+            },
+            {
+              "item": "Seed dibber",
+              "id": 5343
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Cupboard",
+        "x": 2157,
+        "y": 5093,
+        "z": 0,
+        "loc": "loc/cupboard"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "All of the above!"
+      ],
+      "note": "Opened, it is an Open Cupboard with the Search option, and it stays open for everyone. Fever spiders live down here: wear slayer gloves.",
+      "expect": {
+        "has": [
+          {
+            "item": "Rake",
+            "id": 5341
+          },
+          {
+            "item": "Seed dibber",
+            "id": 5343
+          }
+        ]
+      }
+    },
+    {
+      "id": "rake",
+      "text": "Leave the brewery by the south stairs and rake the one blindweed patch south-east of the brewery (the others are trashed). Intimidate the zombie swabs (right-click Intimidate) from a distance so they leave you alone.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Rake",
+            "id": 5341
+          }
+        ],
+        "varbit": {
+          "1366": 0
+        }
+      },
+      "target": {
+        "name": "Blindweed Patch",
+        "x": 2162,
+        "y": 5069,
+        "z": 0,
+        "loc": "loc/blindweed-patch"
+      },
+      "action": {
+        "use": "Rake"
+      }
+    },
+    {
+      "id": "rake2",
+      "text": "Keep raking the blindweed patch until it is clear.",
+      "when": {
+        "stage": 3,
+        "any": [
+          {
+            "varbit": {
+              "1366": 1
+            }
+          },
+          {
+            "varbit": {
+              "1366": 2
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Blindweed Patch",
+        "x": 2162,
+        "y": 5069,
+        "z": 0,
+        "loc": "loc/blindweed-patch"
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "expect": {
+        "varbit": {
+          "1366": 3
+        }
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Use the blindweed seed on the raked patch (needs a seed dibber and 40 Farming). If you lost the seed, Captain Braindeath gives another.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "1366": 3
+        }
+      },
+      "target": {
+        "name": "Blindweed Patch",
+        "x": 2162,
+        "y": 5069,
+        "z": 0,
+        "loc": "loc/blindweed-patch"
+      },
+      "action": {
+        "use": "Blindweed seed"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "wait",
+      "text": "Wait about five minutes for the blindweed to grow (Inspect the patch to check).",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "1366": 4
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "1366": 5
+        }
+      },
+      "repeat": 60
+    },
+    {
+      "id": "pick",
+      "text": "Pick the grown blindweed.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "1366": 5
+        }
+      },
+      "target": {
+        "name": "Blindweed Patch",
+        "x": 2162,
+        "y": 5069,
+        "z": 0,
+        "loc": "loc/blindweed-patch-pick-inspect"
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "show",
+      "text": "Take the blindweed to Captain Braindeath.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "hopper-weed",
+      "text": "Climb to the attic (ladder at 2163,5092 on the first floor) and use the blindweed on the intake hopper.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "name": "Hopper",
+        "x": 2142,
+        "y": 5102,
+        "z": 2
+      },
+      "action": {
+        "use": "Blindweed"
+      },
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "water-talk",
+      "text": "Talk to Captain Braindeath: he wants stagnant water and gives you a bucket.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "gate",
+      "text": "Go out the west stairs and north-west to 50% Luke's gate. Open it: you distract him and slip through.",
+      "when": {
+        "stage": 8,
+        "not": {
+          "area": [
+            2110,
+            5099,
+            2178,
+            5185,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Gate",
+        "x": 2120,
+        "y": 5098,
+        "z": 0,
+        "loc": "loc/gate"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2110,
+          5099,
+          2178,
+          5185,
+          0
+        ]
+      }
+    },
+    {
+      "id": "lake",
+      "text": "Climb the volcano and use the bucket on the stagnant lake in its crater.",
+      "when": {
+        "stage": 8,
+        "area": [
+          2110,
+          5099,
+          2178,
+          5185,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stagnant Lake",
+        "x": 2135,
+        "y": 5161,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "hopper-water",
+      "text": "Back through Luke's gate, up to the attic: use the bucket of stagnant water on the hopper. Lost it? Captain Braindeath has more.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "name": "Hopper",
+        "x": 2142,
+        "y": 5102,
+        "z": 2
+      },
+      "action": {
+        "use": "Bucket of water"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "slugs-talk",
+      "text": "Talk to Captain Braindeath: he wants five sea creatures and gives you a fishbowl and net.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "fish",
+      "text": "Fish at the squid fishing spots on the island's south coast with the fishbowl and net (50 Fishing) until you have five sluglings or karamthulhu.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "1354": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Sluglings",
+              "id": 6715,
+              "count": 5,
+              "alt": [
+                {
+                  "item": "Karamthulhu",
+                  "id": 6716
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Fishing spot",
+        "x": 2173,
+        "y": 5074,
+        "z": 0
+      },
+      "action": {
+        "option": "Fish"
+      },
+      "note": "Spots at 2173,5074, 2162,5061 and 2113,5074. Five creatures in all, counting any already in the barrel. One cast fishes on until the pack is full; the step ends once five are carried.",
+      "expect": {
+        "has": [
+          {
+            "item": "Sluglings",
+            "id": 6715,
+            "count": 5,
+            "alt": [
+              {
+                "item": "Karamthulhu",
+                "id": 6716
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "barrel",
+      "text": "Climb to the attic and use each sea creature on the pressure barrel until it holds five.",
+      "when": {
+        "stage": 11,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Sluglings",
+                "id": 6715
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Karamthulhu",
+                "id": 6716
+              }
+            ]
+          }
+        ],
+        "varbit": {
+          "1354": [
+            0,
+            4
+          ]
+        }
+      },
+      "target": {
+        "name": "Pressure Barrel",
+        "x": 2141,
+        "y": 5102,
+        "z": 2,
+        "loc": "loc/pressure-barrel"
+      },
+      "action": {
+        "use": "Sluglings"
+      },
+      "expect": {
+        "varbit": {
+          "1354": 5
+        }
+      }
+    },
+    {
+      "id": "lever",
+      "text": "Pull the pressure lever beside the barrel.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "1354": 5
+        }
+      },
+      "target": {
+        "name": "Pressure Lever",
+        "x": 2141,
+        "y": 5103,
+        "z": 2,
+        "loc": "loc/pressure-lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "spirit-talk",
+      "text": "Talk to Captain Braindeath: the brewing controls are possessed. He gives you a wrench.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "pray",
+      "text": "Davey blesses the wrench only for 47 prayer points or more: drink a prayer potion first if you have fewer.",
+      "when": {
+        "stage": 13,
+        "lacks": [
+          {
+            "item": "Holy wrench",
+            "id": 6714
+          }
+        ],
+        "level": {
+          "Prayer": [
+            0,
+            46
+          ]
+        }
+      },
+      "action": {
+        "item": "Prayer potion(4)",
+        "option": "Drink"
+      },
+      "items": [
+        {
+          "item": "Prayer potion(4)",
+          "id": 2434
+        }
+      ],
+      "expect": {
+        "level": {
+          "Prayer": [
+            47,
+            99
+          ]
+        }
+      }
+    },
+    {
+      "id": "davey",
+      "text": "Talk to Davey in the bunkhouse west of the captain to have the wrench blessed. You need at least 47 Prayer points at the time.",
+      "when": {
+        "stage": 13,
+        "lacks": [
+          {
+            "item": "Holy wrench",
+            "id": 6714
+          }
+        ]
+      },
+      "target": {
+        "name": "Davey",
+        "x": 2132,
+        "y": 5100,
+        "z": 1,
+        "npc": "npc/davey"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Holy wrench",
+            "id": 6714
+          }
+        ]
+      }
+    },
+    {
+      "id": "smite",
+      "text": "Use the holy wrench on the brewing controls (first floor) and kill the level 150 Evil Spirit that comes out. It only uses melee: Protect from Melee, and wind spells hit it hard. If the fight drags on, it is drawn back in; smite again.",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Holy wrench",
+            "id": 6714
+          }
+        ]
+      },
+      "target": {
+        "name": "Brewing control",
+        "x": 2143,
+        "y": 5100,
+        "z": 1
+      },
+      "action": {
+        "use": "Holy wrench"
+      },
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "spider-talk",
+      "text": "Talk to Captain Braindeath: the last ingredient is a fever spider's body.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "spider",
+      "text": "Wear slayer gloves, go down to the basement and kill a fever spider (42 Slayer); pick up the fever spider body it drops.",
+      "when": {
+        "stage": 15,
+        "lacks": [
+          {
+            "item": "Fever spider body",
+            "id": 6718
+          }
+        ]
+      },
+      "target": {
+        "name": "Fever spider",
+        "x": 2146,
+        "y": 5098,
+        "z": 0,
+        "npc": "npc/fever-spider"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Fever spider body",
+            "id": 6718
+          }
+        ]
+      }
+    },
+    {
+      "id": "hopper-spider",
+      "text": "Take the fever spider body up to the attic and use it on the hopper.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Fever spider body",
+            "id": 6718
+          }
+        ]
+      },
+      "target": {
+        "name": "Hopper",
+        "x": 2142,
+        "y": 5102,
+        "z": 2
+      },
+      "action": {
+        "use": "Fever spider body"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "brew-talk",
+      "text": "Talk to Captain Braindeath: the brew is done.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "tap",
+      "text": "Turn the output tap at the south-west of the brewery floor with an empty bucket in your pack for a bucket of unsanitary swill.",
+      "when": {
+        "stage": 17,
+        "lacks": [
+          {
+            "item": "Unsanitary swill",
+            "id": 6719
+          }
+        ]
+      },
+      "target": {
+        "name": "Output Tap",
+        "x": 2142,
+        "y": 5093,
+        "z": 1,
+        "loc": "loc/output-tap"
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Unsanitary swill",
+            "id": 6719
+          }
+        ]
+      }
+    },
+    {
+      "id": "donnie",
+      "text": "Take the swill out the south stairs to Captain Donnie among the zombie pirates and talk to him.",
+      "when": {
+        "stage": 17,
+        "has": [
+          {
+            "item": "Unsanitary swill",
+            "id": 6719
+          }
+        ]
+      },
+      "target": {
+        "name": "Captain Donnie",
+        "x": 2150,
+        "y": 5078,
+        "z": 0,
+        "npc": "npc/captain-donnie"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell Captain Braindeath what Donnie said to finish the quest.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1,
+        "npc": "npc/captain-braindeath"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "captain",
+    "tools",
+    "rake",
+    "rake2",
+    "plant",
+    "wait",
+    "pick",
+    "show",
+    "hopper-weed",
+    "water-talk",
+    "gate",
+    "lake",
+    "hopper-water",
+    "slugs-talk",
+    "fish",
+    "barrel",
+    "lever",
+    "spirit-talk",
+    "davey",
+    "smite",
+    "spider-talk",
+    "spider",
+    "hopper-spider",
+    "brew-talk",
+    "tap",
+    "donnie",
+    "finish"
+  ],
+  "differences": "Pete knocks you out with a bottle each way. The fishing spots give no Fishing XP, and sluglings, karamthulhu and the other quest items vanish when the quest ends; the holy wrench stays, and Davey replaces a lost one. The holy wrench adds 2% of your Prayer level to each dose of prayer potion, prayer mix, super restore, super restore mix and sanfew serum."
+}
+</questhelper>
+
+[[Category:Quick guides]]

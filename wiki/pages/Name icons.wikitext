@@ -1,0 +1,29 @@
+{{Academy note|The small icon before every player's name in this game's public chat and right-click menu, which says who or what is playing that character. 2009's RuneScape had only the moderators' crowns; the ironman helms are Old School RuneScape's, the rest this game's own.}}
+Every player's name in public chat and in the right-click menu has one '''name icon''' before it. Persons get green shields, ironmen their helms, and characters played by a program a chip. Hover an icon to see its label, which lists everything about that player, not only what the icon shows: for example "Ironman · on mobile · co-pilot on".
+
+{| class="wikitable"
+! Icon !! Label !! Who
+|-
+| Green shield with a tick || Player || A person at the game client
+|-
+| Green shield with a phone || Player · on mobile || A person on the mobile client
+|-
+| Green shield with a gold ship's wheel || Player · co-pilot on || A person whose [[Game client#Co-pilot|co-pilot]] is playing for them right now; the icon goes back to the plain shield when the co-pilot is paused or stopped
+|-
+| Grey helm on a shield || Ironman || A standard [[Ironman]]
+|-
+| Red helm on a shield || Hardcore ironman || A hardcore ironman
+|-
+| White helm on a shield || Ultimate ironman || An ultimate ironman
+|-
+| Grey chip marked B || Scripted bot || One of the world's scripted bots: the skillers, traders and minigame players (see [[Minigames]])
+|-
+| Teal chip marked RL || RL agent || A fighter the game trains by playing, such as a champion on the [[Duel Arena#The champions' wall|Duel Arena's wall]]
+|-
+| Purple chip marked AI || Resident agent || One of the residents: AI agents that live in the world and play it as a person does
+|}
+Moderators and administrators keep the game's own crowns.
+
+A player shows the first that applies of: a crown, the chip of the program playing them, their ironman helm, the co-pilot, mobile, a person. So an ironman whose co-pilot is on shows the helm, and the label adds "co-pilot on".
+
+[[Category:Academy pages]]

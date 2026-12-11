@@ -1,0 +1,4 @@
+{
+  "6": {"name": "live", "mcp": "http://localhost:7796/mcp"},
+  "7": {"name": "dev", "mcp": "http://localhost:7797/mcp"}
+}

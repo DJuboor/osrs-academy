@@ -1,0 +1,19 @@
+{{Academy note|February 2011's prayer urns, as January 2012's RuneScape Wiki gave them: the urns come from the game's own January 2012 cache. Impious and infernal ashes aren't in this world, so both urns fill with [[accursed ashes]].}}
+'''Accursed urns''' and '''infernal urns''' catch the [[accursed ashes]] your kills drop and turn them into [[Prayer]] experience, a fifth more than scattering them.
+
+'''Getting one''': make it with [[Crafting]]. Take two [[soft clay]] to a [[potter's wheel]] and choose '''Urns''', then fire the unfired urn in a [[pottery oven]] (use it on the oven, or choose Urns there), then use an [[air rune]] on it. The fired urn without its rune, the '''(nr)''', trades on the [[Grand Exchange]] (buy limit 400); the unfired, readied and full urns don't.
+{| class="wikitable"
+! Urn !! Crafting !! Shaped !! Fired !! Holds !! Teleported
+|-
+| Accursed urn || 26 || {{XP here|25}} || {{XP here|37.5}} || 25 accursed ashes || {{XP here|375}} Prayer xp
+|-
+| Infernal urn || 62 || {{XP here|40}} || {{XP here|60}} || 125 accursed ashes || {{XP here|1875}} Prayer xp
+|}
+
+== Filling ==
+Carry a readied urn '''(r)''' while you fight: accursed ashes a monster drops for you go into it instead of onto the floor, each worth 15 Prayer xp (12.5 and a fifth), and the experience waits in the urn. It says when it is a quarter full and when it is full; '''Check level''' tells you how far along it is. One urn fills at a time: while a part-filled urn sits in your bank, the ashes drop as usual.
+
+== Teleporting ==
+'''Teleport urn''' on a full urn sends it to Ernie and pays all its Prayer experience at once.
+
+[[Category:Academy pages]]

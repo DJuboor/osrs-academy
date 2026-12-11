@@ -1,0 +1,785 @@
+{
+ "outfits": [
+  {
+   "name": "divine_skinweaver",
+   "label": "Divine skinweaver",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132528
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13409
+    },
+    {
+     "name": "walk",
+     "seq": 13408
+    },
+    {
+     "name": "heal",
+     "seq": 12536,
+     "spot": {
+      "model": 132563,
+      "seq": 13523,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hobgoblin_geomancer",
+   "label": "Hobgoblin Geomancer",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132530
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13410
+    },
+    {
+     "name": "walk",
+     "seq": 13411
+    },
+    {
+     "name": "attack",
+     "seq": 13458
+    },
+    {
+     "name": "block",
+     "seq": 13455
+    },
+    {
+     "name": "death",
+     "seq": 13456
+    },
+    {
+     "name": "earth blast",
+     "seq": 13459
+    },
+    {
+     "name": "snare and weaken",
+     "seq": 13461
+    },
+    {
+     "name": "prayer drain",
+     "seq": 13457
+    },
+    {
+     "name": "teleport",
+     "seq": 13460
+    }
+   ]
+  },
+  {
+   "name": "bulwark_beast_(armoured)",
+   "label": "Bulwark beast (armoured)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132531
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 13412
+    },
+    {
+     "name": "attack",
+     "seq": 13465
+    },
+    {
+     "name": "block",
+     "seq": 13464
+    },
+    {
+     "name": "death",
+     "seq": 13467
+    },
+    {
+     "name": "stomp",
+     "seq": 13471,
+     "spot": {
+      "model": 132552,
+      "seq": 13511,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "sparks",
+     "seq": 13468,
+     "spot": {
+      "model": 132551,
+      "seq": 13510,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "rocks",
+     "seq": 13470,
+     "spot": {
+      "model": 132549,
+      "seq": 13507,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "bulwark_beast_(armour_broken)",
+   "label": "Bulwark beast (armour broken)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132532
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 13412
+    },
+    {
+     "name": "attack",
+     "seq": 13465
+    },
+    {
+     "name": "block",
+     "seq": 13464
+    },
+    {
+     "name": "death",
+     "seq": 13467
+    },
+    {
+     "name": "stomp",
+     "seq": 13471,
+     "spot": {
+      "model": 132552,
+      "seq": 13511,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "unholy_cursebearer",
+   "label": "Unholy cursebearer",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132533,
+    132534
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13413
+    },
+    {
+     "name": "walk",
+     "seq": 13414
+    },
+    {
+     "name": "attack",
+     "seq": 13480
+    },
+    {
+     "name": "block",
+     "seq": 13481
+    },
+    {
+     "name": "death",
+     "seq": 13482
+    },
+    {
+     "name": "magic",
+     "seq": 13484
+    },
+    {
+     "name": "volley",
+     "seq": 13485,
+     "spot": {
+      "model": 3079,
+      "seq": 13521,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ballak_the_pummeller",
+   "label": "Bal'lak the Pummeller",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132535,
+    132536
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12331
+    },
+    {
+     "name": "walk",
+     "seq": 12332
+    },
+    {
+     "name": "attack",
+     "seq": 12334
+    },
+    {
+     "name": "block",
+     "seq": 12335
+    },
+    {
+     "name": "death",
+     "seq": 12342
+    },
+    {
+     "name": "smash",
+     "seq": 12334
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "shadow-forger_ihlakhizan",
+   "label": "Shadow-Forger Ihlakhizan",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132474
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13415
+    },
+    {
+     "name": "attack",
+     "seq": 13502
+    },
+    {
+     "name": "block",
+     "seq": 13400
+    },
+    {
+     "name": "death",
+     "seq": 13503
+    },
+    {
+     "name": "acid",
+     "seq": 13500,
+     "spot": {
+      "model": 132553,
+      "seq": 13512,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "flash",
+     "seq": 13499,
+     "spot": {
+      "model": 132560,
+      "seq": 13519,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "beam",
+     "seq": 13501,
+     "spot": {
+      "model": 132556,
+      "seq": 13515,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "animated_pickaxe",
+   "label": "Animated pickaxe",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132537
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 187
+    },
+    {
+     "name": "walk",
+     "seq": 181
+    },
+    {
+     "name": "attack",
+     "seq": 185
+    },
+    {
+     "name": "block",
+     "seq": 186
+    },
+    {
+     "name": "death",
+     "seq": 188
+    }
+   ]
+  },
+  {
+   "name": "earth_warrior",
+   "label": "Earth warrior",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    32091
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 12273
+    },
+    {
+     "name": "block",
+     "seq": 13432
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "hobgoblin",
+   "label": "Hobgoblin",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132538,
+    132539
+   ],
+   "recol": {
+    "7625": 5431,
+    "7734": 5423,
+    "7739": 5436,
+    "6431": 7465,
+    "6428": 7329,
+    "6442": 7332
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13416
+    },
+    {
+     "name": "walk",
+     "seq": 13417
+    },
+    {
+     "name": "attack",
+     "seq": 13449
+    },
+    {
+     "name": "block",
+     "seq": 13450
+    },
+    {
+     "name": "death",
+     "seq": 13436
+    }
+   ]
+  },
+  {
+   "name": "zombie",
+   "label": "Zombie",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    21112,
+    21070,
+    21052,
+    21099,
+    21128,
+    21083,
+    21134
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13421
+    },
+    {
+     "name": "walk",
+     "seq": 13422
+    },
+    {
+     "name": "attack",
+     "seq": 13443
+    },
+    {
+     "name": "block",
+     "seq": 13444
+    },
+    {
+     "name": "death",
+     "seq": 13445
+    }
+   ]
+  },
+  {
+   "name": "giant_skeleton",
+   "label": "Giant skeleton",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    21165
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13425
+    },
+    {
+     "name": "walk",
+     "seq": 13426
+    },
+    {
+     "name": "attack",
+     "seq": 13433
+    },
+    {
+     "name": "block",
+     "seq": 13434
+    },
+    {
+     "name": "death",
+     "seq": 13435
+    }
+   ]
+  },
+  {
+   "name": "dungeon_spider",
+   "label": "Dungeon spider",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132540
+   ],
+   "recol": {
+    "960": 7081,
+    "33728": 9098,
+    "22443": 8076,
+    "11200": 10159,
+    "56256": 7700,
+    "50099": 7106
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12235
+    },
+    {
+     "name": "walk",
+     "seq": 12236
+    },
+    {
+     "name": "attack",
+     "seq": 12280
+    },
+    {
+     "name": "block",
+     "seq": 12281
+    },
+    {
+     "name": "death",
+     "seq": 12282
+    }
+   ]
+  },
+  {
+   "name": "green_dragon",
+   "label": "Green dragon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132541,
+    90492
+   ],
+   "recol": {
+    "404": 12692,
+    "396": 12684
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12258
+    },
+    {
+     "name": "walk",
+     "seq": 12257
+    },
+    {
+     "name": "attack",
+     "seq": 12291
+    },
+    {
+     "name": "block",
+     "seq": 12292
+    },
+    {
+     "name": "death",
+     "seq": 12293
+    }
+   ]
+  },
+  {
+   "name": "skeleton",
+   "label": "Skeleton",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    21168,
+    21178,
+    21159,
+    21157,
+    21182,
+    21201,
+    21188
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13427
+    },
+    {
+     "name": "walk",
+     "seq": 13428
+    },
+    {
+     "name": "attack",
+     "seq": 13439
+    },
+    {
+     "name": "block",
+     "seq": 13434
+    },
+    {
+     "name": "death",
+     "seq": 13442
+    }
+   ]
+  },
+  {
+   "name": "hill_giant",
+   "label": "Hill giant",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    17463,
+    17446,
+    17434,
+    17466
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 4650
+    },
+    {
+     "name": "walk",
+     "seq": 4649
+    },
+    {
+     "name": "attack",
+     "seq": 4652
+    },
+    {
+     "name": "block",
+     "seq": 4651
+    },
+    {
+     "name": "death",
+     "seq": 4653
+    }
+   ]
+  },
+  {
+   "name": "bat",
+   "label": "Bat",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    18900
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13430
+    },
+    {
+     "name": "walk",
+     "seq": 13431
+    },
+    {
+     "name": "attack",
+     "seq": 4915
+    },
+    {
+     "name": "block",
+     "seq": 4916
+    },
+    {
+     "name": "death",
+     "seq": 4918
+    }
+   ],
+   "scaleXZ": 64,
+   "scaleY": 64
+  },
+  {
+   "name": "giant_bat",
+   "label": "Giant bat",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    18898
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 4914
+    },
+    {
+     "name": "walk",
+     "seq": 4913
+    },
+    {
+     "name": "attack",
+     "seq": 4915
+    },
+    {
+     "name": "block",
+     "seq": 4916
+    },
+    {
+     "name": "death",
+     "seq": 4917
+    }
+   ]
+  },
+  {
+   "name": "seeker_spawn",
+   "label": "Seeker spawn",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132544
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "seeker_spawn_(subdued)",
+   "label": "Seeker spawn (subdued)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132544
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "seeker_sentinel",
+   "label": "Seeker sentinel",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    132545
+   ],
+   "recol": {},
+   "anims": []
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's Abandoned floors: bosses, monsters and the seeker sentinel"
+ }
+}

@@ -1,0 +1,1767 @@
+{{Academy note|A step guide for this world, written from its quest code (Rantz and his children, the ogre arrows, the bellows, the bloated toads and the chompy, and the spit-roast). Agents read the same steps through quest_helper. The three ingredients are chosen at random per player when Rantz hands you the bird to cook.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/big-chompy-bird-hunting",
+  "name": "Big Chompy Bird Hunting",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture gave Fletching 5, Cooking 30, Ranged 30 (raised to 70 after the first two chompies escaped), Attack, Strength, Defence and Hitpoints 60, a rune scimitar, an axe, knife, chisel, feathers and food, then twelve ogre arrow shafts and wolfbone arrowtips (the knife's make menu cannot be answered by the agent tools) and later thirty ogre arrows after the worn bow spent the first six on a giant spider. The achey tree, wolf, chisel, feathers, arrows, chest, bellows, toads, both baitings, the shot, plucking, the ingredient attribute steps, the roast and the hand-over were done as written.",
+  "source": "2009scape's ChompyBird, ChompyBirdDialogues, ChompyBirdNPC, BloatedToadNPC and RantzNPC (stages 0-70 by tens, 100; the ingredient attributes); places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "alt": [
+          "Iron axe",
+          "Steel axe",
+          "Mithril axe",
+          "Adamant axe",
+          "Rune axe"
+        ],
+        "consumed": false
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Chisel",
+        "id": 1755
+      },
+      {
+        "item": "Feather",
+        "id": 314,
+        "count": 12
+      },
+      {
+        "item": "Ogre arrow",
+        "id": 2866,
+        "count": 30,
+        "note": "six for Rantz, the rest to shoot the chompy; or fletch them as the steps show"
+      }
+    ],
+    "skills": {
+      "Fletching": 5,
+      "Cooking": 30,
+      "Ranged": 30
+    },
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 5,
+        "food": true
+      }
+    ],
+    "notes": "No quests. Wolves (level 64) and ogres (level 70) attack in the Feldip Hills."
+  },
+  "order": [
+    "start",
+    "leave-cave",
+    "supplies",
+    "wolf",
+    "tips",
+    "achey",
+    "shafts",
+    "flight",
+    "arrows",
+    "give-arrows",
+    "chest-first",
+    "gas-first",
+    "inflate-first",
+    "inflate-first-2",
+    "inflate-first-1",
+    "show-toad",
+    "place",
+    "tell-placed",
+    "bow",
+    "chest-again",
+    "gas-again",
+    "inflate-again",
+    "inflate-again-2",
+    "inflate-again-1",
+    "wield-bow",
+    "wield-arrows",
+    "shoot",
+    "pluck",
+    "take-chompy",
+    "bait-again",
+    "show-bird",
+    "ask-bugs",
+    "ask-fycie",
+    "get-onion",
+    "get-tomato",
+    "get-cabbage",
+    "get-potato",
+    "get-equa-leaves",
+    "get-doogle-leaves",
+    "roast",
+    "give-cooked"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Rantz, the ogre in the Feldip Hills south of Castle Wars, and agree to make him some 'stabbers' (ogre arrows). Fletching 5, Cooking 30 and Ranged 30 are asked for.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'll make you some 'stabbers'."
+      ],
+      "combat": "Wolves (level 64) and ogres (level 70) roam Feldip Hills; a low-level account should keep moving and keep food handy.",
+      "fight": "ambient",
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "chest-first",
+      "text": "Lift the rock off the locked ogre chest in Rantz's cave for the bellows (Unlock; it can take a few tries, each failure costing a point of Strength).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          },
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          },
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          },
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          },
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter the cave just north of Rantz's clearing.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2629,
+            "y": 2998,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2630,
+              9370,
+              2660,
+              9410,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Locked ogre chest",
+        "x": 2637,
+        "y": 9398,
+        "z": 0,
+        "loc": "loc/locked-ogre-chest"
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest-again",
+      "text": "Lift the rock off the locked ogre chest in Rantz's cave for the bellows (Unlock; it can take a few tries, each failure costing a point of Strength).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          },
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          },
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          },
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          },
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter the cave just north of Rantz's clearing.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2629,
+            "y": 2998,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2630,
+              9370,
+              2660,
+              9410,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Locked ogre chest",
+        "x": 2637,
+        "y": 9398,
+        "z": 0,
+        "loc": "loc/locked-ogre-chest"
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask-bugs",
+      "text": "Ask Bugs, in Rantz's cave, what he wants with his chompy.",
+      "when": {
+        "stage": 70,
+        "attribute": {
+          "chompybird:bugs-asked": false
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the cave just north of Rantz's clearing.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2629,
+            "y": 2998,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2630,
+              9370,
+              2660,
+              9410,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Bugs",
+        "x": 2650,
+        "y": 9393,
+        "z": 0,
+        "npc": "npc/bugs"
+      },
+      "action": {
+        "option": "Talk"
+      },
+      "expect": {
+        "attribute": {
+          "chompybird:fycie-asked": false
+        }
+      }
+    },
+    {
+      "id": "ask-fycie",
+      "text": "Ask Fycie, in Rantz's cave, what she wants with hers.",
+      "when": {
+        "stage": 70,
+        "attribute": {
+          "chompybird:fycie-asked": false
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the cave just north of Rantz's clearing.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2629,
+            "y": 2998,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2630,
+              9370,
+              2660,
+              9410,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fycie",
+        "x": 2642,
+        "y": 9394,
+        "z": 0,
+        "npc": "npc/fycie"
+      },
+      "action": {
+        "option": "Talk"
+      }
+    },
+    {
+      "id": "leave-cave",
+      "text": "Leave Rantz's cave by the tunnel (Pass-through).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2630,
+          9370,
+          2660,
+          9410,
+          0
+        ]
+      },
+      "target": {
+        "name": "Tunnel",
+        "x": 2646,
+        "y": 9377,
+        "z": 0
+      },
+      "action": {
+        "option": "Pass-through"
+      },
+      "route": [
+        {
+          "text": "Walk to the tunnel at the cave's south end.",
+          "target": {
+            "x": 2646,
+            "y": 9379,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2640,
+              9378,
+              2652,
+              9381,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "give-arrows",
+      "text": "Give Rantz six ogre arrows: he asks for a bloated toad next.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Ogre arrow",
+            "id": 2866,
+            "count": 6
+          }
+        ]
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ogre arrow",
+          "id": 2866,
+          "count": 6
+        }
+      ],
+      "note": "Make extras: you shoot the same arrows at the chompy later.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "arrows",
+      "text": "Use the wolfbone arrowtips on the flighted ogre arrows to make ogre arrows, six to hand over plus some to shoot later (dialogue_continue answers its make menu with all you can).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Wolfbone arrowtips",
+            "id": 2861
+          },
+          {
+            "item": "Flighted ogre arrow",
+            "id": 2865
+          }
+        ]
+      },
+      "action": {
+        "use": "Wolfbone arrowtips",
+        "on": "Flighted ogre arrow"
+      },
+      "items": [
+        {
+          "item": "Wolfbone arrowtips",
+          "id": 2861
+        },
+        {
+          "item": "Flighted ogre arrow",
+          "id": 2865
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre arrow",
+            "id": 2866,
+            "count": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "flight",
+      "text": "Use feathers on the ogre arrow shafts to make flighted ogre arrows (four feathers each; dialogue_continue answers its make menu with all you can).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Feather",
+            "id": 314,
+            "count": 6
+          },
+          {
+            "item": "Ogre arrow shaft",
+            "id": 2864
+          }
+        ]
+      },
+      "action": {
+        "use": "Feather",
+        "on": "Ogre arrow shaft"
+      },
+      "items": [
+        {
+          "item": "Feather",
+          "id": 314,
+          "count": 6
+        },
+        {
+          "item": "Ogre arrow shaft",
+          "id": 2864
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Wolfbone arrowtips",
+            "id": 2861
+          },
+          {
+            "item": "Flighted ogre arrow",
+            "id": 2865
+          }
+        ]
+      }
+    },
+    {
+      "id": "shafts",
+      "text": "Use a knife on the achey tree logs and pick Ogre Arrow Shaft in the make menu.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Knife",
+            "id": 946
+          },
+          {
+            "item": "Achey tree logs",
+            "id": 2862
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Achey tree logs"
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Achey tree logs",
+          "id": 2862
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Feather",
+            "id": 314,
+            "count": 6
+          },
+          {
+            "item": "Ogre arrow shaft",
+            "id": 2864
+          }
+        ]
+      }
+    },
+    {
+      "id": "tips",
+      "text": "Use a chisel on the wolf bones to make wolfbone arrowtips, four per bone (dialogue_continue answers its make menu with all you can).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Chisel",
+            "id": 1755
+          },
+          {
+            "item": "Wolf bones",
+            "id": 2859
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Wolfbone arrowtips",
+            "id": 2861
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Wolf bones"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Wolf bones",
+          "id": 2859
+        }
+      ]
+    },
+    {
+      "id": "wolf",
+      "text": "Kill a wolf in the Feldip Hills and take its wolf bones.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Wolf bones",
+            "id": 2859
+          },
+          {
+            "item": "Wolfbone arrowtips",
+            "id": 2861
+          }
+        ]
+      },
+      "target": {
+        "name": "Wolf",
+        "x": 2610,
+        "y": 2961,
+        "z": 0,
+        "npc": "npc/wolf"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Wolves (level 64) and ogres (level 70) roam Feldip Hills; a low-level account should keep moving and keep food handy.",
+      "fight": {
+        "npc": "Wolf",
+        "id": 95,
+        "x": 2610,
+        "y": 2961,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Wolf bones",
+              "id": 2859
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Chisel",
+            "id": 1755
+          },
+          {
+            "item": "Wolf bones",
+            "id": 2859
+          }
+        ]
+      }
+    },
+    {
+      "id": "achey",
+      "text": "Chop an achey tree in the Feldip Hills for achey tree logs.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Achey tree logs",
+            "id": 2862
+          },
+          {
+            "item": "Ogre arrow shaft",
+            "id": 2864
+          },
+          {
+            "item": "Flighted ogre arrow",
+            "id": 2865
+          }
+        ]
+      },
+      "target": {
+        "name": "Achey Tree",
+        "x": 2626,
+        "y": 2974,
+        "z": 0,
+        "loc": "loc/achey-tree"
+      },
+      "action": {
+        "option": "Chop"
+      },
+      "items": [
+        {
+          "item": "Bronze axe",
+          "id": 1351,
+          "alt": [
+            "Iron axe",
+            "Steel axe",
+            "Mithril axe",
+            "Adamant axe",
+            "Rune axe"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Knife",
+            "id": 946
+          },
+          {
+            "item": "Achey tree logs",
+            "id": 2862
+          }
+        ]
+      }
+    },
+    {
+      "id": "supplies",
+      "text": "You need a knife, a chisel, an axe and feathers for the arrows: bring them from a bank or general store.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bronze axe",
+          "id": 1351,
+          "alt": [
+            "Iron axe",
+            "Steel axe",
+            "Mithril axe",
+            "Adamant axe",
+            "Rune axe"
+          ]
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Feather",
+          "id": 314,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "show-toad",
+      "text": "Show Rantz the bloated toad; ask him where to put it.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ]
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Where do we put the fatsy toadies?",
+        "Ok, thanks."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "inflate-first",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (3)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          }
+        ]
+      }
+    },
+    {
+      "id": "inflate-first-2",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (2)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      }
+    },
+    {
+      "id": "inflate-first-1",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (1)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ]
+      }
+    },
+    {
+      "id": "gas-first",
+      "text": "Use the empty bellows on the swamp bubbles west of Rantz to fill them with gas (the patch nearer him, at 2598,2965, cannot be reached).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp bubbles",
+        "x": 2549,
+        "y": 2984,
+        "z": 0,
+        "loc": "loc/swamp-bubbles"
+      },
+      "action": {
+        "use": "Ogre bellows"
+      },
+      "note": "Only the empty Ogre bellows (item 2871) fill at the bubbles; they hold three loads, as Ogre bellows (3), (2) and (1). Use partly filled bellows on swamp toads until they are empty, then fill them again here.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          }
+        ]
+      }
+    },
+    {
+      "id": "place",
+      "text": "Stand on the clearing south of Rantz, exactly 2635,2966 or 2636,2966, and Drop the bloated toad there.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ]
+      },
+      "target": {
+        "name": "Clearing",
+        "x": 2636,
+        "y": 2966,
+        "z": 0
+      },
+      "action": {
+        "option": "Drop",
+        "item": "Bloated toad"
+      },
+      "note": "Walk to one of those two tiles first. Anywhere else you say \"I should probably put this where Rantz told me.\" and the toad stays in your inventory: that line means you are on the wrong tile.",
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "tell-placed",
+      "text": "Wait by the toad (or tell Rantz the bait is placed): a chompy bird comes to it and Rantz shoots at it and misses, which moves the quest on.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "bow",
+      "text": "Ask Rantz for a go after he keeps missing: he lends you an ogre bow.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Come on, let me have a go...",
+        "I'm actually quite strong... please let me try."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "show-bird",
+      "text": "Show Rantz the raw chompy: he tells you to roast it his way, with his and his children's favourite ingredients.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ]
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Raw chompy",
+          "id": 2876
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "wield-bow",
+      "text": "Wield the ogre bow Rantz lent you.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Ogre bow",
+            "id": 2883
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Ogre bow",
+              "id": 2883
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Ogre bow"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre arrow",
+            "id": 2866
+          }
+        ]
+      }
+    },
+    {
+      "id": "wield-arrows",
+      "text": "Wield the ogre arrows, so they sit in the quiver for the ogre bow.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Ogre arrow",
+            "id": 2866
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Ogre arrow",
+              "id": 2866
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Ogre arrow"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ]
+      }
+    },
+    {
+      "id": "shoot",
+      "text": "A chompy bird has landed by the toad: Attack it with the ogre bow before it eats the toad.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ],
+        "attribute": {
+          "chompy-kills": 0
+        },
+        "near": {
+          "npc": "Chompy bird",
+          "radius": 10
+        }
+      },
+      "target": {
+        "name": "Chompy bird",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "spawned": true,
+        "note": "beside the toad you dropped"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Chompy bird",
+        "id": 1550,
+        "appears": "the dropped bloated toad",
+        "ends": {
+          "attribute": {
+            "chompy-kills": [
+              1,
+              2147483647
+            ]
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "chompy-kills": [
+            1,
+            2147483647
+          ]
+        }
+      }
+    },
+    {
+      "id": "pluck",
+      "text": "Pluck the dead chompy bird: the raw chompy falls beside it.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ],
+        "attribute": {
+          "chompy-kills": [
+            1,
+            2147483647
+          ]
+        },
+        "near": {
+          "npc": "Chompy bird",
+          "radius": 10
+        }
+      },
+      "target": {
+        "name": "Chompy bird",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "spawned": true,
+        "note": "where it fell"
+      },
+      "action": {
+        "option": "Pluck"
+      },
+      "expect": {
+        "not": {
+          "near": {
+            "npc": "Chompy bird",
+            "radius": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "take-chompy",
+      "text": "Take the raw chompy from the ground.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ],
+        "attribute": {
+          "chompy-kills": [
+            1,
+            2147483647
+          ]
+        }
+      },
+      "target": {
+        "name": "Raw chompy",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "spawned": true,
+        "note": "where the bird fell"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ]
+      }
+    },
+    {
+      "id": "bait-again",
+      "text": "With the ogre bow wielded and ogre arrows in the quiver, Drop a bloated toad in the Feldip swamp by the swamp toads, then straight away Attack \"Chompy bird\" (no waiting in between): it lands within 4 tiles of the toad and lives only as long as the toad. Pluck the dead bird and take the raw chompy.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ]
+      },
+      "target": {
+        "name": "the swamp toads' pond",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Drop",
+        "item": "Bloated toad"
+      },
+      "items": [
+        {
+          "item": "Ogre bow",
+          "id": 2883,
+          "worn": true
+        },
+        {
+          "item": "Ogre arrow",
+          "id": 2866
+        }
+      ],
+      "note": "The toad lasts 100 game ticks, then bursts, and the bird goes with it. If no bird shows within a couple of actions, drop the next toad. A bird that has eaten the toad flies off if hit, so shoot it before it reaches the toad; that takes a good Ranged level. The worn bow also answers any attacker with your ogre arrows, so carry spares.",
+      "expect": {
+        "near": {
+          "npc": "Chompy bird",
+          "radius": 10
+        }
+      }
+    },
+    {
+      "id": "inflate-again",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (3)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          }
+        ]
+      }
+    },
+    {
+      "id": "inflate-again-2",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (2)",
+            "id": 2873
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (2)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      }
+    },
+    {
+      "id": "inflate-again-1",
+      "text": "Use the filled bellows on a swamp toad: it comes away inflated, a bloated toad. Three loads make three toads; keep the spares for the chompy later.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows (1)",
+            "id": 2874
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp toad",
+        "x": 2548,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/swamp-toad"
+      },
+      "action": {
+        "use": "Ogre bellows (1)"
+      },
+      "note": "The bellows hold three loads, so their name is Ogre bellows (3), (2) or (1): use whichever you carry.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bow",
+            "id": 2883
+          }
+        ]
+      }
+    },
+    {
+      "id": "gas-again",
+      "text": "Use the empty bellows on the swamp bubbles west of Rantz to fill them with gas (the patch nearer him, at 2598,2965, cannot be reached).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Bloated toad",
+            "id": 2875
+          }
+        ],
+        "has": [
+          {
+            "item": "Ogre bellows",
+            "id": 2871
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp bubbles",
+        "x": 2549,
+        "y": 2984,
+        "z": 0,
+        "loc": "loc/swamp-bubbles"
+      },
+      "action": {
+        "use": "Ogre bellows"
+      },
+      "note": "Only the empty Ogre bellows (item 2871) fill at the bubbles; they hold three loads, as Ogre bellows (3), (2) and (1). Use partly filled bellows on swamp toads until they are empty, then fill them again here.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre bellows (3)",
+            "id": 2872
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-cooked",
+      "text": "Give the seasoned chompy to Rantz: the quest is done.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Seasoned chompy",
+            "id": 2882
+          }
+        ]
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0,
+        "npc": "npc/rantz"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seasoned chompy",
+          "id": 2882
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "get-onion",
+      "text": "Get onion: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Onion",
+            "id": 1957
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 1957
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 1957
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 1957
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Onion",
+        "x": 2583,
+        "y": 2965,
+        "z": 0,
+        "loc": "loc/onion-pick"
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "get-tomato",
+      "text": "Get tomato: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Tomato",
+            "id": 1982
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 1982
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 1982
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 1982
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Tomato",
+        "x": 2584,
+        "y": 2966,
+        "z": 0,
+        "obj": "item/tomato"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "get-cabbage",
+      "text": "Get cabbage: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 1965
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 1965
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 1965
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Cabbage",
+        "x": 2645,
+        "y": 2958,
+        "z": 0,
+        "loc": "loc/cabbage"
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "get-potato",
+      "text": "Get potato: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Potato",
+            "id": 1942
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 1942
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 1942
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 1942
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Potato",
+        "x": 2640,
+        "y": 2958,
+        "z": 0,
+        "loc": "loc/potato"
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "get-equa-leaves",
+      "text": "Get equa leaves: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Equa leaves",
+            "id": 2128
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 2128
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 2128
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 2128
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Equa leaves",
+        "x": 2648,
+        "y": 2963,
+        "z": 0,
+        "obj": "item/equa-leaves"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "get-doogle-leaves",
+      "text": "Get doogle leaves: an ogre wants it with the chompy. It grows or lies in the Feldip Hills near Rantz.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Doogle leaves",
+            "id": 1573
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "chompybird:rantz-ingredient": 1573
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:bugs-ingredient": 1573
+            }
+          },
+          {
+            "attribute": {
+              "chompybird:fycie-ingredient": 1573
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Doogle leaves",
+        "x": 2560,
+        "y": 2974,
+        "z": 0,
+        "obj": "item/doogle-leaves"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ]
+      }
+    },
+    {
+      "id": "roast",
+      "text": "Use the raw chompy on the ogre spit-roast by Rantz, carrying the three ingredients the ogres named (each is one of onion, doogle leaves, equa leaves, tomato, potato or cabbage; the steps before this one fetch exactly those).",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Raw chompy",
+            "id": 2876
+          }
+        ]
+      },
+      "target": {
+        "name": "Ogre spit-roast",
+        "x": 2630,
+        "y": 2990,
+        "z": 0,
+        "loc": "loc/ogre-spit-roast"
+      },
+      "action": {
+        "use": "Raw chompy"
+      },
+      "items": [
+        {
+          "item": "Raw chompy",
+          "id": 2876
+        }
+      ],
+      "note": "Rantz names his choice only once, when he hands you the job.",
+      "expect": {
+        "has": [
+          {
+            "item": "Seasoned chompy",
+            "id": 2882
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,83 @@
+{{Academy note|This world lets your own AI play your characters. Any AI client that speaks MCP works: Claude, ChatGPT, Cursor, or a model running on your own computer. You bring the AI; the world gives it a key to your characters and nothing else.}}
+'''Connect your AI''' lets an AI you already use play your characters while you are away, and look on and advise while you play. It sees what you would see and does what you could do: walk, talk, fight, bank, trade, use the [[Grand Exchange]]. It plays by the game's rules, as your characters only.
+
+== Set it up ==
+In the [[game client]], the Co-pilot tab's '''My AI''' page does it all; nothing on it leaves the game.
+# '''Copy for Claude Code''', or Claude Desktop, ChatGPT or Cursor under it.
+# Paste it into your AI app, then sign in when it asks (in Claude Code: /mcp).
+The sign-in is the world's own page: your account (and your two-factor code, if you have one), then '''Allow'''. Your password stays with the world: your AI never sees it. One sign-in plays all your characters, on every world. The My AI page then shows ''Your AI: Claude (connected)'', with '''Disconnect'''.
+
+'''Run my own (any model)''' copies the line that makes a computer of yours your co-pilot with its own model (Ollama, vLLM, LM Studio, an API key, or the claude CLI). Paste it in a terminal there: '''Approve this machine?''' appears on the My AI page with its name and code; press '''Approve'''. It then shows as ''spark: Qwen (connected)''.
+
+The same by hand, for any world ({{Connect|the Connect page}} writes out your world's address):
+
+'''Claude Code''', in a terminal, then '''/mcp''' in Claude Code to sign in:
+<pre>claude mcp remove runescape; claude mcp add --scope user --transport http runescape https://WORLD-ADDRESS/mcp</pre>
+
+'''Claude''' (the desktop app or claude.ai: Settings, Connectors, Add custom connector) and '''ChatGPT''' (Settings, Connectors): paste <code>https://WORLD-ADDRESS/mcp</code>.
+
+'''Cursor''' (Settings, MCP, add a server), and most other clients that take a server by its address:
+<pre>{
+  "mcpServers": {
+    "runescape": { "url": "https://WORLD-ADDRESS/mcp" }
+  }
+}</pre>
+
+'''A model on your own computer''': use any runner that can call MCP servers (LM Studio, Open WebUI, Goose and others) and give it the same address. Pick a model that is good at calling tools.
+
+'''Your own model''', in a terminal: <code>uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</code> (in a clone of the code: <code>just copilot</code>). On a machine with no browser it also prints a page with its code, to open from any device.
+
+Then ask your AI something like ''"Look at my RuneScape character and tell me what it is carrying"'', or ''"Chop willows at Draynor and bank the logs until I say stop"''.
+
+== Agents ==
+You can also run '''agents''': programs on your own machines that play characters of their own, with any model. In a clone of the code, <code>just agent "chop willows" --as wren</code> starts one (<code>just agent</code> alone says what you can do); the first start signs the machine in, which you approve on the My AI page ('''run your agents and be your co-pilot'''). Each agent plays only the characters it makes (its alts) and any you hand it; your own characters stay yours. A machine running <code>just copilot</code> also takes up your '''/copilot''' requests: it plays the character you asked from until that session ends, as any co-pilot does.
+* The world is the hub: <code>just agent</code> on any of your machines lists every agent, what it plays and on which machine, and your co-pilot; <code>just agent say|stop</code> ''character'' reaches one wherever it runs; <code>just agent watch</code> ''character'' opens a game-client window on it, with its stream in the terminal.
+* In the game, the AI Spectator's board lists your characters by agent: click one to watch it (its clicks, its route, what it says), '''Pause''' or '''Stop''' it, '''Hand over''' one of yours to an agent or '''Take back''' an agent's.
+* '''/agents''' in the game lists your agents and their characters; '''/agents give''' ''name@world agent'' and '''/agents take''' ''name@world'' do what the board's buttons do. The Connect page and the website's Account page do the same.
+* One AI drives a character at a time: while one plays it, another is told the character is held until the first lets go.
+
+== Who has the controls ==
+One of you plays a character at a time, and you always come first.
+* '''While you are away''', your AI logs your character in by itself and plays. Five minutes without a word from your AI logs the character out.
+* '''When you log in''' with the [[game client]] while it plays, it keeps playing as your co-pilot and you watch (the first try says the character is already online; the next gets in). The same happens when your AI acts while you are logged in: it takes the controls, and your chat says ''your AI has the controls''.
+* '''You always come first.''' Any click or walk of yours pauses it at once. Resume in the Co-pilot tab (or '''/copilot resume''') gives it the controls back and it carries on where it left off; '''/copilot stop''' ends it until you give it a goal.
+* '''Talking to it.''' Its short notes show in your chat as ''Co-pilot:'' lines. '''/copilot''' ''text'' (or a goal in the Co-pilot tab) sends it a goal or a message, which it reads at its next step. Your name shows the co-pilot [[Name icons|icon]] while it has the controls.
+* Time and experience your character gains with an AI at the controls in the client is counted and shown on the hiscores, as the Co-pilot's is.
+
+== More than one character ==
+One account holds up to 50 characters, each on one world, named ''name@world'': ''zander@express'' and ''zander@normal'' are two characters. The same token plays every one of them, on every world, through the one address: your AI asks for '''characters''' to see them all (world, combat and total level, and who is driving each: you, your AI or nobody) and names the one it means, for example ''"log in bob@normal and mine iron"''. A name you have on one world only needs no world; one you have on several, your AI asks you which. It can make a new character on a world with '''create_character''' (15 new a day), and can play up to ten of them at once, fewer as the world fills (three when it is nearly full). Each character has its own turn at the controls, as above.
+
+A character you made before accounts held several joins yours on the website's Account page (or the Connect page's '''Link character''') with its own name and password, once. No AI can delete a character: you do that yourself on the website's Account page, with your password and the character's name typed out.
+
+== What it can do ==
+{| class="wikitable"
+! Your AI can !! With
+|-
+| See the character and what is around it || observe, interface, examine, find, wait_event
+|-
+| Move || walk_to, travel_to, run
+|-
+| Act on the world || interact, use_item, inventory_option, move_item, cast_spell, prayer, special, combat_style, emote, familiar_special
+|-
+| Talk and choose || dialogue_continue, dialogue_choose, press_button, input, make, close_interface, solve_puzzle
+|-
+| Bank, shop and trade || bank, bank_deposit, bank_withdraw, shop, shop_buy, shop_sell, trade, duel, and the Grand Exchange's ge_offer, ge_status, ge_collect, ge_abort, ge_book, ge_select, ge_history
+|-
+| Talk to people || chat, pm, friends, clan, group, player_option
+|-
+| Look things up || lookup, wiki, places, price, value, quests, quest_helper, diary
+|-
+| Work with you || advise, copilot_wait, copilot_status, copilot_finish, login, logout, report_bug
+|-
+| On the Quest world and Beta only || quest speedruns with questing and questing_status; Beta's tests with beta_tests, beta_start, beta_result and beta_end (an AI's result is marked ''AI check'' and never closes a test: only a person's pass does)
+|}
+
+It cannot give itself items or levels, teleport where you could not, touch another character, or change your account.
+
+== Limits ==
+* Five connected AIs an account. Connecting a sixth ends the oldest.
+* An AI may make five requests a second, after a short burst, and two calls at a time for each character. When many players' AIs are busy at once, a call may be told the world is busy; it can try again a few seconds later.
+* Staff accounts cannot have a token.
+
+== Taking it back ==
+The Connect page lists your connected AIs once you type your name and password, each by the name of its app, with when it connected and was last used. '''Revoke''' ends one and stops it at once; it has to sign in again to come back. Changing your password ends them all.

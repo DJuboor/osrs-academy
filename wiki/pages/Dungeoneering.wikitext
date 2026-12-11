@@ -1,0 +1,414 @@
+{{Academy note|Dungeoneering as this world runs it: Daemonheim's Frozen floors (1 to 11), Abandoned floors (12 to 17 and 30 to 35), Furnished floors (18 to 29), Occult floors (36 to 47) and Warped floors (48 to 60), their rooms, doors, monsters and bosses, parties of up to five, binds, the tutor, Thok and the Rewards trader. 35 of Frozen's 36 puzzle rooms, Abandoned's seeker sentinel, Furnished's sleeping guards, Occult's coloured bookcases and Warped's portal maze, the Smuggler, the floors' resources and skills and the Rewards trader's shop are in; the barrel puzzle is not.}}
+'''Dungeoneering''' is the skill of Daemonheim, the castle on a peninsula east of the Wilderness, reached by the ferry from [[Al Kharid]], on foot across the Wilderness's eastern edge, or by the ring of kinship. Below it, a party of one to five explores a floor made fresh each time: rooms behind locked doors, monsters guarding the way, and a boss at the end whose ladder leads out.
+
+Dungeoneering is the one skill that goes past 99: its levels go on to 120 on the same experience curve as the others' (104,273,167 experience on RuneScape's own). The skills tab shows it below Construction, and its skill guide lists the floors, bosses, item binding, rewards and milestones.
+
+== Going in ==
+Only the '''ring of kinship''' goes in with you; everything else stays in the bank at the camp, and no familiar or pet comes either ("You must bank everything but your ring of kinship before entering Daemonheim."). You must be in a party, even to go alone: form one from the ring (''Open party interface'', ''Form party''). Only the party's leader can start a floor, and if a member still carries something the leader is told who can't enter yet. If you lose your ring, the '''Dungeoneering tutor''' by the entrance gives you another. Everything from the dungeon is taken when you leave.
+
+'''The starting kit''' lies in the start room, and depends on the floor's complexity:
+* '''Food''' at every complexity: 2 Heim crabs, and 2 more for each point of difficulty.
+* '''Armour''' at complexities 1 to 3 and a '''weapon''' at 1 and 2, in your best style. Melee (the higher of Attack and Strength): a Novite full helm, platebody, platelegs, kiteshield and warhammer. Ranged: a Protoleather coif, body and chaps, a Tangle gum shortbow and 150 Novite arrows. Magic: a Salve hood, robe top and robe bottom, a Tangle gum staff and 150 air, 100 mind, 60 water, 60 earth and 60 fire runes. From complexity 4 you make or find your own.
+* '''Tools''': a Novite hatchet and Tinderbox from complexity 2, a Novite pickaxe and Hammer from 3.
+* Your bound items come too, worn where they can be (see [[#Binding|Binding]]).
+* '''The [[Toolbelt]] works inside.''' Its hammer, knife, needle, thread, chisel, tinderbox and fly fishing rod count as the floor's own, and its pickaxe or hatchet counts for every tier of rock or tree your level reaches. The kit leaves out the tools your belt covers.
+
+'''Leaving early.''' ''Climb'' the start room's ladder to leave ("Leave the dungeon? Its progress is lost."). Leaving, or being kicked, pays half the floor's base experience if the party had opened at least half its rooms, and nothing otherwise. Logging out on a floor takes you off it: you lose the floor's items, earn nothing, and log in at the castle entrance.
+
+A death inside wakes you in the start room with your items kept; each death costs experience at the end of the floor. Teleports out don't work: the only way out is the boss's ladder (or leaving the floor).
+
+'''The map''': inside a floor, the world map button opens the dungeon's map. It shows the rooms opened so far (darker until someone has stepped in), a ''?'' for each room seen through an open doorway, the ladder in the start room, the boss once its room is found, a marker for each party member, the keys the party holds, and ''Hard Mode!'' on a hard floor.
+
+== Floors ==
+* '''Floors 1 to 11''' are Frozen: ice walls, ice monsters and six bosses. {{World|dg_floor_opens}}. A party can choose only a floor open to every member.
+* '''Floors 12 to 17''' and '''30 to 35''' are Abandoned: crumbling stone halls of earth warriors, hobgoblins, zombies, skeletons, giant skeletons, dungeon spiders, green dragons, hill giants, bats, giant bats and animated pickaxes, and six bosses of their own (floor 12 at level 23, floor 30 at 59).
+* '''Floors 18 to 29''' are Furnished: the halls of a great house, with guard dogs, dungeon spiders, brutes, iron dragons, bats and giant bats, and six bosses of their own (floor 18 at level 35).
+* '''Floors 36 to 47''' are Occult, for members: dark libraries and crypts, with animated books, fire giants, hellhounds, lesser, greater and black demons, necromancers, red dragons, skeletons, zombies, ghosts, dungeon spiders, bats and giant bats, and six bosses of their own (floor 36 at level 71).
+* '''Floors 48 to 60''' are Warped, for members: twisted halls where black dragons, ankous, reborn mages (each raising reborn warriors to fight beside it), giant rats, guard dogs and brutes, animated books and pickaxes, lesser, greater and black demons, skeletons, zombies, dungeon spiders, bats and giant bats live, and six bosses of their own: Blink, Warped Gulega and Dreadnaut from floor 48, the Hope devourer from 51, World-gorger Shukarhazh from 54 and Kal'Ger the Warmonger from 57 (floor 48 at level 95). Raise a sunken pillar in Blink's path to stop his run; move off the tile the Gulega's tentacles close on; close World-gorger's eyes to lift the cap on its damage; and take the warped sphere across Kal'Ger's lava when he flies to the far side.
+* From Abandoned on, members also meet '''Slayer creatures''': crawling hands, cave crawlers, cave slimes, pyrefiends, night spiders, jellies, spiritual guardians, seekers, nechryael, edimmus and soulgazers. They come only when someone in the party has the Slayer level to hurt them, and give Slayer experience only on an assignment. Each has its own rare drop: precision bracelets, boots, the flameburst defender, the shadow silk hood, wards, the seeker's charm, the doomcore staff, the blood necklace and the hexhunter bow.
+* Monsters drop their bones (or ashes), at times a weapon or tool of their kind at the tier of their level, and at times food, runes, coins, ore, branches, textiles, herbs, seeds, charms or a tool. Each boss drops one piece of its own kind, usually of the tier of its level and now and then of any tier up to 11: the Sagittarian coif from Stomp, vambraces from Icy Bones, boots from the Hobgoblin Geomancer, chaps from the Necrolord, the body from the Hope devourer, the longbow and its arrows from Sagittare, and the shortbow and its arrows from the skeletal trio.
+* '''Size''' is small (four by four rooms), medium (four by eight), or large (eight by eight) for a party of three or more. A medium floor is worth twice a small one and a large floor three times.
+* '''Complexity''' (1 to 6) adds skill doors and more of the floor's skills as it rises. Everyone starts at complexity 1; clearing a floor at your highest complexity opens the next, and 6 also needs a Summoning pouch made on that complexity 5 floor. Below 6 a floor pays less: 50% less at complexity 1, 45% at 2, 40% at 3, 35% at 4 and 30% at 5.
+* '''Difficulty''' is the party size the floor is made for, from 1 up to the size of your party. It sets the monsters' levels and the food in the kit. Each member more than the difficulty costs 8% of the floor's experience.
+* '''Every floor''' has forgotten warriors, rangers and mages, giant rats and mysterious shades; Frozen's own are ice warriors, ice spiders, ice giants, ice trolls, thrower trolls, ice elementals, icefiends, hydras and frost dragons. Every monster on a floor attacks on sight, whatever your combat level.
+
+== Parties ==
+The ring of kinship's '''Open party interface''' shows your party: up to five players, its leader marked. Alone, '''Form party''' makes you the leader of a new one; the leader can '''Invite player''' (anyone on the Daemonheim peninsula), and click a member to inspect, kick or promote them. A party is also listed in the Group Finder, under Minigames, for others to join; the barriers in the castle's hall open it too.
+
+The leader picks the floor and complexity with '''Change''' on the panel, from those every member may play. The floor window has a column for each member: its coloured bar runs down to the deepest floor open to them, with a yellow marker under it, and a tick stands on each floor they have cleared since their last reset. The leader then climbs down the entrance: they then choose the size and the difficulty, and every member on the peninsula goes down with them. '''Leave party''' inside a dungeon takes you out of the floor.
+
+'''Shared experience''': the XP button by your name on the panel turns on or off whether you receive a share of your teammates' skill experience (on to start). When a teammate earns skill experience in the dungeon (making, gathering, cooking, a skill door or a puzzle), they keep 55% and those sharing who have the level for it split 45%. Combat experience from fighting and Prayer from bones are never shared.
+
+The ring also teleports you to Daemonheim (''Teleport to Daemonheim'', carried or worn) from anywhere outside a dungeon, up to level 20 Wilderness and not in combat; see [[Daemonheim]].
+
+== Doors ==
+* A door's first click shows you the room beyond; the next walks you through.
+* '''Key doors''' need their key, which lies in a room of the floor until picked up: on the open tile nearest that room's middle that can be walked to from the door you come in by, so never inside a puzzle's frame or behind its statues. A key picked up is the whole party's: every member hears "Your party found a key", and any of them can open its door, wherever they are on the floor. The keys the party holds show in a box at the top left of the screen, and on the map.
+* '''Guardian doors''' open once every monster in their room is dead.
+* '''Skill doors''' (from complexity 5) need a skill level, set near the party's best in that skill (boosts count). At exactly the level one try in five fails, less often for each level above; a failure costs a tenth of your life. Opening one gives five experience a level of the door. Some need a tool: a pickaxe (Mining), tinderbox (Firemaking), hatchet (Woodcutting), hammer (Smithing, Construction), vial (Herblore) or knife (Farming). Frozen's are Runecrafting, Strength, Mining, Firemaking, Magic, Prayer, Woodcutting, Smithing and Crafting; from Abandoned on, Agility, Thieving, Summoning, Herblore, Farming and Construction too (a locked door to disarm, a padlock to pick, a ramokee exile to dismiss, a liquid lock, vines to prune with a knife, a collapsing doorframe to repair with a hammer).
+* The '''boss door''' leads to the boss room.
+
+== Puzzle rooms ==
+From complexity 3, some rooms hold a puzzle. Their doors onward stay locked until it is solved; the way you came in stays open. Each room has a page of its own, with the steps, what a mistake costs and the skills it asks. A puzzle's skill levels are set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105. Each skill gives experience for its first four uses in a room.
+{| class="wikitable sortable"
+! Puzzle !! Skills !! Level !! What to do
+|-
+| [[Agility maze]] || Agility || * || Cross the grooves, wires, swinging pendulum and spinning blades; a failed obstacle hurts.
+|-
+| [[Collapsing room]] || Mining, Construction || * || Mine the fallen rocks until every passage to a doorway is clear at once. A small rock falls back 25 ticks after it is mined, hurting whoever stands under it, unless both struts of its passage are mended.
+|-
+| [[Coloured bookcases]] || none || – || Occult's, in the icy pads' place. Four bookcases that turn stand in a column, each with a coloured bookcase on the wall in its row: ''Examine'' that one to learn which book the turning one should hold. Four books fly between bookcases that face each other; ''Rotate'' a bookcase to turn it away and keep the book it caught, or to face the next one and throw it on. A book in its own colour's bookcase stays: the doors open once all four are home.
+|-
+| [[Coloured ferrets]] || none || – || Herd each coloured ferret onto its own plate: a ferret runs from a player within two tiles.
+|-
+| [[Coloured recess]] || Strength, Herblore || * || Push or pull the four blocks onto the blue, green, yellow and violet recesses, take the vials from the shelves, and colour each block with its recess's vial.
+|-
+| [[Crystal puzzle|Crystal]] || Magic || * || Four coloured lights move toward a large crystal. Power any dark lodestone, then stand on a colour's pressure pad as its light reaches the crystal: there it stays. Light all four.
+|-
+| [[Enigmatic hoardstalker]] || Thieving; summoning points || * || The hoardstalker asks a riddle (each asking costs 10 summoning points); show it the item the riddle names. The item lies behind the side rooms' locked doors (Thieving): on the table by the chest, in the chest, on the floor of an empty side room, or in a food barrel. A wrong item hurts.
+|-
+| [[Fishing ferret]] || Fishing, Cooking, Ranged || * || Fish vile fish (fly fishing rod and feathers), cook them, and throw them onto the island's tiles to lead the ferret round the holes onto the pressure plate.
+|-
+| [[Flip tiles]] || Runecrafting, Strength || * || A five by five grid of black and white tiles. ''Imbue'' (Runecrafting) flips a tile and the four beside it; ''Force'' (Strength) flips just one, and hurts. Make the grid one colour.
+|-
+| [[Flower roots]] || Woodcutting, Farming || * || Every flower changes colour in turn, the big one faster. Chop (a hatchet) only the small flowers on the roots that match the big flower's colour; another colour hurts. Then uproot the big flower.
+|-
+| [[Follow the leader]] || none || – || Stand on the pads and copy the emotes the statues make.
+|-
+| [[Fremennik camp]] || Cooking, Smithing, Fletching || * || Cook the scout's fish, smith his bars into battleaxes and fletch his logs into bows. He has a knife and hammer if you need them.
+|-
+| [[Ghosts (Dungeoneering)|Ghosts]] || combat || – || Three ghosts: only the possessed one can be hurt, and the spirit moves on every 15 ticks and when its ghost dies. Kill all three.
+|-
+| [[Grapple tightrope]] || Smithing, Crafting, Ranged, Agility || * || Make a climbing hook: smith a broken hook head whole at the anvil (a hammer), spin meatcorn into rope at the wheel, tie them together; fire it across and walk the rope.
+|-
+| [[Hunter ferret]] || Woodcutting, Hunter || * || Make a trap from the branches, or catch the ferret by hand.
+|-
+| [[Icy pressure pad]] || none || – || Frozen only: the floor is ice. Each step slides you on, in any of eight directions, until you reach a pad, come up beside a barrel, chair or crate, or hit a wall. Land on all four pads.
+|-
+| [[Keystone bridge]] || Mining, Crafting, Construction || * || Mine a rock from the mining rock (a pickaxe), carve it into a keystone (a hammer; a slip hurts), and set it in the damaged bridge.
+|-
+| [[Levers]] || none || – || Five switches. Once the first is pulled, all five must be down before they reset; when they do, gas hurts everyone in the room. A party gets less time.
+|-
+| [[Lodestone power]] || Agility || * || Carry the crystal over the gaps to the lodestone, past the guardian sphere.
+|-
+| [[Magical construct]] || Crafting, Runecrafting, Magic || * || Carve a part, imbue it, fit it to the damaged construct and charge it: it clears the rune-covered doors.
+|-
+| [[Mercenary leader]] || combat || – || Kill the leader; his men keep coming while he fights.
+|-
+| [[Monolith]] || combat || – || Wake the monolith and keep the shades off it while it charges.
+|-
+| [[Plank bridge]] || Agility, Construction || * || Jump the gap (a fall hurts), take planks from the crate beyond and lay them (a hammer).
+|-
+| [[Pondskaters]] || Fishing || * || Catch the pondskater that has the key.
+|-
+| [[Poltergeist]] || Herblore, Prayer, Firemaking, Thieving || * || Read the sarcophagus: its inscription names a herb. Pick that herb from the patch four times (a wrong one stings), consecrate the herbs, put them in the four censers and light them (a tinderbox): the poltergeist leaves. Then open the sarcophagus.
+|-
+| [[Portal maze]] || none || – || Warped's, in the icy pads' place. Eight walled rooms surround a centre; ''Enter'' a portal on a room's side and it takes you to another room, always the same one on a floor. The maze takes a twentieth of your life points every 3 ticks until you reach the centre, which only one portal leads to; the open chamber by the way in is safe too. There, stand on the pressure pads (one for each player the dungeon was set for) for a few seconds and the doors open; after that every portal leads back to the way in.
+|-
+| [[Ramokee familiars]] || combat || – || Kill all four ramokees; the skinweaver heals the others.
+|-
+| [[Return the flow]] || Construction, Mining || * || Mend the broken pillars and mine the rubble so the water flows round the channels.
+|-
+| [[Sleeping guards]] || Thieving || * || Furnished's, in the icy pads' place. Four brutes sleep among scattered bottles, each with a key to the doors. ''Take-key'' from one quietly (Thieving helps), then use the doors. Running over a bottle, a fumbled key or a door tried without one wakes them all: kill one for its key.
+|-
+| [[Seeker sentinel]] || none || – || Abandoned's, in the icy pads' place. A sentinel turns in the middle of the room while four seeker spawns patrol round it, resting at the corners. A spawn that sees you calls out: you are hurt and put behind one of the stone walls. ''Subdue'' a spawn while both it and the sentinel face away from you, slip past, and reach another door.
+|-
+| [[Sliding statues]] || none || – || Push each movable statue in the south until it stands where its partner stands among the fixed statues to the north.
+|-
+| [[Sliding tiles]] || none || – || Eight blocks in a frame of nine. ''Move'' them back into order from wherever you stand: the frame is walled and you never walk up to a block. Only the right block will move, and straining at the wrong one costs a fifth of your life points.
+|-
+| [[Statue bridge]] || Mining, Construction || * || Mine a lump of stone, mend the broken statue with it, and push the statue onto the pressure plate: the bridge slides out.
+|-
+| [[Suspicious grooves]] || none || – || Three lines of grooves, each with one safe set. A wrong step springs spikes that hurt, and stay sprung.
+|-
+| [[Ten statue weapon]] || Mining, Crafting || * || Mine a stone block, carve it into a sword, bow or staff, and arm the statues so they win the combat triangle.
+|-
+| [[Three statue weapon]] || Mining, Crafting || * || Mine a stone block, carve the weapon the third statue lacks, and arm it.
+|-
+| [[Toxin maze]] || none || – || Pull the switch: the room's doors unlock and the barriers open. Reach the chest at the centre before the toxin does, 80 ticks on, and it holds coins and pays Thieving experience. Too late, and the toxin hurts and the chest is empty.
+|-
+| [[Unhappy ghost]] || Construction, Thieving, Prayer || * || Return the ring on the floor to the jewellery box, mend the pot and the pillar, unlock the coffin and bless the remains.
+|-
+| [[Winch bridge]] || Smithing, Crafting, Ranged, Strength || * || Make a climbing hook (as for the tightrope), fire it across, and wind the bridge over with the winch.
+|}
+<nowiki>*</nowiki> At most ten below your party's best in that skill on the way to the boss; 30 to 105 off it.
+
+== The Smuggler ==
+The [[Smuggler]] stands in every floor's start room. He trades in the rusty coins found below: talk to him, or ''Trade''. His stock is one window with up to three tabs, '''Resources''', '''Supplies''' and '''Tools''': nothing at complexity 1, seven items at 2, 25 at 3, 33 at 4 and all 86 at complexities 5 and 6 (his page lists them). He buys almost anything found in the dungeon, even what can't be traded elsewhere, for 30% of its value; he won't take keys, the ring of kinship, gatestones or bound items. Use an item on him and he tells you what he knows of it, and what he would pay. Once the boss's room is open, ask him about the boss: he knows [[Icy Bones]] and [[Plane-freezer Lakhrahnaz]].
+
+== Resources and skills ==
+* '''Resource dungeons''': the one in the [[Polypore Dungeon]] (82 Dungeoneering, north-east of its way in) pays {{XP here|13500|Dungeoneering}} Dungeoneering experience the first time you enter it. The Dungeoneering guide lists it with the floors.
+Each skill comes into a floor at the complexity that brings it, in the dungeon's own ten tiers (level 1, then 10, 20 ... 90). Nothing grows back: a spent rock, tree or plant stays spent for the floor.
+* '''Start room''': a furnace, anvils and a Runecrafting altar from complexity 3, a spinning wheel from 4, a Summoning obelisk and a water trough from 5.
+* '''Gathering''': trees and fishing spots from complexity 2, rocks from 3, textiles from 4, thieves' chests from 5. A rock needs a pickaxe and a tree a hatchet you can use; fishing takes a fly fishing rod and a feather a catch.
+* '''Smithing''': ore smelts to bars at the furnace; a hammer at an anvil makes weapons, tools and arrowtips from complexity 3, armour from 4.
+* '''Crafting''': the wheel spins textiles into cloth; a needle and thread sew cloth into robes and hides into leather.
+* '''Fletching''': a knife turns branches into unstrung bows, staves, arrow shafts or traps; a bow string finishes a bow; feathers on shafts, then arrowtips, make arrows fifteen at a time.
+* '''Runecrafting''': rune essence becomes runes at the altar (a tenth of the usual experience); a staff of a high enough tier is imbued with an element there.
+* '''Prayer''': the altars in some rooms give back prayer points (''Pray-at''; on Occult and Warped floors ''Recharge'', or ''Quick-Recharge'', which skips the kneel). A floor holds your Prayer level's worth once on a small floor, twice on a medium and three times on a large, shared by all its altars; once that is spent they no longer respond.
+* '''Firemaking and Cooking''': branches lit with a tinderbox burn as a fire, or stoke a range. Fish cook on either, burning less on a range, with better branches and at higher levels. A baked cave potato takes a fish, a mushroom or both.
+* '''Farming''' (complexity 4): seeds planted in a patch grow in about a minute and give three to six harvests: cave potatoes, mushrooms and herbs.
+* '''Herblore''' (complexity 5, after Druidic Ritual): vials filled at the trough, herbs cleaned and mixed with a secondary into weak, regular or strong potions.
+* '''Hunter''' (complexity 4): mastyxes pace some rooms. Lay a trap near one; a higher-tier trap catches better. Skin the carcass with a knife for big bones and hides.
+* '''Summoning''' (complexity 5): the obelisk infuses a familiar's pouch from a charm and its tertiary (ore, branches, a textile, a hide, a torn bag or cooked fish), turns a charm into one of the tier below, makes a pouch into ten scrolls, and renews summoning points.
+* '''Familiars''' (after [[Wolf Whistle]]): a pouch's Summon brings out its familiar inside a dungeon, for a Summoning point a tier; it leaves when you do. Six families of ten tiers (cub, little, naïve, keen, brave, brah, naabe, wise, adept, sachem): '''bloodragers''' (melee), '''deathslingers''' (ranged) and '''stormbringers''' (magic) fight beside you and add their tier to your defence against their style, for 15 minutes; '''worldbearers''' carry 12 items and two more a tier, for an hour; '''hoardstalkers''' forage ore, hides, branches, herbs and raw fish of their tier, for 20 minutes; '''skinweavers''' make your food heal 1 to 3 more, for 10 minutes. A scroll of the familiar's tier casts its special: Sundering Strike (lowers Defence), Poisonous Shot (poisons), Snaring Wave (binds), Aptitude (+1 to skills other than combat), Second Wind (a fifth of your run energy) and Glimmer of Light (heals).
+
+== Frozen's bosses ==
+Each boss has its own room and its own page, with every attack's numbers and what kills it. Which one guards a floor is chosen, from those its floor may have, when the floor is made. A boss's combat level is one and a half times the level of the floor's monsters.
+{| class="wikitable"
+! Boss !! Floors !! What it does
+|-
+| [[Gluttonous behemoth]] || 1-11 || Fights in melee, magic and ranged. Below half its life points it goes to eat a bovimastyx carcass (one, or two for a party) and heals. Stand by the carcass to stop it. It eats to full only once, but a feed cut short lets it try again.
+|-
+| [[Astea Frostweb]] || 1-11 || Casts a freezing barrage (it holds you for 8 ticks), hits in melee beside you, and calls ice spiders, six at most in a fight. Her protection prayer changes every 50 to 100 ticks.
+|-
+| [[Icy Bones]] || 1-11 || Hits everyone beside him at once, and Protect from Melee stops only part of it. Players away from him get ice spikes from the floor beneath them, which also rise about the room, sink and rise once more, or a freezing shot.
+|-
+| [[Luminescent icefiend]] || 3-11 || Ranged and magic. At three-quarters, half and a quarter of its life points it is encased in ice and can't be harmed, and icicles fall where you stood a moment before: keep moving. Once one hits you, the rest do too, but they can't kill you.
+|-
+| [[Plane-freezer Lakhrahnaz]] || 6-11 || Melee and ranged; at times a ranged volley at everyone in the room, or a shove that slides whoever is beside him across the ice. His room is ice: a step slides on until something stops you, except on the mats before the doors.
+|-
+| [[To'Kash the Bloodchiller]] || 9-11 || Melee and magic. "DEEP FREEZE!": he freezes a player in ice that shatters for heavy damage a few seconds later, through prayer, unless a teammate stands beside it. Alone, it shatters almost at once.
+|}
+
+== Abandoned's bosses ==
+{| class="wikitable"
+! Boss !! Floors !! What it does
+|-
+| [[Skeletal horde]] (divine skinweaver) || 12-17, 30-35 || Skeletons pour out of five tunnels while the skinweaver heals whoever stands near her platform, the nearer the more. After every three skeletons killed she calls for a tunnel to be blocked; blocking one before she calls shocks you. Once every tunnel is blocked and every skeleton dead, talk to her.
+|-
+| [[Hobgoblin Geomancer|Hobgoblin geomancer]] || 12-17, 30-35 || A spear in melee, and earth spells at one or all of you: a snare that holds you for 20 ticks, a curse that weakens your combat stats, and a spell that stops your prayers for 25 ticks, draining your prayer to heal him. He teleports about the room as he weakens.
+|-
+| [[Bulwark beast]] || 12-17, 30-35 || Its stone armour turns melee and ranged until a pickaxe breaks it (take one from the rock in the corner); magic goes through. It throws rocks and sparks at everyone, and stomps whoever runs under it, through prayer. Sparks drain the prayer of anyone it isn't fighting who prays against magic.
+|-
+| [[Unholy cursebearer]] || 15-17, 30-35 || Melee and magic. While you fight him an undead rot eats at your combat stats and life points, and prayer doesn't help; once it has worked a while, drink from an unholy font to cleanse it, though each drink heals him too.
+|-
+| [[Shadow-Forger Ihlakhizan|Shadow-forger Ihlakhizan]] || 30-35 || Hangs over a pit and never moves. Its melee hits one player beside it; an orange beam at one goes through prayer; green acid falls about the room. When it starts to glow, get behind a pillar: its flash hits everyone in the open for up to three quarters of their life points and halves their stats. A shadow strikes whoever hides, at once, for up to a tenth of their life points, but only once before each flash.
+|-
+| [[Bal'lak the Pummeller]] || 33-35 || Melee and magic. His defence bar fills while he fights and cuts the damage he takes by as much. His smash splits the floor into pools of fumes that hurt and weaken those beside them; lure him onto one to lower his bar. A double blow turns your protection prayers off, and standing under him hurts.
+|}
+
+== Furnished's bosses ==
+{| class="wikitable"
+! Boss !! Floors !! What it does
+|-
+| [[Rammernaut]] || 18-29 || Hits hard in melee. "CHAAAAAARGE!": he runs at one of you, knocking you back, stunning you and stopping your prayers for a while, and his next blow lowers your Defence. If he runs into a wall instead, he stands dazed.
+|-
+| [[Stomp]] || 18-29 || Never moves, and hits alone can't kill it. Melee and rocks thrown at everyone; a magic ball once its first bar is gone and a slow stone onto your square once its second is. At two thirds, at one third and at 1 life point it stands guard for 37 ticks, invulnerable, spits out two crystals and rocks fall where the shadows lie: put both crystals in the lodestones (''Charge'') before it ends and the bar is gone for good, or it heals a third.
+|-
+| [[Har'Lakk the Riftsplitter]] || 18-29 || Melee and magic; his magic drains the prayer of those who pray against it. He opens portals around you: fire that burns harder each time, miasma that poisons, and one that drains your stats. Step out of them. His death cures the poison.
+|-
+| [[Lexicus Runewright]] || 20-29 || Teleports about his library. "Book barrage!": books fly from the shelves to where you stand and burst a few seconds later. "Almanac Army, attack!": tomes of melee, ranged and magic join the fight. A third of the melee damage you do him rebounds.
+|-
+| [[Sagittare]] || 23-29 || Ranged and magic; ranged does him only two fifths of its damage. Binds that hold you and stop your run. At three quarters, half and a quarter of his life points he says "Back off!" and lands at the room's edge; 8 ticks after the shout, arrows rain where he stood.
+|-
+| [[Night-gazer Khighorahk]] || 26-29 || Can't be hurt until the four pillars of light in the corners are lit (a tinderbox): each lit one lets a quarter of the damage through, and they go out soon, hurting those beside them. He leaps and smashes those beside him, drains run energy, and once rises again at full, all his pillars lit.
+|}
+
+== Occult's bosses ==
+{| class="wikitable"
+! Boss !! Floors !! What it does
+|-
+| [[Skeletal trio]] || 36-47 || A skeletal warrior, sorcerer and archer, each in its own style, each changing its protection prayer now and then (its head shows which). The floor's boss falls with the last of the three.
+|-
+| [[Runebound behemoth]] || 36-47 || Prays against all three styles: it can't be hurt in a style until someone ''Deactivates'' that style's crystal in the room, which takes its prayer down for a while (the crystal then recharges). It fights in all three, tramples whoever stands under it, and roars before acid rains down round each of you.
+|-
+| [[Gravecreeper]] || 36-47 || Melee and ranged. "Burrnnn!": the ground round him burns, hurting and draining the prayer of anyone on it. He burrows away, lighting plinths about the room; when he comes up their tombs flare, and a lit plinth burns until someone ''Cleanses'' its tomb (it costs prayer). The first killing blow sends him under once more.
+|-
+| [[Necrolord]] || 39-47 || Stands behind a barrier, so magic and ranged. His magic binds or wearies (halving your run energy) those where it lands, and with each raising a skeletal minion comes for each of you; they crumble if nobody fights him for 50 ticks.
+|-
+| [[Flesh-Spoiler Haasghenahk]] || 42-47 || Magic and melee, crushing whoever stands under him, and a pulse every so often that hits everyone. Killed, he bursts into a great eye with five flesh-spoiler spawn, and the eye must be killed again.
+|-
+| [[Yk'Lagor the Thunderous]] || 45-47 || Eight mysterious mages channel their power into him, and he can't be hurt while they do: fight four of them and he shouts "MY TURN!", strikes everyone and the mages, and comes for you. "Come closer!" pulls everyone to him, healing him and turning their prayers off for 10 ticks; "This is... TRUE POWER!" shakes the room for up to all your life points. Stand behind one of the four pillars to escape both.
+|}
+== Warped's bosses ==
+{| class="wikitable"
+! Boss !! Floors !! What it does
+|-
+| [[Blink]] || 48-60 || Runs between the room's portals and can't be hurt while he runs; his steam hits everyone within 4 tiles, halved by Protect from Magic or Protect from Missiles. ''Raise'' a sunken pillar in his path to stop him ("Oof!"): one pillar at a time, and it stands 4 ticks. Stopped, he fights in all three styles. "H..Here it comes!" then, 5 ticks later, "Kapow!!" hits everyone not standing beside a raised pillar: raise it after the warning, as one raised with it has sunk by then.
+|-
+| [[Warped Gulega]] || 48-60 || A melee tentacle, a magic ball and a ranged bolt, each stopped whole by its protection prayer. When it smashes its arm down, four tentacles close on a tile: anyone caught is left on 1 life point. Players' hits on it are halved; a familiar's are not.
+|-
+| [[Dreadnaut]] || 48-60 || Melee, 60% of which goes through Protect from Melee. His red beam goes through prayer and turns your prayers off for 8 ticks. Orange blobs on the floor burn whoever stands on them. After "You cannot run from me forever!" each blow of his that does 10 or more lowers your Magic by a tenth of it.
+|-
+| [[Hope devourer]] || 51-60 || An aura that hits everyone every so often and lowers their combat stats. Strong melee, stopped whole by Protect from Melee. Its roar hits only those using a protection prayer, turns their prayers off for 3 ticks and heals it. Its knock-back goes through prayer and lowers Defence, and it stomps anyone under it.
+|-
+| [[World-gorger Shukarhazh]] || 54-60 || Three famished eyes, a warrior's, a ranger's and a mage's, fire at you; Protect from Missiles stops their shots. With all three open no hit on the World-gorger does more than 50; one closed raises that to 150, and two closed lift it. Each eye is weak to its own style and opens again after about 45 ticks. A closed eye's style does only a tenth to the World-gorger.
+|-
+| [[Kal'Ger the Warmonger]] || 57-60 || No hit on him does more than 50. "NOW IT'S YOUR TURN!" and he leaps down. He takes a new weapon from the wall with each sixth of his life: longsword, staff, two-handed sword, shortbow, maul. As he takes the maul ("Your gods can't help you now!"), if anyone has Piety or Turmoil on, Protect from Melee stops none of his melee from then on. Each hit your prayer blocks angers him; at ten ("ENOUGH!") the blow takes all but one of your life points and your prayers are off for 3 ticks. Stand on the warped sphere to cross the lava when he flies to the far side (it hits you for 10). "You dare hide from me? BURN!" pulls everyone into the lava. "Impossible!" is his last blow, on everyone within 8 tiles.
+|}
+When the boss dies (or, for the skeletal horde, once the skinweaver is told; for the skeletal trio, when the last of them dies), a ladder appears by the far wall: climb it to end the floor.
+
+== Ending a floor ==
+Once the boss is dead, climbing its ladder asks the party to leave: the floor ends a minute later for each member who hasn't climbed it too, or at once when everyone has.
+
+The end screen then shows the floor's experience line by line: the floor's worth, your prestige's (the number of different floors you have finished since you last reset; a floor you have already done since that reset counts as prestige 0) and their average, the Base XP; then the modifiers added together: the bonus rooms you opened (up to +13%), the level of the monsters you killed (up to +10%), the difficulty against your party's size, the complexity's penalty, and 12% off for each of your deaths. You also earn '''Dungeoneering tokens''', a tenth of that experience as it stands before this world's floor experience dial. This world pays a floor's experience {{World|dg_xp}} times over (the end screen's lines include it), before its experience rate for every skill, and {{World|dg_tokens}} times the tokens: a first clearing of floor 10 at prestige 10, medium, complexity 6, with every room opened and three quarters of its monsters killed, shows {{World|dg_xp|3124}} experience and pays {{World|dg_tokens|312}} tokens. Choose '''Ready''' to go on to the next floor with whoever else is ready, or '''Leave''' to climb out; after 30 seconds the floor goes on without waiting.
+
+Leaving a floor before its end pays half of its base experience if you opened at least half of its rooms. '''Reset''' on the party panel starts your progress over; your prestige stays until you pass it. It can't be used inside a dungeon. The panel's guide mode switch does nothing in this world.
+
+== Magic ==
+Inside a dungeon your spellbook is Daemonheim's; your own comes back as you leave. It holds the standard book's combat, curse, bind and alchemy spells and Bones to Bananas, and the lunar Monster Examine, Cure Other, Humidify, Cure Me, Cure Group, Vengeance Other and Vengeance (Lunar Diplomacy needed, and Dream Mentor for those it teaches). Its spells take the dungeon's own runes, and the dungeon's elemental staves stand in for their element's. A combat spell gives a tenth of its usual base experience. Alchemy pays the Smuggler's rusty coins: high alchemy twice what he would pay, and only for what he would buy.
+* '''Dungeon Home Teleport''' takes you to the start room after 18 ticks. A monster's hit does not break it, so it is the way out of a fight that is going badly, and you arrive out of combat. Your own click to walk or to use something ends it.
+* '''Create Gatestone''' (level 32, 3 cosmic runes, 43.5 experience): a gatestone to drop where you want to come back to. Only you can see it. You can make another only once the first is on the floor, and that one is destroyed (Quick-cast skips the question). '''Gatestone Teleport''' (level 32, no runes) takes you to it once; it shatters. It doesn't work in the luminescent icefiend's room. Die with a gatestone and it drops where you fell.
+* '''Group Gatestone Teleport''' (level 64, 3 law runes) and the start room's '''group gatestone portal''' (free) take you to the party's '''group gatestone''': where it lies, or to whoever carries it, or to the leader. The leader carries it from complexity 5.
+* The '''surges''': Wind Surge (81), Water Surge (85), Earth Surge (90) and Fire Surge (95), the strongest elemental spells, each 7 air runes, a blood and a death rune, and the last three 10 runes of their element too.
+The book's buttons along the top: '''Defensive Casting''' (your spells' hits train Defence too) and four filters that hide combat spells, teleports, spells you lack the runes for, and spells above your level. Right-click a combat spell and choose '''Autocast''' while wielding a staff.
+
+== Binding ==
+A weapon, armour or ammunition found in a dungeon can be '''bound''' (its Bind option): it becomes its "(b)" copy, which every later floor gives you back, worn. A floor gives you one bound item, two from Dungeoneering level 20, three from 50, four from 90 and five at 120; ammunition (arrows or runes) is apart from that, up to 125 each of two kinds. Binding works only inside Daemonheim, and a newly bound item joins your loadout if there is room. Bound items can't be sold to the Smuggler. You can hold ten bound items at once; destroy one to free its place. The Smuggler's Bind option opens the Bound items setup, with three loadouts: put bound items in a loadout, tick the one you want, and its items are the ones each floor gives you (up to your level's count). The arrow beside a loadout takes it at once. Like everything from the dungeon, bound items stay behind when you leave.
+
+== Ring of kinship classes ==
+The ring of kinship's '''Customise''' option opens its classes: twelve, three for each of melee, ranged, magic and skilling. Each is bought tier by tier, up to tier 10, with Dungeoneering tokens: 135, 175, 335, 660, 1,360, 3,400, 6,800, 18,750, 58,600 and 233,000 for the tenth (323,215 in all). '''Switch-to''' turns your ring into that class's ring; a class works only while its ring is worn inside a dungeon, and only once at least its first tier is bought. The ring's '''Quick-switch''' option changes class without the window: it lists the classes you have ticked with the window's Quick-switch, or every class you have bought. '''Reset''' (once only) gives back every token spent on classes and sets them all back to nothing.
+{| class="wikitable"
+! Class !! Tier 1 !! Tier 10 !! What it does
+|-
+| Tank || 6% || 15% || less damage taken while wielding a shield
+|-
+| Tactician || +11% || +20% || better chance to hit in the accurate stance
+|-
+| Berserker || +11% || +20% || Strength counted higher for damage in the aggressive stance
+|-
+| Sniper || 20% || 50% || chance of a max hit in the long-range stance
+|-
+| Keen-eye || 40% || 100% || chance of taking 1 from the target's Defence in the accurate stance
+|-
+| Desperado || +11% || +20% || Ranged counted higher for damage in the rapid stance
+|-
+| Blazer || 5% || 50% || chance of 50% more damage, burned in over time, with elemental spells
+|-
+| Blaster || 12% || 30% || chance to slow the target's attacks and snare it with elemental spells
+|-
+| Blitzer || 10% || 100% || chance of casting elemental spells faster
+|-
+| Medic || +20% || +50% || more health given when healing another player
+|-
+| Gatherer || 20% || 50% || chance of an extra resource; less damage when a skill task fails
+|-
+| Artisan || 20% || 50% || chance of saving materials; less damage when a skill task fails; up to +10 Runecrafting levels when making runes
+|}
+
+== Rewards ==
+The Rewards trader's '''Shop''' (or "What can I buy?") opens the rewards window: pick a reward to see what it does, then '''Buy''' and confirm. A reward you lack the level or tokens for shows red. '''Dungeoneering experience''' costs a token a point. Every reward is untradeable.
+{| class="wikitable"
+! Reward !! Tokens !! Dungeoneering
+|-
+| [[Arcane pulse necklace]] || 6,500 || 30
+|-
+| [[Twisted bird skull necklace]] || 8,500 || 30
+|-
+| [[Longbow sight]] || 10,000 || 45
+|-
+| [[Scroll of life]] || 10,000 || 25
+|-
+| [[Law staff]] || 10,000 || 45
+|-
+| [[Nature staff]] || 12,500 || 53
+|-
+| [[Arcane blast necklace]] || 15,500 || 50
+|-
+| [[Split dragontooth necklace]] || 17,000 || 60
+|-
+| [[Scroll of cleansing]] || 20,000 || 49
+|-
+| [[Scroll of efficiency]] || 20,000 || 55
+|-
+| [[Arcane stream necklace]] || 30,500 || 70
+|-
+| [[Herbicide]] || 34,000 || 21
+|-
+| [[Demon horn necklace]] || 35,000 || 90
+|-
+| [[Amulet of zealots]] || 40,000 || 48
+|-
+| [[Gravite rapier]] || 40,000 || 45
+|-
+| [[Gravite longsword]] || 40,000 || 45
+|-
+| [[Gravite 2h sword]] || 40,000 || 45
+|-
+| [[Gravite staff]] || 40,000 || 45
+|-
+| [[Gravite shortbow]] || 40,000 || 45
+|-
+| [[Magical blastbox]] || 40,000 || 30
+|-
+| [[Tome of frost]] || 43,000 || 48
+|-
+| [[Anti-poison totem]] || 44,000 || 60
+|-
+| [[Spirit cape]] || 45,000 || 50
+|-
+| [[Mercenary's gloves]] || 48,000 || 73
+|-
+| [[Ring of vigour]] || 50,000 || 62
+|-
+| [[Celestial surgebox]] || 65,000 || 70
+|-
+| [[Sneakerpeeper spawn]] || 85,000 || 80
+|-
+| [[Scroll of rigour]] || 140,000 || 74
+|-
+| [[Scroll of augury]] || 153,000 || 77
+|-
+| [[Chaotic rapier]] || 200,000 || 80
+|-
+| [[Chaotic longsword]] || 200,000 || 80
+|-
+| [[Chaotic maul]] || 200,000 || 80
+|-
+| [[Chaotic staff]] || 200,000 || 80
+|-
+| [[Chaotic crossbow]] || 200,000 || 80
+|-
+| [[Chaotic kiteshield]] || 200,000 || 80
+|-
+| [[Eagle-eye kiteshield]] || 200,000 || 80
+|-
+| [[Farseer kiteshield]] || 200,000 || 80
+|}
+
+* '''Chaotic''' weapons and the kiteshield, the '''Gravite''' weapons and the eagle-eye and farseer kiteshields wear out over 10 hours of combat and come at 20% charge; Check-charges shows how much is left. At none they break. The Rewards trader's '''Recharge''' mends them for 20,000 coins, or 2,000 coins and 200 tokens, for each 1% (Gravite for half).
+* The kiteshields absorb part of any hit over 20: the chaotic kiteshield 7% of the rest of a melee hit and 14% of a ranged one, the eagle-eye 7% of ranged and 14% of magic, the farseer 7% of magic and 14% of melee. The arcane necklaces add 5%, 10% or 15% to magic damage; the chaotic staff adds 20% and the gravite staff 5%.
+* '''To wear them''' you need the Dungeoneering level each is sold at, and: 80 Attack for the chaotic rapier and longsword, 80 Strength for the maul, 80 Magic for the staff, 80 Ranged for the crossbow, 80 Defence for the three kiteshields; 45 Attack for the gravite rapier, longsword and 2h sword, 45 Magic for the gravite staff, 45 Ranged for the gravite shortbow; 30 Attack and 45 Magic for the law staff (53 Magic for the nature staff); 30, 50 and 70 Magic for the arcane necklaces; 30, 60 and 90 Prayer for the twisted bird skull, split dragontooth and demon horn necklaces; 48 Prayer for the amulet of zealots; 48 Magic for the tome of frost; 60 Defence and 70 Herblore for the anti-poison totem; 50 Defence and 50 Summoning for the spirit cape; 73 Ranged for the mercenary's gloves; 62 Attack for the ring of vigour; 30 Magic and 30 Runecrafting for the magical blastbox, 70 and 70 for the celestial surgebox.
+* '''What the others do''': the ring of vigour makes special attacks cost a tenth less; the spirit cape makes a combat familiar's scroll specials cost a fifth less; the amulet of zealots adds 5% to prayers that boost a single stat; the anti-poison totem, in the shield slot, keeps poison off; the tome of frost, in the shield slot, is endless water runes. The bone necklaces give prayer points back as you bury: the twisted bird skull 1 for bones, the split dragontooth up to 2 (big bones), the demon horn up to 3 (dragon bones). The law and nature staves hold up to 1,000 of their rune (use the runes on the staff), and one cast in ten uses none. The magical blastbox holds bolt or blast spell charges and the celestial surgebox wave charges, and with either every fifth spell that lands hits again for a quarter. The herbicide, carried, burns the grimy herb drops you choose for twice their cleaning experience. The longbow sight goes on a maple or magic longbow.
+* '''Dungeon drops''': the blood necklace hits each monster beside you that is fighting a player for up to 4 every 25 ticks and heals you by as much. Sagittarian armour needs 99 Ranged and 99 Defence, its bows and arrows 99 Ranged.
+* The scrolls of '''rigour''' (74 Prayer, 70 Defence) and '''augury''' (77 Prayer, 70 Defence) teach those prayers; the scrolls of '''life''', '''cleansing''' and '''efficiency''' are read once and last for good. Life (25 Farming): one harvest in ten gives its seed back, and a dead herb patch cleared gives a herb seed. Cleansing (49 Herblore): one potion in eight is made faster and one in ten keeps its secondary. Efficiency (55 Dungeoneering): smithing an item of three bars or more may save a bar, half the time with bronze down to one time in twenty with rune.
+* The '''Sneakerpeeper spawn''' is a pet (80 Summoning to hatch it, by dropping it): it eats eyes of newt and grows into a Sneakerpeeper.
+
+== Daemonheim Tasks ==
+Thok sets the '''Daemonheim Tasks''': talk to him and choose Daemonheim Tasks to see the list, claim a finished set or take the experience he owes you. The sets are done in order, Easy first; each finished set raises your '''Daemonheim aura''' a tier, which works inside Daemonheim.
+* '''Easy''': make and wear a full suit of tier 1 armour (helm, body, legs, boots, gloves); complete a dungeon solo, and one in a team; complete a floor solo without dying; defeat floor 1's boss solo; have a combat familiar hit a boss with its own attacks; reset your floor progress; switch to another bind loadout; use a ring of kinship on a fire in a dungeon; complete an abandoned floor solo. Aura tier 1: one death a day in a dungeon costs nothing. Thok also owes you 2,000 experience in a skill above level 23.
+* '''Medium''': complete a complexity 6 floor solo in under 6 minutes; use a herbicide; lay a spinebeam trap you fletched on that floor; open a thieves' chest of level 40 or more; flee a boss's room by teleporting to a gatestone you made; complete a furnished floor solo; kill Rammernaut without being charged, or after he has run into a wall. Aura tier 2: 40 law and 40 cosmic runes from the Smuggler in every dungeon (ask him for your runes), and ammunition comes back as Ava's accumulator brings it. 2,000 tokens, and 8,000 experience in a skill above level 41.
+* '''Hard''': start a floor with 225 bound ammunition (both kinds together); wear a ring of kinship whose class is at tier 10; craft law runes in a dungeon; cook a bouldabass and bake a potato, make them into a bouldabass and edicap potato and eat it in a boss fight, all on one floor; complete an occult floor solo; lure Bal'lak the Pummeller onto his own rifts in a solo dungeon. Aura tier 3: twelve bound items held instead of ten, and recharging costs 5% less. 38,000 tokens, and 20,000 experience in a skill above level 74.
+* '''Elite''': cook one of each of the ten fish; mine promethium ore, smelt it and smith a promethium full helm on one floor; wear four bound items at once; kill the Warped Gulega in a solo dungeon without its tentacles ever catching you. Aura tier 4: the Smuggler's prices are 10% lower, bones you bury in a dungeon restore 2 prayer points (dragon bones 4), and with 95 Dungeoneering you may play hard mode. 60,000 experience in a skill at level 98 or more, and three times 50,000 in a skill above level 90.
+
+== Hard mode ==
+With the Elite Daemonheim Tasks done and 95 Dungeoneering, a party leader who climbs down at complexity 6 is asked "Activate Hard Mode?". A hard mode floor is medium for one or two players and large for three to five; its monsters and boss are the floor's strongest, whoever comes; no plain or guardian door opens until the monsters of the room you are in are dead (key doors and skill doors still do); and every skill door needs level 90 or more (boosts count). The party need not have done the tasks themselves. A hard mode floor counts for your normal progress too, and is also kept in a hard mode tally that is never reset: at each one's end you are told the lowest floor you have still to complete on hard mode.
+
+== Journals ==
+Journals lie in the dungeons: pick one up and it is kept for good, and you will not find it again. Read it from the book, or later from the '''Dungeoneering tutor''' (''Show me my journals''), whose journal window shows a book for each one you have kept. Each party member finds their own copy, which only they can see.
+{| class="wikitable"
+! Journals !! Where
+|-
+| Mysterious chronicle (parts 1-18) || By the boss room's ladder once the boss is dead, 1 in 4: part 1 on floors 1 and 2, part 2 on floors 3 and 4, and so on
+|-
+| M. and Thok letter (parts 1-6) || From any monster but the boss, 1 in 1,000: part 1 on floors 1-5, 2 on 6-11, 3 on 12-14, 4 on 15-17, 5 on 18-22, 6 on 23-29
+|-
+| Behemoth notes || Part 1 the Gluttonous behemoth's, 2 the Bulwark beast's, 3 Stomp's
+|-
+| Stalker notes || Part 1 Plane-freezer Lakhrahnaz's, 2 Night-gazer Khighorahk's, 3 Shadow-forger Ihlakhizan's
+|-
+| Kal'gerion notes || Part 1 To'Kash the Bloodchiller's, 2 Har'Lakk the Riftsplitter's, 3 Bal'lak the Pummeller's
+|-
+| Astea frostweb's journal, Troll scrawlings, Environmental effects (part 1) || Astea Frostweb's, Icy Bones's, the Luminescent icefiend's
+|-
+| Hobgoblin scrawlings, The price of betrayal || The Hobgoblin Geomancer's, the Unholy cursebearer's
+|-
+| Equipment requisition receipts, Lexicus runewright's journal, Ammunition requisition orders || Rammernaut's, Lexicus Runewright's, Sagittare's
+|}
+A boss's journal lies by its ladder, 1 in 4, once it is dead. Divine skinweaver's journal is not found in this world.
+
+== Daemonheim's people ==
+* The '''Dungeoneering tutor''', by the entrance, explains the dungeons, gives a ring of kinship to anyone without one, and shows you the journals you have kept.
+* '''Thok, Master of Dungeoneering''', in the camp south of the castle, sells the Dungeoneering cape and hood to players with level 99 for 99,000 coins (always untrimmed, whatever other skills are at 99), and the Dungeoneering master cape to players with level 120 for 120,000 coins. The cape gives +9 to every defence; the master cape, which needs level 120 to wear and has no hood, adds +4 Prayer. Unlike the other skills' capes, neither has an emote, a boost or an effect, and neither is kept on death for free.
+* The '''Rewards trader''', beside him, sells the Dungeoneering rewards for tokens and mends the ones that wear out (see [[#Rewards|Rewards]]).

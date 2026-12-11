@@ -1,0 +1,868 @@
+{{Academy note|A step guide for this world, written from its quest code (Sylas, Grimgnash's bedtime story, Rupert's drain pipe and beard, Princess Miazrqa and her pendant, the witch's piano and walls, the beanstalk and Glod) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/grim-tales",
+  "name": "Grim Tales",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's GrimTales, GrimTalesListeners, GrimTalesDialogues and GrimTalesScenes (dialogue from the OSRS transcript), the OSRS quest helper's step order and varbits, and places from the knowledge store",
+  "requirements": {
+    "notes": "Glod (level 138) must be beaten on his cloud; a death up there is safe. Level 95 mice attack inside the witch's walls. No follower may come along when shrinking or climbing the beanstalk. Keep the second Shrink-me-quick: it shrinks the beanstalk at the end.",
+    "quests": [
+      "Witch's House",
+      "Druidic Ritual"
+    ],
+    "skills": {
+      "Farming": 45,
+      "Herblore": 52,
+      "Thieving": 58,
+      "Agility": 59,
+      "Woodcutting": 71
+    },
+    "items": [
+      {
+        "item": "Tarromin potion(unf)",
+        "id": 95,
+        "count": 2
+      },
+      {
+        "item": "Leather gloves",
+        "id": 1059,
+        "worn": true,
+        "note": "the cellar gate shocks bare hands"
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343
+      },
+      {
+        "item": "Watering can(8)",
+        "id": 5340,
+        "note": "any watering can with water in it"
+      },
+      {
+        "item": "Rune axe",
+        "id": 1359,
+        "note": "any axe"
+      },
+      {
+        "item": "Door key",
+        "id": 2409,
+        "note": "Miazrqa gives one, or under the potted plant by the witch's door"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sylas by the house portal in Taverley and agree to find a griffin feather and Rupert's helmet.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I should be off, I think."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "feather-to-sylas",
+      "text": "Give Sylas the griffin feather.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Griffin feather",
+            "id": 11196
+          }
+        ],
+        "varbit": {
+          "3719": 0
+        }
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I should be off, I think."
+      ],
+      "expect": {
+        "varbit": {
+          "3717": 1
+        }
+      }
+    },
+    {
+      "id": "take-feather",
+      "text": "Grimgnash is asleep: take a feather from the pile beside his nest.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3717": 1,
+          "3719": 0
+        },
+        "lacks": [
+          {
+            "item": "Griffin feather",
+            "id": 11196
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/feathers",
+        "name": "Feathers",
+        "x": 2864,
+        "y": 3510,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "varbit": {
+          "3717": 0
+        }
+      }
+    },
+    {
+      "id": "story",
+      "text": "Talk to Grimgnash on his nest on the north-east peak of White Wolf Mountain and tell him a bedtime story. Every other choice gets you clawed; these put him to sleep.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3717": 0,
+          "3719": 0
+        }
+      },
+      "target": {
+        "npc": "npc/grimgnash",
+        "name": "Grimgnash",
+        "x": 2862,
+        "y": 3511,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I heard you were a great and mighty Griffin!",
+        "There once was a graveyard filled with undead.",
+        "There lived a skeleton named Skullrot.",
+        "Skullrot was insane!",
+        "Skullrot hungrily grabbed the gnome's hair.",
+        "Started to strangle the poor gnome.",
+        "He saw a hole he could just fit through."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rupert's helmet",
+            "id": 11199
+          }
+        ],
+        "varbit": {
+          "3719": 1
+        }
+      }
+    },
+    {
+      "id": "helmet-to-sylas",
+      "text": "Give Sylas Rupert's helmet and hear what the beans are for.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3719": 1
+        },
+        "has": [
+          {
+            "item": "Rupert's helmet",
+            "id": 11199
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "3694": 25
+        }
+      }
+    },
+    {
+      "id": "helmet-from-rupert",
+      "text": "Rupert is free outside his tower: talk to him and ask for his helmet.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 25
+        },
+        "lacks": [
+          {
+            "item": "Rupert's helmet",
+            "id": 11199
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/rupert-the-beard",
+        "name": "Rupert the Beard",
+        "x": 2971,
+        "y": 3473,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Miazrqa's pendant",
+            "id": 11197
+          }
+        ],
+        "varbit": {
+          "3694": 20
+        }
+      }
+    },
+    {
+      "id": "give-pendant",
+      "text": "Take Miazrqa's pendant back to her at the tower, south of the Mind Altar. She frees Rupert.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 20
+        },
+        "has": [
+          {
+            "item": "Miazrqa's pendant",
+            "id": 11197
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/miazrqa",
+        "name": "Miazrqa",
+        "x": 2967,
+        "y": 3473,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "3694": 25
+        }
+      },
+      "route": [
+        {
+          "text": "Still shrunk in the walls: leave by the mouse hole you came in by, and you grow back by the glyph.",
+          "target": {
+            "name": "Mouse hole",
+            "x": 2275,
+            "y": 5528,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "varbit": {
+                "3712": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "take-pendant",
+      "text": "In the witch's walls: climb the nails north-east, then south-west, then south, down the nails in the north-east corner, up the next nails north, and take the pendant at the north end. Leave through the mouse hole where you came in.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 20,
+          "3712": 1,
+          "3721": 0
+        }
+      },
+      "target": {
+        "loc": "loc/pendant",
+        "name": "Pendant",
+        "x": 2279,
+        "y": 5555,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Miazrqa's pendant",
+            "id": 11197
+          }
+        ]
+      }
+    },
+    {
+      "id": "shrink-walk",
+      "text": "Stand in the south room of the witch's house beside the mouse hole.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 20,
+          "3721": 0
+        },
+        "has": [
+          {
+            "item": "Shrink-me-quick",
+            "id": 11204
+          }
+        ],
+        "not": {
+          "area": [
+            2901,
+            3464,
+            2905,
+            3468,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/mouse-hole-taverley",
+        "name": "Mouse hole",
+        "x": 2903,
+        "y": 3466,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2901,
+          3464,
+          2905,
+          3468,
+          0
+        ]
+      }
+    },
+    {
+      "id": "shrink",
+      "text": "Beside the mouse hole (no follower out), drink a Shrink-me-quick.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 20,
+          "3721": 0
+        },
+        "has": [
+          {
+            "item": "Shrink-me-quick",
+            "id": 11204
+          }
+        ],
+        "area": [
+          2901,
+          3464,
+          2905,
+          3468,
+          0
+        ]
+      },
+      "action": {
+        "option": "Drink",
+        "item": "Shrink-me-quick"
+      },
+      "expect": {
+        "varbit": {
+          "3712": 1
+        }
+      }
+    },
+    {
+      "id": "mix",
+      "text": "Add a shrunk ogleroot to each tarromin potion (unf) (Herblore 52). Keep the second potion.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3716": 1,
+          "3721": 0
+        },
+        "has": [
+          {
+            "item": "Shrunk ogleroot",
+            "id": 11205
+          }
+        ]
+      },
+      "action": {
+        "use": "Shrunk ogleroot",
+        "on": "Tarromin potion(unf)"
+      },
+      "items": [
+        {
+          "item": "Tarromin potion(unf)",
+          "id": 95,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Shrink-me-quick",
+            "id": 11204,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "search-piano",
+      "text": "Search the piano: its compartment holds the recipe, a to-do list and two shrunk ogleroots.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3698": 1,
+          "3716": 0
+        }
+      },
+      "target": {
+        "name": "Piano",
+        "x": 2907,
+        "y": 9870,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "3694": 20,
+          "3698": 0
+        }
+      }
+    },
+    {
+      "id": "play-piano",
+      "text": "In the witch's basement (key on the front door, gloves for the cellar gate; the music stand holds the sheet), play the piano: upper E, F, E, D, C, then lower A, E, G, A.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 20,
+          "3698": 0
+        }
+      },
+      "target": {
+        "name": "Piano",
+        "x": 2907,
+        "y": 9870,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Play"
+      },
+      "puzzle": "grimtales-piano",
+      "expect": {
+        "varbit": {
+          "3694": 15
+        }
+      }
+    },
+    {
+      "id": "miazrqa",
+      "text": "Climb down the beard and talk to Princess Miazrqa outside the tower politely. She wants her pendant, lost in her cousin's (the witch's) house; ask her for a key.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 15
+        }
+      },
+      "target": {
+        "npc": "npc/miazrqa",
+        "name": "Miazrqa",
+        "x": 2967,
+        "y": 3473,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I see there is an embarrassed-looking dwarf...",
+        "Your second-cousin, twice removed?",
+        "I need a key for the house.",
+        "I should be off, I think."
+      ],
+      "expect": {
+        "varbit": {
+          "3694": 10
+        }
+      }
+    },
+    {
+      "id": "rupert-climb",
+      "text": "Climb up Rupert's beard where the drain pipe hangs (Agility 59).",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 10
+        },
+        "not": {
+          "area": [
+            2960,
+            3460,
+            2975,
+            3475,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Beard",
+        "x": 2968,
+        "y": 3464,
+        "z": 0
+      },
+      "clicks": [
+        {
+          "object": "Beard",
+          "x": 2968,
+          "y": 3464,
+          "z": 0,
+          "option": "Climb up"
+        }
+      ],
+      "expect": {
+        "area": [
+          2960,
+          3460,
+          2975,
+          3475,
+          2
+        ]
+      }
+    },
+    {
+      "id": "rupert-top",
+      "text": "Talk to Rupert at the top of the tower.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 10
+        },
+        "area": [
+          2960,
+          3460,
+          2975,
+          3475,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/rupert-the-beard",
+        "name": "Rupert the Beard",
+        "x": 2968,
+        "y": 3468,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "3694": 5
+        }
+      }
+    },
+    {
+      "id": "pipe-again",
+      "text": "Talk into the drain pipe again and suggest he lets down his beard.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3694": 5
+        }
+      },
+      "target": {
+        "loc": "loc/drain-pipe",
+        "name": "Drain Pipe",
+        "x": 2966,
+        "y": 3465,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-into"
+      },
+      "dialogue": [
+        "I could try and climb up.",
+        "Is there anything up there that can help?"
+      ]
+    },
+    {
+      "id": "pipe",
+      "text": "Go to the stone tower south of the Mind Altar, climb over the crumbling wall on its east side (Thieving 58) and talk into the drain pipe.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/drain-pipe",
+        "name": "Drain Pipe",
+        "x": 2966,
+        "y": 3465,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-into"
+      },
+      "expect": {
+        "stage": [
+          11,
+          100
+        ]
+      }
+    },
+    {
+      "id": "beans-talk",
+      "text": "Talk to Sylas to hear the story of the golden goblin and get the magic beans.",
+      "when": {
+        "stage": [
+          11,
+          19
+        ]
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "water",
+      "text": "Water the bean mound with a watering can.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "3714": 1
+        }
+      },
+      "target": {
+        "name": "Bean Mound",
+        "x": 2921,
+        "y": 3424,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Watering can(8)"
+      },
+      "items": [
+        {
+          "item": "Watering can(8)",
+          "id": 5340,
+          "note": "any watering can with water in it"
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3714": 2
+        }
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Plant the magic beans in the earth mound south-east of Taverley, by the signpost (Farming 45, seed dibber).",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Earth Mound",
+        "x": 2921,
+        "y": 3424,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Magic beans"
+      },
+      "items": [
+        {
+          "item": "Magic beans",
+          "id": 11211
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3714": 1
+        }
+      }
+    },
+    {
+      "id": "goblin-to-sylas",
+      "text": "Give Sylas the golden goblin.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Golden goblin",
+            "id": 11210
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "glod"
+    },
+    {
+      "id": "glod",
+      "text": "Climb the beanstalk (Agility 59, no follower), kill Glod and pick up the golden goblin. Stand three tiles away and he cannot hit you in melee; he drains prayer, makes you flee or charge, and heals below 75 hitpoints.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Beanstalk",
+        "x": 2921,
+        "y": 3424,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "stage": 40
+      },
+      "puzzle": "glod",
+      "repeat": 80
+    },
+    {
+      "id": "chop",
+      "text": "Chop down the shrunken beanstalk (Woodcutting 71).",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3714": 3
+        }
+      },
+      "target": {
+        "name": "Beanstalk",
+        "x": 2921,
+        "y": 3424,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Chop"
+      }
+    },
+    {
+      "id": "shrink-stalk",
+      "text": "Use a Shrink-me-quick on the beanstalk (do not drink it).",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Beanstalk",
+        "x": 2921,
+        "y": 3424,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Shrink-me-quick"
+      },
+      "items": [
+        {
+          "item": "Shrink-me-quick",
+          "id": 11204
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3714": 3
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell Sylas the beanstalk is down, with a free inventory slot for the dwarven helmet.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/sylas",
+        "name": "Sylas",
+        "x": 2891,
+        "y": 3455,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "The piano plays only once Miazrqa has mentioned it; before that the witch's old message stands. Shrink-me-quick can be mixed from the moment the piano is searched. Rupert sells a replacement dwarven helmet for 60,000 coins."
+}
+</questhelper>
+
+[[Category:Quick guides]]

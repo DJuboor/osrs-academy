@@ -1,0 +1,3261 @@
+{{Academy note|A step guide for this world, written from its quest code (Ava, the ghost farmer and Alice, the old crone, the witch's selected iron, the Rimmington mine magnet, the undead trees and Turael's blessed axe, the research notes and the container) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/animal-magnetism",
+  "name": "Animal Magnetism",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with an account given the guide's items, the three quests done and all skills 99 by the dev fixture, started in Draynor Manor: Ava, the Paterdomus crossing both ways (trapdoor, holy barrier, and the trapdoor east of the temple back), the farmer and Alice three times each, the crone twice, the amulet, the cutscene (its dialogue continued by hand), two chickens, Ava, the witch twice (her door opened by hand once, as the note says), the magnet at 2977,3239 facing north, the tree, Ava, Turael twice, the twigs, the notes (press_button 480 40, 44, 46, 50, 52, 54), the buttons, the container and the hand-in. travel_to from Draynor to the farm alone failed (no route over the Salve), which is why the crossing legs exist.",
+  "source": "2009scape's AnimalMagnetism, AnimalMagnetismPlugin (the magnet, undead trees, research notes and container), AvaDialogue, AliceDialogue, AliceHusbandDialogue, AnmaCutscene, OldCronDialogue, WitchDialogue and SlayerMasterDialogue (stages 0-34, 100); the 2009-02-01 wiki walkthrough; places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 20
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351,
+        "count": 5
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Mithril axe",
+        "id": 1355,
+        "alt": [
+          {
+            "item": "Blessed axe",
+            "id": 10491
+          }
+        ]
+      },
+      {
+        "item": "Holy symbol",
+        "id": 1718,
+        "alt": [
+          {
+            "item": "Blessed axe",
+            "id": 10491
+          }
+        ]
+      },
+      {
+        "item": "Buttons",
+        "id": 688,
+        "alt": [
+          {
+            "item": "Polished buttons",
+            "id": 10496
+          },
+          {
+            "item": "A container",
+            "id": 10495
+          }
+        ]
+      },
+      {
+        "item": "Hard leather",
+        "id": 1743,
+        "alt": [
+          {
+            "item": "A container",
+            "id": 10495
+          }
+        ]
+      }
+    ],
+    "skills": {
+      "Ranged": 30,
+      "Slayer": 18,
+      "Crafting": 19,
+      "Woodcutting": 35
+    },
+    "quests": [
+      "The Restless Ghost",
+      "Ernest the Chicken",
+      "Priest in Peril"
+    ],
+    "notes": "Ava will not talk to you until you meet every requirement. The ecto-tokens buy the undead chickens (10 each); the farm lies outside Port Phasmatys's barrier. Ranged 50 or more makes the reward Ava's accumulator, else Ava's attractor."
+  },
+  "order": [
+    "start",
+    "husband-1",
+    "alice-1",
+    "husband-2",
+    "alice-2",
+    "husband-3",
+    "alice-3",
+    "crone-1",
+    "crone-2",
+    "husband-amulet",
+    "husband-catch",
+    "buy-chickens",
+    "chickens",
+    "witch-1",
+    "witch-2",
+    "magnet",
+    "give-magnet",
+    "try-tree",
+    "ava-trees",
+    "turael-1",
+    "turael-2",
+    "twigs",
+    "give-twigs",
+    "notes",
+    "translate",
+    "give-notes",
+    "lost-notes",
+    "polish",
+    "container",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Ava in the secret room of Draynor Manor (behind the bookcase in the westernmost ground-floor room) and offer to make her home better: she wants two undead chickens.",
+      "when": {
+        "stage": 0
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "husband-1",
+      "text": "Wearing a ghostspeak amulet, talk to Alice's husband, the ghost farmer at the farm west of Port Phasmatys: he wants you to talk to his wife first.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "alice-1",
+      "text": "Talk to Alice at the farm about the quest: she needs to know what her husband did with the family's money.",
+      "when": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Alice",
+        "x": 3627,
+        "y": 3526,
+        "z": 0,
+        "npc": "npc/alice"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm here about a quest."
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "husband-2",
+      "text": "Tell Alice's husband what his wife said.",
+      "when": {
+        "stage": 12
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "alice-2",
+      "text": "Talk to Alice again about the quest.",
+      "when": {
+        "stage": 13
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Alice",
+        "x": 3627,
+        "y": 3526,
+        "z": 0,
+        "npc": "npc/alice"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm here about a quest."
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "husband-3",
+      "text": "Talk to Alice's husband again.",
+      "when": {
+        "stage": 14
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "alice-3",
+      "text": "Talk to Alice again: she suggests the old crone west of the farm might let her husband speak to her directly.",
+      "when": {
+        "stage": 15
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Alice",
+        "x": 3627,
+        "y": 3526,
+        "z": 0,
+        "npc": "npc/alice"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm here about a quest."
+      ],
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "crone-1",
+      "text": "Talk to the old crone in the house east of the Slayer Tower about the farmers.",
+      "when": {
+        "stage": 16
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Old crone",
+        "x": 3461,
+        "y": 3558,
+        "z": 0,
+        "npc": "npc/old-crone"
+      },
+      "action": {
+        "option": "Talk-To"
+      },
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "crone-2",
+      "text": "Talk to the old crone again with your ghostspeak amulet: she makes a crone-made amulet for the farmer (yours is kept).",
+      "when": {
+        "stage": 17
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Old crone",
+        "x": 3461,
+        "y": 3558,
+        "z": 0,
+        "npc": "npc/old-crone"
+      },
+      "action": {
+        "option": "Talk-To"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552
+        }
+      ],
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "husband-amulet",
+      "text": "Give Alice's husband the crone-made amulet.",
+      "when": {
+        "stage": 18
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        },
+        {
+          "item": "Crone-made amulet",
+          "id": 10500
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "expect": {
+        "stage": 19
+      }
+    },
+    {
+      "id": "husband-catch",
+      "text": "Talk to Alice's husband about the undead chickens: he catches some in a cutscene.",
+      "when": {
+        "stage": 19
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "note": "The cutscene takes you away from the farm: keep continuing its dialogue (wait_event, then dialogue_continue) until you are back by the farmer.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "buy-chickens",
+      "text": "Buy 2 undead chickens from Alice's husband for 10 ecto-tokens each.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "has": [
+            {
+              "item": "Undead chicken",
+              "id": 10487,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Before crossing the River Salve, take the 20 ecto-tokens and the ghostspeak amulet out of a bank (Draynor's booth at 3091,3243): Port Phasmatys' bank is behind its barrier, which needs the tokens.",
+          "target": {
+            "loc": "loc/bank-booth",
+            "name": "Bank booth",
+            "x": 3091,
+            "y": 3243,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Ecto-token",
+                    "id": 4278,
+                    "count": 20
+                  }
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cross into Morytania by Paterdomus: open the trapdoor in the mausoleum north of the temple (3405,3507); it drops you into the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0,
+            "loc": "loc/trapdoor"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3422,
+                  3150,
+                  3900,
+                  3650,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pass through the holy barrier at the crypt's east end: you come out on Morytania's side of the temple.",
+          "target": {
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0,
+            "loc": "loc/holy-barrier"
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3422,
+              3150,
+              3900,
+              3650,
+              0
+            ]
+          }
+        }
+      ],
+      "teleports": "The River Salve is crossed at Paterdomus: the route's legs go through its temple.",
+      "target": {
+        "name": "Alice's husband",
+        "x": 3621,
+        "y": 3528,
+        "z": 0,
+        "npc": "npc/alices-husband"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Could I buy those chickens now, then?",
+        "Could I buy 2 chickens now?"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        },
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 20
+        }
+      ],
+      "note": "No teleport you have reaches him: after the Paterdomus legs, travel_to his farm (3621,3528), east along the road past Canifis and just west of Port Phasmatys. Wear the ghostspeak amulet to understand him."
+    },
+    {
+      "id": "chickens",
+      "text": "Give Ava the 2 undead chickens: next she needs a magnet.",
+      "when": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "items": [
+        {
+          "item": "Undead chicken",
+          "id": 10487,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "witch-1",
+      "text": "Talk to the witch in the small room off Draynor Manor's kitchen about making magnets: she wants 5 iron bars.",
+      "note": "The witch keeps to the small room behind the door at 3099,3366, by the kitchen: open that door (interact Door, Open, at 3099,3366) to reach her.",
+      "when": {
+        "stage": 25
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Witch",
+        "x": 3097,
+        "y": 3365,
+        "z": 0,
+        "npc": "npc/witch-draynor-manor"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 26
+      }
+    },
+    {
+      "id": "witch-2",
+      "text": "Give the witch 5 iron bars (unnoted): she hands you selected iron.",
+      "note": "The witch keeps to the small room behind the door at 3099,3366, by the kitchen: open that door (interact Door, Open, at 3099,3366) to reach her.",
+      "when": {
+        "stage": 26
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Witch",
+        "x": 3097,
+        "y": 3365,
+        "z": 0,
+        "npc": "npc/witch-draynor-manor"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Iron bar",
+          "id": 2351,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "magnet",
+      "text": "In the iron mine north-east of Rimmington, hammer the selected iron while facing north: it becomes a bar magnet.",
+      "when": {
+        "stage": 27,
+        "has": [
+          {
+            "item": "Selected iron",
+            "id": 10488
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk to 2977,3238 in the mine.",
+          "target": {
+            "name": "Rimmington mine",
+            "x": 2977,
+            "y": 3238,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2977,
+              3238,
+              2977,
+              3238,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Step one tile north (2977,3239), so you face north.",
+          "target": {
+            "name": "Rimmington mine",
+            "x": 2977,
+            "y": 3239,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2977,
+              3239,
+              2977,
+              3239,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Rimmington mine",
+        "x": 2977,
+        "y": 3239,
+        "z": 0
+      },
+      "action": {
+        "use": "Hammer",
+        "on": "Selected iron"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Selected iron",
+          "id": 10488
+        }
+      ],
+      "note": "You must face north: walk_to one tile due north (from 2977,3238 to 2977,3239) right before using the hammer on the selected iron. Facing any other way, nothing happens but a message.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bar magnet",
+            "id": 10489
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-magnet",
+      "text": "Give Ava the bar magnet: next she needs undead wood.",
+      "when": {
+        "stage": 27,
+        "has": [
+          {
+            "item": "Bar magnet",
+            "id": 10489
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "items": [
+        {
+          "item": "Bar magnet",
+          "id": 10489
+        }
+      ],
+      "expect": {
+        "stage": 28
+      }
+    },
+    {
+      "id": "iron-again",
+      "kind": "recovery",
+      "text": "You have neither the selected iron nor the bar magnet: give the witch in Draynor Manor 5 more iron bars (unnoted) for another selected iron.",
+      "when": {
+        "stage": 27,
+        "lacks": [
+          {
+            "item": "Selected iron",
+            "id": 10488
+          },
+          {
+            "item": "Bar magnet",
+            "id": 10489
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Witch",
+        "x": 3097,
+        "y": 3365,
+        "z": 0,
+        "npc": "npc/witch-draynor-manor"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The witch keeps to the small room behind the door at 3099,3366, by the kitchen: open that door (interact Door, Open, at 3099,3366) to reach her.",
+      "items": [
+        {
+          "item": "Iron bar",
+          "id": 2351,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "try-tree",
+      "text": "Try to chop one of the undead trees around Draynor Manor with a mithril (or better) axe: it bounces off.",
+      "when": {
+        "stage": 28
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Undead tree",
+        "x": 3111,
+        "y": 3339,
+        "z": 0,
+        "npc": "npc/undead-tree"
+      },
+      "action": {
+        "option": "Chop"
+      },
+      "items": [
+        {
+          "item": "Mithril axe",
+          "id": 1355
+        }
+      ],
+      "expect": {
+        "stage": 29
+      }
+    },
+    {
+      "id": "ava-trees",
+      "text": "Tell Ava the axe bounced off: she sends you to Turael, the Slayer Master in Burthorpe.",
+      "when": {
+        "stage": 29
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "turael-1",
+      "text": "Talk to Turael, the Slayer Master in Burthorpe, about the quest: he needs a mithril axe and a holy symbol to make a blessed axe.",
+      "when": {
+        "stage": 30
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Turael",
+        "x": 2931,
+        "y": 3536,
+        "z": 0,
+        "npc": "npc/turael"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm here about a quest."
+      ],
+      "expect": {
+        "stage": 31
+      }
+    },
+    {
+      "id": "turael-2",
+      "text": "Talk to Turael again about the trees and hand over a mithril axe and a holy symbol: he gives you a blessed axe.",
+      "when": {
+        "stage": 31,
+        "lacks": [
+          {
+            "item": "Blessed axe",
+            "id": 10491
+          },
+          {
+            "item": "Undead twigs",
+            "id": 10490
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Turael",
+        "x": 2931,
+        "y": 3536,
+        "z": 0,
+        "npc": "npc/turael"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello, I'm here about those trees again."
+      ],
+      "items": [
+        {
+          "item": "Mithril axe",
+          "id": 1355
+        },
+        {
+          "item": "Holy symbol",
+          "id": 1718
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blessed axe",
+            "id": 10491
+          }
+        ]
+      }
+    },
+    {
+      "id": "twigs",
+      "text": "Chop an undead tree by Draynor Manor with the blessed axe for undead twigs (it takes a few tries).",
+      "when": {
+        "stage": 31,
+        "has": [
+          {
+            "item": "Blessed axe",
+            "id": 10491
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Undead twigs",
+            "id": 10490
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Ava's secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 3096,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3091,
+                3354,
+                3096,
+                3363,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Undead tree",
+        "x": 3111,
+        "y": 3339,
+        "z": 0,
+        "npc": "npc/undead-tree"
+      },
+      "action": {
+        "option": "Chop"
+      },
+      "items": [
+        {
+          "item": "Blessed axe",
+          "id": 10491
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Undead twigs",
+            "id": 10490
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-twigs",
+      "text": "Give Ava the undead twigs.",
+      "when": {
+        "stage": 31,
+        "has": [
+          {
+            "item": "Undead twigs",
+            "id": 10490
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "items": [
+        {
+          "item": "Undead twigs",
+          "id": 10490
+        }
+      ],
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "notes",
+      "text": "Ask Ava about the research notes: she gives them to you to translate.",
+      "when": {
+        "stage": 32
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "expect": {
+        "stage": 33
+      }
+    },
+    {
+      "id": "translate",
+      "text": "Translate the research notes: choose Translate on them and set the symbols as the code needs.",
+      "when": {
+        "stage": 33,
+        "has": [
+          {
+            "item": "Research notes",
+            "id": 10492
+          }
+        ]
+      },
+      "action": {
+        "option": "Translate",
+        "item": "Research notes"
+      },
+      "items": [
+        {
+          "item": "Research notes",
+          "id": 10492
+        }
+      ],
+      "note": "Inventory option Translate opens the notes (interface 480). Press interface 480 components 40, 44, 46, 50, 52 and 54 once each (press_button): the notes turn into translated notes. Closing and reopening them starts over.",
+      "expect": {
+        "has": [
+          {
+            "item": "Translated notes",
+            "id": 10493
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "interface": 480,
+          "component": 40
+        },
+        {
+          "interface": 480,
+          "component": 44
+        },
+        {
+          "interface": 480,
+          "component": 46
+        },
+        {
+          "interface": 480,
+          "component": 50
+        },
+        {
+          "interface": 480,
+          "component": 52
+        },
+        {
+          "interface": 480,
+          "component": 54
+        }
+      ]
+    },
+    {
+      "id": "give-notes",
+      "text": "Give Ava the translated notes: she gives you a pattern.",
+      "when": {
+        "stage": 33,
+        "has": [
+          {
+            "item": "Translated notes",
+            "id": 10493
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "items": [
+        {
+          "item": "Translated notes",
+          "id": 10493
+        }
+      ]
+    },
+    {
+      "id": "lost-notes",
+      "text": "Ask Ava for the research notes again.",
+      "when": {
+        "stage": 33,
+        "lacks": [
+          {
+            "item": "Research notes",
+            "id": 10492
+          },
+          {
+            "item": "Translated notes",
+            "id": 10493
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "expect": {
+        "stage": 34
+      }
+    },
+    {
+      "id": "polish",
+      "text": "Polish the buttons (inventory option Polish).",
+      "when": {
+        "stage": 34,
+        "has": [
+          {
+            "item": "Buttons",
+            "id": 688
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Polished buttons",
+            "id": 10496
+          },
+          {
+            "item": "A container",
+            "id": 10495
+          }
+        ]
+      },
+      "action": {
+        "option": "Polish",
+        "item": "Buttons"
+      },
+      "items": [
+        {
+          "item": "Buttons",
+          "id": 688
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Polished buttons",
+            "id": 10496
+          }
+        ]
+      }
+    },
+    {
+      "id": "container",
+      "text": "Use the polished buttons on the pattern, with hard leather in your inventory: they make a container.",
+      "when": {
+        "stage": 34,
+        "has": [
+          {
+            "item": "A pattern",
+            "id": 10494
+          },
+          {
+            "item": "Polished buttons",
+            "id": 10496
+          },
+          {
+            "item": "Hard leather",
+            "id": 1743
+          }
+        ]
+      },
+      "action": {
+        "use": "Polished buttons",
+        "on": "A pattern"
+      },
+      "items": [
+        {
+          "item": "A pattern",
+          "id": 10494
+        },
+        {
+          "item": "Polished buttons",
+          "id": 10496
+        },
+        {
+          "item": "Hard leather",
+          "id": 1743
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "A container",
+            "id": 10495
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give Ava the container: she builds Ava's device and the quest is done.",
+      "when": {
+        "stage": 34,
+        "has": [
+          {
+            "item": "A container",
+            "id": 10495
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Morytania by Paterdomus: open the trapdoor at 3422,3484, just east of the temple; it takes you down to the crypt.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3422,
+            "y": 3484,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3422,
+                3150,
+                3900,
+                3650,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the crypt, walk west to the ladder at 3405,9907 and climb it up to the mausoleum north of Paterdomus.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Search the bookcase in Draynor Manor's westernmost ground-floor room: it swings open onto Ava's secret room.",
+          "target": {
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0,
+            "loc": "loc/bookcase"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3091,
+              3354,
+              3096,
+              3363,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ava",
+        "x": 3093,
+        "y": 3357,
+        "z": 0,
+        "npc": "npc/ava"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the secret room: pull the lever in it (interact Lever, Pull) and wait a few ticks; it walks you out through the bookcase.",
+      "items": [
+        {
+          "item": "A container",
+          "id": 10495
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

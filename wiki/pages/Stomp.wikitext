@@ -1,0 +1,37 @@
+{{Academy note|Stomp is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Stomp''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. It can guard any of floors 18 to 29 of [[Dungeoneering]]; floor 18 asks Dungeoneering level 35. These floors are free to play.
+
+== Getting there ==
+* It waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* Its combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+Stomp never moves. Its life points are three bars, and hits alone can't kill it: a blow that would is cut to leave it on 1 life point, and the second hit of a double-hitting attack does nothing to it.
+
+It swings in melee at whoever stands beside it, and every 4 to 6 ticks it fights it adds one of these:
+* '''Rocks''': thrown at everyone in the room, each for up to its usual ranged hit. Protect from Missiles stops them whole. Until its first bar is gone this is all it adds.
+* '''Magic ball''' (once a bar is gone): at the player it fights, up to its usual magic hit. Protect from Magic stops it whole. Two times in three with one bar gone.
+* '''The stone''' (once two bars are gone, about one time in nine): a mark on the tile where its target stands. Four ticks later a stone lands there and takes a quarter of the life points of whoever stands on that tile, through prayer.
+
+'''The defensive stance''': when its life points fall to two thirds, then to one third, then to 1, Stomp stands guard for 37 ticks ("Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!"). Nothing hurts it while it does.
+* Two '''crystals''' of one colour (red, green or blue) land on the floor, and eleven '''shadows''' appear on the tiles of the room's middle.
+* Three ticks in, rocks fall on the shadows: anyone standing on one takes from 1 up to 80% of their life points. The debris lies there for 50 ticks.
+* Pick up the crystals and ''Charge'' each of the room's two '''lodestones''' with one ("You place the crystal into the device and it powers up.", then "The lodestone has been fully activated."). Without a crystal: "You need a ... to activate this lodestone."
+* If both are charged when the stance ends, a bar is gone for good ("The portal weakens, harming Stomp!"): its life points can't be above two thirds after the first, a third after the second, and the third kills it.
+* If not, it heals a third of its life points and the crystals vanish. The stance comes again when its life points fall back to the mark.
+
+== Killing it ==
+* Stomp dies only by its lodestones: bring it to each mark, then charge both lodestones inside the 37 ticks. Alone, that means one player carries both crystals to both lodestones, so start as the crystals land.
+* Step off the shadows before the third tick of the stance, and off the stone's mark within four ticks.
+* Pray Protect from Missiles away from it: the rocks reach everyone. Beside it, its melee swings come too.
+
+== Drops ==
+* One '''coif''' every kill, left where it died (or at the feet of whoever dealt the last blow, if that tile can't be walked to) for anyone in the party to take. Its tier follows Stomp's combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
+* One kill in ten, the coif is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Sagittarian coif.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Rammernaut]], [[Har'Lakk the Riftsplitter]], [[Lexicus Runewright]], [[Sagittare]], [[Night-gazer Khighorahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

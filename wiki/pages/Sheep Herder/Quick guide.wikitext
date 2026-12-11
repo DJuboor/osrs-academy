@@ -1,0 +1,539 @@
+{{Academy note|A step guide for this world, written from its quest code (Councillor Halgrive, Doctor Orbon, Farmer Brumty's pen gate, the cattleprod, the four sick sheep, the poisoned feed and the incinerator) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/sheep-herder",
+  "name": "Sheep Herder",
+  "members": true,
+  "source": "2009scape's SheepHerder, HalgriveDialogue, OrbonDialogue, GateInteractionHandler, ProdActionHandler, HerderSheepNPC, SheepPoisonHandler and IncineratorHandler (stages 0, 10, 100); sheep spawns from SheepHerder; places from the knowledge store and the dev world",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 100,
+        "note": "for Doctor Orbon's protective suit; Halgrive pays it back"
+      }
+    ],
+    "notes": "No levels or quests. Four sick-looking sheep (red, green, yellow and blue) wander the fields north of East Ardougne: red south of the pen around 2610,3344, green east around 2620,3367, yellow north around 2610,3389 and blue far west around 2563,3385. Each has to be prodded into the pen, poisoned there, and its bones burned in the pen's incinerator."
+  },
+  "order": [
+    "start",
+    "suit",
+    "wear",
+    "wear-trousers",
+    "more-feed",
+    "prod",
+    "wield",
+    "burn",
+    "herd-red",
+    "herd-green",
+    "herd-blue",
+    "herd-yellow",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Councillor Halgrive in East Ardougne, south of the chapel, and offer to deal with the plague sheep: he gives you poisoned sheep feed.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/councillor-halgrive-east-ardougne",
+        "name": "Councillor Halgrive",
+        "x": 2616,
+        "y": 3302,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's wrong?",
+        "I can do that for you."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "suit",
+      "text": "Talk to Doctor Orbon in the chapel just north of Halgrive and buy his protective suit for 100 coins.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Plague jacket",
+            "id": 284
+          },
+          {
+            "item": "Plague trousers",
+            "id": 285
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/doctor-orbon",
+        "name": "Doctor Orbon",
+        "x": 2614,
+        "y": 3306,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'll take it."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 100
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Plague jacket",
+            "id": 284
+          },
+          {
+            "item": "Plague trousers",
+            "id": 285
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear",
+      "text": "Wear the plague jacket and trousers: Farmer Brumty keeps anyone else out of the pen.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Plague jacket",
+            "id": 284
+          },
+          {
+            "item": "Plague trousers",
+            "id": 285
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Plague jacket",
+              "id": 284
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Plague jacket"
+      },
+      "items": [
+        {
+          "item": "Plague jacket",
+          "id": 284
+        },
+        {
+          "item": "Plague trousers",
+          "id": 285
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Plague jacket",
+            "id": 284
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-trousers",
+      "text": "Wear the plague jacket and trousers: Farmer Brumty keeps anyone else out of the pen.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Plague jacket",
+            "id": 284
+          },
+          {
+            "item": "Plague trousers",
+            "id": 285
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Plague trousers",
+              "id": 285
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Plague trousers"
+      },
+      "items": [
+        {
+          "item": "Plague jacket",
+          "id": 284
+        },
+        {
+          "item": "Plague trousers",
+          "id": 285
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Plague trousers",
+            "id": 285
+          }
+        ]
+      }
+    },
+    {
+      "id": "more-feed",
+      "kind": "recovery",
+      "text": "You have no sheep feed left: ask Councillor Halgrive for more.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Sheep feed",
+            "id": 279
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/councillor-halgrive-east-ardougne",
+        "name": "Councillor Halgrive",
+        "x": 2616,
+        "y": 3302,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "prod",
+      "text": "Take the cattleprod lying in the sheep pen.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Cattleprod",
+            "id": 278
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Go into Farmer Brumty's sheep pen north of East Ardougne through its west gate; the farmer only lets you in wearing the plague jacket and trousers.",
+          "target": {
+            "loc": "loc/gate",
+            "name": "Gate",
+            "x": 2594,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2595,
+              3351,
+              2609,
+              3364,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/cattleprod",
+        "name": "Cattleprod",
+        "x": 2604,
+        "y": 3358,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cattleprod",
+            "id": 278
+          }
+        ]
+      }
+    },
+    {
+      "id": "wield",
+      "text": "Wield the cattleprod: you cannot prod a sheep with bare hands.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Cattleprod",
+            "id": 278
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Cattleprod",
+              "id": 278
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Equip",
+        "item": "Cattleprod"
+      },
+      "items": [
+        {
+          "item": "Cattleprod",
+          "id": 278
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Cattleprod",
+            "id": 278
+          }
+        ]
+      }
+    },
+    {
+      "id": "burn",
+      "text": "Use the sheep's bones on the incinerator in the north-east of the pen (by 2605,3360).",
+      "when": {
+        "stage": 10,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Sheep bones (1)",
+                "id": 280
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Sheep bones (2)",
+                "id": 281
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Sheep bones (3)",
+                "id": 282
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Sheep bones (4)",
+                "id": 283
+              }
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Go into Farmer Brumty's sheep pen north of East Ardougne through its west gate; the farmer only lets you in wearing the plague jacket and trousers.",
+          "target": {
+            "loc": "loc/gate",
+            "name": "Gate",
+            "x": 2594,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2595,
+              3351,
+              2609,
+              3364,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Incinerator",
+        "x": 2605,
+        "y": 3360,
+        "z": 0
+      },
+      "action": {
+        "use": "Sheep bones"
+      },
+      "expect": {
+        "attribute": {
+          "sheep_herder:red_dead": false
+        }
+      }
+    },
+    {
+      "id": "herd-red",
+      "text": "Sick-looking sheep (1) is the red one, just south of the pen. Herd it into the pen and poison it there: stand on the far side of the sheep from where it should go and prod it (it runs 3 to 5 tiles away from you), and keep it moving towards the pen's west gate at 2594,3362; a sheep that reaches the gate is let into the pen. Use the sheep feed on it inside the pen, then take the bones it drops there and burn them.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "sheep_herder:red_dead": false
+        }
+      },
+      "target": {
+        "npc": "npc/sick-looking-sheep-1",
+        "name": "Sick-looking sheep (1)",
+        "x": 2610,
+        "y": 3344,
+        "z": 0
+      },
+      "action": {
+        "option": "Prod"
+      },
+      "note": "A prodded sheep wanders back to its field 20 ticks after the last prod (⟦duration(20)⟧ on this world), and the poison works only inside the pen. Halgrive can give more feed.",
+      "expect": {
+        "attribute": {
+          "sheep_herder:red_dead": true
+        }
+      },
+      "puzzle": "sheep-red",
+      "repeat": 40
+    },
+    {
+      "id": "herd-green",
+      "text": "Sick-looking sheep (2) is the green one, east of the pen. Herd it into the pen and poison it there: stand on the far side of the sheep from where it should go and prod it (it runs 3 to 5 tiles away from you), and keep it moving towards the pen's west gate at 2594,3362; a sheep that reaches the gate is let into the pen. Use the sheep feed on it inside the pen, then take the bones it drops there and burn them.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "sheep_herder:green_dead": false
+        }
+      },
+      "target": {
+        "npc": "npc/sick-looking-sheep-2",
+        "name": "Sick-looking sheep (2)",
+        "x": 2620,
+        "y": 3367,
+        "z": 0
+      },
+      "action": {
+        "option": "Prod"
+      },
+      "note": "A prodded sheep wanders back to its field 20 ticks after the last prod (⟦duration(20)⟧ on this world), and the poison works only inside the pen. Halgrive can give more feed.",
+      "expect": {
+        "attribute": {
+          "sheep_herder:green_dead": true
+        }
+      },
+      "puzzle": "sheep-green",
+      "repeat": 40
+    },
+    {
+      "id": "herd-blue",
+      "text": "Sick-looking sheep (3) is the blue one, far to the west. Herd it into the pen and poison it there: stand on the far side of the sheep from where it should go and prod it (it runs 3 to 5 tiles away from you), and keep it moving towards the pen's west gate at 2594,3362; a sheep that reaches the gate is let into the pen. Use the sheep feed on it inside the pen, then take the bones it drops there and burn them.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "sheep_herder:blue_dead": false
+        }
+      },
+      "target": {
+        "npc": "npc/sick-looking-sheep-3",
+        "name": "Sick-looking sheep (3)",
+        "x": 2563,
+        "y": 3385,
+        "z": 0
+      },
+      "action": {
+        "option": "Prod"
+      },
+      "note": "A prodded sheep wanders back to its field 20 ticks after the last prod (⟦duration(20)⟧ on this world), and the poison works only inside the pen. Halgrive can give more feed.",
+      "expect": {
+        "attribute": {
+          "sheep_herder:blue_dead": true
+        }
+      },
+      "puzzle": "sheep-blue",
+      "repeat": 40
+    },
+    {
+      "id": "herd-yellow",
+      "text": "Sick-looking sheep (4) is the yellow one, north of the pen. Herd it into the pen and poison it there: stand on the far side of the sheep from where it should go and prod it (it runs 3 to 5 tiles away from you), and keep it moving towards the pen's west gate at 2594,3362; a sheep that reaches the gate is let into the pen. Use the sheep feed on it inside the pen, then take the bones it drops there and burn them.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "sheep_herder:yellow_dead": false
+        }
+      },
+      "target": {
+        "npc": "npc/sick-looking-sheep-4",
+        "name": "Sick-looking sheep (4)",
+        "x": 2610,
+        "y": 3389,
+        "z": 0
+      },
+      "action": {
+        "option": "Prod"
+      },
+      "note": "A prodded sheep wanders back to its field 20 ticks after the last prod (⟦duration(20)⟧ on this world), and the poison works only inside the pen. Halgrive can give more feed.",
+      "puzzle": "sheep-yellow",
+      "expect": {
+        "attribute": {
+          "sheep_herder:yellow_dead": true
+        }
+      },
+      "repeat": 40
+    },
+    {
+      "id": "finish",
+      "text": "All four sheep are burned: tell Councillor Halgrive for the reward (the 100 coins back and 3,000 more).",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/councillor-halgrive-east-ardougne",
+        "name": "Councillor Halgrive",
+        "x": 2616,
+        "y": 3302,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

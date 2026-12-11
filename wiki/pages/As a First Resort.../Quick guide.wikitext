@@ -1,0 +1,1291 @@
+{{Academy note|A step guide for this world, written from its quest code (Chief Tess and Balnea in Oo'glog, Chargurr's spit, Snurgh's pillows, Kringk's brushes, Seegud's stone piles and the five pool fires, the smouldering lures and the creatures around the pools). Each player's stone puzzle is different; the guide names this player's answer for each pool.}}
+<questhelper>
+{
+  "quest": "quest/as-a-first-resort",
+  "name": "As a First Resort...",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's AsAFirstResort, AsAFirstResortDialogues, AsAFirstResortListeners and OpeningCutscene; dialogue from the RuneScape wiki transcript; steps from the 2009 wiki snapshot and the RuneScape wiki quick guide; places from the map",
+  "requirements": {
+    "notes": "Level 48 Hunter, 51 Firemaking, 58 Woodcutting; Zogre Flesh Eaters. Eucalyptus trees grow west of Oo'glog (58 Woodcutting); fever grass, tansymum, primweed, stinkbloom and lavender grow outside the west gate. Wolves outside the town drop wolf bones; larupias are pitfall-trapped north of Oo'glog.",
+    "quests": [
+      "Zogre Flesh Eaters"
+    ],
+    "items": [
+      {
+        "item": "Achey tree logs",
+        "id": 2862,
+        "count": 8
+      },
+      {
+        "item": "Eucalyptus logs",
+        "id": 12581,
+        "count": 24
+      },
+      {
+        "item": "Bronze spear",
+        "id": 1237,
+        "count": 4,
+        "note": "any four unpoisoned spears",
+        "alt": [
+          "Iron spear",
+          "Steel spear",
+          "Bone spear"
+        ]
+      },
+      {
+        "item": "Raw chompy",
+        "id": 2876,
+        "count": 2
+      },
+      {
+        "item": "Stripy feather",
+        "id": 10087,
+        "count": 8
+      },
+      {
+        "item": "Wolf bones",
+        "id": 2859,
+        "count": 4
+      },
+      {
+        "item": "Larupia fur",
+        "id": 10095,
+        "count": 8,
+        "alt": [
+          "Tatty larupia fur"
+        ]
+      },
+      {
+        "item": "Fever grass",
+        "id": 12574,
+        "count": 28
+      },
+      {
+        "item": "Tansymum",
+        "id": 12576,
+        "count": 18
+      },
+      {
+        "item": "Lavender",
+        "id": 12572,
+        "count": 16
+      },
+      {
+        "item": "Primweed",
+        "id": 12588,
+        "count": 10
+      },
+      {
+        "item": "Stinkbloom",
+        "id": 12590,
+        "count": 10
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Knife",
+        "id": 946,
+        "consumed": false
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 16,
+        "note": "a deadfall takes a log each time it is set, and one that collapses unsprung is set again"
+      },
+      {
+        "item": "Box trap",
+        "id": 10008,
+        "consumed": false
+      },
+      {
+        "item": "Bird snare",
+        "id": 10006,
+        "consumed": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Chief Tess in the centre of Oo'glog and ask what is going on; offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Chief Tess",
+        "x": 2547,
+        "y": 2852,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What exactly is going on around here?",
+        "So, about this 'business venture'...",
+        "Can I help at all?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "balnea",
+      "text": "Talk to Balnea in the Oo'glog bank and agree to help her open the spa.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Um, yes. So, what's going on around here?",
+        "What's the problem?",
+        "Okay, I'll bite. Tell me more.",
+        "But of course!",
+        "Well, why not? I've nothing better to do.",
+        "Sure thing."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "chargurr",
+      "text": "Talk to Chargurr, north of the bank, and offer to fetch what she needs.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I think I could get that stuff for you."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Bring Chargurr 8 achey tree logs and 10 eucalyptus logs and talk to her; she has you lay them in her fire pit.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 7
+      },
+      "items": [
+        {
+          "item": "Achey tree logs",
+          "id": 2862,
+          "count": 8
+        },
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581,
+          "count": 10
+        }
+      ],
+      "dialogue": [
+        "Okay, I'll be back soon."
+      ]
+    },
+    {
+      "id": "spears-ask",
+      "text": "Talk to Chargurr again and agree to get spears.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Fine, I'll get some spears for you."
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "spears",
+      "text": "Give Chargurr 4 unnoted, unpoisoned spears of any kind.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'd like to give 4 spears to Chargurr."
+      ],
+      "expect": {
+        "stage": 11
+      },
+      "items": [
+        {
+          "item": "Bronze spear",
+          "id": 1237,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "chompy-ask",
+      "text": "Talk to Chargurr and agree to bring chompies.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But of course! I'll bring you some chompy birds."
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "chompies",
+      "text": "Bring Chargurr 2 raw chompies and talk to her (or use them on her).",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "name": "Chargurr",
+        "x": 2559,
+        "y": 2851,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      },
+      "items": [
+        {
+          "item": "Raw chompy",
+          "id": 2876,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "text": "Light the unlit fire under Chargurr's spit with a tinderbox.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Unlit fire",
+        "x": 2559,
+        "y": 2853,
+        "z": 0
+      },
+      "action": {
+        "option": "Light"
+      },
+      "expect": {
+        "stage": 17
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "hotel",
+      "text": "Tell Balnea the fire is lit; agree to see Snurgh at the hotel.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Right-ho. I'll go and see Snurgh at the hotel and 'transition' away."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "snurgh",
+      "text": "Talk to Snurgh in the easternmost building and offer to bring feathers.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Snurgh",
+        "x": 2596,
+        "y": 2845,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure, I'll bring you some feathers."
+      ],
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "feathers",
+      "text": "Bring Snurgh 8 stripy feathers (tropical wagtails, bird snare, north of Oo'glog) and talk to her.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Snurgh",
+        "x": 2596,
+        "y": 2845,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 24
+      },
+      "items": [
+        {
+          "item": "Stripy feather",
+          "id": 10087,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "salon",
+      "text": "Tell Balnea the hotel is sorted; agree to go to the salon.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You're going to ask me to go to the salon, right?",
+        "Yeah, sure, I'll go to the salon."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "kringk",
+      "text": "Talk to Kringk in the salon east of the bank and offer to help.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Kringk",
+        "x": 2585,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why, sure, I'd be happy to help."
+      ],
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "kringk-items",
+      "text": "Bring Kringk 4 wolf bones and 8 larupia furs (tatty or perfect) and give them to her.",
+      "when": {
+        "stage": 32
+      },
+      "target": {
+        "name": "Kringk",
+        "x": 2585,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You sure can!"
+      ],
+      "expect": {
+        "stage": 34
+      },
+      "items": [
+        {
+          "item": "Wolf bones",
+          "id": 2859,
+          "count": 4
+        },
+        {
+          "item": "Larupia fur",
+          "id": 10095,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "bugs",
+      "text": "Tell Balnea the salon is sorted; she sends you to Seegud.",
+      "when": {
+        "stage": 34
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "seegud",
+      "text": "Talk to Seegud, north-east of the bank, about the insects.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Seegud",
+        "x": 2571,
+        "y": 2855,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "first-fire",
+      "text": "At the thermal bath's fire pit north-east of Seegud, use a eucalyptus log and a tansymum on the pit (Seegud's key for its yellow egg-shaped stone) and light it with a tinderbox. It fails and a child laughs.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2579,
+        "y": 2865,
+        "z": 0
+      },
+      "action": {
+        "use": "Eucalyptus logs"
+      },
+      "expect": {
+        "stage": 44
+      },
+      "clicks": [
+        {
+          "object": "Fire pit",
+          "x": 2579,
+          "y": 2865,
+          "use": "Tansymum"
+        },
+        {
+          "object": "Fire pit",
+          "x": 2579,
+          "y": 2865,
+          "use": "Tinderbox"
+        }
+      ],
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        }
+      ]
+    },
+    {
+      "id": "seegud-2",
+      "text": "Talk to Seegud: the children swapped what her stones mean.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "name": "Seegud",
+        "x": 2571,
+        "y": 2855,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 46
+      }
+    },
+    {
+      "id": "thermal",
+      "text": "Thermal bath fire pit: use exactly {attr:afr:answer-thermal} on it, then light it with a tinderbox.",
+      "when": {
+        "stage": 46,
+        "varbit": {
+          "4353": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2579,
+        "y": 2865,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "varbit": {
+          "4353": 3
+        }
+      },
+      "puzzle": "afr-thermal",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Primweed",
+          "id": 12588
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Stinkbloom",
+          "id": 12590
+        },
+        {
+          "item": "Lavender",
+          "id": 12572
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "mud",
+      "text": "Mud bath fire pit (east): use exactly {attr:afr:answer-mud} on it, then light it.",
+      "when": {
+        "stage": 46,
+        "varbit": {
+          "4349": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2603,
+        "y": 2860,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "varbit": {
+          "4349": 3
+        }
+      },
+      "puzzle": "afr-mud",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Primweed",
+          "id": 12588
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Stinkbloom",
+          "id": 12590
+        },
+        {
+          "item": "Lavender",
+          "id": 12572
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "salt",
+      "text": "Salt-water spring fire pit: use exactly {attr:afr:answer-salt} on it, then light it.",
+      "when": {
+        "stage": 46,
+        "varbit": {
+          "4352": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2562,
+        "y": 2865,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "varbit": {
+          "4352": 3
+        }
+      },
+      "puzzle": "afr-salt",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Primweed",
+          "id": 12588
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Stinkbloom",
+          "id": 12590
+        },
+        {
+          "item": "Lavender",
+          "id": 12572
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "sulphur",
+      "text": "Sulphur spring fire pit (west): use exactly {attr:afr:answer-sulphur} on it, then light it.",
+      "when": {
+        "stage": 46,
+        "varbit": {
+          "4350": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2534,
+        "y": 2850,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "varbit": {
+          "4350": 3
+        }
+      },
+      "puzzle": "afr-sulphur",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Primweed",
+          "id": 12588
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Stinkbloom",
+          "id": 12590
+        },
+        {
+          "item": "Lavender",
+          "id": 12572
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "bandos",
+      "text": "Bandos pool fire pit (far west): use exactly {attr:afr:answer-bandos} on it, then light it.",
+      "when": {
+        "stage": 46,
+        "varbit": {
+          "4351": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Fire pit",
+        "x": 2519,
+        "y": 2845,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "stage": 50
+      },
+      "puzzle": "afr-bandos",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Eucalyptus logs",
+          "id": 12581
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Primweed",
+          "id": 12588
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576
+        },
+        {
+          "item": "Stinkbloom",
+          "id": 12590
+        },
+        {
+          "item": "Lavender",
+          "id": 12572
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "seegud-3",
+      "text": "Tell Seegud the insects are gone.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Seegud",
+        "x": 2571,
+        "y": 2855,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 52
+      }
+    },
+    {
+      "id": "pests",
+      "text": "Tell Balnea the pools are clear and agree to trap the pests.",
+      "when": {
+        "stage": 52
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure, anything to avoid talking to you for a while."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "tess",
+      "text": "Ask Chief Tess about the creatures.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Chief Tess",
+        "x": 2547,
+        "y": 2852,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You're right. I have no idea what you're talking about."
+      ],
+      "expect": {
+        "stage": 62
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 8
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574,
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "kebbits",
+      "text": "Go to a diseased kebbit with your hands free, light fever grass with a tinderbox (it smoulders only a short while) and lead the kebbit to a boulder by the salt-water spring. Then set a deadfall on the boulder (knife and logs; it collapses if left long) and bait it with fever grass: the kebbit walks onto it. Two live west of the spring and two east; one trap at a time inside the walls. Tansymum makes them bite.",
+      "when": {
+        "stage": 62,
+        "varbit": {
+          "4346": [
+            0,
+            14
+          ]
+        }
+      },
+      "target": {
+        "name": "Boulder",
+        "x": 2549,
+        "y": 2860,
+        "z": 0
+      },
+      "action": {
+        "option": "Set-trap"
+      },
+      "expect": {
+        "not": {
+          "varbit": {
+            "4346": [
+              0,
+              14
+            ]
+          }
+        }
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Logs",
+          "id": 1511
+        },
+        {
+          "item": "Fever grass",
+          "id": 12574
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "repeat": 80,
+      "puzzle": "afr-kebbits"
+    },
+    {
+      "id": "birds-bank",
+      "text": "Bank what the kebbit traps left in your pack (logs, fur, bones, ashes): a snared bird's bones and feathers need the room.",
+      "when": {
+        "stage": 62,
+        "not": {
+          "varbit": {
+            "4346": [
+              0,
+              14
+            ]
+          }
+        },
+        "any": [
+          {
+            "varbit": {
+              "4325": 0
+            }
+          },
+          {
+            "varbit": {
+              "4326": 0
+            }
+          },
+          {
+            "varbit": {
+              "4327": 0
+            }
+          },
+          {
+            "varbit": {
+              "4328": 0
+            }
+          },
+          {
+            "varbit": {
+              "4329": 0
+            }
+          }
+        ],
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Bird snare",
+          "id": 10006
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "birds",
+      "text": "Lay a bird snare west of the bank, light a tansymum and lead the five wimpy birds onto it; check the snare after each. Fever grass scares them, lavender makes them peck.",
+      "when": {
+        "stage": 62,
+        "any": [
+          {
+            "varbit": {
+              "4325": 0
+            }
+          },
+          {
+            "varbit": {
+              "4326": 0
+            }
+          },
+          {
+            "varbit": {
+              "4327": 0
+            }
+          },
+          {
+            "varbit": {
+              "4328": 0
+            }
+          },
+          {
+            "varbit": {
+              "4329": 0
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Wimpy bird",
+        "x": 2539,
+        "y": 2838,
+        "z": 0
+      },
+      "action": {
+        "option": "Lay Bird snare"
+      },
+      "expect": {
+        "varbit": {
+          "4325": 1,
+          "4326": 1,
+          "4327": 1,
+          "4328": 1,
+          "4329": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Bird snare",
+          "id": 10006
+        },
+        {
+          "item": "Tansymum",
+          "id": 12576,
+          "count": 8
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "puzzle": "afr-birds",
+      "repeat": 80
+    },
+    {
+      "id": "platypodes",
+      "text": "Lay a box trap west of Chief Tess by the sulphur spring, light a lavender and lead the four platypodes into it; check the box after each catch. Fever grass makes them attack with poison.",
+      "when": {
+        "stage": 62,
+        "any": [
+          {
+            "varbit": {
+              "4331": 0
+            }
+          },
+          {
+            "varbit": {
+              "4332": 0
+            }
+          },
+          {
+            "varbit": {
+              "4333": 0
+            }
+          },
+          {
+            "varbit": {
+              "4334": 0
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Platypus",
+        "x": 2528,
+        "y": 2858,
+        "z": 0
+      },
+      "action": {
+        "option": "Lay Box trap"
+      },
+      "expect": {
+        "varbit": {
+          "4331": 1,
+          "4332": 1,
+          "4333": 1,
+          "4334": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Box trap",
+          "id": 10008
+        },
+        {
+          "item": "Lavender",
+          "id": 12572,
+          "count": 8
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "puzzle": "afr-platypodes",
+      "repeat": 80
+    },
+    {
+      "id": "release",
+      "text": "Take each platypus to the north-east shore inside the walls and use it on the platypus hole; each one fishes up a casket or an oyster.",
+      "when": {
+        "stage": 62
+      },
+      "target": {
+        "name": "Platypus hole",
+        "x": 2612,
+        "y": 2862,
+        "z": 0
+      },
+      "action": {
+        "option": "Use Platypus on Platypus hole"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Dismiss any follower and talk to Balnea to see the grand opening.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Balnea",
+        "x": 2557,
+        "y": 2836,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "balnea",
+    "chargurr",
+    "logs",
+    "spears-ask",
+    "spears",
+    "chompy-ask",
+    "chompies",
+    "light",
+    "hotel",
+    "snurgh",
+    "feathers",
+    "salon",
+    "kringk",
+    "kringk-items",
+    "bugs",
+    "seegud",
+    "first-fire",
+    "seegud-2",
+    "thermal",
+    "mud",
+    "salt",
+    "sulphur",
+    "bandos",
+    "seegud-3",
+    "pests",
+    "tess",
+    "kebbits",
+    "birds-bank",
+    "birds",
+    "platypodes",
+    "release",
+    "finish"
+  ],
+  "differences": "Each pool's answer is fixed per player when Seegud explains the children's mischief; the guide shows it. Every fire needs fresh fuel: a failed fire burns what was in it."
+}
+</questhelper>
+
+Rewards: 1 quest point; 15,000 Firemaking, Hunter and Woodcutting experience; the five spa pools (the Bandos pool's favour in the God Wars Dungeon, the sulphur spring's Prayer boost, the salt-water spring's unflagging run, the thermal bath's cure and extra life points, the mud bath's Hunter boost and hidden scent); Oo'glog's shops, the charter ship to Oo'glog, and platypus pets.
+
+[[Category:Quick guides]]

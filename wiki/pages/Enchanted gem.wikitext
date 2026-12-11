@@ -1,0 +1,8 @@
+{{Academy note|The enchanted gem in this world has right-click options, so you don't need to go through the conversation:
+* '''Activate''': the conversation with your Slayer master, as in 2009.
+* '''Check''': your task, how many are left and which master gave it (and your [[Skilling master]] task, if you have one).
+* '''Get new task''': a new task from the master who gave your last one, wherever you are. If you still have a task, the master offers to cancel it for {{World|point_price|30}} Slayer points and give you a new one. Turael, as in person, replaces a task that isn't one of his for free.
+The [[Slayer helmet]], the [[Slayer helmet (ring)]] and the [[Eternal gem]] have the same options. The 2009 article follows.}}
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Slayer]]

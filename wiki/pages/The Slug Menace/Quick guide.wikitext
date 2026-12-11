@@ -1,0 +1,1945 @@
+{{Academy note|A step guide for this world, written from its quest code (Sir Tiffy, Col. O'Niall and the three people of Witchaven, the shrine's false wall and imposing doors, Jorral, the three pages and the torn-page puzzle, the five runes, the Slug Prince).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-slug-menace",
+  "name": "The Slug Menace",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SlugMenace, SlugMenaceListeners and SlugMenaceDialogues (dialogue from the OSRS transcript), with the step order of the OSRS quest helper",
+  "requirements": {
+    "notes": "A level 62 Slug Prince that only melee can hurt and whose hits drain Prayer. Access to the air, water, earth, fire and mind altars (talismans, tiaras or the Abyss). Bring spare essence: shaping and empowering can both fail.",
+    "quests": [
+      "Wanted!",
+      "Sea Slug"
+    ],
+    "skills": {
+      "Crafting": 30,
+      "Runecrafting": 30,
+      "Thieving": 30
+    },
+    "items": [
+      {
+        "item": "Commorb v2",
+        "id": 9681,
+        "note": "Sir Tiffy updates Wanted!'s Commorb, or gives one"
+      },
+      {
+        "item": "Swamp paste",
+        "id": 1941
+      },
+      {
+        "item": "Chisel",
+        "id": 1755
+      },
+      {
+        "item": "Pure essence",
+        "id": 7936,
+        "count": 5,
+        "alt": [
+          "Rune essence"
+        ]
+      }
+    ]
+  },
+  "order": [
+    "start",
+    "oniall",
+    "maledict",
+    "hobb",
+    "holgart",
+    "report",
+    "door",
+    "scan-door",
+    "slug",
+    "jorral",
+    "mallum",
+    "possessed",
+    "desk",
+    "lovecraft",
+    "fragments",
+    "paste",
+    "platform",
+    "bailey",
+    "glue",
+    "shape",
+    "shape-mind",
+    "shape-water",
+    "shape-earth",
+    "shape-fire",
+    "empower",
+    "empower-mind",
+    "empower-water",
+    "empower-earth",
+    "empower-fire",
+    "runes",
+    "prince",
+    "tiffy",
+    "scan-hobb"
+  ],
+  "differences": "Stage numbers are the quest's own varbit 2610. The dead sea slug lies west of the doors and comes back if taken; Bailey needs one in your pack. Proselyte armour at Sir Tiffy needs this quest for accounts made on or after the day it ships.",
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sir Tiffy Cashien in Falador Park: \"Do you have any jobs for me yet?\", then Yes. He updates Wanted!'s Commorb to the Commorb v2 (ask him again if you have none).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any jobs for me yet?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "orb",
+      "kind": "recovery",
+      "text": "No Commorb v2: Sir Tiffy (or Col. O'Niall) gives you another; talk to him with a free slot.",
+      "when": {
+        "stage": [
+          1,
+          11
+        ],
+        "lacks": [
+          {
+            "item": "Commorb v2",
+            "id": 9681
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "oniall",
+      "text": "Talk to Col. O'Niall on the north-east pier of Witchaven. Ask \"Who are the important people in Witchaven?\".",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/col-oniall",
+        "name": "Col. O'Niall",
+        "x": 2740,
+        "y": 3310,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Who are the important people in Witchaven?"
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "maledict",
+      "text": "Talk to Brother Maledict in the church.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "2616": 0
+        }
+      },
+      "target": {
+        "npc": "npc/brother-maledict",
+        "name": "Brother Maledict",
+        "x": 2726,
+        "y": 3283,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2615": 0
+        }
+      }
+    },
+    {
+      "id": "hobb",
+      "text": "Talk to Mayor Hobb in the north-west house: \"I'm here to relax.\"",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "2615": 0
+        }
+      },
+      "target": {
+        "npc": "npc/mayor-hobb",
+        "name": "Mayor Hobb",
+        "x": 2709,
+        "y": 3291,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm here to relax."
+      ],
+      "expect": {
+        "varbit": {
+          "2614": 0
+        }
+      }
+    },
+    {
+      "id": "scan-hobb",
+      "kind": "optional",
+      "text": "Standing near Mayor Hobb, choose Scan on the Commorb v2: Savant finds two life forms in him.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "2621": 1
+        }
+      },
+      "action": {
+        "option": "Scan",
+        "item": "Commorb v2"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "holgart",
+      "text": "Talk to Holgart by the boats north of the town: the Mayor gave his boat to Jeb.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "2614": 0
+        }
+      },
+      "target": {
+        "npc": "npc/holgart",
+        "name": "Holgart",
+        "x": 2716,
+        "y": 3303,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "report",
+      "text": "Report back to Col. O'Niall.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/col-oniall",
+        "name": "Col. O'Niall",
+        "x": 2740,
+        "y": 3310,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "door",
+      "text": "In the shrine, follow the path to the imposing doors and try to Open them (they burn you); Savant asks for a scan.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2620": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the old ruin entrance west of Witchaven.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Push the wall on the east side of the room (2701,9688): it opens.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "2618": 1
+                }
+              },
+              {
+                "area": [
+                  2304,
+                  5059,
+                  2377,
+                  5124
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the opening the wall leaves, carrying the Commorb v2.",
+          "target": {
+            "name": "Wall opening",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Follow the path east to the space in front of the imposing doors.",
+          "target": {
+            "name": "Imposing Doors",
+            "x": 2347,
+            "y": 5096,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2340,
+              5094,
+              2354,
+              5100,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/imposing-doors",
+        "name": "Imposing Doors",
+        "x": 2348,
+        "y": 5093,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ]
+    },
+    {
+      "id": "scan-door",
+      "text": "Next to the doors, choose Scan on the Commorb v2 with a free slot: Savant puts a door transcription in your pack.",
+      "when": {
+        "stage": 3
+      },
+      "route": [
+        {
+          "text": "Climb down the old ruin entrance west of Witchaven.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Push the wall on the east side of the room (2701,9688): it opens.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "2618": 1
+                }
+              },
+              {
+                "area": [
+                  2304,
+                  5059,
+                  2377,
+                  5124
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the opening the wall leaves, carrying the Commorb v2.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Scan",
+        "item": "Commorb v2"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "slug",
+      "text": "Take the dead sea slug lying just west of the doors (Jorral will not talk to you until you have).",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "2631": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the old ruin entrance west of Witchaven.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Push the wall on the east side of the room (2701,9688): it opens.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "2618": 1
+                }
+              },
+              {
+                "area": [
+                  2304,
+                  5059,
+                  2377,
+                  5124
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the opening the wall leaves, carrying the Commorb v2.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Follow the path east to the space in front of the imposing doors.",
+          "target": {
+            "name": "Imposing Doors",
+            "x": 2347,
+            "y": 5096,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2340,
+              5094,
+              2354,
+              5100,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/dead-sea-slug",
+        "name": "Dead sea slug",
+        "x": 2347,
+        "y": 5096,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ]
+    },
+    {
+      "id": "transcription",
+      "kind": "recovery",
+      "text": "No door transcription: Playback on the Commorb v2, Current Assignment, Receive Glyph Transcription.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Door transcription",
+            "id": 9682
+          }
+        ]
+      },
+      "action": {
+        "option": "Playback",
+        "item": "Commorb v2"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "dialogue": [
+        "Current Assignment",
+        "Receive Glyph Transcription"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Door transcription",
+            "id": 9682
+          }
+        ]
+      }
+    },
+    {
+      "id": "jorral",
+      "text": "Talk to Jorral in his outpost north-west of Ardougne with the transcription: he names the Mother Mallum. Savant calls in after.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Door transcription",
+          "id": 9682
+        }
+      ],
+      "expect": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "In the shrine, walk to the wall by its entrance.",
+          "target": {
+            "x": 2323,
+            "y": 5104,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2321,
+              5102,
+              2326,
+              5106,
+              0
+            ]
+          }
+        },
+        {
+          "text": "From the shrine, push the wall by its entrance (2320,5104): it lets you out beside the ruin's false wall.",
+          "target": {
+            "name": "Wall",
+            "x": 2320,
+            "y": 5104,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2304,
+                5059,
+                2377,
+                5124
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "savant",
+      "kind": "recovery",
+      "text": "If Savant's call was cut short, choose Contact on the Commorb v2.",
+      "when": {
+        "stage": 5
+      },
+      "action": {
+        "option": "Contact",
+        "item": "Commorb v2"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "mallum",
+      "text": "Tell Col. O'Niall about the Mother Mallum.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/col-oniall",
+        "name": "Col. O'Niall",
+        "x": 2740,
+        "y": 3310,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          7,
+          100
+        ]
+      }
+    },
+    {
+      "id": "possessed",
+      "text": "Talk to Brother Maledict: the Mayor makes him one of the family. Talk to him again: three pages of his holy book are stolen.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ]
+      },
+      "target": {
+        "npc": "npc/brother-maledict",
+        "name": "Brother Maledict",
+        "x": 2726,
+        "y": 3283,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "desk",
+      "text": "Search the study desk in the Mayor's house for page 1.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "slug2:desk": false
+        }
+      },
+      "target": {
+        "loc": "loc/study-desk-search",
+        "name": "Study desk",
+        "x": 2708,
+        "y": 3294,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "slug2:lovecraft": false
+        }
+      }
+    },
+    {
+      "id": "lovecraft",
+      "text": "Talk to Ezekial Lovecraft in the fishing shop with a free slot for page 2.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "slug2:lovecraft": false
+        }
+      },
+      "target": {
+        "npc": "npc/ezekial-lovecraft-talk-to-shop",
+        "name": "Ezekial Lovecraft",
+        "x": 2732,
+        "y": 3292,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2619": 0
+        }
+      }
+    },
+    {
+      "id": "fragments",
+      "text": "Talk to Col. O'Niall (taken by the slugs now) with three free slots: the last page, torn in three.",
+      "when": {
+        "stage": 9,
+        "varbit": {
+          "2619": 0
+        }
+      },
+      "target": {
+        "npc": "npc/col-oniall",
+        "name": "Col. O'Niall",
+        "x": 2740,
+        "y": 3310,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "paste",
+      "text": "Use swamp paste on a fragment with the Commorb v2 in your pack: Savant stops you and tells you about sea slug glue.",
+      "when": {
+        "stage": 9
+      },
+      "action": {
+        "use": "Swamp paste",
+        "on": "Fragment 1"
+      },
+      "items": [
+        {
+          "item": "Swamp paste",
+          "id": 1941
+        },
+        {
+          "item": "Fragment 1",
+          "id": 9687
+        },
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "platform",
+      "text": "Talk to Jeb by Holgart's old boat and ride to the Fishing Platform.",
+      "when": {
+        "stage": 10,
+        "not": {
+          "area": [
+            2760,
+            3271,
+            2795,
+            3293
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/jeb",
+        "name": "Jeb",
+        "x": 2718,
+        "y": 3302,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Dead sea slug",
+          "id": 9683
+        }
+      ]
+    },
+    {
+      "id": "bailey",
+      "text": "Give Bailey (south-west of the platform) the dead sea slug: he renders it into sea slug glue. Jeb takes you back.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/bailey",
+        "name": "Bailey",
+        "x": 2765,
+        "y": 3276,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Dead sea slug",
+          "id": 9683
+        }
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "glue",
+      "text": "Use the sea slug glue on a fragment and solve the page: for each piece, tick its Select box alone, Flip Piece and Rotate until it sits right, then Move it home. Next press: {attr:slug2:puzzle-next}.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 0
+        }
+      },
+      "action": {
+        "use": "Sea slug glue",
+        "on": "Fragment 1"
+      },
+      "items": [
+        {
+          "item": "Sea slug glue",
+          "id": 9680
+        },
+        {
+          "item": "Fragment 1",
+          "id": 9687
+        },
+        {
+          "item": "Fragment 2",
+          "id": 9688
+        },
+        {
+          "item": "Fragment 3",
+          "id": 9689
+        }
+      ],
+      "puzzle": "slug-page",
+      "expect": {
+        "varbit": {
+          "2611": 1
+        }
+      }
+    },
+    {
+      "id": "shape",
+      "text": "With a chisel and essence, use Shape-Air on page 1. Shaping can break the essence: shape again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 1,
+          "2623": 0
+        },
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Blank air rune",
+                  "id": 9692
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Air rune",
+                  "id": 9693
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Shape-Air",
+        "item": "Page 1"
+      },
+      "items": [
+        {
+          "item": "Page 1",
+          "id": 9684,
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "alt": [
+            {
+              "item": "Rune essence",
+              "id": 1436
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blank air rune",
+            "id": 9692
+          }
+        ]
+      }
+    },
+    {
+      "id": "shape-mind",
+      "text": "With a chisel and essence, use Shape-Mind on page 3. Shaping can break the essence: shape again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 1,
+          "2626": 0
+        },
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Blank mind rune",
+                  "id": 9696
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Mind rune",
+                  "id": 9697
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Shape-Mind",
+        "item": "Page 3"
+      },
+      "items": [
+        {
+          "item": "Page 3",
+          "id": 9686,
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "alt": [
+            {
+              "item": "Rune essence",
+              "id": 1436
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blank mind rune",
+            "id": 9696
+          }
+        ]
+      }
+    },
+    {
+      "id": "shape-water",
+      "text": "With a chisel and essence, use Shape-Water on page 2. Shaping can break the essence: shape again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 1,
+          "2625": 0
+        },
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Blank water rune",
+                  "id": 9690
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Water rune",
+                  "id": 9691
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Shape-Water",
+        "item": "Page 2"
+      },
+      "items": [
+        {
+          "item": "Page 2",
+          "id": 9685,
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "alt": [
+            {
+              "item": "Rune essence",
+              "id": 1436
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blank water rune",
+            "id": 9690
+          }
+        ]
+      }
+    },
+    {
+      "id": "shape-earth",
+      "text": "With a chisel and essence, use Shape-Earth on page 1. Shaping can break the essence: shape again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 1,
+          "2622": 0
+        },
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Blank earth rune",
+                  "id": 9694
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Earth rune",
+                  "id": 9695
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Shape-Earth",
+        "item": "Page 1"
+      },
+      "items": [
+        {
+          "item": "Page 1",
+          "id": 9684,
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "alt": [
+            {
+              "item": "Rune essence",
+              "id": 1436
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blank earth rune",
+            "id": 9694
+          }
+        ]
+      }
+    },
+    {
+      "id": "shape-fire",
+      "text": "With a chisel and essence, use Shape-Fire on page 2. Shaping can break the essence: shape again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2611": 1,
+          "2624": 0
+        },
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Blank fire rune",
+                  "id": 9698
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Fire rune",
+                  "id": 9699
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Shape-Fire",
+        "item": "Page 2"
+      },
+      "items": [
+        {
+          "item": "Page 2",
+          "id": 9685,
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "alt": [
+            {
+              "item": "Rune essence",
+              "id": 1436
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blank fire rune",
+            "id": 9698
+          }
+        ]
+      }
+    },
+    {
+      "id": "empower",
+      "text": "Use the blank air rune on the air altar (south of Falador). Empowering can fail; shape another.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2623": 0
+        },
+        "has": [
+          {
+            "item": "Blank air rune",
+            "id": 9692
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Air rune",
+              "id": 9693
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the air altar's mysterious ruins with its talisman or tiara.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 2984,
+            "y": 3291,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 2843,
+        "y": 4833,
+        "z": 0
+      },
+      "action": {
+        "use": "Blank air rune"
+      },
+      "items": [
+        {
+          "item": "Blank air rune",
+          "id": 9692
+        },
+        {
+          "item": "Air talisman",
+          "id": 1438,
+          "alt": [
+            "Air tiara"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Blank air rune",
+              "id": 9692
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "empower-mind",
+      "text": "Use the blank mind rune on the mind altar (north of Falador). Empowering can fail; shape another.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2626": 0
+        },
+        "has": [
+          {
+            "item": "Blank mind rune",
+            "id": 9696
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Mind rune",
+              "id": 9697
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the mind altar's mysterious ruins with its talisman or tiara.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 2981,
+            "y": 3513,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 2785,
+        "y": 4840,
+        "z": 0
+      },
+      "action": {
+        "use": "Blank mind rune"
+      },
+      "items": [
+        {
+          "item": "Blank mind rune",
+          "id": 9696
+        },
+        {
+          "item": "Mind talisman",
+          "id": 1448,
+          "alt": [
+            "Mind tiara"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Blank mind rune",
+              "id": 9696
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "empower-water",
+      "text": "Use the blank water rune on the water altar (in Lumbridge Swamp). Empowering can fail; shape another.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2625": 0
+        },
+        "has": [
+          {
+            "item": "Blank water rune",
+            "id": 9690
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Water rune",
+              "id": 9691
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the water altar's mysterious ruins with its talisman or tiara.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3184,
+            "y": 3164,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 3483,
+        "y": 4835,
+        "z": 0
+      },
+      "action": {
+        "use": "Blank water rune"
+      },
+      "items": [
+        {
+          "item": "Blank water rune",
+          "id": 9690
+        },
+        {
+          "item": "Water talisman",
+          "id": 1444,
+          "alt": [
+            "Water tiara"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Blank water rune",
+              "id": 9690
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "empower-earth",
+      "text": "Use the blank earth rune on the earth altar (north-east of Varrock). Empowering can fail; shape another.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2622": 0
+        },
+        "has": [
+          {
+            "item": "Blank earth rune",
+            "id": 9694
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Earth rune",
+              "id": 9695
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the earth altar's mysterious ruins with its talisman or tiara.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3305,
+            "y": 3473,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 2657,
+        "y": 4840,
+        "z": 0
+      },
+      "action": {
+        "use": "Blank earth rune"
+      },
+      "items": [
+        {
+          "item": "Blank earth rune",
+          "id": 9694
+        },
+        {
+          "item": "Earth talisman",
+          "id": 1440,
+          "alt": [
+            "Earth tiara"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Blank earth rune",
+              "id": 9694
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "empower-fire",
+      "text": "Use the blank fire rune on the fire altar (in the desert north of Al Kharid). Empowering can fail; shape another.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2624": 0
+        },
+        "has": [
+          {
+            "item": "Blank fire rune",
+            "id": 9698
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Fire rune",
+              "id": 9699
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the fire altar's mysterious ruins with its talisman or tiara.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3312,
+            "y": 3254,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 2584,
+        "y": 4837,
+        "z": 0
+      },
+      "action": {
+        "use": "Blank fire rune"
+      },
+      "items": [
+        {
+          "item": "Blank fire rune",
+          "id": 9698
+        },
+        {
+          "item": "Fire talisman",
+          "id": 1442,
+          "alt": [
+            "Fire tiara"
+          ],
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Blank fire rune",
+              "id": 9698
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "runes",
+      "text": "Bring a melee weapon (only melee hurts the Slug Prince, level 62, and its hits drain Prayer) and use the five runes on the imposing doors with the Commorb v2 in your pack.",
+      "when": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "Climb down the old ruin entrance west of Witchaven.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Push the wall on the east side of the room (2701,9688): it opens.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "2618": 1
+                }
+              },
+              {
+                "area": [
+                  2304,
+                  5059,
+                  2377,
+                  5124
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the opening the wall leaves, carrying the Commorb v2.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Follow the path east to the space in front of the imposing doors.",
+          "target": {
+            "name": "Imposing Doors",
+            "x": 2347,
+            "y": 5096,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2340,
+              5094,
+              2354,
+              5100,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/imposing-doors",
+        "name": "Imposing Doors",
+        "x": 2348,
+        "y": 5093,
+        "z": 0
+      },
+      "action": {
+        "use": "Air rune"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "combat": {
+        "npc": "Slug Prince",
+        "level": 62,
+        "style": "melee only"
+      },
+      "fight": {
+        "npc": "Slug Prince",
+        "id": 4890,
+        "appears": "opening the imposing doors once the five runes are in",
+        "ends": {
+          "stage": 12
+        },
+        "requires": {
+          "weapon": "melee",
+          "note": "Only melee attacks hurt it; each hit it lands drains that much Prayer."
+        }
+      },
+      "expect": {
+        "varbit": {
+          "2627": 31
+        }
+      }
+    },
+    {
+      "id": "prince",
+      "text": "Kill the Slug Prince; the Mayor and the Mother Mallum come for you and Savant teleports you out. If you left the fight, Open the doors again.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "2627": 31
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the old ruin entrance west of Witchaven.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Push the wall on the east side of the room (2701,9688): it opens.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "2618": 1
+                }
+              },
+              {
+                "area": [
+                  2304,
+                  5059,
+                  2377,
+                  5124
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the opening the wall leaves, carrying the Commorb v2.",
+          "target": {
+            "name": "Wall",
+            "x": 2701,
+            "y": 9688,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2304,
+              5059,
+              2377,
+              5124
+            ]
+          }
+        },
+        {
+          "text": "Follow the path east to the space in front of the imposing doors.",
+          "target": {
+            "name": "Imposing Doors",
+            "x": 2347,
+            "y": 5096,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2340,
+              5094,
+              2354,
+              5100,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/imposing-doors",
+        "name": "Imposing Doors",
+        "x": 2348,
+        "y": 5093,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Commorb v2",
+          "id": 9681
+        }
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "tiffy",
+      "text": "Report to Sir Tiffy Cashien in Falador Park: choose \"Slug Menace.\".",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Slug Menace."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

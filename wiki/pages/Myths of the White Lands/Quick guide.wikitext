@@ -1,0 +1,595 @@
+{{Academy note|A step guide for this world, written from its quest code: Explorer Jack, Isidor's teleport, the icy caverns of the Land of Snow, the yeti and the snow imps.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/myths-of-the-white-lands",
+  "name": "Myths of the White Lands",
+  "members": false,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MythsOfTheWhiteLands, LandOfSnow and MythsDialogues (dialogue from the RuneScape Wiki transcript), the slides checked against this map's own collision.",
+  "requirements": {
+    "notes": "No requirements. Bring nothing you mind not needing: the stones cannot be teleported with until the snow imps enchant them. Hammer and chisel, an axe, and 30 Crafting, 55 Agility and 80 Woodcutting for the optional experience.",
+    "quests": [],
+    "items": []
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Explorer Jack in his house west of the Lumbridge General Store and ask about his quest; accept it, then ask how to get to the Land of Snow (the phrase is 'Ectosum glissendo').",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Explorer Jack",
+        "x": 3205,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You mentioned a quest?",
+        "Yes.",
+        "How do I get to the Land of Snow?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "isidor",
+      "text": "Go to the Wizards' Tower south of Draynor Village and talk to Isidor in the west room upstairs; give him the phrase and he teleports you to the Land of Snow.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Isidor",
+        "x": 3105,
+        "y": 3163,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm a friend of Explorer Jack and need teleporting."
+      ],
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "field-return",
+      "text": "Outside the Land of Snow: talk to Isidor in the Wizards' Tower again and give him the phrase; he has to be reminded every time.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2048,
+                5760,
+                2111,
+                5823
+              ]
+            },
+            {
+              "area": [
+                1984,
+                5696,
+                2047,
+                5759
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/isidor",
+        "name": "Isidor",
+        "x": 3105,
+        "y": 3163,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm a friend of Explorer Jack and need teleporting."
+      ],
+      "expect": {
+        "area": [
+          2048,
+          5760,
+          2111,
+          5823
+        ]
+      }
+    },
+    {
+      "id": "field-enter",
+      "text": "Squeeze-through the cave entrance.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          2090,
+          5792,
+          2096,
+          5798,
+          0
+        ]
+      },
+      "target": {
+        "name": "Cave entrance",
+        "x": 2094,
+        "y": 5795,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "expect": {
+        "area": [
+          1984,
+          5696,
+          1999,
+          5711,
+          0
+        ]
+      }
+    },
+    {
+      "id": "field",
+      "text": "On the ice every step is a slide until something stops you: click the tile right next to you in the direction you want. From where Isidor puts you, slide South, North-east, East to the cave entrance.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          2048,
+          5760,
+          2111,
+          5823
+        ]
+      },
+      "target": {
+        "name": "Cave mouth",
+        "x": 2093,
+        "y": 5795,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2090,
+          5792,
+          2096,
+          5798,
+          0
+        ]
+      },
+      "note": "Stuck? Each cavern's archway has Exit-room (back to that cavern's start) and Exit-cave (back outside)."
+    },
+    {
+      "id": "caverns",
+      "text": "Slide through the first cavern: NE, E, N, SE. The last slide ends in the doorway to the next cavern.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          1984,
+          5696,
+          1999,
+          5711,
+          0
+        ]
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 1999,
+        "y": 5702,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2000,
+          5696,
+          2015,
+          5711,
+          0
+        ]
+      }
+    },
+    {
+      "id": "caverns-2",
+      "text": "Slide through the second cavern: E, SW, E, N, E. The last slide ends in the doorway to the next cavern.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          2000,
+          5696,
+          2015,
+          5711,
+          0
+        ]
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 2015,
+        "y": 5702,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2016,
+          5696,
+          2031,
+          5711,
+          0
+        ]
+      },
+      "note": "Optional, after the yeti is out cold: this cavern's wall (Clear, 30 Crafting, hammer and chisel, 2,000 Crafting XP)."
+    },
+    {
+      "id": "caverns-3",
+      "text": "Slide through the third cavern: N, SE, N, E, S, E. The last slide ends in the doorway to the next cavern.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          2016,
+          5696,
+          2031,
+          5711,
+          0
+        ]
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 2031,
+        "y": 5702,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2032,
+          5696,
+          2047,
+          5711,
+          0
+        ]
+      }
+    },
+    {
+      "id": "caverns-4",
+      "text": "Slide through the fourth cavern: NE, N, E, N, SE, SW, E. The last slide ends in the doorway to the next cavern.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          2032,
+          5696,
+          2047,
+          5711,
+          0
+        ]
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 2047,
+        "y": 5702,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          1984,
+          5712,
+          1999,
+          5727,
+          0
+        ]
+      },
+      "note": "Optional, after the yeti is out cold: this cavern's roots (Climb, 55 Agility) and the painting above them (Study, 10,000 Agility XP)."
+    },
+    {
+      "id": "caverns-5",
+      "text": "Slide through the fifth cavern: E, NW, E, SW, E. The last slide ends in the doorway to the next cavern.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ],
+        "area": [
+          1984,
+          5712,
+          1999,
+          5727,
+          0
+        ],
+        "not": {
+          "stage": 20,
+          "varbit": {
+            "5735": 1,
+            "5736": 1
+          }
+        }
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 1999,
+        "y": 5719,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2000,
+          5712,
+          2015,
+          5727,
+          0
+        ]
+      }
+    },
+    {
+      "id": "yeti-scream",
+      "text": "In the sixth cavern slide East into the yeti's cave: its scream blows you back to the sixth cavern's start and shakes the two stone blocks loose.",
+      "when": {
+        "stage": 20,
+        "area": [
+          2000,
+          5712,
+          2015,
+          5727,
+          0
+        ],
+        "attribute": {
+          "myths:blocks-loose": false
+        }
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 2015,
+        "y": 5719,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "attribute": {
+          "myths:blocks-loose": true
+        }
+      }
+    },
+    {
+      "id": "blocks",
+      "text": "Push both stone blocks into the niches along the sixth cavern's north wall (walk into a block next to you to push it; it slides until it stops). From the cavern's start with the blocks where they began: NE, S, W, SE, N, push N, S, W, SW, push N. quest_helper's safe tiles follow your own blocks if they have moved; Exit-room puts them back.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "varbit": {
+            "5735": 1,
+            "5736": 1
+          }
+        }
+      },
+      "target": {
+        "name": "Archway",
+        "x": 2000,
+        "y": 5719,
+        "z": 0
+      },
+      "expect": {
+        "varbit": {
+          "5735": 1,
+          "5736": 1
+        }
+      },
+      "judgement": "a push is a step into a block, which no action form makes, and the moves depend on where this player's blocks now stand: the server has the answer (LandOfSnow.Room6.solve) but quest_helper has no puzzle hook for it"
+    },
+    {
+      "id": "ledge",
+      "text": "Use the sixth cavern's archway (Exit-room) to go back to the fifth cavern's east doorway, slide North, West, North, East, and Squeeze-through the crevice up onto the ledge. Walk east along the ledge (the blocks fill its gaps) and Squeeze-through the east crevice to the platform above the yeti.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "area": [
+            2016,
+            5712,
+            2031,
+            5727,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Crevice",
+        "x": 1999,
+        "y": 5726,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      }
+    },
+    {
+      "id": "study",
+      "text": "Study the painting on the wall beside you: it shows a shout down the pipe knocking a yeti out.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Wall",
+        "x": 2016,
+        "y": 5723,
+        "z": 0
+      },
+      "action": {
+        "option": "Study"
+      },
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "shout",
+      "text": "Shout-in the pipe. The yeti falls unconscious.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "name": "Pipe",
+        "x": 2019,
+        "y": 5723,
+        "z": 0
+      },
+      "action": {
+        "option": "Shout-in"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "back",
+      "text": "Squeeze back through both crevices (the east one, walk west along the ledge, the west one). In the fifth cavern use the archway's Exit-room and slide E, NW, E, SW, E to the sixth cavern; slide East into the yeti's cave and East again.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Crevice",
+        "x": 2016,
+        "y": 5726,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "note": "Optional: the roots beside the ledge's east crevice can be cleared (80 Woodcutting, an axe) for 20,000 Woodcutting XP."
+    },
+    {
+      "id": "stones",
+      "text": "Pick up the stones beside the unconscious yeti.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Stones",
+        "x": 2029,
+        "y": 5717,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-up"
+      },
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "out",
+      "text": "Slide West back into the sixth cavern and use its archway's Exit-cave. Three snow imps are waiting outside: they reveal the stones are yeti dung and enchant them so you can teleport with them.",
+      "when": {
+        "stage": 23
+      },
+      "target": {
+        "name": "Archway",
+        "x": 2000,
+        "y": 5719,
+        "z": 0
+      },
+      "action": {
+        "option": "Exit-cave"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Take the enchanted stones to Explorer Jack in Lumbridge. Either answer finishes the quest. Talk to him again after logging out for 5,000 coins.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "name": "Explorer Jack",
+        "x": 3205,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About Myths of the White Lands..."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "isidor",
+    "field-return",
+    "field-enter",
+    "field",
+    "caverns",
+    "caverns-2",
+    "caverns-3",
+    "caverns-4",
+    "caverns-5",
+    "yeti-scream",
+    "blocks",
+    "ledge",
+    "study",
+    "shout",
+    "back",
+    "stones",
+    "out",
+    "finish"
+  ],
+  "differences": "The sixth cavern's stone blocks start on this world's own tiles (the published move lists for that cavern do not fit this map), so its moves differ from the wiki's. Talk to Explorer Jack again after logging out (or half an hour later) for the 5,000 coins."
+}
+</questhelper>
+
+[[Category:Quick guides]]

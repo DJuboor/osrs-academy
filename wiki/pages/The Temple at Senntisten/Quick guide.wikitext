@@ -1,0 +1,199 @@
+{{Academy note|A step guide for this world, written from its quest code (Ali the Wise in Nardah, Dr Nabanik and Terry Balando at the Dig Site, the temple under the north-west winch, the Barrows chest, Ghorrock's frozen fortress and its globe puzzle, the assassin by the winch, the communion and the Altar of Zaros).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. Ghorrock's dungeon is one puzzle for every player in it: a globe someone else has moved stays where they left it, and the dungeon goes back to its start five minutes after the fortress and dungeon are empty.
+
+<questhelper>
+{
+ "quest": "quest/the-temple-at-senntisten",
+ "name": "The Temple at Senntisten",
+ "members": true,
+ "drafted": "2026-12-05, written from the quest code as it was built; no account has walked it yet.",
+ "source": "This world's TempleAtSenntisten, TempleTalk, TempleListeners, Ghorrock and TempleScenes (dialogue from the RS wiki transcript), with the 2009-2010 walkthrough and this cache's ids and tiles",
+ "requirements": {
+  "notes": "Ghorrock is reached through the Wilderness north of the Fremennik Province; iron and steel dragons stand outside the fortress, waterfiends and icefiends in the dungeon, and the level 177 ice demon (magic and ranged) guards the Frostenhorn: armour against ranged helps there.",
+  "quests": [
+   "Desert Treasure",
+   "Devious Minds",
+   "The Curse of Arrav"
+  ],
+  "skills": {
+   "Prayer": 50,
+   "Magic": 33
+  },
+  "items": [
+   {"item": "Law rune", "id": 563, "note": "for Telekinetic Grab, needed before the dungeon's rune crate"},
+   {"item": "Air rune", "id": 556, "note": "for Telekinetic Grab"},
+   {"item": "Hammer", "id": 2347, "note": "a crate by the pipe holds one"},
+   {"item": "Rope", "id": 954, "note": "Dr Nabanik gives one"}
+  ],
+  "recommended": [{"item": "Anti-dragon shield", "id": 1540}, {"item": "Shark", "id": 385, "note": "or any good food"}, {"item": "Prayer potion(4)", "id": 2434}]
+ },
+ "order": ["start", "nabanik", "terry", "certificate", "temple", "missions", "backpack", "letter", "letter-talk", "barrows", "ghorrock-entrance", "ghorrock-dungeon", "demon", "hand-in", "assassin", "relic", "reward", "hymnal", "altar"],
+ "steps": [
+  {
+   "id": "start",
+   "text": "Talk to Ali the Wise in Nardah and accept his quest. Needs 125 Kudos from the Varrock Museum.",
+   "when": {"stage": 0},
+   "target": {"name": "Ali the Wise", "x": 3438, "y": 2912, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Accept Quest"],
+   "expect": {"stage": 10}
+  },
+  {
+   "id": "nabanik",
+   "text": "Talk to Dr Nabanik outside the Exam Centre at the Dig Site, and ask what he wants.",
+   "when": {"stage": [10, 15]},
+   "target": {"name": "Dr Nabanik", "x": 3352, "y": 3331, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Azzanadra? You are quite the master of disguise.", "Why are you here, away from the pyramid?", "Just tell me what you want."],
+   "expect": {"stage": 20}
+  },
+  {
+   "id": "terry",
+   "text": "Talk to Terry Balando, the archaeological expert in the Exam Centre, and vouch for Dr Nabanik. Any answers earn the certificate; the religions and pyramid answers please Azzanadra most.",
+   "when": {"stage": 20},
+   "target": {"name": "Archaeological expert", "x": 3355, "y": 3333, "z": 0, "npc": "npc/archaeological-expert"},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["I'm here about a close friend of mine: Dr Nabanik.", "He was in the pyramid for a very long time.", "I've seen those beetles and they're huge.", "He studies pyramids, particularly their interiors.", "He has links to the desert religions."],
+   "expect": {"stage": 30, "has": [{"item": "Restoration certificate", "id": 16378}]}
+  },
+  {
+   "id": "certificate",
+   "text": "Give the certificate to Dr Nabanik. He gives you a rope if you have none.",
+   "when": {"stage": 30},
+   "items": [{"item": "Restoration certificate", "id": 16378}],
+   "target": {"name": "Dr Nabanik", "x": 3352, "y": 3331, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "expect": {"stage": 40}
+  },
+  {
+   "id": "temple",
+   "text": "Operate the north-west winch, choose the Senntisten Temple, and talk to Azzanadra by the altar.",
+   "when": {"stage": 40},
+   "route": [
+    {"text": "Operate the north-west winch and go down to the temple.", "target": {"name": "Winch", "x": 3352, "y": 3417, "z": 0, "loc": "loc/winch"}, "action": {"option": "Operate"}, "dialogue": ["The Senntisten Temple."], "done": {"area": [3136, 5696, 3199, 5759, 0]}}
+   ],
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Is there anything I can do to help?", "Okay, what do I need to do?", "Tell me about the mission in Morytania.", "Tell me about the mission in the north.", "Snow-buried? That sounds cold."],
+   "expect": {"stage": 50}
+  },
+  {
+   "id": "missions",
+   "text": "Ask Azzanadra about both missions; the northern one gives you a ruined backpack (one free space).",
+   "when": {"stage": 50, "attribute": {"/save:tas:asked-north": null}},
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Tell me about the mission in Morytania.", "Tell me about the mission in the north.", "Snow-buried? That sounds cold."],
+   "expect": {"has": [{"item": "Ruined backpack", "id": 16373}]}
+  },
+  {
+   "id": "backpack",
+   "text": "Open the ruined backpack: a battered letter and a heat globe.",
+   "when": {"stage": 50, "has": [{"item": "Ruined backpack", "id": 16373}]},
+   "action": {"option": "Open", "item": {"item": "Ruined backpack", "id": 16373}},
+   "expect": {"has": [{"item": "Battered letter", "id": 16374}, {"item": "Heat globe", "id": 16369}]}
+  },
+  {
+   "id": "letter",
+   "text": "Read the battered letter.",
+   "when": {"stage": 50, "attribute": {"/save:tas:read-letter": null}},
+   "items": [{"item": "Battered letter", "id": 16374}],
+   "action": {"option": "Read", "item": {"item": "Battered letter", "id": 16374}}
+  },
+  {
+   "id": "letter-talk",
+   "text": "Tell Azzanadra what the letter says: his contact lacked the runes he needed.",
+   "when": {"stage": 50, "attribute": {"/save:tas:letter-talked": null}},
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["About the letter from the ruined backpack...", "I've read the letter from the ruined backpack.", "It's easy to run out of runes, like he did, I suppose."]
+  },
+  {
+   "id": "barrows",
+   "text": "At the Barrows, beat at least five of the six brothers, then open the chest in the tunnels' middle room: the Barrows icon comes with the usual reward.",
+   "when": {"stage": 50, "attribute": {"/save:tas:icon-given": null}, "lacks": [{"item": "Barrows icon", "id": 16368}]},
+   "judgement": "a Barrows run: the brothers' tombs, the tunnels' doors and the chest are the minigame's own"
+  },
+  {
+   "id": "ghorrock-entrance",
+   "text": "Travel to Ghorrock's fortress in the far north-west of the Wilderness. Place the heat globe on the pedestal south of the ice block, squeeze past, climb the east stairs, cross the ramparts, scale down the west side and enter the trapdoor in the courtyard.",
+   "when": {"stage": 50, "attribute": {"/save:tas:demon-killed": null}, "varbit": {"5860": [0, 1]}},
+   "items": [{"item": "Heat globe", "id": 16369}],
+   "target": {"name": "Pedestal", "x": 2942, "y": 3922, "z": 0, "spawned": true},
+   "action": {"option": "Place-globe"},
+   "expect": {"varbit": {"5860": 2}}
+  },
+  {
+   "id": "ghorrock-dungeon",
+   "text": "The globe puzzle. Upper floor: take the north-east room's globe and place it on the pedestal west of the stairs; go west past the thawed ice, telegrab the globe back (bring the runes: the crate that holds some is further on) and place it on the north-west room's pedestal, which thaws the trapdoor. Lower floor: take the loose heat globe in the room south of the trapdoor (the crate there holds runes), place it on the north-west pedestal below the trapdoor, go east and take the imperfect globe. Climb back out to the courtyard, go up onto the wall beside its trapdoor, insert the globe in the smashed globe-holder and push it: it rolls down into the dungeon's pit and thaws the long corridor. Down again, take the south-west room's globe, put it in the pipe in the south-east alcove and whack it with a hammer (a crate beside the pipe has one): it rolls to the south-east room's pedestal and thaws the way to the ladder.",
+   "when": {"stage": 50, "attribute": {"/save:tas:demon-killed": null}, "varbit": {"5860": 2}},
+   "puzzle": true,
+   "judgement": "the dungeon's globes are shared by everyone in it: read the pedestals as they stand"
+  },
+  {
+   "id": "demon",
+   "text": "Climb the south-east ladder and kill the ice demon to the west (protect from magic; ranged works well). Take the Frostenhorn it drops.",
+   "when": {"stage": 50, "attribute": {"/save:tas:demon-killed": null}},
+   "fight": {"npc": "Ice demon", "id": 8853, "x": 2912, "y": 10320, "z": 1, "appears": "on climbing the south-east ladder", "ends": {"attribute": {"/save:tas:demon-killed": true}}, "requires": {"prayer": "Protect from Magic", "note": "only the player who climbed may fight it"}}
+  },
+  {
+   "id": "hand-in",
+   "text": "Take the Barrows icon and the Frostenhorn to Azzanadra. A lost Frostenhorn waits on the table by the courtyard's trapdoor.",
+   "when": {"stage": 50},
+   "items": [{"item": "Barrows icon", "id": 16368}, {"item": "Frostenhorn", "id": 16372}],
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["I have something here for you.", "Okay, what do I need to obtain next?"],
+   "expect": {"stage": 60}
+  },
+  {
+   "id": "assassin",
+   "text": "Climb back up and talk to the assassin by the north-west winch for the relic.",
+   "when": {"stage": 60},
+   "target": {"name": "Assassin", "x": 3356, "y": 3419, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Mask or no mask, I remember you.", "You're nothing but a common thief."],
+   "expect": {"stage": 70, "has": [{"item": "Relic", "id": 16371}]}
+  },
+  {
+   "id": "relic",
+   "text": "Give the relic to Azzanadra in the temple and watch him reach out to Zaros.",
+   "when": {"stage": 70},
+   "items": [{"item": "Relic", "id": 16371}],
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Anyway, what now?", "Why, what's going to happen?", "Yes! Reach out to us, oh great Lord!"],
+   "expect": {"stage": 80}
+  },
+  {
+   "id": "reward",
+   "text": "Talk to Azzanadra again for the hymnal and the lamps.",
+   "when": {"stage": 80},
+   "target": {"name": "Azzanadra", "x": 3181, "y": 5711, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["I'm glad I could help."],
+   "expect": {"stage": 100}
+  },
+  {
+   "id": "hymnal",
+   "text": "Read the ancient hymnal.",
+   "when": {"stage": 100, "attribute": {"/save:curses:hymnal": null}},
+   "items": [{"item": "Ancient hymnal", "id": 16377}],
+   "action": {"option": "Read", "item": {"item": "Ancient hymnal", "id": 16377}},
+   "expect": {"attribute": {"/save:curses:hymnal": true}}
+  },
+  {
+   "id": "altar",
+   "optional": true,
+   "text": "Pray at the Altar of Zaros in the temple to take up the Ancient Curses; pray again to go back to the standard prayers.",
+   "when": {"stage": 100},
+   "target": {"name": "Altar of Zaros", "x": 3181, "y": 5705, "z": 0, "spawned": true},
+   "action": {"option": "Pray"}
+  }
+ ],
+ "differences": "The temple is 575's restored temple from the start (575's cache holds no ruined state). Ghorrock's dungeon is build 619's map; which ice block each pedestal melts is read from the 2009 walkthrough, and a second copy of the loose heat globe stands in the lower floor's room south of the ladder, where the walkthrough finds it. The Strange Old Man's spade shop is not built. The statue of Zamorak breaking in the communion is a shake and a puff of dust: 575's cache has no broken statue.",
+ "rewards": "2 Quest Points; 10,000 Prayer experience; two combat lamps (20,000 experience each in a combat skill of level 50 or more) and an experience lamp (23,000 in any skill of level 50 or more); the Ancient Hymnal and with it the Ancient Curses at the Altar of Zaros."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,83 @@
+{
+ "outfits": [
+  {
+   "name": "fremennik_shipmaster",
+   "label": "Fremennik shipmaster",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    124007
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12637
+    },
+    {
+     "name": "walk",
+     "seq": 12603
+    }
+   ]
+  },
+  {
+   "name": "fremennik_warrior",
+   "label": "Fremennik warrior",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    124009
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12638
+    },
+    {
+     "name": "walk",
+     "seq": 12604
+    }
+   ]
+  },
+  {
+   "name": "fremennik_banker",
+   "label": "Fremennik banker",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    124011
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12639
+    }
+   ]
+  },
+  {
+   "name": "rewards_trader",
+   "label": "Rewards trader",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    90095
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12419
+    }
+   ]
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's people: their stands from 601 (the likeliest of each one's random stands)"
+ }
+}

@@ -1,0 +1,218 @@
+{{Academy note|A step guide for this world, written from its quest code (Ali the Wise in Nardah, Lamistard's tunnels under Trollweiss, Arrav in Zemouregal's fort, Senliten's canopic jar, and the heist in Zemouregal's inner base under the Chaos Temple).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. The vault's code is this player's own: the code key's letters, read against the decoder strips.
+
+<questhelper>
+{
+ "quest": "quest/the-curse-of-arrav",
+ "name": "The Curse of Arrav",
+ "members": true,
+ "drafted": "2026-12-05, written from the quest code as it was built; no account has walked it yet.",
+ "source": "This world's CurseOfArrav, ArravTalk, ArravListeners, ArravFight and ArravScenes (dialogue from the RS wiki transcript), with the 2009 walkthrough and this cache's ids and tiles",
+ "requirements": {
+  "notes": "Arrav (level 180, melee; wear armour against him) fights until his life is down to three quarters. In the base, the sewers shock anyone without insulated boots, a patrolling zombie or a detection spell sends you back to the entrance, and the fire rays burn.",
+  "quests": [
+   "Defender of Varrock",
+   "Shades of Mort'ton",
+   "Troll Romance",
+   "The Tale of the Muspah",
+   "Missing My Mummy"
+  ],
+  "skills": {
+   "Slayer": 37,
+   "Summoning": 41,
+   "Agility": 61,
+   "Ranged": 64,
+   "Strength": 64,
+   "Mining": 64,
+   "Thieving": 66
+  },
+  "items": [
+   {"item": "Rune pickaxe", "id": 1275, "alt": ["Bronze pickaxe", "Iron pickaxe", "Steel pickaxe", "Mithril pickaxe", "Adamant pickaxe"]},
+   {"item": "Sacred oil(4)", "id": 3430, "note": "any dose"},
+   {"item": "Dwellberries", "id": 2126, "count": 3},
+   {"item": "Ring of life", "id": 2570},
+   {"item": "Insulated boots", "id": 7159},
+   {"item": "Macaw pouch", "id": 12071, "alt": ["Ravenous locust pouch"], "note": "a familiar with remote view"},
+   {"item": "Mith grapple", "id": 9419},
+   {"item": "Rune crossbow", "id": 9185, "note": "any crossbow"}
+  ],
+  "recommended": [{"item": "Shark", "id": 385, "note": "or any good food"}]
+ },
+ "order": ["start", "arrav", "tapestry", "plans", "senliten", "oil", "berries", "ring", "plan", "base", "pipe", "chest", "strips", "notes", "keypad", "vault", "grapple", "heart", "finish"],
+ "steps": [
+  {
+   "id": "start",
+   "text": "Talk to Ali the Wise in Nardah and accept his quest.",
+   "when": {"stage": 0},
+   "target": {"name": "Ali the Wise", "x": 3438, "y": 2912, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "dialogue": ["Accept Quest", "Time for me to go to Trollweiss, then."],
+   "expect": {"stage": 10}
+  },
+  {
+   "id": "arrav",
+   "text": "Enter the cave on Trollweiss Mountain, mine through the rubble of Lamistard's tunnels (Mining 64) and climb the stairs at the far end into Zemouregal's fort. Talk to Arrav in the hall; he attacks, and speaks once three quarters of his life is gone.",
+   "when": {"stage": 10},
+   "items": [{"item": "Rune pickaxe", "id": 1275, "alt": ["Bronze pickaxe", "Iron pickaxe", "Steel pickaxe", "Mithril pickaxe", "Adamant pickaxe"]}],
+   "route": [
+    {"text": "Enter the cave on Trollweiss Mountain.", "target": {"name": "Cave entrance", "x": 2808, "y": 3860, "z": 0, "spawned": true}, "action": {"option": "Enter"}, "done": {"area": [2740, 10240, 2820, 10290, 0]}},
+    {"text": "Mine the rubble across the tunnel.", "target": {"name": "Rubble", "x": 2776, "y": 10258, "z": 0, "spawned": true}, "action": {"option": "Mine"}},
+    {"text": "Mine the rubble by the eastern bookcases.", "target": {"name": "Rubble", "x": 2803, "y": 10264, "z": 0, "spawned": true}, "action": {"option": "Mine"}},
+    {"text": "Climb the stairs up into the fort.", "target": {"name": "Stairs", "x": 2812, "y": 10263, "z": 0, "spawned": true}, "action": {"option": "Climb-up"}, "done": {"area": [2820, 3840, 2860, 3870, 0]}}
+   ],
+   "target": {"name": "Arrav", "x": 2842, "y": 3859, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "fight": {"npc": "Arrav", "id": 8860, "x": 2842, "y": 3859, "z": 0, "ends": {"stage": 20}, "requires": {"note": "he stops at three quarters of his life; nobody else may join"}},
+   "expect": {"stage": 20}
+  },
+  {
+   "id": "tapestry",
+   "text": "Search the tapestry on the west wall of the room south of the hall. Behind it are the base plans and a key (two free spaces).",
+   "when": {"stage": 20},
+   "target": {"name": "Tapestry", "x": 2836, "y": 3849, "z": 0, "spawned": true},
+   "action": {"option": "Search"},
+   "expect": {"stage": 30}
+  },
+  {
+   "id": "plans",
+   "text": "Show the plans to Ali the Wise in Nardah. He reads them, and finds Arrav's heart marked deep in the base.",
+   "when": {"stage": 30},
+   "items": [{"item": "Base plans", "id": 16357}],
+   "target": {"name": "Ali the Wise", "x": 3438, "y": 2912, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "expect": {"stage": 40}
+  },
+  {
+   "id": "senliten",
+   "text": "Ask Senliten in her tomb (Missing My Mummy's pyramid, east of the Kharidian Desert's Agility Pyramid) how to carry a living heart. She gives you a canopic jar.",
+   "when": {"stage": 40},
+   "target": {"name": "Senliten", "x": 3492, "y": 3023, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "expect": {"stage": 50}
+  },
+  {
+   "id": "oil",
+   "text": "Pour sacred oil into the empty canopic jar.",
+   "when": {"stage": 50, "has": [{"item": "Empty canopic jar", "id": 16362}]},
+   "action": {"use": "Sacred oil(4)", "on": "Empty canopic jar"},
+   "items": [{"item": "Sacred oil(4)", "id": 3430, "alt": ["Sacred oil(3)", "Sacred oil(2)", "Sacred oil(1)"]}, {"item": "Empty canopic jar", "id": 16362}],
+   "expect": {"has": [{"item": "Oil in a canopic jar", "id": 16359}]}
+  },
+  {
+   "id": "berries",
+   "text": "Add three dwellberries to the jar.",
+   "when": {"stage": 50, "has": [{"item": "Oil in a canopic jar", "id": 16359}]},
+   "action": {"use": "Dwellberries", "on": "Oil in a canopic jar"},
+   "items": [{"item": "Dwellberries", "id": 2126, "count": 3}],
+   "expect": {"has": [{"item": "Oil and berries in a jar", "id": 16360}]}
+  },
+  {
+   "id": "ring",
+   "text": "Drop a ring of life into the jar.",
+   "when": {"stage": 50, "has": [{"item": "Oil and berries in a jar", "id": 16360}]},
+   "action": {"use": "Ring of life", "on": "Oil and berries in a jar"},
+   "items": [{"item": "Ring of life", "id": 2570}],
+   "expect": {"has": [{"item": "Full canopic jar", "id": 16361}]}
+  },
+  {
+   "id": "plan",
+   "text": "Tell Ali the Wise in Nardah the jar is ready. He sends you to Hartwin for the base.",
+   "when": {"stage": 50},
+   "items": [{"item": "Full canopic jar", "id": 16361}],
+   "target": {"name": "Ali the Wise", "x": 3438, "y": 2912, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "expect": {"stage": 60}
+  },
+  {
+   "id": "base",
+   "text": "Wear the insulated boots and summon a macaw or ravenous locust. Ask Hartwin by Captain Rovin in Varrock Palace to take you to the Chaos Temple, go down to the end of Defender of Varrock's dungeon and open its locked door with the base key: it lets you into Zemouregal's inner base. Enter the kitchen's pipe into the sewers.",
+   "when": {"stage": 60, "not": {"area": [3328, 9984, 3391, 10031, 0]}},
+   "items": [{"item": "Base key", "id": 16358}, {"item": "Full canopic jar", "id": 16361}, {"item": "Insulated boots", "id": 7159, "worn": true}, {"item": "Mith grapple", "id": 9419}, {"item": "Rune crossbow", "id": 9185}],
+   "route": [
+    {"text": "Ask Hartwin for the ride.", "target": {"name": "Hartwin", "x": 3207, "y": 3494, "z": 2, "spawned": true}, "action": {"option": "Talk-to"}, "dialogue": ["Yes."], "done": {"area": [3220, 3590, 3260, 3620, 0]}},
+    {"text": "Open Defender of Varrock's locked door with the base key.", "target": {"name": "Door", "x": 3256, "y": 10044, "z": 0, "spawned": true}, "action": {"option": "Open"}, "done": {"area": [3260, 10000, 3320, 10060, 0]}}
+   ],
+   "target": {"name": "Pipe", "x": 3289, "y": 10038, "z": 0, "spawned": true},
+   "action": {"option": "Enter"}
+  },
+  {
+   "id": "pipe",
+   "text": "Walk south through the sewers (the boots keep the shocks off) and, with the familiar summoned, enter the pipe at their end: the familiar watches the patrol and you come out in the corridor while it is away.",
+   "when": {"stage": 60, "area": [3328, 9984, 3391, 10031, 0]},
+   "target": {"name": "Pipe", "x": 3357, "y": 10013, "z": 0, "spawned": true},
+   "action": {"option": "Enter"}
+  },
+  {
+   "id": "chest",
+   "text": "Pick the lock of the chest in the south room for the code key.",
+   "when": {"stage": 60, "lacks": [{"item": "Code key", "id": 16364}]},
+   "target": {"name": "Closed chest", "x": 3289, "y": 10005, "z": 0, "spawned": true},
+   "action": {"option": "Pick-lock"},
+   "expect": {"has": [{"item": "Code key", "id": 16364}]}
+  },
+  {
+   "id": "strips",
+   "text": "Search the table beside the chest for the decoder strips.",
+   "when": {"stage": 60, "lacks": [{"item": "Decoder strips", "id": 16365}]},
+   "target": {"name": "Table", "x": 3290, "y": 10007, "z": 0, "spawned": true},
+   "action": {"option": "Search"},
+   "expect": {"has": [{"item": "Decoder strips", "id": 16365}]}
+  },
+  {
+   "id": "notes",
+   "optional": true,
+   "text": "The other table holds Zemouregal's notes (k-z).",
+   "when": {"stage": 60, "lacks": [{"item": "Notes (k-z)", "id": 16367}]},
+   "target": {"name": "Table", "x": 3287, "y": 10007, "z": 0, "spawned": true},
+   "action": {"option": "Search"}
+  },
+  {
+   "id": "keypad",
+   "text": "Read the code key's four letters, find each on the decoder strips (strip one for the first letter, and so on) and type the four digits into the keypad by the vault. Three wrong codes sound the alarm.",
+   "when": {"stage": 60, "attribute": {"coa:vault-open": null}},
+   "target": {"name": "Keypad", "x": 3292, "y": 10024, "z": 0, "spawned": true},
+   "action": {"option": "Operate"},
+   "judgement": "the code is this player's own: read it off the code key and the decoder strips"
+  },
+  {
+   "id": "vault",
+   "text": "Open the vault's metal doors.",
+   "when": {"stage": 60, "area": [3280, 10000, 3292, 10040, 0]},
+   "target": {"name": "Metal door", "x": 3292, "y": 10022, "z": 0, "spawned": true},
+   "action": {"option": "Open"},
+   "expect": {"area": [3293, 10013, 3305, 10031, 0]}
+  },
+  {
+   "id": "grapple",
+   "text": "Wield the crossbow and mith grapple and grapple the pipe over the fire rays to the pedestal's side.",
+   "when": {"stage": 60, "area": [3293, 10013, 3299, 10031, 0]},
+   "items": [{"item": "Mith grapple", "id": 9419, "worn": true}, {"item": "Rune crossbow", "id": 9185, "worn": true}],
+   "target": {"name": "Pipe", "x": 3295, "y": 10022, "z": 0, "spawned": true},
+   "action": {"option": "Grapple"},
+   "expect": {"area": [3300, 10013, 3305, 10031, 0]}
+  },
+  {
+   "id": "heart",
+   "text": "Take Arrav's heart from the pedestal into the full canopic jar.",
+   "when": {"stage": 60},
+   "items": [{"item": "Full canopic jar", "id": 16361}],
+   "target": {"name": "Pedestal", "x": 3303, "y": 10022, "z": 0, "spawned": true},
+   "action": {"option": "Take"},
+   "expect": {"stage": 70}
+  },
+  {
+   "id": "finish",
+   "text": "Take the heart to Ali the Wise in Nardah.",
+   "when": {"stage": 70},
+   "items": [{"item": "Heart in a canopic jar", "id": 16363}],
+   "target": {"name": "Ali the Wise", "x": 3438, "y": 2912, "z": 0, "spawned": true},
+   "action": {"option": "Talk-to"},
+   "expect": {"stage": 100}
+  }
+ ],
+ "differences": "The vault's keypad takes the four digits typed in an input box (575's decoder screen is not ported). Defender of Varrock's locked door leads straight into the inner base: this world's map of that square has no corridor behind it.",
+ "rewards": "1 Quest Point; 30,000 Mining, 14,000 Thieving, 9,000 Ranged, Agility and Strength, 4,000 Summoning and 2,500 Slayer experience."
+}
+</questhelper>
+
+[[Category:Quick guides]]

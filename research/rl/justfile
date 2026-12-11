@@ -1,0 +1,68 @@
+# The RL environment and its released model (from the repository root: `just research rl <recipe>`; README.md says what each
+# prints). Needs uv and Rust; no game server, Java or GPU.
+set positional-arguments
+set no-exit-message
+model := "r39-v4p-s2-u01114"
+release := "https://osrs-academy.org/research/files"
+
+[private]
+default:
+    @echo "The RL environment and its released model (research/rl, README.md): no game server, Java or GPU; uv and Rust."
+    @echo "From the repository root: just research rl <recipe>; start with just research rl setup"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the fast kernel, which tasks, eval and train load: built by setup
+_built:
+    @[ -f kernel/target/release/librs_kernel.dylib ] || [ -f kernel/target/release/librs_kernel.so ] || { echo "rl: not set up here: just research rl setup (the Python environment and the fast kernel; uv and Rust)"; exit 1; }
+
+# the Python environment and the fast kernel
+setup:
+    uv sync
+    cd kernel && cargo build --release  # from the crate's folder, where rustup reads its rust-toolchain.toml
+
+# every task id, its observation and action heads
+tasks: _built
+    uv run python -m rs_rl.quickstart tasks
+
+# (downloaded once into models/, checked against the release's SHA256SUMS; `just research rl eval duel_macro_mixed
+# --device cuda`, `just research rl eval wild --self-play`)
+# the released model on a task: `just research rl eval jad`
+eval task="jad" *args: _built _model
+    uv run python -m rs_rl.quickstart eval --ckpt models/{{model}}.pt --task "$@"
+
+# a small PPO on the CPU: `just research rl train jad --minutes 3`
+train task="jad" *args: _built
+    uv run python -m rs_rl.quickstart train --task "$@"
+
+# the tests (the kernel's skip until `just research rl setup` built it)
+test:
+    uv run -q pytest -q tests
+
+# (the pool, the trainers and the GPU seat and fight servers run from <data_dir>/compile/<checkout name>/rl, the host's
+# layout: rl/ beside the tree's server/ and deploy/; the copy carries its commit in rl/COMMIT ("dirty" with uncommitted
+# changes) and the kernel's golden files themselves, not the link to server/src/test/kernel-golden)
+# this checkout's research/rl to config.yaml's host
+push:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd ../..
+    cfg() { uv run -q --script deploy/config.py "$@"; }
+    S=$(cfg get host) R=$(cfg get data_dir) name=$(basename "$PWD")
+    [ -f config.yaml ] || [ -n "${RA_CONFIG:-}" ] || { echo "rl push: no config.yaml in this checkout: just setup makes one (from a worktree: just dev research rl push)"; exit 1; }
+    [ "$S" != local ] || { echo "rl push: config.yaml's host is local (the pool runs on an ssh host: host: <ssh name> in config.yaml)"; exit 2; }
+    stamp="$(git rev-parse --short HEAD)$([ -z "$(git status --porcelain -- research/rl server/src/test/kernel-golden)" ] || echo ' dirty')"
+    ssh "$S" "mkdir -p $R/compile/$name/rl"
+    rsync -a --copy-unsafe-links --delete --exclude .venv --exclude kernel/target --exclude __pycache__ --exclude .pytest_cache --exclude COMMIT --exclude models research/rl/ "$S:${R#\~/}/compile/$name/rl/"
+    ssh "$S" "echo '$stamp' > $R/compile/$name/rl/COMMIT"
+    echo "research/rl on $S (compile/$name/rl) at $stamp"
+
+_model:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    f=models/{{model}}.pt; [ -s "$f" ] && exit 0
+    mkdir -p models
+    curl -fsSL -o "$f.part" "{{release}}/models/{{model}}.pt"
+    want=$(curl -fsSL "{{release}}/SHA256SUMS" | awk '$2 ~ /{{model}}\.pt$/ {print $1}')
+    have=$(shasum -a 256 "$f.part" | cut -c1-64)
+    [ -n "$want" ] && [ "$have" = "$want" ] || { rm -f "$f.part"; echo "{{model}}.pt does not match the release's SHA256SUMS"; exit 1; }
+    mv "$f.part" "$f"; echo "$f: the released model ({{release}})"

@@ -1,0 +1,520 @@
+{{Academy note|A step guide for this world, written from its quest code (the Sinclair Mansion's evidence, Anna's trial, Morgan Le Faye's jail and its lock, the Grail in her keep, and King Arthur's statue under the Black Knights' Fortress) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/kings-ransom",
+  "name": "King's Ransom",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's KingsRansom, KingsRansomListeners and the OSRS wiki transcript it plays, with the stages and tiles of the OSRS quest helper, ids and varbits from this cache and requirements and rewards from the 2009 wiki",
+  "requirements": {
+    "notes": "Magic 45 and Defence 65. No fights are required.",
+    "quests": [
+      "Black Knights' Fortress",
+      "Holy Grail",
+      "Murder Mystery",
+      "One Small Favour"
+    ],
+    "skills": {
+      "Magic": 45,
+      "Defence": 65
+    },
+    "items": [
+      {
+        "item": "Law rune",
+        "id": 563
+      },
+      {
+        "item": "Air rune",
+        "id": 556
+      },
+      {
+        "item": "Granite (500g)",
+        "id": 6979
+      },
+      {
+        "item": "Bronze med helm",
+        "id": 1139,
+        "count": 2
+      },
+      {
+        "item": "Iron chainbody",
+        "id": 1101,
+        "count": 2
+      },
+      {
+        "item": "Black full helm",
+        "id": 1165,
+        "consumed": false
+      },
+      {
+        "item": "Black platebody",
+        "id": 1125,
+        "consumed": false
+      },
+      {
+        "item": "Black platelegs",
+        "id": 1077,
+        "consumed": false
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Camelot teleport",
+        "id": 8010,
+        "count": 3
+      },
+      {
+        "item": "Ardougne teleport",
+        "id": 8011
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Gossip, south of the Sinclair Mansion north of Camelot, and agree to investigate.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Gossip",
+        "x": 2741,
+        "y": 3552,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "guard",
+      "text": "Talk to the guard in the mansion's garden.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Guard",
+        "x": 2741,
+        "y": 3562,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "evidence",
+      "text": "Break the mansion's east window and climb in. Take the scrap paper by the fireplace downstairs (2746,3580); upstairs take the address form (2739,3581) and search the west bookcase (2738,3580) for a black knight helm. Leave by the window and show all three to the guard.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Window",
+        "x": 2748,
+        "y": 3577,
+        "z": 0
+      },
+      "dialogue": [
+        "I have proof that the Sinclairs have left.",
+        "I have proof that links the Sinclairs to Camelot.",
+        "I have proof of foul play."
+      ],
+      "note": "The guard is at 2741,3562. Each option shows only while you hold that item. The window reads Window or Smashed window by what Murder Mystery left; Break is on both.",
+      "expect": {
+        "stage": [
+          15,
+          100
+        ]
+      },
+      "clicks": [
+        {
+          "x": 2748,
+          "y": 3577,
+          "z": 0,
+          "option": "Break"
+        }
+      ]
+    },
+    {
+      "id": "gossip",
+      "text": "Ask Gossip about the family history; ask about Anna Sinclair.",
+      "when": {
+        "stage": [
+          15,
+          20
+        ]
+      },
+      "target": {
+        "name": "Gossip",
+        "x": 2741,
+        "y": 3552,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tell me about the family.",
+        "Tell me about the mansion.",
+        "Tell me about Anna Sinclair."
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "anna",
+      "text": "Talk to Anna in her cell in the Seers' Village courthouse and agree to defend her. She gives you a thread.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Anna",
+        "x": 2737,
+        "y": 3466,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I guess I don't have much of a choice."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "trial",
+      "text": "Climb down the courthouse stairs to start the trial. Talk to the judge to call a witness, then talk to the witness: the Dog handler about the poison, the Butler about the dagger, the Maid (next page) about the night of the murder, the Handyman about the thread.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 2737,
+        "y": 3469,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "dialogue": [
+        "Yes, I'm ready.",
+        "Dog handler",
+        "Ask about the poison",
+        "Butler",
+        "Ask about the dagger",
+        "Next page",
+        "Maid",
+        "Ask about the night of the murder",
+        "Handyman",
+        "Ask about the thread"
+      ],
+      "items": [
+        {
+          "item": "Criminal's thread",
+          "id": 1809,
+          "consumed": false
+        }
+      ],
+      "note": "The judge is at 1819,4275 and the witness box at 1821,4271. Leaving by the gate restarts the trial. Anna gives another thread if it is lost.",
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "anna-cell",
+      "text": "Leave the court by the gate and talk to Anna in her cell.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "Anna",
+        "x": 2737,
+        "y": 3466,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "statue",
+      "text": "Search the statue east of Camelot, by the garden temple. Bring law and air runes for Telekinetic Grab (or a lockpick).",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Statue",
+        "x": 2780,
+        "y": 3508,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ],
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "merlin",
+      "text": "Talk to Merlin in the cell and ask what to do now.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "name": "Merlin",
+        "x": 1906,
+        "y": 4281,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do we do now?"
+      ],
+      "note": "Searching the statue again returns you to the cell at any later stage.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "vent",
+      "text": "Reach for the vent in the north wall of the cell.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Vent",
+        "x": 1904,
+        "y": 4283,
+        "z": 0
+      },
+      "action": {
+        "option": "Reach"
+      },
+      "expect": {
+        "stage": [
+          55,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lock",
+      "text": "Cast Telekinetic Grab on the guard combing his hair outside the cell for a hair clip, then open the cell door and pick the lock: select each tumbler, set its height, Try Lock. Green means that tumbler is right; raise the others by one and try again.",
+      "when": {
+        "stage": [
+          55,
+          60
+        ]
+      },
+      "target": {
+        "name": "Metal door",
+        "x": 1904,
+        "y": 4273,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "The guard is at 1906,4270. A lockpick works in place of the hair clip. The quest_helper answer is in varbits 3894 to 3897.",
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "grail",
+      "text": "Leave the cell, climb the ladder at the west end of the corridor (1887,4269), go up two floors of the keep and search the table. Take the purple round box, the eighth of the nine, on the right.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "name": "Table",
+        "x": 1694,
+        "y": 4259,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "A wrong box throws you out near Ardougne: search the statue at Camelot (or open Keep Le Faye's door) to return to the cell, whose door stays open.",
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "cromperty",
+      "text": "Leave the keep by its east doors and talk to Wizard Cromperty in East Ardougne.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Wizard Cromperty",
+        "x": 2683,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "free",
+      "text": "Enter the Black Knights' Fortress wearing a bronze med helm and iron chainbody, change into black full helm, platebody and platelegs, push the wall north of the door, climb down the ladder and free King Arthur's statue.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "name": "King Arthur",
+        "x": 1867,
+        "y": 4233,
+        "z": 0
+      },
+      "action": {
+        "option": "Free"
+      },
+      "items": [
+        {
+          "item": "Animate rock scroll",
+          "id": 4428
+        },
+        {
+          "item": "Holy grail",
+          "id": 19
+        },
+        {
+          "item": "Granite (500g)",
+          "id": 6979
+        },
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "consumed": false
+        }
+      ],
+      "note": "The fortress door is at 3016,3514, the wall at 3016,3517, the ladder at 3016,3519.",
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "disguise",
+      "text": "Talk to King Arthur with a bronze med helm and iron chainbody in your pack.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "King Arthur",
+        "x": 1867,
+        "y": 4235,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        }
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to King Arthur in Camelot.",
+      "when": {
+        "stage": 85
+      },
+      "target": {
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "guard",
+    "evidence",
+    "gossip",
+    "anna",
+    "trial",
+    "anna-cell",
+    "statue",
+    "merlin",
+    "vent",
+    "lock",
+    "grail",
+    "cromperty",
+    "free",
+    "disguise",
+    "finish"
+  ],
+  "differences": "Stage numbers are the quest's own varbit (3888); complete is 100 here, 90 in the varbit. Dialogue is the OSRS wiki transcript, word for word; where the court transcript lacks an answer the witness gives the one from the mansion. Only the four winning testimonies move the jury, and there is no guilty verdict. The Knight Waves Training Grounds on Camelot's top floor open after the quest: talk to the squire, then fight the eight knights with melee only for 20,000 XP in Attack, Strength, Defence and Hitpoints, Chivalry and Piety, and the Camelot respawn point (ask Merlin). Rewards: 1 quest point, 33,000 Defence XP, 5,000 Magic XP, an antique lamp (5,000 XP, level 50 or more)."
+}
+</questhelper>
+
+[[Category:Quick guides]]

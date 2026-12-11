@@ -1,0 +1,79 @@
+{{Academy note|The Ancient Curses are later content brought into this world: the prayer book of Zaros, which reached RuneScape with [[The Temple at Senntisten]] in December 2009. The effects below are this world's own numbers.}}
+The '''Ancient Curses''' are a second prayer book: twenty prayers of Zaros that sap and leech an opponent's stats, send damage back and, at the top, heal you and raise your own stats by your opponent's. They take the place of the standard prayers while you use them.
+
+== Getting them ==
+# Finish [[The Temple at Senntisten]]. It needs 50 [[Prayer]], [[Desert Treasure]], [[Devious Minds]], [[The Curse of Arrav]] and 125 kudos.
+# '''Read the Ancient hymnal''' Azzanadra gives you at the end: "You feel you could pray to Zaros at his altar now." If you lose it he gives you another.
+# Pray at an altar of Zaros (below).
+On a world where quests are done for you ([[Worlds|Express]]), the hymnal counts as read.
+
+== Switching books ==
+* '''The Altar of Zaros''' in the temple under the [[Digsite]], down the west winch. ''Pray'' restores your Prayer points and 15% more, and takes you to the curses: "The Ancient Curses fill your mind, replacing your prayers." On the curses already, it asks "Return to your standard prayers?".
+* '''A Zarosian altar in your house.''' It is built in the chapel's altar space with 80 [[Construction]] and the quest done: 3 marble blocks, 2 bolts of cloth and 4 gold leaf, with a hammer and saw. ''Venerate'' swaps books either way; ''Pray'' restores your points. Bones offered on it count as on a gilded altar. See [[Player-owned house]].
+* '''Any other altar''': praying there while on the curses also offers the way back to the standard prayers.
+Switching turns every prayer off. Your book is kept when you log out, and quick-prayers keep a selection of their own for each book.
+
+== The curses ==
+A curse drains prayer points as the standard prayers do, and prayer bonus slows it. The table gives how long one prayer point lasts with no prayer bonus; Piety's lasts 6.7 ticks and Protect from Melee's 13.3.
+{| class="wikitable"
+! Curse !! Prayer !! A point lasts !! What it does
+|-
+| Protect Item || 50 || 60 ticks || Keep one extra item when you die.
+|-
+| Sap Warrior || 50 || 8.7 ticks || Drains your opponent's Attack, Strength and Defence.
+|-
+| Sap Ranger || 52 || 8.7 ticks || Drains your opponent's Ranged and Defence.
+|-
+| Sap Mage || 54 || 8.7 ticks || Drains your opponent's Magic and Defence.
+|-
+| Sap Spirit || 56 || 8.7 ticks || Takes 10% of another player's special attack energy.
+|-
+| Berserker || 59 || 60 ticks || Your boosted combat stats fall back 15% more slowly.
+|-
+| Deflect Summoning || 62 || 10 ticks || Protects against a familiar's attacks.
+|-
+| Deflect Magic || 65 || 10 ticks || Protects against magic, and may send some of the hit back.
+|-
+| Deflect Missiles || 68 || 10 ticks || Protects against ranged attacks, and may send some of the hit back.
+|-
+| Deflect Melee || 71 || 10 ticks || Protects against melee, and may send some of the hit back.
+|-
+| Leech Attack || 74 || 12 ticks || Drains your opponent's Attack and raises yours.
+|-
+| Leech Ranged || 76 || 12 ticks || Drains your opponent's Ranged and raises yours.
+|-
+| Leech Magic || 78 || 12 ticks || Drains your opponent's Magic and raises yours.
+|-
+| Leech Defence || 80 || 12 ticks || Drains your opponent's Defence and raises yours.
+|-
+| Leech Strength || 82 || 12 ticks || Drains your opponent's Strength and raises yours.
+|-
+| Leech Energy || 84 || 12 ticks || Takes 10% of another player's run energy and gives it to you.
+|-
+| Leech Special Attack || 86 || 12 ticks || Takes 10% of another player's special attack energy and gives it to you.
+|-
+| Wrath || 89 || 40 ticks || When you die, hurts whoever is near.
+|-
+| Soul Split || 92 || 6.7 ticks || Heals you a fifth of the damage you deal.
+|-
+| Turmoil || 95 || 6.7 ticks || Raises your Attack, Strength and Defence, more against a strong opponent.
+|}
+Below a curse's level: "You need a Prayer level of at least 95 to use Turmoil."
+
+== How they work ==
+* '''Saps and leeches''' have a 1 in 4 chance to act each time you attack, hit or miss. A sap's first drain is 10% of the stat, and each one after adds 1%, up to 20%. A leech's first drain is 10%, rising 1% a time to 25%, and it raises your own stat by 5%, rising to 10%; the boost goes when you turn the leech off. Drains on one stat from several curses add up, to 90% at most. A monster's stats come back as any drained stat does; a player's ease back once nothing renews the drain.
+* '''Sap Spirit''', '''Leech Energy''' and '''Leech Special Attack''' work on players only.
+* '''The deflects''' count as the matching protection prayers everywhere, bosses included: a monster's hit of that style is stopped, and another player's is cut to 60%. Four times in ten a deflect also sends back a tenth of what the hit would have been, so a hit under 10 sends nothing. Deflect Summoning sends nothing back.
+* '''Wrath''': when you die, your killer takes up to a quarter of your Prayer level if within 2 tiles. In a multi-combat area so does everything else you could attack within 2 tiles.
+* '''Soul Split''': each hit that does damage heals you a fifth of it, with any style. Against a player it also drains that much of their prayer.
+* '''Turmoil''': Attack and Defence +15% and Strength +23%, plus 15% of your opponent's Attack and Defence and 10% of their Strength. Their levels count no higher than your own, so the most is +30% Attack, +33% Strength and +30% Defence.
+* '''Berserker''': Attack, Strength, Defence, Ranged and Magic boosted above their levels fall back 15% more slowly.
+* The prayer tab shows what the curses have added to or taken from your Attack, Strength, Defence, Ranged and Magic; ''Show/Hide stat adjustments'' turns that off.
+
+== Which go together ==
+* Saps go with saps and leeches with leeches, but no sap with a leech, and neither with Turmoil.
+* One of Deflect Magic, Deflect Missiles, Deflect Melee, Wrath and Soul Split at a time.
+* Deflect Summoning goes with one other deflect, but not with Wrath or Soul Split.
+* Protect Item and Berserker go with anything.
+
+[[Category:Academy pages]] [[Category:Prayer]]

@@ -1,0 +1,17 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+The '''Grifolic armour''' is a visor, leggings and a poncho of [[grifolic flake]]s sewn onto the [[Polypore Dungeon]]'s [[mycelium web armour|mycelium webs]]: magic armour that wears out in combat.
+
+{| class="wikitable"
+! Piece !! Crafting !! Flakes !! Crafting XP !! To wear
+|-
+| Grifolic visor || 65 || 400 || 40 || 55 [[Magic]] and 55 [[Defence]]
+|-
+| Grifolic leggings || 72 || 1,200 || 120 || 55 [[Magic]] and 55 [[Defence]]
+|-
+| Grifolic poncho || 78 || 3,500 || 350 || 55 [[Magic]] and 55 [[Defence]]
+|}
+* '''Making''': use the flakes on the web with a needle and a thread about (the thread is used up). Webs are bought from the [[Merchant (Polypore Dungeon)|Merchant]]; grifolic flakes drop from the [[grifolaroo]]s (82 Slayer) and [[grifolapine]]s (88 Slayer), and come off them with [[neem oil]].
+* '''Wear''': each piece lasts ten hours of combat (time out of combat costs nothing). It looks worn from its first hit, more so at half, and at the end is a bare web again.
+* '''Mend''' a worn piece by using flakes on it: the flakes its wear has cost, and that share of its Crafting XP.
+* '''Clean''' a piece to pick the flakes back off: you get back half of those still on it, and the web.
+* Tradeable on the [[Grand Exchange]] (whole pieces only), buy limit 10.

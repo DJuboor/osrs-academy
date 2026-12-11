@@ -1,0 +1,11 @@
+{{Academy note|Zygomites as this world's code runs them: waking one, finishing it with fungicide, and refilling the spray. The 2009 article below describes the original monster.}}
+'''Zygomites''' hide as '''Fungi''' in [[Zanaris]]: level 74 ones by the furnace (around 2415,4470) and level 86 ones by the [[Cosmic Altar]] path (around 2416,4374). You need 57 [[Slayer]] and Chaeldar assigns them as "mutated zygomites".
+
+== Fighting one ==
+* Pick a fungus to wake the zygomite inside; it attacks at once.
+* It can't be beaten past its last hit point. Once it has 8 or fewer, use a [[fungicide spray]] on it to finish it. Each use takes one charge (a full spray holds ten).
+* Use [[fungicide]] on a spray to refill it to ten. Slayer masters sell both, and zygomites drop fungicide.
+* A spray kept on the Slayer belt finishes zygomites without using charges.
+* Each kill pays {{XP here|65}} Slayer experience (level 74) or {{XP here|75}} (level 86). Left alone, a zygomite settles back into a fungus.
+
+{{2009 article}}

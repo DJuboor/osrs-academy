@@ -1,0 +1,78 @@
+{{Academy note|Nex is later content brought into this world: she reached RuneScape in 2011, after this world's 2009 snapshot, and this is Old School RuneScape's version of her (2022), with its miniquest The Frozen Door. Her prison's map here is the Corporeal Beast's cave in ice; OSRS's own prison map is still to come.}}
+'''Nex''' (level 1001) is Zaros's general, sealed in the '''Ancient Prison''' behind the frozen door in the [[God Wars Dungeon]].
+
+==The Frozen Door==
+# Finish [[Desert Treasure]]. A messenger then finds you with an '''important letter'''; read it (destroy it unread and he brings another).
+# Kill each of the four generals: [[Kree'arra]], [[General Graardor]], [[K'ril Tsutsaroth]] and [[Commander Zilyana]]. Each drops its '''frozen key piece''' once (not while you already hold or bank that piece).
+# With all four pieces in your inventory, use ''Assemble'' on one to make the '''frozen key'''.
+# Open the '''frozen door''' on the dungeon's south wall, east of Armadyl's Eyrie (the God Wars Dungeon's lower level, by the frozen warriors). The key disintegrates; the door stays open for you from then on.
+# Talk to '''Ashuelot Reis''' just inside. He then waits in the safe room by the ancient barrier.
+
+==The Ancient Prison==
+* Nex's followers (spiritual warriors, rangers and mages, blood reavers) attack anyone not wearing a Zarosian item: the [[Ancient staff]], Zuriel's equipment, or Nex's own gear.
+* Killing them gives '''ancient essence''': warriors and rangers 2, mages 5, blood reavers 3, Nex 5. Each Zarosian piece you wear is a 20% chance of one more per kill (five pieces make it certain). The count shows in the God Wars overlay.
+* Ashuelot Reis banks for you and opens your Grand Exchange collection box.
+* Passing the '''ancient barrier''' into Nex's chamber costs the same count as a God Wars Dungeon general's door: 40 kills, scaled by the world's preset as a Slayer task's count is. While a fight is on the barrier glows red and nobody else may enter. ''Peek'' says how many are fighting inside.
+* The chamber's '''altar''' restores Prayer (plus a point per Zarosian item worn) every 10 minutes; with any Zarosian item worn it also restores hitpoints, run energy and special attack. ''Teleport'' takes you out to the prison, outside the safe room.
+
+==The fight==
+Nex has 3400 hitpoints and moves through five phases. In each of the first four she leans on one of her mages, who stand in the chamber's corners: at 2720, 2040, 1360 and 680 hitpoints that mage becomes attackable and Nex can't be hurt further until it dies. She attacks every 4 ticks: up to 30 melee (and two more swings) at a target beside her, otherwise her phase's spell, and every fourth attack a special.
+{| class="wikitable"
+! Phase !! Mage !! Attack !! Specials
+|-
+| Smoke || Fumus (NW) || Smoke Rush on everyone in range (may poison) || '''Choke''' ("Let the virus flow through you!"): the furthest player is infected with [[#The virus|the virus]]. '''Drag''': a player 2 to 6 tiles from her is pulled to her, stunned for 3 ticks, protection prayers off. '''No Escape''' ("There is...", then 2 ticks later "NO ESCAPE!"): she dashes down an aisle of the chamber, up to 50 through prayer to anyone on it or beside it.
+|-
+| Shadow || Umbra (NE) || Shadow shots on everyone, harder the nearer you are (Protect from Missiles halves) || '''Shadow Smash''' ("Fear the shadow!"): shadows under every player erupt 3 ticks later for up to 50 through prayer; move. '''Embrace Darkness''' ("Embrace darkness!"): for 30 ticks the room is dark to anyone within 3 tiles of her, and anyone within 2 takes 4 to 9 every 2 ticks.
+|-
+| Blood || Cruor (SE) || Blood Barrage on one player, splashing the 3x3 round them, healing her and draining prayer || '''Blood Siphon''' ("A siphon will solve this!"): she kneels, summons blood reavers, and for 8 ticks every hit on her heals her by its damage instead; don't hit her then. Reavers still standing at the next siphon or phase heal her by the hitpoints they have left. '''Blood Sacrifice''' ("I demand a blood sacrifice!"): the marked player must get 7 tiles from her within 6 ticks or take up to 50 through prayer, which heals her as much, and lose a third of their prayer points; anyone beside them takes up to 12 and loses a third too.
+|-
+| Ice || Glacies (SW) || Ice Barrage on everyone; freezes anyone not praying against magic || '''Containment''' ("Contain this!"): icicles all round her, up to 60 (Protect from Missiles halves it) and protection prayers off within 3 tiles. '''Ice Prison''' ("Die now, in a prison of ice!"): the target is frozen in for 7 ticks, protection prayers off, and takes up to 75 when it shatters (Protect from Missiles halves it).
+|-
+| Zaros || — || Melee and a plain magic attack that drains prayer || Heals 500 on entry. '''Turmoil''': her hits are a fifth more accurate and 15% harder, and each one that lands takes a level off your Attack, Strength, Defence, Ranged or Magic. She cycles '''Soul Split''' (a quarter of each hit heals her), '''Deflect Melee''' (melee does nothing to her and a tenth of it comes back at you) and neither, every four attacks, starting with Soul Split. '''Wrath''' on death ("Taste my wrath!"): run; 3 ticks later, up to 50 to anyone within 3 tiles.
+|}
+
+==Prayers and drains==
+A protection prayer never stops all of one of her attacks, and several of them take prayer points with each hit that lands.
+{| class="wikitable"
+! Attack !! Most it hits !! Its protection prayer stops !! Prayer it drains
+|-
+| Melee, three swings a tick apart while you stay beside her || 30 a swing (34 in the Zaros phase) || four fifths (two thirds in the Zaros phase) || none
+|-
+| Smoke Rush, everyone within 10 tiles || 33 || half || none; one hit in four poisons
+|-
+| Shadow shots, everyone within 11 tiles || 60 beside her, less with each tile away, down to 10 || half || 1 or 2 points a hit
+|-
+| Blood Barrage, her target and the tiles round them || 33; those round the target are always hit || two thirds || a quarter of the hit; she heals a quarter of it too
+|-
+| Ice Barrage, everyone within 10 tiles || 33 || half || half of the hit; it freezes you for 15 ticks unless you pray Protect from Magic
+|-
+| Zaros's magic, everyone within 10 tiles || 37 || half || 5 points a hit
+|}
+* She drags a player (smoke phase) one attack in four, or one in eight if that player prays Protect from Magic.
+* Drag, Containment and Ice Prison turn your protection prayers off; turn them back on.
+* Blood Sacrifice takes a third of your prayer points.
+
+==The virus==
+Choke infects the player furthest from Nex ("You have been infected by Nex's virus!").
+* It lasts 30 ticks. Every 2 ticks you cough: you lose 2 prayer points and a level of whichever of Attack, Strength, Ranged and Magic is your highest, down to 10 below its own level at most.
+* With each cough, anyone within a tile of you catches it. Keep apart.
+* Catching it again starts its time over.
+* A '''facemask''', '''gas mask''' or plain '''slayer helmet''' halves its time to 15 ticks: 7 coughs in place of 14. An enchanted or full slayer helmet does not.
+* It ends early if you leave her chamber or she dies.
+
+==Rewards==
+Everyone who did at least a twentieth of her hitpoints gets loot on her tile: the top damage dealer also gets big bones. Each player's chance of a unique is their share of the damage over 43 (the top damage dealer's is a tenth better); otherwise a roll on her common table (runes, [[dragon bolts]] unfinished and onyx-tipped enchanted, cannonballs, noted ores, gems, wine, sharks, brews and coins). The nexling pet is 1 in 500 by the same share. Rare-drop dials of the world's preset apply.
+{| class="wikitable"
+! Unique !! Requirement !! Note
+|-
+| Torva full helm, platebody, platelegs || 80 Defence || Melee armour above Bandos.
+|-
+| Virtus mask, robe top, robe bottom || 78 Magic, 78 Defence || Magic armour.
+|-
+| Zaryte crossbow || 80 Ranged || Fires what a rune crossbow fires, and [[dragon bolts]]. Its enchanted bolts' effects are a tenth stronger (jade's and topaz's aside). Special ''Evoke'' (75%): a bolt with twice the accuracy whose enchanted effect is certain if it hits.
+|-
+| Zaryte vambraces || 80 Ranged, 45 Defence ||
+|-
+| Ancient hilt || || Use on a godsword blade for the '''ancient godsword''' (75 Attack); ''Dismantle'' takes it apart. Special ''Blood Sacrifice'' (50%): twice the accuracy, a tenth more damage, and 8 ticks later the target bleeds 25 into you if you are within 5 tiles.
+|}
+All of these are earned gear: the market's bots never sell them.

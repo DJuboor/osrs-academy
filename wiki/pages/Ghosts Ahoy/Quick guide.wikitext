@@ -1,0 +1,1163 @@
+{{Academy note|A step guide for this world, written from its quest code (Velorina, Necrovarus, the old crone and her tea, the shipwreck's flag, chests and giant lobster, Dragontooth Island, Robin's Rune-Draw, the petition and the coffin) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/ghosts-ahoy",
+  "name": "Ghosts Ahoy",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's GhostsAhoy, GhostsAhoyListeners, GhostsAhoyDialogues and RuneDraw (dialogue from the OSRS transcript), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Ecto-tokens: about 35 (2 per barrier crossing until the end, 25 for Dragontooth, a few for bribes); worship the Ectofuntus and collect them from a ghost disciple. One level 32 giant lobster to kill. The old crone's shack is east of the Slayer Tower, by the sea.",
+    "quests": [
+      "Priest in Peril",
+      "The Restless Ghost"
+    ],
+    "skills": {
+      "Agility": 25,
+      "Cooking": 20
+    },
+    "items": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 35
+      },
+      {
+        "item": "Bucket of milk",
+        "id": 1927
+      },
+      {
+        "item": "Silk",
+        "id": 950
+      },
+      {
+        "item": "Needle",
+        "id": 1733,
+        "consumed": false
+      },
+      {
+        "item": "Thread",
+        "id": 1734
+      },
+      {
+        "item": "Knife",
+        "id": 946,
+        "consumed": false
+      },
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false
+      },
+      {
+        "item": "Oak longbow",
+        "id": 845
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 400
+      },
+      {
+        "item": "Bucket of slime",
+        "id": 4286
+      },
+      {
+        "item": "Red dye",
+        "id": 1763,
+        "count": 3,
+        "note": "one dye per part of the flag, in the wreck's colours (any three of the six); quest_helper names the next one"
+      },
+      {
+        "item": "Blue dye",
+        "id": 1767,
+        "count": 3
+      },
+      {
+        "item": "Yellow dye",
+        "id": 1765,
+        "count": 3
+      },
+      {
+        "item": "Orange dye",
+        "id": 1769,
+        "count": 3
+      },
+      {
+        "item": "Green dye",
+        "id": 1771,
+        "count": 3
+      },
+      {
+        "item": "Purple dye",
+        "id": 1773,
+        "count": 3
+      },
+      {
+        "item": "Nettle tea",
+        "id": 4239,
+        "note": "a bowl of it: nettles from the Haunted Woods boiled in a bowl of water"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Pay 2 ecto-tokens at the energy barrier north of Port Phasmatys (Pay-toll) and talk to Velorina in the house just east of it. Hear her out and agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/velorina",
+        "name": "Velorina",
+        "x": 3678,
+        "y": 3511,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why, what is the matter?",
+        "Yes, I do. It is a very sad story.",
+        "Yes."
+      ],
+      "note": "Wear your ghostspeak amulet: without it the ghosts only wail.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "necrovarus",
+      "text": "Talk to Necrovarus at the Ectofuntus, north of the barrier. He will not listen.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/necrovarus",
+        "name": "Necrovarus",
+        "x": 3660,
+        "y": 3517,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "velorina-again",
+      "text": "Go back through the barrier (2 ecto-tokens) and tell Velorina. She speaks of a disciple who fled.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/velorina",
+        "name": "Velorina",
+        "x": 3678,
+        "y": 3511,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "tea-milk",
+      "text": "Use a bucket of milk on the cup of nettle tea in the old crone's porcelain cup.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Cup of tea",
+            "id": 4245
+          }
+        ]
+      },
+      "action": {
+        "use": "Bucket of milk",
+        "on": "Cup of tea"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Porcelain cup",
+            "id": 4244
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea-pour",
+      "text": "Use the bowl of nettle tea on the old crone's porcelain cup.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Porcelain cup",
+            "id": 4244
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Nettle tea",
+                "id": 4239
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Nettle tea",
+                "id": 4240
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "use": "Nettle tea",
+        "on": "Porcelain cup"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cup of tea",
+            "id": 4245
+          }
+        ]
+      }
+    },
+    {
+      "id": "crone-tea",
+      "text": "Talk to the old crone in her shack east of the Slayer Tower, by the sea. She wants nettle tea, with milk, in her own special cup: bring a bowl of nettle tea (nettles from the Haunted Woods, picked with gloves, in a bowl of water, boiled; 20 Cooking) and she gives you her porcelain cup.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/old-crone",
+        "name": "Old crone",
+        "x": 3461,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 4
+      },
+      "items": [
+        {
+          "item": "Nettle tea",
+          "id": 4239
+        }
+      ]
+    },
+    {
+      "id": "crone-boat",
+      "text": "Talk to the old crone again and offer to help her: she gives you her son's model ship.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "214": 0
+        }
+      },
+      "target": {
+        "npc": "npc/old-crone",
+        "name": "Old crone",
+        "x": 3461,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You are doing so much for me - is there anything I can do for you?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Model ship",
+            "id": 4253
+          }
+        ],
+        "varbit": {
+          "208": 0
+        }
+      }
+    },
+    {
+      "id": "repair",
+      "text": "Use silk on the model ship, with a needle, thread and a knife in your pack, to give it a new flag.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          }
+        ],
+        "has": [
+          {
+            "item": "Model ship",
+            "id": 4253
+          }
+        ]
+      },
+      "action": {
+        "use": "Silk",
+        "on": "Model ship"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Model ship",
+            "id": 4254
+          }
+        ],
+        "varbit": {
+          "214": 1
+        }
+      }
+    },
+    {
+      "id": "old-man",
+      "text": "Dye the model ship's flag to match the wreck's: {attr:ahoy:flag-words} (use a dye on the ship and pick the part; red, blue and yellow mix to orange, purple and green; Inspect shows the ship's colours). The flag itself is on the mast of the shipwreck west of Port Phasmatys, on the upper deck, readable only when the windspeed is low. Then talk to the Old man on the deck of the wreck and ask about the toy boat: he gives you the chest key.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0,
+          "214": 1
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          }
+        ],
+        "has": [
+          {
+            "item": "Model ship",
+            "id": 4254
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/old-man",
+        "name": "Old man",
+        "x": 3617,
+        "y": 3544,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is this your toy boat?"
+      ],
+      "expect": {
+        "varbit": {
+          "214": [
+            2,
+            3
+          ]
+        }
+      },
+      "puzzle": "ahoy-flag",
+      "items": [
+        {
+          "item": "Red dye",
+          "id": 1763
+        },
+        {
+          "item": "Blue dye",
+          "id": 1767
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Orange dye",
+          "id": 1769
+        },
+        {
+          "item": "Green dye",
+          "id": 1771
+        },
+        {
+          "item": "Purple dye",
+          "id": 1773
+        }
+      ]
+    },
+    {
+      "id": "captain-chest",
+      "text": "Use the chest key on the chest in the captain's cabin (next to the Old man), then Open it for a map scrap.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0,
+          "214": [
+            2,
+            3
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          },
+          {
+            "item": "Map scrap",
+            "id": 4274
+          },
+          {
+            "item": "Treasure map",
+            "id": 4277
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 3619,
+        "y": 3545,
+        "z": 1
+      },
+      "action": {
+        "use": "Chest key"
+      },
+      "clicks": [
+        {
+          "object": "Closed chest",
+          "x": 3619,
+          "y": 3545,
+          "option": "Open"
+        }
+      ],
+      "note": "The key unlocks the chest and is used up; Open is the click after it (the chest keeps its name)."
+    },
+    {
+      "id": "lobster",
+      "text": "Climb down to the wreck's hull, Open the chest second from the east on the south side and Search it: a giant lobster (level 32) attacks. Kill it within two minutes (it can be safespotted west of the ladder with Ranged or Magic), then Search the chest again for a map scrap.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          },
+          {
+            "item": "Map scrap",
+            "id": 4275
+          },
+          {
+            "item": "Treasure map",
+            "id": 4277
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 3618,
+        "y": 3542,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "combat": "Giant lobster (level 32)",
+      "fight": {
+        "npc": "Giant lobster",
+        "id": 1693,
+        "x": 3617,
+        "y": 3543,
+        "z": 0,
+        "appears": "searching the opened chest at 3618,3542",
+        "ends": {
+          "varbit": {
+            "215": 1
+          }
+        },
+        "requires": {
+          "note": "It goes back into the chest 200 game ticks after it appears: kill it before then or search again."
+        }
+      },
+      "clicks": [
+        {
+          "object": "Open chest",
+          "x": 3618,
+          "y": 3542,
+          "option": "Search"
+        }
+      ]
+    },
+    {
+      "id": "rocks",
+      "text": "Cross the gangplank on the north-west of the deck and jump across the rocks (25 Agility; a slip costs 1 to 3 hitpoints) to the chest at the north end: Open it and Search it for the last map scrap.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          },
+          {
+            "item": "Map scrap",
+            "id": 4276
+          },
+          {
+            "item": "Treasure map",
+            "id": 4277
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 3606,
+        "y": 3564,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Cross the gangplank.",
+          "target": {
+            "loc": "loc/gangplank",
+            "name": "Gangplank",
+            "x": 3605,
+            "y": 3546,
+            "z": 1
+          },
+          "action": {
+            "option": "Cross"
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Map scrap",
+            "id": 4276
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Open chest",
+          "x": 3606,
+          "y": 3564,
+          "option": "Search"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "text": "Use one map scrap on another to piece the treasure map together.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          }
+        ],
+        "has": [
+          {
+            "item": "Map scrap",
+            "id": 4274
+          },
+          {
+            "item": "Map scrap",
+            "id": 4275
+          },
+          {
+            "item": "Map scrap",
+            "id": 4276
+          }
+        ]
+      },
+      "action": {
+        "use": "Map scrap",
+        "on": "Map scrap"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Treasure map",
+            "id": 4277
+          }
+        ]
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Take the rowing boat from the ghost captain on Port Phasmatys's docks to Dragontooth Island (25 ecto-tokens for the return trip, 10 wearing a Ring of Charos (a)). The map walks from west of the Statue of Saradomin: 6 south, 8 east, 2 north, 4 east, 22 south. Dig with a spade at the bare square there for the Book of Haricanto.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "208": 0
+        },
+        "lacks": [
+          {
+            "item": "Book of haricanto",
+            "id": 4248
+          }
+        ],
+        "has": [
+          {
+            "item": "Treasure map",
+            "id": 4277
+          }
+        ]
+      },
+      "target": {
+        "name": "The book's square",
+        "x": 3803,
+        "y": 3530,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig",
+        "item": "Spade"
+      },
+      "route": [
+        {
+          "text": "Talk to the ghost captain by the rowing boat.",
+          "target": {
+            "npc": "npc/ghost-captain",
+            "name": "Ghost captain",
+            "x": 3703,
+            "y": 3487,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Okay, here's 25 ectotokens. Let's go."
+          ]
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "206": 0,
+          "212": 0
+        }
+      }
+    },
+    {
+      "id": "ak-haranu",
+      "text": "Talk to Ak-Haranu, the trader from the East on Port Phasmatys's docks: he will trade a translation manual for an oak longbow signed by Robin.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "206": 0,
+          "212": 0
+        },
+        "lacks": [
+          {
+            "item": "Translation manual",
+            "id": 4249
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ak-haranu",
+        "name": "Ak-Haranu",
+        "x": 3709,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, wait here - I'll get you your bow."
+      ],
+      "expect": {
+        "varbit": {
+          "212": 1
+        }
+      }
+    },
+    {
+      "id": "robin",
+      "text": "With an oak longbow and a few hundred coins, talk to Robin in the Green Ghost inn and play Rune-Draw (25 coins a game; draw or hold, and the death rune loses). He never pays: when he owes you 100 he signs the longbow instead.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "206": 0,
+          "212": 1
+        },
+        "lacks": [
+          {
+            "item": "Translation manual",
+            "id": 4249
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/robin",
+        "name": "Robin",
+        "x": 3673,
+        "y": 3491,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'll give you a game."
+      ],
+      "items": [
+        {
+          "item": "Oak longbow",
+          "id": 845
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 400
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "212": [
+            2,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "ak-bow",
+      "text": "Give the signed oak bow to Ak-Haranu for the translation manual.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "206": 0,
+          "212": [
+            2,
+            7
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Translation manual",
+            "id": 4249
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ak-haranu",
+        "name": "Ak-Haranu",
+        "x": 3709,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "207": 0,
+          "209": 0
+        }
+      }
+    },
+    {
+      "id": "bedsheet",
+      "text": "Ask the ghost innkeeper in the Green Ghost for a job: he gives you a bedsheet for Robin. Keep it.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "209": 0
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          },
+          {
+            "item": "Bedsheet",
+            "id": 4284
+          },
+          {
+            "item": "Bedsheet",
+            "id": 4285
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ghost-innkeeper",
+        "name": "Ghost innkeeper",
+        "x": 3681,
+        "y": 3493,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any jobs I can do?",
+        "Yes, I'd be delighted."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bedsheet",
+            "id": 4284
+          }
+        ]
+      }
+    },
+    {
+      "id": "slime",
+      "text": "Use a bucket of slime (from the pool under the Ectofuntus, or the charter ship crew) on the bedsheet.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ],
+        "has": [
+          {
+            "item": "Bedsheet",
+            "id": 4284
+          }
+        ]
+      },
+      "action": {
+        "use": "Bucket of slime",
+        "on": "Bedsheet"
+      },
+      "expect": {
+        "varbit": {
+          "209": 0
+        }
+      }
+    },
+    {
+      "id": "gravingas",
+      "text": "Talk to Gravingas in the town square and join his protest: he gives you a petition form.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "209": 0
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/gravingas",
+        "name": "Gravingas",
+        "x": 3659,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "After hearing Velorina's story I will be happy to help out."
+      ],
+      "expect": {
+        "varbit": {
+          "209": [
+            1,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "signatures",
+      "text": "Wear the slimy bedsheet (it can only be worn inside the town, and not through the barrier) and ask the ghost villagers to sign until you have 10 signatures. Some refuse, some want 1 to 3 ecto-tokens; the same ghost won't answer twice in a row, so alternate between two.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "209": [
+            1,
+            10
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ghost-villager",
+        "name": "Ghost villager",
+        "x": 3672,
+        "y": 3486,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "209": 11
+        }
+      }
+    },
+    {
+      "id": "petition",
+      "text": "Show the full petition to Necrovarus at the Ectofuntus: in his rage he drops a bone key.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "209": 11
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/necrovarus",
+        "name": "Necrovarus",
+        "x": 3660,
+        "y": 3517,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "209": 31,
+          "213": 0
+        }
+      }
+    },
+    {
+      "id": "bone-key",
+      "text": "Pick up the bone key Necrovarus dropped (talk to him again if it has gone), go upstairs in the temple and use the key on the door of the south room.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "209": 31,
+          "213": 0
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3656,
+        "y": 3514,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bone key"
+      },
+      "route": [
+        {
+          "text": "Talk to Necrovarus if the key is not on the floor.",
+          "target": {
+            "npc": "npc/necrovarus",
+            "name": "Necrovarus",
+            "x": 3660,
+            "y": 3517,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          }
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "213": 1
+        }
+      }
+    },
+    {
+      "id": "coffin",
+      "text": "Open the coffin in the south room and Search it for the Robes of Necrovarus.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "207": 0,
+          "213": 1
+        },
+        "lacks": [
+          {
+            "item": "Mystical robes",
+            "id": 4247
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/coffin",
+        "name": "Coffin",
+        "x": 3659,
+        "y": 3513,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "crone-items",
+      "text": "Bring the Book of Haricanto, the translation manual and the robes to the old crone, wearing your ghostspeak amulet: she enchants it.",
+      "when": {
+        "stage": [
+          4,
+          5
+        ]
+      },
+      "target": {
+        "npc": "npc/old-crone",
+        "name": "Old crone",
+        "x": 3461,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "command",
+      "text": "Wearing the enchanted amulet, talk to Necrovarus and command him to let the ghosts pass on (a joke or a chicken impression first costs nothing).",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/necrovarus",
+        "name": "Necrovarus",
+        "x": 3660,
+        "y": 3517,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Let any ghost who so wishes pass on into the next world."
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Pass the barrier (free from now on) and talk to Velorina: she gives you the Ectophial.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/velorina",
+        "name": "Velorina",
+        "x": 3678,
+        "y": 3511,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "necrovarus",
+    "velorina-again",
+    "tea-milk",
+    "tea-pour",
+    "crone-tea",
+    "crone-boat",
+    "repair",
+    "old-man",
+    "captain-chest",
+    "lobster",
+    "rocks",
+    "map",
+    "dig",
+    "ak-haranu",
+    "robin",
+    "ak-bow",
+    "bedsheet",
+    "slime",
+    "gravingas",
+    "signatures",
+    "petition",
+    "bone-key",
+    "coffin",
+    "crone-items",
+    "command",
+    "finish"
+  ],
+  "differences": "The flag's colours are drawn per player, and quest_helper shows yours. The old crone gives another model ship if you lose hers; the Old man, Ak-Haranu and Gravingas replace a lost key, manual or petition (a new petition starts from no signatures). The book, manual and robes may be gathered in any order. Free passage through the barrier comes only with the quest."
+}
+</questhelper>
+
+[[Category:Quick guides]]

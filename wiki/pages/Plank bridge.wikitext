@@ -1,0 +1,35 @@
+{{Academy note|The plank bridge room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''plank bridge''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. The bridge over its gap has no planks, and the planks are on the far side.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* An '''Unfinished bridge''' across the gap.
+* A '''Crate''' of planks beyond it.
+
+== Solving it ==
+# ''Jump'' the unfinished bridge to cross the gap.
+# ''Raid'' the crate: "You take some planks from the crate." It gives '''Wooden planks''' up to five, or as many as you have room for.
+# ''Repair'' the unfinished bridge. It takes five planks and a hammer: "You finish the bridge, and you hear a click. All the doors in the room are now unlocked."
+# The rest of the party walks over.
+
+== What can go wrong ==
+* A failed jump: "You misjudge the jump, and stumble back." You stay on your side and lose a tenth of your maximum life points.
+* "You need 5 planks to repair the bridge.": make room in your pack and raid the crate again.
+* "You have all the planks you can carry.": you already hold five, or your pack is full.
+* The repair never fails once you have the planks, the hammer and the level.
+
+== Skills and experience ==
+* '''Agility''' to jump, '''Construction''' to lay the planks.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Only the jump can fail. A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Keystone bridge]]
+* [[Statue bridge]]
+* [[Winch bridge]]
+* [[Grapple tightrope]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

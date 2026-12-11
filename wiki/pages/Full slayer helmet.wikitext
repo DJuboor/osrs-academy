@@ -1,0 +1,10 @@
+{{Academy note|February 2010's full slayer helmet, as the wiki gave it that year.}}
+The '''full slayer helmet''' is a [[slayer helmet]] with a [[hexcrest]] and a [[focus sight]] fitted to it.
+
+* '''Making it''': use any of the slayer helmet, hexcrest and focus sight on another with the third in your backpack. No skill is needed. An enchanted slayer helmet takes no parts: have [[Pikkupstix]] remove the enchantment first.
+* '''Taking it apart''': Disassemble gives the three parts back (two free spaces needed). An enchanted one must have its enchantment removed by Pikkupstix first.
+* It is a slayer helmet in every way: Check, Get new task and Task master work as on the [[slayer helmet]], it is kept on death, and it can be enchanted and charged with scrolls.
+* On your task it works as the [[slayer helmet]] does in this world: 15% to accuracy and damage with melee, Ranged and Magic alike. The parts' bonuses don't add to that, so what the full helmet gives over a plain slayer helmet is its +3 Magic and Ranged attack.
+* Bonuses: Magic and Ranged attack +3; defence stab +30, slash +32, crush +27, Magic +10, Ranged +30, Summoning +7. Needs Defence 10. It can't be traded.
+
+[[Category:Academy pages]] [[Category:Slayer]]

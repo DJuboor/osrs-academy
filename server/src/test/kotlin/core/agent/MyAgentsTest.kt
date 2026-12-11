@@ -1,0 +1,145 @@
+package core.agent
+
+import TestUtils
+import org.json.simple.JSONValue
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import platform.accounts.AccountAgents
+import platform.accounts.AgentRuns
+import platform.accounts.Characters
+import platform.accounts.LoginTokens
+import platform.accounts.WorldRow
+import platform.agent.Agents
+import platform.agent.Mcp
+import platform.live.Access
+import platform.live.Guesses
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.sql.DriverManager
+
+/** The client's Agents panel and title screen (AccountAgents.mine): the account's agents and characters on every world
+ *  of its group, read from the group's shared tables, for its own session or Remember-me token only. */
+class MyAgentsTest {
+    companion object { init { TestUtils.preTestSetup() } }
+
+    private val db = File.createTempFile("myagents", ".db").also { it.deleteOnExit() }
+    private val operator = File.createTempFile("operator", ".token").apply { writeText("s3cret"); deleteOnExit() }
+    private val was = listOf(Access.file, Access.open, Characters.here, Characters.rows, Characters.free, Characters.makeLogin, Characters.guesses)
+    @Volatile private var ticking = true
+    private val ticker = Thread { while (ticking) { Agents.tick(); Thread.sleep(5) } }
+
+    init {
+        LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        Access.file = { operator }; Access.open = { false }
+        Characters.guesses = Guesses(perAddress = 10, inAll = Int.MAX_VALUE)
+        // this world is Express (6); Quest (8) shares its accounts: two worlds of one group
+        Characters.here = { 6 }
+        Characters.rows = { listOf(WorldRow(6, "Express", "127.0.0.1", "Express", "live", false, false, false, 2),
+            WorldRow(8, "Quest", "127.0.0.1", "Quest", "live", false, true, true, 3)) }
+        Characters.free = { true }; Characters.makeLogin = { true }
+        AgentRuns.clear()
+        Characters.of("nobody") // a new database: what the last test's recorded as seen is forgotten
+        Mcp.start(0)
+        Mcp.context("/api/agents") { AccountAgents.handle(it) }
+        ticker.start()
+        // the members table's online world, as the login lock keeps it
+        DriverManager.getConnection("jdbc:sqlite:${db.path}").use { c ->
+            c.createStatement().use { it.executeUpdate("CREATE TABLE members (username VARCHAR(12), online INT, lastWorld INT)") }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    @AfterEach fun off() {
+        ticking = false; ticker.join()
+        LoginTokens.connect = null; db.delete()
+        Access.file = was[0] as () -> File; Access.open = was[1] as () -> Boolean
+        Characters.here = was[2] as () -> Int; Characters.rows = was[3] as () -> List<WorldRow>
+        Characters.free = was[4] as (String) -> Boolean; Characters.makeLogin = was[5] as (String) -> Boolean
+        Characters.guesses = was[6] as Guesses
+    }
+
+    private fun http(method: String, path: String, body: Map<String, Any?>? = null): Pair<Int, Map<*, *>> {
+        val c = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection
+        c.requestMethod = method
+        if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(JSONValue.toJSONString(body).toByteArray()) } }
+        val code = c.responseCode
+        val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
+        return code to ((JSONValue.parse(text) as? Map<*, *>) ?: emptyMap<Any, Any>())
+    }
+
+    private fun online(name: String, world: Int) = DriverManager.getConnection("jdbc:sqlite:${db.path}").use { c ->
+        c.prepareStatement("INSERT INTO members (username, online, lastWorld) VALUES (?, 1, ?)").use { it.setString(1, name); it.setInt(2, world); it.executeUpdate() }
+    }
+
+    /** zander: himself on Express and on Quest, his agent woody's alt on Quest; woox is another account. */
+    private fun accounts(): String {
+        Characters.seen("zander", 6, now = 1000L); Characters.seen("zander", 8, now = 2000L)
+        assertEquals(null, AccountAgents.register("zander", "woody"))
+        val alt = Characters.create("zander", 8, "Woody Alt", "198.51.100.7")
+        AccountAgents.own("zander", "woody", alt.name, 8)
+        Characters.seen("woox", 6); Characters.seen("woox", 8)
+        assertEquals(null, AccountAgents.register("woox", "other"))
+        return LoginTokens.issue("zander", "test")!!
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun chars(m: Map<*, *>, group: String) = (m[group] as List<Map<String, Any?>>)
+
+    /** Every world's characters of the account, its own and its agents', and nobody else's. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun listsOnlyTheAccountsOwnAcrossWorlds() {
+        val token = accounts()
+        val (code, m) = http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token))
+        assertEquals(200, code, m.toString())
+        assertEquals("zander", m["account"])
+        assertEquals(listOf("zander@express", "zander@quest"), chars(m, "own").map { it["character"] })
+        val agents = m["agents"] as List<Map<String, Any?>>
+        assertEquals(listOf("woody"), agents.map { it["name"] }, "woox's agent is not listed")
+        assertEquals(listOf("woody_alt@quest"), (agents[0]["characters"] as List<Map<String, Any?>>).map { it["character"] })
+        assertTrue("woox" !in m.toString(), m.toString())
+    }
+
+    /** No key and no token, a wrong token, or another account's token: refused. */
+    @Test fun refusesAnonymousAndWrongTokens() {
+        val token = accounts()
+        assertEquals(401, http("GET", "/api/agents/mine?player=zander").first, "no session key")
+        assertEquals(401, http("POST", "/api/agents/mine", mapOf("player" to "zander")).first, "no token")
+        assertEquals(401, http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to "A".repeat(20))).first, "a wrong token")
+        assertEquals(401, http("POST", "/api/agents/mine", mapOf("player" to "woox", "token" to token)).first, "zander's token for woox")
+        assertEquals(401, http("POST", "/api/agents/mine/pause", mapOf("player" to "zander", "character" to "woody_alt@quest")).first, "a command with nothing")
+    }
+
+    /** Each character's world and status: an agent run's (and its pause), an AI-driven mark, the person online, offline. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun saysEachCharactersWorldAndStatus() {
+        val token = accounts()
+        AgentRuns.beat("zander", AgentRuns.id("woody_alt", 8), "woody", "spark", "train mining", "qwen", "running", 0L, listOf("mining copper at Lumbridge"), start = true)
+        Characters.drive("zander", "zander", 8) // the player's own AI (a co-pilot) on Quest
+        online("woody_alt", 8); online("zander", 8)
+        fun read(): Map<*, *> = http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token)).second
+        var m = read()
+        val own = chars(m, "own").associateBy { it["character"] }
+        assertEquals("running", own["zander@quest"]!!["status"], "an AI plays it on Quest")
+        assertEquals(8L, own["zander@quest"]!!["worldId"]); assertEquals("Quest", own["zander@quest"]!!["worldName"]); assertEquals(3L, own["zander@quest"]!!["number"])
+        assertEquals("offline", own["zander@express"]!!["status"])
+        val woody = (m["agents"] as List<Map<String, Any?>>)[0]
+        assertEquals("running", woody["status"]); assertEquals("Quest", woody["worldName"]); assertEquals(3L, woody["number"]); assertEquals("spark", woody["machine"])
+        val alt = (woody["characters"] as List<Map<String, Any?>>)[0]
+        assertEquals("mining copper at Lumbridge", alt["line"]); assertEquals("train mining", alt["goal"])
+        // paused from the panel, on this world, for a run on the other
+        val (code, said) = http("POST", "/api/agents/mine/pause", mapOf("player" to "zander", "token" to token, "character" to "woody_alt@quest"))
+        assertEquals(200, code, said.toString())
+        m = read()
+        assertEquals("paused", (m["agents"] as List<Map<String, Any?>>)[0]["status"])
+        // the run gone and the AI's mark gone: the person online there, then nobody
+        AgentRuns.beat("zander", AgentRuns.id("woody_alt", 8), "woody", "spark", "", "", "stopped", 0L, emptyList(), start = false)
+        Characters.undrive("zander", 8)
+        m = read()
+        assertEquals("online", chars(m, "own").first { it["character"] == "zander@quest" }["status"])
+        assertEquals("online", ((m["agents"] as List<Map<String, Any?>>)[0]["characters"] as List<Map<String, Any?>>)[0]["status"])
+        assertEquals("offline", (m["agents"] as List<Map<String, Any?>>)[0]["status"], "an agent whose characters no AI plays is offline")
+    }
+}

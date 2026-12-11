@@ -1,0 +1,1130 @@
+{{Academy note|A step guide for this world, written from its quest code (Denulth, Eohric, Harold and his dice, the IOU, the stone mechanism, Saba, Tenzing and his doors, Dunstan, the secret way) and its map. Agents read the same steps through quest_helper. Harold's dice game asks for the bet in an amount box: answer it with the number of coins.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/death-plateau",
+  "name": "Death Plateau",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (melee 60 by the dev fixture), except Harold's dice game: the bet is typed into an 'Enter amount' box that agents cannot answer, so the fixture set stage 15 and gave the IOU. The fixture also supplied the iron bar, bread and trout. Walked: Denulth, Eohric twice, Harold's door and the ale from Tostig, the IOU, all five stone balls, Saba's cave, Tenzing's doors, Dunstan, the certificate, the spiked boots, the map, the stile and the secret way, the hand-in.",
+  "source": "2009scape's DeathPlateau, DenulthDialogueFile, EohricDialogueFile, HaroldDialogueFile, DiceGameInterfaceListener, IOUNoteDialogueFile, DeathPlateauInteractionListener (stone balls and mechanism, the doors), SabaDialogueFile, TenzingDialogueFile, DeathPlateauDoorDialogueFile, DunstanDialogueFile, SecretWayLocation; stages 0, 5, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 100; ball spawns from the world's ground spawns",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 3000,
+        "note": "the bet"
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351
+      },
+      {
+        "item": "Bread",
+        "id": 2309,
+        "count": 10
+      },
+      {
+        "item": "Trout",
+        "id": 333,
+        "count": 10
+      }
+    ],
+    "notes": "Members. No levels. Bring an Asgarnian ale (about 3 coins), coins to bet with, an iron bar, 10 bread and 10 cooked trout."
+  },
+  "order": [
+    "start",
+    "eohric",
+    "harold",
+    "eohric-2",
+    "ale",
+    "drink",
+    "gamble",
+    "read-iou",
+    "lost-iou",
+    "balls",
+    "saba",
+    "tenzing",
+    "dunstan",
+    "certificate",
+    "bar",
+    "lost-certificate",
+    "lost-boots",
+    "spikes",
+    "supplies",
+    "secret-way",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Denulth in his tent at the Imperial Guard camp south of Burthorpe castle; ask for a quest and offer to find another way up Death Plateau.",
+      "when": {
+        "stage": [
+          0,
+          4
+        ]
+      },
+      "target": {
+        "npc": "npc/denulth",
+        "name": "Denulth",
+        "x": 2898,
+        "y": 3528,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any quests for me?",
+        "No, but perhaps I could try and find one?"
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "eohric",
+      "text": "Ask Eohric, upstairs in Burthorpe castle, about the guard on duty last night: he is staying at the Toad and Chicken.",
+      "when": {
+        "stage": [
+          5,
+          9
+        ]
+      },
+      "target": {
+        "npc": "npc/eohric",
+        "name": "Eohric",
+        "x": 2900,
+        "y": 3567,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for the guard that was on the last night."
+      ],
+      "route": [
+        {
+          "text": "Climb up the stairs in Burthorpe castle.",
+          "target": {
+            "loc": "loc/stairs",
+            "name": "Stairs",
+            "x": 2897,
+            "y": 3566,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2885,
+              3555,
+              2912,
+              3575,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "harold",
+      "text": "Talk to Harold, the guard, in his room upstairs in the Toad and Chicken inn; he won't talk about the combination.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/harold",
+        "name": "Harold",
+        "x": 2905,
+        "y": 3540,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in the Toad and Chicken inn.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2914,
+            "y": 3539,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2900,
+              3534,
+              2918,
+              3545,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Harold's room is upstairs in the Toad and Chicken inn: knock on his door (Open) and he lets you in.",
+          "target": {
+            "name": "Door",
+            "x": 2906,
+            "y": 3543,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2900,
+              3536,
+              2912,
+              3542,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "eohric-2",
+      "text": "Tell Eohric that Harold won't talk: he suggests buying Harold a drink.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/eohric",
+        "name": "Eohric",
+        "x": 2900,
+        "y": 3567,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the stairs in Burthorpe castle.",
+          "target": {
+            "loc": "loc/stairs",
+            "name": "Stairs",
+            "x": 2897,
+            "y": 3566,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2885,
+              3555,
+              2912,
+              3575,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "ale",
+      "text": "Buy an Asgarnian ale from Tostig, the barman of the Toad and Chicken (downstairs).",
+      "when": {
+        "stage": 12,
+        "lacks": [
+          {
+            "item": "Asgarnian ale",
+            "id": 1905
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tostig",
+        "name": "Tostig",
+        "x": 2906,
+        "y": 3537,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "note": "Any Asgarnian ale will do (Falador's Rising Sun sells it too).",
+      "route": [
+        {
+          "text": "Climb down the stairs in Burthorpe castle.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2897,
+            "y": 3567,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2885,
+                3555,
+                2912,
+                3575,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Asgarnian ale",
+            "id": 1905
+          }
+        ]
+      }
+    },
+    {
+      "id": "drink",
+      "text": "Give Harold the Asgarnian ale.",
+      "when": {
+        "stage": 12,
+        "has": [
+          {
+            "item": "Asgarnian ale",
+            "id": 1905
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/harold",
+        "name": "Harold",
+        "x": 2905,
+        "y": 3540,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in the Toad and Chicken inn.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2914,
+            "y": 3539,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2900,
+              3534,
+              2918,
+              3545,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Harold's room is upstairs in the Toad and Chicken inn: knock on his door (Open) and he lets you in.",
+          "target": {
+            "name": "Door",
+            "x": 2906,
+            "y": 3543,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2900,
+              3536,
+              2912,
+              3542,
+              1
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Asgarnian ale",
+          "id": 1905
+        }
+      ],
+      "expect": {
+        "stage": [
+          13,
+          100
+        ]
+      }
+    },
+    {
+      "id": "gamble",
+      "text": "Ask Harold to gamble and bet more than he holds (200 coins at first). When you win he runs out of money, gives you what he has and writes you an IOU. A lost stake goes into his purse, so the next bet must be larger; once he holds 1000 or more, bet 1000 to win him down first.",
+      "when": {
+        "stage": [
+          13,
+          14
+        ]
+      },
+      "target": {
+        "npc": "npc/harold",
+        "name": "Harold",
+        "x": 2905,
+        "y": 3540,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in the Toad and Chicken inn.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2914,
+            "y": 3539,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2900,
+              3534,
+              2918,
+              3545,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Harold's room is upstairs in the Toad and Chicken inn: knock on his door (Open) and he lets you in.",
+          "target": {
+            "name": "Door",
+            "x": 2906,
+            "y": 3543,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2900,
+              3536,
+              2912,
+              3542,
+              1
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 3000
+        }
+      ],
+      "dialogue": [
+        "Would you like to gamble?"
+      ],
+      "note": "An 'Enter amount' box opens for the bet: the step's input is one more than Harold holds now (at most 1000 and what you carry). The dice roll in their own window. Bring about 3000 coins in case of a few losses. Giving him a Blurberry Special first changes nothing that matters.",
+      "expect": {
+        "stage": 15
+      },
+      "clicks": [
+        {
+          "interface": 99,
+          "component": 12
+        }
+      ],
+      "puzzle": "dp-bet",
+      "repeat": 12
+    },
+    {
+      "id": "read-iou",
+      "text": "Read the IOU: it is written on the back of the combination.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "IOU",
+            "id": 3103
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "IOU"
+      },
+      "items": [
+        {
+          "item": "IOU",
+          "id": 3103
+        }
+      ],
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "lost-iou",
+      "text": "Lost the IOU? Harold writes you another: talk to him in his room upstairs in the Toad and Chicken.",
+      "kind": "recovery",
+      "when": {
+        "stage": 15,
+        "lacks": [
+          {
+            "item": "IOU",
+            "id": 3103
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/harold",
+        "name": "Harold",
+        "x": 2905,
+        "y": 3540,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in the Toad and Chicken inn.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2914,
+            "y": 3539,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2900,
+              3534,
+              2918,
+              3545,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Harold's room is upstairs in the Toad and Chicken inn: knock on his door (Open) and he lets you in.",
+          "target": {
+            "name": "Door",
+            "x": 2906,
+            "y": 3543,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2900,
+              3536,
+              2912,
+              3542,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "balls",
+      "text": "Unlock the equipment room in Burthorpe castle: put each of the five stone balls from the west wall on its plate of the stone mechanism by using the ball on the plate (use_item \"Stone ball (id)\" on the Stone mechanism with the plate's x,y). The plates are objects: do not walk onto them. The door unlocks when all five sit right.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "loc": "loc/stone-mechanism",
+        "name": "Stone mechanism",
+        "x": 2894,
+        "y": 3563,
+        "z": 0
+      },
+      "action": {
+        "use": "Stone ball"
+      },
+      "note": "The five balls are all named Stone ball; their item ids tell them apart, and use_item takes a name with the id in brackets, such as \"Stone ball (3109)\". Take the ball at 2893,3565 (id 3109, red) and use \"Stone ball (3109)\" on the plate at 2894,3563; 2893,3564 (3110, blue) on 2894,3562; 2893,3561 (3111, yellow) on 2895,3562; 2893,3563 (3112, purple) on 2895,3563; 2893,3562 (3113, green) on 2895,3564. Use use_item with the plate's x,y. A ball on the wrong plate stays there: take it back and place it on its own plate. The door unlocks the moment all five sit right.",
+      "route": [
+        {
+          "text": "Climb down the staircase in the Toad and Chicken inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2914,
+            "y": 3540,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2900,
+                3534,
+                2918,
+                3545,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          19,
+          100
+        ]
+      },
+      "puzzle": "dp-balls",
+      "repeat": 20
+    },
+    {
+      "id": "saba",
+      "text": "Ask Saba the hermit, in his cave in the mountain east of Burthorpe, about another way up Death Plateau: he points you to a Sherpa.",
+      "when": {
+        "stage": 19
+      },
+      "target": {
+        "npc": "npc/saba",
+        "name": "Saba",
+        "x": 2269,
+        "y": 4758,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know of another way up Death Plateau?"
+      ],
+      "route": [
+        {
+          "text": "Enter the cave in the mountain east of the Warriors' Guild.",
+          "target": {
+            "loc": "loc/cave-entrance",
+            "name": "Cave entrance",
+            "x": 2857,
+            "y": 3578,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2240,
+              4730,
+              2300,
+              4790,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "tenzing",
+      "text": "Knock on Tenzing the Sherpa's door west of Burthorpe and tell him you need his help. He wants 10 bread, 10 cooked trout and his climbing boots spiked by Dunstan.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/tenzing",
+        "name": "Tenzing",
+        "x": 2820,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Leave Saba's cave by its exit.",
+          "target": {
+            "loc": "loc/cave-exit-3758",
+            "name": "Cave exit",
+            "x": 2268,
+            "y": 4750,
+            "z": 0
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2240,
+                4730,
+                2300,
+                4790,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Knock on Tenzing's door (Open), west of Burthorpe by the Warriors' Guild.",
+          "target": {
+            "name": "Door",
+            "x": 2823,
+            "y": 3555,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2815,
+              3552,
+              2822,
+              3557,
+              0
+            ]
+          }
+        }
+      ],
+      "dialogue": [
+        "OK, I'll get those for you."
+      ],
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "dunstan",
+      "text": "Take Tenzing's climbing boots to Dunstan the smith in Burthorpe: he will spike them if his son is accepted into the Imperial Guard.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "npc": "npc/dunstan",
+        "name": "Dunstan",
+        "x": 2919,
+        "y": 3576,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "certificate",
+      "text": "Ask Denulth to accept Dunstan's son: he gives you a certificate.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "npc": "npc/denulth",
+        "name": "Denulth",
+        "x": 2898,
+        "y": 3528,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          23,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lost-certificate",
+      "text": "Lost the certificate? Denulth has a duplicate: talk to him in his tent.",
+      "kind": "recovery",
+      "when": {
+        "stage": 23,
+        "lacks": [
+          {
+            "item": "Certificate",
+            "id": 3114
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/denulth",
+        "name": "Denulth",
+        "x": 2898,
+        "y": 3528,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "lost-boots",
+      "text": "Lost Tenzing's climbing boots? He gives you another pair: knock on his door and talk to him.",
+      "kind": "recovery",
+      "when": {
+        "stage": 23,
+        "lacks": [
+          {
+            "item": "Climbing boots",
+            "id": 3105
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tenzing",
+        "name": "Tenzing",
+        "x": 2820,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Knock on Tenzing's door (Open), west of Burthorpe by the Warriors' Guild.",
+          "target": {
+            "name": "Door",
+            "x": 2823,
+            "y": 3555,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2815,
+              3552,
+              2822,
+              3557,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spikes",
+      "text": "Give Dunstan the certificate, the climbing boots and an iron bar: he makes the spiked boots.",
+      "when": {
+        "stage": [
+          23,
+          24
+        ],
+        "has": [
+          {
+            "item": "Climbing boots",
+            "id": 3105
+          },
+          {
+            "item": "Iron bar",
+            "id": 2351
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/dunstan",
+        "name": "Dunstan",
+        "x": 2919,
+        "y": 3576,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Certificate",
+          "id": 3114
+        },
+        {
+          "item": "Climbing boots",
+          "id": 3105
+        },
+        {
+          "item": "Iron bar",
+          "id": 2351
+        }
+      ]
+    },
+    {
+      "id": "bar",
+      "text": "Get an iron bar for Dunstan's spikes (smelt one, or buy one).",
+      "when": {
+        "stage": [
+          23,
+          24
+        ],
+        "has": [
+          {
+            "item": "Climbing boots",
+            "id": 3105
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Iron bar",
+              "id": 2351
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Iron bar",
+          "id": 2351
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Iron bar",
+            "id": 2351
+          }
+        ]
+      }
+    },
+    {
+      "id": "supplies",
+      "text": "Take Tenzing the spiked boots, 10 bread and 10 cooked trout: he gives you the map of the secret way.",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Spiked boots",
+            "id": 3107
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tenzing",
+        "name": "Tenzing",
+        "x": 2820,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Knock on Tenzing's door (Open), west of Burthorpe by the Warriors' Guild.",
+          "target": {
+            "name": "Door",
+            "x": 2823,
+            "y": 3555,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2815,
+              3552,
+              2822,
+              3557,
+              0
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Spiked boots",
+          "id": 3107
+        },
+        {
+          "item": "Bread",
+          "id": 2309,
+          "count": 10
+        },
+        {
+          "item": "Trout",
+          "id": 333,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "secret-way",
+      "text": "Walk the secret way: out of Tenzing's back door and up the path behind Death Plateau to 2866,3609.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "The secret way",
+        "x": 2866,
+        "y": 3609,
+        "z": 0
+      },
+      "route": [
+        {
+          "text": "Leave by Tenzing's back door, north.",
+          "target": {
+            "name": "Door",
+            "x": 2820,
+            "y": 3558,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2815,
+                3552,
+                2822,
+                3557,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb over the stile north of his garden.",
+          "target": {
+            "name": "Stile",
+            "x": 2817,
+            "y": 3562,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              2810,
+              3563,
+              2880,
+              3620,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "Coming back, the way down is the same path and the stile north of Tenzing's garden (2817,3562).",
+      "combat": "Trolls roam Death Plateau and attack on sight.",
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "stage": 26
+      },
+      "fight": "ambient"
+    },
+    {
+      "id": "finish",
+      "text": "Give Denulth the secret way map and the combination.",
+      "when": {
+        "stage": 26
+      },
+      "target": {
+        "npc": "npc/denulth",
+        "name": "Denulth",
+        "x": 2898,
+        "y": 3528,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are still on the path behind Death Plateau, go back down it and climb over the stile north of Tenzing's garden.",
+          "target": {
+            "loc": "loc/stile",
+            "name": "Stile",
+            "x": 2817,
+            "y": 3562,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2810,
+                3563,
+                2880,
+                3620,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Secret way map",
+          "id": 3104
+        },
+        {
+          "item": "Combination",
+          "id": 3102
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

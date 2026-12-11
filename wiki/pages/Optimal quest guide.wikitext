@@ -1,0 +1,122 @@
+{{Academy note|An order for this world's quests on Normal, from its quest code, ordered by what each one opens and what its reward is worth. On Express every quest is already done as you leave Tutorial Island, without the rewards (see [[Worlds]]); the [[Questing|Quest world]] times them as speedruns.}}
+This world has every one of the 2009 game's quests. This guide puts the ones that open the most in an order for a new character on Normal: the quests whose rewards are the fastest early levels, then the quests that open skills and conveniences, then the gear unlocks, then places and spells.
+
+== The rewards worth doing first (Normal) ==
+On Normal a quest's experience reward is a lump that would take hours of training at 2009's rates. These take a new character's skills furthest, levels from 1 on Normal's curve<ref>Levels for the rewards' experience on 2009's curve (99 at 13,034,431), from level 1; rewards together are added before the level is read.</ref>:
+{| class="wikitable"
+! Quests !! Reward !! Level from 1
+|-
+| [[Waterfall Quest]] || 13,750 Attack and 13,750 Strength || 30 in each
+|-
+| with [[Tree Gnome Village]] (11,450) and [[Fight Arena]] (12,175 Attack, 2,175 Thieving) || Attack 37,375 in all || Attack 40
+|-
+| with [[The Grand Tree]] (18,400 Attack, 7,900 Agility; Agility 25) || Attack 55,775 in all || Attack 44; Agility 25 to 31
+|-
+| Waterfall Quest and [[Haunted Mine]] (22,000 Strength; Crafting 35, Agility 15) || Strength 35,750 || Strength 39
+|-
+| [[Dragon Slayer]] (32 quest points) || 18,650 Strength and Defence || Defence 33 (not for a 1 Defence pure)
+|-
+| [[Witch's House]] || 6,325 Hitpoints || 23
+|-
+| [[The Knight's Sword]] (Mining 10) || 12,725 Smithing || 29
+|-
+| [[Doric's Quest]], [[Plague City]], then [[The Dig Site]] (Agility 10, Herblore 10, Thieving 25) || 1,300, 2,425, then 15,300 Mining || 18, then 33
+|-
+| [[The Restless Ghost]] and [[Priest in Peril]] || 1,125 and 1,406 Prayer || 15
+|-
+| [[Desert Treasure]] || 20,000 Magic || 33, and Ancient Magicks
+|-
+| [[The Tourist Trap]] (Fletching 10, Smithing 20) || 4,650 twice, in skills you pick (the same one twice) || 9,300 in one skill: Fletching 10 to 27
+|}
+Rewards are paid {{World|quest_xp_paid}}; the higher the skill, the less a reward adds, so do these before training the skill. Lamps from quests ([[Troll Stronghold]]'s two 10,000 lamps) and the rewards handed out in conversation (the Abyss miniquest's 1,000 Runecrafting, Wizard Elriss's talisman rewards) are paid the same way. See [[Experience rate]].
+
+== 1. Skills and early conveniences (no requirements) ==
+{| class="wikitable"
+! Quest !! Opens !! Reward experience (as listed)
+|-
+| [[Rune Mysteries]] ([[Rune Mysteries/Quick guide|guide]]) || the Runecrafting skill and the essence mine; an air talisman; needed for What Lies Below, The Lost Tribe and the Abyss || none
+|-
+| [[Druidic Ritual]] ([[Druidic Ritual/Quick guide|guide]]) || the Herblore skill; 4 quest points || 250 Herblore
+|-
+| [[Wolf Whistle]] || the Summoning skill and 275 gold charms || 276 Summoning
+|-
+| [[Cook's Assistant]] ([[Cook's Assistant/Quick guide|guide]]) || the Lumbridge Castle range || 300 Cooking
+|-
+| [[The Restless Ghost]] ([[The Restless Ghost/Quick guide|guide]]) || the ghostspeak amulet; needed for Nature Spirit, Animal Magnetism and Creature of Fenkenstrain || 1,125 Prayer
+|-
+| [[Priest in Peril]] ([[Priest in Peril/Quick guide|guide]]) || the route to Canifis and Morytania; the wolfbane dagger; needed for Nature Spirit, Haunted Mine, Creature of Fenkenstrain, Animal Magnetism, Desert Treasure and All Fired Up || 1,406 Prayer
+|-
+| [[Pirate's Treasure]] ([[Pirate's Treasure/Quick guide|guide]]) || the Pay-fare option on the boats to and from Karamja || none
+|-
+| [[Doric's Quest]] ([[Doric's Quest/Quick guide|guide]]) || Doric's anvils north of Falador; 180 coins || 1,300 Mining
+|-
+| [[Dwarf Cannon]] || buying and using the dwarf multicannon || 750 Crafting
+|-
+| [[Gertrude's Cat]] || a kitten and the ability to raise cats || 1,525 Cooking
+|-
+| [[Fishing Contest]] ([[Fishing Contest/Quick guide|guide]]) (Fishing 10) || the tunnel shortcut under White Wolf Mountain || 2,437 Fishing
+|-
+| [[Death Plateau]] ([[Death Plateau/Quick guide|guide]]) || making claws; a pair of steel claws; needed for Troll Stronghold || 3,000 Attack
+|}
+
+== 2. Gear ==
+{| class="wikitable"
+! Quest !! Requirements !! Opens !! Reward experience (as listed)
+|-
+| [[Lost City]] ([[Lost City/Quick guide|guide]]) || Crafting 31, Woodcutting 36; a level 101 spirit without weapons || Zanaris; wielding the dragon dagger and dragon longsword || none
+|-
+| [[Dragon Slayer]] ([[Dragon Slayer/Quick guide|guide]]) || 32 quest points; Elvarg (level 83) || wearing a rune platebody || 18,650 Strength and Defence (Defence 42 from level 1: not for a 1 Defence [[Pure|pure]])
+|-
+| [[Demon Slayer]] ([[Demon Slayer/Quick guide|guide]]) || a level 27 demon || Silverlight || none
+|-
+| [[Merlin's Crystal]] || || Excalibur || none
+|-
+| [[Tree Gnome Village]] ([[Tree Gnome Village/Quick guide|guide]]) || || the gnome amulet of protection || 11,450 Attack
+|-
+| [[Imp Catcher]] ([[Imp Catcher/Quick guide|guide]]) || a black, a yellow, a red and a white bead || the amulet of accuracy || 875 Magic
+|-
+| [[The Tourist Trap]] ([[The Tourist Trap/Quick guide|guide]]) || Fletching 10, Smithing 20 || darts; the desert mining camp's mithril and adamantite rocks || 4,650 in each of two skills (the same skill can be picked twice)
+|-
+| [[Big Chompy Bird Hunting]] || Fletching 5, Cooking 30, Ranged 30 || the ogre bow and ogre arrows || 262 Fletching, 1,470 Cooking, 735 Ranged
+|-
+| [[Zogre Flesh Eaters]] || Big Chompy Bird Hunting, Jungle Potion; Smithing 4, Herblore 8, Ranged 30 || brutal arrows and cure disease potions || 2,000 Ranged, Fletching and Herblore
+|-
+| [[Animal Magnetism]] || The Restless Ghost, Ernest the Chicken, Priest in Peril; Slayer 18, Crafting 19, Ranged 30, Woodcutting 35 || Ava's device || 1,000 Crafting, Fletching and Slayer; 2,500 Woodcutting
+|-
+| [[The Fremennik Trials]] || Fletching 25, Woodcutting 40, Crafting 40 || wearing the Berserker, warrior, archer and Fremennik helms || 2,812 in each of ten skills
+|-
+| [[Recruitment Drive]] || Black Knights' Fortress, Druidic Ritual || the Temple Knight initiate helm || 1,000 Prayer, Herblore and Agility
+|-
+| [[Elemental Workshop I]] || Mining, Smithing, Crafting 20 || making elemental shields; a Seers' Village diary task || 5,000 Crafting and Smithing
+|-
+| [[Family Crest]] || Mining 40, Smithing 40, Magic 59, Crafting 40 || the family gauntlets (cooking, goldsmith or chaos) || none
+|-
+| [[Creature of Fenkenstrain]] || Priest in Peril, The Restless Ghost; Thieving 25, Crafting 20 || the Ring of Charos || 1,000 Thieving
+|-
+| [[Haunted Mine]] || Priest in Peril, Crafting 35, Agility 15; a level 95 enemy || Tarn's Lair (the Salve amulet) || 22,000 Strength
+|}
+
+== 3. Places and spells ==
+{| class="wikitable"
+! Quest !! Requirements !! Opens !! Reward experience (as listed)
+|-
+| [[Desert Treasure]] || six quests; Thieving 53, Magic 50, Firemaking 50, Slayer 10 || [[Ancient Magicks]] || 20,000 Magic
+|-
+| [[Heroes' Quest]] || 55 quest points, Cooking 53, Fishing 53, Herblore 25, Mining 50 and four quests || the Heroes' Guild || 29,232 over twelve skills
+|-
+| [[All Fired Up]] || Priest in Peril, Firemaking 43 || the beacon network; 20,000 coins || 5,500 Firemaking
+|-
+| [[What Lies Below]] || Rune Mysteries, Runecrafting 35 || the chaos tunnel; the beacon ring || 8,000 Runecrafting, 2,000 Defence
+|-
+| [[The Lost Tribe]] ([[The Lost Tribe/Quick guide|guide]]) || Goblin Diplomacy, Rune Mysteries; Agility 13, Thieving 13, Mining 17 || the Dorgeshuun mines; a ring of life || 3,000 Mining
+|-
+| [[Tears of Guthix]] || 43 quest points, Firemaking 49, Crafting 20, Mining 20 || the Tears of Guthix cave || 1,000 Crafting
+|-
+| [[Troll Stronghold]] ([[Troll Stronghold/Quick guide|guide]]) || Death Plateau, Agility 15 || needed for Desert Treasure || two lamps of 10,000 each (level 30 in the skill), paid {{World|quest_xp_paid}}
+|-
+| [[Plague City]] || || an Ardougne teleport scroll || 2,425 Mining
+|}
+
+Of the others, these give coins, quest points and small experience: Waterfall Quest (13,750 Attack and Strength, 2 diamonds, 2 gold bars, 40 mithril seeds), Fight Arena (12,175 Attack, 2,175 Thieving), The Grand Tree (18,400 Attack, 7,900 Agility, 2,150 Magic), Vampire Slayer, Witch's House, Scorpion Catcher, Temple of Ikov, Sea Slug, The Knight's Sword, The Dig Site (needed for Desert Treasure), The Golem, The Hand in the Sand, Hazeel Cult, Tribal Totem, Monk's Friend, Murder Mystery, Observatory Quest, Rag and Bone Man, Nature Spirit, Jungle Potion, Horror from the Deep, Sheep Shearer, Goblin Diplomacy, Witch's Potion, and the quest-point quests (Black Knights' Fortress, Prince Ali Rescue, Shield of Arrav, Romeo & Juliet, Ernest the Chicken, Clock Tower, Sheep Herder). The skill guides list each one's reward under "Quests that unlock things for this skill".
+
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Quests]]

@@ -1,0 +1,92 @@
+{{Academy note|Every minigame this world's engine runs, with what it pays and why you would play it. This world is a members world (members = true), so every row is open to every account. "Safe" means a death there keeps your items; "dangerous" and "ordinary death" mean you lose them as anywhere else; "no combat" means nothing there fights you. All XP is multiplied by the world's experience rate.}}
+'''Minigames''' are repeatable activities with their own rules and rewards. Pick one by what you want:
+
+* '''Gear you cannot get elsewhere''': [[Pest Control]] (Void Knight set), [[Warriors' Guild]] (defenders), [[TzHaar Fight Cave]] (Fire cape), [[The Inferno]] (Infernal cape), [[Mage Training Arena]] (Infinity robes, Master wand, Mage's book), [[Barrows]] (Barrows equipment), [[Mage Arena]] (god capes and staves).
+* '''Combat XP''': [[Pest Control]] points buy XP in any combat skill, more per point at higher levels.
+* '''Skilling XP''': Mage Training Arena (Magic), Pyramid Plunder (Thieving), Sorceress's Garden (Thieving, Farming), Vinesweeper (Farming), Tears of Guthix (your lowest skill), Brimhaven Agility Arena (Agility), Fishing Trawler (Fishing).
+* '''Money''': Barrows chests (runes, coins, tradeable armour), Fishing Trawler (raw sharks, sea turtles and manta rays), Penguin Hide and Seek (coins per penguin point).
+
+== Combat minigames ==
+{| class="wikitable"
+! Minigame !! Where !! Needs !! Rewards and why !! Death !! Players
+|-
+| [[Pest Control]] || [[Void Knights' Outpost]], by boat from the [[Port Sarim]] squire || Combat 40, 70 or 100 by lander || Commendation points for the Void Knight set, combat XP, herb, mineral and seed packs; combat level × 10 coins per win || Safe || Group of 5 to 25; bots fill the Novice and Intermediate landers
+|-
+| [[TzHaar Fight Cave]] || [[TzHaar City]], under the Karamja Volcano || No familiar || Fire cape for killing TzTok-Jad after 62 waves; N × (N + 1) Tokkul for N waves, 8,032 for a full run || Safe || Solo
+|-
+| [[The Inferno]] || [[Mor Ul Rek]], beyond [[TzHaar City]] || A [[Fire cape]] given to TzHaar-Ket-Keh, once; no familiar || [[Infernal cape]] for killing TzKal-Zuk after 68 waves; 3 × N × (N + 1) Tokkul for N waves, 16,440 for a full run; a 1 in 100 chance of the pet Jal-Nib-Rek || Safe || Solo
+|-
+| [[Tai Bwo Wannai Cleanup]] || [[Tai Bwo Wannai]], Karamja; start with Murcaily || Jungle Potion; a machete || Trading sticks, favour, thatch spars, gout tubers, gems, tribal masks; Woodcutting XP || Dangerous || Solo
+|-
+| [[Barrows]] || [[Morytania]], six mounds near 3565, 3289 || A spade || Barrows equipment, runes, coins, bolt racks || Dangerous || Solo
+|-
+| [[Warriors' Guild]] || [[Burthorpe]] || Attack + Strength 130, or 99 in either || Defenders bronze to dragon from the cyclopes, the avernic from the Cyclops warlords; small Attack, Strength, Defence XP || Ordinary death || Solo
+|-
+| [[Mage Arena]] || Deep [[Wilderness]] (about 3105, 3934) || Magic 60 to fight Kolodion (the duel counts as won where unlock-only errands are skipped: {{World|skip_errands}} here) || A god cape (Saradomin, Guthix or Zamorak) and the god staves sold by the Chamber Guardian || Dangerous || Solo
+|-
+| Champions' Challenge || Basement of the [[Champions' Guild]] (Larxus) || A champion scroll, dropped by that race's monsters || Hitpoints and Slayer XP for each champion beaten || Dangerous || Solo
+|-
+| [[Duel Arena]] || North-east of [[Al Kharid]] (about 3314, 3240) || Another player || Friendly duels or stakes under chosen rules || Safe || Two players
+|-
+| [[TzHaar Fight Pit]] || [[TzHaar City]] || Other players || The last player standing is marked with a skull until the next round; no Tokkul || Safe || Group
+|-
+| [[Court Cases]] || The [[Seers' Village]] courthouse (the clerk, about 2732, 3469) || [[King's Ransom]]; 65 Attack to prosecute; a [[court summons]] after the first case || Defence (defending) or Attack (prosecuting) XP, 2,000 to 20,000 a case, with items: mystery boxes, humble pie, the barrister wig, top and gavel, the rainbow afro || No combat || Solo
+|-
+| [[Clan Wars]] || Larry at the Wilderness edge (about 3272, 3687) || A clan to challenge || Clan battles, no rewards || Safe || Group
+|-
+| [[Bounty Hunter]] || Wilderness craters (entrances near 3152, 3672 and 3158, 3680) || Combat 3 (low crater), 50 (mid) or 95 (high) || Player-killing with assigned targets || Dangerous || Group
+|-
+| [[Castle Wars]] || North-west of [[Yanille]] (Lanthus, about 2443, 3089) || None || Castle Wars tickets for the ticket shop || Safe || Team
+|-
+| [[Stealing Creation]] || [[Mystic's Camp]] north of [[Edgeville]] || None || Reward points for the Rewards mystic's tools and morphic gear || Safe || Team
+|-
+| [[Soul Wars]] || The portal in south-west [[Edgeville]] (about 3083, 3474) || None || Zeal for Nomad's combat and Slayer experience, charms and Slayer pets || Safe || Team
+|-
+| [[Fist of Guthix]] || Cave north of [[Varrock]] (about 3240, 3575) || None || Tokens for Reggie's shop || Safe || Two players
+|}
+
+Where the world runs minigame bots, scripted players (dressed and levelled like real accounts, special attacks included, from novices to elite fighters) are always in Stealing Creation, Castle Wars, Soul Wars, Bounty Hunter, Clan Wars and its free-for-all arenas, the Duel Arena and Fist of Guthix, so one player still gets a full game. They play fair:
+* '''Games end when the people leave.''' A Stealing Creation, Castle Wars or Soul Wars game with only bots left ends 30 seconds after the last person goes; a clan war ends 60 seconds after one side has no fighter in the arena, or after its last person leaves. Bots never take a person's place in a Stealing Creation pen.
+* '''Killing a bot pays.''' A bot a person kills in a Bounty Hunter crater, the dangerous free-for-all arena or the Wilderness drops coins by its gear tier (about 600 for iron up to about 80,000 for top gear, half to one and a half times that), a few noted food, some of its arrows or runes, and, one kill in 4 (iron, steel) to one in 12 (top tier), one piece of the metal, d'hide or mystic gear it wore; never whips, Barrows, godswords, dragon claws or defenders. All of it comes from a world budget of 5,000,000 coins of value an hour; when that is spent a kill pays bones and food. The safe free-for-all arena and Clan Wars wars pay nothing. Your own items, if a bot kills you, lie where you died, visible to you alone for the usual time, then to everyone; no bot picks up what a person dropped.
+* '''Bounty Hunter bots pick fair fights.''' A bot attacks a person only if they are its target, are skulled, attacked it first, or are within 10 combat levels of it.
+* '''Duel Arena bots''' bring a purse by combat level, never stake more than you do, and turn down rules that take away what they fight with; see [[Duel Arena#Bots]].
+* '''Fist of Guthix''' games against a bot move your rating a quarter as much.
+* '''Kill credit.''' A monster's kill and drop go to whoever did the most damage, even when a bot lands the last hit.
+A bot shows a grey chip marked B before its name in chat and in the right-click menu; the residents show a purple AI chip and persons a green shield (see [[Name icons]]).
+
+Player-versus-player fights happen in the Duel Arena, the TzHaar Fight Pit, Clan Wars, Bounty Hunter, the team minigames and the open [[Wilderness]] (see [[Player killing]]), each under its own rules.
+
+== Skilling minigames ==
+{| class="wikitable"
+! Minigame !! Where !! Needs !! Rewards and why !! Death !! Players
+|-
+| [[Mage Training Arena]] || North-east of the [[Duel Arena]] (about 3363, 3304) || Magic 7; rooms need 7, 15, 21 and 33 || Pizazz Points for Infinity robes, wands, Mage's book, Bones to Peaches, runes; Magic XP || Safe || Solo
+|-
+| [[Fishing Trawler]] || [[Port Khazard]] (Murphy, about 2668, 3162) || Fishing 15 || Raw fish by Fishing level up to manta ray and sea turtle; caskets, key halves, rarely a pirate's hat or lucky cutlass; Fishing XP || No combat || Group
+|-
+| [[Blast Furnace]] || [[Keldagrim]] || 2,500 coins per visit below Smithing 60 (half with Ring of Charos) || Smelt bars in bulk; Smithing XP || Ordinary death || Solo or group
+|-
+| [[Pyramid Plunder]] || The pyramid in [[Sophanem]] (about 3288, 2802) || Thieving 21 for room 1, up to 91 for room 8 || Thieving XP and loot; the Pharaoh's sceptre || Dangerous || Solo
+|-
+| [[Sorceress's Garden]] || The apprentice in [[Al Kharid]] (about 3320, 3138) teleports you || Thieving 1, 25, 45 or 65 by garden || Sq'irk fruit for juice; Thieving and Farming XP || No combat || Solo
+|-
+| [[Puro-Puro]] || Through the wheat in [[Zanaris]] || Hunter 17; no impling boxes || Implings to catch in jars; Elnock Inquisitor's exchange || No combat || Solo
+|-
+| [[Gnome Restaurant]] || The [[Grand Tree]] (Aluft Gianne snr., about 2439, 3502) || Cooking for the dishes ordered || Tips and reward tokens for gnome food || No combat || Solo
+|-
+| [[The Great Orb Project]] || [[Runecrafting Guild]] in the [[Wizards' Tower]] || Runecrafting 50 to enter the guild || Guild tokens: talismans (50 or 125), runecrafter robes (1,000 a piece), altar teleport tablets || Safe || Group; bots join
+|-
+| [[Vinesweeper]] || Winkin's farm (its own area) || None || Points for seeds or Farming XP || No combat || Solo
+|-
+| [[Tears of Guthix]] || [[Lumbridge Swamp]] caves (Juna) || The Tears of Guthix quest, then 43 quest points; a wait between visits || XP in your lowest skill per tear caught || No combat || Solo
+|-
+| [[All Fired Up]] || Beacons along the Wilderness edge || The All Fired Up quest; Firemaking by beacon || Firemaking XP || Dangerous || Solo
+|-
+| [[Brimhaven Agility Arena]] || [[Brimhaven]] (Cap'n Izzy No-Beard, about 2807, 3191) || None || Agility tickets for Agility XP, a pirate's hook, toadflax or snapdragon || Dangerous || Solo
+|-
+| Ranging Guild targets || [[Ranging Guild]] (Competition Judge) || Ranged 40, 200 coins a round || Archery tickets for the Ranging Guild Ticket Exchange || No combat || Solo
+|-
+| [[Penguin Hide and Seek]] || Spy penguins anywhere; Larry at the Ardougne Zoo || A spy notebook from Larry || 6,500 coins per point, or XP || No combat || Solo
+|}
+
+[[Category:Academy pages]] [[Category:Minigames]]

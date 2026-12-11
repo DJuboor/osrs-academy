@@ -1,0 +1,89 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None.
+|-
+| Levels || None. It is combat level 305 with 250 hitpoints, attacks anyone within 16 tiles, and lives in level 52 Wilderness.
+|-
+| Items to enter || None.
+|-
+| Prayer || 37, 40 and 43 for the three Protect prayers: it uses all three styles.
+|}
+
+== Gear and supplies ==
+Everything you bring can be lost: this is deep Wilderness, other players can attack you, and a death here leaves no grave.
+
+{| class="wikitable"
+! Item !! Why
+|-
+| Any weapon || Its defence is +70 against every style, so use whatever you hit hardest with.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Keep a Protect prayer up for the walk and the fight.
+|-
+| [[Super antipoison(4)]] || Revenants on the way poison at level 50+ Wilderness.
+|-
+| Spare inventory items || Its Madness attack moves one worn item into your pack, but only when you have a free slot. A full pack makes it do nothing.
+|}
+
+== Route ==
+From [[Edgeville]] bank.
+# Bank at Edgeville bank (3094, 3491).
+# Walk to the Wilderness Ditch at 3082, 3520.
+# Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
+# Walk north-east to the gate at 3225, 3903 (380 tiles; use travel_to).
+# Gate at 3225, 3903: option '''Open''', then stand on 3225, 3904.
+# Walk to 3263, 3925. It spawns at 3263, 3932, east of Rogues' Castle, and wanders around it.
+
+With the Ancient spellbook, Annakarl Teleport (90 Magic) lands on 3287, 3883, about 50 tiles south-east. Above level 20 Wilderness ordinary teleports do not work, so plan the walk back to level 20 or carry nothing you mind losing.
+
+== What kills you ==
+It attacks every 5 ticks. Every attack hits for at most 28.
+
+{| class="wikitable"
+! Attack !! Style !! Max hit !! Blocked by !! Effect
+|-
+| Discord || Melee, Ranged or Magic || 28 || The matching Protect prayer || None
+|-
+| Confusion || Magic || 28 || Protect from Magic || Teleports you to a random spot up to 10 tiles from it
+|-
+| Madness || Magic || 28 || Protect from Magic || Moves one worn item to your pack if you have a free slot
+|}
+
+The prayer stops the damage, not the effect: Confusion still moves you and Madness still unequips. Melee Discord only comes from next to it; from range it switches to a ranged style.
+
+'''Revenants.''' Revenants roam this part of the Wilderness and attack on sight, and their Magic hit teleblocks you for 500 ticks (250 with Protect from Magic). See [[Revenants]].
+
+== Drops worth having ==
+It also rolls the rare drop table, hard clue scrolls and a minor table of its own.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| Brawling gloves (one of 13 kinds) || 1 || 1 in 50
+|-
+| Each of 17 PvP items (Vesta's, Statius's, Zuriel's, Morrigan's) || 1 || 1 in 1,941 each, about 1 in 114 for any
+|-
+| [[Dragon 2h sword]] || 1 || 1 in 127
+|-
+| [[Rune arrow]] || 200 || 1 in 31
+|-
+| [[Blood rune]] || 50 || 1 in 31
+|-
+| [[Death rune]] || 50 || 1 in 31
+|-
+| [[Chaos rune]] || 100 || 1 in 15
+|-
+| [[Mithril dart]] || 400 || 1 in 15
+|-
+| [[Antipoison(4)]] || 1 || 1 in 8
+|}
+
+Morrigan's javelins and throwing axes come in stacks of 15 to 50.
+
+== Strategy ==
+Keep your pack full so Madness has nowhere to put your gear, and pray against the style you see most: Discord is the only attack that varies. Confusion only ever lands you on a tile you can walk back from. It respawns {{World|respawn|100}} ticks after dying.
+
+[[Category:Academy pages]] [[Category:Bosses]]

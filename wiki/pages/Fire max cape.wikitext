@@ -1,0 +1,21 @@
+{{Academy note|The '''Fire max cape''' and '''Fire max hood''' are the [[Max cape]] and hood with a [[Fire cape]] fused in: OSRS's lava-textured look, every Max cape function, and the fire cape back whenever you want it. They come in the same five colours as the Max cape.}}
+The '''Fire max cape''' is a [[Max cape]] with a [[Fire cape]] fused into it; the Max hood becomes the '''Fire max hood''' at the same time. Neither can be traded.
+
+== Making it ==
+Use a [[Fire cape]] on a Max cape (or the cape on the fire cape) in your backpack, with a Max hood in your backpack too. The fire cape, the Max cape and the hood become a Fire max cape and Fire max hood: "You fuse the fire cape into your Max cape and hood." Without the hood: "You need your Max hood with you as well."
+
+The Fire max cape takes the Max cape's colour: a blue Max cape becomes a blue Fire max cape. A slayer helmet fitted in the hood stays in the Fire max hood.
+
+== Stats and functions ==
+The Fire max cape and hood have exactly the Max cape's and hood's [[Max cape#Stats|bonuses]], requirements (99 in every skill) and functions: every skillcape passive, the [[Max cape#Teleport >|Teleport >]] menu, Spellbook >, Ring of Life, Scrolls >, Invigorate and Remove heart with an [[imbued heart]] set, and the hood as a slayer helmet. Like any Max cape it counts as a fire cape in the [[TzHaar Fight Pit]].
+
+== Colours ==
+'''Recolour >''' offers Red (OSRS's own), Blue, Green, Black and Rainbow, as the Max cape does. The lava stays; only the cape's red parts change colour. It swaps the cape where it is and the Fire max hood with it, if the hood is worn or in the backpack. The Fire max cape in every colour is the same item for bank placeholders and [[Bank presets]].
+
+== Remove fire cape ==
+'''Remove fire cape''' (worn or in the backpack) gives the fire cape back and turns the cape into the Max cape of the same colour, and the Fire max hood (worn or in the backpack) into the Max hood. It needs one free inventory slot: "You take the fire cape out of your Max cape and hood." You can fuse it again any time.
+
+== Death ==
+Always kept on death, cape and hood, like every Max cape: see [[Death#Items always kept]].
+
+[[Category:Academy pages]] [[Category:Equipment]]

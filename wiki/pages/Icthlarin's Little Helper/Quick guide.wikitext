@@ -1,0 +1,1175 @@
+{{Academy note|A step guide for this world, written from its quest code (the Wanderer, the pyramid's pit and tile door, the Sphinx, the High Priest, the canopic jar and its guardian, the Embalmer and the Carpenter, the Possessed Priest and Icthlarin) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/icthlarins-little-helper",
+  "name": "Icthlarin's Little Helper",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's IcthlarinsLittleHelper, IcthlarinListeners and IcthlarinDialogues (steps, stages and option labels from the OSRS quest helper; ids and tiles from this world's cache and map; the walkthrough from the 2009 wiki snapshot)",
+  "requirements": {
+    "notes": "A jar guardian of level 75 or 81 and the Possessed Priest (level 91, magic, 80 hitpoints). Agility helps: the pit jump can fail below level 80. Desert heat on the way to the Wanderer: bring waterskins beyond the one she takes. 20% run energy for each jump over the pit. A death inside the pyramid while the quest is underway costs nothing.",
+    "quests": [
+      "Gertrude's Cat"
+    ],
+    "items": [
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Waterskin(4)",
+        "id": 1823
+      },
+      {
+        "item": "Willow logs",
+        "id": 1519
+      },
+      {
+        "item": "Bucket of sap",
+        "id": 4687,
+        "note": "a knife on an evergreen with a bucket in the inventory"
+      },
+      {
+        "item": "Bag of salt",
+        "id": 4161,
+        "note": "or a bucket, to make a pile of salt in Sophanem"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 30,
+        "note": "Raetul's linen"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "note": "to hear Klenter's ghost"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "With your cat following you, talk to the Wanderer by her tent west of the Agility Pyramid, south-east of the bridge over the River Elid. Agree to fetch her supplies.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/wanderer",
+        "name": "Wanderer",
+        "x": 3315,
+        "y": 2849,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Why? What's your problem with it?",
+        "Ok I'll get your supplies."
+      ],
+      "note": "A cat or kitten must be following you (not in your inventory). Without a cat she has nothing to say.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "supplies",
+      "text": "Talk to the Wanderer again with a tinderbox and a full waterskin. She takes both and hypnotises you (a scene at her tent): you wake outside the pyramid in Sophanem holding a canopic jar.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/wanderer",
+        "name": "Wanderer",
+        "x": 3315,
+        "y": 2849,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes. I have them all here."
+      ],
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Waterskin(4)",
+          "id": 1823
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "rock",
+      "text": "Enter the rock north-east of the Wanderer's tent.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "loc": "loc/rock-vultures",
+        "name": "Rock",
+        "x": 3323,
+        "y": 2857,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "note": "Only reached if the hypnosis was interrupted. From now on this rock is the way into Sophanem.",
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "touch",
+      "text": "Touch the door on the north face of the pyramid in the south of Sophanem: the first memory takes you inside.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "loc": "loc/door-sophanem",
+        "name": "Door",
+        "x": 3294,
+        "y": 2778,
+        "z": 0
+      },
+      "action": {
+        "option": "Touch"
+      },
+      "note": "If you are outside the city, enter the rock north-east of the Wanderer's tent (3323,2857). The jar cannot be dropped; if it is lost the pyramid gives it back.",
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "puzzle1",
+      "text": "Follow the passage to the pit and Jump-across it (20% run energy), then Open the west door in the passage beyond and turn its tiles until all show gold. The memory ends and you wake outside, healed.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3280,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "This memory is a private copy of the pyramid: a death in it wakes you outside with nothing lost. Inside, the passage east from the ladder has wall crushers (their own tiles hurt: keep to the wall opposite each pair and step diagonally between pairs) and then a hall of hidden pits (3308-3311, 9173-9178) that drop you back at the ladder; quest_helper's safe_tiles are the line through it. The way is: east along the entrance passage, north through the trapped hall, through the room beyond it to the long passage at y 9188, west past three more pairs of crushers to 3291, and north to the pit (3292,9194). Mummies (level 84) attack on the way and scarab swarms break out of the long passage's floor further east. A jump can fall short below 80 Agility: 5 damage and you climb out in the room past the trapped hall (3309,9181). The door: turning a tile turns the eight around it, and every door is different. Tiles still to turn on yours: {attr:icthlarin:answer} (rows from the top, tiles from the left; interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks. Component 30 resets the door. If you left, Touch the pyramid door to go back in.",
+      "puzzle": "icthlarin-tile-door",
+      "expect": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Walk the passage round to the south edge of the pit.",
+          "target": {
+            "name": "Pit edge",
+            "x": 3292,
+            "y": 9193,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3288,
+                  9190,
+                  3296,
+                  9194,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9196,
+                  3300,
+                  9215,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Jump-across the pit (a fifth of your run energy).",
+          "target": {
+            "name": "Pit",
+            "x": 3292,
+            "y": 9194,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump-across"
+          },
+          "done": {
+            "area": [
+              3260,
+              9196,
+              3300,
+              9215,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sphinx",
+      "text": "With your cat following, talk to the Sphinx north-east of the pyramid door and answer her riddle: 9.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/sphinx",
+        "name": "Sphinx",
+        "x": 3299,
+        "y": 2785,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need help.",
+        "Okay, that sounds fair.",
+        "9.",
+        "Totally positive."
+      ],
+      "note": "A cat or kitten must be following you (not in your inventory). A wrong answer costs you the cat: the Sphinx keeps it until you talk to her again and answer 9.",
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Take the Sphinx's token to the High Priest in the temple in the south-west of Sophanem.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The Sphinx gives another token if it is lost.",
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "pit2",
+      "text": "With your cat following, Open the pyramid door, follow the passage and Jump-across the pit: the second memory begins on the far side and the jar leaves your hands.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Pit",
+        "x": 3292,
+        "y": 9194,
+        "z": 0
+      },
+      "action": {
+        "option": "Jump-across"
+      },
+      "note": "A cat or kitten must be following you (not in your inventory). Inside, the passage east from the ladder has wall crushers (their own tiles hurt: keep to the wall opposite each pair and step diagonally between pairs) and then a hall of hidden pits (3308-3311, 9173-9178) that drop you back at the ladder; quest_helper's safe_tiles are the line through it. The way is: east along the entrance passage, north through the trapped hall, through the room beyond it to the long passage at y 9188, west past three more pairs of crushers to 3291, and north to the pit (3292,9194). Mummies (level 84) attack on the way and scarab swarms break out of the long passage's floor further east. A jump can fall short below 80 Agility: 5 damage and you climb out in the room past the trapped hall (3309,9181).",
+      "expect": {
+        "stage": [
+          8,
+          100
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the pyramid door.",
+          "target": {
+            "loc": "loc/door-sophanem",
+            "name": "Door",
+            "x": 3294,
+            "y": 2778,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9160,
+              3330,
+              9215,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk the passage round to the south edge of the pit.",
+          "target": {
+            "name": "Pit edge",
+            "x": 3292,
+            "y": 9193,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3288,
+                  9190,
+                  3296,
+                  9194,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9196,
+                  3300,
+                  9215,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guardian-1",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Het's at 3286,9194,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "varbit": {
+          "397": 1
+        }
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9194,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "guardian-2",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Scabaras's at 3286,9196,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "varbit": {
+          "397": 2
+        }
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9196,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "guardian-3",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Apmeken's at 3286,9193,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "varbit": {
+          "397": 3
+        }
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9193,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "guardian-4",
+      "text": "Open the west door (no puzzle this time) and Take your jar, Crondis's at 3286,9195,: only yours answers, by calling its guardian (Het level 81, or Apmeken, Scabaras or Crondis level 75). Kill it.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "varbit": {
+          "397": 4
+        }
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9195,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The four jars stand at 3286,9193 to 9196 of the memory's west chamber. The wrong ones say so and do nothing. Guardians hit with a staff up close and cast from range (Het 75 hitpoints, Apmeken 70, Crondis 60, Scabaras 50; hits up to 9). If you left the room the guardian comes back when you reach for the jar again; a death here wakes you outside with nothing lost.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "jar-1",
+      "text": "Take Het's canopic jar (3286,9194) from the floor of the west chamber: the guardian is gone.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "397": 1
+        },
+        "lacks": [
+          {
+            "item": "Canopic jar",
+            "id": 4678
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4680
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4679
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4681
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9194,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4678
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4680
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4679
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4681
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "jar-2",
+      "text": "Take Scabaras's canopic jar (3286,9196) from the floor of the west chamber: the guardian is gone.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "397": 2
+        },
+        "lacks": [
+          {
+            "item": "Canopic jar",
+            "id": 4678
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4680
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4679
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4681
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9196,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4678
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4680
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4679
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4681
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "jar-3",
+      "text": "Take Apmeken's canopic jar (3286,9193) from the floor of the west chamber: the guardian is gone.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "397": 3
+        },
+        "lacks": [
+          {
+            "item": "Canopic jar",
+            "id": 4678
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4680
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4679
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4681
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9193,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4678
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4680
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4679
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4681
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "jar-4",
+      "text": "Take Crondis's canopic jar (3286,9195) from the floor of the west chamber: the guardian is gone.",
+      "when": {
+        "stage": 11,
+        "varbit": {
+          "397": 4
+        },
+        "lacks": [
+          {
+            "item": "Canopic jar",
+            "id": 4678
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4680
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4679
+          },
+          {
+            "item": "Canopic jar",
+            "id": 4681
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9195,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4678
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4680
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4679
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4681
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "take",
+      "text": "With your jar, leave the chamber and Jump-across the pit back to the south side: the memory ends.",
+      "when": {
+        "stage": 11,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4678
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4680
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4679
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Canopic jar",
+                "id": 4681
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pit-sophanem",
+        "name": "Pit",
+        "x": 3292,
+        "y": 9196,
+        "z": 0
+      },
+      "action": {
+        "option": "Jump-across"
+      },
+      "note": "Take the jar first (3286,9193 to 9196); jumping back without it changes nothing.",
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "puzzle2",
+      "text": "Jump-across the pit to the north again, Open the west door and turn its tiles to gold a second time.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3280,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "A new layout. Tiles still to turn on yours: {attr:icthlarin:answer} (interface 147, component 5 + (row-1)*5 + (tile-1)); quest_helper lists them as clicks.",
+      "puzzle": "icthlarin-tile-door",
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "drop",
+      "text": "Inside the west chamber, Drop the canopic jar.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "loc": "loc/canopic-jar",
+        "name": "Canopic Jar",
+        "x": 3286,
+        "y": 9194,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Drop",
+        "item": "Canopic jar"
+      },
+      "note": "Anywhere in the chamber (3276-3287, 9192-9198) counts.",
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "told",
+      "text": "Climb the ladder out of the pyramid and tell the High Priest in his temple. Agree to help with the ceremony.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure, no problem."
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "carpenter",
+      "text": "Give the Embalmer south of the temple (3287,2755) linen, salt and a bucket of sap, then give the Carpenter in the east of the city willow logs and talk to him again for the holy symbol.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/carpenter",
+        "name": "Carpenter",
+        "x": 3314,
+        "y": 2769,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Alright, I'll get the wood for you."
+      ],
+      "items": [
+        {
+          "item": "Linen",
+          "id": 4684
+        },
+        {
+          "item": "Pile of salt",
+          "id": 4689,
+          "alt": [
+            {
+              "item": "Bag of salt",
+              "id": 4161
+            }
+          ]
+        },
+        {
+          "item": "Bucket of sap",
+          "id": 4687
+        },
+        {
+          "item": "Willow logs",
+          "id": 1519
+        }
+      ],
+      "note": "Embalmer first: the Carpenter will not start until he has all three. Linen: Raetul in the east of the city (3310,2786) sells a sheet for 30 coins. Salt: a bag of salt from a Slayer master, or use a bucket on the lake north of the city (3286,2840), use the full bucket on the centre piece of the sun trap (3305,2756) and Search it. Sap: a knife on an evergreen with a bucket. The journal ticks off what each has. The Carpenter takes three conversations: ask, hand over the logs, collect the symbol.",
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "east",
+      "text": "With your cat and the holy symbol, enter the pyramid, Jump-across the pit and Open the east door: the third memory puts an unholy symbol in your hands.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3306,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Holy symbol",
+          "id": 4682
+        }
+      ],
+      "note": "A cat or kitten must be following you (not in your inventory). The Carpenter replaces a lost holy symbol.",
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "defile",
+      "text": "Use the unholy symbol on any sarcophagus in the east chamber.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "loc": "loc/sarcophagus",
+        "name": "Sarcophagus",
+        "x": 3312,
+        "y": 9197,
+        "z": 0
+      },
+      "action": {
+        "use": "Unholy symbol"
+      },
+      "note": "Any sarcophagus on the east chamber's walls will do.",
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "leave",
+      "text": "Open the east door to leave the chamber: the memory ends and you are back south of the pit.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3306,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 19
+      }
+    },
+    {
+      "id": "ceremony",
+      "text": "Jump-across the pit again and Open the east door with the holy symbol in your inventory. The Wanderer shows herself as Amascut and possesses a priest.",
+      "when": {
+        "stage": 19
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3306,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Holy symbol",
+          "id": 4682
+        }
+      ],
+      "note": "A scene plays, and the fight starts as it ends: bring food and prayer.",
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "fight",
+      "text": "Kill the Possessed Priest (level 91). Protect from Magic.",
+      "when": {
+        "stage": [
+          20,
+          21
+        ]
+      },
+      "target": {
+        "npc": "npc/possessed-priest",
+        "name": "Possessed Priest",
+        "x": 3303,
+        "y": 9195,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "80 hitpoints; he only casts. If you leave or die, he returns when you Open the east door again. He leaves bones and a four-dose attack, strength, defence, magic or agility potion.",
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "priest2",
+      "text": "Talk to the High Priest in the east chamber.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3306,
+        "y": 9196,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "leave2",
+      "text": "Open the east door to leave the chamber.",
+      "when": {
+        "stage": 23
+      },
+      "target": {
+        "loc": "loc/doorway-open",
+        "name": "Doorway",
+        "x": 3306,
+        "y": 9199,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "ladder",
+      "text": "Go back over the pit to the ladder at the pyramid's entrance and Climb-up: the last memory plays as a scene, Icthlarin breaks the spell, and you wake outside.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3277,
+        "y": 9172,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to the High Priest in his temple to finish the quest.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Afterwards: wear the catspeak amulet and Talk-to your own cat. Once, it tells you what it saw at the Wanderer's tent (a scene). The Sphinx replaces a lost amulet if a cat is following you.",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "supplies",
+    "rock",
+    "touch",
+    "puzzle1",
+    "sphinx",
+    "priest",
+    "pit2",
+    "guardian-1",
+    "guardian-2",
+    "guardian-3",
+    "guardian-4",
+    "jar-1",
+    "jar-2",
+    "jar-3",
+    "jar-4",
+    "take",
+    "puzzle2",
+    "drop",
+    "told",
+    "carpenter",
+    "east",
+    "defile",
+    "leave",
+    "ceremony",
+    "fight",
+    "priest2",
+    "leave2",
+    "ladder",
+    "finish"
+  ],
+  "differences": "Dialogue and the lines of the four scenes are written for this world from the 2009 walkthrough: no transcript of the quest exists in this world's sources. The exact tiles of the hidden pits come from the walkthrough's words (its picture is not in the snapshot), and the wall crushers' damage (3 to 7), the pit jump's odds and the guardians' staff animations are this world's choices where the snapshot gives no figure."
+}
+</questhelper>
+
+[[Category:Quick guides]]

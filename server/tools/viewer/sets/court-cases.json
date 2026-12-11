@@ -1,0 +1,1158 @@
+{
+ "outfits": [
+  {
+   "name": "npc_14400",
+   "label": "Mugger (level: 6) (14400)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161334,
+    161335,
+    161336,
+    161337,
+    161338
+   ],
+   "recol": {
+    "17825": 6674,
+    "8741": 1569,
+    "10341": 6554,
+    "10324": 6554,
+    "19986": 6554,
+    "10353": 6674
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14401",
+   "label": "Roger Murray (14401)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161341,
+    161342,
+    161343,
+    161344,
+    161345,
+    161346,
+    161347,
+    161348,
+    161349
+   ],
+   "recol": {
+    "8741": 8,
+    "25238": 8,
+    "54397": 0
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14402",
+   "label": "River troll (14402)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161352,
+    161353
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2151
+  },
+  {
+   "name": "npc_14403",
+   "label": "Moira (14403)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161355,
+    161356,
+    161357,
+    161358,
+    161359,
+    161360
+   ],
+   "recol": {
+    "25238": 43433,
+    "8741": 43313,
+    "8078": 43067,
+    "15242": 43239,
+    "6798": 7993
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14404",
+   "label": "Molly (14404)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161355,
+    161356,
+    161357,
+    161358,
+    161359,
+    161360
+   ],
+   "recol": {
+    "25238": 43433,
+    "8741": 43313,
+    "8078": 43067,
+    "15242": 43239,
+    "6798": 7993
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14405",
+   "label": "Arresting officer (14405)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161362
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2152
+  },
+  {
+   "name": "npc_14406",
+   "label": "Botros (14406)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161364,
+    161365,
+    161366,
+    161344,
+    161337,
+    161367,
+    161368
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14407",
+   "label": "Oliver B'Gard (14407)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161371,
+    161372,
+    161373,
+    161374,
+    161337,
+    161375,
+    161347
+   ],
+   "recol": {
+    "25238": 4506,
+    "43072": 12475,
+    "4550": 5553,
+    "4540": 5545
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14408",
+   "label": "Richard Maney (14408)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161378,
+    161379,
+    161380,
+    161381,
+    161382,
+    161383,
+    161337,
+    161384,
+    161385,
+    161368
+   ],
+   "recol": {
+    "8741": 16532,
+    "25238": 24850,
+    "7281": 12475,
+    "4550": 3513,
+    "4540": 3502
+   },
+   "anims": [],
+   "bas": 2153
+  },
+  {
+   "name": "npc_14409",
+   "label": "Clerk (14409)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161389,
+    161390
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13711
+    }
+   ]
+  },
+  {
+   "name": "npc_14410",
+   "label": "Court judge (14410)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161393
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2155
+  },
+  {
+   "name": "npc_14411",
+   "label": "Jury (14411)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161395
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14412",
+   "label": "Defender (14412)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161321,
+    161396,
+    161397,
+    161358,
+    161398,
+    161360
+   ],
+   "recol": {
+    "47502": 33030,
+    "34014": 105,
+    "35": 33030,
+    "26": 32778,
+    "908": 32778,
+    "25238": 33026
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14413",
+   "label": "Prosecutor (14413)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161320,
+    161399,
+    161400,
+    161401,
+    161402,
+    161403
+   ],
+   "recol": {
+    "8741": 33030,
+    "10337": 33026,
+    "10349": 33026,
+    "10361": 33028,
+    "38036": 32778
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14420",
+   "label": "Mime (14420)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161404,
+    161405,
+    161366,
+    161406,
+    161345,
+    161367,
+    161347
+   ],
+   "recol": {
+    "9104": 43117,
+    "25238": 8,
+    "4626": 8,
+    "10004": 43117,
+    "8741": 8,
+    "10659": 8
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14421",
+   "label": "Gamdin (14421)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161408,
+    161409,
+    161410
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2156
+  },
+  {
+   "name": "npc_14422",
+   "label": "Gamdin (14422)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161412
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2156
+  },
+  {
+   "name": "npc_14423",
+   "label": "Vidar Ilknot (14423)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161406,
+    161337,
+    161413,
+    161347,
+    161414,
+    161415,
+    161416,
+    161417,
+    161418,
+    161419
+   ],
+   "recol": {
+    "8741": 61347,
+    "25238": 61347,
+    "7952": 61347,
+    "4550": 4564,
+    "4540": 4556
+   },
+   "anims": []
+  },
+  {
+   "name": "npc_14424",
+   "label": "H.A.M. member (14424)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161406,
+    161337,
+    161413,
+    161347,
+    161414,
+    161415,
+    161416,
+    161417,
+    161418,
+    161419
+   ],
+   "recol": {
+    "8741": 61347,
+    "25238": 61347,
+    "7952": 61347,
+    "4550": 4564,
+    "4540": 4556
+   },
+   "anims": []
+  },
+  {
+   "name": "npc_14425",
+   "label": "H.A.M. guard (14425)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161374,
+    161337,
+    161422,
+    161423,
+    161368,
+    161414,
+    161373,
+    161416,
+    161417,
+    161418,
+    161419,
+    161424
+   ],
+   "recol": {
+    "8741": 61347,
+    "25238": 61347,
+    "7952": 61347,
+    "61": 5784
+   },
+   "anims": [],
+   "scaleXZ": 134,
+   "scaleY": 134
+  },
+  {
+   "name": "npc_14460",
+   "label": "H.A.M. member (14460)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161425,
+    161426,
+    161360,
+    161427,
+    161428,
+    161416,
+    161429,
+    161418,
+    161419
+   ],
+   "recol": {
+    "8741": 61347,
+    "25238": 61347,
+    "7952": 61347,
+    "4550": 4564,
+    "4540": 4556
+   },
+   "anims": [],
+   "scaleXZ": 115,
+   "scaleY": 115
+  },
+  {
+   "name": "npc_14461",
+   "label": "Barbarian (14461)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161431,
+    161432,
+    161433,
+    161434,
+    161435,
+    161436,
+    161437,
+    161438
+   ],
+   "recol": {
+    "6798": 7104
+   },
+   "anims": [],
+   "bas": 2158
+  },
+  {
+   "name": "npc_14462",
+   "label": "Wizard (14462)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161378,
+    161368,
+    161399,
+    161366,
+    161441,
+    161337,
+    161414,
+    161442,
+    161443,
+    161382
+   ],
+   "recol": {
+    "8741": 38817,
+    "25238": 39834,
+    "6798": 127
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14463",
+   "label": "Ernest (14463)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161445,
+    161399,
+    161446,
+    161382,
+    161336,
+    161337,
+    161385,
+    161347
+   ],
+   "recol": {
+    "50467": 37060,
+    "8741": 37186,
+    "25238": 35736,
+    "4626": 9096,
+    "43072": 28314,
+    "6798": 5524
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14464",
+   "label": "Flora (14464)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161431,
+    161448,
+    161449,
+    161450,
+    161451,
+    161426,
+    161452
+   ],
+   "recol": {
+    "8741": 127,
+    "908": 127,
+    "25238": 32879,
+    "4626": 127,
+    "6798": 11216
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14465",
+   "label": "Party Pete (14465)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161453
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2159
+  },
+  {
+   "name": "npc_14466",
+   "label": "Ikis Krum (14466)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161456,
+    161457,
+    161458,
+    161336,
+    161459,
+    161346,
+    161368,
+    161460
+   ],
+   "recol": {
+    "8741": 425,
+    "25238": 5652,
+    "43569": 62375
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14467",
+   "label": "Frozen Ikis Krum (14467)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161456,
+    161457,
+    161458,
+    161336,
+    161459,
+    161346,
+    161368,
+    161460
+   ],
+   "recol": {
+    "8741": 425,
+    "25238": 5652,
+    "43569": 62375
+   },
+   "anims": []
+  },
+  {
+   "name": "npc_14468",
+   "label": "Ikis Krum (14468)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161456,
+    161457,
+    161458,
+    161336,
+    161459,
+    161346,
+    161368,
+    161460
+   ],
+   "recol": {
+    "8741": 425,
+    "25238": 5652,
+    "43569": 62375
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14469",
+   "label": "Will (14469)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161378,
+    161365,
+    161464,
+    161465,
+    161345,
+    161466
+   ],
+   "recol": {
+    "43150": 7446,
+    "43270": 3604,
+    "40237": 7446,
+    "40117": 7566,
+    "8741": 10291,
+    "43146": 3980,
+    "10004": 5400
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14470",
+   "label": "Sawmill operator (14470)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161364,
+    161467,
+    161365,
+    161468,
+    161469,
+    161345,
+    161385,
+    161368
+   ],
+   "recol": {
+    "8741": 5276,
+    "10004": 5276,
+    "25238": 10518
+   },
+   "anims": [],
+   "bas": 2150
+  },
+  {
+   "name": "npc_14471",
+   "label": "Simon Sez (14471)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161472,
+    161473,
+    161474,
+    161475,
+    161476,
+    161477
+   ],
+   "recol": {
+    "32798": 7321,
+    "32803": 7329,
+    "32790": 7313,
+    "7322": 7194,
+    "7442": 7183
+   },
+   "anims": [],
+   "bas": 2160
+  },
+  {
+   "name": "npc_14472",
+   "label": "Frog (14472)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161479
+   ],
+   "recol": {},
+   "anims": [],
+   "bas": 2161,
+   "scaleXZ": 64,
+   "scaleY": 64
+  },
+  {
+   "name": "loc_45140",
+   "label": "Grave (45140)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161900
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45145",
+   "label": "Mausoleum (45145)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161901
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45146",
+   "label": "Dirt (45146)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161902
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45147",
+   "label": "Interdimensional rift (45147)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161903
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45148",
+   "label": "Door (45148)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161904
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45149",
+   "label": "Sack (45149)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161905
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45150",
+   "label": "Feather (45150)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161906
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45151",
+   "label": "Strange machine (45151)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161907
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45152",
+   "label": "Strange machine (45152)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161908
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45153",
+   "label": "Strange machine (45153)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161909
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45154",
+   "label": "Strange machine (45154)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161910
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45155",
+   "label": "Strange machine (45155)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161911
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45156",
+   "label": "Ladder (45156)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161912
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45157",
+   "label": "loc (45157)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161913
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45158",
+   "label": "Purchase receipt (45158)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161914
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45159",
+   "label": "Door (45159)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161915,
+    161916
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45163",
+   "label": "Drawers (45163)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161917
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45164",
+   "label": "Bookcase (45164)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161918
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45165",
+   "label": "Lever (45165)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161919
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45166",
+   "label": "Chest (45166)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161920
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45167",
+   "label": "Magical amplifier (45167)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161921
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45168",
+   "label": "Frozen Party Pete (45168)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161922
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45169",
+   "label": "Frozen barmaid (45169)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161923
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45170",
+   "label": "Frozen party member (45170)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161924
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45171",
+   "label": "Frozen party member (45171)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161925
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45172",
+   "label": "Frozen party member (45172)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161926
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45173",
+   "label": "Frozen party member (45173)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161927
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45174",
+   "label": "Frozen party member (45174)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161928
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45175",
+   "label": "Frozen party member (45175)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161929
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45176",
+   "label": "Frozen party member (45176)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161930
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45177",
+   "label": "Frozen party member (45177)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161931
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45178",
+   "label": "Filing cabinet (45178)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161932
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45179",
+   "label": "Filing cabinet (45179)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161933
+   ],
+   "recol": {},
+   "anims": []
+  }
+ ],
+ "items": [
+  21600,
+  21601,
+  21602,
+  21603,
+  21604,
+  21605,
+  21606,
+  21607,
+  21608,
+  21609,
+  21610,
+  21611,
+  21612,
+  21613,
+  21614,
+  21615,
+  21616,
+  21617,
+  21618,
+  21619,
+  21620,
+  21640,
+  21652
+ ],
+ "extra": {
+  "title": "Court Cases (634, December 2010): the court's people, the crime scenes' locs and the court items",
+  "sources": {},
+  "outfitSources": {}
+ }
+}

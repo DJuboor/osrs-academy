@@ -1,0 +1,57 @@
+{{Academy note|What each number on the equipment screen does in this world's combat code, read from the engine. Every worn item adds its bonuses to one running total per bonus; nothing caps the total. For which items give the most, see [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]].}}
+'''Equipment bonuses''' are the numbers an item adds while it is worn. The game adds up the bonuses of every worn item into fifteen totals, and the combat formulas read those totals, always as ''bonus + 64'': a bonus of 0 is the baseline, +64 doubles the multiplier, and a negative bonus makes it worse than wearing nothing.
+
+== The fifteen bonuses ==
+{| class="wikitable"
+! Bonus !! Shown on the equipment screen !! What reads it
+|-
+| Stab, Slash, Crush attack || yes || melee accuracy, for the attack type of the style chosen (a scimitar's Chop and Slash are Slash, its Lunge is Stab)
+|-
+| Magic attack || yes || spell accuracy (also the usual penalty on metal armour)
+|-
+| Ranged attack || yes || Ranged accuracy
+|-
+| Stab, Slash, Crush defence || yes || how hard you are to hit with that melee type: the attacker's type picks which of the three is used
+|-
+| Magic defence || yes || how hard you are to hit with spells
+|-
+| Ranged defence || yes || how hard you are to hit with Ranged
+|-
+| Summoning defence || yes || no combat formula in this world reads it
+|-
+| Strength || yes || melee max hit
+|-
+| Prayer || yes || how slowly prayers drain
+|-
+| Ranged strength || no || Ranged max hit (from the ammunition, or the weapon for thrown weapons and the crystal bow)
+|-
+| Magic damage || no || almost nothing for players; see below
+|}
+
+== Accuracy and defence ==
+An attack roll is (effective level) × (attack bonus + 64); the defence roll it meets is (effective Defence level) × (defence bonus + 64), where the defence bonus is the one matching the attack: a slash against your Slash defence, an arrow against your Ranged defence, a spell against your Magic defence. The effective level is the boosted level, raised by prayers, plus a style bonus (+3 Accurate, +1 Controlled for attack; +3 Defensive or Long range, +1 Controlled for defence) and 8.
+
+Two consequences for choosing gear:
+* '''Match your attack type to the monster.''' A monster's defence bonuses differ by type, so the style whose attack type it defends worst hits most often. A weapon with high Slash and poor Stab attack (a scimitar) is a slash weapon.
+* '''Magic defence for players is mostly the Magic level.''' Against spells, a player's effective defence is 70% Magic level and 30% Defence level, multiplied by Magic defence bonus + 64. Metal armour's negative Magic defence still lowers it.
+
+== Strength and max hit ==
+Melee max hit = ⌊0.5 + (effective Strength) × (Strength bonus + 64) / 640⌋, where effective Strength is the boosted Strength level raised by prayer, +3 on Aggressive (+1 Controlled) and +8. Every 10 points of Strength bonus add about one hit point to the max at 60 Strength.
+
+Ranged max hit uses the same shape with the Ranged level and the ''Ranged strength'' bonus. A bow has no Ranged strength of its own: the arrow does. Thrown weapons (darts, knives, throwing axes, javelins) and the crystal bow carry it themselves; the engine ignores any arrows worn alongside them.
+
+== Magic damage ==
+A player's combat spell hits up to the spell's own base damage; equipment does not raise it. The magic damage bonus enters only a fallback formula for spells with no base damage, so no item meaningfully raises spell damage in this world. Magic attack bonus still matters: it makes spells land. Players cast every 5 ticks whatever staff they hold.
+
+== Prayer ==
+Every 2 ticks each active prayer drains 0.6 / (drain rate × (1 + Prayer bonus / 30)) points. A Prayer bonus of +15 makes prayers last 1.5 times as long, +30 twice as long.
+
+== Attack speed ==
+A weapon's speed is the number of game ticks between attacks (4 for most one-handed weapons, unarmed included). The Rapid style takes one tick off. This world runs a {{World|tick_ms}} ms tick, so speed 4 is an attack every {{World|duration|4}}. Damage over time is max hit divided by speed: see [[Melee weapons]].
+
+== Bonuses that change outside the item ==
+* Salve amulet: +15% melee accuracy and max hit against undead (salve amulet (e) +20%). On a Slayer task, the slayer helmet and black mask multiply melee accuracy and max hit.
+* The Dragonfire shield gains 1 to every defence bonus except Magic per 20 charges.
+* No skillcape changes a bonus: every skillcape gives +9 to each defence (the trimmed cape also +4 Prayer), and their functions (Boost, teleports, the Defence cape's ring of life effect, the Ranging cape's accumulator and the rest) are on [[Skillcape]]. 2009scape's own perks that would (Strength cape +20% weapon strength, Defence cape +20% shield defence) are switched off in this world.
+
+[[Category:Academy pages]] [[Category:Equipment]]

@@ -1,0 +1,773 @@
+{
+ "outfits": [
+  {
+   "name": "blink",
+   "label": "Blink",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153695
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13253
+    },
+    {
+     "name": "walk",
+     "seq": 13254
+    },
+    {
+     "name": "attack",
+     "seq": 13311
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    },
+    {
+     "name": "vanish",
+     "seq": 13310
+    },
+    {
+     "name": "appear",
+     "seq": 13317
+    },
+    {
+     "name": "rush",
+     "seq": 13316
+    },
+    {
+     "name": "laser",
+     "seq": 13311
+    }
+   ]
+  },
+  {
+   "name": "warped_gulega",
+   "label": "Warped Gulega",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153680
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13244
+    },
+    {
+     "name": "walk",
+     "seq": 13245
+    },
+    {
+     "name": "attack",
+     "seq": 13279
+    },
+    {
+     "name": "block",
+     "seq": 13276
+    },
+    {
+     "name": "death",
+     "seq": 13278
+    },
+    {
+     "name": "ranged",
+     "seq": 13277,
+     "spot": {
+      "model": 153743,
+      "seq": 13377,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "magic",
+     "seq": 13280,
+     "spot": {
+      "model": 153742,
+      "seq": 13375,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "melee hit",
+     "seq": 13279,
+     "spot": {
+      "model": 153741,
+      "seq": 13374,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "dreadnaut",
+   "label": "Dreadnaut",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153692
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13302
+    },
+    {
+     "name": "walk",
+     "seq": 13250
+    },
+    {
+     "name": "attack",
+     "seq": 13298
+    },
+    {
+     "name": "block",
+     "seq": 13300
+    },
+    {
+     "name": "death",
+     "seq": 13299
+    },
+    {
+     "name": "beam",
+     "seq": 13306,
+     "spot": {
+      "model": 153733,
+      "seq": 13365,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "splash",
+     "seq": 13298,
+     "spot": {
+      "model": 153730,
+      "seq": 13361,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "hope_devourer",
+   "label": "Hope devourer",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153696
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13255
+    },
+    {
+     "name": "walk",
+     "seq": 13256
+    },
+    {
+     "name": "attack",
+     "seq": 13272
+    },
+    {
+     "name": "block",
+     "seq": 13271
+    },
+    {
+     "name": "death",
+     "seq": 13270
+    },
+    {
+     "name": "stomp",
+     "seq": 13274
+    },
+    {
+     "name": "drain",
+     "seq": 13275,
+     "spot": {
+      "model": 153726,
+      "seq": 13350,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "push",
+     "seq": 13273
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "world-gorger_shukarhazh",
+   "label": "World-gorger Shukarhazh",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153672
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13241
+    },
+    {
+     "name": "walk",
+     "seq": 13242
+    },
+    {
+     "name": "attack",
+     "seq": 13323
+    },
+    {
+     "name": "block",
+     "seq": 13326
+    },
+    {
+     "name": "death",
+     "seq": 13322
+    },
+    {
+     "name": "magic",
+     "seq": 13324,
+     "spot": {
+      "model": 153727,
+      "seq": 13352,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "ranged",
+     "seq": 13325
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "famished_mage-eye",
+   "label": "Famished mage-eye",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153669
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13240
+    },
+    {
+     "name": "attack",
+     "seq": 13343
+    },
+    {
+     "name": "block",
+     "seq": 13342
+    },
+    {
+     "name": "death",
+     "seq": 13344
+    }
+   ]
+  },
+  {
+   "name": "engorged_eye",
+   "label": "Engorged eye",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153669
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13243
+    },
+    {
+     "name": "walk",
+     "seq": 13243
+    }
+   ]
+  },
+  {
+   "name": "kalger_the_warmonger",
+   "label": "Kal'Ger the Warmonger",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153681,
+    153682
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13246
+    },
+    {
+     "name": "walk",
+     "seq": 13247
+    },
+    {
+     "name": "attack",
+     "seq": 13179
+    },
+    {
+     "name": "block",
+     "seq": 13180
+    },
+    {
+     "name": "death",
+     "seq": 13186
+    },
+    {
+     "name": "smash",
+     "seq": 13291,
+     "spot": {
+      "model": 153734,
+      "seq": 13367,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "staff",
+     "seq": 13295,
+     "spot": {
+      "model": 153739,
+      "seq": 13372,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "2h",
+     "seq": 13190
+    },
+    {
+     "name": "bow",
+     "seq": 13297,
+     "spot": {
+      "model": 153746,
+      "seq": 13380,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "fly",
+     "seq": 13294,
+     "spot": {
+      "model": 153737,
+      "seq": 13370,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "take weapon",
+     "seq": 13296
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "warped_sphere",
+   "label": "Warped sphere",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153688
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13247
+    },
+    {
+     "name": "walk",
+     "seq": 13248
+    },
+    {
+     "name": "pulse",
+     "seq": 13346
+    }
+   ]
+  },
+  {
+   "name": "reborn_mage",
+   "label": "Reborn mage",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153697,
+    153698,
+    153699
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13257
+    },
+    {
+     "name": "walk",
+     "seq": 13258
+    },
+    {
+     "name": "attack",
+     "seq": 13233
+    },
+    {
+     "name": "block",
+     "seq": 13235
+    },
+    {
+     "name": "death",
+     "seq": 13234
+    }
+   ],
+   "scaleXZ": 118,
+   "scaleY": 118
+  },
+  {
+   "name": "reborn_warrior",
+   "label": "Reborn warrior",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153710,
+    153698,
+    153711
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13262
+    },
+    {
+     "name": "walk",
+     "seq": 13263
+    },
+    {
+     "name": "attack",
+     "seq": 13236
+    },
+    {
+     "name": "block",
+     "seq": 13237
+    },
+    {
+     "name": "death",
+     "seq": 13238
+    }
+   ],
+   "scaleXZ": 118,
+   "scaleY": 118
+  },
+  {
+   "name": "giant_rat_(warped)",
+   "label": "Giant rat (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153700
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 13259
+    },
+    {
+     "name": "attack",
+     "seq": 13267
+    },
+    {
+     "name": "block",
+     "seq": 13269
+    },
+    {
+     "name": "death",
+     "seq": 13268
+    }
+   ]
+  },
+  {
+   "name": "guard_dog_(warped)",
+   "label": "Guard dog (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153701
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13260
+    },
+    {
+     "name": "walk",
+     "seq": 13261
+    },
+    {
+     "name": "attack",
+     "seq": 12919
+    },
+    {
+     "name": "block",
+     "seq": 12920
+    },
+    {
+     "name": "death",
+     "seq": 12921
+    }
+   ]
+  },
+  {
+   "name": "brute_(warped)",
+   "label": "Brute (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153702,
+    153703
+   ],
+   "recol": {
+    "4928": 34890,
+    "2582": 34853,
+    "2576": 34845,
+    "2569": 34834
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13385
+    },
+    {
+     "name": "walk",
+     "seq": 13251
+    },
+    {
+     "name": "attack",
+     "seq": 13383
+    },
+    {
+     "name": "block",
+     "seq": 13382
+    },
+    {
+     "name": "death",
+     "seq": 13384
+    }
+   ]
+  },
+  {
+   "name": "black_dragon",
+   "label": "Black dragon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153584,
+    90491
+   ],
+   "recol": {
+    "404": 15,
+    "396": 7
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12258
+    },
+    {
+     "name": "walk",
+     "seq": 12257
+    },
+    {
+     "name": "attack",
+     "seq": 12291
+    },
+    {
+     "name": "block",
+     "seq": 12292
+    },
+    {
+     "name": "death",
+     "seq": 12293
+    }
+   ]
+  },
+  {
+   "name": "ankou",
+   "label": "Ankou",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    16016,
+    16017
+   ],
+   "recol": {
+    "27955": 61099,
+    "29113": 819,
+    "20715": 8394,
+    "22488": 960
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 422
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "monolith_(warped)",
+   "label": "Monolith (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153724
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "monolith_(warped,_awake)",
+   "label": "Monolith (Warped, awake)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153725
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13143
+    }
+   ]
+  },
+  {
+   "name": "sliding_statue_(warped)",
+   "label": "Sliding statue (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153712
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "sliding_block_(warped)",
+   "label": "Sliding block (Warped)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    153716
+   ],
+   "recol": {},
+   "anims": []
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's Warped floors: bosses, monsters and puzzle npcs (634's)",
+  "outfitSources": {
+   "blink": [
+    "src/dg-warped-blink.png"
+   ],
+   "warped_gulega": [
+    "src/dg-warped-warped_gulega.png"
+   ],
+   "dreadnaut": [
+    "src/dg-warped-dreadnaut.png"
+   ],
+   "hope_devourer": [
+    "src/dg-warped-hope_devourer.png"
+   ],
+   "kalger_the_warmonger": [
+    "src/dg-warped-kalger_the_warmonger.png"
+   ]
+  }
+ }
+}

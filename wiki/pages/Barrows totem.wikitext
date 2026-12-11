@@ -1,0 +1,9 @@
+{{Academy note|The Barrows totem is a 2013 item brought into this world with [[Rise of the Six]].}}
+A '''Barrows totem''' opens an instance of [[Rise of the Six]]. The player who opens the instance spends one when they jump into the well; their teammates follow for free.
+
+== Getting one ==
+* The [[Barrows]] chest: each roll that gives no Barrows piece has about a 1 in 13 chance of 1 to 4 totems. A chest with all six brothers killed rolls seven times. The world's drop dials don't change the chance.
+* They are tradeable.
+
+== Other uses ==
+Use unstable malevolent energy on a totem to settle it into malevolent energy for [[Malevolent armour]]. The totem is not used up.

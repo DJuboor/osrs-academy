@@ -1,0 +1,47 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp), and its bone dial pays every bone {{World|prayer_bones}} times its 2009 experience on top: buried, crushed, at the Ectofuntus or on an altar. Quest rewards are paid {{World|quest_xp_paid}}, not at that rate, so bones do the work: [[Protect from Melee]] at 43 is about {{World|bones_to_level|1|43|15}} big bones from level 1. Every bone figure below includes the bone dial. Numbers on this page are computed from the engine; monsters, places and walks are this world's data.}}
+'''Prayer''' is trained by burying bones (their Bury option), by offering them on an altar in a player-owned house, or by worshipping at the [[Ectofuntus]]. Prayer points drain while a prayer is on and are restored at any altar.
+
+== Fastest route ==
+{| class="wikitable"
+! Method !! XP a dragon bone (as listed) !! Express: bones (time) !! Normal: bones (time)
+|-
+| Bury [[dragon bones]], or let the [[Bonecrusher]] crush them as they drop || 72 || 278 (4 min) || 181,034 (60.3 h)
+|-
+| Offer on a gilded altar with both burners lit (3.5 times) || 252 || 80 || 51,724
+|-
+| Worship at the [[Ectofuntus]] (4 times) || 288 || 70 || 45,259
+|}
+Express pays every bone twice its 2009 experience, at 25 times the rate, so 1 to 99 is a few hundred dragon bones<ref>From the engine's Prayer code: the bone's experience times the world's bone dial (2 on Express, 1 on Normal) at the world's rate. Counts are the experience from 1 to 99 on each world's curve over a bone's experience there; times are those counts at one burial every 2 ticks (400 ms ticks on Express, 600 on Normal), without bank trips.</ref>: buy them from the bots at {{Price|bot sells|Dragon bones}} each, or bury them straight from your own kills with the Bonecrusher. On Normal, the altar and the Ectofuntus cut the bones needed to under a third.
+
+== How prayer training works here ==
+* '''Burying''' takes 2 game ticks per bone ({{World|duration|2}} on this world) and pays the bone's own experience. Regular bones pay {{World|bone_xp|4.5}} xp, big bones {{World|bone_xp|15}}, dragon bones {{World|bone_xp|72}}.
+* '''A house altar''' pays more per bone: 100% (oak), 110% (teak) and up to 250% (gilded), plus 50% for each lit incense burner, so a gilded altar with both burners lit pays 3.5 times.
+* '''The Ectofuntus''' pays 4 times: grind the bones into bonemeal, then worship with a bucket of ectoplasm and the pot of bonemeal.
+* Bury as you fight: the bones from your [[Combat training]] kills add up, and big bones drop from giants you will be fighting anyway.
+* [[Accursed ashes]], from the [[Polypore Dungeon]]'s fungal magi, scatter for {{XP here|12.5}} xp (the bone dial leaves ashes alone), go on an altar or into the Ectofuntus like bones (no grinding), or fill a carried [[accursed urn]] (Crafting 26) or infernal urn (62) as they drop: a fifth more, paid when the full urn is teleported.
+* A [[Bonecrusher]], carried (or worn, as the bonecrusher necklace), crushes your kills' bones as they drop and pays each bone's full burying xp, so the bones never take a slot or a click.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: all four below together take Prayer from 1 to {{World|quest_level|4031}}, about {{World|quest_bones|4031|15}} big bones' worth.
+* [[The Restless Ghost]] (no requirements): the ghostspeak amulet and {{Quest XP here|1125}}.
+* [[Priest in Peril]] (no requirements): the route to Canifis and Morytania (the [[Ectofuntus]] is there), the wolfbane dagger and {{Quest XP here|1406}}.
+* [[Rag and Bone Man]]: {{Quest XP here|500}}. [[Recruitment Drive]] (Black Knights' Fortress and Druidic Ritual): the Temple Knight initiate helm and {{Quest XP here|1000}}.
+
+== What the levels unlock ==
+Defence, Strength and Attack boosts at 1-7, 10-16 and 28-34; Protect Item at 25; [[Protect from Magic]] at 37, [[Protect from Missiles]] at 40 and [[Protect from Melee]] at 43; Eagle Eye (Ranged) at 44 and Mystic Might (Magic) at 45; Smite at 52; Chivalry at 60 and Piety at 70.
+
+== You at levels 1-43 without the quests ==
+Bury regular bones from cows, chickens, goblins and men: {{World|bones_to_level|1|43|4.5}} bones reach 43. Big bones from hill giants ({{World|bone_xp|15}} xp each): {{World|bones_to_level|1|43|15}}.
+
+== You at levels 43-70 ==
+* Big bones: 59 to 70 is about {{World|bones_to_level|59|70|15}} buried.
+* Dragon bones ({{World|bone_xp|72}} xp buried): 59 to 70 is about {{World|bones_to_level|59|70|72}}. Baby dragon bones pay {{World|bone_xp|30}}.
+* The monsters that drop each bone, and the safest place for each, are in the table below.
+
+== You at levels 70-99 ==
+Dragon bones are the standard: 70 to 99 is about {{World|bones_to_level|70|99|72}} buried, {{World|bones_to_level|70|99|252}} on a gilded altar with both burners lit, or {{World|bones_to_level|70|99|288}} at the Ectofuntus. Dagannoth bones ({{World|bone_xp|125}} xp buried) would pay more, but no monster in this world's drop tables drops them.
+
+== Bones ==
+{{Prayer training}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

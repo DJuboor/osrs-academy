@@ -1,0 +1,2995 @@
+{{Academy note|A step guide for this world, written from its quest code (Irena, the mercenaries and their Captain, the slave, the camp's guards and jail, Al Shabim and the Bedabin anvil, Captain Siad's room, Ana, the mine carts, lift and winch, the cart driver) and its map. Agents read the same steps through quest_helper. Inside the mining camp the guards throw anyone not in slave clothes into the jail; the guide's recovery steps lead out of it. The reward asks for a skill twice from the same list, and this world accepts the same skill both times.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-tourist-trap",
+  "name": "The Tourist Trap",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper. The dev fixture gave it Fletching 10, Smithing 20, Attack, Strength, Defence and Hitpoints 50, a rune scimitar, coins, two bronze bars, a hammer, feathers, waterskins and lobsters; the desert clothes and Shantay passes were bought from Shantay, and everything else was done in the game: the bribe, the Captain's duel, the slave (after five spells in the jail, each escaped by the window and cliff), the guard, Al Shabim, Captain Siad's bookcase, talk and chest, the anvil and feathers, Ana, the barrel, both mine cart rides, the lift, the winch, the wooden cart, the driver, the ride out and Irena, where Agility was picked twice and got both lots of experience. The jail escape legs, the slave's spot, the guard's answer, the tent door and the mine's cave and cart legs were written from the walk; the mine legs' conditions were then checked with quest_helper at the entrance tunnel, the loading room and the northern section.",
+  "source": "2009scape's TouristTrap, TouristTrapPlugin (gates, doors, mine carts, barrels, winch, lift, anvil, window), IrenaDialogue, MercenaryDialogue, MercenaryCaptainDialogue, MaleSlaveDialogue, DesertGuardDialogue, AlShabimDialogue, CaptainSiadDialogue, BedabinNomadDialogue, AnaDialogue, MinecartDriverDialogue and MiningCampZone (stages 0, 10, 11, 20, 30, 40, 50-54, 60, 61, 70-72, 80, 90, 95, 98, 100); places from the knowledge store",
+  "differences": "The Tenti pineapple is never handed over here: Al Shabim's reward moves the quest to the stage at which the cave guard lets anyone in slave clothes through, so the guard who asked for it no longer takes it. Irena asks for the two reward skills from the same list twice, so one skill can be picked twice.",
+  "requirements": {
+    "items": [
+      {
+        "item": "Desert shirt",
+        "id": 1833
+      },
+      {
+        "item": "Desert robe",
+        "id": 1835
+      },
+      {
+        "item": "Desert boots",
+        "id": 1837
+      },
+      {
+        "item": "Shantay pass",
+        "id": 1854,
+        "count": 2,
+        "note": "5 coins each from Shantay, to go back south through the pass"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 105,
+        "note": "5 for a mercenary, 100 for the cart driver"
+      },
+      {
+        "item": "Bronze bar",
+        "id": 2349
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Feather",
+        "id": 314,
+        "count": 10
+      },
+      {
+        "item": "Waterskin(4)",
+        "id": 1823,
+        "count": 4,
+        "note": "the desert outside the camps hurts without water",
+        "alt": [
+          {
+            "item": "Waterskin(3)",
+            "id": 1825
+          },
+          {
+            "item": "Waterskin(2)",
+            "id": 1827
+          },
+          {
+            "item": "Waterskin(1)",
+            "id": 1829
+          }
+        ]
+      }
+    ],
+    "skills": {
+      "Fletching": 10,
+      "Smithing": 20
+    },
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "note": "or any food, for the Mercenary Captain",
+        "food": true
+      }
+    ],
+    "notes": "Irena only starts the quest at Fletching 10 and Smithing 20. You fight the Mercenary Captain (level 47) alone. Wear the desert shirt, robe and boots before you walk into the mining camp: putting on anything inside the camp gets you jailed unless you then wear exactly the desert or slave set. Inside the camp, guards jail anyone not in slave clothes who stays near them. 5 coins bribe a mercenary; 100 pay the cart driver."
+  },
+  "order": [
+    "start",
+    "clothes",
+    "wear-desert",
+    "wear-desert-robe",
+    "wear-desert-boots",
+    "bribe",
+    "captain",
+    "key-again",
+    "jail",
+    "escape",
+    "slave-chains",
+    "slave-again",
+    "wear-slave",
+    "wear-slave-robe",
+    "wear-slave-boots",
+    "trade",
+    "guard-pineapple",
+    "shabim-key",
+    "bookcase",
+    "siad",
+    "chest",
+    "shabim-plans",
+    "shabim-spare",
+    "tent",
+    "feathers",
+    "shabim-dart",
+    "ana",
+    "barrel",
+    "ana-barrel",
+    "cart-ana",
+    "find-ana",
+    "lift",
+    "winch",
+    "surface-barrel",
+    "wooden-cart",
+    "driver",
+    "ride",
+    "irena",
+    "reward"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Irena, just south of the Shantay Pass, and agree to look for her daughter Ana. She sends you away unless you have Fletching 10 and Smithing 20.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/irena",
+        "name": "Irena",
+        "x": 3304,
+        "y": 3108,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "jail",
+      "kind": "recovery",
+      "text": "You are in the camp's jail: Bend the bars of the cell window (3283,3034), then Escape through it. For about 300 game ticks after a jailing no guard will jail you again, so go straight back to what you were doing.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          3284,
+          3032,
+          3287,
+          3037,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Bend the bars of the cell window.",
+          "target": {
+            "loc": "loc/cell-wall-window-bend",
+            "name": "Cell wall window",
+            "x": 3283,
+            "y": 3034,
+            "z": 0
+          },
+          "action": {
+            "option": "Bend"
+          },
+          "done": {
+            "varbit": {
+              "2801": [
+                1,
+                100
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cell-wall-window-escape",
+        "name": "Cell wall window",
+        "x": 3283,
+        "y": 3034,
+        "z": 0
+      },
+      "action": {
+        "option": "Escape"
+      }
+    },
+    {
+      "id": "escape",
+      "kind": "recovery",
+      "text": "Out of the cell window: climb the rock, climb up the cliff, then stand on 3274,3039 and climb down the cliff: you land outside the camp's west wall, by the gate (re-enter it with the metal key).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          3273,
+          3033,
+          3283,
+          3040,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the rock north-west of the cell window.",
+          "target": {
+            "loc": "loc/rock-desert-mining-camp",
+            "name": "Rock",
+            "x": 3281,
+            "y": 3037,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "area": [
+              3273,
+              3036,
+              3279,
+              3040,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb up the cliff.",
+          "target": {
+            "loc": "loc/cliff-climb-up",
+            "name": "Cliff",
+            "x": 3278,
+            "y": 3037,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3273,
+              3036,
+              3278,
+              3040,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk to 3274,3039, right beside the cliff edge: climbing down from anywhere else on the clifftop does nothing.",
+          "target": {
+            "name": "Clifftop",
+            "x": 3274,
+            "y": 3039,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3274,
+              3039,
+              3274,
+              3039,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cliff-climb-down",
+        "name": "Cliff",
+        "x": 3273,
+        "y": 3039,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "clothes",
+      "text": "Buy a desert shirt, desert robe and desert boots (Shantay sells them at the pass for 40, 40 and 20 coins; buy a Shantay pass or two as well, 5 coins each, for going back south through the pass). The slave in the camp trades his slave clothes for them, and you should be wearing them when you walk into the camp.",
+      "when": {
+        "stage": [
+          10,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Desert shirt",
+              "id": 1833
+            },
+            {
+              "item": "Desert robe",
+              "id": 1835
+            },
+            {
+              "item": "Desert boots",
+              "id": 1837
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/shantay",
+        "name": "Shantay",
+        "x": 3304,
+        "y": 3124,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 120
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          },
+          {
+            "item": "Desert robe",
+            "id": 1835
+          },
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-desert",
+      "text": "Put on the desert shirt, robe and boots now, outside the camp, outside the camp: equipping anything inside the camp gets you jailed unless you then wear exactly the desert or slave set. A weapon may stay on for the Mercenary Captain.",
+      "when": {
+        "stage": [
+          10,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ],
+        "has": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          },
+          {
+            "item": "Desert robe",
+            "id": 1835
+          },
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Desert shirt",
+              "id": 1833
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Desert shirt"
+      },
+      "items": [
+        {
+          "item": "Desert shirt",
+          "id": 1833
+        },
+        {
+          "item": "Desert robe",
+          "id": 1835
+        },
+        {
+          "item": "Desert boots",
+          "id": 1837
+        }
+      ],
+      "note": "Inventory items only: wear them where you are, but not inside the camp.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-desert-robe",
+      "text": "Put on the desert shirt, robe and boots now, outside the camp, outside the camp: equipping anything inside the camp gets you jailed unless you then wear exactly the desert or slave set. A weapon may stay on for the Mercenary Captain.",
+      "when": {
+        "stage": [
+          10,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ],
+        "has": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          },
+          {
+            "item": "Desert robe",
+            "id": 1835
+          },
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Desert robe",
+              "id": 1835
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Desert robe"
+      },
+      "items": [
+        {
+          "item": "Desert shirt",
+          "id": 1833
+        },
+        {
+          "item": "Desert robe",
+          "id": 1835
+        },
+        {
+          "item": "Desert boots",
+          "id": 1837
+        }
+      ],
+      "note": "Inventory items only: wear them where you are, but not inside the camp.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Desert robe",
+            "id": 1835
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-desert-boots",
+      "text": "Put on the desert shirt, robe and boots now, outside the camp, outside the camp: equipping anything inside the camp gets you jailed unless you then wear exactly the desert or slave set. A weapon may stay on for the Mercenary Captain.",
+      "when": {
+        "stage": [
+          10,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ],
+        "has": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          },
+          {
+            "item": "Desert robe",
+            "id": 1835
+          },
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Desert boots",
+              "id": 1837
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Desert boots"
+      },
+      "items": [
+        {
+          "item": "Desert shirt",
+          "id": 1833
+        },
+        {
+          "item": "Desert robe",
+          "id": 1835
+        },
+        {
+          "item": "Desert boots",
+          "id": 1837
+        }
+      ],
+      "note": "Inventory items only: wear them where you are, but not inside the camp.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ]
+      }
+    },
+    {
+      "id": "bribe",
+      "text": "Talk to one of the mercenaries outside the mining camp's gate, south of the Shantay Pass: ask about Ana, pay him 5 coins, and he tells you the Captain can be tricked into a duel.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/mercenary",
+        "name": "Mercenary",
+        "x": 3270,
+        "y": 3030,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "captain",
+      "text": "Talk to the Mercenary Captain by the camp gate: flatter him, refuse his job, and call him a coward; he attacks you. Kill him and he drops the metal key.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/mercenary-captain",
+        "name": "Mercenary Captain",
+        "x": 3271,
+        "y": 3028,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "The Mercenary Captain is level 47 and fights you alone; bring food. Killing him at this stage is what moves the quest on.",
+      "fight": {
+        "npc": "Mercenary Captain",
+        "id": 830,
+        "x": 3271,
+        "y": 3028,
+        "z": 0,
+        "ends": {
+          "stage": 20
+        }
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "key-again",
+      "kind": "recovery",
+      "text": "You have lost the metal key: attack and kill the Mercenary Captain again by the gate, and he drops another.",
+      "when": {
+        "stage": [
+          20,
+          94
+        ],
+        "lacks": [
+          {
+            "item": "Metal key",
+            "id": 1839
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                3274,
+                3014,
+                3305,
+                3041,
+                0
+              ]
+            },
+            {
+              "area": [
+                3260,
+                9408,
+                3331,
+                9472,
+                0
+              ]
+            },
+            {
+              "area": [
+                3280,
+                3029,
+                3295,
+                3040,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/mercenary-captain",
+        "name": "Mercenary Captain",
+        "x": 3271,
+        "y": 3028,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The Mercenary Captain is level 47.",
+      "fight": {
+        "npc": "Mercenary Captain",
+        "id": 830,
+        "x": 3271,
+        "y": 3028,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "slave-chains",
+      "text": "Wearing the desert clothes, go into the camp and talk to the male slave chained at the rocks in the camp's east side (the one by 3304,3027; the other male slaves just tell you to leave them alone). Offer to undo his chains for his clothes and pick the lock, trying again if it fails. Once he is free he trades at once: he takes your desert clothes and you are left wearing his slave clothes.",
+      "when": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/male-slave",
+        "name": "Male slave",
+        "x": 3304,
+        "y": 3027,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yeah, I'll give it another go.",
+        "Yes, I'll trade."
+      ],
+      "note": "Guards jail anyone not in slave clothes who stays near one, and the conversation is long: expect a spell in the jail. If a guard spots you picking the lock you go to jail and the slave counts as freed (stage 30).",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "slave-again",
+      "text": "Talk to the male slave by 3304,3027 again: his chains come off and he offers to trade clothes.",
+      "when": {
+        "stage": 30
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/male-slave",
+        "name": "Male slave",
+        "x": 3304,
+        "y": 3027,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'll trade."
+      ],
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "wear-slave",
+      "text": "Put the slave shirt, robe and boots back on (their Wear option in the inventory): in the camp only slave clothes keep the guards off you, and the mine door lets in only slaves.",
+      "when": {
+        "stage": [
+          40,
+          90
+        ],
+        "has": [
+          {
+            "item": "Slave shirt",
+            "id": 1844
+          },
+          {
+            "item": "Slave robe",
+            "id": 1845
+          },
+          {
+            "item": "Slave boots",
+            "id": 1846
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Slave shirt",
+              "id": 1844
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Slave shirt"
+      },
+      "items": [
+        {
+          "item": "Slave shirt",
+          "id": 1844
+        },
+        {
+          "item": "Slave robe",
+          "id": 1845
+        },
+        {
+          "item": "Slave boots",
+          "id": 1846
+        }
+      ],
+      "note": "Inventory items only: wear them where you are; wearing exactly the slave set inside the camp is allowed.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Slave shirt",
+            "id": 1844
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-slave-robe",
+      "text": "Put the slave shirt, robe and boots back on (their Wear option in the inventory): in the camp only slave clothes keep the guards off you, and the mine door lets in only slaves.",
+      "when": {
+        "stage": [
+          40,
+          90
+        ],
+        "has": [
+          {
+            "item": "Slave shirt",
+            "id": 1844
+          },
+          {
+            "item": "Slave robe",
+            "id": 1845
+          },
+          {
+            "item": "Slave boots",
+            "id": 1846
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Slave robe",
+              "id": 1845
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Slave robe"
+      },
+      "items": [
+        {
+          "item": "Slave shirt",
+          "id": 1844
+        },
+        {
+          "item": "Slave robe",
+          "id": 1845
+        },
+        {
+          "item": "Slave boots",
+          "id": 1846
+        }
+      ],
+      "note": "Inventory items only: wear them where you are; wearing exactly the slave set inside the camp is allowed.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-slave-boots",
+      "text": "Put the slave shirt, robe and boots back on (their Wear option in the inventory): in the camp only slave clothes keep the guards off you, and the mine door lets in only slaves.",
+      "when": {
+        "stage": [
+          40,
+          90
+        ],
+        "has": [
+          {
+            "item": "Slave shirt",
+            "id": 1844
+          },
+          {
+            "item": "Slave robe",
+            "id": 1845
+          },
+          {
+            "item": "Slave boots",
+            "id": 1846
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Slave boots",
+              "id": 1846
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Slave boots"
+      },
+      "items": [
+        {
+          "item": "Slave shirt",
+          "id": 1844
+        },
+        {
+          "item": "Slave robe",
+          "id": 1845
+        },
+        {
+          "item": "Slave boots",
+          "id": 1846
+        }
+      ],
+      "note": "Inventory items only: wear them where you are; wearing exactly the slave set inside the camp is allowed.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Slave boots",
+            "id": 1846
+          }
+        ]
+      }
+    },
+    {
+      "id": "trade",
+      "text": "Wearing the desert shirt, robe and boots, talk to the male slave by 3304,3027 and trade: he takes them and you are left wearing his slave clothes.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Slave robe",
+            "id": 1845
+          }
+        ],
+        "worn": [
+          {
+            "item": "Desert shirt",
+            "id": 1833
+          },
+          {
+            "item": "Desert robe",
+            "id": 1835
+          },
+          {
+            "item": "Desert boots",
+            "id": 1837
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/male-slave",
+        "name": "Male slave",
+        "x": 3304,
+        "y": 3027,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'll trade."
+      ]
+    },
+    {
+      "id": "guard-pineapple",
+      "text": "Wearing the slave clothes, talk to the guard by the mine cart driver in the camp's south-east corner and ask to mine somewhere else: he wants a Tenti pineapple.",
+      "when": {
+        "stage": 40,
+        "worn": [
+          {
+            "item": "Slave shirt",
+            "id": 1844
+          },
+          {
+            "item": "Slave robe",
+            "id": 1845
+          },
+          {
+            "item": "Slave boots",
+            "id": 1846
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/guard-level-45",
+        "name": "Guard",
+        "x": 3292,
+        "y": 3018,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Many guards share the name and wander; the right one answers \"Yeah, what do you want?\" (the others say \"What are you looking at?\"). He walks around the cart driver and the female slaves at the camp's south side; stand next to him before talking.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "shabim-key",
+      "text": "Go to the Bedabin Camp west of the mining camp and talk to Al Shabim: he wants the plans in Captain Siad's chest and gives you a copy of its key.",
+      "when": {
+        "stage": 50
+      },
+      "route": [
+        {
+          "text": "Leave the camp by its gate (from inside it opens without the key).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3274,
+                    3014,
+                    3305,
+                    3041,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3260,
+                    9408,
+                    3331,
+                    9472,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3280,
+                    3029,
+                    3295,
+                    3040,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/al-shabim",
+        "name": "Al Shabim",
+        "x": 3171,
+        "y": 3025,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 51
+      }
+    },
+    {
+      "id": "shabim-plans",
+      "text": "Bring the technical plans to Al Shabim and agree to make the weapon for him.",
+      "when": {
+        "stage": [
+          51,
+          53
+        ],
+        "has": [
+          {
+            "item": "Technical plans",
+            "id": 1850
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from Captain Siad's floor.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3290,
+            "y": 3036,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3280,
+                3029,
+                3295,
+                3040,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave the camp by its gate (from inside it opens without the key).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3274,
+                    3014,
+                    3305,
+                    3041,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3260,
+                    9408,
+                    3331,
+                    9472,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3280,
+                    3029,
+                    3295,
+                    3040,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/al-shabim",
+        "name": "Al Shabim",
+        "x": 3171,
+        "y": 3025,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 54
+      }
+    },
+    {
+      "id": "shabim-spare",
+      "kind": "recovery",
+      "text": "You have lost the Bedabin key: Al Shabim has a spare.",
+      "when": {
+        "stage": [
+          51,
+          53
+        ],
+        "lacks": [
+          {
+            "item": "Bedabin key",
+            "id": 1852
+          },
+          {
+            "item": "Technical plans",
+            "id": 1850
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from Captain Siad's floor.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3290,
+            "y": 3036,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3280,
+                3029,
+                3295,
+                3040,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Leave the camp by its gate (from inside it opens without the key).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3274,
+                    3014,
+                    3305,
+                    3041,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3260,
+                    9408,
+                    3331,
+                    9472,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3280,
+                    3029,
+                    3295,
+                    3040,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/al-shabim",
+        "name": "Al Shabim",
+        "x": 3171,
+        "y": 3025,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "bookcase",
+      "text": "In slave clothes, go back into the camp and up to Captain Siad's room on the first floor of the building by the jail; search his bookcase: books on sailing.",
+      "when": {
+        "stage": 51
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in the building by the jail to Captain Siad's floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3290,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3280,
+              3029,
+              3295,
+              3040,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3284,
+        "y": 3032,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 52
+      }
+    },
+    {
+      "id": "siad",
+      "text": "Talk to Captain Siad about his books and sailing until he is distracted.",
+      "when": {
+        "stage": 52
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in the building by the jail to Captain Siad's floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3290,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3280,
+              3029,
+              3295,
+              3040,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/captain-siad",
+        "name": "Captain Siad",
+        "x": 3291,
+        "y": 3032,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 53
+      }
+    },
+    {
+      "id": "chest",
+      "text": "While Captain Siad is distracted, open his chest with the Bedabin key and take the technical plans.",
+      "when": {
+        "stage": 53,
+        "lacks": [
+          {
+            "item": "Technical plans",
+            "id": 1850
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in the building by the jail to Captain Siad's floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3290,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3280,
+              3029,
+              3295,
+              3040,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 3292,
+        "y": 3033,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bedabin key",
+          "id": 1852
+        }
+      ]
+    },
+    {
+      "id": "shabim-dart",
+      "text": "Show Al Shabim the prototype dart: he takes it and the plans and gives you six bronze darts and a Tenti pineapple; you can now make darts.",
+      "when": {
+        "stage": 54,
+        "has": [
+          {
+            "item": "Prototype dart",
+            "id": 1849
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave the camp by its gate (from inside it opens without the key).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3274,
+                    3014,
+                    3305,
+                    3041,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3260,
+                    9408,
+                    3331,
+                    9472,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3280,
+                    3029,
+                    3295,
+                    3040,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk out of the anvil tent through its door.",
+          "target": {
+            "loc": "loc/tent-door-bedabin-camp",
+            "name": "Tent door",
+            "x": 3169,
+            "y": 3046,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3165,
+                3046,
+                3175,
+                3052,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/al-shabim",
+        "name": "Al Shabim",
+        "x": 3171,
+        "y": 3025,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "feathers",
+      "text": "Use the feathers on the prototype dart tip to make the prototype dart.",
+      "when": {
+        "stage": 54,
+        "has": [
+          {
+            "item": "Prototype dart tip",
+            "id": 1853
+          }
+        ]
+      },
+      "action": {
+        "use": "Feather",
+        "on": "Prototype dart tip"
+      },
+      "items": [
+        {
+          "item": "Feather",
+          "id": 314,
+          "count": 10
+        },
+        {
+          "item": "Prototype dart tip",
+          "id": 1853
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Prototype dart",
+            "id": 1849
+          }
+        ]
+      }
+    },
+    {
+      "id": "tent",
+      "text": "Talk to the Bedabin guard at the tent north of Al Shabim with the plans: he lets you in. Use a bronze bar on the experimental anvil inside and follow the plans to forge the prototype dart tip.",
+      "when": {
+        "stage": 54
+      },
+      "route": [
+        {
+          "text": "Leave the camp by its gate (from inside it opens without the key).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3274,
+                    3014,
+                    3305,
+                    3041,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3260,
+                    9408,
+                    3331,
+                    9472,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3280,
+                    3029,
+                    3295,
+                    3040,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Talk to the Bedabin guard with the technical plans in your inventory: he walks you into the tent.",
+          "target": {
+            "npc": "npc/bedabin-nomad-guard",
+            "name": "Bedabin Nomad Guard",
+            "x": 3170,
+            "y": 3045,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "area": [
+              3165,
+              3046,
+              3175,
+              3052,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/an-experimental-anvil",
+        "name": "An experimental anvil",
+        "x": 3171,
+        "y": 3048,
+        "z": 0
+      },
+      "action": {
+        "use": "Bronze bar"
+      },
+      "dialogue": [
+        "Yes. I'd like to try."
+      ],
+      "items": [
+        {
+          "item": "Technical plans",
+          "id": 1850
+        },
+        {
+          "item": "Bronze bar",
+          "id": 2349
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Prototype dart tip",
+            "id": 1853
+          }
+        ]
+      }
+    },
+    {
+      "id": "ana",
+      "text": "In slave clothes, go down into the mine, walk through the guarded cave to the north and find Ana among the slaves; talk to her.",
+      "when": {
+        "stage": 60
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the mine door entrance at the camp's north-east corner: wearing slave clothes, it takes you down into the mine.",
+          "target": {
+            "loc": "loc/mine-door-entrance-open-watch",
+            "name": "Mine door entrance",
+            "x": 3301,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9408,
+              3331,
+              9472,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk through the mine cave east of the entrance tunnel (the guards let only slaves through, and only from stage 60 on): you come out in the barrel loading room by the lift.",
+          "target": {
+            "loc": "loc/mine-cave",
+            "name": "Mine cave",
+            "x": 3281,
+            "y": 9415,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3284,
+                  9408,
+                  3310,
+                  9424,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3295,
+                  9425,
+                  3331,
+                  9472,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search the mine cart at the east end of the loading room and squeeze in (if you bang your head, try again): it carries you to the northern section where Ana works.",
+          "target": {
+            "loc": "loc/mine-cart",
+            "name": "Mine Cart",
+            "x": 3303,
+            "y": 9417,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, of course."
+          ],
+          "done": {
+            "area": [
+              3295,
+              9425,
+              3331,
+              9472,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/ana",
+        "name": "Ana",
+        "x": 3302,
+        "y": 9466,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The guard who wanted the pineapple lets anyone in slave clothes through the cave from this stage on; handing him the pineapple is not needed in this world.",
+      "expect": {
+        "stage": 61
+      }
+    },
+    {
+      "id": "ana-barrel",
+      "text": "Use the barrel on Ana: you squeeze her into it.",
+      "when": {
+        "stage": 61,
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 1841
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the mine door entrance at the camp's north-east corner: wearing slave clothes, it takes you down into the mine.",
+          "target": {
+            "loc": "loc/mine-door-entrance-open-watch",
+            "name": "Mine door entrance",
+            "x": 3301,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9408,
+              3331,
+              9472,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk through the mine cave east of the entrance tunnel (the guards let only slaves through, and only from stage 60 on): you come out in the barrel loading room by the lift.",
+          "target": {
+            "loc": "loc/mine-cave",
+            "name": "Mine cave",
+            "x": 3281,
+            "y": 9415,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3284,
+                  9408,
+                  3310,
+                  9424,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3295,
+                  9425,
+                  3331,
+                  9472,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search the mine cart at the east end of the loading room and squeeze in (if you bang your head, try again): it carries you to the northern section where Ana works.",
+          "target": {
+            "loc": "loc/mine-cart",
+            "name": "Mine Cart",
+            "x": 3303,
+            "y": 9417,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, of course."
+          ],
+          "done": {
+            "area": [
+              3295,
+              9425,
+              3331,
+              9472,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/ana",
+        "name": "Ana",
+        "x": 3302,
+        "y": 9466,
+        "z": 0
+      },
+      "action": {
+        "use": "Barrel"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      }
+    },
+    {
+      "id": "cart-ana",
+      "text": "Use Ana in the barrel on the mine cart at the end of the track: it carries her off to the barrel loading room.",
+      "when": {
+        "stage": 61,
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/mine-cart",
+        "name": "Mine cart",
+        "x": 3318,
+        "y": 9430,
+        "z": 0
+      },
+      "action": {
+        "use": "Ana in a barrel"
+      },
+      "note": "Do not leave the mine or teleport with Ana: the guards find her and jail you.",
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "barrel",
+      "text": "Back in the loading room, search one of the empty mining barrels and take a barrel (an empty one, not the full barrels of rocks).",
+      "when": {
+        "stage": 61,
+        "lacks": [
+          {
+            "item": "Barrel",
+            "id": 1841
+          },
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the mine door entrance at the camp's north-east corner: wearing slave clothes, it takes you down into the mine.",
+          "target": {
+            "loc": "loc/mine-door-entrance-open-watch",
+            "name": "Mine door entrance",
+            "x": 3301,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9408,
+              3331,
+              9472,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk through the mine cave east of the entrance tunnel (the guards let only slaves through, and only from stage 60 on): you come out in the barrel loading room by the lift.",
+          "target": {
+            "loc": "loc/mine-cave",
+            "name": "Mine cave",
+            "x": 3281,
+            "y": 9415,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3284,
+                  9408,
+                  3310,
+                  9424,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3295,
+                  9425,
+                  3331,
+                  9472,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search the mine cart at the end of the track in the northern section and squeeze in: it carries you back to the loading room.",
+          "target": {
+            "loc": "loc/mine-cart",
+            "name": "Mine Cart",
+            "x": 3318,
+            "y": 9430,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, of course."
+          ],
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                9425,
+                3331,
+                9472,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/barrel-look-in-search-2681",
+        "name": "Barrel",
+        "x": 3303,
+        "y": 9418,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yeah, cool!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 1841
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-ana",
+      "text": "Ride the mine cart back to the loading room and search the empty barrels by the lift: you find Ana. You cannot ride the cart with her, so this is done in the loading room.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the camp gate with the metal key (from outside it needs the key; from inside it opens freely).",
+          "target": {
+            "loc": "loc/gate-open-search",
+            "name": "Gate",
+            "x": 3273,
+            "y": 3028,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "items": [
+            {
+              "item": "Metal key",
+              "id": 1839
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3274,
+                  3014,
+                  3305,
+                  3041,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9408,
+                  3331,
+                  9472,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3280,
+                  3029,
+                  3295,
+                  3040,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the mine door entrance at the camp's north-east corner: wearing slave clothes, it takes you down into the mine.",
+          "target": {
+            "loc": "loc/mine-door-entrance-open-watch",
+            "name": "Mine door entrance",
+            "x": 3301,
+            "y": 3036,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3260,
+              9408,
+              3331,
+              9472,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk through the mine cave east of the entrance tunnel (the guards let only slaves through, and only from stage 60 on): you come out in the barrel loading room by the lift.",
+          "target": {
+            "loc": "loc/mine-cave",
+            "name": "Mine cave",
+            "x": 3281,
+            "y": 9415,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3284,
+                  9408,
+                  3310,
+                  9424,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3295,
+                  9425,
+                  3331,
+                  9472,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search the mine cart at the end of the track in the northern section and squeeze in: it carries you back to the loading room.",
+          "target": {
+            "loc": "loc/mine-cart",
+            "name": "Mine Cart",
+            "x": 3318,
+            "y": 9430,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, of course."
+          ],
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                9425,
+                3331,
+                9472,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/barrel-look-in-search-2681",
+        "name": "Barrel",
+        "x": 3290,
+        "y": 9422,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      }
+    },
+    {
+      "id": "lift",
+      "text": "Use Ana in the barrel on the lift: the guard there helps you load it, and it waits for someone to work the winch up top.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/winch-bucket",
+        "name": "Winch bucket",
+        "x": 3292,
+        "y": 9423,
+        "z": 0
+      },
+      "action": {
+        "use": "Ana in a barrel"
+      },
+      "expect": {
+        "stage": 71
+      }
+    },
+    {
+      "id": "winch",
+      "text": "Go back up to the surface and operate the winch at the camp's west side: Ana's barrel comes up.",
+      "when": {
+        "stage": 71
+      },
+      "route": [
+        {
+          "text": "Search the mine cart at the end of the track in the northern section and squeeze in: it carries you back to the loading room.",
+          "target": {
+            "loc": "loc/mine-cart",
+            "name": "Mine Cart",
+            "x": 3318,
+            "y": 9430,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, of course."
+          ],
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                9425,
+                3331,
+                9472,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk back west through the mine cave to the entrance tunnel.",
+          "target": {
+            "loc": "loc/mine-cave",
+            "name": "Mine cave",
+            "x": 3283,
+            "y": 9415,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk through"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3284,
+                    9408,
+                    3310,
+                    9424,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    9425,
+                    3331,
+                    9472,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the mine door to go back up.",
+          "target": {
+            "loc": "loc/mine-door-entrance-open",
+            "name": "Mine door entrance",
+            "x": 3278,
+            "y": 9426,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3260,
+                9408,
+                3331,
+                9472,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/winch-desert-mining-camp",
+        "name": "Winch",
+        "x": 3279,
+        "y": 3017,
+        "z": 0
+      },
+      "action": {
+        "option": "Operate"
+      },
+      "expect": {
+        "stage": 72
+      }
+    },
+    {
+      "id": "surface-barrel",
+      "text": "Search the barrel beside the winch: you pick up Ana in her barrel.",
+      "when": {
+        "stage": 72,
+        "lacks": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/barrel-look-in-search",
+        "name": "Barrel",
+        "x": 3278,
+        "y": 3017,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      }
+    },
+    {
+      "id": "wooden-cart",
+      "text": "Use Ana in the barrel on the wooden cart near the cart driver.",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/wooden-cart",
+        "name": "Wooden cart",
+        "x": 3287,
+        "y": 3023,
+        "z": 0
+      },
+      "action": {
+        "use": "Ana in a barrel"
+      },
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "driver",
+      "text": "Talk to the mine cart driver: the jokes run by themselves, then pay him 100 coins to take the cart out.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "npc": "npc/mine-cart-driver",
+        "name": "Mine cart driver",
+        "x": 3288,
+        "y": 3022,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 100
+        }
+      ],
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "ride",
+      "text": "Search the wooden cart and get on: it carries you and Ana out past the gates.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "loc": "loc/wooden-cart",
+        "name": "Wooden cart",
+        "x": 3287,
+        "y": 3023,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I'll get on."
+      ],
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "irena",
+      "text": "Take Ana in her barrel to Irena by the Shantay Pass. Do not teleport with her.",
+      "when": {
+        "stage": 95,
+        "has": [
+          {
+            "item": "Ana in a barrel",
+            "id": 1842
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/irena",
+        "name": "Irena",
+        "x": 3304,
+        "y": 3108,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 98
+      }
+    },
+    {
+      "id": "reward",
+      "text": "Talk to Irena for your reward: pick two of Fletching, Agility, Smithing and Thieving for 4,650 experience each (before the world's experience multiplier). The game asks twice from the same list, so picking the same skill both times gives that skill 9,300.",
+      "when": {
+        "stage": 98
+      },
+      "target": {
+        "npc": "npc/irena",
+        "name": "Irena",
+        "x": 3304,
+        "y": 3108,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Fletching.",
+        "Agility.",
+        "Smithing.",
+        "Thieving."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

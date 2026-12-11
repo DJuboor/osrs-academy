@@ -1,0 +1,35 @@
+{{Academy note|The fishing ferret room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''fishing ferret''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* An '''island''' of seven by seven squares, some of them tiles and some holes.
+* A '''ferret''' sits on one corner of the island, and a '''pressure plate''' lies on the corner opposite.
+* A '''fishing spot''' and a '''fire''' stand off the island.
+
+== Solving it ==
+# ''Fish'' at the fishing spot (Fishing). Each catch is one '''raw vile fish''' and takes a fly fishing rod and one feather. The rod on your [[Toolbelt]] counts; the Smuggler in the start room sells rods and feathers.
+# Use a raw vile fish on the fire (Cooking) to make a '''vile fish'''. It never burns.
+# Use a vile fish on a tile of the island, or on the plate (Ranged): "You throw the fish." It lands there.
+# The ferret goes to the fish in the order they were thrown, one square a tick: diagonally first, until it is in line with the fish, then straight. It eats the fish, then sets off for the next.
+# Lay a trail of fish that takes it round the holes and throw the last one onto the pressure plate: "You hear a click as the ferret steps on the pressure plate. All the doors in the room are now unlocked."
+* Plan each leg from where the last fish lies: the ferret always cuts the corner first, so a fish straight along a row or column from the one before gives the surest path.
+* You can throw several fish before the ferret moves off; it takes them one after another.
+
+== What can go wrong ==
+* If the ferret's way crosses a hole it falls in, comes back on its starting corner, and every fish lying on the island is lost. Fish again and lay the trail anew.
+* Nothing in the room hurts you.
+* Once the room is solved fish can no longer be thrown: "I know it smells, but littering is wrong!"
+
+== Skills and experience ==
+* '''Fishing''' to catch, '''Cooking''' to cook and '''Ranged''' to throw: "You need a Ranged level of ... to throw a vile fish."
+* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* Fishing and Cooking each pay for their first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is. Throwing gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Hunter ferret]], [[Coloured ferrets]], [[Pondskaters]], [[Fremennik camp]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

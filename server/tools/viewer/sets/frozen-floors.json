@@ -1,0 +1,1284 @@
+{
+ "outfits": [
+  {
+   "name": "luminescent_icefiend",
+   "label": "Luminescent icefiend",
+   "kits": [],
+   "items": [],
+   "models": [
+    90101
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12222
+    },
+    {
+     "name": "walk",
+     "seq": 12221
+    },
+    {
+     "name": "attack",
+     "seq": 12306
+    },
+    {
+     "name": "block",
+     "seq": 12304
+    },
+    {
+     "name": "death",
+     "seq": 12305
+    },
+    {
+     "name": "ice block",
+     "seq": 12307,
+     "spot": {
+      "model": 91648,
+      "seq": 12353,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "breaks out",
+     "seq": 12308
+    }
+   ]
+  },
+  {
+   "name": "plane-freezer_lakhrahnaz",
+   "label": "Plane-freezer Lakhrahnaz",
+   "kits": [],
+   "items": [],
+   "models": [
+    90102
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12223
+    },
+    {
+     "name": "walk",
+     "seq": 12224
+    },
+    {
+     "name": "attack",
+     "seq": 12313
+    },
+    {
+     "name": "block",
+     "seq": 12311
+    },
+    {
+     "name": "death",
+     "seq": 12314
+    },
+    {
+     "name": "ranged and volley",
+     "seq": 12317,
+     "spot": {
+      "model": 91655,
+      "seq": 12363,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "push",
+     "seq": 12318
+    }
+   ]
+  },
+  {
+   "name": "gluttonous_behemoth",
+   "label": "Gluttonous behemoth",
+   "kits": [],
+   "items": [],
+   "models": [
+    90103
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 12225
+    },
+    {
+     "name": "attack",
+     "seq": 12325
+    },
+    {
+     "name": "block",
+     "seq": 12322
+    },
+    {
+     "name": "death",
+     "seq": 12321
+    },
+    {
+     "name": "magic",
+     "seq": 12325
+    },
+    {
+     "name": "ranged",
+     "seq": 12327
+    },
+    {
+     "name": "eat",
+     "seq": 12326
+    }
+   ]
+  },
+  {
+   "name": "astea_frostweb",
+   "label": "Astea Frostweb",
+   "kits": [],
+   "items": [],
+   "models": [
+    90104
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 711
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "tokash_the_bloodchiller",
+   "label": "To'Kash the Bloodchiller",
+   "kits": [],
+   "items": [],
+   "models": [
+    90105
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12231
+    },
+    {
+     "name": "walk",
+     "seq": 12232
+    },
+    {
+     "name": "attack",
+     "seq": 12334
+    },
+    {
+     "name": "block",
+     "seq": 12335
+    },
+    {
+     "name": "death",
+     "seq": 12342
+    },
+    {
+     "name": "magic",
+     "seq": 12338
+    },
+    {
+     "name": "DEEP FREEZE",
+     "seq": 12329,
+     "spot": {
+      "model": 91651,
+      "seq": 12358,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "icy_bones",
+   "label": "Icy Bones",
+   "kits": [],
+   "items": [],
+   "models": [
+    90106
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12233
+    },
+    {
+     "name": "walk",
+     "seq": 12234
+    },
+    {
+     "name": "attack",
+     "seq": 12346
+    },
+    {
+     "name": "block",
+     "seq": 12347
+    },
+    {
+     "name": "death",
+     "seq": 12344
+    },
+    {
+     "name": "spikes slam",
+     "seq": 12345,
+     "spot": {
+      "model": 91661,
+      "seq": 12370,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "freeze cast",
+     "seq": 12346,
+     "spot": {
+      "model": 91659,
+      "seq": 12368,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ice_spider",
+   "label": "Ice spider",
+   "kits": [],
+   "items": [],
+   "models": [
+    90107
+   ],
+   "recol": {
+    "34930": 35954
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12235
+    },
+    {
+     "name": "walk",
+     "seq": 12236
+    },
+    {
+     "name": "attack",
+     "seq": 12280
+    },
+    {
+     "name": "block",
+     "seq": 12281
+    },
+    {
+     "name": "death",
+     "seq": 12282
+    }
+   ]
+  },
+  {
+   "name": "icefiend",
+   "label": "Icefiend",
+   "kits": [],
+   "items": [],
+   "models": [
+    90108
+   ],
+   "recol": {
+    "114": 36146
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12237
+    },
+    {
+     "name": "walk",
+     "seq": 12238
+    },
+    {
+     "name": "attack",
+     "seq": 12295
+    },
+    {
+     "name": "block",
+     "seq": 12296
+    },
+    {
+     "name": "death",
+     "seq": 12297
+    }
+   ]
+  },
+  {
+   "name": "ice_warrior",
+   "label": "Ice warrior",
+   "kits": [],
+   "items": [],
+   "models": [
+    213,
+    306,
+    164,
+    176,
+    268,
+    184,
+    511
+   ],
+   "recol": {
+    "12": 36274,
+    "24": 36274,
+    "41": 36274,
+    "57": 36274,
+    "61": 36274,
+    "4550": 36274,
+    "8741": 36274,
+    "43072": 36274
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12239
+    },
+    {
+     "name": "walk",
+     "seq": 841
+    },
+    {
+     "name": "attack",
+     "seq": 12286
+    },
+    {
+     "name": "block",
+     "seq": 12287
+    },
+    {
+     "name": "death",
+     "seq": 12288
+    }
+   ]
+  },
+  {
+   "name": "forgotten_warrior",
+   "label": "Forgotten warrior",
+   "kits": [],
+   "items": [],
+   "models": [
+    90109,
+    90110,
+    90111,
+    90112,
+    90113,
+    90114,
+    90115
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 12273
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "forgotten_ranger",
+   "label": "Forgotten ranger",
+   "kits": [],
+   "items": [],
+   "models": [
+    90200,
+    90201,
+    90202,
+    90203,
+    90204,
+    90205,
+    90206
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 12276
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "ice_elemental",
+   "label": "Ice elemental",
+   "kits": [],
+   "items": [],
+   "models": [
+    90363
+   ],
+   "recol": {
+    "37056": 36032,
+    "37060": 36036,
+    "38072": 36024,
+    "38075": 36027,
+    "38076": 36028,
+    "38082": 36034,
+    "38182": 36134,
+    "38184": 36136,
+    "38189": 36141,
+    "38194": 36146,
+    "38197": 36149,
+    "38199": 36151,
+    "38200": 36152,
+    "38204": 36156,
+    "38207": 36159,
+    "38209": 36161,
+    "38210": 36162,
+    "38212": 36164,
+    "38214": 36166,
+    "38219": 36171,
+    "38220": 36172,
+    "38224": 36176,
+    "38229": 36181,
+    "38234": 36186,
+    "38978": 35906,
+    "39085": 36013,
+    "39093": 36021,
+    "39100": 36028,
+    "39103": 36031,
+    "39105": 36033,
+    "39108": 36036,
+    "39110": 36038,
+    "39115": 36043,
+    "39116": 36044,
+    "39120": 36048,
+    "39125": 36053,
+    "39130": 36058
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12253
+    },
+    {
+     "name": "walk",
+     "seq": 12254
+    },
+    {
+     "name": "attack",
+     "seq": 12298
+    },
+    {
+     "name": "block",
+     "seq": 12299
+    },
+    {
+     "name": "death",
+     "seq": 12300
+    }
+   ]
+  },
+  {
+   "name": "giant_rat",
+   "label": "Giant rat",
+   "kits": [],
+   "items": [],
+   "models": [
+    18891,
+    18889,
+    18894
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12255
+    },
+    {
+     "name": "walk",
+     "seq": 12256
+    },
+    {
+     "name": "attack",
+     "seq": 12277
+    },
+    {
+     "name": "block",
+     "seq": 12278
+    },
+    {
+     "name": "death",
+     "seq": 12279
+    }
+   ]
+  },
+  {
+   "name": "forgotten_mage",
+   "label": "Forgotten mage",
+   "kits": [],
+   "items": [],
+   "models": [
+    90423,
+    90424,
+    90425,
+    90426,
+    90427,
+    90428
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 711
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "hydra",
+   "label": "Hydra",
+   "kits": [],
+   "items": [],
+   "models": [
+    30497
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 7938
+    },
+    {
+     "name": "walk",
+     "seq": 7941
+    },
+    {
+     "name": "attack",
+     "seq": 7935
+    },
+    {
+     "name": "block",
+     "seq": 7936
+    },
+    {
+     "name": "death",
+     "seq": 12294
+    }
+   ]
+  },
+  {
+   "name": "ice_giant",
+   "label": "Ice giant",
+   "kits": [],
+   "items": [],
+   "models": [
+    90489,
+    90490
+   ],
+   "recol": {
+    "34930": 35954
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 4670
+    },
+    {
+     "name": "walk",
+     "seq": 4669
+    },
+    {
+     "name": "attack",
+     "seq": 4672
+    },
+    {
+     "name": "block",
+     "seq": 4671
+    },
+    {
+     "name": "death",
+     "seq": 4673
+    }
+   ]
+  },
+  {
+   "name": "frost_dragon",
+   "label": "Frost dragon",
+   "kits": [],
+   "items": [],
+   "models": [
+    90491,
+    90492
+   ],
+   "recol": {
+    "404": 36161,
+    "396": 36153
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12258
+    },
+    {
+     "name": "walk",
+     "seq": 12257
+    },
+    {
+     "name": "attack",
+     "seq": 12291
+    },
+    {
+     "name": "block",
+     "seq": 12292
+    },
+    {
+     "name": "death",
+     "seq": 12293
+    }
+   ]
+  },
+  {
+   "name": "ice_troll",
+   "label": "Ice troll",
+   "kits": [],
+   "items": [],
+   "models": [
+    90496,
+    90497,
+    90498,
+    90499
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12259
+    },
+    {
+     "name": "walk",
+     "seq": 12260
+    },
+    {
+     "name": "attack",
+     "seq": 12283
+    },
+    {
+     "name": "block",
+     "seq": 12284
+    },
+    {
+     "name": "death",
+     "seq": 12285
+    }
+   ]
+  },
+  {
+   "name": "thrower_troll",
+   "label": "Thrower troll",
+   "kits": [],
+   "items": [],
+   "models": [
+    90503,
+    90504,
+    90498,
+    90505
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12259
+    },
+    {
+     "name": "walk",
+     "seq": 12260
+    },
+    {
+     "name": "attack",
+     "seq": 12289
+    },
+    {
+     "name": "block",
+     "seq": 12290
+    },
+    {
+     "name": "death",
+     "seq": 12285
+    }
+   ]
+  },
+  {
+   "name": "mysterious_shade",
+   "label": "Mysterious shade",
+   "kits": [],
+   "items": [],
+   "models": [
+    90506
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12263
+    },
+    {
+     "name": "walk",
+     "seq": 12263
+    },
+    {
+     "name": "attack",
+     "seq": 12301
+    },
+    {
+     "name": "block",
+     "seq": 12302
+    },
+    {
+     "name": "death",
+     "seq": 12303
+    }
+   ]
+  },
+  {
+   "name": "protomastyx",
+   "label": "Protomastyx",
+   "kits": [],
+   "items": [],
+   "models": [
+    90604
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12269
+    },
+    {
+     "name": "walk",
+     "seq": 12270
+    },
+    {
+     "name": "attack",
+     "seq": 12455
+    },
+    {
+     "name": "block",
+     "seq": 12456
+    },
+    {
+     "name": "death",
+     "seq": 12459
+    },
+    {
+     "name": "into the trap",
+     "seq": 12457
+    },
+    {
+     "name": "falls in the trap",
+     "seq": 12458
+    },
+    {
+     "name": "in and back out",
+     "seq": 12460
+    },
+    {
+     "name": "lies still",
+     "seq": 12461
+    }
+   ]
+  },
+  {
+   "name": "spot_2524",
+   "label": "Effect: icefiend: ice block",
+   "kits": [],
+   "items": [],
+   "models": [
+    91648
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12353
+    }
+   ]
+  },
+  {
+   "name": "spot_2525",
+   "label": "Effect: icefiend: falling icicle",
+   "kits": [],
+   "items": [],
+   "models": [
+    91648
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12354
+    }
+   ]
+  },
+  {
+   "name": "spot_2529",
+   "label": "Effect: icefiend: magic shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91649
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12355
+    }
+   ]
+  },
+  {
+   "name": "spot_2530",
+   "label": "Effect: icefiend: ranged shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91648
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12356
+    }
+   ]
+  },
+  {
+   "name": "spot_2531",
+   "label": "Effect: icefiend: ranged hit",
+   "kits": [],
+   "items": [],
+   "models": [
+    91650
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12357
+    }
+   ]
+  },
+  {
+   "name": "spot_2544",
+   "label": "Effect: To'Kash: DEEP FREEZE",
+   "kits": [],
+   "items": [],
+   "models": [
+    91651
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12358
+    }
+   ]
+  },
+  {
+   "name": "spot_2545",
+   "label": "Effect: To'Kash: ice on a player",
+   "kits": [],
+   "items": [],
+   "models": [
+    91652
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12359
+    }
+   ]
+  },
+  {
+   "name": "spot_2546",
+   "label": "Effect: To'Kash: magic bolt",
+   "kits": [],
+   "items": [],
+   "models": [
+    91653
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12360
+    }
+   ]
+  },
+  {
+   "name": "spot_2548",
+   "label": "Effect: To'Kash: ice shatters on the player",
+   "kits": [],
+   "items": [],
+   "models": [
+    90630
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12361
+    }
+   ]
+  },
+  {
+   "name": "spot_2549",
+   "label": "Effect: To'Kash: shatter on him",
+   "kits": [],
+   "items": [],
+   "models": [
+    91654
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12362
+    }
+   ]
+  },
+  {
+   "name": "spot_2574",
+   "label": "Effect: Lakhrahnaz: ranged cast",
+   "kits": [],
+   "items": [],
+   "models": [
+    91655
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12363
+    }
+   ]
+  },
+  {
+   "name": "spot_2575",
+   "label": "Effect: Lakhrahnaz: ranged shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91655
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12364
+    }
+   ]
+  },
+  {
+   "name": "spot_2576",
+   "label": "Effect: Lakhrahnaz: ranged hit",
+   "kits": [],
+   "items": [],
+   "models": [
+    91656
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12365
+    }
+   ]
+  },
+  {
+   "name": "spot_2577",
+   "label": "Effect: Lakhrahnaz: volley shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91657
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12366
+    }
+   ]
+  },
+  {
+   "name": "spot_2578",
+   "label": "Effect: Lakhrahnaz: volley hit",
+   "kits": [],
+   "items": [],
+   "models": [
+    91658
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12367
+    }
+   ]
+  },
+  {
+   "name": "spot_2594",
+   "label": "Effect: Icy Bones: freeze cast",
+   "kits": [],
+   "items": [],
+   "models": [
+    91659
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12368
+    }
+   ]
+  },
+  {
+   "name": "spot_2595",
+   "label": "Effect: Icy Bones: freeze shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91660
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12369
+    }
+   ]
+  },
+  {
+   "name": "spot_2596",
+   "label": "Effect: Icy Bones: spikes",
+   "kits": [],
+   "items": [],
+   "models": [
+    91661
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12370
+    }
+   ]
+  },
+  {
+   "name": "spot_2597",
+   "label": "Effect: Icy Bones: frozen",
+   "kits": [],
+   "items": [],
+   "models": [
+    91662
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12371
+    }
+   ]
+  },
+  {
+   "name": "spot_2610",
+   "label": "Effect: behemoth: ranged shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91648
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12372
+    }
+   ]
+  },
+  {
+   "name": "spot_2611",
+   "label": "Effect: behemoth: ranged hit",
+   "kits": [],
+   "items": [],
+   "models": [
+    91648
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12373
+    }
+   ]
+  },
+  {
+   "name": "spot_2612",
+   "label": "Effect: behemoth: magic shot",
+   "kits": [],
+   "items": [],
+   "models": [
+    91663
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12374
+    }
+   ]
+  },
+  {
+   "name": "spot_2613",
+   "label": "Effect: behemoth: magic hit",
+   "kits": [],
+   "items": [],
+   "models": [
+    91663
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "play",
+     "seq": 12375
+    }
+   ]
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's Frozen floors: monsters, bosses and the bosses' effects",
+  "outfitSources": {
+   "luminescent_icefiend": [
+    "src/luminescent_icefiend.png"
+   ],
+   "plane-freezer_lakhrahnaz": [
+    "src/plane-freezer_lakhrahnaz.png"
+   ],
+   "gluttonous_behemoth": [
+    "src/gluttonous_behemoth.png"
+   ],
+   "astea_frostweb": [
+    "src/astea_frostweb.png"
+   ],
+   "tokash_the_bloodchiller": [
+    "src/tokash_the_bloodchiller.png"
+   ],
+   "icy_bones": [
+    "src/icy_bones.png"
+   ],
+   "ice_spider": [
+    "src/ice_spider.png"
+   ],
+   "icefiend": [
+    "src/icefiend.png"
+   ],
+   "ice_warrior": [
+    "src/ice_warrior.png"
+   ],
+   "forgotten_warrior": [
+    "src/forgotten_warrior.png"
+   ],
+   "forgotten_ranger": [
+    "src/forgotten_ranger.png"
+   ],
+   "ice_elemental": [
+    "src/ice_elemental.png"
+   ],
+   "giant_rat": [
+    "src/giant_rat.png"
+   ],
+   "forgotten_mage": [
+    "src/forgotten_mage.png"
+   ],
+   "hydra": [
+    "src/hydra.png"
+   ],
+   "ice_giant": [
+    "src/ice_giant.png"
+   ],
+   "frost_dragon": [
+    "src/frost_dragon.png"
+   ],
+   "ice_troll": [
+    "src/ice_troll.png"
+   ],
+   "thrower_troll": [
+    "src/thrower_troll.png"
+   ],
+   "mysterious_shade": [
+    "src/mysterious_shade.png"
+   ]
+  }
+ }
+}

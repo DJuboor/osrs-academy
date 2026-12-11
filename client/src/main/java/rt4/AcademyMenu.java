@@ -1,0 +1,426 @@
+package rt4;
+
+/**
+ * academy: menu entry swapping. The client sorts the menu so that its last entry is the left click; after that sort,
+ * the rules here may move another entry of the same target to the end:
+ *  - the bank's quantity mode (AcademyBank);
+ *  - in a house's building mode, the hovered hotspot's Build or furniture's Remove (AcademyHouseOptions);
+ *  - a swap of this client's: Shift + right-click adds RuneLite's "Swap left-click" for the target under the cursor, a
+ *    sub-menu of its options (a sub-menu's children under its name: a cape's Teleport places) and Reset once one is
+ *    set; the choice is kept in menu-swaps.txt beside the jar (a target name, a tab, the op), as RuneLite's menu entry
+ *    swapper does, and with the player's settings on the world (AcademySync), so the phone has the desktop's; a swap chosen on a player is every player's (ANY_PLAYER), as RuneLite's is every NPC's of that type;
+ *  - otherwise, as OSRS's defaults, Bank and Exchange before Talk-to (bankers, Grand Exchange clerks), and Trade
+ *    before Talk-to so a shopkeeper's left click opens the shop (a setting).
+ */
+public final class AcademyMenu {
+	/** The action of the client's own entries (Swap left-click's choices, Drop all); above 1000 so the sort keeps them low in the menu. */
+	public static final short ACTION = 1500;
+	static final String SWAP = "Swap left-click", RESET = "Reset";
+	/** The full op each Swap left-click child chooses while the Shift menu is open (its key - 1 indexes this; Reset's is null). */
+	static final java.util.List<String> choices = new java.util.ArrayList<>();
+	/** The target every player's swap is kept under: Pickpocket chosen on one opponent is the left click on them all. */
+	private static final String ANY_PLAYER = "(any player)";
+	private static final java.io.File FILE = new java.io.File("menu-swaps.txt");
+	private static java.util.Map<String, String> swaps;
+	/** All Settings: Trade before Talk-to; Shift + right-click lists Swap entries. */
+	public static boolean tradeFirst = true, shiftSwaps = true;
+
+	private static final JagString RUN_ON = JagString.of("Turn run mode on"), RUN_OFF = JagString.of("Turn run mode off"), TOGGLE_RUN = JagString.of("Toggle Run");
+
+	/** The run orb's "Turn run mode on" / "off" read "Toggle Run", as OSRS's. */
+	static void renameRunOrb() {
+		for (int i = 0; i < MiniMenu.size; i++) {
+			if (MiniMenu.ops[i] != null && (MiniMenu.ops[i].equalsIgnoreCase(RUN_ON) || MiniMenu.ops[i].equalsIgnoreCase(RUN_OFF))) {
+				MiniMenu.ops[i] = TOGGLE_RUN;
+			}
+		}
+	}
+
+	/** Called after every MiniMenu.sort. */
+	public static void apply() {
+		renameRunOrb();
+		AcademySubmenu.fold(); // "Teleport>Rimmington" entries under one "Teleport" entry
+		if (MiniMenu.size < 2) {
+			if (!Cs1ScriptRunner.isMenuOpen) {
+				AcademyWiki.lookupMenu();
+			}
+			AcademyDriver.menuBuilt();
+			return;
+		}
+		AcademyBank.swapQuantity();
+		AcademyFamiliar.swapQuantity(); // academy: the familiar pane's quantity
+		AcademySummoningOrb.menu(); // the summoning orb's chosen left click
+		AcademyRunePouchWindow.swapQuantity();
+		AcademySeedVault.swapQuantity();
+		AcademyHouseOptions.firstOption(); // in building mode, Build and Remove are the house's left clicks
+		swapLeftClick();
+		if (!Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) {
+			AcademyDropAll.addEntry(); // academy: Drop all, above the Swap entries
+			if (shiftSwaps) {
+				addSwapEntries();
+			}
+		}
+		if (!Cs1ScriptRunner.isMenuOpen) {
+			AcademyWiki.lookupMenu();
+		}
+		AcademyCopilot.menu();
+		AcademySettings.menu();
+		AcademyXpSetup.menu();
+		AcademyChat.menu();
+		AcademyTests.menu();
+		AcademyQuestingOrb.menu();
+		AcademySubmenu.overflow(GameShell.canvasHeight); // a menu taller than the screen: its lowest rows under More options
+		AcademyDriver.menuBuilt();
+	}
+
+	/** The left click: the top entry's target's swap, else OSRS's defaults, promoted to the top. */
+	static void swapLeftClick() {
+		int top = MiniMenu.size - 1;
+		String target = target(top);
+		if (!target.isEmpty() && MiniMenu.actions[top] != ACTION) {
+			String chosen = swaps().get(target);
+			if (chosen != null && AcademySubmenu.separator(chosen) > 0 && !Cs1ScriptRunner.isMenuOpen) {
+				// a child of a folded group (the construction cape's Teleport>Home): its own entry on top, one click
+				AcademySubmenu.unfold(chosen, MiniMenu.opBases[top]);
+				return;
+			}
+			int i = chosen != null ? find(chosen, top) : MiniMenu.ops[top].toString().equals("Talk-to") ? talkToSwap(top) : AcademyFairyRing.lastDestinationEntry(top);
+			if (i >= 0) {
+				promote(i);
+			}
+		}
+	}
+
+	/** For a Talk-to left click: the target's Bank, Exchange, or (with the setting) Trade entry, or -1. */
+	private static int talkToSwap(int top) {
+		int i = find("Bank", top);
+		if (i < 0) {
+			i = find("Exchange", top);
+		}
+		if (i < 0 && tradeFirst) {
+			i = find("Trade", top);
+		}
+		return i;
+	}
+
+	/** The entry of the top entry's target with this op, or -1. */
+	private static int find(String op, int top) {
+		for (int i = top - 1; i >= 0; i--) {
+			if (String.valueOf(MiniMenu.opBases[i]).equals(String.valueOf(MiniMenu.opBases[top]))) {
+				if (MiniMenu.ops[i].toString().equalsIgnoreCase(op)) {
+					return i;
+				}
+			}
+		}
+		return -1;
+	}
+
+	/** An entry's target as a swap names it: no colours, no combat level; ANY_PLAYER for a player. */
+	private static String target(int i) {
+		return MiniMenu.opBases[i] == null ? "" : target(MiniMenu.opBases[i].toString());
+	}
+
+	private static String target(String base) {
+		String name = name(base);
+		return !name.isEmpty() && isPlayer(base) ? ANY_PLAYER : name;
+	}
+
+	/** Whether a target's text is a player's: one of the menu's player options (MiniMenu.addPlayerEntries) has it. */
+	private static boolean isPlayer(String base) {
+		for (int i = 0; i < MiniMenu.size; i++) {
+			int action = MiniMenu.actions[i] >= 2000 ? MiniMenu.actions[i] - 2000 : MiniMenu.actions[i];
+			for (short code : MiniMenu.PLAYER_OPTION_ACTION_CODES) {
+				if (action == code && base.equals(String.valueOf(MiniMenu.opBases[i]))) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static String name(String base) {
+		return base.replaceAll("<[^>]*>", "").replaceAll("\\s*\\(level[^)]*\\)", "").trim().toLowerCase();
+	}
+
+	/**
+	 * Shift held: below the menu, for each target in it, RuneLite's Swap left-click: a sub-menu of its options and Reset
+	 * once one is set. A folded group's children (the Max cape's Teleport places) are listed under the group's name, so
+	 * each can be the left click; the plain options and Reset come first, as a header holds what follows it.
+	 */
+	static void addSwapEntries() {
+		choices.clear();
+		// by target text (JagString compares by identity): the target's text as drawn, then its ops
+		java.util.LinkedHashMap<String, java.util.List<String>> targets = new java.util.LinkedHashMap<>();
+		java.util.Map<String, JagString> bases = new java.util.HashMap<>();
+		for (int i = MiniMenu.size - 1; i >= 0; i--) {
+			JagString base = MiniMenu.opBases[i];
+			if (base == null || MiniMenu.actions[i] == ACTION || MiniMenu.actions[i] == AcademyRuneLiteClient.ACTION || target(i).isEmpty()) { // not RuneLite plugins' rows
+				continue;
+			}
+			String op = MiniMenu.ops[i].toString();
+			java.util.List<String> ops = targets.computeIfAbsent(base.toString(), k -> new java.util.ArrayList<>());
+			bases.putIfAbsent(base.toString(), base);
+			if (AcademySubmenu.group(i)) {
+				// a folded group (a cape's "Teleport"): each child can be the left click, by its full op ("Teleport>Home")
+				for (String child : AcademySubmenu.childOps(i)) {
+					if (!ops.contains(child)) {
+						ops.add(child);
+					}
+				}
+			} else if (!op.equals("Examine") && !ops.contains(op)) {
+				ops.add(op);
+			}
+		}
+		for (java.util.Map.Entry<String, java.util.List<String>> e : targets.entrySet()) {
+			boolean set = swaps().containsKey(target(e.getKey()));
+			java.util.List<String> ops = e.getValue().size() > 1 ? e.getValue() : java.util.Collections.emptyList();
+			if (ops.isEmpty() && !set) {
+				continue;
+			}
+			java.util.List<String> labels = new java.util.ArrayList<>(), grouped = new java.util.ArrayList<>();
+			int first = choices.size();
+			for (String op : ops) {
+				if (AcademySubmenu.separator(op) < 0) {
+					labels.add(op);
+					choices.add(op);
+				}
+			}
+			if (set) {
+				labels.add(RESET);
+				choices.add(null);
+			}
+			for (String op : ops) {
+				int sep = AcademySubmenu.separator(op);
+				if (sep >= 0) {
+					String rest = op;
+					for (int s = sep; s >= 0; s = AcademySubmenu.separator(rest)) {
+						rest = rest.substring(s + 1); // the child's own name, past its group and category
+					}
+					grouped.add(op.substring(0, sep) + ">" + rest);
+					choices.add(op);
+				}
+			}
+			labels.addAll(grouped);
+			AcademySubmenu.addGroup(SWAP, bases.get(e.getKey()), ACTION, labels, first);
+		}
+	}
+
+	static void insertAtBottom(String op, JagString base) {
+		if (MiniMenu.size >= MiniMenu.ops.length) {
+			return;
+		}
+		for (int j = MiniMenu.size; j > 0; j--) {
+			MiniMenu.ops[j] = MiniMenu.ops[j - 1];
+			MiniMenu.opBases[j] = MiniMenu.opBases[j - 1];
+			MiniMenu.actions[j] = MiniMenu.actions[j - 1];
+			MiniMenu.cursors[j] = MiniMenu.cursors[j - 1];
+			MiniMenu.intArgs1[j] = MiniMenu.intArgs1[j - 1];
+			MiniMenu.intArgs2[j] = MiniMenu.intArgs2[j - 1];
+			MiniMenu.keys[j] = MiniMenu.keys[j - 1];
+		}
+		MiniMenu.ops[0] = JagString.of(op);
+		MiniMenu.opBases[0] = base;
+		MiniMenu.actions[0] = ACTION;
+		MiniMenu.cursors[0] = -1;
+		MiniMenu.intArgs1[0] = 0;
+		MiniMenu.intArgs2[0] = 0;
+		MiniMenu.keys[0] = 0L;
+		MiniMenu.size++;
+	}
+
+	/** One of the client's own entries was chosen: Drop all, or a Swap left-click choice (Reset among them). */
+	public static void run(int i) {
+		if (AcademyGroupFinder.run(i)) { // academy: Invite and Find match
+			return;
+		}
+		String target = target(i), op = MiniMenu.ops[i].toString();
+		if (op.equals(AcademyDropAll.DROP_ALL)) {
+			AcademyDropAll.start(MiniMenu.intArgs1[i], MiniMenu.intArgs2[i], MiniMenu.keys[i]);
+			return;
+		}
+		int k = (int) MiniMenu.keys[i] - 1;
+		if (k < 0 || k >= choices.size()) {
+			return;
+		}
+		String chosen = choices.get(k), name = String.valueOf(MiniMenu.opBases[i]).replaceAll("<[^>]*>", "").replaceAll("\\s*\\(level[^)]*\\)", "").trim();
+		if (chosen == null) {
+			swaps().remove(target);
+		} else {
+			swaps().put(target, chosen);
+		}
+		save();
+		// RuneLite's line for it
+		Chat.add(JagString.EMPTY, 0, JagString.of(chosen == null ? "The default left click option for '" + name + "' has been reset."
+			: "The default left click option for '" + name + "' has been set to '" + chosen.substring(chosen.lastIndexOf('>') + 1) + "'."));
+	}
+
+	/** /swap target=option sets (no option removes) a swap; null lists them. Returns what to tell the player. */
+	public static String command(String args) {
+		if (args == null) {
+			if (swaps().isEmpty()) {
+				return "No left-click swaps. Shift + right-click something to set one, or type /swap target=option.";
+			}
+			StringBuilder b = new StringBuilder("Swaps: ");
+			for (java.util.Map.Entry<String, String> e : swaps().entrySet()) {
+				b.append(e.getKey()).append(" = ").append(e.getValue()).append("; ");
+			}
+			return b.toString();
+		}
+		int eq = args.indexOf('=');
+		if (eq <= 0) {
+			return "Use /swap target=option, e.g. /swap banker=Bank.";
+		}
+		String target = name(args.substring(0, eq)), option = args.substring(eq + 1).trim();
+		if (option.isEmpty()) {
+			swaps().remove(target);
+			save();
+			return "Swap for " + target + " removed.";
+		}
+		swaps().put(target, option);
+		save();
+		return "Left click on " + target + " is now " + option + ".";
+	}
+
+	/** The swaps as AcademySync keeps them on the world. */
+	static java.util.Map<String, String> swapsCopy() {
+		return new java.util.TreeMap<>(swaps());
+	}
+
+	/** AcademySync's swaps in place of these, and kept in menu-swaps.txt. */
+	static void takeSwaps(java.util.Map<?, ?> copy) {
+		java.util.Map<String, String> taken = new java.util.TreeMap<>();
+		for (java.util.Map.Entry<?, ?> e : copy.entrySet()) {
+			if (e.getValue() instanceof String) {
+				taken.put(String.valueOf(e.getKey()), (String) e.getValue());
+			}
+		}
+		if (!taken.equals(swaps())) {
+			swaps = taken;
+			save();
+		}
+	}
+
+	private static java.util.Map<String, String> swaps() {
+		if (swaps == null) {
+			swaps = new java.util.TreeMap<>();
+			try {
+				if (FILE.isFile()) {
+					for (String line : java.nio.file.Files.readAllLines(FILE.toPath())) {
+						int tab = line.indexOf('\t');
+						if (tab > 0) {
+							swaps.put(line.substring(0, tab), line.substring(tab + 1));
+						}
+					}
+				}
+			} catch (Exception e) {
+				System.err.println("menu-swaps.txt not read: " + e);
+			}
+		}
+		return swaps;
+	}
+
+	private static void save() {
+		StringBuilder b = new StringBuilder();
+		for (java.util.Map.Entry<String, String> e : swaps().entrySet()) {
+			b.append(e.getKey()).append('\t').append(e.getValue()).append('\n');
+		}
+		try {
+			java.nio.file.Files.write(FILE.toPath(), b.toString().getBytes("UTF-8"));
+		} catch (Exception e) {
+			System.err.println("menu-swaps.txt not written: " + e);
+		}
+		AcademySync.changed();
+	}
+
+	/** Moves entry i to the end of the menu, where it is the left click; the entries after it move up one. */
+	public static void promote(int i) {
+		int last = MiniMenu.size - 1;
+		if (i < 0 || i >= last) {
+			return;
+		}
+		JagString op = MiniMenu.ops[i], base = MiniMenu.opBases[i];
+		short action = MiniMenu.actions[i];
+		if (action == MiniMenu.UNKNOWN_1003) {
+			// a component's ops 6-10: the same click as ops 1-5 (doAction), but a left click on 1003 opens the menu instead
+			action = MiniMenu.UNKNOWN_9;
+		}
+		int cursor = MiniMenu.cursors[i], arg1 = MiniMenu.intArgs1[i], arg2 = MiniMenu.intArgs2[i];
+		long key = MiniMenu.keys[i];
+		for (int j = i; j < last; j++) {
+			MiniMenu.ops[j] = MiniMenu.ops[j + 1];
+			MiniMenu.opBases[j] = MiniMenu.opBases[j + 1];
+			MiniMenu.actions[j] = MiniMenu.actions[j + 1];
+			MiniMenu.cursors[j] = MiniMenu.cursors[j + 1];
+			MiniMenu.intArgs1[j] = MiniMenu.intArgs1[j + 1];
+			MiniMenu.intArgs2[j] = MiniMenu.intArgs2[j + 1];
+			MiniMenu.keys[j] = MiniMenu.keys[j + 1];
+		}
+		MiniMenu.ops[last] = op;
+		MiniMenu.opBases[last] = base;
+		MiniMenu.actions[last] = action;
+		MiniMenu.cursors[last] = cursor;
+		MiniMenu.intArgs1[last] = arg1;
+		MiniMenu.intArgs2[last] = arg2;
+		MiniMenu.keys[last] = key;
+	}
+
+	/** Adds an entry of the client's own at the top, where it is the left click. */
+	public static void addTop(String op, JagString base, short action) {
+		if (MiniMenu.size >= MiniMenu.ops.length) {
+			return;
+		}
+		int i = MiniMenu.size++;
+		MiniMenu.ops[i] = JagString.of(op);
+		MiniMenu.opBases[i] = base;
+		MiniMenu.actions[i] = action;
+		MiniMenu.cursors[i] = -1;
+		MiniMenu.intArgs1[i] = 0;
+		MiniMenu.intArgs2[i] = 0;
+		MiniMenu.keys[i] = 0L;
+	}
+
+	/** Removes entry i; the entries after it move up one. */
+	public static void remove(int i) {
+		for (int j = i; j < MiniMenu.size - 1; j++) {
+			MiniMenu.ops[j] = MiniMenu.ops[j + 1];
+			MiniMenu.opBases[j] = MiniMenu.opBases[j + 1];
+			MiniMenu.actions[j] = MiniMenu.actions[j + 1];
+			MiniMenu.cursors[j] = MiniMenu.cursors[j + 1];
+			MiniMenu.intArgs1[j] = MiniMenu.intArgs1[j + 1];
+			MiniMenu.intArgs2[j] = MiniMenu.intArgs2[j + 1];
+			MiniMenu.keys[j] = MiniMenu.keys[j + 1];
+		}
+		MiniMenu.size--;
+	}
+
+	private AcademyMenu() {
+	}
+
+	/** Pirate's Treasure's varp and its finished value (the server's PiratesTreasure). */
+	private static final int PIRATES_TREASURE = 71, PIRATES_TREASURE_DONE = 4;
+
+	/**
+	 * Whether an NPC's cache option belongs on the menu: Pay-fare on the Port Sarim seamen (376-378) and the customs
+	 * officers (380, 381) only once Pirate's Treasure is done, the only time the world sails with it.
+	 */
+	public static boolean npcOpShown(int npcId, JagString op) {
+		if ((npcId >= 376 && npcId <= 378 || npcId == 380 || npcId == 381) && op.toString().equalsIgnoreCase("Pay-fare")) {
+			return VarpDomain.varp[PIRATES_TREASURE] >= PIRATES_TREASURE_DONE;
+		}
+		return true;
+	}
+
+	/** The seed box's place in GearTiers.VARP (the server's Gear order) and the tier that adds a patch's Plant (SeedBoxPlanting.PLANT_TIER). */
+	private static final int SEED_BOX_GEAR = 2, SEED_BOX_PLANT_TIER = 3;
+
+	/**
+	 * Whether a loc's cache option belongs on the menu: Plant, which the server's cache puts on every empty farming patch,
+	 * only from the Grand seed box, which plants it from the box (the server's SeedBoxPlanting).
+	 */
+	public static boolean locOpShown(JagString op) {
+		if (op.toString().equalsIgnoreCase("Plant")) {
+			return (VarpDomain.varp[AcademyObjIcons.VARP] >>> (SEED_BOX_GEAR * AcademyObjIcons.BITS) & 7) >= SEED_BOX_PLANT_TIER;
+		}
+		return true;
+	}
+}

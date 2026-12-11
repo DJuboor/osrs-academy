@@ -1,0 +1,59 @@
+{{Academy note|Soul Wars as this world runs it: how to join, how a game is won, what zeal buys, and where it differs from the 2010 game.}}
+'''Soul Wars''' is a team minigame run by [[Nomad]] on an island reached by the portal south-west of [[Edgeville]]. Two teams, blue and red, each fight to kill the other's avatar: the Avatar of Creation (blue) and the Avatar of Destruction (red).
+
+== Joining ==
+* The Edgeville portal takes you to Nomad's camp, which has a bank chest. The portal there takes you back.
+* Pass a barrier into the blue or red waiting room, or use the balance portal to join the smaller team.
+* You may not wear a cape or carry food or potions over a barrier. Your team gives you its cape.
+* A person may pick a side unless it already has more people than the other. Bots fill the shorter side, and they never keep a person out.
+* A '''3-minute''' countdown starts once both rooms hold someone. A game lasts '''20 minutes'''.
+* A person who waits while a game runs joins it, on the side with fewer people, unless it has under 3 minutes left: then they wait for the next.
+* The [[Group Finder]] lists Soul Wars under Minigames, and its ''Teleport'' lands in Nomad's camp.
+* Leaving a game early earns no zeal, and you can't rejoin until that game ends.
+
+== The battlefield ==
+* '''The Soul Obelisk''' stands in the middle. The team with more players near it takes it. Once your team holds it, use soul fragments on it: each fragment takes one level off the Slayer level needed to attack the enemy avatar.
+* '''Soul fragments''' come from jellies (Slayer 52, two fragments) and pyrefiends (Slayer 30, one fragment, and bones). Killing a player also leaves their fragments for you.
+* '''Avatars''' start at Slayer level 100. You need at least that Slayer level to hit the enemy avatar. Its hits drain prayer.
+  * When an avatar dies, it counts a point for the other team and rises again at level 100.
+  * Burying bones in your base, or in a graveyard your team holds, may raise your own avatar's level by one, up to 100.
+* '''Graveyards''' stand west and east. A team takes one the way it takes the obelisk, and its players then respawn there instead of in their base.
+* After death you are a ghost for 15 seconds in your respawn room. Ghosts can't fight or be fought.
+* '''Tables''' in each base give bandages, barricades and explosive potions.
+  * Bandages heal 10%, cure poison and restore run energy. Using them on a teammate also counts as activity.
+  * A team may have 10 barricades up at once. An explosive potion destroys an enemy barricade.
+* '''The activity bar''' drains while you idle and fills while you fight, offer, bury and heal. It empties in 5 minutes of standing idle, on every world; a death puts back a minute and a half of it. If it empties, you are removed and may not rejoin for 10 minutes.
+* '''Bots''': where the world runs minigame bots (Normal, Express and Beta), 32 play Soul Wars. When a person waits they fill each side to 13, as fighters, slayers and bone-buriers.
+
+The team whose avatar died fewer times wins. Everything from the island stays on the island.
+
+== Zeal ==
+A win gives '''{{World|minigame_points|3}}''' zeal, a draw '''{{World|minigame_points|2}}''' and a loss '''{{World|minigame_points|1}}''', as long as you joined before half the game had gone. You may hold up to 50,000 zeal. Nomad's '''Rewards''' option spends it:
+* '''Experience''' in Attack, Strength, Defence, Constitution, Ranged, Magic, Prayer and Slayer, from level 25. Each zeal is priced at the level you have reached by then, and 100 bought at once give a tenth more.
+{| class="wikitable"
+! Skill !! Experience per zeal
+|-
+| Attack, Strength, Defence, Constitution || 525 × ⌊level²/600⌋
+|-
+| Ranged, Magic || 480 × ⌊level²/600⌋
+|-
+| Prayer || 270 × ⌊level²/600⌋
+|-
+| Slayer || 6.7 × 1.1052<sup>level</sup> below 30, then 45 × round(0.002848 level² + 0.14 ln level)
+|}
+* '''Charms''': gold (4 zeal), green (5), crimson (12) and blue (30). A purchase gives more charms at higher combat levels, from combat 10: at combat 136 and over, 52 gold, 34 green, 34 crimson or 45 blue.
+* '''Pets''': bring a Slayer trophy (stuffed or not) and Nomad breathes life into it.
+{| class="wikitable"
+! Pet !! Trophy !! Zeal
+|-
+| Creeping hand || Crawling hand || 5
+|-
+| Minitrice || Cockatrice head || 25
+|-
+| Baby basilisk || Basilisk head || 40
+|-
+| Baby kurask || Kurask head || 70
+|-
+| Abyssal minion || Abyssal head || 85
+|}
+* '''Gamble!''': 2 zeal for a random stack of Prayer, Summoning, Hunter or Crafting supplies. Unlike the 2010 game, it never gives coins.

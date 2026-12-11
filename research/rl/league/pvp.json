@@ -1,0 +1,169 @@
+{
+ "track": "pvp",
+ "order": 1,
+ "name": "PvP",
+ "icon": "ui/197",
+ "group": "duel",
+ "x": "duel samples",
+ "headline": {
+  "key": "elo",
+  "name": "pool Elo",
+  "unit": "Elo",
+  "better": "higher",
+  "digits": 0
+ },
+ "secondary": [
+  {
+   "key": "score",
+   "name": "score share against the pool",
+   "unit": "share",
+   "better": "higher",
+   "digits": 3
+  }
+ ],
+ "columns": [
+  {
+   "key": "burst",
+   "name": "score share against the burst role",
+   "unit": "share",
+   "better": "higher",
+   "digits": 3,
+   "about": "R22's burst role (rs_kernel::scripted BURST: the maxed main holding its energy for a special and a granite maul on one tick, stacking into protect from melee at the cut range), the hardest scripted opponent; in the kernel, every build on the first side, 128 pairs a build, each pair's first fight, a win 1 and a draw or a timeout 0.5; beside pool g0, never in its Elo (rs_rl.league column)",
+   "eval": {
+    "kernel": "duel",
+    "vs": "burst",
+    "builds": [
+     "pure",
+     "tribrid",
+     "nh",
+     "main"
+    ],
+    "pairs": 128,
+    "seed": 11,
+    "attack_speed": 2.0,
+    "delay": 1
+   }
+  },
+  {
+   "key": "gear_held",
+   "name": "score share in held-out gear against the maxed main",
+   "unit": "share",
+   "better": "higher",
+   "digits": 3,
+   "about": "Any gear: the checkpoint in a loadout of the wide gear draw's held-out split (rs_kernel::duel::gear HELD: a Duel Arena bot's dress or a kit with pieces swapped, each with a piece no training draw deals: Torag's or Karil's sets, the avernic defender; the arms' options open) on the first side, the scripted maxed main on the second; in the kernel, 512 pairs, each pair's first fight, a win 1 and a draw or a timeout 0.5; beside pool g0, never in its Elo (rs_rl.league column)",
+   "eval": {
+    "kernel": "duel",
+    "vs": "maxed",
+    "builds": [
+     "held"
+    ],
+    "pairs": 512,
+    "seed": 11,
+    "attack_speed": 2.0,
+    "delay": 1,
+    "arms": true
+   }
+  },
+  {
+   "key": "bot_gear",
+   "name": "score share in a bot's gear against the Duel Arena bots",
+   "unit": "share",
+   "better": "higher",
+   "digits": 3,
+   "about": "Any gear: the checkpoint seated as a Duel Arena bot would be, in a bot's dress (rs_kernel::duel::gear BOTS: the crowd's role, the mage's among them, levels, Gear.dress's kit and food; the arms' options open) on the first side, a Duel Arena bot (role and competence drawn) on the second; 0.5 is the scripted bot's own score in its place; in the kernel, 512 pairs, each pair's first fight, a win 1 and a draw or a timeout 0.5; beside pool g0, never in its Elo (rs_rl.league column)",
+   "eval": {
+    "kernel": "duel",
+    "vs": "bot",
+    "builds": [
+     "bots"
+    ],
+    "pairs": 512,
+    "seed": 11,
+    "attack_speed": 2.0,
+    "delay": 1,
+    "arms": true
+   }
+  }
+ ],
+ "verdict": {
+  "key": "score",
+  "bar": 0.05
+ },
+ "reference_kind": "champion",
+ "lineage": [
+  [
+   "duel-macro-mixed-1",
+   2537
+  ],
+  [
+   "duel-macro-mixed-2",
+   1200
+  ],
+  [
+   "duel-macro-pure-1",
+   1725
+  ],
+  [
+   "r16-cur-lessons-s3",
+   306
+  ]
+ ],
+ "scalar": "pvp",
+ "about": "score share against the frozen pool (a win 1, a draw or a timeout 0.5; the scripted baseline, the scripted maxed main, past champions) at attack speed 2 and a one-tick reaction, every build on both sides; shown as Elo (rs_rl.pvp, elo.json)",
+ "world": "14",
+ "eval": {
+  "launcher": "rl/league/pvp.sh",
+  "env": {
+   "JAR": "rl-pool/server-pvp1.jar",
+   "POOL": "pvp-pool/g0"
+  }
+ },
+ "noise": 0.0103,
+ "tie_column": "burst",
+ "champion": {
+  "run": "r33-long-s1",
+  "ckpt": "/runs/r33-long-s1/checkpoints/u02699.pt",
+  "score": [
+   0.907,
+   0.894,
+   0.919
+  ],
+  "cells": {
+   "main/baseline": 0.914,
+   "main/maxed": 1.0,
+   "main/mixed1-u1125": 0.945,
+   "main/mixed2-u1200": 0.996,
+   "main/mixed2-u1425": 0.977,
+   "nh/baseline": 0.984,
+   "nh/maxed": 1.0,
+   "nh/mixed1-u1125": 0.934,
+   "nh/mixed2-u1200": 0.879,
+   "nh/mixed2-u1425": 0.918,
+   "pure/baseline": 0.855,
+   "pure/maxed": 0.316,
+   "pure/mixed1-u1125": 1.0,
+   "pure/mixed2-u1200": 0.895,
+   "pure/mixed2-u1425": 0.723,
+   "tribrid/baseline": 1.0,
+   "tribrid/maxed": 0.992,
+   "tribrid/mixed1-u1125": 0.992,
+   "tribrid/mixed2-u1200": 0.883,
+   "tribrid/mixed2-u1425": 0.93
+  },
+  "since": "2026-12-01",
+  "columns": {
+   "burst": {
+    "score": [
+     0.8262,
+     0.793,
+     0.8574
+    ],
+    "won": [
+     0.8262,
+     0.793,
+     0.8574
+    ]
+   }
+  }
+ }
+}

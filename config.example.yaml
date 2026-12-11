@@ -1,0 +1,72 @@
+# Copy to config.yaml (git-ignored; `just setup` does it) and edit. Every key is optional.
+host: local                    # where the worlds run: local, or an ssh host name
+data_dir: ~/osrs-academy  # on that host: builds, each world's state, secrets.env
+# test_host: box2               # where the server tests and the kernel's run (an ssh host name, the same data_dir); default: host
+# test_cpuset: "0-3,6-9"  # (quoted: in a {...} world the comma ends the value, so quote worlds.<w>.cpuset too) the cores the server and kernel tests may use on test_host, when worlds run there on their own (worlds.<w>.cpuset)
+address: 127.0.0.1             # how clients, the wiki and agents reach the host: its IP address or DNS name
+bind: 127.0.0.1                # 0.0.0.0 to serve other machines (worlds then ask for the operator token)
+# agent_bind: 127.0.0.1        # the worlds' agent layer (7790 + id) on another address than the game's: behind a reverse proxy
+                               # with TLS on a public host. A world's own bind: and agent_bind: win (dev: {bind: 127.0.0.1});
+                               # viewer: {bind: ...} and seats: {bind: ...} likewise (deploy/README.md, A public host)
+# domain: example.org          # a public host: that proxy, run by `just up` (Caddy, TLS on 443): the website, wiki.<domain> and
+                               # play.<domain> (deploy/README.md, A public host)
+# mail: {backend: ses}         # the website's mail sender (password-reset links): ses (region: us-east-1), smtp (host:, port: 587)
+                               # or log (development); from: no-reply@<domain>. MAIL_USER and MAIL_PASSWORD are in the host's
+                               # secrets.env. Unset: no mail, and the site says recovery is not available (deploy/README.md, Mail)
+owners: []                     # accounts that may set the preset and assign staff (the client's owner panel, the website's /admin):
+                               # `just setup` asks for the first, `just owner add <name>` makes another (account first, then this line)
+backup_copy_to: ""             # an rsync destination (another machine) each night's backups are also copied to; empty keeps them on the host
+# backup_s3: s3://<bucket>/<prefix>  # and uploaded to S3 under the host's own AWS role (deploy/aws/aws-setup.sh makes the bucket and the role)
+# reports_s3: s3://<bucket>/reports  # a public host: players' bug reports go there (capped; deploy/host/reports.sh); no world talks to GitHub
+# registry: <account>.dkr.ecr.<region>.amazonaws.com   # the host builds nothing: build_host builds a commit's images once and
+# build_host: box2             # pushes them to this Amazon ECR registry, and the host pulls them (deploy/aws/aws-setup.sh --registry
+                               # makes it; deploy/README.md, Images from a registry). Unset: every host builds its own
+# alerts: {discord_webhook: "", sns_topic: "", email: ""}  # where the host's check (deploy/host/monitor.py, every five minutes) tells of a dead
+                               # world, a full disk, a failed backup, an expiring certificate; its thresholds too ({disk_warn: 75});
+                               # deploy/README.md, Monitoring
+# login_modulus: ""            # the worlds' own login key's public half (hex), as `deploy/stack.sh login-key` prints it: the client's
+                               # build stamps it into the jar. Unset: 2009scape's published key, whose private half everyone has
+# friends: {}                  # the downloadable client's config where players reach the worlds at another address than this
+                               # machine does: {ip_address, ip_management, wiki_url, orb_url, copilot_url, invite_note}
+# client_signing_key: ~/.config/osrs-academy/client-signing.pem  # the key `just ship` signs the client jar with (made once by
+                               # `just client signing-key`; this machine only); friends' clients stage only a jar it signed
+# ios_app_id: lab.rsacademy.client  # the iPhone app's identifier (ios/): one Apple team owns an identifier, so a builder picks their own
+
+# A dev config lists only dev worlds: no wiki, website, viewer or co-pilot then, and `just ship --dev` is its ship.
+# `just world add <express|normal|quest|beta|dev>` takes a line up below and starts it; `just world list`, `just world remove`
+worlds:                       # name: {id, preset, heap, group, saves, open, host, address, cpuset, then any server setting}; ports 43594+id, 7790+id
+  express: {id: 6, preset: express}             # the world people play: Express (400 ms tick); preset: authentic is 2009's rates and tick
+  # dev: {id: 7, preset: research}              # the dev world: fixtures on, for the harness (`just verify`), `just ship` and test clients
+  # normal: {id: 5}                             # 2009's rates and tick on Express's accounts, its own characters
+  # beta: {id: 9}                               # Beta, the manual-test world: Express's build and accounts, its own characters, recorded
+  # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
+
+# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
+defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {world_bots: 20, enable_bots: false}; copilot_for_all:
+                               # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
+                               # osrs-academy.org; without it, only the owners' and staff's
+                               # characters_max (50), characters_per_day (15), ai_at_once (an account's AIs playing at
+                               # once; 0 no cap; unset: 10, down to 3 as the world nears its player_cap) are such settings
+
+model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on the host (selfhost: true)
+agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (they need a model and the published academy-agents)
+# agents' fight_url: http://rlfight:7830 offers the residents the fight tool (the stack's fight server)
+rl: false                      # the RL services on this host's CPU from the released model (research/rl/README.md): the seat server
+                               # (RL-driven minigame bots), the fight server (the Group Finder's RL members) and the Duel
+                               # Arena's champions' wall; it sets the keys below, which say more where set by hand
+# seats: {serve: true}         # the seat server: {serve, port: 7840, bind, policies: {default: model}, games: {stealingcreation: model, fog: model, castlewars: model, pit: model, bounty: model, wild: model}}
+                               # (model: research/rl/league/fight.json's one model; or a checkpoint per key); a world's bots use it
+                               # game by game with its own rl_bots_<game>: true (duel first). Without rl_image: on the GPU
+                               # from the host's copy of research/rl/ (`just research rl push`), as a training host runs it
+# rl_image: true               # the seat and fight servers from the published academy-rl image on the CPU
+# rl_runs_from: https://osrs-academy.org/research/files   # where their checkpoints come from: a release (the default), or
+                               # <ssh host>:<its rl-runs> (a training host)
+# rl_wall: express             # with rl_image: the champions' wall on that world (services.yml rlarena)
+# rl_wall_run: wall            # the wall's run folder under rl-runs (its matches; a wall.json there hands stretches to other runs)
+# The research half's images (research/README.md), which `just research publish rl|agents|orb` builds on the host (or
+# the build host, pushed to the registry): academy-rl (rl_image), academy-agents (agents), academy-orb (/live, the spectator page,
+# in a server image built where the host has it). Unset: academy-<name>:<the commit deploy/published.json pins>, the
+# registry's with one (its tags are immutable: an image is named by its commit only).
+# images: {rl: "", agents: "", orb: ""}
+# research: false              # `just test` runs `just research test` too (torch, the kernel's Rust on test_host); default:
+                               # when test_host is another machine

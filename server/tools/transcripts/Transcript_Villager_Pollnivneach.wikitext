@@ -1,0 +1,13 @@
+==Random==
+* {{trandom}}
+* {{topt|Dialogue 1}}
+** '''Player:''' Hello, how's it going?
+** '''Villager:''' Argh! Don't rob me!
+** '''Player:''' What are you talking about?
+** '''Villager:''' Sorry, I thought you were a bandit.
+** '''Player:''' There are a lot of them around here...
+** {{tact|end}}
+* {{topt|Dialogue 2}}
+** '''Player:''' Hello, how's it going?
+** '''Villager:''' Perhaps it's time to elect a new mayor...
+** {{tact|end}}

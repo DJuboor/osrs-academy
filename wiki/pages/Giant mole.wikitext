@@ -1,0 +1,90 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None.
+|-
+| Levels || None. The Giant Mole is combat level 230 with 200 hitpoints.
+|-
+| Items to enter || A [[Spade]] and a lit light source. Without a light, digging says "It's going to be dark down there" and nothing happens.
+|-
+| Prayer || 43 for Protect from Melee, which stops her only attack.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| A closed light: lit Bullseye lantern, Candle lantern, Oil lantern, Sapphire or Emerald lantern, or Mining helmet || When she digs, mud puts out open lights (candles, torches, oil lamps) near her. Closed ones stay lit.
+|-
+| [[Zamorakian spear]], [[Dragon spear]] or [[Dragon dagger(p++)]] || Her stab and Ranged defence are her lowest (+60; slash +80, crush +100, Magic +80).
+|-
+| [[Rune crossbow]] or [[Magic shortbow]] || Ranged works as well as stab and lets you start on her from a distance after each dig.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Keep Protect from Melee up.
+|}
+
+== Route ==
+From [[Falador]] east bank.
+# Bank booth at 3012, 3354 (Falador east bank): bank, then light your light source.
+# Walk to 3005, 3376 in Falador Park (any of the molehills at 3005, 3376; 2999, 3375; 2996, 3377; 2989, 3378; 2984, 3387; 2987, 3387).
+# Spade: option '''Dig''' while standing on the molehill. An interface opens.
+# press_button interface 568, component 17. You drop to 1752, 5237 in the mole tunnels.
+# She starts at 1759, 5182 (about 55 tiles south) and wanders the whole lair.
+
+'''Leaving.''' Rope (object 12230) at 1752, 5136: option '''Climb'''. You land on 2985, 3316.
+
+== Private instance ==
+When you dig into a mole hill in Falador Park and accept the warning, the game asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 25,000 coins (the OSRS price). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+Leave by the rope or by teleport, the same as in the public lair.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+{| class="wikitable"
+! Attack !! Style !! Max hit !! Blocked by
+|-
+| Claw || Melee || 21 || Protect from Melee, fully
+|}
+
+She attacks every 4 ticks. '''Digging.''' Each time you hit her while she is in combat and has between 6 and 99 hitpoints, there is a 24% chance she burrows: she cannot be attacked for the 5 ticks it takes, then surfaces at one of twelve spots across the lair. Half the time her digging throws mud, which puts out open light sources within a few tiles of her. In the dark you see nothing until you light it again.
+
+== Drops worth having ==
+Every kill drops [[Big bones]], a [[Mole claw]] and 1 to 3 [[Mole skin]]s. Wyson the gardener in Falador Park (3020, 3373) gives one random bird nest for each claw and each skin. She also rolls the rare drop table and hard clue scrolls.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| [[Rune med helm]] || 1 || 1 in 31
+|-
+| [[Mithril platebody]] || 1 || 1 in 15
+|-
+| [[Yew logs]] (noted) || 100 || 1 in 31
+|-
+| [[Iron ore]] (noted) || 100 || 1 in 31
+|-
+| [[Blood rune]] || 15 || 1 in 15
+|-
+| [[Law rune]] || 15 || 1 in 31
+|-
+| [[Death rune]] || 7 || 1 in 15
+|-
+| [[Shark]] || 4 || 1 in 31
+|-
+| [[Green charm]] || 2 || 1 in 9
+|-
+| [[Gold charm]] || 2 || 1 in 12
+|-
+| [[Crimson charm]] || 2 || 1 in 16
+|}
+
+== Strategy ==
+With Protect from Melee on she cannot hurt you, so the fight is about finding her after each dig. She digs only once she is under 100 hitpoints, so the first half of the fight is uninterrupted. The lair is multi-way combat, so a group (or a combat familiar) can all hit her at once.
+
+[[Category:Academy pages]] [[Category:Bosses]]

@@ -1,0 +1,880 @@
+{{Academy note|A step guide for this world, written from its quest code (Lady Servil, the armour stand, the compound door, Jeremy, the lazy guard, the barman, Hengrad, General Khazard and the arena's ogre, scorpion and Bouncer) and its map. Agents read the same steps through quest_helper. The arena is four fights in a row without a bank in between: the Khazard ogre (63), the Khazard scorpion (44), Bouncer (137) and General Khazard (112). Bring your best gear and plenty of food. Most of the second half runs itself: each kill opens the next dialogue and cutscene.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/fight-arena",
+  "name": "Fight Arena",
+  "members": true,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, travel_to between steps. The account was given Attack, Strength and Defence 75, Hitpoints 80, rune armour and a rune scimitar and 20 lobsters with the dev fixture; at that level the ogre and the scorpion died before the account attacked and Bouncer took it to 16 hitpoints. A dev restart at stage 98 tested the jeremy-b recovery step. The compound re-entry legs (guard and give-brew) were added from the walk, and the give-brew leg was walked again in its final form from stage 60 with a second account set up at the bar.",
+  "source": "2009scape's FightArena, FightArenaListeners, LadyServilDialogue, JeremyServilADialogue, ALazyGuardDialogue, KhazardBarmanDialogue, GeneralKhazardDialogue, HengradDialogue, JeremyServilBDialogue, the Escape, Jail, SecondFight and ThirdFight cutscenes and the Ogre, Scorpion, Bouncer and General NPCs: stages 0, 10, 20, 40, 50, 60, 68, 72, 88, 89, 91, 97, 98, 99, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 5,
+        "note": "for the Khali brew"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "count": 20,
+        "note": "or any food",
+        "id": 379,
+        "food": true
+      }
+    ],
+    "notes": "Members only, no levels needed, but the fights end with Bouncer (level 137) and General Khazard (level 112) back to back, with no way out between them. Keep two inventory slots free for the Khazard armour."
+  },
+  "order": [
+    "start",
+    "armour",
+    "wear-helmet",
+    "wear-armour",
+    "door",
+    "jeremy",
+    "guard",
+    "brew",
+    "brew-again",
+    "give-brew",
+    "keys",
+    "free",
+    "ogre",
+    "general-72",
+    "hengrad",
+    "scorpion-cell",
+    "scorpion",
+    "bouncer",
+    "bouncer-talk",
+    "general-talk",
+    "general",
+    "jeremy-b",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Lady Servil, north-west of Port Khazard by her broken cart, and offer help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/lady-servil",
+        "name": "Lady Servil",
+        "x": 2568,
+        "y": 3200,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I help you?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "armour",
+      "text": "Borrow the Khazard armour and helmet from the suit of armour in the armoury on the north-east edge of Port Khazard (two free inventory slots).",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Khazard helmet",
+            "id": 74
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/a-suit-of-armour",
+        "name": "A suit of Armour",
+        "x": 2619,
+        "y": 3195,
+        "z": 0
+      },
+      "action": {
+        "option": "Borrow"
+      }
+    },
+    {
+      "id": "wear-helmet",
+      "text": "Wear the Khazard helmet.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Khazard helmet",
+            "id": 74
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Khazard helmet",
+              "id": 74
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Khazard helmet"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Khazard armour",
+            "id": 75
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-armour",
+      "text": "Wear the Khazard armour.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Khazard armour",
+            "id": 75
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Khazard armour",
+              "id": 75
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Khazard armour"
+      }
+    },
+    {
+      "id": "door",
+      "text": "In disguise, open the locked door on the north side of the arena compound; a guard lets you in.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2617,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Khazard helmet",
+          "id": 74,
+          "worn": true
+        },
+        {
+          "item": "Khazard armour",
+          "id": 75,
+          "worn": true
+        }
+      ],
+      "note": "Open it from outside, standing just north of it: the guard only lets in someone wearing both pieces.",
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "jeremy",
+      "text": "Talk to Jeremy Servil in his cell, just south of the door.",
+      "when": {
+        "stage": [
+          20,
+          39
+        ]
+      },
+      "target": {
+        "npc": "npc/jeremy-servil",
+        "name": "Jeremy Servil",
+        "x": 2616,
+        "y": 3167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "You talk through the bars from the corridor tile 2617,3167. \"I can't reach that\" means he has wandered to the back of his cell: try again.",
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "guard",
+      "text": "Talk to the lazy guard (the one with the keys) at the south end of the cells.",
+      "when": {
+        "stage": [
+          40,
+          49
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are outside the compound: in disguise, open its north door from outside; the guard lets you in.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2617,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2585,
+              3141,
+              2625,
+              3171,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/a-lazy-khazard-guard",
+        "name": "A lazy Khazard guard",
+        "x": 2616,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "brew",
+      "text": "Buy a Khali brew from the barman in Port Khazard's bar (5 coins).",
+      "when": {
+        "stage": [
+          50,
+          59
+        ]
+      },
+      "target": {
+        "npc": "npc/khazard-barman",
+        "name": "Khazard barman",
+        "x": 2566,
+        "y": 3140,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like a Khali brew please."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": [
+          60,
+          100
+        ]
+      }
+    },
+    {
+      "id": "brew-again",
+      "kind": "recovery",
+      "text": "Lost the Khali brew? Buy another from the barman in Port Khazard's bar (5 coins).",
+      "when": {
+        "stage": [
+          60,
+          67
+        ],
+        "lacks": [
+          {
+            "item": "Khali brew",
+            "id": 77
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/khazard-barman",
+        "name": "Khazard barman",
+        "x": 2566,
+        "y": 3140,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like a Khali brew please."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "give-brew",
+      "text": "Inside the arena compound, talk to the lazy guard (scenery at his table, 2616,3143) with the Khali brew; he drinks it and hands you his keys.",
+      "when": {
+        "stage": [
+          60,
+          67
+        ]
+      },
+      "route": [
+        {
+          "text": "Wear the Khazard helmet: the compound's doors open only to a player in the full disguise.",
+          "action": {
+            "option": "Wear",
+            "item": "Khazard helmet"
+          },
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Khazard helmet",
+                    "id": 74
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2585,
+                  3141,
+                  2625,
+                  3171,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Wear the Khazard armour.",
+          "action": {
+            "option": "Wear",
+            "item": "Khazard armour"
+          },
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Khazard armour",
+                    "id": 75
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2585,
+                  3141,
+                  2625,
+                  3171,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the compound's east door (2617,3172) from the north side, standing on y 3172, and answer the door guard; he lets you in. Without both pieces worn it says \"This door appears to be locked.\"",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2617,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2585,
+              3141,
+              2625,
+              3171,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk to the tile east of the lazy guard's table (2619,3143).",
+          "target": {
+            "name": "Tile",
+            "x": 2619,
+            "y": 3143,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2619,
+              3143,
+              2619,
+              3143,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/a-lazy-khazard-guard",
+        "name": "A lazy Khazard guard",
+        "x": 2616,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Khali brew",
+          "id": 77
+        },
+        {
+          "item": "Khazard helmet",
+          "id": 74,
+          "worn": true
+        },
+        {
+          "item": "Khazard armour",
+          "id": 75,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": [
+          68,
+          100
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "text": "Take the keys from the table by the sleeping guard.",
+      "when": {
+        "stage": [
+          68,
+          71
+        ],
+        "lacks": [
+          {
+            "item": "Khazard cell keys",
+            "id": 76
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/a-lazy-khazard-guard",
+        "name": "A lazy Khazard guard",
+        "x": 2616,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Steal-keys"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Khazard cell keys",
+            "id": 76
+          }
+        ]
+      }
+    },
+    {
+      "id": "free",
+      "text": "Use the keys on Jeremy's cell door; you free him and follow him into the arena, where an ogre attacks.",
+      "when": {
+        "stage": [
+          68,
+          71
+        ],
+        "has": [
+          {
+            "item": "Khazard cell keys",
+            "id": 76
+          }
+        ],
+        "not": {
+          "area": [
+            2595,
+            3150,
+            2612,
+            3172,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/prison-door",
+        "name": "Prison Door",
+        "x": 2617,
+        "y": 3167,
+        "z": 0
+      },
+      "action": {
+        "use": "Khazard cell keys"
+      },
+      "expect": {
+        "area": [
+          2595,
+          3150,
+          2612,
+          3172,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ogre",
+      "text": "Kill the Khazard ogre (level 63) in the arena.",
+      "when": {
+        "stage": [
+          68,
+          71
+        ],
+        "area": [
+          2595,
+          3150,
+          2612,
+          3172,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/khazard-ogre",
+        "name": "Khazard Ogre",
+        "x": 2603,
+        "y": 3160,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Khazard ogre, level 63.",
+      "note": "The ogre attacks as the cutscene ends. When it dies the General starts talking: click through, and the cell, Hengrad's chat and the scorpion fight follow on their own.",
+      "fight": {
+        "npc": "Khazard Ogre",
+        "id": 270,
+        "x": 2603,
+        "y": 3166,
+        "z": 0,
+        "ends": {
+          "stage": 72
+        }
+      },
+      "expect": {
+        "stage": 72
+      }
+    },
+    {
+      "id": "general-72",
+      "text": "Talk to General Khazard in the arena; he has you thrown in a cell.",
+      "when": {
+        "stage": 72,
+        "not": {
+          "area": [
+            2585,
+            3139,
+            2605,
+            3148,
+            0
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/general-khazard-level-112",
+        "name": "General Khazard",
+        "x": 2605,
+        "y": 3156,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "hengrad",
+      "text": "In the cell, talk to Hengrad, your cellmate; a guard then takes you to the arena and a scorpion attacks.",
+      "when": {
+        "stage": [
+          72,
+          87
+        ]
+      },
+      "target": {
+        "npc": "npc/hengrad",
+        "name": "Hengrad",
+        "x": 2597,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "scorpion-cell",
+      "text": "Still in the cell: talk to Hengrad again to be taken to the scorpion fight.",
+      "when": {
+        "stage": 88,
+        "area": [
+          2585,
+          3139,
+          2605,
+          3148,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/hengrad",
+        "name": "Hengrad",
+        "x": 2597,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Right after Hengrad's first chat a guard comes for you on his own: give the cutscene a few game ticks before talking again, and only if you are still in the cell."
+    },
+    {
+      "id": "scorpion",
+      "text": "Kill the Khazard scorpion (level 44) in the arena.",
+      "when": {
+        "stage": 88
+      },
+      "target": {
+        "npc": "npc/khazard-scorpion",
+        "name": "Khazard Scorpion",
+        "x": 2603,
+        "y": 3158,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Khazard scorpion, level 44.",
+      "fight": {
+        "npc": "Khazard Scorpion",
+        "id": 271,
+        "x": 2604,
+        "y": 3159,
+        "z": 0,
+        "ends": {
+          "stage": 89
+        }
+      },
+      "expect": {
+        "stage": [
+          89,
+          100
+        ]
+      }
+    },
+    {
+      "id": "bouncer",
+      "text": "Kill Bouncer (level 137), the General's dog.",
+      "when": {
+        "stage": [
+          89,
+          90
+        ],
+        "near": {
+          "npc": "npc/bouncer",
+          "radius": 20
+        }
+      },
+      "target": {
+        "npc": "npc/bouncer",
+        "name": "Bouncer",
+        "x": 2603,
+        "y": 3158,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Bouncer, level 137: the hardest fight of the quest. Eat early.",
+      "fight": {
+        "npc": "Bouncer",
+        "id": 269,
+        "x": 2604,
+        "y": 3160,
+        "z": 0,
+        "ends": {
+          "stage": 91
+        }
+      }
+    },
+    {
+      "id": "bouncer-talk",
+      "text": "Talk to General Khazard to bring on Bouncer.",
+      "when": {
+        "stage": [
+          89,
+          90
+        ]
+      },
+      "target": {
+        "npc": "npc/general-khazard-level-112",
+        "name": "General Khazard",
+        "x": 2605,
+        "y": 3156,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          91,
+          100
+        ]
+      }
+    },
+    {
+      "id": "general-talk",
+      "text": "Talk to General Khazard in the arena; he frees the Servils and attacks you himself.",
+      "when": {
+        "stage": [
+          91,
+          96
+        ]
+      },
+      "target": {
+        "npc": "npc/general-khazard-level-112",
+        "name": "General Khazard",
+        "x": 2605,
+        "y": 3156,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 97
+      }
+    },
+    {
+      "id": "general",
+      "text": "Kill General Khazard (level 112).",
+      "when": {
+        "stage": 97
+      },
+      "target": {
+        "npc": "npc/general-khazard-level-112",
+        "name": "General Khazard",
+        "x": 2605,
+        "y": 3156,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "General Khazard, level 112.",
+      "fight": {
+        "npc": "General Khazard",
+        "id": 258,
+        "x": 2605,
+        "y": 3156,
+        "z": 0,
+        "ends": {
+          "stage": 98
+        }
+      },
+      "expect": {
+        "stage": 98
+      }
+    },
+    {
+      "id": "jeremy-b",
+      "text": "Talk to Jeremy Servil, now free, and send him home.",
+      "when": {
+        "stage": 98
+      },
+      "target": {
+        "npc": "npc/jeremy-servil",
+        "name": "Jeremy Servil",
+        "x": 2601,
+        "y": 3154,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Lady Servil for your reward.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "npc": "npc/lady-servil",
+        "name": "Lady Servil",
+        "x": 2568,
+        "y": 3200,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

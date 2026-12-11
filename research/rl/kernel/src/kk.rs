@@ -1,0 +1,939 @@
+//! The Kalphite King (content.boss.kalphiteking.KalphiteKing: R42's boss_kalphiteking) as a [Lair] for a party: the King
+//! in his 2013 chamber (map square 7715, one copy a team) and the exiled marauders he calls. The King never fights through
+//! the combat pulse: his lair's tick runs his stance's rotation (2013's, a step every 6 ticks melee or 5), a stance change
+//! (1 in [SWITCH_ODDS]) or an aura (1 in [AURA_ODDS]) before a step, the marauder waves at 1,950 and 650, his hazards on
+//! the floor and the world tasks his moves leave (bleeds, the goo's setting, binds, the incendiary's burst, the stun
+//! after Impact, Combust's burn, the red aura's heal). Every hit of his is a manual hit (content.boss.BossHits.strike);
+//! a protection prayer halves the rolled hits it meets. The marauders are ordinary magic monsters capped at
+//! [MARAUDER_MAX] (MarauderBehavior), each sent at a random player of the lair as it rises.
+//!
+//! Not tick for tick: the King's draws come from `r` in the engine's order as far as a party's play reaches it, but the
+//! engine's world tasks run in its own pulse order, which this keeps only by due tick (a task due the tick it is made
+//! waits a tick). Held to the engine in distribution: rl/kernel/tests/team.rs against team_outcomes.txt.
+//!
+//! The ground is kk_data.txt's `chamber` lines, from the copy's south-west corner (the template's 1920, 2240).
+
+use crate::duel::{P_MAGIC, P_MELEE, P_MISSILES, P_PIETY};
+use crate::formulas::chance;
+use crate::path::{euclid, permitted, smart_sized, Ground};
+use crate::pvm::{Fight, General, Hit, Kit, Lair, Mob, BGS, DEFENDER, PARTY, WHIP};
+
+pub const MELEE: i32 = 8800;
+pub const RANGED: i32 = 8801;
+pub const MAGIC: i32 = 8802;
+pub const STANCES: [i32; 3] = [MELEE, RANGED, MAGIC];
+pub const MARAUDER: i32 = 8803;
+
+pub const HITPOINTS: i32 = 2600;
+const SWITCH_ODDS: i32 = 31;
+const AURA_ODDS: i32 = 21;
+const AURA_TICKS: i32 = 8;
+const QUAKE_MAX: i32 = 26;
+const QUAKE_REACH: i32 = 3;
+const SHOVE_MAX: i32 = 10;
+const BLEED_HITS: i32 = 5;
+const DISMEMBER_MAX: i32 = 3;
+const SLAUGHTER_MAX: i32 = 2;
+const FRAG_MAX: i32 = 2;
+const MOVING: i32 = 3;
+const CHARGE_TILES: i32 = 9;
+const CHARGE_WINDUP: i32 = 4;
+const CHARGE_MIN: i32 = 18;
+const CHARGE_MAX: i32 = 36;
+const IMPALE_MAX: i32 = 55;
+pub const GOO_TICKS: i32 = 12;
+pub const GOO_SWINGS: i32 = 3;
+pub const GOO_IMPALE: i32 = 240;
+const BIND_TICKS: i32 = 12;
+const BIND_PERCENT: i32 = 60;
+const STUN_TICKS: i32 = 3;
+const RANGED_MAX: i32 = 13;
+const INCENDIARY_TICKS: i32 = 5;
+const INCENDIARY_MIN: i32 = 30;
+const INCENDIARY_MAX: i32 = 50;
+const IMPACT_MAX: i32 = 26;
+const ORB_TICKS: i32 = 7;
+const ORB_MIN: i32 = 15;
+const ORB_MAX: i32 = 40;
+const WILD_MAX: i32 = 50;
+const COMBUST_BURN: i32 = 6;
+const DIG_TICKS: i32 = 5;
+const DIG_DAMAGE: i32 = 50;
+const UNDER_AFTER: i32 = 8;
+const UNDER_MAX: i32 = 14;
+const MARAUDER_AT: [i32; 2] = [1950, 650];
+const MARAUDER_WAVES: [i32; 2] = [5, 10];
+pub const MARAUDER_MAX: i32 = 7;
+const SPAWN_MIN: i32 = 10;
+const SPAWN_MAX: i32 = 22;
+const REVIVE_BELOW: i32 = 300;
+const REVIVE_TO: i32 = 350;
+
+/// Places from the copy's corner (the template's less 1920, 2240): just inside the tunnel, the King's south-west tile,
+/// the marauders' fallback along the west wall.
+pub const ARRIVE: (i32, i32) = (30, 19);
+pub const KING_SPAWN: (i32, i32) = (29, 30);
+const MARAUDER_WEST: [(i32, i32); 4] = [(17, 30), (17, 26), (18, 34), (17, 22)];
+
+pub static GENERAL: General = General { key: "kalphiteking", onehot: None, styles: [true, true, true], meleeable: true, hp: HITPOINTS, forms: 1, kings: 1,
+    form_ids: [MELEE, 0], chamber: (63, 63), start: ARRIVE };
+
+/// Team.KITS' bis: 99s, a whip and rune defender, Torva, a fire cape, fury, Barrows gloves, dragon boots, a berserker
+/// ring; a Bandos godsword; one super attack, strength, defence and antipoison, five prayer potions, three brews, two
+/// super restores, nine sharks, three karambwans.
+pub static KIT: Kit = Kit { ranged: false, main: [WHIP, DEFENDER, 0], special: [BGS, 0], spec_cost: 100, boost: P_PIETY, potions: [1, 1, 1, 5, 3, 2, 0, 1], foods: 9, combos: 3,
+    worn: [WHIP, DEFENDER, 16006, 16007, 16008, 6570, 6585, 7462, 11732, 6737, 0, 0, 0, 0], ammo: (0, 0), packed: [(0, 0); 3], levels: [99; 7], second: [(0, 0); 2], switch: false, spell: 0 };
+
+pub const SOURCES: [&str; 2] = ["kalphite_king", "exiled_kalphite_marauder"];
+
+/// His moves (KalphiteKing.Move).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Move {
+    Ranged,
+    Dismember,
+    Quake,
+    Shove,
+    Slaughter,
+    Charge,
+    Goo,
+    Binding,
+    Frag,
+    Stun,
+    Incendiary,
+    Dig,
+    Wrack,
+    Impact,
+    Combust,
+    Wild,
+    Green,
+    Red,
+    Switch,
+    Marauders,
+}
+
+use Move::*;
+const ROT_MELEE: [Move; 9] = [Dismember, Quake, Shove, Slaughter, Dismember, Charge, Quake, Slaughter, Goo];
+const ROT_RANGED: [Move; 10] = [Binding, Frag, Stun, Ranged, Ranged, Goo, Incendiary, Binding, Frag, Dig];
+const ROT_MAGIC: [Move; 9] = [Wrack, Impact, Stun, Impact, Combust, Dig, Wild, Wrack, Charge];
+
+fn rotation(stance: i32) -> &'static [Move] {
+    match stance {
+        MELEE => &ROT_MELEE,
+        RANGED => &ROT_RANGED,
+        _ => &ROT_MAGIC,
+    }
+}
+fn speed(stance: i32) -> i32 {
+    if stance == MELEE { 6 } else { 5 }
+}
+
+pub const AURA_GREEN: u8 = 1;
+pub const AURA_RED: u8 = 2;
+
+/// What a hazard does as it lands.
+#[derive(Clone, Copy, Debug)]
+enum Land {
+    /// the charge: the King to `to`, a hit on the lane, those under him shoved aside
+    Charge { to: (i32, i32) },
+    Orbs { max: i32, burn: bool },
+    /// the dig: he comes up round `at`
+    Dig { at: (i32, i32) },
+}
+
+/// A danger on the floor (KalphiteKing.Hazard): its tiles and the radius round each, landing at `lands` for up to `max`.
+#[derive(Clone, Debug)]
+pub struct Hazard {
+    pub tiles: Vec<(i32, i32)>,
+    pub radius: i32,
+    pub lands: i32,
+    pub max: i32,
+    land: Land,
+}
+
+impl Hazard {
+    pub fn covers(&self, l: (i32, i32)) -> bool {
+        self.tiles.iter().any(|t| (t.0 - l.0).abs() <= self.radius && (t.1 - l.1).abs() <= self.radius)
+    }
+}
+
+/// A world task his moves leave (runWorldTask).
+#[derive(Clone, Copy, Debug)]
+enum Task {
+    /// a bleed's `left` hits more on player `p`, each of up to `max` (x `moving` on a hit after it moved from `last`)
+    Bleed { p: usize, left: i32, max: i32, moving: i32, last: (i32, i32) },
+    GooSet { p: usize },
+    Bind { p: usize },
+    Incendiary { p: usize },
+    Stun { p: usize, ticks: i32 },
+    Burn { p: usize },
+    Switch { to: i32 },
+    Heal { amount: i32 },
+}
+
+/// A mark a party player sees (content.boss.Mark): a tile, the radius round it, when it lands, its most.
+#[derive(Clone, Copy, Debug)]
+pub struct Mark {
+    pub tile: (i32, i32),
+    pub radius: i32,
+    pub lands: i32,
+    pub max: i32,
+}
+
+impl Mark {
+    pub fn covers(&self, l: (i32, i32)) -> bool {
+        (self.tile.0 - l.0).abs() <= self.radius && (self.tile.1 - l.1).abs() <= self.radius
+    }
+}
+
+/// One lair's state (KalphiteKing.Lair).
+#[derive(Clone, Debug, Default)]
+pub struct State {
+    pub step: i32,
+    wait: i32,
+    pub burrowed: bool,
+    pub goo: Option<usize>,
+    pub goo_ends: i32,
+    pub goo_swings: i32,
+    pub aura: u8,
+    pub aura_ends: i32,
+    pub waves: i32,
+    pub revived: bool,
+    pub over: bool,
+    pub hazards: Vec<Hazard>,
+    under: [i32; PARTY],
+    tasks: Vec<(i32, Task)>,
+    /// R42's balance: the damage his hits did by kind, the moves made
+    pub dealt: [i32; 4],
+}
+
+pub struct Kk;
+pub static LAIR: Kk = Kk;
+
+pub fn ground() -> &'static Ground {
+    static G: std::sync::OnceLock<Ground> = std::sync::OnceLock::new();
+    G.get_or_init(|| {
+        let mut g = Ground::read(include_str!("../tests/golden/kk_data.txt"), "chamber", 0, 64, 0, 64);
+        g.align = (0, 0);
+        g
+    })
+}
+
+/// The lair's state (taken out of the fight, put back by [put]).
+fn take(f: &mut Fight) -> Box<dyn std::any::Any + Send + Sync> {
+    f.ext.take().unwrap_or_else(|| Box::new(State { wait: 8, ..State::default() }))
+}
+fn put(f: &mut Fight, b: Box<dyn std::any::Any + Send + Sync>) {
+    f.ext = Some(b);
+}
+pub fn state(f: &Fight) -> Option<&State> {
+    f.ext.as_ref().and_then(|b| b.downcast_ref::<State>())
+}
+
+/// The King's place in `mobs`.
+pub fn king(f: &Fight) -> usize {
+    f.slots[0].expect("the King")
+}
+
+/// Tiles from his 5x5 (south-west at `sw`) to `l`: 0 under him, 1 beside him.
+pub fn gap(sw: (i32, i32), l: (i32, i32)) -> i32 {
+    let dx = if l.0 < sw.0 { sw.0 - l.0 } else if l.0 > sw.0 + 4 { l.0 - sw.0 - 4 } else { 0 };
+    let dy = if l.1 < sw.1 { sw.1 - l.1 } else if l.1 > sw.1 + 4 { l.1 - sw.1 - 4 } else { 0 };
+    dx.max(dy)
+}
+
+/// Whether party player `i` is in the lair (standing, not fallen).
+pub fn inside(f: &Fight, i: usize) -> bool {
+    !f.player(i).dead
+}
+
+/// Every danger on the floor now (Lair.marks): the hazards' tiles, and his own 5x5 once someone stands under him.
+pub fn marks(f: &Fight) -> Vec<Mark> {
+    let Some(s) = state(f) else { return Vec::new() };
+    let mut out: Vec<Mark> = s.hazards.iter().flat_map(|h| h.tiles.iter().map(move |&t| Mark { tile: t, radius: h.radius, lands: h.lands, max: h.max })).collect();
+    let k = f.mobs[king(f)];
+    if !s.burrowed && s.under.iter().any(|&u| u > 0) {
+        out.push(Mark { tile: (k.w.at().0 + 2, k.w.at().1 + 2), radius: 2, lands: f.tick + 1, max: UNDER_MAX });
+    }
+    out
+}
+
+/// Whether hitting the King now does nothing or helps him.
+pub fn shielded(f: &Fight) -> bool {
+    state(f).map_or(false, |s| s.burrowed || s.aura == AURA_GREEN)
+}
+
+/// Party player `i` held in place: the goo, a bind or a stun.
+pub fn held(f: &Fight, i: usize) -> bool {
+    state(f).map_or(false, |s| s.goo == Some(i)) || f.player(i).move_lock > f.tick
+}
+
+impl Kk {
+    fn alive_players(f: &Fight) -> Vec<usize> {
+        (0..f.np).filter(|&i| inside(f, i)).collect()
+    }
+
+    /// The player he goes for: the nearest to his middle.
+    fn target(f: &Fight) -> Option<usize> {
+        let k = f.mobs[king(f)];
+        let c = (k.w.at().0 + 2, k.w.at().1 + 2);
+        let mut best: Option<(usize, f64)> = None;
+        for i in Self::alive_players(f) {
+            let d = euclid(c, f.player(i).w.at());
+            if best.map_or(true, |b| d < b.1) {
+                best = Some((i, d));
+            }
+        }
+        best.map(|b| b.0)
+    }
+
+    fn random_players(f: &mut Fight, n: usize) -> Vec<usize> {
+        let mut left = Self::alive_players(f);
+        let mut out = Vec::new();
+        for _ in 0..n.min(left.len()) {
+            let j = f.r.random(left.len() as i32) as usize;
+            out.push(left.remove(j));
+        }
+        out
+    }
+
+    /// Every hit he rolls outside the combat pulse (BossHits.strike), healing him in his red aura what it was before prayer.
+    fn strike(f: &mut Fight, s: &mut State, i: usize, dmg: i32, delay: i32, rolled: i32) {
+        f.focus(i);
+        f.hurt(1, dmg, delay, 0);
+        s.dealt[0] += dmg;
+        if s.aura == AURA_RED && rolled > 0 {
+            s.tasks.push((f.tick + delay.max(1), Task::Heal { amount: rolled }));
+        }
+    }
+
+    /// A hit of up to `max` by `style` (0 melee, 1 ranged, 2 magic), half through its protection prayer: what landed.
+    fn hit(f: &mut Fight, s: &mut State, i: usize, style: i32, max: i32, delay: i32) -> i32 {
+        f.focus(i);
+        let k = king(f);
+        let acc = f.mobs[k].accuracy(style);
+        let def = f.player_defence(k, style);
+        let rolled = if f.m.next_double() < chance(acc, def, 1.0) { f.r.random(max + 1) } else { 0 };
+        let pr = [P_MELEE, P_MISSILES, P_MAGIC][style as usize];
+        let dmg = if f.p.praying(pr) { rolled / 2 } else { rolled };
+        Self::strike(f, s, i, dmg, delay, rolled);
+        dmg
+    }
+
+    /// The engine's stun (core.api.stun): the walk and every pulse stopped, movement locked.
+    fn stun(f: &mut Fight, i: usize, ticks: i32) {
+        f.focus(i);
+        f.p.w.reset();
+        f.p.clear_pulse();
+        f.p.stop_combat();
+        f.p.move_lock = f.p.move_lock.max(f.tick + ticks);
+    }
+
+    fn bleed(f: &mut Fight, s: &mut State, i: usize, max: i32, moving: i32) {
+        let last = f.player(i).w.at();
+        s.tasks.push((f.tick + 2, Task::Bleed { p: i, left: BLEED_HITS, max, moving, last }));
+    }
+
+    fn quake(f: &mut Fight, s: &mut State) {
+        let sw = f.mobs[king(f)].w.at();
+        for i in Self::alive_players(f) {
+            if gap(sw, f.player(i).w.at()) <= QUAKE_REACH {
+                Self::hit(f, s, i, 0, QUAKE_MAX, 1);
+            }
+        }
+    }
+
+    /// His target if beside him; else a step toward them, the rotation's step put back.
+    fn reached(f: &mut Fight, s: &mut State) -> Option<usize> {
+        let k = king(f);
+        let t = Self::target(f)?;
+        let sw = f.mobs[k].w.at();
+        let at = f.player(t).w.at();
+        if gap(sw, at) <= 1 {
+            return Some(t);
+        }
+        let (points, _, _) = smart_sized(ground(), sw, (at.0 - 2, at.1 - 2), 0, 5);
+        let w = &mut f.mobs[k].w;
+        w.reset();
+        for &(x, y) in &points {
+            w.add_path(x, y);
+        }
+        s.step -= 1;
+        None
+    }
+
+    fn shove(f: &mut Fight, s: &mut State, t: usize) {
+        let k = f.mobs[king(f)];
+        let sw = k.w.at();
+        let c = (sw.0 + 2, sw.1 + 2);
+        let tl = f.player(t).w.at();
+        for i in Self::alive_players(f) {
+            let at = f.player(i).w.at();
+            if gap(sw, at) <= 1 && (at.0 - tl.0).abs().max((at.1 - tl.1).abs()) <= 1 {
+                Self::hit(f, s, i, 0, SHOVE_MAX, 1);
+                let back = (at.0 + (at.0 - c.0).signum(), at.1 + (at.1 - c.1).signum());
+                f.focus(i);
+                if permitted(ground(), back) {
+                    f.p.teleport = Some(back);
+                }
+                f.p.c.next_attack += 2;
+            }
+        }
+    }
+
+    /// Charge: along one axis toward his target, up to [CHARGE_TILES]; with room for two or fewer, the wall impale.
+    fn charge(f: &mut Fight, s: &mut State) -> i32 {
+        let k = king(f);
+        let Some(t) = Self::target(f) else { return 1 };
+        let sw = f.mobs[k].w.at();
+        let at = f.player(t).w.at();
+        let (dx, dy) = (at.0 - (sw.0 + 2), at.1 - (sw.1 + 2));
+        let (sx, sy) = if dx.abs() >= dy.abs() && dx != 0 { (dx.signum(), 0) } else if dy != 0 { (0, dy.signum()) } else { (1, 0) };
+        let edge = |d: i32, i: i32| if sx != 0 { (sw.0 + if sx > 0 { 4 + d } else { -d }, sw.1 + i) } else { (sw.0 + i, sw.1 + if sy > 0 { 4 + d } else { -d }) };
+        let mut room = 0;
+        while room < CHARGE_TILES && (0..5).all(|i| permitted(ground(), edge(room + 1, i))) {
+            room += 1;
+        }
+        let stance = f.mobs[k].id;
+        if room <= 2 {
+            let d = f.r.random2(IMPALE_MAX / 2, IMPALE_MAX + 1);
+            Self::strike(f, s, t, d, 1, d);
+            return speed(stance);
+        }
+        let lane: Vec<(i32, i32)> = (1..=room).flat_map(|d| (0..5).map(move |i| (d, i))).map(|(d, i)| edge(d, i)).collect();
+        s.hazards.push(Hazard { tiles: lane, radius: 0, lands: f.tick + CHARGE_WINDUP, max: CHARGE_MAX, land: Land::Charge { to: (sw.0 + sx * room, sw.1 + sy * room) } });
+        CHARGE_WINDUP + 2
+    }
+
+    fn goo(f: &mut Fight, s: &mut State) -> i32 {
+        let Some(t) = Self::target(f) else { return 1 };
+        s.tasks.push((f.tick + 2, Task::GooSet { p: t }));
+        5
+    }
+
+    fn impale(f: &mut Fight, s: &mut State, i: usize) {
+        s.goo = None;
+        if !inside(f, i) {
+            return;
+        }
+        Self::strike(f, s, i, GOO_IMPALE, 0, GOO_IMPALE);
+    }
+
+    fn ranged(f: &mut Fight, s: &mut State) {
+        let sw = f.mobs[king(f)].w.at();
+        for i in Self::alive_players(f) {
+            let d = euclid(sw, f.player(i).w.at());
+            Self::hit(f, s, i, 1, RANGED_MAX, 2 + (d / 6.0) as i32);
+        }
+    }
+
+    fn binding(f: &mut Fight, s: &mut State) {
+        for i in Self::alive_players(f) {
+            if f.r.random(100) < BIND_PERCENT {
+                s.tasks.push((f.tick + 2, Task::Bind { p: i }));
+            }
+        }
+    }
+
+    fn frag(f: &mut Fight, s: &mut State) {
+        for i in Self::random_players(f, 3) {
+            Self::bleed(f, s, i, FRAG_MAX, MOVING);
+        }
+    }
+
+    fn stun_aura(f: &mut Fight, ticks: i32) {
+        let sw = f.mobs[king(f)].w.at();
+        for i in Self::alive_players(f) {
+            if gap(sw, f.player(i).w.at()) <= QUAKE_REACH {
+                Self::stun(f, i, ticks);
+            }
+        }
+    }
+
+    fn incendiary(f: &mut Fight, s: &mut State) {
+        for i in Self::random_players(f, 3) {
+            s.tasks.push((f.tick + INCENDIARY_TICKS, Task::Incendiary { p: i }));
+        }
+    }
+
+    fn orbs(f: &mut Fight, s: &mut State, tiles: Vec<(i32, i32)>, max: i32, burn: bool) {
+        s.hazards.push(Hazard { tiles, radius: 2, lands: f.tick + ORB_TICKS, max, land: Land::Orbs { max, burn } });
+    }
+
+    fn impact(f: &mut Fight, s: &mut State) {
+        let sw = f.mobs[king(f)].w.at();
+        for i in Self::alive_players(f) {
+            let delay = 2 + (euclid(sw, f.player(i).w.at()) / 5.0) as i32;
+            if Self::hit(f, s, i, 2, IMPACT_MAX, delay) > 0 {
+                s.tasks.push((f.tick + delay, Task::Stun { p: i, ticks: STUN_TICKS }));
+            }
+        }
+    }
+
+    fn dig(f: &mut Fight, s: &mut State) -> i32 {
+        let Some(t) = Self::target(f) else { return 1 };
+        s.burrowed = true;
+        let at = f.player(t).w.at();
+        s.hazards.push(Hazard { tiles: vec![at], radius: 2, lands: f.tick + 2 + DIG_TICKS, max: DIG_DAMAGE, land: Land::Dig { at } });
+        2 + DIG_TICKS + 3
+    }
+
+    /// Whoever is under his 5x5 at `sw`, shoved aside to the nearest tile clear of it.
+    fn shove_aside(f: &mut Fight, sw: (i32, i32)) {
+        let under = |l: (i32, i32)| l.0 >= sw.0 && l.0 <= sw.0 + 4 && l.1 >= sw.1 && l.1 <= sw.1 + 4;
+        for i in 0..f.np {
+            if !inside(f, i) {
+                continue;
+            }
+            let at = f.player(i).w.at();
+            if !under(at) {
+                continue;
+            }
+            let out = (1..=4).flat_map(|r| (-r..=r).flat_map(move |dx| (-r..=r).map(move |dy| (at.0 + dx, at.1 + dy)))).find(|&t| !under(t) && permitted(ground(), t));
+            if let Some(t) = out {
+                f.focus(i);
+                f.p.teleport = Some(t);
+            }
+        }
+    }
+
+    fn emerge_at(f: &Fight, at: (i32, i32)) -> (i32, i32) {
+        let sw = (at.0 - 2, at.1 - 2);
+        if (0..5).all(|dx| (0..5).all(|dy| permitted(ground(), (sw.0 + dx, sw.1 + dy)))) { sw } else { f.mobs[king(f)].w.at() }
+    }
+
+    fn switch(f: &mut Fight, s: &mut State) -> i32 {
+        let stance = f.mobs[king(f)].id;
+        let others: Vec<i32> = STANCES.iter().copied().filter(|&x| x != stance).collect();
+        let to = others[f.r.random(others.len() as i32) as usize];
+        s.step = 0;
+        s.tasks.push((f.tick + 2, Task::Switch { to }));
+        6
+    }
+
+    fn marauders(f: &mut Fight, s: &mut State) -> i32 {
+        let k = king(f);
+        let count = MARAUDER_WAVES[(s.waves as usize).min(MARAUDER_WAVES.len() - 1)];
+        s.waves += 1;
+        Self::stun_aura(f, 1);
+        let middle = (KING_SPAWN.0 + 2, KING_SPAWN.1 + 2);
+        let sw = f.mobs[k].w.at();
+        for i in 0..count {
+            let mut at = None;
+            for _ in 0..10 {
+                let t = (middle.0 + f.r.random2(-10, 10), middle.1 + f.r.random2(-10, 10));
+                if permitted(ground(), t) && gap(sw, t) > 0 {
+                    at = Some(t);
+                    break;
+                }
+            }
+            let at = at.unwrap_or_else(|| Self::free(MARAUDER_WEST[i as usize % 4], i / 4));
+            if f.n >= crate::pvm::MOBS {
+                break;
+            }
+            let mut m = Mob::new(MARAUDER, at, None);
+            (m.aggressive, m.agg_radius, m.level, m.walks, m.walk_radius, m.death) = (true, 8, 96, true, 0, 3);
+            let slot = (1..crate::pvm::SLOTS).find(|&sl| f.slots[sl].map_or(true, |j| !f.mobs[j].up(f.tick)));
+            m.slot = slot;
+            let j = f.n;
+            f.add(m);
+            let near = Self::alive_players(f);
+            for &p in &near {
+                if f.player(p).w.at() == at {
+                    let d = f.r.random2(SPAWN_MIN, SPAWN_MAX + 1);
+                    Self::strike(f, s, p, d, 1, d);
+                }
+            }
+            if !near.is_empty() {
+                let p = near[f.r.random(near.len() as i32) as usize];
+                f.focus(p);
+                f.mob_attack(j);
+            }
+        }
+        4
+    }
+
+    /// A walkable tile `ring` out from `at` (or `at`).
+    fn free(at: (i32, i32), ring: i32) -> (i32, i32) {
+        if ring == 0 {
+            return at;
+        }
+        for dx in -ring..=ring {
+            for dy in -ring..=ring {
+                let t = (at.0 + dx, at.1 + dy);
+                if dx.abs().max(dy.abs()) == ring && permitted(ground(), t) {
+                    return t;
+                }
+            }
+        }
+        at
+    }
+
+    /// What he does next: a marauder call due, a stance change or aura, or his rotation's next step.
+    fn next(f: &mut Fight, s: &mut State) -> Move {
+        let k = king(f);
+        let hp = f.mobs[k].hp;
+        if (s.waves as usize) < MARAUDER_AT.len() && hp <= MARAUDER_AT[s.waves as usize] {
+            s.step += 1;
+            return Marauders;
+        }
+        let rot = rotation(f.mobs[k].id);
+        let mv = rot[s.step.rem_euclid(rot.len() as i32) as usize];
+        if mv != Goo && f.r.random(SWITCH_ODDS) == 0 {
+            return Switch;
+        }
+        if s.aura == 0 && f.r.random(AURA_ODDS) == 0 {
+            return if f.r.random(2) == 0 { Green } else { Red };
+        }
+        s.step += 1;
+        mv
+    }
+
+    fn act(f: &mut Fight, s: &mut State, mv: Move) -> i32 {
+        let sp = speed(f.mobs[king(f)].id);
+        match mv {
+            Ranged => { Self::ranged(f, s); sp }
+            Dismember => match Self::reached(f, s) { Some(t) => { Self::bleed(f, s, t, DISMEMBER_MAX, 1); sp } None => 1 },
+            Quake => { Self::quake(f, s); sp }
+            Shove => match Self::reached(f, s) { Some(t) => { Self::shove(f, s, t); sp } None => 1 },
+            Slaughter => match Self::reached(f, s) { Some(t) => { Self::bleed(f, s, t, SLAUGHTER_MAX, MOVING); sp } None => 1 },
+            Charge => Self::charge(f, s),
+            Goo => Self::goo(f, s),
+            Binding => { Self::binding(f, s); sp }
+            Frag => { Self::frag(f, s); sp }
+            Stun => { Self::stun_aura(f, STUN_TICKS); sp }
+            Incendiary => { Self::incendiary(f, s); sp }
+            Dig => Self::dig(f, s),
+            Wrack => {
+                let tiles = Self::alive_players(f).iter().map(|&i| f.player(i).w.at()).collect();
+                Self::orbs(f, s, tiles, ORB_MAX, false);
+                sp
+            }
+            Impact => { Self::impact(f, s); sp }
+            Combust => {
+                let tiles = Self::random_players(f, 1).iter().map(|&i| f.player(i).w.at()).collect();
+                Self::orbs(f, s, tiles, ORB_MAX, true);
+                sp
+            }
+            Wild => {
+                let tiles = Self::alive_players(f).iter().flat_map(|&i| { let a = f.player(i).w.at(); [(a.0 - 1, a.1), (a.0 + 1, a.1)] }).collect();
+                Self::orbs(f, s, tiles, WILD_MAX, false);
+                sp
+            }
+            Green | Red => {
+                s.aura = if mv == Green { AURA_GREEN } else { AURA_RED };
+                s.aura_ends = f.tick + AURA_TICKS;
+                2
+            }
+            Switch => Self::switch(f, s),
+            Marauders => Self::marauders(f, s),
+        }
+    }
+
+    /// A hazard's landing on whoever is on it.
+    fn land(f: &mut Fight, s: &mut State, h: &Hazard) {
+        let on: Vec<usize> = Self::alive_players(f).into_iter().filter(|&i| h.covers(f.player(i).w.at())).collect();
+        let k = king(f);
+        match h.land {
+            Land::Charge { to } => {
+                f.mobs[k].w.teleport(to);
+                for i in on {
+                    let d = f.r.random2(CHARGE_MIN, CHARGE_MAX + 1);
+                    Self::strike(f, s, i, d, 0, d);
+                }
+                Self::shove_aside(f, to);
+            }
+            Land::Orbs { max, burn } => {
+                for i in on {
+                    let d = f.r.random2(ORB_MIN, max + 1);
+                    Self::strike(f, s, i, d, 0, d);
+                    if burn {
+                        for b in 1..=3 {
+                            s.tasks.push((f.tick + b * 4, Task::Burn { p: i }));
+                        }
+                    }
+                }
+            }
+            Land::Dig { at } => {
+                let up = Self::emerge_at(f, at);
+                f.mobs[k].w.teleport(up);
+                for i in on {
+                    let d = f.r.random2(DIG_DAMAGE / 2, DIG_DAMAGE + 1);
+                    Self::strike(f, s, i, d, 0, d);
+                }
+                Self::shove_aside(f, up);
+                s.burrowed = false;
+            }
+        }
+    }
+
+    fn run_task(f: &mut Fight, s: &mut State, t: Task) {
+        let k = king(f);
+        match t {
+            Task::Bleed { p, left, max, moving, last } => {
+                if !inside(f, p) {
+                    return;
+                }
+                let at = f.player(p).w.at();
+                let m = if at != last { max * moving } else { max };
+                let d = f.r.random(m + 1);
+                Self::strike(f, s, p, d, 0, d);
+                if left > 1 {
+                    s.tasks.push((f.tick + 2, Task::Bleed { p, left: left - 1, max, moving, last: at }));
+                }
+            }
+            Task::GooSet { p } => {
+                if !inside(f, p) {
+                    return;
+                }
+                Self::stun(f, p, GOO_TICKS);
+                s.goo = Some(p);
+                s.goo_ends = f.tick + GOO_TICKS;
+                s.goo_swings = 0;
+            }
+            Task::Bind { p } => {
+                if !inside(f, p) {
+                    return;
+                }
+                f.focus(p);
+                f.p.w.reset();
+                f.p.move_lock = f.p.move_lock.max(f.tick + BIND_TICKS);
+            }
+            Task::Incendiary { p } => {
+                if !inside(f, p) {
+                    return;
+                }
+                let rolled = f.r.random2(INCENDIARY_MIN, INCENDIARY_MAX + 1);
+                let d = if f.player(p).praying(P_MISSILES) { rolled * 2 / 5 } else { rolled };
+                Self::strike(f, s, p, d, 0, rolled);
+            }
+            Task::Stun { p, ticks } => {
+                if inside(f, p) {
+                    Self::stun(f, p, ticks);
+                }
+            }
+            Task::Burn { p } => {
+                if inside(f, p) {
+                    let d = f.r.random(COMBUST_BURN + 1);
+                    Self::strike(f, s, p, d, 0, d);
+                }
+            }
+            Task::Switch { to } => {
+                if f.mobs[k].hp > 0 {
+                    f.mobs[k].id = to;
+                }
+            }
+            Task::Heal { amount } => {
+                if !s.over {
+                    let m = &mut f.mobs[k];
+                    m.hp = (m.hp + amount).min(m.max);
+                }
+            }
+        }
+    }
+
+    /// KalphiteKing.Lair.tick, with the world tasks due.
+    fn lair_tick(f: &mut Fight, s: &mut State) {
+        if s.over {
+            return;
+        }
+        let k = king(f);
+        let now = f.tick;
+        // the world tasks due (in the order made)
+        let mut j = 0;
+        while j < s.tasks.len() {
+            if s.tasks[j].0 <= now {
+                let (_, t) = s.tasks.remove(j);
+                Self::run_task(f, s, t);
+            } else {
+                j += 1;
+            }
+        }
+        if Self::alive_players(f).is_empty() {
+            s.over = true;
+            return;
+        }
+        if f.mobs[k].hp <= 0 || f.mobs[k].died >= 0 {
+            return;
+        }
+        let mut hz = std::mem::take(&mut s.hazards);
+        hz.retain(|h| {
+            if now < h.lands {
+                true
+            } else {
+                Self::land(f, s, h);
+                false
+            }
+        });
+        hz.append(&mut s.hazards);
+        s.hazards = hz;
+        if let Some(p) = s.goo {
+            if now >= s.goo_ends {
+                Self::impale(f, s, p);
+            }
+        }
+        if s.aura != 0 && now >= s.aura_ends {
+            s.aura = 0;
+        }
+        if s.burrowed {
+            return;
+        }
+        // under him too long: rapid small hits
+        let sw = f.mobs[k].w.at();
+        for i in 0..f.np {
+            if inside(f, i) && gap(sw, f.player(i).w.at()) == 0 { s.under[i] += 1 } else { s.under[i] = 0 }
+        }
+        for i in 0..f.np {
+            if s.under[i] >= UNDER_AFTER {
+                let d = f.r.random2(1, UNDER_MAX + 1);
+                Self::strike(f, s, i, d, 0, d);
+            }
+        }
+        if s.wait > 0 {
+            s.wait -= 1;
+            return;
+        }
+        let mv = Self::next(f, s);
+        s.wait = Self::act(f, s, mv);
+    }
+}
+
+impl Lair for Kk {
+    fn general(&self) -> &'static General {
+        &GENERAL
+    }
+    fn kit(&self) -> &'static Kit {
+        &KIT
+    }
+    fn ground(&self) -> &'static Ground {
+        ground()
+    }
+    fn sources(&self) -> &'static [&'static str] {
+        &SOURCES
+    }
+
+    /// Lair.begin: the King in a random stance on his spawn, his lair's state anew.
+    fn spawn(&self, f: &mut Fight) {
+        let stance = STANCES[f.r.random(3) as usize];
+        let mut m = Mob::new(stance, KING_SPAWN, Some(0));
+        (m.walks, m.aggressive, m.walk_radius, m.level, m.death) = (false, false, 0, 2500, 5);
+        f.add(m);
+        f.ext = Some(Box::new(State { wait: 8, ..State::default() }));
+    }
+
+    fn can_swing(&self, f: &mut Fight, k: usize) -> u8 {
+        if f.mobs[k].id == MARAUDER { f.far_can_swing(k, 8) } else { 0 }
+    }
+
+    /// The King never swings through the combat pulse; a marauder's magic is capped at [MARAUDER_MAX] and poisons 1 in 4.
+    fn swing(&self, f: &mut Fight, k: usize) -> bool {
+        if f.mobs[k].id != MARAUDER {
+            f.mobs[k].c.running = false;
+            return false;
+        }
+        let m = f.mobs[k];
+        let max = m.max_hit(2);
+        let dist = euclid(m.w.at(), f.p.w.at());
+        let mut hit = if f.m.next_double() < chance(m.accuracy(2), f.player_defence(k, 2), 1.0) { f.r.random(max) } else { -1 };
+        if hit > 0 && max > MARAUDER_MAX {
+            hit = hit * MARAUDER_MAX / max;
+        }
+        if hit > 0 && f.r.random(4) == 0 {
+            f.poison_player(20);
+        }
+        f.npc_swing(k, 2, 2 + (dist * 0.5).ceil() as i32, hit, MARAUDER_MAX, 1)
+    }
+
+    fn attackable(&self, f: &Fight, k: usize) -> bool {
+        f.mobs[k].id == MARAUDER || !state(f).map_or(false, |s| s.burrowed)
+    }
+
+    /// Lair.cheatsDeath: a killing blow below [REVIVE_BELOW] fails one time in five, once, as he revives to [REVIVE_TO].
+    fn on_swing_at(&self, f: &mut Fight, k: usize, h: &mut Hit) {
+        if f.mobs[k].id == MARAUDER {
+            return;
+        }
+        let mut b = take(f);
+        let s = b.downcast_mut::<State>().unwrap();
+        let hp = f.mobs[k].hp;
+        let total = h.est.max(0) + h.second.max(0);
+        if !s.revived && hp <= REVIVE_BELOW && total >= hp && f.r.random(5) == 0 {
+            s.revived = true;
+            f.mobs[k].hp = REVIVE_TO;
+            h.est = 0;
+            h.second = -1;
+        }
+        // DualWield's two hitsplats: Lair.damaged reads the battle state's total (the goo's one swing, the aura's heal)
+        if h.style == 0 && h.second >= 0 {
+            h.est = h.est.max(0) + h.second;
+            h.second = -1;
+        }
+        put(f, b);
+    }
+
+    /// A hit landing on the King (no retaliation: he fights by his rotation): Lair.damaged's goo count and green aura.
+    fn on_npc(&self, f: &mut Fight, k: usize, h: &Hit) {
+        if f.mobs[k].id == MARAUDER {
+            f.land_npc(k, h);
+            return;
+        }
+        let me = f.me;
+        f.damage_npc(k, h.est);
+        let mut b = take(f);
+        let s = b.downcast_mut::<State>().unwrap();
+        if let Some(g) = s.goo {
+            if g != me {
+                s.goo_swings += 1;
+                if s.goo_swings >= GOO_SWINGS {
+                    s.goo = None;
+                    f.focus(g);
+                    f.p.move_lock = 0;
+                    f.focus(me);
+                    let turned = f.p.praying(P_MELEE);
+                    Self::strike(f, s, me, if turned { 0 } else { GOO_IMPALE }, 1, GOO_IMPALE);
+                }
+            }
+        }
+        if s.aura == AURA_GREEN && h.est > 0 && f.mobs[k].hp > 0 {
+            f.mobs[k].hp = (f.mobs[k].hp + h.est * 3 / 4).min(f.mobs[k].max);
+        }
+        f.focus(me);
+        put(f, b);
+    }
+
+    fn tick(&self, f: &mut Fight, k: usize) {
+        if f.mobs[k].id == MARAUDER {
+            if state(f).map_or(false, |s| s.over) {
+                f.mobs[k].gone = true;
+                return;
+            }
+            f.mob_tick(k);
+            return;
+        }
+        let mut b = take(f);
+        let s = b.downcast_mut::<State>().unwrap();
+        Self::lair_tick(f, s);
+        if s.over || f.mobs[k].died >= 0 {
+            // KalphiteKing.killed / end: his marauders gone with him
+            for j in 0..f.n {
+                if f.mobs[j].id == MARAUDER {
+                    f.mobs[j].gone = true;
+                }
+            }
+        }
+        put(f, b);
+        f.mob_step(k);
+    }
+
+    fn died(&self, f: &mut Fight, k: usize) {
+        if f.mobs[k].id == MARAUDER {
+            f.mobs[k].gone = true;
+            for s in 1..crate::pvm::SLOTS {
+                if f.slots[s] == Some(k) {
+                    f.slots[s] = None;
+                }
+            }
+        } else if let Some(s) = f.ext.as_mut().and_then(|b| b.downcast_mut::<State>()) {
+            s.over = true;
+        }
+    }
+}

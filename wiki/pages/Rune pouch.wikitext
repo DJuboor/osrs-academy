@@ -1,0 +1,33 @@
+{{Academy note|A pouch that holds up to 16,000 each of three rune types (up to five at its top tier). Spells, including the Lunar spellbook swap, take their runes from a pouch in your inventory, so a whole trip's runes fit in one slot. You unlock it with Slayer or skilling points.}}
+The '''rune pouch''' is a container that holds runes. Your spells use the runes in it as long as the pouch is in your inventory.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier, so buying a tier with one kind also unlocks it for the other. Buying the first tier puts the pouch in your inventory, so you need a free slot.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Rune pouch || 600 || Holds 16,000 each of three types of rune.
+|-
+| Divine rune pouch || 300 || A fourth rune type. Your pouch becomes the [[Enhanced rune pouch]], whether it is in your inventory or your bank, and keeps its runes.
+|-
+| Rune collector || 300 || A fifth rune type. If a rune's type is already in the pouch, runes of that type that your kills drop go straight into it without landing on the ground, and runes of that type you pick up go into it too.
+|}
+The pouch is untradeable. The tiers belong to your account, not to the item.
+
+== Using it ==
+* '''Open''' shows the pouch window: the pouch's slots (three, four or five) above your inventory. The 1, 5, X and All buttons set what a left click moves. Click a rune in the pouch to withdraw it, or a rune in your inventory to deposit it.
+* '''Use''' a rune on the pouch to put the whole stack in.
+* '''Empty''' takes every rune out into your inventory. If a bank is open, they go into the bank instead.
+* '''Configure''' turns the rune collector's floor pickups off and on (they are on unless you turn them off). Runes your kills drop still go into the pouch while pickups are off.
+* Any rune or combination rune can go in. A pouch with no free slot refuses a new type, and a slot stops taking runes at 16,000.
+* Spells take runes from your inventory first and the rest from the pouch. The spellbook counts the pouch's runes while it is carried.
+* Bank presets save the pouch's runes along with your gear (see [[Bank]]).
+
+== Losing it ==
+The pouch is not one of the items always kept on death. When you die somewhere that costs you items, the runes in a pouch you are carrying drop where you died. The pouch itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost pouch before you can buy its next tier.
+
+== Dropping it in PvP ==
+Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.
+
+[[Category:Academy pages]] [[Category:Containers]]

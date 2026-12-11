@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #1b1a17; --panel: #26241f; --line: #3a372f; --text: #e8e2d4; --dim: #a39c8b; --accent: #e0b04c; --ok: #8fb36e; --bad: #d9785f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; } h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 22px 0 8px; }
+  a { color: var(--text); } .dim { color: var(--dim); font-size: 12px; }
+  input[type=search] { width: 100%; padding: 10px 12px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip { background: var(--panel); color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .chip.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .list > a, .rev { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .list > a:hover { background: var(--panel); }
+  .kind { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+  .rev { grid-template-columns: 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .rev .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .rev button, .rev .btn { background: #1f1d19; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; font: inherit; cursor: pointer; text-decoration: none; }
+  .rev .ok { border-color: var(--ok); } .badge { font-size: 12px; } .badge.ok { color: var(--ok); } .badge.reported { color: var(--bad); }
+  .rev.done { opacity: .6; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .set { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; text-decoration: none; display: block; }
+  .set:hover { border-color: var(--accent); } .set.off { opacity: .55; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>viewer</h1><span class="dim" id="build"></span></header>
+  <h2>To review</h2>
+  <div id="review"><p class="dim">Nothing to review.</p></div>
+  <h2>Find</h2>
+  <input type="search" id="q" placeholder="A name, an id (npc, seq, model, obj), a kind or a set" autocomplete="off">
+  <div class="chips" id="kinds"></div>
+  <div class="chips" id="setchips"></div>
+  <div class="list" id="results"></div>
+  <h2>Sets</h2>
+  <div class="sets" id="sets"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const F = { kind: null, set: null };
+let C, R = [], M = {};
+
+function chips(box, values, key, label) {
+  box.innerHTML = '';
+  for (const v of [null, ...values]) {
+    const b = document.createElement('button'); b.className = 'chip' + (F[key] === v ? ' on' : ''); b.textContent = v === null ? 'All ' + label : v;
+    b.onclick = () => { F[key] = v; chips(box, values, key, label); search(); }; box.appendChild(b);
+  }
+}
+function search() {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const title = Object.fromEntries(C.sets.map(s => [s.name, s.title]));
+  const hits = C.assets.filter(a => (!F.kind || a.kind === F.kind) && (!F.set || a.set === F.set) && words.every(w =>
+    a.name.toLowerCase().includes(w) || a.key.toLowerCase().includes(w) || a.kind === w || a.set.includes(w) ||
+    title[a.set].toLowerCase().includes(w) || a.ids.some(i => i === w)));
+  // the assets that match by their own name or ids first, then those that match only by their set's title
+  const own = a => words.every(w => a.name.toLowerCase().includes(w) || a.key.toLowerCase().includes(w) || a.kind === w || a.ids.includes(w));
+  hits.sort((a, b) => own(b) - own(a));
+  const shown = (words.length || F.kind || F.set) ? hits : [];
+  $('results').innerHTML = shown.slice(0, 200).map(a => `<a href="${esc(a.href)}"><span>${esc(a.name)}
+    <span class="dim">${a.ids.length ? esc(a.ids.slice(0, 4).join(' ')) : ''}</span></span><span class="kind">${esc(a.kind)}</span>
+    <span class="dim">${esc(title[a.set])}</span></a>`).join('') +
+    (shown.length > 200 ? `<p class="dim">${shown.length - 200} more: narrow the search.</p>` : '') +
+    (words.length && !shown.length ? '<p class="dim">Nothing found.</p>' : '');
+}
+function entryHref(e, more) {
+  const h = new URLSearchParams();
+  if (e.asset) e.asset.startsWith('item:') ? h.set('item', e.asset.slice(5)) : h.set('outfit', e.asset);
+  if (e.anim) h.set('anim', e.anim);
+  h.set('review', e.id); if (more) h.set('report', '1');
+  return `${e.set}/#${h}`;
+}
+function reviews() {
+  const title = Object.fromEntries(C.sets.map(s => [s.name, s.title]));
+  const label = e => { const a = C.assets.find(a => a.set === e.set && a.key === e.asset && a.kind !== 'animation'); return a ? a.name : e.asset; };
+  const order = R.slice().sort((a, b) => !!M[a.id] - !!M[b.id]);
+  $('review').innerHTML = order.length ? order.map(e => { const m = M[e.id]; return `<div class="rev${m ? ' done' : ''}">
+    <div><b>${esc(title[e.set] || e.set)}</b>${e.asset ? ' / ' + esc(label(e)) : ''}${e.anim ? ': ' + esc(e.anim) : ''}
+      ${m ? `<span class="badge ${m.state}">${m.state === 'ok' ? 'looks right' : 'reported'}${m.issue ? ` (<a href="${esc(m.url)}">#${m.issue}</a>)` : ''}</span>` : ''}</div>
+    <div class="dim">${esc(e.why)} &middot; ${esc(e.commit || '')}</div>
+    <div class="acts"><a class="btn" href="${esc(entryHref(e))}">Open</a>
+      <button class="ok" data-ok="${esc(e.id)}">Looks right</button><a class="btn" href="${esc(entryHref(e, 1))}">Report</a></div></div>`; }).join('')
+    : '<p class="dim">Nothing to review.</p>';
+  document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => {
+    const r = await fetch('/api/marks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ok, state: 'ok' }) });
+    if (r.ok) { M = await (await fetch('/api/marks')).json(); reviews(); }
+  });
+}
+(async () => {
+  [C, R, M] = await Promise.all(['catalog.json', 'review.json', '/api/marks'].map(u => fetch(u).then(r => r.ok ? r.json() : (u === 'review.json' ? [] : {}))));
+  $('build').textContent = `built from ${C.commit}`;
+  $('sets').innerHTML = C.sets.map(s => s.built
+    ? `<a class="set" href="${esc(s.name)}/"><b>${esc(s.title)}</b><div class="dim">${s.outfits} models, ${s.items} items</div></a>`
+    : `<div class="set off"><b>${esc(s.title)}</b><div class="dim">Not built from this tree: ${esc(s.why)}</div></div>`).join('');
+  chips($('kinds'), [...new Set(C.assets.map(a => a.kind))].sort(), 'kind', 'kinds');
+  chips($('setchips'), C.sets.filter(s => s.built).map(s => s.name), 'set', 'sets');
+  $('q').oninput = search;
+  reviews(); search();
+})();
+</script>
+</body>
+</html>

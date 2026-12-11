@@ -1,0 +1,60 @@
+{{Academy note|Stealing Creation as this world's code runs it: where it is, how many players start a game, how points are scored, and what is not built yet. The 2009 article below describes the original game; where they differ, this note is right.}}
+'''Stealing Creation''' is a team minigame at the [[Mystic's Camp]] north of [[Edgeville]] (this world's cache predates the Gamers' Grotto). Two teams gather sacred clay in an arena, make tools, weapons and supplies from it at the kiln, and score points for what they gather, make, deposit and fight.
+
+== Joining ==
+Stealing Creation is switched on world by world: where it is off, the stiles say "Stealing Creation is not open on this world yet."
+* Cross a stile into a pen with an '''empty inventory and no worn items''': the west pen (blue team, 3125–3130, 3618–3630) or the east pen (red team, 3140–3145, 3618–3630).
+* Once '''both pens hold at least 2 players''' (the original game needed 5 a side), a '''2-minute''' countdown starts. A team holds at most 20. Bots never keep a person out: a pen is full for a person only when it holds 20 people, and a game takes the people in a pen first, then bots up to 20.
+* A game lasts '''20 minutes''', and ends 30 seconds after the last person leaves it if only bots are left. Afterwards you return beside the entry portal at 3134,3633. Each base also has a '''Leave''' portal out to the camp.
+* However you leave (portal, logout, the game ending), every arena item is taken: clay and everything made from it, worn or carried, and the arena's runes. Reward-shop items stay.
+
+== Gathering ==
+Clay comes in five classes. Class 1 is fragments, gathered bare-handed. Higher classes need the skill level and a tool of at least that class:
+{| class="wikitable"
+! Class !! Mining (rocks) !! Woodcutting (trees) !! Fishing (pools) !! Hunter (swarms)
+|-
+| 2 || 20 || 20 || 20 || 20
+|-
+| 3 || 40 || 40 || 40 || 40
+|-
+| 4 || 60 || 60 || 60 || 60
+|-
+| 5 || 80 || 80 || 80 || 80
+|}
+Each deposit holds 24 clay plus 6 a class for every player in the game (a class 5 deposit in a ten-player game holds 324) before it is spent. The kiln's '''Process''' (or clay used on it) opens one window of everything it makes, grouped as tools, melee, ranged and magic gear, and supplies (food, potion, barrier, summoning pouch, deposit scroll). Each costs 1 clay and is made at the best class of clay you carry that its skill allows (red, with the level needed, if your skill is too low). The 1, 4, 8 and All buttons set how many a click makes.
+
+== The arena ==
+* The whole arena is '''multi-combat'''. The time left shows at the top centre of the screen (flashing yellow from 5:00, red from 1:00). A skull earned in the arena is gone when you leave it.
+* '''Size:''' the arena grows with the players in the game: 8 by 8 squares up to ten players, growing to at most 12 by 12 for a full 40; deposits hold more clay the more players there are. Blue's base is in the south-west corner and red's in the north-east corner, each with its entrances facing the middle.
+* '''Squares:''' apart from the bases, kilns and the mid-field altar, about a third hold clay deposits (40% class 2, 30% class 3, 20% class 4, 10% class 5, at least one of each), a tenth class 1 fragments, and a few rifts, walls and large rocks; larger arenas get extra kilns and altars. The rest is open ground.
+* '''Fog banks''' (one per four squares of width; Enter steps in): while you stand in one, you can't attack anyone, no one can attack you, and players outside can't see you, on screen or on the minimap (from inside you still see everyone). A shot or spell already in flight misses if its target is in fog when it lands.
+* '''Bases:''' nobody can be attacked inside a base, but its team can attack raiders at its gap.
+* '''Base force fields:''' each base's two entrances hold its team's force field. Pass-through lets that team in and out; the other team can't pass.
+* '''Walls and rifts:''' Climb on a wall (Agility 60) vaults to the other side; Jump on a rift (Agility 40) leaps across. Neither fails.
+* '''Barriers:''' four barriers build a ring round a deposit or kiln (Build on any of its bases), at Construction 1, 20, 40, 60 or 80 for classes 1 to 5. A ring is built of the class its site is worth: the strongest you hold that isn't above the deposit's class (a kiln counts as 5). Its corners are clay pillars and the middle of each side is a door in your team's colour: your team uses Go-through, the other team can only Attack it. A barrier has 40 hit points a class; Repair (your team) uses one barrier of the same class to restore a quarter. Barriers don't fall on their own.
+* '''Runes and spells:''' the kiln makes elemental runes (air, water, earth, fire) and catalytic runes (mind, body, chaos, death, blood, nature, cosmic, law, soul, astral), 15 per class of clay. Each stands in for one rune of its kind: Fire Blast takes 9 elemental and 1 catalytic. Standard and Ancient combat spells cast with them at their usual Magic levels, and the clay staves autocast either book.
+* Only the game's clay tools gather in the arena; your [[Toolbelt]] sits the game out.
+* '''Deposit tables:''' clay and items deposited at a base lie on its matching table (clay, tool, weapon, armour, bow, potion, food and barrier tables), one stack per item, visible to everyone. Any teammate can Take one, which costs the points depositing it paid. Deposit-all keeps the best tool of each kind you can use; there are also Deposit-clay, Deposit-tools, Deposit-all-but-kit (keeps your best tools, food, potions and the ammunition or runes your weapon uses) and Deposit-item. Take-1, Take-5, Take-X and Take-All take items off a table; runes and arrows score and cost two points each a class.
+* '''Clay familiars:''' the kiln makes a sacred clay pouch of each class at 1, 20, 40, 60 or 80 Summoning points left (the points, not the level), and Summon on it calls a clay familiar of that class: combat 25, 37, 58, 93 or 139, carrying 1, 6, 12, 18 or 24 items. It fights beside you against the other team, which can kill it; what it carries can't be pickpocketed. It stays until the game ends or it is slain. You can't summon from inside a fog bank, and a familiar from outside can't come in. A clay of class ''n'' also makes ''n'' clay deposit scrolls: the familiar's special, with a scroll in your pack, sends everything it carries to your base's tables for the points depositing it pays.
+* The arena's altar restores prayer points, summoning points and run energy in one Pray, so it also tops up the points a clay pouch needs.
+
+== Points ==
+* '''15 points''' per class of each clay gathered or item made (a class 3 clay is 45).
+* '''30 points''' per class of each item deposited at your base.
+* '''5 points''' per hitpoint of damage dealt to the other team.
+* The winning team's members get '''10%''' more.
+Points become reward points by the 2009 table, spent with the [[Rewards mystic]] (3142,3635).
+
+== Rewards ==
+The Rewards mystic's '''Exchange''' opens the reward shop: volatile tool 20, morphic tool 20, morphic body armour 30, leg armour 28, head armour 24 and weapon 26 points. '''Recharge''' recharges every spent sacred clay armour piece and tool you carry or wear, 20 points each.
+* A reward tool's form gives its skill's experience a bonus while its charge lasts: double for sacred clay, 120% on top for volatile clay. When the charge runs out it turns back into its base tool (proto-tool or volatile tool), which needs a Recharge before it takes a form again. On the [[Toolbelt]] it is the tool used.
+* Morphic armour and weapons come in melee form. '''Transform''' turns a piece to the next style (melee, ranged, magic: platebody, leather body, robe top; platelegs, chaps, robe bottom; helm, coif, hat; scimitar, bow, staff), and the other morphic pieces you wear change with it. Each keeps its charge.
+
+== The Mystic's Camp ==
+* A bank chest stands by the Head mystic.
+* The [[games necklace]] has a sixth teleport, Stealing Creation, to the camp beside the entry portal (Rub, then More...; worn, it is one of its options). It is also a [[Player-owned house|Portal Nexus]] destination.
+
+== Not yet in this world ==
+* The score interface: scores come as chat messages instead.
+
+{{2009 article}}

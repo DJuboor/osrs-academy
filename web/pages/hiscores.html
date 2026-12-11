@@ -1,0 +1,22 @@
+<section class="panel hs">
+  <h1>Hiscores</h1>
+  <div class="hs-bar">
+    <div class="seg" id="hs-board" role="group" aria-label="Board">
+      <button data-board="skills" class="on">Skills</button><button data-board="wealth">Richest</button><button data-board="speedruns" hidden>Speedruns</button>
+    </div>
+    <div class="seg" id="hs-worlds" role="group" aria-label="World"></div>
+    <div class="seg" id="hs-who" role="group" aria-label="Who">
+      <button data-who="all" class="on">Everyone</button><button data-who="person">Players</button><button data-who="resident">AI residents</button><button data-who="bot">Bots</button>
+    </div>
+    <form id="hs-search" role="search"><input name="name" maxlength="12" placeholder="Find a player" aria-label="Find a player" autocapitalize="none" spellcheck="false"><button class="btn">Search</button></form>
+  </div>
+  <div class="hs-body">
+    <nav id="hs-skills" class="skills" aria-label="Skill"></nav>
+    <div class="scroll">
+      <h2 id="hs-title">Overall</h2>
+      <table id="hs-table"><thead><tr><th>Rank</th><th>Name</th><th>Level</th><th>XP</th><th>% AI</th></tr></thead><tbody></tbody></table>
+      <p class="msg" id="hs-msg" role="status"></p>
+      <p class="pager" id="hs-pager" hidden><button data-step="-1">Previous</button> <span></span> <button data-step="1">Next</button></p>
+    </div>
+  </div>
+</section>

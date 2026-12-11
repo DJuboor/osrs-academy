@@ -1,0 +1,540 @@
+{{Academy note|A step guide for this world, written from its quest code (Kangai Mau, the RPDT depot's crates and employee, Wizard Cromperty's teleport, Handelmort's combination door, trapped stairs and chest) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/tribal-totem",
+  "name": "Tribal Totem",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (Thieving 25, melee 70 after pirates broke off the first talk, and 1000 coins for boats by the dev fixture): Kangai Mau, the depot's two crates, the RPDT employee, Cromperty's teleport, the KURT lock, the stairs, the chest and back to Brimhaven.",
+  "verified": "2026-11-08: a resident following quest_helper completed it on dev, build 9d122fd5b, in 82.0 minutes with no deaths (run 20261108-120038-copilot-qg18kp2c-rs09dev-quest-tribal-totem).",
+  "source": "2009scape's TribalTotemQuest, KangaiMauDialogue, RPDTEmployeeDialogue, CrompertyDialogue, HoracioDialogue, TribalTotemListeners (crates, doors, stairs, chest), TTDoorCodeInterfaceListener; stages 0, 10, 20, 25, 30, 35, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 100,
+        "note": "30 for each boat between Karamja and the mainland"
+      }
+    ],
+    "skills": {
+      "Thieving": 21
+    },
+    "notes": "Members. Thieving 21 to spot the trap on Handelmort's stairs. About 60 coins for the boats between Karamja and the mainland."
+  },
+  "order": [
+    "start",
+    "label",
+    "relabel",
+    "ship",
+    "teleport",
+    "lock",
+    "chest",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Kangai Mau in the Brimhaven food shop and offer to fetch his tribe's totem from Lord Handelmort's house in Ardougne.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/kangai-mau",
+        "name": "Kangai Mau",
+        "x": 2787,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm in search of adventure!",
+        "Ok, I will get it back."
+      ],
+      "combat": "Pirates (level 23) by the shop attack low-level players and break off the conversation: deal with them first.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give Kangai Mau the totem.",
+      "when": {
+        "stage": 35,
+        "has": [
+          {
+            "item": "Totem",
+            "id": 1857
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/kangai-mau",
+        "name": "Kangai Mau",
+        "x": 2787,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "sewer",
+      "kind": "recovery",
+      "text": "A wrong word on the combination lock, or the stairs' trap, drops you into the Ardougne sewers (2641,9721). Walk to the Ladder (32015, 2632,9694) and Climb-up: it brings you out by the manhole south of the Ardougne market. Then ask Wizard Cromperty to teleport you back into the mansion; an unlocked door and a found trap stay done.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2624,
+          9680,
+          2660,
+          9730,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 2632,
+        "y": 9694,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "lock",
+      "text": "In the crate room, Open the locked door (2633,3322): its combination lock spells KURT (Handelmort's middle name, as the gardener Horacio says). On the lock panel (interface 369, all four letters A when it opens) press component 18 ten times (A forward to K), 19 six times (A back to U), 21 nine times (back to R), 23 seven times (back to T), then 27 to enter. Any other word drops you into the sewers.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "TT:DoorUnlocked": false
+        },
+        "area": [
+          2633,
+          3320,
+          2643,
+          3325,
+          0
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2633,
+        "y": 3322,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "clicks": [
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 18
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 19
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 21
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 23
+        },
+        {
+          "interface": 369,
+          "component": 27
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "TT:DoorUnlocked": true
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Upstairs in the mansion, Open the Chest (2709, 2636,3324, floor 1), then Search the open chest (2710): the totem.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2636,
+        "y": 3324,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "If you are outside Handelmort's mansion (its front door stays locked until you have the totem), talk to Wizard Cromperty in north-east Ardougne and ask to be teleported to his other block again: it puts you back in the mansion's crate room.",
+          "target": {
+            "npc": "npc/wizard-cromperty-talk-to-teleport",
+            "name": "Wizard Cromperty",
+            "x": 2683,
+            "y": 3323,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2627,
+                  3320,
+                  2643,
+                  3325,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  3320,
+                  2644,
+                  3325,
+                  1
+                ]
+              }
+            ]
+          },
+          "dialogue": [
+            "So what have you invented?",
+            "Can I be teleported please?",
+            "Yes, that sounds good. Teleport me!"
+          ]
+        },
+        {
+          "text": "The door is unlocked: Open it to walk through into the room with the stairs.",
+          "target": {
+            "name": "Door",
+            "x": 2633,
+            "y": 3322,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2627,
+                  3320,
+                  2632,
+                  3325,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  3320,
+                  2644,
+                  3325,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Investigate the Stairs (2711, 2630,3324) in the room behind the combination door first (Thieving 21): it finds the trap and marks it for good. Below Thieving 21 Investigate finds nothing, and climbing an unchecked staircase drops you into the sewers (2641,9721).",
+          "target": {
+            "loc": "loc/stairs-east-ardougne",
+            "name": "Stairs",
+            "x": 2630,
+            "y": 3324,
+            "z": 0
+          },
+          "action": {
+            "option": "Investigate"
+          },
+          "done": {
+            "any": [
+              {
+                "attribute": {
+                  "TT:StairsChecked": true
+                },
+                "area": [
+                  2627,
+                  3320,
+                  2632,
+                  3325,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  3320,
+                  2644,
+                  3325,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb-up the same Stairs (2711, 2630,3324): with the trap found you arrive upstairs at 2629,3324.",
+          "target": {
+            "loc": "loc/stairs-east-ardougne",
+            "name": "Stairs",
+            "x": 2630,
+            "y": 3324,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2626,
+              3320,
+              2644,
+              3325,
+              1
+            ]
+          }
+        }
+      ],
+      "note": "Open the chest, then Search it. Upstairs, walk to 2635,3323 first: from the stairhead the chest cannot be reached.",
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "teleport",
+      "text": "Talk to Wizard Cromperty in north-east Ardougne and ask to be teleported to his other block: you arrive in Handelmort's mansion with the crate.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/wizard-cromperty-talk-to-teleport",
+        "name": "Wizard Cromperty",
+        "x": 2683,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So what have you invented?",
+        "Can I be teleported please?",
+        "Yes, that sounds good. Teleport me!"
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "ship",
+      "text": "Ask an RPDT employee in the depot to deliver the crate.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/rpdt-employee",
+        "name": "RPDT employee",
+        "x": 2644,
+        "y": 3274,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "relabel",
+      "text": "Use the address label on the crate for Wizard Cromperty's teleport block (in the same RPDT depot): it will be delivered to Handelmort.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Address label",
+            "id": 1858
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 2650,
+        "y": 3271,
+        "z": 0
+      },
+      "action": {
+        "use": "Address label"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "label",
+      "text": "In the RPDT depot by Ardougne zoo, Investigate the crate addressed to Lord Handelmort and peel off its label.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Address label",
+            "id": 1858
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 2650,
+        "y": 3272,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Address label",
+            "id": 1858
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

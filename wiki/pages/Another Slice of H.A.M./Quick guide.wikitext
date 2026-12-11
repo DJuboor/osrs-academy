@@ -1,0 +1,583 @@
+{{Academy note|A step guide for this world, written from its quest code (the railway dig, Oldak's spheres, the Goblin Village snipers, H.A.M.'s tunnel and Sigmund) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+<questhelper>
+{
+  "quest": "quest/another-slice-of-h-a-m",
+  "name": "Another Slice of H.A.M",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's AnotherSliceOfHam, SliceListeners, SliceDialogues, SliceInstances and SliceCutscenes (stages from the cache's varbit 3550; ids and tiles from this world's cache and map; the step order of the OSRS quest helper)",
+  "requirements": {
+    "notes": "A level 30 H.A.M. Mage and H.A.M. Archer (Ranged or Magic only) and Sigmund (level 64). A light source for the swamp caves.",
+    "quests": [
+      "Death to the Dorgeshuun",
+      "The Giant Dwarf",
+      "The Dig Site"
+    ],
+    "skills": {
+      "Attack": 15,
+      "Prayer": 25
+    },
+    "items": [
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Shortbow",
+        "id": 841,
+        "note": "or other Ranged or Magic gear: melee cannot reach the snipers on the tower"
+      },
+      {
+        "item": "Iron arrow",
+        "id": 884,
+        "count": 150
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Ur-tag in his house on the upper floor of Dorgesh-Kaan (Ambassador Alvijar is with him). Ask what they are arguing about and agree to help with the dig.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/ur-tag",
+        "name": "Ur-tag",
+        "x": 2730,
+        "y": 5365,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What are you arguing about?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "tegdak",
+      "text": "Go through the doorway in the south-west of Dorgesh-Kaan's upper floor to the railway dig and talk to Tegdak. He gives you a trowel and a specimen brush.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/tegdak",
+        "name": "Tegdak",
+        "x": 2511,
+        "y": 5563,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "dig1",
+      "text": "Use the trowel on dig spot 1 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3551": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2513,
+        "y": 5563,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3551": 1
+        }
+      }
+    },
+    {
+      "id": "dig2",
+      "text": "Use the trowel on dig spot 2 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3552": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2511,
+        "y": 5561,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3552": 1
+        }
+      }
+    },
+    {
+      "id": "dig3",
+      "text": "Use the trowel on dig spot 3 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3553": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2513,
+        "y": 5550,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3553": 1
+        }
+      }
+    },
+    {
+      "id": "dig4",
+      "text": "Use the trowel on dig spot 4 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3554": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2511,
+        "y": 5547,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3554": 1
+        }
+      }
+    },
+    {
+      "id": "dig5",
+      "text": "Use the trowel on dig spot 5 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3555": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2512,
+        "y": 5544,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3555": 1
+        }
+      }
+    },
+    {
+      "id": "dig6",
+      "text": "Use the trowel on dig spot 6 in the railway tunnel to extract an artefact.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3556": 0
+        }
+      },
+      "target": {
+        "loc": "loc/artefact",
+        "name": "Artefact",
+        "x": 2513,
+        "y": 5539,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Trowel"
+      },
+      "expect": {
+        "varbit": {
+          "3556": 1
+        }
+      }
+    },
+    {
+      "id": "clean",
+      "text": "Use each dirty artefact on the specimen table with the specimen brush in your inventory.",
+      "when": {
+        "stage": 2,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11049
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11055
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11053
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11057
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11051
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Artefact",
+                "id": 11059
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/specimen-table",
+        "name": "Specimen table",
+        "x": 2513,
+        "y": 5558,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Artefact"
+      },
+      "repeat": 6
+    },
+    {
+      "id": "handin",
+      "text": "Give the six cleaned artefacts to Tegdak (talk to him with them). Zanik takes the ancient mace and follows you.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/tegdak",
+        "name": "Tegdak",
+        "x": 2511,
+        "y": 5563,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "scribe",
+      "text": "With Zanik following you (if she is not, talk to her at the dig and say Yes), talk to the goblin scribe on Dorgesh-Kaan's upper floor.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/goblin-scribe",
+        "name": "Goblin scribe",
+        "x": 2712,
+        "y": 5369,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "oldak",
+      "text": "With Zanik following you, talk to Oldak in his lab on Dorgesh-Kaan's lower floor. He sends you both to the Goblin Village.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/oldak",
+        "name": "Oldak",
+        "x": 2704,
+        "y": 5366,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "generals",
+      "text": "With Zanik following you, talk to General Wartface in the big hut of the Goblin Village. Bring Ranged or Magic gear: snipers attack after the scene.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "If Zanik is not with you, fetch her from the railway dig (or ask Oldak to send you both again).",
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "snipers",
+      "text": "Keep to the west side of the buildings (do not cross the open middle) to the tower's ladder, climb it and kill the H.A.M. Mage and H.A.M. Archer with Ranged or Magic. If you left the village, talk to General Wartface to go back.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The fight is in a private copy of the village; melee cannot reach the snipers.",
+      "expect": {
+        "stage": 7
+      },
+      "puzzle": "slice-snipers",
+      "repeat": 40,
+      "items": [
+        {
+          "item": "Shortbow",
+          "id": 841,
+          "worn": true
+        },
+        {
+          "item": "Iron arrow",
+          "id": 884,
+          "count": 50,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "text": "Talk to the generals again and choose How can I rescue Zanik?",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I rescue Zanik?"
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "sergeants",
+      "text": "Talk to the goblin sergeants at the Lumbridge Swamp Caves entrance. Bring combat gear, a light source, a rope if the hole has none, and the ancient mace.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/sergeant-slimetoes",
+        "name": "Sergeant Slimetoes",
+        "x": 3171,
+        "y": 3170,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "base",
+      "text": "Enter the swamp caves (a rope tied in the dark hole east of Lumbridge) and climb down the new ladder beside the climbing rope. In the tunnel, hide behind the crate furthest east until the guards have walked past, then go south with a sergeant following you so he keeps the last guard busy, and climb down the ladder.",
+      "when": {
+        "stage": 9,
+        "not": {
+          "area": [
+            2529,
+            5504,
+            2557,
+            5527,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3171,
+        "y": 9568,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "note": "Being seen throws you out of the tunnel; go down again.",
+      "route": [
+        {
+          "text": "If no rope hangs in the dark hole east of Lumbridge yet, use a rope on it (once: it stays tied).",
+          "target": {
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "swamp_rope": true
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      },
+      "puzzle": "slice-tunnel",
+      "repeat": 40
+    },
+    {
+      "id": "sigmund",
+      "text": "Equip the ancient mace and fight Sigmund. When he prays, hit him with the mace's special attack to take away his prayer, then defeat him.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "npc": "npc/sigmund",
+        "name": "Sigmund",
+        "x": 2546,
+        "y": 5512,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 10
+      },
+      "puzzle": "sigmund",
+      "items": [
+        {
+          "item": "Ancient mace",
+          "id": 11061
+        }
+      ]
+    },
+    {
+      "id": "untie",
+      "text": "Untie Zanik. If you left, go back down the swamp caves ladder and the tunnel's ladder.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/zanik",
+        "name": "Zanik",
+        "x": 2542,
+        "y": 5512,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Untie"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>

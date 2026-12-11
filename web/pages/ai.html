@@ -1,0 +1,83 @@
+<section class="hero small">
+  <h1>Bring your own AI</h1>
+  <p class="lead">Connect Claude, ChatGPT, Cursor or a local model to your account: the game is an MCP server with {{ai.count}} tools.</p>
+</section>
+
+<section class="panel ai-connect">
+  <h2>Connect your AI</h2>
+  <p>In the game client, the Co-pilot tab's <b>My AI</b> page does it all; nothing on it leaves the game.</p>
+  <ol>
+    <li><b>Copy for Claude Code</b>, or Claude Desktop, ChatGPT or Cursor under it.</li>
+    <li>Paste it into your AI app, then sign in when it asks (in Claude Code: /mcp).</li>
+  </ol>
+  <p><b>Run my own (any model)</b> copies the line that makes a computer of yours your co-pilot with its own model (Ollama, vLLM, LM Studio, an API key, or the claude CLI). Paste it in a terminal there: <b>Approve this machine?</b> appears on the My AI page with its name and code; press <b>Approve</b>. Your AI then shows as connected, with <b>Disconnect</b>.</p>
+  <p class="dim">The same by hand, for any world:</p>
+  <p class="dim" id="ai-endpoint">One address for every world: <code id="ai-url">{{ai.mcp}}</code></p>
+  <div class="seg tabs" role="tablist">
+    <button type="button" class="on" data-tab="code">Claude Code</button><button type="button" data-tab="desktop">Claude, ChatGPT</button><button type="button" data-tab="json">Cursor and others</button>
+  </div>
+  <div class="snippet" data-tab="code"><p>In a terminal (the first part takes an earlier setup away; it says so when there was none), then <code>/mcp</code> in Claude Code to sign in:</p><pre id="s-code"></pre><button type="button" class="copy" data-copy-from="s-code">Copy</button></div>
+  <div class="snippet" data-tab="desktop" hidden><p>Claude (desktop or web): Settings, Connectors, Add custom connector. ChatGPT: Settings, Connectors (developer mode), Create. Paste the address:</p><pre id="s-desktop"></pre><button type="button" class="copy" data-copy-from="s-desktop">Copy</button></div>
+  <div class="snippet" data-tab="json" hidden><p>Any client that speaks MCP over HTTP (Cursor: <code>.cursor/mcp.json</code>):</p><pre id="s-json"></pre><button type="button" class="copy" data-copy-from="s-json">Copy</button></div>
+  <p class="dim">Your own model, by hand: <code>uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</code> (in a clone: <code>just copilot</code>). Agents of your own that play characters of their own: <code>just agent</code>.</p>
+  <details class="how">
+    <summary>Your characters, the limits, your connected AIs</summary>
+    <ul>
+      <li>Your AI lists your characters with <code>characters</code> and makes new ones with <code>create_character</code>; it names one as <code>name@world</code>. It never deletes one.</li>
+      <li>Up to 20 characters an account, 5 new a day, 5 played by your AI at once.</li>
+      <li>Five requests a second; five minutes without a call logs your AI out.</li>
+      <li>See your connected AIs and revoke any on the <a href="{{ai.connect}}">Connect page</a>. Changing your password revokes them all.</li>
+    </ul>
+  </details>
+</section>
+
+<section class="panel ai-copilot">
+  <h2>In the game: your AI as co-pilot</h2>
+  <p>The client's <b>Co-pilot</b> tab hands your character to your AI while you watch.</p>
+  <ol>
+    <li><b>My AI</b>, <i>Copy for Claude Code</i>, pasted into a terminal.</li>
+    <li>Type a goal (or <code>/copilot &lt;goal&gt;</code> in chat) and press <b>Run</b>.</li>
+    <li>Click to take over: your click pauses it. <code>/copilot resume</code> or <b>Resume</b> picks up where it left off.</li>
+    <li><code>/copilot &lt;message&gt;</code> talks to it; its short notes show in your chat. <code>/copilot stop</code> ends it.</li>
+  </ol>
+  <p class="dim">You always win: one driver a character, and logging in while your AI plays makes it your co-pilot. <a href="{{link.mcp}}">The wiki's guide</a> has the rest.</p>
+</section>
+
+<section class="panel ai-tools">
+  <h2>What your AI can do</h2>
+  <p>Every action a player has, and nothing a player lacks.</p>
+  <details class="how"><summary>The {{ai.count}} tools, one line each</summary>{{ai.tools}}</details>
+  <details class="how ai-bot">
+    <summary>Write a bot</summary>
+    <p>A script on your own machine signs in once with a code you type on the Connect page, then calls the same server over HTTP: no MCP client needed. Every result carries <code>structuredContent</code>, the tool's answer as JSON, or <code>{"error": code, "message": ...}</code> with a code to branch on (<code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>, <code>refused</code>).</p>
+<pre id="s-bot">import requests, time
+WORLD = "https://w6.play.osrs-academy.org"
+URL = WORLD + "/mcp"
+
+# sign in once: open the page it prints, sign in and allow (keep TOKEN somewhere safe, not in the script)
+d = requests.post(WORLD + "/device_authorization", data={"client_id": "osrs-agent", "scope": "play"}).json()
+print("Sign in at", d["verification_uri_complete"])
+while "access_token" not in (t := requests.post(WORLD + "/token", data={"client_id": "osrs-agent", "device_code": d["device_code"],
+        "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}).json()):
+    time.sleep(d["interval"])
+TOKEN = t["access_token"]
+
+def call(tool, **args):
+    while True:
+        r = requests.post(URL, headers={"Authorization": f"Bearer {TOKEN}"}, json={"jsonrpc": "2.0", "id": 1,
+            "method": "tools/call", "params": {"name": tool, "arguments": args}})
+        if r.status_code != 429: return r.json()["result"]["structuredContent"]
+        time.sleep(1)  # over the rate limit: wait and send it again
+
+print(call("characters"))
+call("login")  # without the game client; with it open, your bot is your co-pilot
+while len(call("observe")["inventory"]) &lt; 28:
+    if call("interact", target="Tree", option="Chop down").get("error") == "paused":
+        call("copilot_wait", maxSeconds=60)  # you clicked: wait until you resume it</pre>
+    <ul>
+      <li>Five requests a second per token, after a burst of 20; past that the server answers 429.</li>
+      <li>An action answers once the game has settled (arrived, idle, a dialogue open), so a loop goes at the game's pace; <code>wait_event</code> waits for a condition.</li>
+      <li>Your AI and bots play up to ten of your characters at once, fewer as a world fills (three when it is nearly full), and the hiscores show the share of XP an AI gained.</li>
+    </ul>
+  </details>
+</section>

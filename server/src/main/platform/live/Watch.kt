@@ -1,0 +1,370 @@
+package platform.live
+
+import core.api.LoginListener
+import core.api.LogoutListener
+import core.api.TickListener
+import core.auth.AuthResponse
+import core.auth.UserAccountInfo
+import core.game.component.Component
+import core.game.component.InterfaceType
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.ClientInfo
+import core.game.node.entity.player.info.RenderInfo
+import core.game.node.entity.skill.Skills
+import core.game.world.map.build.DynamicRegion
+import core.game.world.repository.Repository
+import core.game.world.update.NPCRenderer
+import core.game.world.update.PlayerRenderer
+import core.net.IoSession
+import core.net.packet.Context
+import core.net.packet.IoBuffer
+import core.net.packet.PacketRepository
+import core.net.packet.context.ContainerContext
+import core.net.packet.context.DynamicSceneContext
+import core.net.packet.context.InterfaceConfigContext
+import core.net.packet.context.InterfaceContext
+import core.net.packet.context.MinimapStateContext
+import core.net.packet.context.SceneGraphContext
+import core.net.packet.context.StringContext
+import core.net.packet.context.WindowsPaneContext
+import core.net.packet.`in`.LoginInfo
+import core.net.packet.out.BuildDynamicScene
+import core.net.packet.out.ContainerPacket
+import core.net.packet.out.InterfaceConfig
+import core.net.packet.out.MinimapState
+import core.net.packet.out.StringPacket
+import core.net.packet.out.UpdateSceneGraph
+import core.net.packet.out.WindowsPane
+import core.net.producer.GameEventProducer
+import platform.accounts.Characters
+import platform.agent.AgentSession
+import java.nio.ByteBuffer
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * Watch mode (peeking into many agents is otherwise a lot of steps): a game
+ * client shows one of its account's characters as that character sees it, without logging it in, so the AI playing it
+ * keeps the controls. The client logs in as it does for that character (its name, the account's password or Remember-me
+ * token: the authenticator's own check, so only the account's characters) with the login opcode [LOGIN] instead of 16.
+ * The world then never touches the character: the connection becomes a [Watcher] of it, with no player entity, so it is
+ * in no count of players (the world's cap, people online, hiscores) and nobody sees it.
+ *
+ * What the watcher gets:
+ * - the login's reply with the character's index, then a snapshot of its state when the world next draws it ([snapshot]):
+ *   the scene, the game frame and every open interface, varps, the backpack, worn and (open) bank, skills, run energy,
+ *   the texts and shown/hidden components the world last set ([seen]), and the map's objects and ground items in view;
+ * - a copy of every packet the world sends the character after that ([intercept]): the bytes it already encoded, framed
+ *   once and queued to each watcher (ISAAC is off on both sides here, so a packet is the same bytes on any connection);
+ * - its own player and NPC updates, built from the character's view with the watcher's own [RenderInfo] ([render]): those
+ *   two are per connection (which players and NPCs the client holds), so they are the one cost per watcher, about one
+ *   player's render. A character with no client of its own (an AI's, headless) is drawn while it is watched.
+ *
+ * The watcher's input moves nothing ([read]): GameReadEvent hands its packets here, and only the Logout button (the client
+ * goes back to its title screen), keep-alives and the AI Spectator's /copilot pause|resume|stop do anything. Another
+ * character is watched by logging in again (the client's hop: a fresh snapshot with that character's index). When the
+ * character leaves (a logout, another world, a relog) the watcher is logged out and its client tries again until the
+ * character is back. An account has at most [PER_ACCOUNT] watchers at once.
+ */
+object Watch {
+    /** The login opcode of a watch (16 logs in, 18 reconnects): a world without watch mode refuses it as an unknown login. */
+    const val LOGIN = 19
+    /** Watchers an account has at once, as many as the characters its AI may play here now (Characters.AI_MAX). */
+    val PER_ACCOUNT: Int get() = Characters.AI_MAX
+    /** A watcher whose client sent nothing this long is gone (the client's keep-alive comes every few seconds). */
+    const val QUIET_MS = 30_000L
+    /** The Logout tab's button (182:6), as the client's Logout and its hop send it. */
+    const val LOGOUT_BUTTON = 182 shl 16 or 6
+    /** Packets that are the character's client's own: its player and NPC updates (the watcher gets its own: [render]) and its logout. */
+    private val OWN = intArrayOf(225, 32, 86)
+    /** The login reply's world part, as LoginWriteEvent writes it, and the Logout packet. */
+    private const val LOGOUT_OPCODE = 86
+
+    class Watcher(@JvmField val session: IoSession, @JvmField val account: String, @JvmField val target: Player) {
+        /** The players and NPCs this watcher's client holds: its own, not the character's client's. */
+        @JvmField val info = RenderInfo(target)
+        /** The session it is attached to (the character's own, at the watch's start). */
+        @JvmField val attached: IoSession = target.session
+        /** Whether the snapshot went: only then does it get the copies and its updates. */
+        @Volatile @JvmField var live = false
+    }
+
+    private val all = CopyOnWriteArrayList<Watcher>()
+
+    /** Above zero while a snapshot runs on some thread ([redirect]): IoSession.write looks no further when not. */
+    @JvmField @Volatile var redirects = 0
+    private val redirect = ThreadLocal<Watcher?>()
+
+    /** The watcher a session is, or null (a player's, a login's). */
+    @JvmStatic fun of(session: IoSession?): Watcher? = session?.`object` as? Watcher
+
+    /** Whether [p] has a watcher. */
+    @JvmStatic fun watched(p: Player): Boolean = p.session?.watchers != null
+
+    /** The watchers now (a test's, the board's). */
+    fun watchers(): List<Watcher> = all.toList()
+
+    // ---- the login (on the login thread, after the authenticator took the name and the account's login) ----
+
+    /**
+     * [session] asks to watch [info].username, whose login [account] passed. Answers the client: the character's index and
+     * rights, as a login's reply, or why not ([AuthResponse.NotInWorld], or [AuthResponse.LoginLimitExceeded] past
+     * [PER_ACCOUNT]); the snapshot follows when the world next draws the character.
+     */
+    @JvmStatic fun login(session: IoSession, info: LoginInfo, account: UserAccountInfo) {
+        val target = Repository.getPlayerByName(info.username)?.takeIf { it.isActive && it.session != null }
+        if (target == null) { session.write(AuthResponse.NotInWorld); return }
+        val owner = try { Characters.owner(info.username) } catch (e: Exception) { Characters.key(info.username) }
+        if (all.count { it.account == owner && it.session.isActive } >= PER_ACCOUNT) { session.write(AuthResponse.LoginLimitExceeded); return }
+        session.clientInfo = ClientInfo(info.displayMode, info.windowMode, info.screenWidth, info.screenHeight).also { it.capabilities = info.capabilities }
+        session.isaacPair = info.isaacPair
+        session.lastPing = System.currentTimeMillis()
+        val w = Watcher(session, owner, target)
+        session.`object` = w
+        // the login's reply as LoginWriteEvent writes it, with the character's index (the client keeps it as its own: its
+        // updates place the character as the client's player); then the game's packets
+        val reply = ByteBuffer.wrap(byteArrayOf(AuthResponse.Success.ordinal.toByte(), minOf(2, account.rights).toByte(), 0, 0, 0, 1, 0, 0,
+            (target.index shr 8).toByte(), target.index.toByte(), 1, 1))
+        session.queue(reply)
+        session.producer = GameEventProducer()
+        attach(w)
+        core.api.log(this::class.java, core.tools.Log.INFO, "${Characters.key(info.username)} watched by $owner (${session.address})")
+    }
+
+    /** [w] starts receiving: it waits for its snapshot at the character's next render. */
+    @JvmStatic fun attach(w: Watcher) {
+        all += w
+        synchronized(w.attached) {
+            val now = w.attached.watchers
+            w.attached.watchers = if (now == null) arrayOf(w) else now + w
+        }
+    }
+
+    private fun detach(w: Watcher) {
+        all -= w
+        synchronized(w.attached) {
+            val left = w.attached.watchers?.filter { it !== w }
+            w.attached.watchers = if (left.isNullOrEmpty()) null else left.toTypedArray()
+        }
+    }
+
+    // ---- the copies (IoSession.write and AgentSession.write: every packet any session is sent) ----
+
+    /**
+     * A packet [context] for [session]: during a snapshot of its player it goes to the watcher alone (true: the session
+     * must not have it); otherwise each live watcher of the session gets a copy of it (false: the session sends it too).
+     */
+    @JvmStatic fun intercept(session: IoSession, context: Any?): Boolean {
+        if (redirects > 0) {
+            val r = redirect.get()
+            if (r != null && r.attached === session) {
+                if (context is IoBuffer || context is ByteBuffer) r.session.write(context)
+                return true
+            }
+        }
+        val ws = session.watchers ?: return false
+        when (context) {
+            is IoBuffer -> {
+                val op = context.opcode()
+                if (op in OWN) return false
+                val bytes = context.array().copyOf(context.readableBytes())
+                for (w in ws) if (w.live && w.session.isActive) w.session.write(IoBuffer(op, context.header, ByteBuffer.wrap(bytes).position(bytes.size) as ByteBuffer))
+            }
+            is ByteBuffer -> for (w in ws) if (w.live && w.session.isActive) w.session.write(context.duplicate())
+        }
+        return false
+    }
+
+    // ---- what the snapshot replays (PacketRepository.send: every packet built for a player) ----
+
+    private const val SEEN = "watch:seen"
+
+    /** The texts, shown/hidden components and minimap state the world last sent [context]'s player, for a snapshot. */
+    @JvmStatic fun seen(context: Context) {
+        val key = when (context) {
+            is StringContext -> 1L shl 40 or (context.interfaceId.toLong() shl 16) or context.lineId.toLong()
+            is InterfaceConfigContext -> 2L shl 40 or (context.interfaceId.toLong() shl 16) or context.childId.toLong()
+            is MinimapStateContext -> 3L shl 40
+            else -> return
+        }
+        val p = context.player ?: return
+        var m = p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)
+        if (m == null) { m = ConcurrentHashMap(); p.setAttribute(SEEN, m) }
+        m[key] = context
+    }
+
+    /** Whether [p]'s packets go to a watcher's snapshot now: PacketRepository sends them at once, to the watcher alone. */
+    @JvmStatic fun snapshotting(p: Player): Boolean = redirects > 0 && redirect.get()?.target === p
+
+    // ---- the render (RenderPass.send, on the game thread, after the character's own updates and map chunks) ----
+
+    @JvmStatic fun render(p: Player) {
+        val ws = p.session?.watchers ?: return
+        TickTimes.part("watch") {
+            for (w in ws) if (w.session.isActive && w.target === p) {
+                val fresh = !w.live
+                if (fresh) { snapshot(p, w); w.live = true }
+                w.session.write(PlayerRenderer.build(p, w.info, fresh))
+                w.session.write(NPCRenderer.build(p, w.info))
+            }
+        }
+    }
+
+    /** Everything [p]'s client holds, sent to [w] alone, as a login sends it; nothing of [p] changes. */
+    internal fun snapshot(p: Player, w: Watcher) {
+        // a character with no client of its own has the fixed frame's ids (Agents.login); a watcher's client is resizable,
+        // and nobody has seen the character's frame, so from now on it is built for one
+        val info = p.session.clientInfo
+        if (p.session is AgentSession && (info == null || !info.isResizable)) p.session.clientInfo = ClientInfo(0, 2, 765, 503)
+        redirect.set(w)
+        redirects++
+        try {
+            scene(p)
+            val im = p.interfaceManager
+            // the frame the character's interfaces are opened in from now on: the resizable one, as the watcher's client is
+            if (im.isResizable && im.windowPaneId != 746) im.openWindowsPane(Component(746))
+            else PacketRepository.send(WindowsPane::class.java, WindowsPaneContext(p, im.windowPaneId, 0))
+            im.tabs.forEach { if (it != null) open(p, it) }
+            im.openInfoBars()
+            val r = im.isResizable
+            PacketRepository.send(core.net.packet.out.Interface::class.java, InterfaceContext(p, im.windowPaneId, if (r) 23 else 14, 751, true))
+            PacketRepository.send(core.net.packet.out.Interface::class.java, InterfaceContext(p, im.windowPaneId, if (r) 70 else 75, 752, true))
+            PacketRepository.send(core.net.packet.out.Interface::class.java, InterfaceContext(p, InterfaceType.CHATBOX.fixedPaneId, InterfaceType.CHATBOX.fixedChildId, 137, true))
+            im.chatbox?.takeIf { it.id != 137 }?.let { open(p, it) }
+            listOfNotNull(im.opened, im.overlay, im.singleTab).forEach { open(p, it) }
+            for ((i, v) in p.varpMap) p.packetDispatch.sendVarp(i, v)
+            PacketRepository.send(ContainerPacket::class.java, ContainerContext(p, 149, 0, 93, p.inventory, false))
+            PacketRepository.send(ContainerPacket::class.java, ContainerContext(p, 387, 28, 94, p.equipment.toArray(), 14, false))
+            if (im.opened?.id == 762) p.bank.refresh()
+            for (i in 0 until Skills.NUM_SKILLS) PacketRepository.send(core.net.packet.out.SkillLevel::class.java, core.net.packet.context.SkillContext(p, i))
+            p.packetDispatch.sendRunEnergy()
+            p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.entries?.sortedBy { it.key }?.forEach { (_, c) ->
+                when (c) {
+                    is StringContext -> PacketRepository.send(StringPacket::class.java, c)
+                    is InterfaceConfigContext -> PacketRepository.send(InterfaceConfig::class.java, c)
+                    is MinimapStateContext -> PacketRepository.send(MinimapState::class.java, c)
+                }
+            }
+            for (row in p.playerFlags.lastViewport) for (chunk in row) chunk?.synchronize(p)
+            p.packetDispatch.sendMessage("You are watching ${p.username.replace('_', ' ')}: your clicks move nothing. Logout ends the watch.")
+        } finally {
+            redirects--
+            redirect.remove()
+        }
+    }
+
+    /** The scene the character's client has: built about where it was last built ([p]'s anchor), as its updates place it. */
+    private fun scene(p: Player) {
+        val anchor = p.playerFlags.lastSceneGraph ?: p.location
+        if (p.location.region is DynamicRegion) {
+            // a login's first packet is a plain scene (the client reads it as one); an instance's follows it
+            val home = core.ServerConstants.HOME_LOCATION ?: core.game.world.map.Location.create(3222, 3218, 0)
+            PacketRepository.send(UpdateSceneGraph::class.java, SceneGraphContext(p, true).also { it.anchor = home; it.at = home })
+            PacketRepository.send(BuildDynamicScene::class.java, DynamicSceneContext(p, true).also { it.anchor = anchor })
+        } else {
+            PacketRepository.send(UpdateSceneGraph::class.java, SceneGraphContext(p, true).also { it.anchor = anchor })
+        }
+    }
+
+    /** [c]'s interface as Component.open sends it, without its open hooks (which act on the character). */
+    private fun open(p: Player, c: Component) {
+        val im = p.interfaceManager
+        val d = c.definition
+        val r = im.isResizable
+        val ctx = when {
+            d == null -> InterfaceContext(p, im.windowPaneId, im.defaultChildId, c.id, false)
+            d.type == InterfaceType.WINDOW_PANE -> return
+            d.type == InterfaceType.TAB -> InterfaceContext(p, d.getWindowPaneId(r), d.getChildId(r) + d.tabIndex, c.id, d.isWalkable)
+            else -> InterfaceContext(p, d.getWindowPaneId(r), d.getChildId(r), c.id, d.isWalkable)
+        }
+        PacketRepository.send(core.net.packet.out.Interface::class.java, ctx)
+    }
+
+    // ---- the watcher's input (GameReadEvent, on the connection's thread) ----
+
+    /** One packet [opcode] with [buf] from watcher [session]: the Logout button ends the watch; the rest moves nothing. */
+    @JvmStatic fun read(session: IoSession, opcode: Int, buf: IoBuffer) {
+        val w = of(session) ?: return
+        val data = buf.toByteBuffer()
+        when (opcode) {
+            10 -> if (data.remaining() >= 4 && data.getInt(data.position()) == LOGOUT_BUTTON) end(w)
+            155 -> if (data.remaining() >= 4 && data.getInt(data.position()) == LOGOUT_BUTTON) end(w)
+            44 -> { // a ::command: only the AI Spectator's buttons, as the character's own (its owner pausing or stopping its AI)
+                val text = try { buf.string.trim().lowercase() } catch (e: Exception) { "" }
+                if (text == "copilot pause" || text == "copilot resume" || text == "copilot stop")
+                    core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.Command(w.target, text))
+            }
+        }
+    }
+
+    /** [w]'s watch ends: its client gets the Logout packet (back to its title screen) and the connection closes. */
+    private fun end(w: Watcher) {
+        detach(w)
+        w.session.write(IoBuffer(LOGOUT_OPCODE), true)
+        w.session.disconnect()
+    }
+
+    // ---- the tick ----
+
+    /** Each tick: a watcher whose character left (or relogged), or whose client went quiet, is let go. */
+    @JvmStatic fun tick(now: Long = System.currentTimeMillis()) {
+        if (all.isEmpty()) return
+        for (w in all) {
+            val t = w.target
+            val gone = !w.session.isActive
+            val left = !t.isActive || t.session !== w.attached || Repository.getPlayerByName(t.username) !== t
+            if (gone) detach(w)
+            else if (left || now - w.session.lastPing > QUIET_MS) end(w)
+        }
+    }
+
+    // ---- the agents board (GET /api/copilot/agents?player=: the AI Spectator plugin) ----
+
+    /** Each player's XP and when it logged in: an agent's XP/h on the board. */
+    private val start = ConcurrentHashMap<String, Pair<Long, DoubleArray>>()
+
+    internal fun loggedIn(p: Player, now: Long = System.currentTimeMillis()) {
+        start[Characters.key(p.username)] = now to DoubleArray(Skills.NUM_SKILLS) { p.skills.getExperience(it) }
+    }
+
+    internal fun loggedOut(p: Player) { start.remove(Characters.key(p.username)) }
+
+    /** Whether an AI plays [p] now: a character with no client (an AI's, headless), or a co-pilot session running or paused on it. */
+    fun aiPlays(p: Player): Boolean = p.session is AgentSession ||
+        platform.agent.Copilot.session(p.username)?.state.let { it == "running" || it == "paused" }
+
+    /**
+     * [player]'s account's characters an AI plays in this world, one row each: name, state, its last line (what the AI
+     * said, else the game's last message to it), its top skill's XP/h since its login, and hitpoints. [names] are the
+     * account's characters (the database's; asked off the game thread), the rows read on the game thread.
+     */
+    fun board(player: String, names: List<String>, now: Long = System.currentTimeMillis()): Map<String, Any?> {
+        val rows = names.distinct().mapNotNull { name ->
+            val p = Repository.getPlayerByName(name)?.takeIf { it.isActive && aiPlays(it) } ?: return@mapNotNull null
+            val s = platform.agent.Copilot.session(name)
+            val state = if (p.session is AgentSession) "playing" else s?.state ?: "playing"
+            val line = platform.agent.PlayerMcp.said(name)
+                ?: s?.let { synchronized(it.lines) { it.lines.lastOrNull()?.get("text") as? String } }
+                ?: platform.agent.Agents.get(name)?.log?.since(0, setOf("message"))?.lastOrNull()?.data?.get("text") as? String
+            val (t0, xp0) = start[name] ?: (now to DoubleArray(0))
+            val hours = (now - t0) / 3_600_000.0
+            var skill = -1; var gained = 0.0
+            for (i in 0 until Skills.NUM_SKILLS) {
+                val g = p.skills.getExperience(i) - xp0.getOrElse(i) { p.skills.getExperience(i) }
+                if (g > gained) { gained = g; skill = i }
+            }
+            linkedMapOf("name" to name, "shown" to name.replace('_', ' '), "state" to state, "line" to line,
+                "skill" to (if (skill >= 0) Skills.SKILL_NAME[skill] else null), "xph" to (if (skill >= 0 && hours >= 1.0 / 60) Math.round(gained / hours) else 0L),
+                "hp" to p.skills.lifepoints, "maxHp" to p.skills.maximumLifepoints, "combat" to p.properties.currentCombatLevel,
+                "watchers" to (p.session?.watchers?.size ?: 0))
+        }
+        return linkedMapOf("player" to Characters.key(player), "agents" to rows, "max" to PER_ACCOUNT)
+    }
+}
+
+/** The board's XP/h starts at each login; a tick lets go of watchers whose character left. */
+class WatchListeners : LoginListener, LogoutListener, TickListener {
+    override fun login(player: Player) = Watch.loggedIn(player)
+    override fun logout(player: Player) = Watch.loggedOut(player)
+    override fun tick() = Watch.tick()
+}

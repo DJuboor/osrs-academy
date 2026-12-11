@@ -1,0 +1,851 @@
+{{Academy note|A step guide for this world, written from its quest code (Martin, Nuff's certificate and the rune temple sign, the Godfather's permission and the fairy rings, the hideout, the Godfather's pocket, star flower, gorak claws, magic essence, the Queen) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/fairytale-ii-cure-a-queen",
+  "name": "Fairytale II - Cure a Queen",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code; walked on dev 2026-11-11 by hand with the agent layer's tools.",
+  "source": "This world's FairytaleII, FairytaleListeners and FairytaleIIDialogues, with the step order of the OSRS quest helper, ids and tiles from this cache and the certificate's text from the 2009 wiki",
+  "requirements": {
+    "notes": "Thieving 40, Farming 49, Herblore 57. At least one level 145 Gorak (fairy ring DIR). The fairy ring network opens at the Godfather's permission, early in the quest.",
+    "quests": [
+      "Fairytale I - Growing Pains"
+    ],
+    "skills": {
+      "Thieving": 40,
+      "Farming": 49,
+      "Herblore": 57
+    },
+    "items": [
+      {
+        "item": "Dramen staff",
+        "id": 772,
+        "worn": true
+      },
+      {
+        "item": "Vial of water",
+        "id": 227
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "note": "or any good food"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "martin",
+      "text": "Tell Martin the Master Gardener in Draynor the Queen's secateurs are back (ask about the quest). He plants; come back after five minutes, or after harvesting any crop of your own, and agree to find out what is wrong.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Martin the Master Gardener",
+        "x": 3077,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the quest.",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 20
+      },
+      "repeat": 60
+    },
+    {
+      "id": "certificate",
+      "text": "Go to Fairy Nuff's grotto in the north-west of Zanaris: it is ransacked. Take the healing certificate from the floor.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Nuff's certificate",
+            "id": 9025
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Healing certificate",
+        "x": 2389,
+        "y": 4471,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Lost later, a copy is in the potion shelves on the west wall (Search)."
+    },
+    {
+      "id": "sign",
+      "text": "Read the rune temple sign by the Cosmic Altar ruins in the south of Zanaris, then Study the certificate: its back gives the fairy ring codes AIR, DLR, DJQ, AJS.",
+      "when": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "Read the rune temple sign by the Cosmic Altar ruins in the south of Zanaris.",
+          "target": {
+            "name": "Rune temple sign",
+            "x": 2409,
+            "y": 4369,
+            "z": 0
+          },
+          "action": {
+            "option": "Read"
+          },
+          "done": {
+            "attribute": {
+              "fairy2:sign": true
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        }
+      ],
+      "action": {
+        "option": "Study",
+        "item": "Nuff's certificate"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "permission",
+      "text": "Ask the Fairy Godfather where the Queen is and where she could have been taken, and agree to come back to him: he lets you use the fairy rings.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Godfather",
+        "x": 2447,
+        "y": 4429,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Where is the Fairy Queen?",
+        "Where could she have been taken to?",
+        "Yes, okay."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "hideout",
+      "text": "With Nuff's certificate, dial AIR, DLR, DJQ and AJS at the Zanaris fairy ring, returning between each (a code the ring rejects still counts). The four are dialled again on every trip to the hideout, in one login. If the certificate was never studied, Read the sign and Study it first (the codes work either way).",
+      "when": {
+        "stage": 40
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy ring",
+        "x": 2412,
+        "y": 4434,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 45
+      },
+      "puzzle": "fairytale2-rings",
+      "repeat": 60
+    },
+    {
+      "id": "nuff",
+      "text": "Talk to Fairy Nuff in the north-east room of the hideout.",
+      "when": {
+        "stage": 45
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
+          "target": {
+            "name": "Fairy ring",
+            "x": 2412,
+            "y": 4434,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "area": [
+              2324,
+              4420,
+              2367,
+              4468
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Nuff",
+        "x": 2355,
+        "y": 4455,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "pickpocket",
+      "text": "Back in Zanaris, Pick-pocket the Fairy Godfather for the Queen's secateurs. Caught, Fat Rocco throws you out to Lumbridge Swamp.",
+      "when": {
+        "stage": 50
+      },
+      "route": [
+        {
+          "text": "From Fairy Nuff's hideout, use its fairy ring (2328,4426) back to Zanaris.",
+          "target": {
+            "name": "Fairy ring",
+            "x": 2328,
+            "y": 4426,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2324,
+                4420,
+                2367,
+                4468
+              ]
+            }
+          }
+        },
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Godfather",
+        "x": 2447,
+        "y": 4429,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick-pocket"
+      },
+      "expect": {
+        "stage": [
+          60,
+          100
+        ]
+      }
+    },
+    {
+      "id": "give",
+      "text": "Take the Queen's secateurs to Fairy Nuff in the hideout. They are not enough: she asks for magic essence.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
+          "target": {
+            "name": "Fairy ring",
+            "x": 2412,
+            "y": 4434,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "area": [
+              2324,
+              4420,
+              2367,
+              4468
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Nuff",
+        "x": 2355,
+        "y": 4455,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Queen's secateurs",
+          "id": 9020
+        },
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "cure",
+      "text": "Use the magic essence (any dose) on the sleeping Fairy Queen in the hideout.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Magic essence(3)",
+            "id": 9022,
+            "alt": [
+              {
+                "item": "Magic essence(4)",
+                "id": 9021
+              },
+              {
+                "item": "Magic essence(2)",
+                "id": 9023
+              },
+              {
+                "item": "Magic essence(1)",
+                "id": 9024
+              }
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
+          "target": {
+            "name": "Fairy ring",
+            "x": 2412,
+            "y": 4434,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "area": [
+              2324,
+              4420,
+              2367,
+              4468
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Queen",
+        "x": 2351,
+        "y": 4457,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Magic essence"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Star flower",
+            "id": 9017
+          },
+          {
+            "item": "Gorak claws",
+            "id": 9016
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix",
+      "text": "Add the star flower to a vial of water (Herblore 57, so Druidic Ritual). Mix away from the goraks: a hit interrupts it.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Star flower",
+            "id": 9017
+          },
+          {
+            "item": "Gorak claws",
+            "id": 9016
+          }
+        ]
+      },
+      "action": {
+        "use": "Star flower",
+        "on": "Vial of water"
+      },
+      "items": [
+        {
+          "item": "Vial of water",
+          "id": 227
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Magic essence(unf)",
+            "id": 9019
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-grind",
+      "text": "Grind the gorak claws with a pestle and mortar.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Magic essence(unf)",
+            "id": 9019
+          },
+          {
+            "item": "Gorak claws",
+            "id": 9016
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Gorak claws"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Gorak claw powder",
+            "id": 9018
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-powder",
+      "text": "Add the gorak claw powder to the magic essence (unf) (Herblore 57, so Druidic Ritual). Mix away from the goraks: a hit interrupts it.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Magic essence(unf)",
+            "id": 9019
+          },
+          {
+            "item": "Gorak claw powder",
+            "id": 9018
+          }
+        ]
+      },
+      "action": {
+        "use": "Gorak claw powder",
+        "on": "Magic essence(unf)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Magic essence(3)",
+            "id": 9022
+          }
+        ]
+      }
+    },
+    {
+      "id": "gorak",
+      "text": "Dial DIR and kill a Gorak (level 145) for its claws: during this step one always drops them.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Star flower",
+            "id": 9017
+          }
+        ]
+      },
+      "target": {
+        "name": "Gorak",
+        "x": 3040,
+        "y": 5352,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "flower",
+      "text": "Dial CKP for the Cosmic Being's plane and wait about two minutes for a star flower bud to open, then Pick it (Farming 49).",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Starflower",
+        "x": 2070,
+        "y": 4841,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "items": [
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "queen",
+      "text": "Talk to the Fairy Queen in the hideout, with a free inventory space for her lamp.",
+      "when": {
+        "stage": 80
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        },
+        {
+          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
+          "target": {
+            "name": "Fairy ring",
+            "x": 2412,
+            "y": 4434,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "area": [
+              2324,
+              4420,
+              2367,
+              4468
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy Queen",
+        "x": 2353,
+        "y": 4456,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "martin",
+    "certificate",
+    "sign",
+    "permission",
+    "hideout",
+    "nuff",
+    "pickpocket",
+    "give",
+    "cure",
+    "mix",
+    "mix-grind",
+    "mix-powder",
+    "gorak",
+    "flower",
+    "queen"
+  ],
+  "differences": "Stage numbers are the quest's own varbit values (varbit 2326), with complete at 100 (the varbit reads 90); 72, 73 and 75 are not used: any magic essence wakes the Queen. Dialogue is written from the OSRS transcript's outline, not word for word. The quest starts at 20 when Martin's second answer is accepted. Goraks here do not hit through prayer or drain stats. The grotto cutscene, the Godfather's contract scroll and the certificate-on-NPC lines are not shown. The lamp is item 6543 (2,500 XP, level 30)."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

@@ -1,0 +1,18 @@
+{{Academy note|The avernic defender as this world's code runs it: the best melee off-hand here, dropped only by the [[Cyclops warlord]]s in their pen at the [[Warriors' Guild]], to a player who already has a [[Dragon defender]].}}
+The '''avernic defender''' is the last defender in the [[Warriors' Guild]] chain: bronze to rune and dragon come from the guild's cyclopes, the avernic only from the warlords.
+
+== Stats ==
+{| class="wikitable"
+! Stab / Slash / Crush attack !! Magic / Ranged attack !! Strength !! Stab / Slash / Crush defence !! Magic / Ranged defence !! Summoning defence
+|-
+| +30 / +29 / +28 || −5 / −4 || +8 || +30 / +29 / +28 || −5 / −4 || +12
+|}
+* '''Needs''' 70 Attack and 70 Defence.
+* Weighs 0.45 kg. Can't be traded or alched; always kept on death [[Death#Items always kept|outside player-versus-player]], on top of the items you would keep anyway.
+
+== How to get it ==
+# Get a [[Dragon defender]] from the Warriors' Guild cyclopes.
+# With it worn or in your inventory, go through the door at the east end of the cyclops room into the warlords' pen. Tokens crumble there at 20 a minute instead of 10.
+# Kill [[Cyclops warlord]]s (level 200, 250 hitpoints). A kill drops the avernic 1 in {{World|avernic_one_in}} here, on top of its normal drop, as long as you are still showing a dragon (or avernic) defender when it dies. A worn [[Attack cape]] or Max cape doubles the chance before the world's drop dials.
+
+[[Category:Academy pages]] [[Category:Equipment]]

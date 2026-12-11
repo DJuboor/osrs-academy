@@ -1,0 +1,116 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None. With [[The Fremennik Trials]] done, Jarvald sails you to Waterbirth Island free; without it he charges 1,000 coins, once you have asked him about his expedition.
+|-
+| Levels || None to enter. All three kings are combat level 303 with 255 hitpoints, attack anyone within 8 tiles, and stand together in one multi-way cave.
+|-
+| Items to enter || A [[Pet rock]] (or a second player) to hold the door's pressure pad; a Ranged or Magic attack for the door supports.
+|-
+| Combat || All three styles: each king takes damage from one style only.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| A melee weapon || Only melee hurts Dagannoth Supreme.
+|-
+| A bow, crossbow or [[Rune thrownaxe]] || Only Ranged hurts Dagannoth Prime, and the door supports need a Ranged or Magic hit.
+|-
+| Runes for a combat spell || Only Magic hurts Dagannoth Rex.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || The dungeon is long and every king's attack is stopped by the matching Protect prayer.
+|-
+| [[Pet rock]] || Dropped on one pressure pad while you stand on the other, it opens the first door alone.
+|}
+
+== Route ==
+From the [[Rellekka]] docks (the nearest bank is the Barbarian Assault bank chest at 2537, 3573).
+# Jarvald (NPC 2436) at 2621, 3682: option '''Talk-to''' (or '''Travel''' once he has offered the trip) and answer YES. You land on 2544, 3759.
+# Walk to 2523, 3740.
+# Cave entrance (object 8929) at 2519, 3738: option '''Enter''', then press_button interface 574, component 17 to go in. You land on 2443, 10146.
+# Walk east to 2490, 10148 and drop the Pet rock there (a pressure pad).
+# Stand on 2490, 10146 (the other pad).
+# Door (object 8959) at 2491, 10146: option '''Open'''. It stays open 30 ticks.
+# Walk east to the Door-supports at 2545, 10145, 2543, 10143 and 2545, 10141.
+# Door-support: option '''Destroy''' from at least 4 tiles away with Ranged or Magic equipped. A support has 1 hitpoint and stays down 55 ticks. The middle one cannot be hit from its west, the north one from its north, the south one from its south.
+# Iron ladder (object 10177) at 2546, 10143: option '''Climb-down'''. You land on 1799, 4406, floor 3.
+# Ladder by 1807, 4405 (floor 3): '''Climb-down''' to 1810, 4405, floor 2.
+# Ladder by 1822, 4404 (floor 2): '''Climb-up''' to 1825, 4404, floor 3.
+# Ladder by 1834, 4390 (floor 3): '''Climb-down''' to 1834, 4387, floor 2.
+# Ladder by 1812, 4394 (floor 2): '''Climb-down''' to 1811, 4394, floor 1.
+# Ladder by 1799, 4389 (floor 1): '''Climb-up''' to 1799, 4386, floor 2.
+# Ladder by 1797, 4383 (floor 2): '''Climb-down''' to 1797, 4382, floor 1.
+# Ladder by 1802, 4370 (floor 1): '''Climb-up''' to 1800, 4369, floor 2.
+# Ladder by 1825, 4362 (floor 2): '''Climb-down''' to 1828, 4362, floor 1.
+# Ladder by 1863, 4370 (floor 1): '''Climb-up''' to 1863, 4373, floor 2.
+# Ladder by 1864, 4387 (floor 2): '''Climb-down''' to 1864, 4390, floor 1.
+# Ladder by 1889, 4407 (floor 1): '''Climb-down''' to 1890, 4409, floor 0.
+# Walk to the Ladder (object 10230) at 1911, 4367: option '''Climb-down'''. You land on 2899, 4450 in the kings' cave.
+
+Wallasalki (Magic), dagannoths and giant rock crabs attack all the way down. '''Leaving:''' the Ladder at 2899, 4449 '''Climb-up''' returns you to 1912, 4367.
+
+== Private instance ==
+When you climb down to the Kings' lair, the ladder asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 50,000 coins (OSRS has no instance here, so it costs the same as the King Black Dragon's). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+Leave by the lair's ladder up or by teleport, the same as in the public lair.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+They attack every 4 ticks. Each king's attack is fully stopped by the matching Protect prayer.
+
+{| class="wikitable"
+! King !! Attacks with !! Max hit !! Pray !! Hurt only by !! Starts at
+|-
+| Dagannoth Supreme || Ranged || 30 || Protect from Missiles || Melee || 2907, 4440
+|-
+| Dagannoth Prime || Magic || 61 || Protect from Magic || Ranged || 2910, 4457
+|-
+| Dagannoth Rex || Melee || 28 || Protect from Melee || Magic || 2923, 4443
+|}
+
+Supreme and Prime switch to a random player within 9 tiles after 3 hits in 5 when more than one of you is there; Rex stays on his target. The kings come back {{World|respawn|60}} ticks after dying.
+
+== Drops worth having ==
+Every king always drops Dagannoth bones and a Dagannoth hide. Each also rolls the rare drop table and hard clue scrolls.
+
+{| class="wikitable"
+! Item !! King !! Rate
+|-
+| [[Berserker ring]] || Rex || 1 in 128
+|-
+| [[Warrior ring]] || Rex || 1 in 128
+|-
+| [[Archers ring]] || Supreme || 1 in 128
+|-
+| [[Seers ring]] || Prime || 1 in 128
+|-
+| [[Dragon axe]] || Any || 1 in 128
+|-
+| [[Archer helm]] || Supreme || 1 in 128
+|-
+| [[Farseer helm]] || Prime || 1 in 128
+|-
+| [[Rock-shell plate]], [[Rock-shell legs]] || Rex || 1 in 128 each
+|-
+| [[Skeletal top]], [[Skeletal bottoms]] || Prime || 1 in 128 each
+|-
+| [[Mud battlestaff]] || Prime || 1 in 128
+|-
+| [[Seercull]] || Supreme || 1 in 128
+|-
+| [[Ring of life]] || Rex || 1 in 128
+|}
+
+== Strategy ==
+Pick one king and keep the other two out of reach: they attack within 8 tiles, and the cave is multi-way, so standing near two means two styles at once and one prayer. Rex is the usual solo target with Magic and Protect from Melee on: nothing else he does can hurt you. Prime hits hardest (61), so fight him only with Protect from Magic on.
+
+[[Category:Academy pages]] [[Category:Bosses]]

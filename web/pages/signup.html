@@ -1,0 +1,43 @@
+<section class="panel narrow">
+  <h1>Create an account</h1>
+  <form id="signup" class="account-form" novalidate>
+    <label for="name">Username</label>
+    <input id="name" name="name" maxlength="12" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="name-hint">
+    <p class="hint" id="name-hint" aria-live="polite">1 to 12 letters, numbers and spaces. Everyone sees it in the game.</p>
+    <label for="password">Password</label>
+    <div class="pw">
+      <input id="password" name="password" type="password" minlength="5" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="password-hint">
+      <button class="show" type="button" aria-controls="password again" aria-pressed="false">Show</button>
+    </div>
+    <p class="hint" id="password-hint" aria-live="polite">5 to {{password.max}} characters: letters, numbers, symbols and spaces. Not your username.</p>
+    <label for="again">Confirm password</label>
+    <input id="again" name="again" type="password" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="again-hint">
+    <p class="hint" id="again-hint" aria-live="polite">Type it once more.</p>
+    <label for="email">Email <span class="opt">(optional)</span></label>
+    <input id="email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="email-hint">
+    <p class="hint" id="email-hint" aria-live="polite">Only for recovering a forgotten password.</p>
+    <p class="terms">You must be 13 or older. By creating an account you accept the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy</a> page.</p>
+    <button class="btn big primary" type="submit">Create account</button>
+    <p class="msg" id="signup-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div id="signup-done" hidden>
+    <h2 class="good" tabindex="-1">Welcome, <span id="made"></span>. Your account is ready.</h2>
+    <p class="dim" id="made-mail" hidden>A link to confirm your email is on its way.</p>
+    <div id="made-get" class="platforms"></div>
+    <h2>Log in</h2>
+    <ol>
+      <li>Start the game and choose <b>Existing User</b>.</li>
+      <li>Enter <b id="made-name"></b> and your password. Tick <b>Remember me</b> to log in with one click next time.</li>
+    </ol>
+    <p class="dim">First-run steps for each system are on the <a href="/download">Download</a> page.</p>
+  </div>
+  <div id="signup-closed" hidden>
+    <p>Accounts are made in the game itself right now:</p>
+    <ol>
+      <li><a href="/download">Download the game</a> and start it.</li>
+      <li>On the login screen, choose <b>New User</b>.</li>
+      <li>Pick a name and a password. <b>Remember me</b> logs you in with one click after that.</li>
+    </ol>
+  </div>
+  <p class="dim aside">Already have an account? Its email and password are on the <a href="/account">Account</a> page.</p>
+</section>

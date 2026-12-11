@@ -1,0 +1,481 @@
+{{Academy note|A step guide for this world, written from its quest code (Hetty's dialogue, the cauldron, the rats' tails and the cooking code) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/witchs-potion",
+  "name": "Witch's Potion",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, no fixtures: rat's tail from the first rat, onion, the starter's coins from Draynor bank, eye of newt from Betty, raw rat meat from a giant rat, cooked then burnt on the Rimmington range, handed in, cauldron drunk. Every trip by travel_to.",
+  "source": "2009scape's HettyDialogue, HettyWitchsPotionDialogue, WitchsPotion and WitchsPotionListener (stages 0, 20, 40, 100), RatNPC (a rat killed once the quest is started always drops a rat's tail) and the cooking code (cooked meat used on a range is burnt on purpose); places and Betty's stock from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 5.0 minutes with no deaths (run 20261107-084307-copilot-qfz4rs0o-rs09dev-quest-witchs-potion).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Eye of newt",
+        "id": 221
+      },
+      {
+        "item": "Onion",
+        "id": 1957
+      },
+      {
+        "item": "Rat's tail",
+        "id": 300
+      },
+      {
+        "item": "Burnt meat",
+        "id": 2146,
+        "alt": [
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          },
+          {
+            "item": "Raw beef",
+            "id": 2132
+          },
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          }
+        ]
+      }
+    ],
+    "notes": "No levels or quests. A few coins for the eye of newt (a fresh account's 25 coins are in its bank)."
+  },
+  "order": [
+    "start",
+    "tail",
+    "onion",
+    "coins",
+    "newt",
+    "meat",
+    "cook",
+    "cook-beef",
+    "burn",
+    "give",
+    "drink"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Hetty in her house in Rimmington and ask for a quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/hetty",
+        "name": "Hetty",
+        "x": 2968,
+        "y": 3206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am in search of a quest.",
+        "Yes help me become one with my darker side."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "drink",
+      "text": "Drink from Hetty's cauldron.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "loc": "loc/cauldron-rimmington",
+        "name": "Cauldron",
+        "x": 2967,
+        "y": 3205,
+        "z": 0
+      },
+      "action": {
+        "option": "Drink From"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "give",
+      "text": "Bring Hetty the eye of newt, onion, rat's tail and burnt meat; she puts them in her cauldron.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Eye of newt",
+            "id": 221
+          },
+          {
+            "item": "Onion",
+            "id": 1957
+          },
+          {
+            "item": "Rat's tail",
+            "id": 300
+          },
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hetty",
+        "name": "Hetty",
+        "x": 2968,
+        "y": 3206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Eye of newt",
+          "id": 221
+        },
+        {
+          "item": "Onion",
+          "id": 1957
+        },
+        {
+          "item": "Rat's tail",
+          "id": 300
+        },
+        {
+          "item": "Burnt meat",
+          "id": 2146
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "tail",
+      "text": "Kill a rat outside Hetty's house; now that the quest is started it drops a rat's tail. Pick it up.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Rat's tail",
+            "id": 300
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/rat",
+        "name": "Rat",
+        "x": 2959,
+        "y": 3202,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Rats are level 1.",
+      "fight": {
+        "npc": "Rat",
+        "id": 2682,
+        "x": 2959,
+        "y": 3202,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Rat's tail",
+              "id": 300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "onion",
+      "text": "Pick an onion in the field north of Rimmington.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Onion",
+            "id": 1957
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/onion-pick",
+        "name": "Onion",
+        "x": 2950,
+        "y": 3251,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "coins",
+      "text": "Take a few coins from the bank for the eye of newt: Draynor Village's bank is the nearest.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Eye of newt",
+            "id": 221
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 3
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank booth",
+        "x": 3091,
+        "y": 3243,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "newt",
+      "text": "Buy an eye of newt from Betty's Magic Emporium in Port Sarim.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Eye of newt",
+            "id": 221
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "meat",
+      "text": "Get raw meat: kill a giant rat south of Port Sarim for raw rat meat (or a cow for raw beef) and pick it up.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          },
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          },
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          },
+          {
+            "item": "Raw beef",
+            "id": 2132
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/giant-rat",
+        "name": "Giant rat",
+        "x": 2994,
+        "y": 3194,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Giant rats are level 3 and aggressive; easy for a fresh account.",
+      "fight": {
+        "npc": "Giant rat",
+        "id": 446,
+        "x": 2994,
+        "y": 3194,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Raw rat meat",
+              "id": 2134
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          }
+        ]
+      }
+    },
+    {
+      "id": "cook",
+      "text": "Cook the raw rat meat on the range in Rimmington (use it on the range).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          },
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/range",
+        "name": "Range",
+        "x": 2970,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw rat meat"
+      },
+      "note": "Use raw beef instead if that is what you have. If it burns, you already have what Hetty wants.",
+      "expect": {
+        "has": [
+          {
+            "item": "Raw beef",
+            "id": 2132
+          }
+        ]
+      }
+    },
+    {
+      "id": "cook-beef",
+      "text": "Cook the raw beef on the range in Rimmington (use it on the range).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw beef",
+            "id": 2132
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          },
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/range",
+        "name": "Range",
+        "x": 2970,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw beef"
+      },
+      "note": "Use raw beef instead if that is what you have. If it burns, you already have what Hetty wants.",
+      "expect": {
+        "has": [
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          }
+        ]
+      }
+    },
+    {
+      "id": "burn",
+      "text": "Use the cooked meat on the range again: you burn it on purpose.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Cooked meat",
+            "id": 2142
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/range",
+        "name": "Range",
+        "x": 2970,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "use": "Cooked meat"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Eye of newt",
+            "id": 221
+          },
+          {
+            "item": "Onion",
+            "id": 1957
+          },
+          {
+            "item": "Rat's tail",
+            "id": 300
+          },
+          {
+            "item": "Burnt meat",
+            "id": 2146
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

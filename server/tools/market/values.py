@@ -1,0 +1,218 @@
+"""Item values for the academy's economy: one remap from a market snapshot.
+
+Each tradeable item's value becomes, in order: its price set by hand ([SET], for items no exchange priced), its 2009
+Grand Exchange price (the RuneScape Wiki as of 2009-02-01, wiki/data/ge-prices-2009.json), else today's OSRS GE price
+(prices.runescape.wiki, matched by id and name), else the engine's own value. The server loads the result
+(server/data/academy/item-values.json) at startup and it is the item's value everywhere: shops price from it, alchemy is
+60% / 40% of it, the GE guide starts from it.
+
+Writes the value file and a report (server/tools/market/remap-report.md): counts by source, the largest moves, and what shops
+and the GE bots pay and charge.
+
+    python3 server/tools/market/values.py --dump server/target/knowledge/dump.json --wiki wiki/data/ge-prices-2009.json \
+        --osrs server/tools/market/osrs-ge.json --shops server/data/configs/shops.json
+"""
+
+import argparse
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+
+VERSION = "2026-12-07.2"
+ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
+OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
+OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
+OSRS_MAX_RATIO = 1000  # over the engine's value by this much, an OSRS price is another economy (Ranger boots: 200 -> 32M)
+PAYOUT_CAP = 500_000  # the most alchemy or a shop pays for one item (platform.market.BotMarket.PAYOUT_CAP)
+MAX_BOT_BID = 1_000_000  # bots don't buy above this (platform.market.BotMarket.MAX_BID)
+
+# Prices set by hand, for items no exchange priced: the tier-90 rewards (content.item.tier90.Tier90)
+SET = {
+    16300: 150_000_000, 16301: 150_000_000, 16302: 150_000_000,  # drygore rapier, longsword, mace
+    16303: 90_000_000, 16304: 90_000_000, 16305: 90_000_000,  # their off-hands
+    16306: 100_000_000, 16307: 100_000_000, 16308: 100_000_000,  # Malevolent, Merciless, Vengeful kiteshields
+    16309: 170_000_000, 16310: 160_000_000, 16311: 110_000_000,  # malevolent helm, cuirass, greaves
+    16312: 30_000_000, 16313: 30_000_000,  # malevolent energy, unstable: a totem settles one into the other
+    16314: 500_000,  # Barrows totem: kept, not used up, and settling gains nothing at equal energy prices
+    16315: 5_000,  # chitin scraps: 20 mend a drygore, under Bob's cheapest drygore mend (150,000)
+    16316: 120_000,  # reinforcing plate: one mends a shield or armour piece, under Bob's cheapest such mend (150,000)
+    15718: 35_000,  # jar of swamp: OSRS's 35,634 (18 a day), past OSRS_MAX_RATIO of its value 1, so the bots would not buy it
+}
+# Kept off this world's exchange though 2009's priced them (no buy limit in item_configs.json)
+OFF_EXCHANGE = {1464, 6306}  # archery tickets and trading sticks, though 2009's exchange listed both
+# A broken piece (its whole one's id + 17): the whole one less Bob's mend (content.data.RepairItem), as an exchange
+# prices a damaged piece (OSRS: Torva platebody 146.5M, damaged 130.2M). At its engine value (200,000 for a drygore)
+# the bots would sell it, and Bob mends it into a 150M weapon for 300,000.
+MEND = {16300: 300_000, 16301: 300_000, 16302: 300_000, 16303: 150_000, 16304: 150_000, 16305: 150_000,
+        16306: 200_000, 16307: 200_000, 16308: 200_000, 16309: 150_000, 16310: 300_000, 16311: 225_000}
+SET |= {i + 17: SET[i] - m for i, m in MEND.items()}
+# The Polypore Dungeon's tradeables (content.area.polypore, from 699): RuneScape's own Grand Exchange guide of 2012-01-15
+# (Weird Gloop's exchange history), the dungeon's second month. The mycelium webs keep 699's own value (90, 200, 300),
+# which the Merchant's shop sold them at: they are its stock, and the exchange's 315-1,482 would make the shop dearer
+SET |= {
+    20946: 101, 20948: 32, 20949: 370, 20950: 366, 20951: 492,  # Gorajian mushroom, polypore spore, the three flakes
+    20958: 115_080, 20962: 406_822, 20966: 986_289,  # fungal visor, leggings, poncho
+    20970: 159_108, 20974: 562_308, 20978: 1_622_921,  # grifolic
+    20982: 275_438, 20986: 790_758, 20990: 2_607_896,  # ganodermic
+    20994: 881_368, 20998: 253_718, 21000: 429,  # polypore staff, polypore stick, accursed ashes
+}
+# The accursed and infernal urns (nr) (content.skill.prayer.PrayerUrns, from 699): the Grand Exchange guide of 2012-01-14
+SET |= {21721: 241, 21727: 451}  # accursed urn (nr), infernal urn (nr)
+# Fellstalk, morchella and prayer renewal (content.skill.farming, content.skill.herblore, from 699): the Grand Exchange guide of 2012-01-14
+SET |= {21700: 770, 21701: 1_779, 21702: 11_766, 21704: 956, 21706: 1_056, 21708: 1_512, 21710: 12_256, 21712: 9_185, 21714: 6_176, 21716: 3_816}  # morchella spore, fellstalk seed, morchella mushroom, clean fellstalk, grimy, unf, prayer renewal (4), (3), (2), (1)
+
+
+def norm(name: str | None) -> str:
+    """A name as the remap first matched OSRS's to it."""
+    return re.sub(r"[^a-z0-9]+", " ", (name or "").lower()).strip()
+
+
+def loose(name: str | None) -> str:
+    """A name with what OSRS's add and 530's lack taken off: letters and digits only, no trailing qualifier ("Teleport
+    to house (tablet)", "Tall box hedge (bagged)"); a dose or charge count, "(4)", stays."""
+    return re.sub(r"[^a-z0-9]+", "", re.sub(r"\s*\((?!\d+\))[^)]*\)$", "", (name or "").lower()))
+
+
+def osrs_price(osrs: dict[int, tuple[str, int]], named: dict[str, int], i: int, name: str, tradeable: bool) -> int | None:
+    """Today's OSRS price of engine item `i`: OSRS's item of the same id and name; for a tradeable item, the same id
+    and its name loosely, else the one OSRS item of its name that no engine item shares an id with (a spirit shield,
+    Nex's gear and the other items the cache edits add, which 530 and OSRS number apart)."""
+    if i in osrs and norm(osrs[i][0]) == norm(name):
+        return osrs[i][1]
+    if not tradeable:
+        return None
+    if i in osrs and loose(osrs[i][0]) == loose(name):
+        return osrs[i][1]
+    return named.get(loose(name))
+
+
+def wiki_prices(path: str | None) -> dict[int, int]:
+    """engine id -> 2009 price, from either shape of e9's file ({id} or {ids: [...]})."""
+    out = {}
+    if not path or not Path(path).exists():
+        return out
+    # an id under two page names: the newest record wins
+    for it in sorted(json.load(open(path))["items"], key=lambda r: r.get("timestamp", "")):
+        price = it.get("price")
+        if not isinstance(price, (int, float)) or price <= 0:
+            continue
+        ids = [it["id"]] if it.get("id") not in (None, "") else it.get("ids") or []
+        for i in ids:
+            out[int(i)] = int(price)
+    return out
+
+
+def osrs_prices(path: str, min_volume: int = OSRS_MIN_VOLUME) -> dict[int, tuple[str, int]]:
+    """id -> (name, price): the mean of the latest high and low trades, where the item trades enough to mean something."""
+    out = {}
+    for it in json.load(open(path)):
+        if it.get("volume24h", 0) >= min_volume:
+            out[int(it["id"])] = (it["name"], int(it["price"]))
+    return out
+
+
+def shop_table(path: str) -> tuple[dict[int, bool], bool]:
+    """id -> (stocked by a shop, a stocking shop buys at high alchemy) for coin shops; general stores buy everything at their rate."""
+    stocked, general_high = {}, False
+    for s in json.load(open(path)):
+        if str(s.get("currency", "995")) != "995":
+            continue
+        high = str(s.get("high_alch", "0")) in ("1", "true")
+        if str(s.get("general_store", "false")) == "true":
+            general_high |= high
+        for m in re.finditer(r"\{(\d+),(\d+)", s.get("stock", "")):
+            i = int(m.group(1))
+            stocked[i] = stocked.get(i, False) or high
+    return stocked, general_high
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dump", required=True)
+    ap.add_argument("--wiki")
+    ap.add_argument("--osrs", required=True)
+    ap.add_argument("--shops", required=True)
+    ap.add_argument("--out", default="server/data/academy/item-values.json")
+    ap.add_argument("--report", default="server/tools/market/remap-report.md")
+    a = ap.parse_args()
+
+    items = json.load(open(a.dump))["items"]
+    wiki = wiki_prices(a.wiki)
+    osrs = osrs_prices(a.osrs)
+    stocked, general_high = shop_table(a.shops)
+    # the name fallback: an OSRS item whose name is its own there and here, and whose OSRS id is no engine item of that name
+    engine = {it["id"]: loose(it.get("name")) for it in items if "noteOf" not in it and "lentOf" not in it}
+    here = Counter(engine.values())
+    def unique_names(prices: dict[int, tuple[str, int]]) -> dict[str, int]:
+        by_name: dict[str, list[tuple[int, int]]] = {}
+        for j, (n, p) in prices.items():
+            by_name.setdefault(loose(n), []).append((j, p))
+        return {k: v[0][1] for k, v in by_name.items() if len(v) == 1 and here[k] == 1 and engine.get(v[0][0]) != k}
+    # the thinly traded ones too, where a busier item takes no name from them (a damaged Torva piece)
+    named = unique_names(osrs_prices(a.osrs, OSRS_NAMED_VOLUME)) | unique_names(osrs)
+    prev = json.load(open(a.out)) if Path(a.out).exists() else {"version": None, "items": {}}
+
+    rows, values, moved, counts = [], {}, [], {"set": 0, "2009": 0, "OSRS": 0, "kept": 0}
+    for it in items:
+        # engineValue: the engine's own value when the dump already carries a remap
+        i, name, old = it["id"], it.get("name") or "", int(it.get("engineValue", it.get("value")) or 0)
+        if "noteOf" in it or "lentOf" in it or not name or name == "null" or i == 995:
+            continue
+        if i in SET:
+            new, src = SET[i], "set"
+        elif i in wiki:
+            new, src = wiki[i], "2009"
+        elif 0 < (p := osrs_price(osrs, named, i, name, bool(it.get("tradeable"))) or 0) <= max(old, 1) * OSRS_MAX_RATIO:
+            new, src = p, "OSRS"
+        else:
+            new, src = old, "kept"
+        counts[src] += 1
+        if new != old:
+            values[str(i)] = new
+        if new != prev["items"].get(str(i), old):
+            moved.append(i)
+        shop = i in stocked
+        shop_buy = min(PAYOUT_CAP, round(new * (0.6 if (stocked.get(i) or general_high) else 0.4)))
+        rows.append({
+            "id": i, "name": name, "old": old, "new": new, "src": src,
+            "shop_sell": new if shop else None, "shop_buy": shop_buy,
+            # as the engine computes them: truncated (BotMarket.ask/bid)
+            "ge_ask": int(ASK * new) if shop else new, "ge_bid": int(BID * shop_buy) if shop else (int(BID * new) if BID * new <= MAX_BOT_BID else 0),
+            "move": abs(math.log(max(new, 1) / max(old, 1))),
+        })
+
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    # previous and moved: the items whose value this version changed from the previous one's, the GE guides a world on
+    # the previous version resets (platform.market.Values.resetGuides); a world on an older one resets every remapped item
+    # exchange: the items a Grand Exchange priced (2009's or today's OSRS's) or set by hand, which this world's lists (MarketAuditTest)
+    exchange = sorted(r["id"] for r in rows if r["src"] != "kept" and r["id"] not in OFF_EXCHANGE)
+    json.dump({"version": VERSION, "previous": prev["version"], "moved": sorted(moved), "exchange": exchange,
+               "sources": {"2009": a.wiki, "osrs": a.osrs}, "items": values}, open(a.out, "w"), separators=(",", ":"))
+
+    def line(r: dict) -> str:
+        f = lambda v: "" if v is None else f"{v:,}"
+        return f"| {r['name']} ({r['id']}) | {r['old']:,} | {r['new']:,} | {r['src']} | {f(r['shop_sell'])} | {f(r['shop_buy'])} | {r['ge_ask']:,} | {r['ge_bid']:,} |"
+
+    head = "| item | old value | new value | source | shop sells at | shop buys at | GE bots sell at | GE bots buy at |\n|---|--:|--:|---|--:|--:|--:|--:|"
+    keys = {453: 0, 440: 0, 2353: 0, 1739: 0, 1515: 0, 379: 0, 377: 0, 892: 0, 1305: 0, 1511: 0, 2357: 0, 554: 0, 1127: 0}
+    report = [
+        f"# Item value remap {VERSION}", "",
+        f"Sources, in order: set by hand (SET), 2009 GE price (`{a.wiki}`), today's OSRS GE price (`{a.osrs}`, id and name both match), the engine's value.", "",
+        f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
+        f"Shops sell at the value (up to 130% when their stock is low) and buy at high alchemy (60%) or low alchemy (40%), at most {PAYOUT_CAP:,} gp an item, as alchemy pays."
+        f" GE bots: an item some shop stocks sells at {ASK}x the shop's price and is bought at {BID}x the shop's buy price, without limit;"
+        f" any other item sells from the bots' stock at the guide (the value) and is bought at {BID}x the guide, up to ~200,000 gp of it an hour (at least 1 an hour);"
+        f" a bid over {MAX_BOT_BID:,} gp is no bid (0 in the table): rares trade between players. OSRS prices count only with {OSRS_MIN_VOLUME}+ trades a day and within {OSRS_MAX_RATIO}x the engine's value.", "",
+        "## Common items", "", head,
+        *[line(r) for r in rows if r["id"] in keys], "",
+        "## Largest moves", "", head,
+        *[line(r) for r in sorted(rows, key=lambda r: -r["move"])[:80]],
+    ]
+    Path(a.report).write_text("\n".join(report) + "\n")
+    print(f"{len(values)} values changed, {len(moved)} moved since {prev['version']}; by source {counts}; -> {a.out}, {a.report}")
+
+
+if __name__ == "__main__":
+    main()

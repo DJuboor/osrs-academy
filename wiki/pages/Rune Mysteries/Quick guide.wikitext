@@ -1,0 +1,338 @@
+{{Academy note|A step guide for this world, written from its quest code (Duke Horacio's, Sedridor's and Aubury's dialogue) and its map. Agents read the same steps through quest_helper. The reward opens [[Runecrafting]]: Aubury and Sedridor can teleport you to the [[Rune essence]] mine afterwards.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/rune-mysteries",
+  "name": "Rune Mysteries",
+  "members": false,
+  "drafted": "2026-11-06, every step and chat option walked on dev from stage 0 to 100; travel_to could not yet enter or leave the Wizards' Tower (its doors and basement ladder), so those trips were bridged",
+  "source": "2009scape's DukeHoracioDialogue, DukeHoracioRMDialogue and WizardTowerPlugin (Sedridor, Aubury): stages 0, 10, 20, 30, 40, 50, 100; places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 7.8 minutes with no deaths (run 20261107-082439-copilot-qfz3x0qj-rs09dev-quest-rune-mysteries).",
+  "requirements": {
+    "items": [],
+    "notes": "No items, levels or quests. Everything you carry is handed to you on the way: the air talisman, the research package, then the notes."
+  },
+  "order": [
+    "start",
+    "talisman",
+    "package",
+    "deliver",
+    "notes",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Ask Duke Horacio, on the first floor of Lumbridge Castle, for a quest and take his talisman to the head wizard.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/duke-horacio",
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you any quests for me?",
+        "Sure, no problem."
+      ],
+      "route": [
+        {
+          "text": "Climb up Lumbridge Castle's south staircase to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3205,
+              3230,
+              3232,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "talisman",
+      "text": "Give the air talisman to Sedridor, the head wizard, in the Wizards' Tower basement south of Draynor, and agree to take his package to Aubury.",
+      "when": {
+        "stage": [
+          10,
+          29
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down Lumbridge Castle's south staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Go to the Wizards' Tower, south of Draynor, and climb down the ladder to the basement.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3104,
+            "y": 3162,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3090,
+              9555,
+              3125,
+              9585,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/sedridor",
+        "name": "Sedridor",
+        "x": 3105,
+        "y": 9569,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for the head wizard.",
+        "Ok, here you are.",
+        "Yes, certainly."
+      ],
+      "items": [
+        {
+          "item": "Air talisman",
+          "id": 1438
+        }
+      ],
+      "note": "If you lost the talisman, the Duke gives another.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "package",
+      "text": "Take the research package to Aubury in his rune shop in south-east Varrock.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/aubury",
+        "name": "Aubury",
+        "x": 3253,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Something else",
+        "I have been sent here with a package for you."
+      ],
+      "items": [
+        {
+          "item": "Research package",
+          "id": 290
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb up the ladder out of the Wizards' Tower basement.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3103,
+            "y": 9576,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9555,
+                3125,
+                9585,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Talk to Aubury again for his notes.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/aubury",
+        "name": "Aubury",
+        "x": 3253,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      },
+      "dialogue": [
+        "Something else"
+      ]
+    },
+    {
+      "id": "notes",
+      "text": "Take Aubury's notes back to Sedridor in the Wizards' Tower basement.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Notes",
+            "id": 291
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Go to the Wizards' Tower, south of Draynor, and climb down the ladder to the basement.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3104,
+            "y": 3162,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3090,
+              9555,
+              3125,
+              9585,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/sedridor",
+        "name": "Sedridor",
+        "x": 3105,
+        "y": 9569,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Notes",
+          "id": 291
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "finish",
+      "kind": "recovery",
+      "text": "Lost the notes: Aubury gives them again.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Notes",
+            "id": 291
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aubury",
+        "name": "Aubury",
+        "x": 3253,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Something else"
+      ]
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

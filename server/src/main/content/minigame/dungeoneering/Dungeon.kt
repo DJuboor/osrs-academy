@@ -1,0 +1,453 @@
+package content.minigame.dungeoneering
+
+import core.api.*
+import core.game.node.entity.Entity
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItem
+import core.game.node.item.GroundItemManager
+import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
+import core.game.world.GameWorld
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
+import core.game.world.map.zone.MapZone
+import core.game.world.map.zone.RegionZone
+import core.game.world.map.zone.ZoneBorders
+import core.game.world.map.zone.ZoneRestriction
+import kotlin.math.sign
+import kotlin.random.Random
+import org.rs09.consts.Sounds
+
+/**
+ * One floor of Daemonheim in play: its layout, the rooms the party has found ([DungeonMap.open]), the doors it has
+ * opened. Rooms are built as a door into them is first opened; a locked door stands on the side of the room nearer the
+ * start, the room beyond showing a plain door back (README: the 2010 wiki's Doors and Keys pages).
+ */
+class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long = Random.nextLong(),
+              /** The floor's boss, one its floor may have: it chooses the boss room (Bosses.ROOMS); the fixture picks it. */
+              val boss: Boss? = pickBoss(settings.floor, seed)) {
+    val theme = Floors.theme(settings.floor)
+    val players = party.toMutableList()
+    val layout = DungeonGenerator.generate(Floors.rules(settings) { s -> party.maxOf { getStatLevel(it, s) } }, seed)
+    // a puzzle room is one of the puzzles we have (Puzzle)
+    val plan = DungeonPlan.plan(layout, theme, Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }.filter { it.kind != RoomKind.START || it.x == Floors.startColumn(settings.complexity) }, Random(seed), boss?.let { Bosses.ROOMS[it] })
+    val map = DungeonMap.build(layout, plan)
+    /** Rooms whose door from their parent is open: every plain door's, and each locked one once opened. */
+    val unlocked = HashSet<Int>().apply { if (!settings.hard) addAll(layout.rooms.filter { layout.doors[it] == Door.Open }) }
+    /** The Smuggler's shop on this floor, if he sells anything at its complexity. */
+    val smuggler = Smuggler.shops(settings.complexity)
+    /** The puzzle of each opened puzzle room. */
+    val puzzles = HashMap<Int, PuzzleRoom>()
+    /**
+     * The keys the party holds, their objs in the order found: a key taken goes to the party, not a pack, and any member
+     * opens its door (11 April 2012's key bag: "As long as someone in your party's picked up a key, all members of the
+     * party can access it"; 2010's keys were carried).
+     */
+    val keys = LinkedHashSet<Int>()
+    /** Rooms a member has stepped into (the map draws the others it has opened darker). */
+    val entered = hashSetOf(layout.start)
+    /** The floor's rocks, trees, textiles, fishing spots and chests (Resources.kt). */
+    val resources = Resources(this)
+    val borders: ZoneBorders = map.regions[0].borders
+    private val zone = Floor()
+
+    fun start() {
+        map.regions.forEach { it.regionZones.add(RegionZone(zone, borders)) }
+        open(layout.start)
+        players.forEach { enter(it) }
+        BloodNecklace.start(this)
+        DaemonheimTasks.start(this)
+        startedAt = GameWorld.ticks
+    }
+
+    /** The start room's middle, where the party comes in and wakes after a death. */
+    val home: Location get() = map.tile(layout.start, 7, 7)
+
+    private fun enter(p: Player) {
+        setAttribute(p, ATTR, this)
+        setAttribute(p, INSIDE, true)
+        registerLogoutListener(p, LOGOUT) { leave(it, true) }
+        p.properties.teleportLocation = home
+        Supplies.give(p, settings)
+        Binds.give(p)
+        DgSpellbook.enter(this, p)
+        DaemonheimTasks.started(p)
+        DungeonKeyBag.open(p, this)
+        sendMessage(p, "Welcome to Daemonheim: floor ${settings.floor}, complexity ${settings.complexity}.")
+    }
+
+    fun leave(p: Player, logout: Boolean) {
+        if (!players.remove(p)) return
+        if (!logout) clearLogoutListener(p, LOGOUT)
+        removeAttribute(p, ATTR)
+        removeAttribute(p, INSIDE)
+        p.pulseManager.clear()
+        DgSpellbook.leave(p)
+        DgFamiliars.leave(p)
+        DungeonKeyBag.close(p)
+        stripDungeonItems(p)
+        if (logout) p.location = OUTSIDE else p.properties.teleportLocation = OUTSIDE
+        // the last one out: the floor's copies go, with its monsters and ground items, once no one stands in them
+        if (players.isEmpty()) content.boss.release(map.regions.map { it.id })
+    }
+
+    private val keyTiles = HashMap<Int, Location>()
+
+    /**
+     * Where [room]'s key lies: the open tile nearest its middle, as some rooms have a wall or a table there, that
+     * the door the party comes in by leads to: a puzzle's frame, statues or pit can shut the middle off. Chosen
+     * once, with the room and its puzzle built.
+     */
+    fun keyTile(room: Int): Location = keyTiles.getOrPut(room) {
+        val wayIn = layout.parent[room].takeIf { it >= 0 }?.let { parent -> Side.values().firstOrNull { layout.neighbour(room, it) == parent } }
+            ?: return@getOrPut openTile(room, 7, 8)
+        val from = front(room, wayIn)
+        nearest(room, 7, 8).firstOrNull { l -> !Bosses.blocked(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } } ?: openTile(room, 7, 8)
+    }
+
+    /** [room]'s tiles inside its walls, a monster of [size] tiles a side fitting on each, nearest ([x], [y]) first. */
+    private fun nearest(room: Int, x: Int, y: Int, size: Int = 1): List<Location> =
+        (1..15 - size).flatMap { tx -> (1..15 - size).map { ty -> tx to ty } }.sortedBy { (tx, ty) -> (tx - x) * (tx - x) + (ty - y) * (ty - y) }
+            .map { (tx, ty) -> map.tile(room, tx, ty) }
+
+    /**
+     * [room]'s tile ([x], [y]), or the open tile nearest it inside the room's walls and not in [taken]: a template's wall,
+     * table, pillar or pit (601's blocked tiles without a floor) can sit on a fixed tile. A monster of
+     * [size] tiles a side needs every tile it stands on open, or a dragon wakes astride a wall.
+     */
+    private fun openTile(room: Int, x: Int, y: Int, taken: Set<Location> = emptySet(), size: Int = 1): Location =
+        nearest(room, x, y, size).firstOrNull { l -> footprint(l, size).all { it !in taken && !Bosses.blocked(it) } }
+            ?: if (size > 1) openTile(room, x, y, taken) else map.tile(room, x, y)
+
+    private fun footprint(l: Location, size: Int): List<Location> = (0 until size).flatMap { dx -> (0 until size).map { dy -> l.transform(dx, dy, 0) } }
+
+    /** Builds [room] if it is new, with its locked doors to rooms beyond, and redraws the floor for the party. */
+    fun open(room: Int) {
+        if (!map.open(room)) return
+        for (child in layout.rooms.filter { layout.parent[it] == room }) if (child !in unlocked) lock(room, child)
+        populate(room)
+        resources.place(room)
+        if (layout.role[room] == RoomRole.PUZZLE) Puzzle.of(plan.getValue(room).template)?.make?.invoke(this, room)?.let { puzzles[room] = it; it.start() }
+        // a key lies in the room it was made for, until picked up (it does not fade); placed with the puzzle standing
+        for (d in layout.doors.values) if (d is Door.Key && d.keyRoom == room)
+            DungeonDrops.place(d.obj, 1, keyTile(room))
+        players.forEach { it.updateSceneGraph(false) }
+        DungeonMapView.refresh(this)
+    }
+
+    /** 601's loc [id601] (Frozen's) in the floor's theme, as ours. */
+    fun loc(id601: Int): Int = Dg.loc(id601, theme)
+
+    /** The puzzle of the room [l] is in, if any. */
+    fun puzzleAt(l: Location): PuzzleRoom? = map.roomAt(l)?.let { puzzles[it] }
+
+    /** The template's plain door in [room]'s doorway on [side], where every door kind stands (601's 1 x 2 door locs). */
+    fun doorAt(room: Int, side: Side): Location {
+        val rot = rotation(side)
+        val (x, y) = DungeonMap.turnSized(0, 7, 1, 2, rot)
+        return map.roomBase(room).transform(x, y, 0)
+    }
+
+    /** The door standing in [room]'s doorway on [side]: its centrepiece, not the Barricade (601's doorway mark) on its tile. */
+    fun door(room: Int, side: Side): Scenery? = doorAt(room, side).let { RegionManager.getObject(it.x, it.y, it.z, -1, 10) }
+
+    /** The tile in front of [room]'s door on [side], inside the room, where a key door's lock and an obstacle stand. */
+    fun front(room: Int, side: Side): Location {
+        val (x, y) = DungeonMap.turnSized(1, 7, 1, 2, rotation(side))
+        return map.roomBase(room).transform(x, y, 0)
+    }
+
+    /** What stands in front of [room]'s door on [side] (a key door's lock, a skill door's obstacle): the centrepiece, not the floor's decoration on its tile. */
+    private fun obstacle(room: Int, side: Side): Scenery? = front(room, side).let { RegionManager.getObject(it.x, it.y, it.z, -1, 10) }
+
+    private fun lock(room: Int, child: Int) {
+        val side = Side.values().first { layout.neighbour(room, it) == child }
+        val at = doorAt(room, side)
+        val door = door(room, side) ?: return
+        val rot = rotation(side)
+        when (val d = layout.doors.getValue(child)) {
+            is Door.Key -> {
+                SceneryBuilder.replace(door, Scenery(loc(KEY_DOORS + d.colour * 8 + d.shape), at, 10, rot))
+                SceneryBuilder.add(Scenery(loc(KEY_LOCKS + d.colour * 8 + d.shape), front(room, side), 10, rot))
+            }
+            Door.Guardian -> SceneryBuilder.replace(door, Scenery(loc(GUARDIAN_DOOR), at, 10, rot))
+            Door.Boss -> SceneryBuilder.replace(door, Scenery(loc(BOSS_DOOR), at, 10, rot))
+            // a door with an opened state is replaced; an obstacle stands in front of the plain door, as a key's lock
+            is Door.Skill -> SkillDoor.of(d.skill)?.let {
+                if (it.opened != null) SceneryBuilder.replace(door, Scenery(loc(it.closed), at, 10, rot))
+                else SceneryBuilder.add(Scenery(loc(it.closed), front(room, side), 10, rot))
+            }
+            Door.Open -> {}
+        }
+    }
+
+    /** The doorway [l] stands in or in front of, as its room and the side it opens on, or null if none. */
+    fun doorway(l: Location): Pair<Int, Side>? {
+        val room = map.roomAt(l) ?: return null
+        val b = map.roomBase(room)
+        val x = l.x - b.x; val y = l.y - b.y
+        val side = when {
+            x <= 1 && y in 6..9 -> Side.WEST; x >= 14 && y in 6..9 -> Side.EAST
+            y <= 1 && x in 6..9 -> Side.SOUTH; y >= 14 && x in 6..9 -> Side.NORTH
+            else -> return null
+        }
+        return room to side
+    }
+
+    /**
+     * A door clicked in [room] on [side]: locked, the party opens it as its kind asks (a key, the room's guardians
+     * dead, a skill); open, the first click shows the room beyond and the next goes through (2010's Doors).
+     */
+    fun use(p: Player, room: Int, side: Side, door: Scenery) {
+        val beyond = layout.neighbour(room, side)
+        if (beyond < 0 || beyond !in layout.rooms) return
+        val inward = layout.parent[beyond] == room
+        // a puzzle room's doors on are shut until its puzzle is solved (2010's puzzle doors)
+        if (inward && puzzles[room]?.solved == false) {
+            if (puzzles[room]?.tryDoor(p) != true) sendMessage(p, "The door is locked. You can't see any obvious keyhole or mechanism.")
+            return
+        }
+        if (inward && beyond !in unlocked && !unlock(p, room, beyond, door)) return
+        if (beyond !in map.opened) { open(beyond); return }
+        pass(p, room, side, beyond)
+    }
+
+    /** [p] takes the key [item]: it goes to the party's keys (the 2012 message). */
+    fun takeKey(p: Player, item: GroundItem) {
+        if (!GroundItemManager.getItems().contains(item)) return
+        GroundItemManager.destroy(item)
+        keys += item.id
+        playAudio(p, Sounds.PICK2_2582)
+        players.forEach { sendMessage(it, "<col=8B4513>Your party found a key: ${getItemName(item.id)}.") }
+        DungeonMapView.refresh(this)
+        DungeonKeyBag.refresh(this)
+    }
+
+    private fun unlock(p: Player, room: Int, beyond: Int, door: Scenery): Boolean {
+        when (val d = layout.doors.getValue(beyond)) {
+            is Door.Key -> {
+                if (!keys.remove(d.obj)) { sendMessage(p, "This door needs the ${d.name.lowercase()}."); return false }
+                DungeonMapView.refresh(this)
+                DungeonKeyBag.refresh(this)
+                sendMessage(p, "You unlock the door.")
+                val side = Side.values().first { layout.neighbour(room, it) == beyond }
+                obstacle(room, side)?.let { SceneryBuilder.remove(it) }
+                SceneryBuilder.replace(door, door.transform(loc(PLAIN_DOOR)))
+            }
+            Door.Guardian -> {
+                if (guardians(room) > 0) { sendMessage(p, "The door won't open until all the room's guardians are dead."); return false }
+            }
+            is Door.Skill -> {
+                val side = Side.values().first { layout.neighbour(room, it) == beyond }
+                val obstacle = if (SkillDoor.of(d.skill)?.opened != null) door else obstacle(room, side)
+                if (obstacle != null && !SkillDoor.open(p, d, obstacle)) return false
+            }
+            // hard mode: every door holds until the room's monsters are dead (2013's message)
+            Door.Open -> if (settings.hard && guardians(room) > 0) { sendMessage(p, "The door won't unlock until all the guardians in the room have been slain."); return false }
+            Door.Boss -> {}
+        }
+        unlocked += beyond
+        return true
+    }
+
+    /** The level a floor's monsters are made to: [Monsters.level] of the party's best combat level. */
+    val monsterLevel = Monsters.level(party.maxOf { it.properties.currentCombatLevel }, settings)
+    private val rnd = Random(seed xor 0x5eed)
+
+    /** [room]'s monsters, as it is first opened: a normal room's, guardians where a guardian door leads on. */
+    private fun populate(room: Int) {
+        if (layout.role[room] == RoomRole.BOSS) {
+            val boss = boss ?: return
+            // a boss is the floor's level and half again (ours)
+            // the skeletal horde's skinweaver has no combat level: she is the one of her
+            val id = (if (boss == Boss.DIVINE_SKINWEAVER) Dg.npc(SkeletalHorde.SKINWEAVER) else Monsters.pick(Monsters.BOSS_NAMES.getValue(boss), monsterLevel * 3 / 2)) ?: return
+            val (x, y) = Bosses.SPAWN[boss] ?: (7 to 7)
+            val size = core.cache.def.impl.NPCDefinition.forId(id).size
+            val (tx, ty) = DungeonMap.turnSized(x, y, size, size, plan.getValue(room).turns)
+            bossMonster = DungeonMonster(id, map.roomBase(room).transform(tx, ty, 0), this, room, boss = true).also { it.fight = Bosses.fight(boss, it); it.init() }
+            return
+        }
+        if (room == layout.start) Smuggler.spawn(this)
+        if (layout.role[room] != RoomRole.NORMAL) return
+        val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
+        val taken = HashSet<Location>()
+        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }).withIndex()) {
+            val size = core.cache.def.impl.NPCDefinition.forId(id).size
+            val m = DungeonMonster(id, openTile(room, 4 + 3 * (i % 3), 4 + 4 * (i / 3), taken, size).also { taken += footprint(it, size) }, this, room)
+            m.init()
+            monsters++
+            guards.getOrPut(room) { ArrayList() } += m
+        }
+    }
+
+    /** The boss, once its room is open. */
+    var bossMonster: DungeonMonster? = null; private set
+
+    /** Monsters still guarding [room] (its guardian door opens at none). */
+    fun guardians(room: Int): Int = guards[room]?.count { it.isActive && it.skills.lifepoints > 0 } ?: 0
+    val guards = HashMap<Int, MutableList<core.game.node.entity.npc.NPC>>()
+
+    /** Through the doorway: one step inside the room beyond, by the same tile of the doorway. */
+    private fun pass(p: Player, room: Int, side: Side, beyond: Int) {
+        val from = map.roomBase(room); val to = map.roomBase(beyond)
+        val dx = p.location.x - from.x; val dy = p.location.y - from.y
+        val l = when (side) {
+            Side.NORTH -> to.transform(dx.coerceIn(7, 8), 1, 0)
+            Side.SOUTH -> to.transform(dx.coerceIn(7, 8), 14, 0)
+            Side.EAST -> to.transform(1, dy.coerceIn(7, 8), 0)
+            Side.WEST -> to.transform(14, dy.coerceIn(7, 8), 0)
+        }
+        p.properties.teleportLocation = l
+        if (entered.add(beyond)) DungeonMapView.refresh(this)
+    }
+
+    /**
+     * Daemonheim's rules for the party inside: no teleports out but by the ladder, a death wakes you in the start room.
+     * Followers are kept out at the door ([canEnter]), so the floor shows the familiars summoned inside (DgFamiliars).
+     */
+    private inner class Floor : MapZone("daemonheim floor", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON) {
+        override fun leave(e: Entity, logout: Boolean): Boolean {
+            val p = e as? Player ?: return true
+            if (p in players && !borders.insideBorder(p.location)) this@Dungeon.leave(p, logout)
+            return true
+        }
+
+        // a puzzle room's own steps: the icy pressure pad room's ice (a step there is a slide), the agility maze's obstacles;
+        // Lakhrahnaz's ice
+        override fun move(e: Entity, from: Location, to: Location): Boolean {
+            val p = e as? Player ?: return true
+            return puzzleAt(from)?.step(p, from, to) ?: (bossMonster?.fight as? Lakhrahnaz)?.step(p, from, to) ?: true
+        }
+
+        override fun teleport(e: Entity, type: Int, node: core.game.node.Node?): Boolean {
+            if (e is Player && e in players && type != -1) { sendMessage(e, "You can't teleport out of Daemonheim."); return false }
+            return true
+        }
+
+        override fun death(e: Entity, killer: Entity): Boolean {
+            val p = e as? Player ?: return false
+            if (p !in players) return false
+            if (!DaemonheimTasks.freeDeath(p)) deaths[p.name] = (deaths[p.name] ?: 0) + 1
+            DgSpellbook.died(p)
+            p.properties.teleportLocation = home
+            sendMessage(p, "You wake in the start room, your items kept.") // after the engine's "Oh dear, you are dead!"
+            return true
+        }
+    }
+
+    /** The tick the floor began. */
+    var startedAt = 0
+    /** Deaths by player name: each costs XP at the floor's end. */
+    val deaths = HashMap<String, Int>()
+    /** Prayer points the floor's altars have given back, by player name ([DungeonAltars]). */
+    val prayed = HashMap<String, Int>()
+    /** Monsters met in opened rooms, and those killed: the end screen's level mod. */
+    var monsters = 0; var killed = 0
+    /** The boss is dead and its room's ladder stands. */
+    var cleared = false
+
+    /** The boss died in [room]: the exit ladder rises in its far wall, where the room's Strange wall stands (2010: "a ladder ... appears on the wall"). */
+    fun bossKilled() {
+        if (cleared) return
+        cleared = true
+        DaemonheimTasks.bossKilled(this)
+        val far = Side.values().firstOrNull { layout.neighbour(layout.boss, it) == layout.parent[layout.boss] }?.opposite ?: Side.NORTH
+        val base = map.roomBase(layout.boss)
+        val (fx, fy) = DungeonMap.turnSized(0, 7, 1, 1, rotation(far))
+        // on the room's Strange wall nearest that spot: templates put it a tile either way of the middle
+        val strange = (0 until 16).flatMap { sx -> (0 until 16).map { sy -> sx to sy } }.filter { (sx, sy) ->
+            val l = base.transform(sx, sy, 0)
+            RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+        }.minByOrNull { (sx, sy) -> kotlin.math.abs(sx - fx) + kotlin.math.abs(sy - fy) }
+        val (x, y) = strange ?: (fx to fy)
+        val side = when { x == 0 -> Side.WEST; x == 15 -> Side.EAST; y == 0 -> Side.SOUTH; y == 15 -> Side.NORTH; else -> far }
+        SceneryBuilder.add(Scenery(loc(LADDER), base.transform(x, y, 0), 10, rotation(side)))
+        // the journals fall on the tile before the ladder, a step towards the room's middle
+        Journals.bossDrops(this, map.roomBase(layout.boss).transform(x + (7 - x).sign, y + (7 - y).sign, 0))
+        players.forEach { sendMessage(it, "The boss is dead: a ladder out of the dungeon has appeared.") }
+    }
+
+    /**
+     * End-dungeon on a ladder at [l]: the boss room's, once the boss is dead, puts [p]'s vote to end the floor
+     * ([FloorEnd]); the start room's leaves it unfinished (2011: "very little Dungeoneering experience").
+     */
+    fun ladder(p: Player, l: Location) = FloorEnd.ladder(this, p, l)
+
+    /** [p]'s XP and tokens for the floor, and their progress if they [finished] it ([FloorEnd.reward]). */
+    fun reward(p: Player, finished: Boolean): FloorXp = FloorEnd.reward(this, p, finished)
+
+    /** The party's size when the floor began: difficulty is set against it. */
+    val partySize = party.size
+    /** Players who made a Summoning pouch on this floor (complexity 5 to 6). */
+    val pouches = HashSet<String>()
+
+    companion object {
+        const val ATTR = "dg:dungeon"
+        private const val LOGOUT = "dg-dungeon"
+        /** Saved while a player is on a floor: the world's shutdown saves him there, before any logout runs. */
+        private const val INSIDE = "/save:dg:inside"
+        /** Where a party comes out: Daemonheim's entrance (DaemonheimEntrance's return tile). */
+        val OUTSIDE: Location = Location.create(3445, 3730, 0)
+
+        // 601's locs (Rs601.kt's FROZEN_LOCS); Frozen's of each family
+        const val PLAIN_DOOR = 50342
+        const val GUARDIAN_DOOR = 50346
+        const val BOSS_DOOR = 50350
+        const val KEY_DOORS = 50353
+        const val KEY_LOCKS = 50208
+        const val LADDER = 49696
+        /** The start room's ladder out. */
+        const val EXIT = 51156
+
+        fun of(p: Player): Dungeon? = p.getAttribute(ATTR, null)
+        /** The boss of a floor [floor] made from [seed]. */
+        fun pickBoss(floor: Int, seed: Long): Boss? = Floors.bosses(floor).filter { it in Monsters.BOSS_NAMES }.randomOrNull(Random(seed xor 0xb055))
+
+        /** A doorway's object rotation: 601's door locs face west unturned, a quarter turn clockwise per side after. */
+        fun rotation(side: Side): Int = (side.ordinal + 1) and 3
+
+        /**
+         * A player leaves with nothing of the dungeon's: they came in with the ring of kinship alone (2010: "Only a Ring
+         * of kinship ... may be carried in", [canEnter]), so all else they carry was found inside.
+         */
+        fun stripDungeonItems(p: Player) {
+            for (c in listOf(p.inventory, p.equipment)) for (item in c.toArray()) {
+                if (item != null && !KinshipClasses.isRing(item.id)) c.remove(item)
+            }
+        }
+
+        /** Null if [p] may go in, else why not: anything carried or worn but the ring, or a follower. */
+        fun canEnter(p: Player): String? = when {
+            (p.inventory.toArray() + p.equipment.toArray()).any { it != null && !KinshipClasses.isRing(it.id) } ->
+                "You must bank everything but your ring of kinship before entering Daemonheim."
+            p.familiarManager.hasFamiliar() || p.familiarManager.hasPet() -> "You can't take a follower into Daemonheim."
+            else -> null
+        }
+        const val RING_OF_KINSHIP = 15707
+
+        /** One of the objs only a floor holds (601's 15708-18329): never carried outside Daemonheim. */
+        fun isFloorItem(id: Int): Boolean = id in Dg.obj(RING_OF_KINSHIP + 1)..Dg.obj(18329)
+    }
+
+    /**
+     * A player saved on a floor that the world's restart has since lost wakes at the entrance with only his ring. One
+     * saved on a floor before that flag was kept wakes wherever the off-map check sends him: a floor's items still go.
+     */
+    class Restart : core.api.LoginListener {
+        override fun login(player: Player) {
+            if (of(player) != null) return
+            DgSpellbook.leave(player) // the floor's spellbook goes with the floor (a ship mid-floor left it open at the Grand Exchange)
+            if (!getAttribute(player, INSIDE, false)) {
+                for (c in listOf(player.inventory, player.equipment)) for (item in c.toArray()) {
+                    if (item != null && isFloorItem(item.id)) c.remove(item)
+                }
+                return
+            }
+            removeAttribute(player, INSIDE)
+            stripDungeonItems(player)
+            player.properties.teleportLocation = OUTSIDE
+        }
+    }
+}

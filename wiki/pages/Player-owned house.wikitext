@@ -1,0 +1,104 @@
+{{Academy note|Your house as this world's code runs it. The 2009 article below describes the rooms and furniture; this note gives what this world adds or does differently. For training, see [[Construction training]]. On the [[Express preset]] building costs nothing: furniture, flatpacks and upgrades need no materials or nails (the tools and the level still), rooms and the estate agent's house, move and redecoration cost no coins, and portals are directed without runes.}}
+== Building and house options ==
+* '''House portals''' in every house town have '''Home''' (into your house), '''Build mode''' (into it in building mode) and '''Friend's house''' (type a name; the friend must be home and not building) beside Enter. Your house's exit portal has Build mode, which switches building mode on or off.
+* '''In building mode''' an empty space's left click is Build and a built piece's is Remove. The furniture build menu numbers its pieces 1-7 in level order: press the number to build (greyed if you lack the level or materials).
+* '''House Options''' (the Options tab's House Options button): Building mode on or off; Teleport inside on or off (off: Teleport to House, house tablets and the Construction cape land at your portal outside); Doors closed, open or off; Expel guests, Leave house, Call servant, Rearrange rooms (in building mode: turn or move the room you stand in); and your number of rooms and the house's value.
+* '''Moving and rotating rooms:''' in building mode, Build on a door space into a built room offers Rotate clockwise, Rotate anticlockwise, Move, Remove and Cancel. Move picks the room up and Build on an empty door space on the same floor puts it down. Everything in the room stays and nothing is paid. Refused for a room with stairs in it, a room holding up another, a place upstairs with nothing under it, and any change that would cut a room off from the portal or the stairs.
+
+== Rooms added in this world ==
+Three rooms beyond the 2009 list, each in the room creation menu.
+
+=== Superior garden ===
+Construction 65, 75,000 coins; outdoors, ground floor.
+* '''Pool space''' (hammer and saw): build any rejuvenation pool straight onto the empty space for the cost of it and every pool below it, or '''Upgrade''' a built pool (building mode) for only the steps between. Drinking restores what its pool and every pool below it restore; boosted stats are left alone. A pool does nothing for 60 seconds after you last fought another player.
+{| class="wikitable"
+! Pool !! Construction !! Materials (this step) !! XP (this step) !! Drink also restores
+|-
+| Restoration || 65 || 5 limestone bricks, 5 buckets of water, 1,000 soul and 1,000 body runes || {{XP here|706}} || special attack
+|-
+| Revitalisation || 70 || 10 super energy (4) || {{XP here|850}} || run energy
+|-
+| Rejuvenation || 80 || 10 prayer potion (4) || {{XP here|900}} || prayer
+|-
+| Fancy rejuvenation || 85 || 2 marble blocks, 10 super restore (4) || {{XP here|1950}} || every lowered stat but Hitpoints, Summoning included
+|-
+| Ornate rejuvenation || 90 || 5 gold leaf, 10 antipoison++ (4), 1,000 blood runes || {{XP here|3107}} || Hitpoints, and cures poison and disease
+|}
+* '''Teleport space''' (plants need a watering can with water):
+** Spirit tree (Construction 75, Farming 83; a spirit sapling): travels as the gnome spirit trees do ([[Tree Gnome Village]]).
+** Wilderness obelisk (80; 4 dragonstones, 4 marble blocks; {{XP here|3000}}): Activate goes to a random Wilderness obelisk; Set destination picks one (levels 13, 19, 27, 35, 44, 50) for Teleport to destination.
+** Fairy ring (85; 10 mushrooms; needs the Fairy Godfather's permission in [[Fairytale II - Cure a Queen]]): Zanaris, Configure and Last-destination as other [[Fairy ring system|fairy rings]] (Fairy Tale I; the staff: {{World|fairy_ring_staff}}).
+** Spirit tree & fairy ring (95, Farming 83; the sapling and 10 mushrooms): both.
+* '''Topiary space:''' topiary bush (65; a bagged topiary hedge).
+* '''Two seating spaces''' (Sit-on): teak garden bench (66), gnome bench (77), marble decorative bench (88), obsidian decorative bench (98).
+
+=== Achievement gallery ===
+Construction 80, 200,000 coins; one per house.
+* '''Altar space, spellbook altars:''' the Ancient altar (80; 10 limestone bricks, a magic stone, a pharaoh's sceptre, 1,000 blood runes; [[Desert Treasure]]), the Lunar altar (80; 10 limestone bricks, a magic stone, 11,000 astral runes; [[Lunar Diplomacy]]) and the occult altar (90; both quests; or Upgrade one altar with the other's materials). '''Venerate''' switches to the altar's spellbook or back to the standard one (Ancient needs Magic 50, Lunar 65); the occult altar switches among all three.
+* '''Altar space, the Zarosian altar''' (chapel; 80 Construction and [[The Temple at Senntisten]]; 3 marble blocks, 2 bolts of cloth, 4 gold leaf): '''Venerate''' switches between the standard prayers and the [[Ancient Curses]], and bones offered on it count as on a gilded altar.
+* '''Jewellery box space''' (hammer and saw): Basic (Construction 81; a bolt of cloth, a steel bar, 3 games necklaces (8), 3 rings of duelling (8); {{XP here|605}}), or Fancy (86; a gold leaf, 5 skills necklaces (4), 5 combat bracelets (4); {{XP here|1350}}) or Ornate (91; 2 gold leaf, 8 amulets of glory (4), 8 rings of wealth; {{XP here|2680}}): any tier builds straight on the empty space for its materials and those below it, and Upgrade on a box costs only the steps between. '''Teleport Menu''' opens a window with a panel per piece of jewellery: click a place or press its key (1-9, then A-O). Basic holds the ring of duelling and games necklace places, Fancy adds the combat bracelet and skills necklace, Ornate the amulet of glory and the ring of wealth (Miscellania, Grand Exchange, Falador Park). Free for you; a guest pays one charge's worth of the piece (its guide price over its charges) per teleport.
+* '''Amulet space, mounted digsite pendant''' (82; a mahogany plank, a gold leaf, a digsite pendant (5)): Digsite teleports to [[The Dig Site]] as often as you like.
+* '''Quest list''' (80; 10 papyrus, a gold leaf): Read shows your quests completed and quest points.
+* '''Display space:''' mounted coins (80; a marble block, a gold leaf, 100,000,000 coins) or the '''cape hanger''' (80; a marble block, a gold leaf; {{XP here|800}}): use a cape on the hanger to mount it, the [[Max cape]] or [[Fire max cape]] in any colour (with its hood), the quest point cape, or any [[skillcape]] but Summoning's.
+* '''Adventure log space:''' mahogany (83; 3 mahogany planks, 2 papyrus, an enchanted gem), gilded (88; 3 mahogany planks, 2 gold leaf, an enchanted gem) or marble (93; 2 marble blocks, 4 limestone bricks, an enchanted gem). Read shows your quests; the marble log's Collection log opens the [[collection log]].
+* The '''boss lair display''' (87) is for show: no boss here drops a jar.
+
+=== Menagerie ===
+Construction 37, 30,000 coins; outdoors, under open sky.
+* '''Pet house''': keeps your pets (any pet at any stage; not familiars). Store puts away every pet you carry and the one following you; View lists them, and picking one takes it back. Your pets roam the menagerie (those in the pet house, then those you carry and bank; up to 10 at once) and keep their growth and hunger. Built straight or upgraded like the pools:
+{| class="wikitable"
+! Pet house !! Construction !! Pets kept
+|-
+| Oak || 37 || 3
+|-
+| Teak || 48 || 5
+|-
+| Mahogany || 59 || 7
+|-
+| Consecrated || 70 || 9
+|-
+| Desecrated || 81 || 12
+|-
+| Nature || 92 || any number
+|}
+* '''Pet feeder''' (oak 37, teak 48, mahogany 59; a bucket of milk among the materials): a hungry pet following you in the house eats from it.
+* '''Pet list''' (38; 3 oak planks, a bolt of cloth, papyrus): Read tells how many pets you keep and own and which roam.
+* '''Scratching post''' (oak 39, teak 49, mahogany 59).
+
+== Other rooms ==
+* '''Chapel:''' bones offered on any altar, oak and teak included, pay a share of their burying experience: 100% on oak, 110% on teak, up to 250% on gilded, plus 50% for each lit incense burner (a gilded altar with both burners lit pays 350%). See [[Prayer training]].
+* '''Dining room:''' the rope, bell and posh bell-pulls have '''Ring''', which calls your servant to you and opens its menu ("The house has no servant." without one).
+* '''Bedroom:''' every wardrobe and set of drawers, from the shoe box to the gilded wardrobe, has '''Change-clothes'''.
+* '''Portal chamber:''' the scrying pool's '''Scry''' shows where one of the chamber's directed portals leads for a few seconds, then returns you to the pool.
+* '''Portal Nexus''' (portal chamber, on the teleport focus space; hammer and saw): one teleport hub. Build the Marble nexus (Construction 72; 4 marble blocks; {{XP here|2000}}), then '''Upgrade''' it in building mode to Gilded (82; 4 marble blocks, 2 gold leaf; {{XP here|2600}}) and Crystalline (92; 2 magic stones, 2 gold leaf; {{XP here|2600}}). It holds 4, 8 or 41 destinations, and an upgrade keeps them.
+** '''Configuration''' moves destinations between Available and the nexus's slots, and ticks one as the left-click Teleport (otherwise the first slot). Adding a destination needs its spell's Magic level (unboosted) and quest, and costs 1,000 times the spell's runes from your inventory, paid once (a confirm shows the runes); taking it out and back in pays again. Available lists only what you can add now; opening Configuration names the rest and what each still needs (Barrows, for one, needs level 83 Magic). Only you configure your nexus; guests use your destinations.
+** Destinations: Varrock, Lumbridge, Falador, Camelot, Ardougne ([[Plague City]]), Watchtower, the Ancient teleports Senntisten, Kharyrll, Annakarl, Ghorrock and Carrallanger ([[Desert Treasure]]), Marim (King Awowogei freed; 1,000 noted bananas), Lunar Isle, Waterbirth Island, Fishing Guild and Catherby ([[Lunar Diplomacy]]), Draynor Manor, Mind Altar, Salve Graveyard, Fenkenstrain's Castle and Barrows ([[Priest in Peril]]), West Ardougne (Biohazard) and Harmony Island. Jewellery teleports are the jewellery box's.
+** '''Teleport Menu''' shows the slots, keyed 1-9 then A-Z (a key or a click teleports), and Scry Mode looks at a place first.
+** Each portal and empty portal frame has Direct in building mode, so the chamber's portals can still be pointed with the nexus on the focus space.
+* '''Bedroom, servant's money bag''' (corner space; Construction 58; 2 mahogany planks, a bolt of cloth, a gold leaf; {{XP here|595}}): deposit or withdraw coins (or use coins on it), up to 3,000,000, shared by every bag in the house. Your servant's wage comes out of it every eight jobs.
+* '''Cape racks and armour case:''' every cape rack also holds the [[Max cape]] (every colour, the Fire max cape too), and the armour case holds the [[Dragon defender|dragon]] and [[Avernic defender|avernic defenders]].
+* '''Study, lectern:''' the eagle lecterns also make Camelot teleport tablets (standard spellbook).
+* '''Servant errands:''' use an item on your servant. '''Take to the bank''' takes up to the servant's capacity of it (Rick 6, maid 10, cook 16, butler 20, demon butler 26), noted or not; '''Un-note''' (with notes) brings that many back as items. Each trip is one of the eight paid jobs; logs still go to the sawmill.
+* '''Combat room:''' climb over the ropes (or walk through a ranging pedestal's barrier, or stand on the balance beam) to fight another player in the same ring. The loser is put outside at full health and loses nothing.
+** Boxing ring: melee with bare hands or boxing gloves, nothing else worn. Fencing ring: melee with a weapon, nothing else worn. Combat ring: anything goes. Ranging pedestals: Ranged or Magic. Balance beam: Stand-on puts you on the beam with a pugel facing the other fighter (your own weapon comes back after); the loser is knocked off. Items the house hands out vanish when you leave.
+** The glove rack gives boxing gloves; the weapons racks add the wooden sword and shield, and the extra rack the pugel.
+* '''Games room:''' a game's winner gets a prize key, which opens the prize chest and the coins the owner put in it (oak 500, teak 1,000, mahogany 1,500).
+** Attack stone: Set-up, then Hit until it breaks (clay 40, limestone 80, marble 120 hitpoints); chips fly back; no combat experience.
+** Elemental balance: elemental strike, bolt, blast and wave spells push it (blast and wave twice as far) at their normal runes and experience; whoever turns it white wins.
+** Jester: copy ten of his emotes. Hangman: guess up to five letters at a time; the ninth miss hangs you. Treasure hunt: follow the fairy's warmer/colder hints to the treasure stones.
+** Hoop and stick, dartboard, archery target: ten throws or shots, landing by Ranged level; beat another player's best score to win.
+* '''Dungeon''' (with building mode off):
+** '''Guards''' in the dungeon, the oubliette and the treasure room are monsters that attack your guests, never you, and respawn. They drop nothing, and a guest killed in the house loses nothing.
+** '''Traps''' are hidden from guests. A guest who steps on one may dodge it by Agility (it is then disarmed until the house reloads, for Agility experience). Spikes hurt, the man trap hits for 9-12 and holds you, the tangle vine holds you, the marble trap drains 3 Agility, and the teleport trap sends you to the oubliette. You walk over your own traps.
+** '''Doors''' open for you; a guest picks the lock (Thieving) or forces it (Strength), harder for oak, steel and marble doors and the stronger cages.
+** '''Treasure chest:''' you put coins in or take them out (wooden crate 10,000, oak 20,000, teak 50,000, mahogany 75,000, magic 1,000,000). A guest can open it once its guardian is dead, and takes everything in it.
+** A dungeon room can be removed from its own staircase or ladder (Remove-room: the room above, or this room), and every guard, the Rocnar and the treasure room's guardian can be removed in building mode.
+** A skill or quest hall can hold both a rug and stairs; the rug darkens under stairs that go down to the dungeon.
+* '''Throne room lever''' (Pull, owner only) works on guests standing on the floor's middle mat: the steel cage holds them until you pull again, the trapdoor drops them into the oubliette, the magic circles hold them and the greater one can expel them from the house. Challenge-mode switches challenge mode, PvP challenge mode (everyone in the dungeon can fight) or off.
+* '''Oubliette:''' in challenge mode its floor hurts guests in the cage (spikes and flame pit 1-3, tentacle pool 0-4), the guard fights them, and only you may climb the ladder. With challenge mode off the floor does nothing.
+* '''Quest hall:''' [[Sir Renitee]] sells a quest's painting even when the quest isn't in this world. The large map needs more than 150 quest points, or every point this world's quests give, whichever is fewer.
+* '''Skulls''' for the skeleton throne, the hanging skeleton and the skull torches: one appears on the ground north of the Goblin Village, near the [[Mind altar]] (about 2978, 3524).
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Construction]]

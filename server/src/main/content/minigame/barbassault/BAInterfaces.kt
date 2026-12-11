@@ -1,0 +1,307 @@
+package content.minigame.barbassault
+
+import content.minigame.barbassault.BarbAssault.Channel
+import content.minigame.barbassault.BarbAssault.Role
+import core.api.*
+import core.game.diary.DiaryLevel
+import core.game.interaction.InterfaceListener
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
+
+/**
+ * The game's own screens from the 530 cache: 484 Horn of Glory, 489 room count, 490 player status (the blackboard),
+ * 491 Commander Connad's rewards, 492/493 recruitment (leader, recruit), 494 the next-wave timer, 495 the egg
+ * launcher, 496 Captain Cain's tutorial, 497 wave complete, 256 the current team. Component numbers are read from
+ * the cache's own layouts (their texts and tooltips); where a component's purpose was inferred from its position the
+ * report lists it.
+ */
+class BAInterfaces : InterfaceListener {
+    override fun defineInterfaceListeners() {
+        on(HORN) { p, _, _, button, _, _ ->
+            if (!isOpen(p, HORN)) return@on true
+            val s = BASessions.of(p) ?: return@on true
+            when (button) {
+                in 13..15 -> s.call(p, Channel.EGG, button - 13)
+                in 16..19 -> s.call(p, Channel.STYLE, button - 16)
+                in 20..22 -> s.call(p, Channel.BAIT, button - 20)
+                in 23..25 -> s.call(p, Channel.POISON, button - 23)
+            }
+            closeInterface(p)
+            return@on true
+        }
+        on(LAUNCHER) { p, _, _, button, _, _ ->
+            if (!isOpen(p, LAUNCHER)) return@on true
+            val s = BASessions.of(p) ?: return@on true
+            if (button == 72) { closeInterface(p); return@on true }
+            val kind = when (button) { in 11..13 -> Kind.HEALER; in 24..26 -> Kind.RUNNER; in 37..39 -> Kind.FIGHTER; in 50..52 -> Kind.RANGER; else -> null }
+            if (button == 56) s.fire(p, 3, null)
+            else if (kind != null) {
+                val first = when (kind) { Kind.HEALER -> 11; Kind.RUNNER -> 24; Kind.FIGHTER -> 37; Kind.RANGER -> 50 }
+                // each target's row reads Poison (green), Explosive (red), Stun (blue)
+                s.fire(p, intArrayOf(1, 0, 2)[button - first], kind)
+            }
+            launcherCounts(p, s)
+            return@on true
+        }
+        on(SHOP) { p, _, _, button, _, _ ->
+            if (!isOpen(p, SHOP)) return@on true
+            if (button == 209 || button == 208) { closeInterface(p); return@on true }
+            if (button == CONFIRM) {
+                val pick = getAttribute(p, PICK, -1)
+                if (pick < 0) sendMessage(p, "Select a reward first.") else BARewards.buy(p, pick)
+                shopTexts(p)
+                return@on true
+            }
+            val row = ROWS.indexOf(button)
+            if (row >= 0) {
+                setAttribute(p, PICK, row)
+                sendMessage(p, "Selected: ${BARewards.NAMES[row]}. Press Confirm to buy it.")
+            }
+            return@on true
+        }
+        on(RECRUIT) { p, _, _, button, _, _ ->
+            if (!isOpen(p, RECRUIT)) return@on true
+            when (button) {
+                8, 9 -> setAttribute(p, ROLE_PICK, Role.ATTACKER.ordinal)
+                10, 11 -> setAttribute(p, ROLE_PICK, Role.DEFENDER.ordinal)
+                12, 13 -> setAttribute(p, ROLE_PICK, Role.COLLECTOR.ordinal)
+                14, 15 -> setAttribute(p, ROLE_PICK, Role.HEALER.ordinal)
+                16, 17 -> {
+                    val r = getAttribute(p, ROLE_PICK, -1)
+                    if (r < 0) { sendMessage(p, "Please select a role!"); return@on true }
+                    BALobby.answer(p, Role.values()[r])
+                    return@on true
+                }
+                7, 18 -> { BALobby.answer(p, null); return@on true }
+            }
+            getAttribute(p, ROLE_PICK, -1).takeIf { it >= 0 }?.let { setInterfaceText(p, "Please select a role!<br>Current Role: ${Role.values()[it].title}", RECRUIT, 44) }
+            return@on true
+        }
+        on(LEADER) { p, _, _, button, _, _ ->
+            if (!isOpen(p, LEADER)) return@on true
+            when (button) {
+                2, 3 -> closeInterface(p)
+                4, 35 -> closeInterface(p)
+                27 -> BALobby.kick(p, 0)
+                28 -> BALobby.kick(p, 1)
+                29 -> BALobby.kick(p, 2)
+                47 -> BALobby.kick(p, 3)
+            }
+            BALobby.teamOf(p)?.let { leaderScreen(p, it) }
+            return@on true
+        }
+        on(TUTORIAL) { p, _, _, button, _, _ ->
+            if (!isOpen(p, TUTORIAL)) return@on true
+            val topic = button - 3
+            if (topic !in TOPICS.indices) { if (button == 14 || button == 15) closeInterface(p); return@on true }
+            val seen = getAttribute(p, "/save:ba:topics", 0) or (1 shl topic)
+            setAttribute(p, "/save:ba:topics", seen)
+            if (topic == REWARDS_TOPIC) finishTask(p, DiaryType.FREMENNIK, DiaryLevel.EASY, 3)
+            if (topic == TOPICS.size - 1) BarbAssault.setTutorial(p, 2)
+            // the queen's lesson hands out the Queen help book (OSRS wiki, Queen help book)
+            if (topic == 6 && !inInventory(p, BarbAssault.QUEEN_HELP_BOOK) && freeSlots(p) > 0) addItem(p, BarbAssault.QUEEN_HELP_BOOK)
+            closeInterface(p)
+            sendNPCDialogueLines(p, BarbAssault.CAIN, core.game.dialogue.FacialExpression.ANGRY, false, *TOPICS[topic].second)
+            return@on true
+        }
+        on(STATUS) { p, _, _, button, _, _ -> if (button == 31) closeInterface(p); return@on true }
+        on(COMPLETE) { p, _, _, button, _, _ ->
+            if (!isOpen(p, COMPLETE)) return@on true
+            when (button) {
+                73 -> closeInterface(p)
+                74, 75, 77, 78 -> { closeInterface(p); shop(p) }
+            }
+            return@on true
+        }
+    }
+
+    companion object {
+        const val HORN = 484
+        const val ROOM = 489
+        const val STATUS = 490
+        const val SHOP = 491
+        const val LEADER = 492
+        const val RECRUIT = 493
+        const val TIMER = 494
+        const val LAUNCHER = 495
+        const val TUTORIAL = 496
+        const val COMPLETE = 497
+        const val TEAM = 256
+        const val CONFIRM = 213
+        private const val PICK = "ba:shop-pick"
+        private const val ROLE_PICK = "ba:role-pick"
+        /** The reward shop's clickable rows, top to bottom: four level-ups, then [BARewards.NAMES]' items. */
+        val ROWS = intArrayOf(81, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188)
+
+        fun isOpen(p: Player, id: Int) = p.interfaceManager.opened?.id == id
+
+        fun hornOfGlory(p: Player, s: BASession) {
+            openInterface(p, HORN)
+            for ((i, r) in listOf(Role.ATTACKER, Role.DEFENDER, Role.COLLECTOR, Role.HEALER).withIndex()) {
+                val v = s.called[r.calls.ordinal]
+                setInterfaceText(p, if (v < 0) "----------------------" else r.calls.labels[v], HORN, 5 + i)
+            }
+        }
+
+        fun launcher(p: Player, s: BASession) {
+            openInterface(p, LAUNCHER)
+            launcherCounts(p, s)
+        }
+
+        private fun launcherCounts(p: Player, s: BASession) {
+            // per target the counts read poison (green), explosive (red), stun (blue); 69 is the omega eggs
+            for (col in 0 until 4) {
+                setInterfaceText(p, "${s.stock[1]}", LAUNCHER, 57 + col * 3)
+                setInterfaceText(p, "${s.stock[0]}", LAUNCHER, 58 + col * 3)
+                setInterfaceText(p, "${s.stock[2]}", LAUNCHER, 59 + col * 3)
+            }
+            setInterfaceText(p, "${s.stock[3]}", LAUNCHER, 69)
+        }
+
+        /** The blackboard: points, levels and the next level's cost per role, and the player's wave. */
+        fun status(p: Player) {
+            openInterface(p, STATUS)
+            setInterfaceText(p, "Player status for: ${p.username}", STATUS, 2)
+            val order = listOf(Role.ATTACKER, Role.HEALER, Role.DEFENDER, Role.COLLECTOR)
+            for ((i, r) in order.withIndex()) {
+                val lv = BarbAssault.level(p, r)
+                setInterfaceText(p, "${BarbAssault.points(p, r)}", STATUS, 10 + i)
+                setInterfaceText(p, "$lv", STATUS, 15 + i)
+                setInterfaceText(p, if (lv >= 5) "-" else "${BarbAssault.LEVEL_COST[lv + 1]}", STATUS, 20 + i)
+                setInterfaceText(p, if (lv >= 5) "Max" else BARewards.levelText(r, lv + 1), STATUS, 27 + i)
+            }
+            setInterfaceText(p, "${BarbAssault.wave(p)}", STATUS, 25)
+        }
+
+        fun shop(p: Player) {
+            openInterface(p, SHOP)
+            removeAttribute(p, PICK)
+            shopTexts(p)
+        }
+
+        private fun shopTexts(p: Player) {
+            setInterfaceText(p, "Select your reward", SHOP, 210)
+            setInterfaceText(p, "Confirm", SHOP, CONFIRM)
+            setInterfaceText(p, "${BarbAssault.points(p, Role.ATTACKER)}", SHOP, 219)
+            setInterfaceText(p, "${BarbAssault.points(p, Role.DEFENDER)}", SHOP, 220)
+            setInterfaceText(p, "${BarbAssault.points(p, Role.COLLECTOR)}", SHOP, 221)
+            setInterfaceText(p, "${BarbAssault.points(p, Role.HEALER)}", SHOP, 222)
+            val levelRows = listOf(Triple(Role.ATTACKER, 82, 83), Triple(Role.COLLECTOR, 91, 92), Triple(Role.DEFENDER, 98, 99), Triple(Role.HEALER, 105, 106))
+            for ((r, title, cost) in levelRows) {
+                val next = BarbAssault.level(p, r) + 1
+                if (next > 5) {
+                    setInterfaceText(p, "${r.title} level 5 (maximum)", SHOP, title)
+                    setInterfaceText(p, "-", SHOP, cost)
+                    setInterfaceText(p, BARewards.levelText(r, 5), SHOP, title + 3)
+                } else {
+                    setInterfaceText(p, "${r.title} level up to $next", SHOP, title)
+                    setInterfaceText(p, "${BarbAssault.LEVEL_COST[next]} ${r.title} points", SHOP, cost)
+                    setInterfaceText(p, BARewards.levelText(r, next), SHOP, title + 3)
+                }
+            }
+        }
+
+        fun recruitScreen(p: Player, t: BATeam) {
+            openInterface(p, RECRUIT)
+            removeAttribute(p, ROLE_PICK)
+            setInterfaceText(p, "Waiting for ${t.leader.username} to accept...", RECRUIT, 22)
+            fillTeam(p, RECRUIT, t, 28, 39)
+        }
+
+        fun leaderScreen(p: Player, t: BATeam) {
+            if (!isOpen(p, LEADER)) openInterface(p, LEADER)
+            fillTeam(p, LEADER, t, 15, 26)
+        }
+
+        /** Names in the first five "none set" rows, roles in the next five, the wave after. */
+        private fun fillTeam(p: Player, iface: Int, t: BATeam, first: Int, waveText: Int) {
+            val members = t.roles.entries.toList()
+            for (i in 0 until 5) {
+                val e = members.getOrNull(i)
+                setInterfaceText(p, e?.key?.username ?: "none set", iface, first + i)
+                setInterfaceText(p, e?.value?.title ?: "none set", iface, first + 5 + i)
+            }
+            setInterfaceText(p, "${t.wave}", iface, waveText)
+        }
+
+        /** The current team overlay (256): leader then players 1-4, with their roles. */
+        fun teamOverlay(p: Player, t: BATeam) {
+            openOverlay(p, TEAM)
+            val members = listOf(t.leader) + t.roles.keys.filter { it !== t.leader }
+            for (i in 0 until 5) {
+                val m = members.getOrNull(i)
+                setInterfaceText(p, if (m == null) "-----" else "${m.username} (${t.roles[m]?.title ?: "no role"})", TEAM, 6 + i)
+            }
+        }
+
+        /** The wave room's count of players per wanted role (489). */
+        fun roomCount(p: Player, wave: Int) {
+            openOverlay(p, ROOM)
+            val inRoom = core.game.world.repository.Repository.players.filter { it.isActive && BarbAssault.roomAt(it.location) == wave }
+            setInterfaceText(p, "# Players in room: ${inRoom.size}", ROOM, 0)
+            val counts = IntArray(5)
+            for (o in inRoom) { val r = BALobby.teamOf(o)?.roles?.get(o); counts[r?.ordinal ?: 4]++ }
+            for (i in 0 until 5) setInterfaceText(p, "${counts[i]}", ROOM, 6 + i)
+        }
+
+        fun countdown(p: Player, ticks: Int) {
+            if (p.interfaceManager.overlay?.id != TIMER) openOverlay(p, TIMER)
+            setInterfaceText(p, "Next wave in:", TIMER, 1)
+            setInterfaceText(p, "${core.tools.ticksToSeconds(ticks.coerceAtLeast(0))} secs", TIMER, 0)
+            setInterfaceText(p, "(Exit room to cancel)", TIMER, 2)
+        }
+
+        fun tutorial(p: Player) {
+            openInterface(p, TUTORIAL)
+            setInterfaceText(p, "Barbarian Assault: Captain Cain's training", TUTORIAL, 2)
+            val seen = getAttribute(p, "/save:ba:topics", 0)
+            for ((i, t) in TOPICS.withIndex()) setInterfaceText(p, (if (seen and (1 shl i) != 0) "<col=00ff00>" else "") + t.first, TUTORIAL, 3 + i)
+        }
+
+        /** The wave-complete screen (497): the team's tally, the team's points, the player's own, and the reward. */
+        fun waveComplete(p: Player, role: Role, s: BASession, team: Int, own: Int, total: Int) {
+            openInterface(p, COMPLETE)
+            val counts = intArrayOf(s.runnersEscaped, s.rangersKilled, s.fightersKilled, s.healersKilled, s.runnersKilled, s.hpHealed,
+                s.wrongPoison, s.eggsCollected - s.eggsExploded, s.wrongAttacks)
+            for (i in counts.indices) setInterfaceText(p, "${counts[i]}", COMPLETE, 15 + i)
+            setInterfaceText(p, "$team", COMPLETE, 35)
+            setInterfaceText(p, role.title, COMPLETE, 38)
+            setInterfaceText(p, "$own", COMPLETE, 48)
+            setInterfaceText(p, "$total", COMPLETE, 50)
+            setInterfaceText(p, "${BarbAssault.points(p, role)}", COMPLETE, 58)
+            for (c in 62..72) setComponentVisibility(p, COMPLETE, c, true)
+        }
+
+        fun queenComplete(p: Player, role: Role, s: BASession) {
+            openInterface(p, COMPLETE)
+            for (c in 4..59) setComponentVisibility(p, COMPLETE, c, true)
+            setInterfaceText(p, "The Queen is dead!", COMPLETE, 62)
+            setInterfaceText(p, "80 ${role.title} points, 5 in each other role", COMPLETE, 68)
+            setInterfaceText(p, role.title, COMPLETE, 65)
+            setInterfaceText(p, "${BarbAssault.points(p, role)}", COMPLETE, 69)
+        }
+
+        /** Captain Cain's training: each topic's title and his words (written from the OSRS wiki's role guides). */
+        val TOPICS: List<Pair<String, Array<String>>> = listOf(
+            "The arena" to arrayOf("The Penance crawl up out of the caves to the north of the arena. Five of you go down: an attacker, a defender, a collector and a healer, and the fifth takes whichever role you need.",
+                "Every thirty seconds the Penance change their weakness. Your partner tells you the new one through your horn, and you tell your partner theirs. Calling is everything down there!"),
+            "Attacker" to arrayOf("The attacker fights the Penance fighters and rangers. They're only hurt by one style at a time: controlled, accurate, aggressive or defensive; bronze, iron, steel or mithril arrows; wind, water, earth or fire spells.",
+                "Your collector calls the style. Hit them wrong and you'll take the blow yourself, and the team loses honour. You call the egg colour to your collector."),
+            "Defender" to arrayOf("The defender stops the runners getting to the lure cave in the south wall. Drop the bait your healer calls - tofu, worms or crackers - by the traps, and a runner that eats it there dies.",
+                "Bait dropped on the wrong call makes them sick and sends them north. A trap takes two runners, then you fix it. You call the poisoned food to your healer."),
+            "Collector" to arrayOf("The collector picks up the eggs the Penance drop, but only the colour the attacker calls. Pick the wrong one up and it explodes in your hands!",
+                "Load red, green and blue eggs into the egg launchers on the hills. You call the attack style to your attacker."),
+            "Healer" to arrayOf("The healer kills the Penance healers with poisoned food: tofu, worms or meat, whichever the defender calls. Use it on them. The wrong food costs the team honour.",
+                "Fill your vial at the spring and use it on anyone who calls for a medic. You call the bait to your defender."),
+            "Egg launcher" to arrayOf("Anybody can fire the egg launcher once the collector has loaded it. Red eggs explode, green eggs poison and blue eggs stun. It doesn't cost you honour to use it.",
+                "The Horn of Glory in the south-east corner calls to anyone, if somebody forgets to call."),
+            "The Penance Queen" to arrayOf("On the tenth wave the Penance Queen rises from the trapdoor once her Penance are dead. Only omega eggs hurt her.",
+                "The collector picks up her yellow eggs, the healer dunks them in a poison crater, the attacker pushes spikes from the mushrooms into them, the defender dunks them in the lava, and the collector loads them. Then shoot her!"),
+            "Honour points" to arrayOf("Every wave you win earns honour points in your role, more for a good team and a good job. Kill the queen and you get eighty in your role and five in each of the others.",
+                "Fail your role and the whole team suffers for it. Points stay with you; each role has its own."),
+            "Rewards" to arrayOf("Commander Connad trades your points. Raise a role's level to fight better in it: harder hits, a bigger egg bag, a longer lure, stronger healing.",
+                "Or buy Penance armour: hats, gloves, boots, the skirt and the fighter torso, or a granite body. Or gamble your points for a bag of prizes."),
+            "Ready for battle" to arrayOf("That's all you need to know, soldier! Take the ladder down to the wave rooms, form a team, and give those Penance what for!"))
+        private const val REWARDS_TOPIC = 8
+    }
+}

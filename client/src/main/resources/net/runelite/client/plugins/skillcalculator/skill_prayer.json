@@ -1,0 +1,152 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  },
+  {
+   "name": "Lit gilded altar",
+   "value": 3.5,
+   "group": "altar"
+  },
+  {
+   "name": "Ectofuntus",
+   "value": 4.0,
+   "group": "altar"
+  }
+ ],
+ "actions": [
+  {
+   "name": "Bones",
+   "level": 1,
+   "xp": 4.5,
+   "icon": 526
+  },
+  {
+   "name": "Burnt bones",
+   "level": 1,
+   "xp": 4.5,
+   "icon": 528
+  },
+  {
+   "name": "Wolf bones",
+   "level": 1,
+   "xp": 4.5,
+   "icon": 2859
+  },
+  {
+   "name": "Monkey bones (5 xp)",
+   "level": 1,
+   "xp": 5.0,
+   "icon": 3183
+  },
+  {
+   "name": "Bat bones",
+   "level": 1,
+   "xp": 5.3,
+   "icon": 530
+  },
+  {
+   "name": "Big bones",
+   "level": 1,
+   "xp": 15.0,
+   "icon": 532
+  },
+  {
+   "name": "Jogre bones",
+   "level": 1,
+   "xp": 15.0,
+   "icon": 3125
+  },
+  {
+   "name": "Burnt jogre bones",
+   "level": 1,
+   "xp": 16.0,
+   "icon": 3127
+  },
+  {
+   "name": "Monkey bones (16 xp)",
+   "level": 1,
+   "xp": 16.0,
+   "icon": 3179
+  },
+  {
+   "name": "Pasty jogre bones",
+   "level": 1,
+   "xp": 17.0,
+   "icon": 3128
+  },
+  {
+   "name": "Marinated j' bones",
+   "level": 1,
+   "xp": 18.0,
+   "icon": 3130
+  },
+  {
+   "name": "Monkey bones (18 xp)",
+   "level": 1,
+   "xp": 18.0,
+   "icon": 3180
+  },
+  {
+   "name": "Zogre bones",
+   "level": 1,
+   "xp": 22.5,
+   "icon": 4812
+  },
+  {
+   "name": "Shaikahan bones",
+   "level": 1,
+   "xp": 25.0,
+   "icon": 3123
+  },
+  {
+   "name": "Babydragon bones",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 534
+  },
+  {
+   "name": "Wyvern bones",
+   "level": 1,
+   "xp": 50.0,
+   "icon": 6812
+  },
+  {
+   "name": "Dragon bones",
+   "level": 1,
+   "xp": 72.0,
+   "icon": 536
+  },
+  {
+   "name": "Fayrg bones",
+   "level": 1,
+   "xp": 84.0,
+   "icon": 4830
+  },
+  {
+   "name": "Raurg bones",
+   "level": 1,
+   "xp": 96.0,
+   "icon": 4832
+  },
+  {
+   "name": "Dagannoth bones",
+   "level": 1,
+   "xp": 125.0,
+   "icon": 6729
+  },
+  {
+   "name": "Ourg bones",
+   "level": 1,
+   "xp": 140.0,
+   "icon": 4834
+  }
+ ]
+}

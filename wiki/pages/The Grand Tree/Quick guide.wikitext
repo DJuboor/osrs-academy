@@ -1,0 +1,2037 @@
+{{Academy note|A step guide for this world, written from its quest code (King Narnode, Hazelmere, Glough, Charlie, Captain Errdo, the shipyard worker and foreman, Anita, Glough's cupboard, chest, pillars and trapdoor, the black demon and the roots) and its map. Agents read the same steps through quest_helper. The black demon (level 172) at the end can kill an unprepared player.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-grand-tree",
+  "name": "The Grand Tree",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper, the dev fixture giving melee 85, Agility 30, rune armour, a whip and sharks, and starting it at the Grand Tree. Everything was walked except the shipyard gate, which does not open after the password in this world (an engine bug): the fixture put the account inside the yard, and out again to the Grand Tree after the lumber order. Twig order, the black demon and the root at 2468,9890 are from the walk.",
+  "source": "2009scape's TheGrandTree, KingNarnodeDialogue (and its underground and upstairs parts), HazelmereDialogue, GloughDialogue, CharlieDialogue, CaptainErrdoDialogue, ShipyardWorkerDialogue, ForemanNPC, AnitaDialogue, GrandTreeListeners (cupboard, chest, pillars, trapdoor, roots), BlackDemonCutscene and BlackDemonNPC; stages 0, 10, 20, 40, 45, 46, 47, 50, 55, 60, 70, 98, 99, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15,
+        "note": "food for the black demon",
+        "food": true
+      }
+    ],
+    "skills": {
+      "Agility": 25
+    },
+    "notes": "Members. A level 172 black demon must be killed at the end. Hazelmere lives east of Yanille and the shipyard is on Karamja: teleports save a lot of walking."
+  },
+  "order": [
+    "start",
+    "bark-lost",
+    "hazelmere",
+    "translate",
+    "glough",
+    "king-45",
+    "charlie",
+    "journal",
+    "accuse",
+    "cell",
+    "glider",
+    "yard-gate",
+    "foreman",
+    "charlie-lumber",
+    "anita",
+    "chest",
+    "king-plans",
+    "twigs",
+    "twigs-790",
+    "twigs-791",
+    "twigs-792",
+    "trapdoor",
+    "king-98",
+    "rock-1",
+    "rock-2",
+    "rock-3",
+    "rock-4",
+    "rock-5",
+    "rock",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Narnode Shareen in the Grand Tree and ask what is worrying him; he leads you down to the roots, where you agree to help. He gives you a bark sample and a translation book.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You seem worried, what's up?",
+        "I'd be happy to help!"
+      ],
+      "note": "Keep two inventory slots free for the bark sample and the book. If the king leads you down and stops, talk to him again below.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "bark-lost",
+      "text": "You need the bark sample: talk to King Narnode and he replaces what you lost.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Bark sample",
+            "id": 783
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bark sample",
+            "id": 783
+          }
+        ]
+      }
+    },
+    {
+      "id": "hazelmere",
+      "text": "Take the bark sample to Hazelmere, upstairs in the house on the hill on the island east of Yanille. He writes his answer on a scroll.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Bark sample",
+            "id": 783
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hazelmere",
+        "name": "Hazelmere",
+        "x": 2678,
+        "y": 3086,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in Hazelmere's house to the upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3087,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2670,
+              3080,
+              2685,
+              3095,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "translate",
+      "text": "Tell King Narnode what Hazelmere wrote. Choose 'None of the above' until these lines appear: 'A man came to me with the King's seal.', 'I gave the man Daconia rocks.', 'And Daconia rocks will kill the tree!'. Then he sends you to Glough.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I think so!",
+        "A man came to me with the King's seal.",
+        "I gave the man Daconia rocks.",
+        "And Daconia rocks will kill the tree!",
+        "None of the above."
+      ],
+      "note": "One wrong line and the king asks you to come back and try again: talk to him again.",
+      "route": [
+        {
+          "text": "Climb down the ladder in Hazelmere's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3087,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2670,
+                3080,
+                2685,
+                3095,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "glough",
+      "text": "Tell Glough, in his tree house south-east of the Grand Tree (up the ladder), that the Daconia rocks were taken.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/glough",
+        "name": "Glough",
+        "x": 2479,
+        "y": 3463,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "king-45",
+      "text": "Go back to King Narnode: Glough has caught a human with Daconia rocks. Ask to speak to the prisoner.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from Glough's tree house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2470,
+                    3455,
+                    2492,
+                    3472,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2470,
+                    3455,
+                    2492,
+                    3472,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 46
+      }
+    },
+    {
+      "id": "charlie",
+      "text": "Climb the Grand Tree's ladders to the top and talk to the prisoner, Charlie.",
+      "when": {
+        "stage": 46
+      },
+      "target": {
+        "npc": "npc/charlie",
+        "name": "Charlie",
+        "x": 2464,
+        "y": 3495,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the Grand Tree to the first floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the next ladder up the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2455,
+              3485,
+              2480,
+              3510,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 47
+      }
+    },
+    {
+      "id": "journal",
+      "text": "Search the cupboard in Glough's tree house (open it first) for Glough's journal.",
+      "when": {
+        "stage": 47,
+        "lacks": [
+          {
+            "item": "Glough's journal",
+            "id": 785
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2476,
+        "y": 3465,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Open the cupboard, then Search it.",
+      "route": [
+        {
+          "text": "Climb down the ladder from the top of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 3
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2455,
+                3485,
+                2480,
+                3510,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the next ladder in the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the Grand Tree's ground floor.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Glough's journal",
+            "id": 785
+          }
+        ]
+      }
+    },
+    {
+      "id": "accuse",
+      "text": "Confront Glough in his tree house with what you know: he has the guards lock you up at the top of the Grand Tree.",
+      "when": {
+        "stage": 47,
+        "has": [
+          {
+            "item": "Glough's journal",
+            "id": 785
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/glough",
+        "name": "Glough",
+        "x": 2479,
+        "y": 3463,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "cell",
+      "text": "Talk to Charlie in the cell: he tells you about the Karamja shipyard and its password, Ka-Lu-Min. Then King Narnode frees you.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/charlie",
+        "name": "Charlie",
+        "x": 2464,
+        "y": 3495,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "charlie-lumber",
+      "text": "Take the lumber order back to Charlie at the top of the Grand Tree; he tells you Glough left his chest key with his girlfriend Anita.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Lumber order",
+            "id": 787
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/charlie",
+        "name": "Charlie",
+        "x": 2464,
+        "y": 3495,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the Grand Tree to the first floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the next ladder up the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2455,
+              3485,
+              2480,
+              3510,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "foreman",
+      "text": "Talk to the foreman in the shipyard and answer his questions as Glough's man: his wife is dead, he loves worm holes, his girlfriend is Anita. He gives you the lumber order.",
+      "when": {
+        "stage": 55,
+        "area": [
+          2945,
+          3010,
+          3010,
+          3060
+        ]
+      },
+      "target": {
+        "npc": "npc/foreman",
+        "name": "Foreman",
+        "x": 3001,
+        "y": 3041,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sadly his wife is no longer with us!",
+        "He loves worm holes.",
+        "Anita."
+      ],
+      "combat": "A wrong answer and the foreman attacks you; killing him also drops the lumber order.",
+      "note": "Once the worker has had the password, the shipyard gate opens both ways: leave the way you came.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Lumber order",
+            "id": 787
+          }
+        ]
+      }
+    },
+    {
+      "id": "yard-gate",
+      "text": "Open the shipyard gate east of the crash site; tell the worker Glough sent you and give the password Ka-Lu-Min.",
+      "when": {
+        "stage": 55,
+        "area": [
+          2880,
+          3010,
+          2944,
+          3070
+        ]
+      },
+      "target": {
+        "loc": "loc/gate",
+        "name": "Gate",
+        "x": 2944,
+        "y": 3041,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "Glough sent me.",
+        "Ka.",
+        "Lu.",
+        "Min."
+      ],
+      "note": "Open the gate and the worker's dialogue opens (a jungle spider attacking you closes it; kill it first). Say Glough sent you, then answer Ka, Lu, Min: the gate opens and you can walk into the shipyard.",
+      "expect": {
+        "area": [
+          2945,
+          3010,
+          3010,
+          3060
+        ]
+      }
+    },
+    {
+      "id": "glider",
+      "text": "Talk to Captain Errdo at the glider platform at the top of the Grand Tree and fly to Karamja: the glider crashes in the jungle west of the shipyard.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/captain-errdo",
+        "name": "Captain Errdo",
+        "x": 2465,
+        "y": 3501,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Take me to Karamja please!"
+      ],
+      "note": "Bring a way back (a teleport to Ardougne or Camelot, or the boats) for after the shipyard.",
+      "route": [
+        {
+          "text": "Climb the ladder in the Grand Tree to the first floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the next ladder up the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2455,
+                  3485,
+                  2480,
+                  3510,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2455,
+              3485,
+              2480,
+              3510,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "area": [
+          2880,
+          3010,
+          2990,
+          3070
+        ]
+      }
+    },
+    {
+      "id": "anita",
+      "text": "Visit Glough's girlfriend Anita in her tree house west of the toad swamp and agree to take his key back to him.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Glough's key",
+            "id": 788
+          },
+          {
+            "item": "Invasion plans",
+            "id": 794
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/anita",
+        "name": "Anita",
+        "x": 2390,
+        "y": 3515,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I suppose so."
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder from the top of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 3
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2455,
+                3485,
+                2480,
+                3510,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the next ladder in the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the Grand Tree's ground floor.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 2466,
+            "y": 3495,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2455,
+                    3485,
+                    2480,
+                    3510,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in Anita's tree house, west of the toad swamp.",
+          "target": {
+            "name": "Staircase",
+            "x": 2388,
+            "y": 3513,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2380,
+              3505,
+              2398,
+              3522,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Glough's key",
+            "id": 788
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Use Glough's key on the chest in his tree house: inside are the invasion plans.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Glough's key",
+            "id": 788
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Invasion plans",
+            "id": 794
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 2482,
+        "y": 3462,
+        "z": 1
+      },
+      "action": {
+        "use": "Glough's key"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in Anita's tree house.",
+          "target": {
+            "name": "Staircase",
+            "x": 2388,
+            "y": 3513,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2380,
+                3505,
+                2398,
+                3522,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Invasion plans",
+            "id": 794
+          }
+        ]
+      }
+    },
+    {
+      "id": "king-plans",
+      "text": "Show King Narnode the invasion plans: he gives you four twigs found in Glough's house.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Invasion plans",
+            "id": 794
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from Glough's tree house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2470,
+                    3455,
+                    2492,
+                    3472,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2470,
+                    3455,
+                    2492,
+                    3472,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "twigs",
+      "text": "Climb to the top of Glough's tree house (the tree inside, from the first floor) and use each of the four twigs on its own pillar, west to east: Twigs (789) on the pillar at 2485,3467, Twigs (790) on 2486,3467, Twigs (791) on 2487,3467 and Twigs (792) on 2488,3467. Once all four sit right, a trapdoor snaps open.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Twigs",
+            "id": 789
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pillar",
+        "name": "Pillar",
+        "x": 2485,
+        "y": 3467,
+        "z": 2
+      },
+      "action": {
+        "use": "Twigs (789)"
+      },
+      "note": "All four are called Twigs: name each by its id (use_item with x,y picks the pillar).",
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the tree inside Glough's tree house to its top floor.",
+          "target": {
+            "loc": "loc/tree-climb-up",
+            "name": "Tree",
+            "x": 2484,
+            "y": 3464,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2470,
+              3455,
+              2492,
+              3472,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "twigs-790",
+      "text": "Use Twigs (790) on the pillar at 2486,3467.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Twigs",
+            "id": 790
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pillar",
+        "name": "Pillar",
+        "x": 2486,
+        "y": 3467,
+        "z": 2
+      },
+      "action": {
+        "use": "Twigs (790)"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the tree inside Glough's tree house to its top floor.",
+          "target": {
+            "loc": "loc/tree-climb-up",
+            "name": "Tree",
+            "x": 2484,
+            "y": 3464,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2470,
+              3455,
+              2492,
+              3472,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "twigs-791",
+      "text": "Use Twigs (791) on the pillar at 2487,3467.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Twigs",
+            "id": 791
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pillar",
+        "name": "Pillar",
+        "x": 2487,
+        "y": 3467,
+        "z": 2
+      },
+      "action": {
+        "use": "Twigs (791)"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the tree inside Glough's tree house to its top floor.",
+          "target": {
+            "loc": "loc/tree-climb-up",
+            "name": "Tree",
+            "x": 2484,
+            "y": 3464,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2470,
+              3455,
+              2492,
+              3472,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "twigs-792",
+      "text": "Use Twigs (792) on the pillar at 2488,3467.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Twigs",
+            "id": 792
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pillar",
+        "name": "Pillar",
+        "x": 2488,
+        "y": 3467,
+        "z": 2
+      },
+      "action": {
+        "use": "Twigs (792)"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the tree inside Glough's tree house to its top floor.",
+          "target": {
+            "loc": "loc/tree-climb-up",
+            "name": "Tree",
+            "x": 2484,
+            "y": 3464,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2470,
+              3455,
+              2492,
+              3472,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trapdoor",
+      "text": "Open the trapdoor at the top of Glough's tree house: you drop into his tunnels and his black demon attacks. Kill it.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 2487,
+        "y": 3464,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      },
+      "combat": "The black demon is level 172: an account with 85 Attack, Strength, Defence and Hitpoints in rune armour with a whip killed it but lost 37 of 85 hitpoints. Bring good food and armour; Protect from Melee helps.",
+      "note": "If nothing happens, a twig is on the wrong pillar: pick the twigs back up and try another order. Lost twigs: King Narnode gives new ones.",
+      "route": [
+        {
+          "text": "Climb the ladder into Glough's tree house, south-east of the Grand Tree.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2476,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2470,
+                  3455,
+                  2492,
+                  3472,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the tree inside Glough's tree house to its top floor.",
+          "target": {
+            "loc": "loc/tree-climb-up",
+            "name": "Tree",
+            "x": 2484,
+            "y": 3464,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2470,
+              3455,
+              2492,
+              3472,
+              2
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Black demon",
+        "id": 677,
+        "x": 2485,
+        "y": 9864,
+        "z": 0,
+        "appears": "the cutscene after you drop through the trapdoor",
+        "ends": {
+          "stage": 98
+        }
+      },
+      "expect": {
+        "stage": 98
+      }
+    },
+    {
+      "id": "king-98",
+      "text": "Talk to King Narnode in the roots under the Grand Tree: tell him about Glough. The guards find Glough's hoard but one Daconia rock is still loose in the roots.",
+      "when": {
+        "stage": 98
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2466,
+        "y": 9896,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "rock-1",
+      "text": "Search the root at 2467,9896 under the Grand Tree: the last Daconia rock is under it.",
+      "when": {
+        "stage": 99,
+        "attribute": {
+          "treegnome:rock": 1
+        },
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2467,
+        "y": 9896,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:rock": 2
+        }
+      }
+    },
+    {
+      "id": "rock-2",
+      "text": "Search the root at 2468,9890 under the Grand Tree: the last Daconia rock is under it.",
+      "when": {
+        "stage": 99,
+        "attribute": {
+          "treegnome:rock": 2
+        },
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2468,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:rock": 3
+        }
+      }
+    },
+    {
+      "id": "rock-3",
+      "text": "Search the root at 2465,9891 under the Grand Tree: the last Daconia rock is under it.",
+      "when": {
+        "stage": 99,
+        "attribute": {
+          "treegnome:rock": 3
+        },
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2465,
+        "y": 9891,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:rock": 4
+        }
+      }
+    },
+    {
+      "id": "rock-4",
+      "text": "Search the root at 2465,9891 under the Grand Tree: the last Daconia rock is under it.",
+      "when": {
+        "stage": 99,
+        "attribute": {
+          "treegnome:rock": 4
+        },
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2465,
+        "y": 9891,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:rock": 5
+        }
+      }
+    },
+    {
+      "id": "rock-5",
+      "text": "Search the root at 2473,9897 under the Grand Tree: the last Daconia rock is under it.",
+      "when": {
+        "stage": 99,
+        "attribute": {
+          "treegnome:rock": 5
+        },
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2473,
+        "y": 9897,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "rock",
+      "text": "Search the roots under the Grand Tree for the last Daconia rock: it is under one of the roots at 2467,9896, 2468,9890, 2465,9891 or 2473,9897.",
+      "when": {
+        "stage": 99,
+        "lacks": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/root",
+        "name": "Root",
+        "x": 2468,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give King Narnode the Daconia rock.",
+      "when": {
+        "stage": 99,
+        "has": [
+          {
+            "item": "Daconia rock",
+            "id": 793
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2466,
+        "y": 9896,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

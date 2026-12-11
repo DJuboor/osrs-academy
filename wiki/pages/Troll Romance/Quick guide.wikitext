@@ -1,0 +1,834 @@
+{{Academy note|A step guide for this world, written from its quest code. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/troll-romance",
+  "name": "Troll Romance",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's TrollRomance, TrollRomanceDialogues, TrollRomanceListeners and TrollArena (dialogue from the OSRS transcript), with the step order and stage numbers of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "quests": [
+      "Troll Stronghold"
+    ],
+    "skills": {
+      "Agility": 28
+    },
+    "items": [
+      {
+        "item": "Maple logs",
+        "id": 1517,
+        "alt": [
+          {
+            "item": "Yew logs",
+            "id": 1515
+          }
+        ]
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Swamp tar",
+        "id": 1939
+      },
+      {
+        "item": "Bucket of wax",
+        "id": 30
+      },
+      {
+        "item": "Cake tin",
+        "id": 1887
+      },
+      {
+        "item": "Climbing boots",
+        "id": 3105,
+        "worn": true,
+        "note": "or a Trollheim teleport"
+      },
+      {
+        "item": "Rune scimitar",
+        "id": 1333,
+        "worn": true
+      },
+      {
+        "item": "Rune full helm",
+        "id": 1163,
+        "worn": true
+      },
+      {
+        "item": "Rune chainbody",
+        "id": 1113,
+        "worn": true
+      },
+      {
+        "item": "Rune platelegs",
+        "id": 1079,
+        "worn": true
+      },
+      {
+        "item": "Rune kiteshield",
+        "id": 1201,
+        "worn": true
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 15
+      }
+    ],
+    "notes": "A level 171 troll to beat in the troll arena. Bucket of wax: insect repellent on a beehive, then a bucket on it. Swamp tar: Lumbridge Swamp."
+  },
+  "order": [
+    "start",
+    "aga",
+    "tenzing",
+    "dunstan",
+    "materials",
+    "wax",
+    "waxsled",
+    "flower",
+    "sled",
+    "ug-flower",
+    "challenge",
+    "kill",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Ug in the south-west room of the Troll Stronghold's middle floor and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/ug",
+        "name": "Ug",
+        "x": 2828,
+        "y": 10065,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Awww, you poor troll. What seems to be the problem?",
+        "Yes."
+      ],
+      "route": [
+        {
+          "text": "Enter the Troll Stronghold from its west side (2837,3689): climbing boots and Death Plateau's path, or a Trollheim teleport and walk south-west.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go down the stone staircase at the north end of the top floor.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "aga",
+      "text": "Talk to Aga, north of Ug, and ask about her love life: she wants Arrg to bring her Trollweiss.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/aga",
+        "name": "Aga",
+        "x": 2829,
+        "y": 10104,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So... how's your... um... love life?",
+        "Errr... I've got to go."
+      ],
+      "route": [
+        {
+          "text": "Enter the Troll Stronghold from its west side (2837,3689): climbing boots and Death Plateau's path, or a Trollheim teleport and walk south-west.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go down the stone staircase at the north end of the top floor.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "tenzing",
+      "text": "Ask Tenzing, in his house west of Burthorpe, where Trollweiss grows, then what a sled would take.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/tenzing",
+        "name": "Tenzing",
+        "x": 2820,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know where I can find Trollweiss?",
+        "What would I need to make such a sled?"
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "dunstan",
+      "text": "Ask Dunstan, the smith in north-east Burthorpe, for a sled.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/dunstan",
+        "name": "Dunstan",
+        "x": 2919,
+        "y": 3576,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about a quest.",
+        "I need a sled!!",
+        "No."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "materials",
+      "text": "Bring Dunstan maple or yew logs, an iron bar and a rope; he builds the sled.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/dunstan",
+        "name": "Dunstan",
+        "x": 2919,
+        "y": 3576,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about a quest.",
+        "See you!"
+      ],
+      "items": [
+        {
+          "item": "Maple logs",
+          "id": 1517,
+          "alt": [
+            {
+              "item": "Yew logs",
+              "id": 1515
+            }
+          ]
+        },
+        {
+          "item": "Iron bar",
+          "id": 2351
+        },
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "wax",
+      "text": "With an empty cake tin in your pack, use swamp tar on a bucket of wax (in that order) to make sled wax.",
+      "when": {
+        "stage": 22,
+        "lacks": [
+          {
+            "item": "Wax",
+            "id": 4085
+          }
+        ]
+      },
+      "action": {
+        "use": "Swamp tar",
+        "on": "Bucket of wax"
+      },
+      "items": [
+        {
+          "item": "Swamp tar",
+          "id": 1939
+        },
+        {
+          "item": "Bucket of wax",
+          "id": 30
+        },
+        {
+          "item": "Cake tin",
+          "id": 1887
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Wax",
+            "id": 4085
+          }
+        ]
+      }
+    },
+    {
+      "id": "waxsled",
+      "text": "Use the wax on the sled.",
+      "when": {
+        "stage": 22,
+        "has": [
+          {
+            "item": "Wax",
+            "id": 4085
+          }
+        ]
+      },
+      "action": {
+        "use": "Wax",
+        "on": "Sled"
+      },
+      "items": [
+        {
+          "item": "Wax",
+          "id": 4085
+        },
+        {
+          "item": "Sled",
+          "id": 4083
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "flower",
+      "text": "Pick a Trollweiss flower on the plateau, in the ring of flowers around the rock west of where the sled stopped.",
+      "when": {
+        "stage": 25,
+        "area": [
+          2766,
+          3772,
+          2812,
+          3795,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/trollweiss-flowers",
+        "name": "Trollweiss flowers",
+        "x": 2780,
+        "y": 3781,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "sled",
+      "text": "Take the waxed sled up Trollweiss: enter the cave north-west of Trollheim, cross the ice trolls' cave to the crevasse in its north-west corner, walk south to the slope and slide (28 Agility; the sled goes on by itself). The ride ends in a rock beside the flowers. Do not take the second slope south yet.",
+      "when": {
+        "stage": 25
+      },
+      "items": [
+        {
+          "item": "Sled",
+          "id": 4084
+        }
+      ],
+      "combat": "Ice trolls in the cave hit hard with melee; Protect from Melee helps.",
+      "target": {
+        "loc": "loc/slope",
+        "name": "slope",
+        "x": 2773,
+        "y": 3835,
+        "z": 0
+      },
+      "action": {
+        "option": "Slide"
+      },
+      "route": [
+        {
+          "text": "Enter the cave entrance north-west of Trollheim.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2820,
+            "y": 3743,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2764,
+              10184,
+              2808,
+              10237,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Leave by the crevasse in the cave's north-west corner.",
+          "target": {
+            "loc": "loc/crevasse",
+            "name": "Crevasse",
+            "x": 2772,
+            "y": 10233,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2753,
+              3801,
+              2816,
+              3877,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": "ambient"
+    },
+    {
+      "id": "ug-flower",
+      "text": "Bring the Trollweiss to Ug. Ride the plateau's second slope south down to the Keldagrim tunnel, then walk back to the Troll Stronghold.",
+      "when": {
+        "stage": [
+          25,
+          30
+        ],
+        "has": [
+          {
+            "item": "Trollweiss",
+            "id": 4086
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ug",
+        "name": "Ug",
+        "x": 2828,
+        "y": 10065,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Ride the second slope south down to the Keldagrim tunnel.",
+          "target": {
+            "loc": "loc/slope",
+            "name": "Slope",
+            "x": 2786,
+            "y": 3771,
+            "z": 0
+          },
+          "action": {
+            "option": "Slide"
+          },
+          "done": {
+            "area": [
+              2780,
+              3710,
+              2800,
+              3730,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Enter the Troll Stronghold from its west side (2837,3689): climbing boots and Death Plateau's path, or a Trollheim teleport and walk south-west.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go down the stone staircase at the north end of the top floor.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "challenge",
+      "text": "Challenge Arrg, beside Aga: you both go to the troll arena.",
+      "when": {
+        "stage": 35,
+        "not": {
+          "area": [
+            2898,
+            3604,
+            2925,
+            3627,
+            0
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/arrg",
+        "name": "Arrg",
+        "x": 2829,
+        "y": 10096,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am here to kill you!"
+      ],
+      "route": [
+        {
+          "text": "Enter the Troll Stronghold from its west side (2837,3689): climbing boots and Death Plateau's path, or a Trollheim teleport and walk south-west.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go down the stone staircase at the north end of the top floor.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              1
+            ]
+          }
+        }
+      ],
+      "note": "If you die or leave, walk back into the troll arena (west of Trollheim, gate at 2897,3618) and Arrg comes back.",
+      "expect": {
+        "area": [
+          2898,
+          3604,
+          2925,
+          3627,
+          0
+        ]
+      },
+      "items": [
+        {
+          "item": "Climbing boots",
+          "id": 3105,
+          "worn": true,
+          "note": "or a Trollheim teleport"
+        }
+      ]
+    },
+    {
+      "id": "kill",
+      "text": "Kill Arrg (level 171). He switches between melee and thrown rocks without warning.",
+      "when": {
+        "stage": 35,
+        "area": [
+          2898,
+          3604,
+          2925,
+          3627,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/arrg-attack",
+        "name": "Arrg",
+        "x": 2915,
+        "y": 3616,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Arrg: 150 hitpoints, melee and ranged; bring food and switch protection prayers. A rune platebody is worn only after Dragon Slayer: a chainbody here.",
+      "fight": {
+        "npc": "Arrg",
+        "id": 1556,
+        "x": 2915,
+        "y": 3616,
+        "z": 0,
+        "appears": "entering the arena after challenging him",
+        "ends": {
+          "stage": 40
+        }
+      },
+      "expect": {
+        "stage": 40
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true
+        },
+        {
+          "item": "Rune full helm",
+          "id": 1163,
+          "worn": true
+        },
+        {
+          "item": "Rune chainbody",
+          "id": 1113,
+          "worn": true
+        },
+        {
+          "item": "Rune platelegs",
+          "id": 1079,
+          "worn": true
+        },
+        {
+          "item": "Rune kiteshield",
+          "id": 1201,
+          "worn": true
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 15
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "text": "Tell Ug that Arrg is beaten.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/ug",
+        "name": "Ug",
+        "x": 2828,
+        "y": 10065,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Enter the Troll Stronghold from its west side (2837,3689): climbing boots and Death Plateau's path, or a Trollheim teleport and walk south-west.",
+          "target": {
+            "loc": "loc/stronghold",
+            "name": "Stronghold",
+            "x": 2838,
+            "y": 3689,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go down the stone staircase at the north end of the top floor.",
+          "target": {
+            "loc": "loc/stone-staircase-climb-down",
+            "name": "Stone staircase",
+            "x": 2842,
+            "y": 10108,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              10048,
+              2862,
+              10110,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "rewards": "2 quest points, 8,000 Agility and 4,000 Strength experience, an uncut diamond, 2 uncut rubies, 4 uncut emeralds, a sled, and the sledding route down Trollweiss."
+}
+</questhelper>
+
+[[Category:Quick guides]]

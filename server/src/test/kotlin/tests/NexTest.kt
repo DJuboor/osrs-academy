@@ -1,0 +1,122 @@
+package tests
+
+import TestUtils
+import core.api.getAttribute
+import core.api.setAttribute
+import core.cache.def.impl.ItemDefinition
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
+import core.game.node.item.Item
+import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.RangeSwingHandler
+import core.game.node.entity.combat.equipment.RangeWeapon
+import core.game.system.config.ItemConfigParser
+import core.game.system.config.RangedConfigLoader
+import core.game.world.map.Location
+import content.boss.nex.FrozenDoor
+import content.boss.nex.NexFight
+import content.boss.nex.NexIds
+import content.boss.nex.NexItems
+import content.boss.nex.NexLoot
+import content.boss.nex.Prison
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/** Nex and The Frozen Door (content.boss.nex). The cache must hold server/tools/cache Edits.kt (`just cache-edit`). */
+class NexTest {
+    companion object { init { TestUtils.preTestSetup(); NexItems.configure(); Prison.configure() } }
+
+    @Test fun keyPiecesComeOnlyAfterTheLetterIsRead() {
+        val player = TestUtils.getMockPlayer("nex-pieces")
+        val graardor = NPC(6260, Location.create(2870, 5360, 2))
+        GroundItemManager.getItems().clear()
+        FrozenDoor.generalKilled(player, graardor)
+        assertTrue(GroundItemManager.getItems().none { it.id == NexIds.PIECE_BANDOS })
+        setAttribute(player, NexIds.ATTR_LETTER, 2)
+        FrozenDoor.generalKilled(player, graardor)
+        assertEquals(1, GroundItemManager.getItems().count { it.id == NexIds.PIECE_BANDOS })
+        player.inventory.add(Item(NexIds.PIECE_BANDOS))
+        GroundItemManager.getItems().clear()
+        FrozenDoor.generalKilled(player, graardor)
+        assertTrue(GroundItemManager.getItems().isEmpty()) // one piece each
+    }
+
+    @Test fun fourPiecesAssembleTheKey() {
+        val player = TestUtils.getMockPlayer("nex-assemble")
+        NexIds.PIECES.dropLast(1).forEach { player.inventory.add(Item(it)) }
+        NexItems.assemble(player)
+        assertFalse(player.inventory.contains(NexIds.FROZEN_KEY, 1))
+        player.inventory.add(Item(NexIds.PIECES.last()))
+        NexItems.assemble(player)
+        assertTrue(player.inventory.contains(NexIds.FROZEN_KEY, 1))
+        assertTrue(NexIds.PIECES.none { player.inventory.contains(it, 1) })
+    }
+
+    @Test fun theKeyOpensTheDoorForGood() {
+        val player = TestUtils.getMockPlayer("nex-door")
+        player.inventory.add(Item(NexIds.FROZEN_KEY))
+        FrozenDoor.openFromDungeon(player)
+        assertTrue(NexIds.doorOpen(player))
+        assertFalse(player.inventory.contains(NexIds.FROZEN_KEY, 1))
+    }
+
+    @Test fun essenceIsOsrssAndZarosianGearAddsToIt() {
+        assertEquals(2, Prison.essence(NexIds.SPIRITUAL_WARRIOR))
+        assertEquals(5, Prison.essence(NexIds.SPIRITUAL_MAGE))
+        assertEquals(3, Prison.essence(NexIds.BLOOD_REAVER))
+        assertEquals(1, Prison.bonusEssence(5))
+        assertEquals(0, Prison.bonusEssence(0))
+        val player = TestUtils.getMockPlayer("nex-essence")
+        Prison.addEssence(player, 7)
+        assertEquals(7, getAttribute(player, NexIds.ATTR_KC, 0))
+    }
+
+    @Test fun phasesEndAtEachFifth() {
+        assertEquals(listOf(2720, 2040, 1360, 680, 0), NexFight.Phase.values().map { it.threshold })
+        assertEquals(listOf(NexIds.FUMUS, NexIds.UMBRA, NexIds.CRUOR, NexIds.GLACIES), NexFight.Phase.values().dropLast(1).map { it.mage })
+    }
+
+    @Test fun uniquesAreEarnedGearAndTradeable() {
+        repeat(200) { assertTrue(NexLoot.unique() in NexLoot.UNIQUES.map { it.first }) }
+        for ((id, _) in NexLoot.UNIQUES) assertTrue(ItemDefinition.forId(id).getConfiguration(ItemConfigParser.TRADEABLE, false), "$id tradeable")
+        assertEquals(80, (ItemDefinition.forId(NexIds.TORVA_BODY).getConfiguration<Map<Int, Int>>(ItemConfigParser.REQUIREMENTS) ?: emptyMap())[Skills.DEFENCE])
+        assertFalse(ItemDefinition.forId(NexIds.FROZEN_KEY).getConfiguration(ItemConfigParser.TRADEABLE, true))
+    }
+
+    /** The world loads the ranged configs after the content (ConfigParser.postPlugin), so a copy
+     *  of the rune crossbow's made while the content loaded found nothing, and the crossbow fired nothing. */
+    @Test fun theZaryteCrossbowFiresBoltsWhateverLoadsFirst() {
+        RangeWeapon.getRangeWeapons().remove(NexIds.ZARYTE_CROSSBOW)
+        RangedConfigLoader().load()
+        val zaryte = RangeWeapon.get(NexIds.ZARYTE_CROSSBOW)!!
+        for (bolt in listOf(9144, 9244, 9245, 4740)) assertEquals(bolt != 4740, bolt in zaryte.ammunition, "$bolt") // no bolt racks
+        TestUtils.getMockPlayer("nex-zaryte").use { player ->
+            player.equipment.replace(Item(NexIds.ZARYTE_CROSSBOW), EquipmentContainer.SLOT_WEAPON)
+            player.equipment.replace(Item(9244, 30), EquipmentContainer.SLOT_ARROWS)
+            val state = BattleState(player, player)
+            RangeSwingHandler().configureRangeData(player, state)
+            assertTrue(RangeSwingHandler.hasAmmo(player, state))
+            assertEquals(9244, state.ammunition.itemId)
+        }
+    }
+
+    @Test fun zarosianGearIsCounted() {
+        val player = TestUtils.getMockPlayer("nex-zarosian")
+        assertEquals(0, Prison.zarosianWorn(player))
+        player.equipment.replace(Item(NexIds.TORVA_HELM), 0)
+        player.equipment.replace(Item(4675), 3)
+        assertEquals(2, Prison.zarosianWorn(player))
+    }
+
+    @Test fun thePrisonIsOsrsMapWithItsBarrierAndAltarWhereTheContentLooks() {
+        core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(11601))
+        assertEquals(NexIds.BARRIER, core.game.world.map.RegionManager.getObject(2909, 5202, 0)?.id, "the ancient barrier, the lobby's east wall")
+        assertEquals(NexIds.ALTAR, core.game.world.map.RegionManager.getObject(2939, 5202, 0)?.id, "the altar, the chamber's east end")
+        for (at in listOf(NexIds.ARRIVAL, NexIds.ASHUELOT_SPOT, NexIds.ALTAR_EXIT, NexIds.NEX_SPAWN, NexIds.CENTRE) + NexIds.MAGE_SPOTS.values)
+            assertTrue(core.game.world.map.RegionManager.isTeleportPermitted(at), "$at is floor")
+    }
+}

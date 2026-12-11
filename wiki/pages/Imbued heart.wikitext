@@ -1,0 +1,17 @@
+{{Academy note|The imbued heart is a rare drop from [[Superior slayer monster]]s. '''Invigorate''' boosts your Magic level once every 7 minutes, and it can be fused into a [[Max cape]] so that you don't have to carry it.}}
+The '''imbued heart''' is a purple heart crystal dropped only by [[Superior slayer monster]]s.
+
+== Getting one ==
+Every superior has its own roll for an imbued heart or an [[Eternal gem]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials, unless the world's preset sets it outright: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
+
+== Invigorate ==
+* Raises your Magic to your base level + 1 + a tenth of your base level (rounded down): 99 Magic becomes 109. A boost already higher than that is left alone.
+* It then needs 7 minutes to recharge. Using it early gives "The heart is still drained of its power." with the minutes left.
+
+== In a Max cape ==
+Use the heart on any [[Max cape]] to fuse it in. Every Max cape you wear or carry then has '''Invigorate''', which shares the heart's recharge, and '''Remove heart''', which gives the heart back (it needs a free backpack slot). The heart counts as fused for you, not for one cape, so a recoloured or ignited Max cape keeps it.
+
+== Keeping it ==
+It can't be traded. It is always kept on death [[Death#Items always kept|outside player-versus-player]]. It can't be used in PvP zones (the Wilderness, duels, Bounty Hunter, Clan Wars, Fist of Guthix, Stealing Creation, Castle Wars, a house's combat ring).
+
+[[Category:Academy pages]] [[Category:Slayer]]

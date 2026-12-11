@@ -1,0 +1,76 @@
+{
+ "outfits": [
+  {
+   "name": "after",
+   "label": "Zarosian altar (POH chapel): turned, recoloured, its flames lit",
+   "kind": "loc",
+   "models": [
+    64402,
+    64403
+   ],
+   "scaleXZ": 120,
+   "scaleY": 120,
+   "anims": [
+    {
+     "name": "flames",
+     "seq": 11633
+    }
+   ],
+   "view": {
+    "dist": 1100,
+    "pitch": 25,
+    "y": 120,
+    "yaw": 20
+   }
+  },
+  {
+   "name": "before",
+   "label": "Zarosian altar (POH chapel): as it was",
+   "kind": "loc",
+   "models": [
+    64400
+   ],
+   "scaleXZ": 85,
+   "scaleY": 85,
+   "anims": [
+    {
+     "name": "still",
+     "seq": 11633
+    }
+   ],
+   "view": {
+    "dist": 1100,
+    "pitch": 25,
+    "y": 120,
+    "yaw": 20
+   }
+  },
+  {
+   "name": "temple",
+   "label": "Altar of Zaros (575's, the temple at Senntisten): where the flames come from",
+   "kind": "loc",
+   "models": [
+    64400,
+    64401
+   ],
+   "anims": [
+    {
+     "name": "flames",
+     "seq": 11633
+    }
+   ],
+   "view": {
+    "dist": 1300,
+    "pitch": 25,
+    "y": 150,
+    "yaw": 20
+   }
+  }
+ ],
+ "extra": {
+  "title": "The Zarosian altar (#146)"
+ },
+ "items": [
+  16330
+ ]
+}

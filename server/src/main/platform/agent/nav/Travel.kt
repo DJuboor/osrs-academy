@@ -1,0 +1,648 @@
+package platform.agent.nav
+
+import content.quest.monkeymadness.JailCorridorArea
+import content.quest.monkeymadness.MonkeyMadness
+import content.quest.monkeymadness.MonkeyMadnessListeners
+import content.quest.undergroundpass.UndergroundPassListeners
+import content.quest.undergroundpass.UndergroundPassWallTraps
+import core.api.StartupListener
+import core.api.TickListener
+import core.game.node.Node
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.world.GameWorld
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Packet
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
+
+/** One leg of a trip as the result reports it. */
+data class LegReport(val leg: String, val result: String, val reason: String? = null)
+
+/**
+ * What [Nav.travel] answers, in LostCity's terms. [result] is arrived, no_route, blocked, in_danger, interrupted (a quest door started a dialogue or fight), stuck or
+ * in_progress (the budget ran out on the way; call again to resume). [hitsTaken] counts the ticks the player lost
+ * hitpoints on the way. [ahead] is the plan's legs not yet finished when the trip stopped, the current one first.
+ */
+data class TravelResult(
+    val result: String, val reason: String?, val legs: List<LegReport>, val walkedTiles: Int, val hitsTaken: Int,
+    val at: Location, val ticks: Int, val hitpoints: Int, val maxHitpoints: Int, val ahead: List<String> = emptyList()
+)
+
+/**
+ * The world planner's API for the MCP layer. [init] copies the map and builds the transport graph (at startup, or
+ * from a test before ticking); plans run on one planner thread; [travel] walks a plan with the player's own client
+ * packets, advanced once a tick by [NavTicker].
+ */
+object Nav {
+    const val AVOID_TICKS = 300
+    /** Ticks into a crossing its option menu may take to show the option the trip picks, before the choice is handed back. */
+    const val PICK_WAIT = 8
+    /** Ticks a running action may hold the player in place before a trip walks on regardless. */
+    const val STALLED = 8
+    /** Ticks a trip waits for the Ape Atoll jail guards to clear its way before handing back. */
+    const val GUARD_WAIT = 100
+    /** The columns of Nora T. Hagg's garden path (Witch's House). */
+    val NORA_PATH = 2904..2930
+    private const val WALK_SPAN = 14
+
+    @Volatile var map: Collision? = null; private set
+    @Volatile var graph: TransportGraph? = null; private set
+    @Volatile var planner: Planner? = null; private set
+    var buildMillis = 0L; private set
+    var released = 0; private set
+    var preloaded = 0; private set
+
+    // several searches at once: one thread queued every agent's plans behind each other, and a trip that ran out of
+    // budget left its plan in the queue, so with many agents travelling the queue outran the budget and nobody moved.
+    // A search only reads the map and the graph.
+    private val pool = Executors.newFixedThreadPool(4) { r -> Thread(r, "nav-planner").apply { isDaemon = true } } as java.util.concurrent.ThreadPoolExecutor
+    /** A world whose ticks are stepped (lockstep), or that no tick loop runs (a test's advanceTicks): there a search runs
+     *  where it is asked for, on the game thread, with no clock of its own, and is finished before the tick goes on, so
+     *  how fast the machine is never decides the tick a route is ready on, nor whether it is found. */
+    val stepped: Boolean get() = platform.rl.Lockstep.on || !GameWorld.majorUpdateWorker.started
+    private val thread: java.util.concurrent.Executor get() = if (stepped) java.util.concurrent.Executor { it.run() } else pool
+    /** The last plans' search times in ms, for `/api/world` (platform.live.Health): searches waiting, and their 95th percentile. */
+    private val planMs = java.util.concurrent.atomic.AtomicLongArray(128)
+    private val plans = java.util.concurrent.atomic.AtomicInteger()
+    private fun <T> timed(search: () -> T): T {
+        val start = System.nanoTime()
+        try { return search() } finally { planMs.set(Math.floorMod(plans.getAndIncrement(), planMs.length()), (System.nanoTime() - start) / 1_000_000) }
+    }
+    fun plannerQueue(): Int = pool.queue.size
+    fun planP95(): Long {
+        val n = minOf(plans.get(), planMs.length())
+        return if (n <= 0) 0 else LongArray(n) { planMs.get(it) }.sorted()[(n * 95 / 100).coerceAtMost(n - 1)]
+    }
+    private val trips = ConcurrentHashMap<String, Trip>()
+    private val starting = ConcurrentLinkedQueue<Trip>()
+    /** Failed crossings per player (username to crossing to the tick it failed), avoided for [AVOID_TICKS]. */
+    private val failed = ConcurrentHashMap<String, MutableMap<String, Int>>()
+    /** Hitpoint warnings already given per player: 1 below half, 2 below a quarter; reset above half. */
+    private val warned = ConcurrentHashMap<String, Int>()
+
+    /** Must run where the engine's map may be touched: at startup or on the game thread. */
+    @Synchronized fun init(regions: List<Int> = Collision.regionIds()) {
+        if (planner != null) return
+        val start = System.currentTimeMillis()
+        val cached = RegionManager.regionCache.keys.toSet()
+        val loaded = regions.filter { RegionManager.regionCache[it]?.isLoaded == true }.toSet()
+        val scan = TransportGraph.Scan()
+        val gone = HashSet<Int>()
+        // each column given back as the build moves on, then everything else it touched once the graph is made
+        fun release(ids: List<Int>) { gone.addAll(Collision.release(ids, cached)) }
+        val m = Collision.build(regions, scan::region) { x -> release(RegionManager.regionCache.keys.filter { it shr 8 == x && it !in loaded }) }
+        val g = scan.finish(m, regions)
+        release(RegionManager.regionCache.keys.filter { it !in loaded })
+        released = gone.size
+        preloaded = loaded.size
+        map = m
+        graph = g
+        planner = Planner(m, g)
+        buildMillis = System.currentTimeMillis() - start
+    }
+
+    private fun ready(): Planner = planner ?: error("Nav.init() has not run")
+
+    fun avoided(player: Player): Set<String> {
+        val m = failed[player.username] ?: return emptySet()
+        val now = GameWorld.ticks
+        m.entries.removeIf { now - it.value > AVOID_TICKS }
+        return m.keys.toSet()
+    }
+
+    /** Marks a crossing failed for this player, as the executor does when a click doesn't get it across. */
+    fun fail(player: Player, crossing: String) {
+        failed.getOrPut(player.username) { ConcurrentHashMap() }[crossing] = GameWorld.ticks
+    }
+
+    /** A route from [from] to within [reach] tiles of [to], with [player]'s requirements (none met when null). */
+    fun plan(from: Location, to: Location, reach: Int = 0, player: Player? = null): CompletableFuture<Plan> {
+        val p = ready()
+        val view = player?.let { PlayerView.of(it) } ?: PlayerView.NOBODY
+        val avoid = player?.let { avoided(it) } ?: emptySet()
+        return CompletableFuture.supplyAsync({ timed { p.plan(from.key(), to.key(), reach, view, avoid) } }, thread)
+    }
+
+    /** Planned walk cost from [from] to each goal (-1 when out of reach), for find's ranking. */
+    fun walkCosts(from: Location, goals: List<Location>, player: Player? = null): CompletableFuture<IntArray> {
+        val p = ready()
+        val view = player?.let { PlayerView.of(it) } ?: PlayerView.NOBODY
+        return CompletableFuture.supplyAsync({ p.walkCosts(from.key(), goals.map { it.key() }, view) }, thread)
+    }
+
+    /**
+     * Walks [player] toward [goal] for at most [budget] ticks. The future completes on the game thread when the trip
+     * ends; a later call picks up from wherever the player stands. A new call replaces a trip still running.
+     */
+    /** [run] runs every step (ctrl-click); otherwise the player's run toggle decides, as for a player's clicks. */
+    fun travel(player: Player, goal: Location, budget: Int = 100, reach: Int = 0, run: Boolean = false): CompletableFuture<TravelResult> {
+        ready()
+        val shift = copyShift(player.location)
+        // a goal in the copy is moved onto the region's own map; one outside it (the way out, to the furnace in Al
+        // Kharid) is already a tile of the world
+        val inside = shift != null && goal.region is core.game.world.map.build.DynamicRegion
+        val trip = Trip(player, if (!inside) goal else Location(goal.x - shift!!.first, goal.y - shift.second, goal.z), budget, reach, run)
+        starting.add(trip)
+        return trip.done
+    }
+
+    /** What a trip still has ahead, as the AI Spectator draws it (platform.agent.Spectate): [pieces] of tiles to walk in
+     *  order, each from where the last crossing lands; [stops] each leg's end, a crossing's with its label. */
+    class Route(val goal: Location, val pieces: List<List<Location>>, val stops: List<Pair<Location, String?>>)
+
+    /** The route [player]'s running trip has ahead, in the copy they stand in; null with no trip. On the game thread. */
+    fun route(player: Player): Route? = trips[player.username]?.takeIf { !it.done.isDone && it.player === player }?.route()
+
+    /** Advances every trip by one tick; called by [NavTicker] on the game thread. */
+    fun tick() {
+        while (true) {
+            val t = starting.poll() ?: break
+            trips.put(t.player.username, t)?.finish("in_progress", "replaced by a new travel call")
+        }
+        val it = trips.values.iterator()
+        while (it.hasNext()) {
+            val t = it.next()
+            try { t.tick() } catch (e: Exception) { t.finish("stuck", "error: ${e.message}") }
+            if (t.done.isDone) it.remove()
+        }
+    }
+
+    /** Interfaces a crossing opens to warn, and the button that goes on. */
+    val CONFIRMS = mapOf(565 to 17, content.quest.observatoryquest.ObservatoryQuest.dungeonWarning to 17) // the desert; the Observatory dungeon stairs
+
+    /**
+     * A player in a copy of a region (a quest's private instance: Icthlarin's pyramid memory, a store room) stands
+     * [first, second] tiles off the region's own map: the trip plans on that map and walks and clicks in the copy.
+     * Null outside a copy.
+     */
+    fun copyShift(at: Location): Pair<Int, Int>? {
+        val r = at.region as? core.game.world.map.build.DynamicRegion ?: return null
+        return (r.baseLocation.x - (((r.regionId shr 8) and 0xFF) shl 6)) to (r.baseLocation.y - ((r.regionId and 0xFF) shl 6))
+    }
+
+    /**
+     * [goal] and every tile of the trip are the region's own (see [copyShift]); [shift] puts them in the copy the
+     * player stands in now, so a trip carries on out of a copy (or into one) on the same map.
+     */
+    private class Trip(val player: Player, val goal: Location, val budget: Int, val reach: Int, val run: Boolean) {
+        val shift: Pair<Int, Int>? get() = copyShift(player.location)
+        fun inCopy(x: Int, y: Int, z: Int) = shift.let { if (it == null) Location(x, y, z) else Location(x + it.first, y + it.second, z) }
+        fun walkTo(l: Location) = platform.agent.Agents.inject(Packet.WorldspaceWalk(player, inCopy(l.x, l.y, l.z).x, inCopy(l.x, l.y, l.z).y, run))
+        val done = CompletableFuture<TravelResult>()
+        val legsDone = ArrayList<LegReport>()
+        var ticks = 0
+        var walked = 0
+        var hits = 0
+        var lastHp = player.skills.lifepoints
+        var last: Location = here()
+        var pending: CompletableFuture<Plan>? = null
+        var legs: ArrayDeque<Leg> = ArrayDeque()
+        var replans = 0
+        // the current leg's progress
+        var legTicks = 0
+        var sent = false
+        var thenSent = false
+        var fightingAtClick = false
+        var idle = 0
+        var waypoint: Location? = null
+        var floor: Set<Int> = emptySet()
+        var ice: Set<Int> = emptySet()
+        var held = 0
+        var searchedAt = -10
+
+        /** A copy: the player's own Location is updated in place as it walks. */
+        fun here() = player.location.let { l -> shift.let { if (it == null) Location(l.x, l.y, l.z) else Location(l.x - it.first, l.y - it.second, l.z) } }
+
+        fun finish(result: String, reason: String? = null) {
+            if (done.isDone) return
+            pending?.cancel(false) // a queued search for a finished trip never runs
+            pending = null
+            val s = player.skills
+            done.complete(TravelResult(result, reason, legsDone.toList(), walked, hits, player.location.let { Location(it.x, it.y, it.z) }, ticks, s.lifepoints, s.maximumLifepoints, legs.map { it.toString() }))
+        }
+
+        /**
+         * Why a trip stopped on its budget, naming what is still ahead: a stopped trip in the Taverley tunnel looked
+         * like the wrong place, and bram abandoned a correct route.
+         */
+        fun outOfBudget(): String {
+            val crossings = legs.filterIsInstance<Leg.Cross>().map { val e = it.edge; "${e.name} (${e.click.option}) at ${keyX(e.from)},${keyY(e.from)},${keyZ(e.from)}" }
+            val next = when {
+                legs.isEmpty() -> "the route is still being planned"
+                crossings.isEmpty() -> "on course, walking the rest of the way"
+                else -> "on course; still ahead: " + crossings.take(3).joinToString(", ") + (if (crossings.size > 3) " and ${crossings.size - 3} more crossings" else "")
+            }
+            return "the budget of $budget ticks ran out ${cheb(here(), goal)} tiles from ${goal.x},${goal.y},${goal.z} ($next; the legs are in ahead): call again to keep going"
+        }
+
+        /** [Nav.route]: the walk under way from the player's tile, then every leg after it. */
+        fun route(): Route {
+            fun shown(k: Int) = keyLoc(k).let { inCopy(it.x, it.y, it.z) }
+            val pieces = ArrayList<List<Location>>()
+            val stops = ArrayList<Pair<Location, String?>>()
+            for ((i, leg) in legs.withIndex()) when (leg) {
+                is Leg.Walk -> {
+                    val tiles = leg.tiles.map { shown(it) }
+                    // the leg under way: the steps the engine queued for this span, then the plan past them
+                    pieces += if (i == 0) platform.agent.Spectate.ahead(player.location, platform.agent.Spectate.queued(player), tiles) else tiles
+                    stops += tiles.last() to null
+                }
+                is Leg.Cross -> leg.edge.let { e ->
+                    stops += (if (e.teleport != null) shown(e.from) else inCopy(e.click.x, e.click.y, e.click.z)) to (e.teleport?.name ?: "${e.click.option} ${e.name}")
+                }
+            }
+            return Route(inCopy(goal.x, goal.y, goal.z), pieces, stops)
+        }
+
+        fun arrived(at: Location = here()) = at.z == goal.z && cheb(at, goal) <= reach &&
+            (reach != 1 || Nav.map?.reaches(at.x, at.y, goal.x, goal.y, goal.z) != false)
+
+        /** Whether the trip began inside an instance (a copy of a region); one that starts later is a cutscene's. */
+        val startedInInstance = player.location.region is core.game.world.map.build.DynamicRegion
+
+        fun tick() {
+            if (!player.isActive) return finish("stuck", "the player is not in the world")
+            // a cutscene moved the player into its instance (Delrith's summoning): walking on would close its dialogue
+            if (!startedInInstance && player.location.region is core.game.world.map.build.DynamicRegion && !homeForTeleport()) {
+                player.walkingQueue.reset()
+                return finish("interrupted", "a cutscene took over (the player is in an instance now): continue its dialogue, then travel again once it ends")
+            }
+            if (platform.agent.Copilot.session(player.username)?.state == "paused") return finish("paused", "the owner took the controls; call copilot_wait")
+            // harm: count hits, hand back below half and again below a quarter
+            val hp = player.skills.lifepoints
+            val max = player.skills.maximumLifepoints
+            // poison ticking down with nothing attacking isn't a hit: travelling on (to a cure, or out) is the answer
+            if (hp < lastHp && (player.inCombat() || !core.api.isPoisoned(player))) hits++
+            lastHp = hp
+            val level = warned[player.username] ?: 0
+            if (hp * 2 > max) warned.remove(player.username)
+            else if (hits > 0 && (level == 0 || (level == 1 && hp * 4 < max))) {
+                warned[player.username] = if (hp * 4 < max) 2 else 1
+                return finish("in_danger", "hit on the way, down to $hp/$max hitpoints; still ${cheb(here(), goal)} tiles from ${goal.x},${goal.y}: call travel again to keep going, or fight, eat or go elsewhere")
+            }
+            val here = here()
+            if (player.location == stillAt && !player.walkingQueue.hasPath()) still++ else { still = 0; stillAt = player.location }
+            // walking moves at most 2 tiles a tick (a little more between two reads); more is a teleport
+            if (here != last) { if (here.z == last.z && cheb(here, last) <= 4) walked += cheb(here, last); last = here }
+            if (arrived()) return finish("arrived")
+            if (ticks >= budget) return finish("in_progress", outOfBudget())
+            ticks++
+
+            val p = pending
+            if (p != null) {
+                if (!p.isDone) return
+                pending = null
+                val plan = p.get()
+                if (!plan.found) return finish(if (plan.blockers.isEmpty() && plan.avoided.isEmpty()) "no_route" else "blocked", plan.reason)
+                legs = ArrayDeque(plan.legs!!)
+                startLeg()
+            }
+            if (legs.isEmpty()) {
+                if (++replans > 6) return finish("stuck", "re-planned $replans times without arriving")
+                // read the player here, on the game thread; only the search runs on the planner thread
+                val from = here().key()
+                val view = PlayerView.of(player)
+                floor = view.floor
+                ice = view.ice
+                val avoid = avoided(player)
+                pending = CompletableFuture.supplyAsync({ timed { ready().plan(from, goal.key(), reach, view, avoid) } }, thread)
+                return
+            }
+            legTicks++
+            when (val leg = legs.first()) {
+                is Leg.Walk -> walk(leg)
+                is Leg.Cross -> cross(leg.edge)
+            }
+        }
+
+        fun startLeg() { legTicks = 0; sent = false; thenSent = false; fightingAtClick = false; idle = 0; waypoint = null; searchedAt = -10 }
+
+        fun nextLeg(report: LegReport) {
+            legsDone.add(report)
+            legs.removeFirst()
+            startLeg()
+        }
+
+        fun replan(report: LegReport) {
+            legsDone.add(report)
+            legs.clear()
+            startLeg()
+        }
+
+        // an action that keeps running without moving the player (an interaction whose target it can't reach) is
+        // not movement after a few ticks: the trip waited on it forever ("acting", frozen); a walk click ends it, as a
+        // player's would
+        var stillAt: Location? = null
+        var still = 0
+        fun moving() = !retaliating() && (player.walkingQueue.hasPath() || (player.pulseManager.hasPulseRunning() && still < STALLED))
+        /** Auto-retaliate took the player off the trip: a hit while they stood a tick (a span's end, a click on a door) starts
+         *  their attack, which stops the walk, and its chase is no walk of the trip's. A person clicks on at once, and the
+         *  walk stops the fight. */
+        fun retaliating() = (player.pulseManager.current as? core.game.node.entity.combat.CombatPulse)?.isRunning == true
+
+        /** Walks a leg in spans the engine's pathfinder takes (it clamps a walk to 24 tiles). */
+        fun walk(leg: Leg.Walk) {
+            val end = keyLoc(leg.tiles.last())
+            if (here() == end) return nextLeg(LegReport(leg.toString(), "done"))
+            if (moving()) { idle = 0; return }
+            if (here().key() in ice && player.locks.isMovementLocked) { idle = 0; return } // a slide runs until it stops
+            if (retaliating()) waypoint = null // clicked on from here, now
+            val wp = waypoint
+            if (wp != null && here() != wp && ++idle < 3) return
+            if (wp != null && here() != wp && idle >= 3) {
+                // the engine's walk stopped short of the waypoint: the snapshot and the live map disagree here
+                return replan(LegReport(leg.toString(), "replanned", "stopped at ${here().x},${here().y} short of ${wp.x},${wp.y}"))
+            }
+            val here = here()
+            var at = leg.tiles.indexOfFirst { keyLoc(it) == here }
+            if (at < 0) at = leg.tiles.indices.minByOrNull { cheb(keyLoc(leg.tiles[it]), here) } ?: 0
+            // on ice the leg's tiles are the slides' ends, farther apart than the walk below takes: each is clicked in
+            // turn (the first step starts the slide, which stops there). A click on the tile beside slid on and back.
+            if (here.key() in ice && keyLoc(leg.tiles[at]) == here && at + 1 < leg.tiles.size) {
+                waypoint = keyLoc(leg.tiles[at + 1])
+                idle = 0
+                return walkTo(waypoint!!)
+            }
+            var next = at
+            while (next + 1 < leg.tiles.size && cheb(keyLoc(leg.tiles[next + 1]), here) <= WALK_SPAN) next++
+            // on or onto a player's own safe floor (the grid of stones) one tile at a time: the engine's own path between
+            // farther waypoints would cut across the traps
+            if ((at..next).any { leg.tiles[it] in floor }) next = minOf(next, at + 1)
+            // a wall trap ahead whose markings this player hasn't disarmed: walk to the tile before its column and
+            // search them from there (again after a failed search), then walk on
+            for (i in at + 1..next) {
+                val marking = armedTrap(keyLoc(leg.tiles[i - 1]), keyLoc(leg.tiles[i])) ?: continue
+                if (i > at + 1) { next = i - 1; break }
+                if (legTicks - searchedAt >= 3) {
+                    searchedAt = legTicks
+                    val index = marking.interaction.options.indexOfFirst { it != null && it.name.equals("Search", true) }
+                    platform.agent.Agents.inject(Packet.SceneryAction(player, index, marking.id, marking.location.x, marking.location.y))
+                }
+                return
+            }
+            val ahead = (at + 1..next).map { keyLoc(leg.tiles[it]) }
+            if (guardOnTheWay(ahead)) return hold()
+            if (noraOnTheWay(ahead)) return hold("Nora T. Hagg", "pass", "out of her sight")
+            held = 0
+            val target = keyLoc(leg.tiles[next])
+            waypoint = target
+            idle = 0
+            walkTo(target)
+        }
+
+        /** Takes a crossing by clicking its own object or NPC, then checks that the player got to its far side. */
+        fun cross(e: Edge) {
+            val to = keyLoc(e.to)
+            // a teleport lands within a few tiles; a short crossing starts that close (the Shantay Pass, 3303,3115 ->
+            // 3304,3117), so on one floor its far side must be nearer than where it started, or it is done before crossing
+            val from = keyLoc(e.from)
+            val near = if (e.kind == EdgeKind.DOOR) 0 else if (from.z == to.z) minOf(3, cheb(from, to) - 1) else 3
+            if (here().z == to.z && cheb(here(), to) <= near) {
+                // a crossing that moves the player itself (a lever's walk out, a forced walk) finishes first: the next
+                // leg's walk click would cancel it
+                if (sent && (player.walkingQueue.isMoving || player.locks.isMovementLocked)) return
+                return nextLeg(LegReport(e.toString(), "done"))
+            }
+            // a destination picked on the interface the click opened (the glider map): press its button until the
+            // flight takes the player (it locks them); a press in the tick the map opens is not always taken
+            e.press?.let { (iface, button) ->
+                if (sent && player.interfaceManager.opened?.id == iface && !player.locks.isMovementLocked) {
+                    if (legTicks % 2 == 0) platform.agent.Agents.inject(Packet.IfAction(player, 155, 0, iface, button, -1))
+                    return
+                }
+            }
+            // a destination picked in the option menu the click opened (a spirit tree's list): the trip picks it, as it
+            // presses the glider map's button. The menu can be a tick or two behind the click; a menu that never shows
+            // the option is handed back below, as before (residents closed the tree's menu and looped: 157 trips)
+            e.pick?.let { want ->
+                if (sent && player.dialogueInterpreter.dialogue != null) {
+                    val agent = platform.agent.Agents.get(player.name)
+                    if (agent != null && platform.agent.Tools.chooseOption(agent, player, want)) return
+                    if (legTicks <= PICK_WAIT) return
+                }
+            }
+            if (e.answer != null && sent && (player.dialogueInterpreter.dialogue != null || player.interfaceManager.isOpened)) {
+                legsDone.add(LegReport(e.toString(), "answer", e.answer))
+                return finish("blocked", "${e.name} asks for an answer: ${e.answer}; then call travel again")
+            }
+            // a scripted crossing (a quest door) that started something of its own: a dialogue, or a monster on the
+            // player. That is the quest, not a failed crossing: hand it back without avoiding the crossing
+            // a toll a traveller pays: the Al Kharid gate's guard asks 10 coins (free after Prince Ali Rescue); the trip
+            // answers his dialogue as a player would, choosing "Okay, I'll pay."
+            val talk = player.dialogueInterpreter.dialogue
+            if (sent && talk is content.area.alkharid.BorderGuardDialogue) { talk.handle(0, 1); return }
+            // (a fight counts only when it began with the click: a monster already on the player is in_danger's business)
+            val fight = player.inCombat() && !fightingAtClick
+            if (sent && e.scripted && e.answer == null && legTicks > 1 && (player.dialogueInterpreter.dialogue != null || fight)) {
+                legsDone.add(LegReport(e.toString(), "interrupted"))
+                return finish("interrupted", "${e.name} started ${if (fight) "a fight" else "a dialogue"} of its own (a quest step): deal with it, then call travel again")
+            }
+            // the click was taken over by auto-retaliate (its walk to the door stopped by a hit): click again, as a person
+            // would, without counting it against the crossing
+            if (sent && retaliating() && e.teleport == null) { sent = false; thenSent = false; legTicks = 0 }
+            if (legTicks > e.ticks + 10) {
+                fail(player, e.crossing)
+                return replan(LegReport(e.toString(), "failed", "did not get across in ${legTicks} ticks; avoiding it for $AVOID_TICKS ticks" +
+                    if (e.scripted) " (it has its own handler, often a quest or key lock)" else ""))
+            }
+            e.teleport?.let { return teleport(e, it) }
+            if (!sent) {
+                if (guardOnTheWay(listOf(to))) { legTicks = 0; return hold() } // waiting is not a crossing failing
+                held = 0
+                // a door or gate someone has already opened is not at its closed tile: walk through it
+                if (e.kind == EdgeKind.DOOR && !e.click.npc && inCopy(e.click.x, e.click.y, e.click.z).let { RegionManager.getObject(it.x, it.y, it.z, e.click.id, -1) } == null) {
+                    walkTo(to)
+                    sent = true
+                    return
+                }
+                e.before?.invoke(player)
+                if (!click(e)) {
+                    fail(player, e.crossing)
+                    return replan(LegReport(e.toString(), "failed", "its ${if (e.click.npc) "NPC" else "object"} (${e.click.id}) is not at ${e.click.x},${e.click.y} now"))
+                }
+                sent = true
+                fightingAtClick = player.inCombat()
+                return
+            }
+            // an NPC clicked in the tick the player came into its sight (off a ladder, a teleport) is not yet in the
+            // player's view and the click is dropped: with nothing begun after a while, click again
+            if (e.click.npc && legTicks % 8 == 0 && !moving() && !player.locks.isMovementLocked && player.interfaceManager.opened == null && player.dialogueInterpreter.dialogue == null) click(e)
+            // the second click of an open-then-climb crossing: once the object on that spot offers it, use it
+            if (e.then != null && !thenSent && !moving()) {
+                val c = e.click
+                val at = inCopy(c.x, c.y, c.z)
+                val obj = RegionManager.getRegionChunk(at).getObjects(at.x and 7, at.y and 7)
+                    .firstOrNull { it != null && it.isRenderable && it.location.x == at.x && it.location.y == at.y && (it.getChild(player) ?: it).interaction.options.any { o -> o != null && o.name.equals(e.then, true) } } // the form this player is shown (a varbit child: an opened trapdoor)
+                if (obj != null) {
+                    val index = (obj.getChild(player) ?: obj).interaction.options.indexOfFirst { it != null && it.name.equals(e.then, true) }
+                    platform.agent.Agents.inject(Packet.SceneryAction(player, index, obj.id, at.x, at.y))
+                    thenSent = true
+                    return
+                }
+            }
+            // a warning the crossing opens on the way, which a player taking it on purpose accepts (the Shantay Pass's
+            // desert warning: Proceed)
+            player.interfaceManager.opened?.id?.let { open -> CONFIRMS[open]?.let { button ->
+                platform.agent.Agents.inject(Packet.IfAction(player, 155, 0, open, button, -1)); return } }
+            // a door opens in place: once it is open (or the player stopped next to it), step through
+            if (e.kind == EdgeKind.DOOR && !moving()) {
+                val door = inCopy(e.click.x, e.click.y, e.click.z).let { RegionManager.getObject(it.x, it.y, it.z, e.click.id, -1) }
+                // a web still standing was not cut through: slash again (each try is a coin's toss)
+                if (door != null && e.click.option == "Slash") { if (legTicks % 4 == 0 && !player.locks.isMovementLocked) click(e); return }
+                if (door == null || legTicks % 4 == 0) walkTo(to)
+            }
+        }
+
+        /** The current leg is a teleport through the house and the player is in their own house, on its way. */
+        fun homeForTeleport(): Boolean = (legs.firstOrNull() as? Leg.Cross)?.edge?.teleport?.piece != null && player.houseManager.isInHouse(player)
+
+        /**
+         * A teleport leg: its start (the cape's option, the tablet's Break, the spell) once; through the house, once
+         * the player stands in it, a click on the piece, whose window or dialogue the press or pick above answers.
+         */
+        fun teleport(e: Edge, t: Teleport) {
+            if (!sent) {
+                // the last teleport's lock (a box's or nexus's, just landed): a click now is dropped, so wait it out
+                if (player.locks.isInteractionLocked) return
+                if (t.piece == null || !player.houseManager.isInHouse(player)) {
+                    if (!t.start(player)) {
+                        fail(player, if (t.piece != null) Teleports.HOUSE else e.crossing)
+                        return replan(LegReport(e.toString(), "failed", "could not start ${t.name}"))
+                    }
+                }
+                sent = true
+                return
+            }
+            val piece = t.piece ?: return
+            // the way home ran and its teleport is over (the lock it sets is off), yet the player is not in their own
+            // house (refused, or an instance gone from under them): every way through the house is dropped at once,
+            // not one piece after another, each waiting out its ticks and breaking a tablet
+            if (!thenSent && legTicks > 3 && !player.locks.isMovementLocked && !player.houseManager.isInHouse(player)) {
+                fail(player, Teleports.HOUSE)
+                return replan(LegReport(e.toString(), "failed", "${t.name}: the teleport home did not land in the house; avoiding the house for $AVOID_TICKS ticks"))
+            }
+            if (thenSent || !player.houseManager.isInHouse(player) || player.locks.isMovementLocked || moving()) return
+            val obj = housePiece(piece.ids)
+            if (obj == null) {
+                fail(player, e.crossing)
+                return replan(LegReport(e.toString(), "failed", "no ${piece.option} piece (${piece.ids}) in the house"))
+            }
+            val index = obj.interaction.options.indexOfFirst { it != null && it.name.equals(piece.option, true) }
+            platform.agent.Agents.inject(Packet.SceneryAction(player, index, obj.id, obj.location.x, obj.location.y))
+            thenSent = true
+        }
+
+        /** The piece of furniture with one of [ids] in the player's own house, on the floor they stand on. */
+        fun housePiece(ids: Set<Int>): core.game.node.scenery.Scenery? {
+            val base = player.houseManager.houseRegion?.baseLocation ?: return null
+            for (cx in 0 until 8) for (cy in 0 until 8) {
+                val chunk = RegionManager.getRegionChunk(base.transform(cx * 8, cy * 8, player.location.z))
+                for (x in 0 until 8) for (y in 0 until 8) chunk.getObjects(x, y).firstOrNull { it != null && it.id in ids }?.let { return it }
+            }
+            return null
+        }
+
+        /**
+         * Underground Pass: the odd markings that arm the wall trap on the step from [from] to [to] (a step onto a
+         * trapped column), unless this player disarmed them lately (UndergroundPassWallTraps).
+         */
+        fun armedTrap(from: Location, to: Location): core.game.node.scenery.Scenery? {
+            if (to.x == from.x || !UndergroundPassWallTraps.BORDERS.insideBorder(to)) return null
+            val marking = UndergroundPassWallTraps.TRAP_COLUMNS[to.x] ?: return null
+            if (core.api.getAttribute(player, UndergroundPassListeners.DISARMED + marking, 0) > GameWorld.ticks) return null
+            return (9673..9679).firstNotNullOfOrNull { y -> RegionManager.getObject(marking, y, to.z, org.rs09.consts.Scenery.ODD_MARKINGS_3234, -1) }
+        }
+
+        /**
+         * Monkey Madness: a human stepping onto the jail corridor with Trefaji or Aberab a step away is knocked out and
+         * put back in the cell (JailCorridorArea). Whether a guard, going on along his own walk, is that close to one of
+         * [steps] when the player gets there.
+         */
+        fun guardOnTheWay(steps: List<Location>): Boolean {
+            if (steps.none { JailCorridorArea.BORDERS.insideBorder(it) }) return false
+            if (MonkeyMadnessListeners.isMonkey(player) || MonkeyMadness.stage(player) >= MonkeyMadness.COMPLETE) return false
+            val guards = core.api.findLocalNPCs(player, JailCorridorArea.GUARDS, 16)
+            val speed = if (run || player.walkingQueue.isRunning) 2 else 1
+            return steps.withIndex().any { (i, tile) -> JailCorridorArea.BORDERS.insideBorder(tile) && guards.any { cheb(foreseen(it, i / speed + 1), tile) <= 1 } }
+        }
+
+        /** Witch's House: Nora T. Hagg would throw the player out on the way through her garden ([noraSees]). */
+        fun noraOnTheWay(steps: List<Location>): Boolean {
+            if (steps.none { it.x in NORA_PATH }) return false
+            val nora = core.api.findLocalNPCs(player, intArrayOf(896), 32).firstOrNull() ?: return false
+            return noraSees(nora.location, nora.direction, steps, if (run || player.walkingQueue.isRunning) 2 else 1)
+        }
+
+        /** Where [npc] stands in [ticks]: a tile a tick along its walking queue, then where that ends. */
+        fun foreseen(npc: NPC, ticks: Int): Location {
+            val path = npc.walkingQueue.queue.toList().dropWhile { it.x == npc.location.x && it.y == npc.location.y }
+            val p = path.getOrNull(ticks - 1) ?: path.lastOrNull() ?: return npc.location
+            return Location(p.x, p.y, npc.location.z)
+        }
+
+        /** Holds the player where they stand this tick; hands the trip back once it has held for [GUARD_WAIT] ticks. */
+        fun hold(who: String = "a jail guard (Trefaji or Aberab)", what: String = "pace off", other: String = "as a monkey (a greegree wielded)") {
+            if (++held >= GUARD_WAIT) finish("blocked", "$who has stayed by the way for $GUARD_WAIT ticks: wait for her or him to $what, or go $other, then call travel again")
+        }
+
+        fun click(e: Edge): Boolean {
+            val c = e.click
+            val at = inCopy(c.x, c.y, c.z)
+            val node: Node = if (c.npc) {
+                RegionManager.getLocalNPCs(at, 16).filter { it.id == c.id }.minByOrNull { cheb(it.location, at) } ?: return false
+            } else {
+                shownObject(player, at.x, at.y, at.z, c.id) ?: return false
+            }
+            // the options the player sees: an object's quest-state form (its varbit child) has its own
+            val options = ((node as? core.game.node.scenery.Scenery)?.getChild(player) ?: node).interaction.options
+            val index = options.indexOfFirst { it != null && it.name.equals(c.option, true) }
+            if (index < 0) return false
+            platform.agent.Agents.inject(if (node is NPC) Packet.NpcAction(player, index, node.clientIndex) else Packet.SceneryAction(player, index, node.id, at.x, at.y))
+            return true
+        }
+    }
+}
+
+/**
+ * Witch's House: Nora T. Hagg, on [nora] walking [dir], paces her garden path (NORA_PATH, a tile a tick, turning at each
+ * end) and throws out a player she can see in front of her in her stretch of it (NoraTHaggNPC.faces). Whether she would,
+ * a tick either side of when a player moving [speed] tiles a tick gets to one of [steps].
+ */
+fun noraSees(nora: Location, dir: core.game.world.map.Direction, steps: List<Location>, speed: Int): Boolean {
+    val ticks = steps.size / speed + 3
+    var x = nora.x; var d = if (dir == core.game.world.map.Direction.WEST) -1 else 1
+    val at = IntArray(ticks + 1); val facing = IntArray(ticks + 1)
+    for (k in 0..ticks) {
+        at[k] = x; facing[k] = d
+        if (x >= Nav.NORA_PATH.last) d = -1 else if (x <= Nav.NORA_PATH.first) d = 1
+        x += d
+    }
+    return steps.withIndex().any { (i, tile) ->
+        (i / speed..minOf(ticks, i / speed + 2)).any { k ->
+            val from = Location(at[k], nora.y, nora.z)
+            content.quest.witchshouse.NoraTHaggNPC.faces(at[k], if (facing[k] < 0) core.game.world.map.Direction.WEST else core.game.world.map.Direction.EAST, tile.x) &&
+                core.game.world.map.path.Pathfinder.PROJECTILE.find(from, 1, tile, 1, 1, 0, 0, 0, false, RegionManager::getClippingFlag).isSuccessful
+        }
+    }
+}
+
+/** The object a crossing clicks: [id] itself on the tile, or the map's wrapper that shows [player] [id] as its
+ *  quest-state form (Legacy of Seergaze's basement wall 30621 is the stairway 30533 once the columbarium is open). */
+fun shownObject(player: Player, x: Int, y: Int, z: Int, id: Int): core.game.node.scenery.Scenery? =
+    RegionManager.getObject(x, y, z, id, -1)
+        ?: (0..22).firstNotNullOfOrNull { type -> RegionManager.getObject(x, y, z, -1, type)?.takeIf { it.getChild(player)?.id == id } }
+
+/** Builds the planner's map at server startup. */
+class NavStartup : StartupListener {
+    override fun startup() = Nav.init()
+}
+
+/** Advances trips once a tick. */
+class NavTicker : TickListener {
+    override fun tick() = Nav.tick()
+}

@@ -1,0 +1,31 @@
+{{Academy note|December 2009's extreme potions, as the wiki gave them in 2010: one step past each super combat potion, made at Herblore 88 to 92. This world's [[Overload]] is OSRS's and is mixed from the supers, not from these: the extremes stand on their own.}}
+'''Extreme potions''' come in 4, 3, 2 and 1 doses. They can't be traded; each boosts one combat skill by more than its super potion.
+
+== Making them ==
+Use the secondary on a 3-dose potion for a 3-dose extreme, as in 2010. On a world whose Herblore makes 4-dose potions ({{World|potion_doses}} here), a 4-dose potion makes a 4-dose extreme the same way. All need [[Druidic Ritual]].
+{| class="wikitable"
+! Potion !! Level !! Made from !! Secondary !! XP each here !! Boost
+|-
+| '''Extreme attack''' || 88 || [[Super attack]] || [[clean avantoe]] || {{XP here|220}} || Attack +5 + 22% (99 goes to 125)
+|-
+| '''Extreme strength''' || 89 || [[Super strength]] || [[clean dwarf weed]] || {{XP here|230}} || Strength +5 + 22%
+|-
+| '''Extreme defence''' || 90 || [[Super defence]] || [[clean lantadyme]] || {{XP here|240}} || Defence +5 + 22%
+|-
+| '''Extreme magic''' || 91 || [[Magic potion]] || [[ground mud runes]] || {{XP here|250}} || Magic +7
+|-
+| '''Extreme ranging''' || 92 || [[Ranging potion]] || 5 [[grenwall spikes]] || {{XP here|260}} || Ranged +4 + level / 5.2 (99 goes to 122)
+|}
+* '''Ground mud runes''': a [[mud rune]] ground with a pestle and mortar.
+* '''Grenwall spikes''': 18 to 21 from each grenwall, caught at 77 Hunter in a box trap baited with raw pawya meat (from the pawyas beside them), in [[Isafdar]].
+* Empty turns an extreme back into a vial.
+
+== Drinking them ==
+* The boost wears off like any other potion's. A skill already boosted higher is left alone.
+* '''Not in the [[Wilderness]]''': 2010 kept untradeable potions out of dangerous player-versus-player fighting. You can't drink one there, and walking in with a boost from one brings that skill down to what its super potion gives (a 99 goes to 118). Castle Wars is safe, and they work there.
+
+== See also ==
+* [[Super prayer]], made at 94 the same way.
+* [[Overload]], this world's own top combat potion.
+
+[[Category:Academy pages]] [[Category:Herblore]]

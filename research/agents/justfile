@@ -1,0 +1,104 @@
+# The playing agents' inner loops (from the repository root: `just research agents <recipe>`).
+
+# Where the worlds and the model run comes from the repository's config.yaml (deploy/config.py); the LLM residents and
+# the co-pilot run as services of the stack there (`just up services` at the repository root, `just residents`).
+host := `uv run -q --script ../../deploy/config.py get host 2>/dev/null || echo local`
+
+# recipes may read their arguments as "$@" (quoted goals and JSON survive); {{var}} interpolation still works
+set positional-arguments
+
+# Which world the agent plays: WORLD=dev (the dev world, default) | express | beta. `WORLD=express just play woodcutting-10`.
+# The run directory is tagged with the name. OSRS_MCP_URL set by hand wins over the map.
+world := env("WORLD", "dev")
+export WORLD := world
+# the world's own address (config.yaml worlds.<w>.address when it runs on a machine of its own)
+world_host := env("OSRS_WORLD_HOST", shell('u=$(uv run -q --script ../../deploy/config.py url "$1" 2>/dev/null) && echo "$u" | sed -E "s#^http://([^:]+):.*#\\1#" || echo localhost', world))
+export OSRS_MCP_URL := env("OSRS_MCP_URL", if world == "dev" {
+    "http://" + world_host + ":7797/mcp"
+} else if world == "express" {
+    "http://" + world_host + ":7796/mcp"
+} else if world == "beta" {
+    "http://" + world_host + ":7799/mcp"
+} else {
+    error("WORLD must be dev, express or beta")
+})
+
+set no-exit-message
+
+[private]
+default:
+    @echo "The playing agents (research/agents, README.md): LLM episodes, benches and trials on a world, the skill library and"
+    @echo "the residents. WORLD=dev|express|beta picks the world. From the repository root: just research agents <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the Python environment
+setup:
+    uv sync
+
+# gate: lint, format, unit tests
+test:
+    uv run ruff check . && uv run ruff format --check -q .
+    uv run pytest -q
+
+# ruff's format and fixes
+format:
+    uv run ruff format -q . && uv run ruff check --fix -q .
+
+# one agent episode: `just play woodcutting-10`, `just play cooks-assistant --thinking`, `WORLD=express just play ...`
+play goal="" *args:
+    @[ -n "{{goal}}" ] || { echo "usage: just research agents play <goal> [--thinking ...]   (just research agents play woodcutting-10; WORLD=express ...)"; exit 2; }
+    uv run python -m agent.main --goal {{goal}} {{args}}
+
+# (2x woodcutting-10, 1x cooks-assistant; reasoning on: OSRS_LLM_THINKING=true just bake <model>, as just would eat a
+# --thinking argument)
+# model bake-off round: three episodes in parallel on one served model
+bake model="" url=env("OSRS_LLM_URL", ""):
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -n "{{model}}" ] || { echo "usage: just research agents bake <model> [url]   (a served model's name and its OpenAI-compatible URL; OSRS_LLM_URL, else the configured one)"; exit 2; }
+    export OSRS_LLM_MODEL={{model}} OSRS_LLM_URL={{url}}
+    uv run python -m agent.main --goal woodcutting-10 --max-steps 25 --max-seconds 600 --tag=-bake &
+    uv run python -m agent.main --goal woodcutting-10 --max-steps 25 --max-seconds 600 --tag=-bake &
+    uv run python -m agent.main --goal cooks-assistant --max-steps 60 --max-seconds 1200 --tag=-bake &
+    wait
+    uv run python -m agent.table
+
+# one bench cell from the task's fixed start state: `just bench wc-xp A 4 15` (task, arm, seeds, minutes)
+bench task="" arm="A" seeds="4" minutes="15":
+    @[ -n "{{task}}" ] || { echo "usage: just research agents bench <task> [arm] [seeds] [minutes]   (just research agents bench wc-xp A 4 15)"; exit 2; }
+    uv run python -m agent.bench {{task}} --arm {{arm}} --seeds {{seeds}} --minutes {{minutes}}
+
+# dev trials: tasks x variants x seeds on fresh accounts, success rates per arm (agent/trials.yaml)
+trials *args:
+    uv run python -m agent.trials {{args}}
+
+# results of every episode so far, by model and goal (`just table --bench`: bench cells)
+table *args:
+    uv run python -m agent.table {{args}}
+
+# the latest episode (or a run directory), one line per model call and tool call
+show *args:
+    uv run python -m agent.show {{args}}
+
+# single-stream decode speed of the served model: `just speed [model] [url]` (default: the configured one)
+speed *args:
+    uv run python -m agent.speed {{args}}
+
+# co-pilot dispatcher: a player's `/copilot <task>` in a client on the selected world starts an agent on that character
+copilot *args:
+    uv run python -m agent.copilot {{args}}
+
+# the skill library: `just skill list`, `just skill search "<q>"`, `just skill run <name> [--player X] [--args json]`,
+# `just skill author "<goal>"` (the model writes, runs and verifies a skill on WORLD), `just skill stats` (library
+# health), `just skill curate [--apply]` (retire, merge, improve), `just skill restore <name>`
+[doc('the skill library: `just research agents skill list`, `skill search "<q>"`, `skill run <name>`, `skill stats`')]
+skill *args:
+    uv run python -m agent.skills.cli "$@"
+
+# the resident daemon on this machine: `just resident up|down|status|logs`. Runs every characters/*/character.yaml
+# whose world matches WORLD (the stack's residents service runs them on the host: `just residents` at the root)
+[doc("the resident daemon on this machine: `just research agents resident up|down|status|logs`")]
+resident cmd="status":
+    @case "{{cmd}}" in run|up|down|status|logs) ;; *) echo "usage: just research agents resident up|down|status|logs|run   (just research agents resident status)"; exit 2 ;; esac
+    uv run python -m agent.resident {{cmd}}
+

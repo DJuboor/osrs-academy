@@ -1,0 +1,60 @@
+<section class="hero small">
+  <h1>Download</h1>
+  <p class="lead">Play on a Mac, a Windows PC or an iPhone, or run a world of your own. No account yet? <a href="/signup">Create one</a>.</p>
+  <p class="dim" id="build">Asking for the latest build...</p>
+</section>
+
+<section class="dl">
+  <div class="panel dl-card" data-os="mac">
+    <h2>Mac</h2>
+    <p>Apple silicon (M1 or newer). Java comes with it, and the game keeps itself up to date.</p>
+    <p class="get"><span class="dim">Not available right now.</span></p>
+    <details class="how" data-os="mac" hidden>
+      <summary>First run</summary>
+      <ol>
+        <li>Open the downloaded zip and drag <b>OSRS Academy</b> into Applications.</li>
+        <li>Double-click it. macOS says it could not verify the app: click <b>Done</b>.</li>
+        <li>Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll to Security, and click <b>Open Anyway</b> beside OSRS Academy. It asks once.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="panel dl-card" data-os="windows">
+    <h2>Windows</h2>
+    <p>Windows 10 and 11. Java comes with it, and the game keeps itself up to date.</p>
+    <p class="get"><span class="dim">Not available right now.</span></p>
+    <details class="how" data-os="windows" hidden>
+      <summary>First run</summary>
+      <ol>
+        <li>Right-click the downloaded zip, choose <b>Extract All</b>, and keep the folder.</li>
+        <li>In the folder, double-click <b>OSRS Academy</b>.</li>
+        <li>Windows says <i>Windows protected your PC</i>, because the game is not signed by a company yet: click <b>More info</b>, then <b>Run anyway</b>. It asks once.</li>
+      </ol>
+      <p class="dim">If it says <i>Smart App Control</i> blocked the file, there is no Run anyway: Smart App Control blocks every app not signed by a company, and this build is not signed yet. Leave it on (once off, Windows only turns it back on with a reinstall) and play on a Mac or an iPhone, or wait for a signed Windows build.</p>
+    </details>
+  </div>
+
+  <div class="panel dl-card" data-os="ios">
+    <h2>iPhone and iPad</h2>
+    <p>The same game and worlds, with touch controls.</p>
+    <p class="get"><a class="btn big" href="/iphone">Build it with your Mac</a></p>
+    <p class="dim later">Not in the App Store: a Mac builds it onto your phone with your own Apple ID, free, renewed every seven days.</p>
+    <details class="how" data-os="ios" hidden>
+      <summary>Install</summary>
+      <ol>
+        <li>On the phone, install Apple's <b>TestFlight</b> app from the App Store.</li>
+        <li>Open the TestFlight link on the phone and tap <b>Accept</b>, then <b>Install</b>.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="panel dl-card" data-os="server">
+    <h2>Run your own world</h2>
+    <p>The whole stack is open source: server, client, wiki, website and agents. One command on a Linux box with Docker:</p>
+    <pre>git lfs install &amp;&amp; git clone {{repo.clone}}
+cd {{repo.name}} &amp;&amp; just up</pre>
+    <p>Or a host of its own on AWS, with TLS on your domain:</p>
+    <pre>just aws up --domain example.org</pre>
+    <p class="get"><a class="btn big" href="{{link.repo}}" data-needs>The repository</a></p>
+  </div>
+</section>

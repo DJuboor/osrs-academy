@@ -1,0 +1,770 @@
+{{Academy note|A step guide for this world, written from its quest code (Sir Amik Varze, the fortress guards, its doors, secret walls, ladders, grill and hole) and its map. Agents read the same steps through quest_helper. 12 quest points to start; enter in a bronze med helm and an iron chainbody.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/black-knights-fortress",
+  "name": "Black Knights' Fortress",
+  "members": false,
+  "source": "2009scape's SirAmikVarzeDialogue, FortressGuardDialogue, BKFortressPlugin (doors, the secret walls, ladders and the grill), BKListenDialogue and BKCabbagePlugin: stages 0, 10, 20, 30, 100",
+  "drafted": "Walked on dev on 2026-11-06 as far as stage 10 (Sir Amik's dialogue, the disguise, the guarded door, the secret wall and the ladders); the grill, the ladder at 3022,3518 (floor 1), the ladder at 3021,3510 (ground floor) and the sturdy door at 3025,3511 (floor 1) all answered \"I can't reach that\" from the tiles beside them, so the quest could not be finished in this world yet. The cabbage and reward steps follow the quest code and are not walked.",
+  "requirements": {
+    "items": [
+      {
+        "item": "Bronze med helm",
+        "id": 1139
+      },
+      {
+        "item": "Iron chainbody",
+        "id": 1101
+      },
+      {
+        "item": "Cabbage",
+        "id": 1965
+      }
+    ],
+    "quests": [],
+    "notes": "Free to play. 12 quest points are needed to start. Do not read the dossier Sir Amik gives you: it destroys itself, and it is not needed. The guards let in only a player wearing a bronze med helm and an iron chainbody. The cabbage must be an ordinary one (Draynor Manor's cabbages are the wrong sort). Black Knights (level 33) inside attack: a combat-40 account in the disguise was killed in the entrance hall; come at about combat 60 or higher, or with armour and plenty of food.",
+    "questPoints": 12
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sir Amik Varze on the top floor of the White Knights' Castle in Falador.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek a quest!",
+        "I laugh in the face of danger!",
+        "Ok, I'll do my best."
+      ],
+      "route": [
+        {
+          "text": "Climb up the staircase in the White Knights' Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2954,
+            "y": 3338,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2950,
+              3328,
+              2975,
+              3352,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the next staircase to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2960,
+            "y": 3338,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2950,
+              3328,
+              2975,
+              3352,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "wear",
+      "text": "Wear the iron chainbody of the disguise (its Wear option).",
+      "when": {
+        "stage": [
+          10,
+          20
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Iron chainbody",
+              "id": 1101
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        }
+      ],
+      "action": {
+        "option": "Wear",
+        "item": "Iron chainbody"
+      }
+    },
+    {
+      "id": "wear-helm",
+      "text": "Wear the bronze med helm of the disguise (its Wear option).",
+      "when": {
+        "stage": [
+          10,
+          20
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Bronze med helm",
+              "id": 1139
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        }
+      ],
+      "action": {
+        "option": "Wear",
+        "item": "Bronze med helm"
+      }
+    },
+    {
+      "id": "listen",
+      "text": "Enter the Black Knights' Fortress, north of Falador, by the guarded door, and listen at the grill in the meeting room to learn of the secret weapon.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/grill-listen-at",
+        "name": "Grill",
+        "x": 3026,
+        "y": 3507,
+        "z": 0
+      },
+      "action": {
+        "option": "Listen-at"
+      },
+      "route": [
+        {
+          "text": "Open the sturdy door at the front of the fortress, wearing the disguise.",
+          "target": {
+            "loc": "loc/sturdy-door",
+            "name": "Sturdy door",
+            "x": 3016,
+            "y": 3514,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3008,
+              3515,
+              3030,
+              3521,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Push the wall at the north of the entrance hall: it is a secret passage.",
+          "target": {
+            "loc": "loc/wall-push",
+            "name": "Wall",
+            "x": 3016,
+            "y": 3517,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3013,
+              3518,
+              3016,
+              3521,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in the room behind the secret wall.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3015,
+            "y": 3519,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3013,
+              3517,
+              3016,
+              3521,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the next ladder to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3016,
+            "y": 3519,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3013,
+              3515,
+              3019,
+              3521,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder to the south.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3017,
+            "y": 3516,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3017,
+              3511,
+              3023,
+              3516,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in this room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3023,
+            "y": 3513,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3020,
+              3508,
+              3028,
+              3516,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder to the east.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3025,
+            "y": 3513,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3024,
+                  3511,
+                  3030,
+                  3516,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3019,
+                  3505,
+                  3030,
+                  3510,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder to the ground floor: the grill is in this room.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3021,
+            "y": 3510,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3019,
+              3500,
+              3030,
+              3512,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "The meeting room is reached from the entrance hall through the door at 3020,3515 (the guard warns you: \"I don't care. I'm going in anyway.\"; the knights inside attack). The grill stands between that room and the corridor at 3022-3024,3506-3510.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "cabbage",
+      "text": "Use the cabbage on the hole above the witch's cauldron, upstairs in the fortress: the potion is ruined.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/hole-black-knights-fortress",
+        "name": "Hole",
+        "x": 3031,
+        "y": 3507,
+        "z": 1
+      },
+      "action": {
+        "use": "Cabbage"
+      },
+      "items": [
+        {
+          "item": "Cabbage",
+          "id": 1965
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb up the ladder in the grill room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3021,
+            "y": 3510,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3019,
+                3500,
+                3030,
+                3512,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the sturdy door at the front of the fortress, wearing the disguise.",
+          "target": {
+            "loc": "loc/sturdy-door",
+            "name": "Sturdy door",
+            "x": 3016,
+            "y": 3514,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3008,
+              3515,
+              3030,
+              3521,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Push the wall at the north of the entrance hall: it is a secret passage.",
+          "target": {
+            "loc": "loc/wall-push",
+            "name": "Wall",
+            "x": 3016,
+            "y": 3517,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3013,
+              3518,
+              3016,
+              3521,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in the room behind the secret wall.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3015,
+            "y": 3519,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3013,
+              3517,
+              3016,
+              3521,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the next ladder to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3016,
+            "y": 3519,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3013,
+              3515,
+              3019,
+              3521,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder to the south.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3017,
+            "y": 3516,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3017,
+              3511,
+              3023,
+              3516,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the ladder in this room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3023,
+            "y": 3513,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3020,
+              3508,
+              3028,
+              3516,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder to the east.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3025,
+            "y": 3513,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3024,
+                  3511,
+                  3030,
+                  3516,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3019,
+                  3505,
+                  3030,
+                  3510,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the sturdy door north of the ladder's landing (3026,3511) and go through.",
+          "target": {
+            "loc": "loc/sturdy-door",
+            "name": "Sturdy door",
+            "x": 3026,
+            "y": 3511,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3024,
+                  3511,
+                  3030,
+                  3516,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3031,
+                  3500,
+                  3036,
+                  3515,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Push the wall at the east of this floor: it is a secret passage to the hole.",
+          "target": {
+            "loc": "loc/wall-push",
+            "name": "Wall",
+            "x": 3030,
+            "y": 3510,
+            "z": 1
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3031,
+                  3500,
+                  3036,
+                  3515,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3027,
+                  3505,
+                  3030,
+                  3509,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "get-cabbage",
+      "text": "Get an ordinary cabbage: pick one in the field north-west of Falador by Taverley's gate, or buy one.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cabbage",
+        "name": "Cabbage",
+        "x": 2903,
+        "y": 3420,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Report to Sir Amik Varze in the White Knights' Castle for your reward.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in the White Knights' Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2954,
+            "y": 3338,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2950,
+              3328,
+              2975,
+              3352,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the next staircase to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2960,
+            "y": 3338,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2950,
+              3328,
+              2975,
+              3352,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "wear",
+    "wear-helm",
+    "listen",
+    "cabbage",
+    "get-cabbage",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

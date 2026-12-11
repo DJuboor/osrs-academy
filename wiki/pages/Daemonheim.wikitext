@@ -1,0 +1,22 @@
+{{Academy note|Daemonheim's surface as this world has it: the peninsula, the camp and the ferry. What lies below the castle is on the [[Dungeoneering]] page.}}
+'''Daemonheim''' is a ruined castle on an icy peninsula in the far east of the [[Wilderness]], though the peninsula itself is not Wilderness. A Fremennik expedition camps around it and guards the way into the dungeons beneath, the only place to train [[Dungeoneering]].
+
+== Getting there ==
+* '''The Fremennik ferry''': the shipmaster at the jetty behind [[Al Kharid]]'s bank sails to Daemonheim's jetty on the east coast, and his colleague there sails back. A Fremennik warrior north of Al Kharid's bank points newcomers to it.
+* '''On foot''' through the eastern Wilderness.
+* The '''ring of kinship''', from the Dungeoneering tutor: its ''Teleport to Daemonheim'', carried or worn, lands you at the castle's front by the bank. It works from anywhere but a dungeon, up to level 20 [[Wilderness]], and not while you are in combat; once begun, nothing stops it. A ring with a class has ''Quick-switch'' in the backpack in its place, but keeps the teleport when worn.
+
+== The camp ==
+* '''Fremennik banker''', at the cart just west of the dungeon entrance (Bank, Collect). Nothing may be carried into the dungeons, so bank first. Al Kharid's bank is close to the other end of the ferry.
+* '''Wiglaf''' cooks for the camp, south-west of the castle. '''Estrith''' walks the cliffs on her rounds and stops by his pot. '''Sonje''' charts the coast by the jetty. Rooks, gulls, cormorants and the camp's chickens are about.
+* '''Thok, Master of Dungeoneering''', in the camp south of the castle, sells the Dungeoneering cape at level 99 and the master cape at 120, and sets the Daemonheim Tasks.
+* The '''Rewards trader''', by Thok in the camp, sells the Dungeoneering rewards for tokens (see [[Dungeoneering#Rewards]]). The [[Smuggler]] trades only inside the dungeons.
+
+== The castle ==
+The dungeon entrances are in the castle's hall, with barriers to the rooms for each group of floors. Form a party first, even to go alone: use the ring of kinship's ''Open party interface'' and choose ''Form party''. The barriers also open the [[Group Finder]], to find a party. Everything but the ring must be banked first, and no familiar or pet goes in.
+
+== Below ==
+* [[Dungeoneering]] tells the floors, parties, doors, binding and rewards.
+* Each of the thirty bosses has a page with its fight's numbers: see [[:Category:Dungeoneering bosses|Dungeoneering bosses]].
+* Each puzzle room has a page with its steps: see [[:Category:Dungeoneering puzzles|Dungeoneering puzzles]].
+* The [[Smuggler]] trades in every floor's start room, and the Dungeon Home Teleport takes you back to him: a monster's hit does not break it, though your own click to walk does.

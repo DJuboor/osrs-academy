@@ -1,0 +1,35 @@
+{{Academy note|The Hobgoblin Geomancer is a boss of Dungeoneering, later content brought into this world: he reached RuneScape in April 2010, after this world's 2009 snapshot. His fight is the 2010-11 one; the numbers are this world's.}}
+The '''Hobgoblin Geomancer''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. He can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. He fights with a spear and four earth spells, and he takes your prayer for himself.
+
+== Getting there ==
+* His room lies behind the '''boss door''', at the end of a floor. Floor 12, his first, asks Dungeoneering level 23; floor 30 asks 59.
+* A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the Geomancer, the [[Skeletal horde]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+
+== The fight ==
+* He swings his spear in '''melee''' and casts '''magic''' at his target. The matching protection prayer stops a swing whole.
+* Every 6 to 10 ticks he fights he also casts one of four spells, each as likely:
+** '''Earth''': a blast at every player in the room, each for up to 70% of his usual magic hit. Protect from Magic stops it whole.
+** '''Snare''': holds his target in place for 20 ticks ("You have been snared!"). Once it wears off you cannot be held again for 7 ticks.
+** '''Weaken''': takes 5% off his target's Attack, Defence, Strength, Ranged and Magic ("Your stats have been significantly lowered."). It never takes a stat lower than 95% of your level.
+** '''Prayer spell''': on every player in the room. It takes all your prayer points and heals him by that many life points, turns your prayers off, keeps them off for 25 ticks ("Your prayers have been disabled."), and hits for up to half his usual magic hit, through prayer.
+* '''Teleports''': when he falls below three quarters, then half, then a quarter of his life points he teleports to an open tile of the room, more than 3 tiles from every player where there is one.
+
+== Killing it ==
+* The prayer spell heals him one life point for each prayer point each player holds. The less prayer the party carries, the less he heals.
+* Protect from Magic stops his magic swings and the earth blast. For 25 ticks after each prayer spell you have no prayers at all: eat instead.
+* He teleports three times, each time away from the party. With melee, follow him.
+* The weaken spell cannot stack past 5%.
+
+== Drops ==
+* '''Boots''' of his tier, every kill, where he died, for anyone in the party to take.
+* The tier follows his combat level, one tier for every 13 levels: Protoleather below level 26, then Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather and Tyrannoleather, and Sagittarian from level 143.
+* One kill in ten, the boots are of any of the eleven tiers instead, each as likely.
+* By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Hobgoblin scrawlings''', for every party member who has not kept them.
+* A '''ladder''' rises in the far wall when he dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Abandoned's other bosses: [[Skeletal horde]], [[Bulwark beast]], [[Unholy cursebearer]], [[Shadow-Forger Ihlakhizan]], [[Bal'lak the Pummeller]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

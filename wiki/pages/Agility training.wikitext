@@ -1,0 +1,165 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). Agility is not on this world's success dial: obstacles fail on their own formula, and course obstacles stop failing at level 71 (75 on the Agility Pyramid; the werewolf death slide and the Dorgesh-Kaan course keep their own chances). A Gnome Stronghold lap is worth {{XP here|86.5}} xp here, so level 35 takes {{Actions to level|1|35|86.5}} laps. Quest rewards are paid {{World|quest_xp_paid}}, not at that rate, so they add little Agility. Numbers on this page are computed from the engine.}}
+'''Agility''' is trained by running agility courses: each obstacle pays experience, and finishing every obstacle of a course in order pays a lap bonus. Higher levels open shortcuts across the map.
+
+== Fastest route ==
+Agility is the one skill whose time is set by the laps themselves, so the route is the course that pays the most a lap you can run<ref>XP a lap is the game's listed figure (the Pyramid's counts its top's 1,000 alone, so its laps are fewer still). Counts are the experience between the levels on each world's curve over a lap's experience there (25 times on Express, 1 on Normal).</ref>:
+{| class="wikitable"
+! Levels !! Course !! XP a lap (as listed) !! Express: laps !! Normal: laps
+|-
+| 1–30 || [[Gnome Stronghold Agility Course]] (never fails) || 86.5 || 4 || 155
+|-
+| 30–70 || [[Agility Pyramid]] || 1,000 or more || 6 || 725
+|-
+| 70–99 || [[Dorgesh-Kaan Agility Course]] (Death to the Dorgeshuun) || 2,750 a round trip || 13 || 4,472
+|}
+* '''Express: 23 laps from 1 to 99.''' The Pyramid from 70 is 35 laps more, the Wilderness course 68: a Dorgesh-Kaan round trip pays nearly five Wilderness laps or nearly three Pyramid tops.
+* '''Normal''': the same order. The Pyramid's top also pays 1,000 coins a lap from Simon Templeton; the Dorgesh-Kaan course's falls (3% at 70) break the part and cost the trip's bonus.
+* The [[Brimhaven Agility Arena]]'s tickets (240 to 320 experience each, traded with Pirate Jackie the Fruit) are another way at any level.
+
+== How agility works here ==
+* '''Obstacles and laps''': each obstacle pays its experience when you land. A course remembers which obstacles you have crossed since your last lap; crossing its last obstacle with every one of them done pays the lap bonus and starts a new lap. Skipping one costs you the bonus, not the obstacle experience.
+* '''Failing''': an obstacle that can fail compares your level with its own, rolled against its fail rate. Failing drops you, usually hits you for a twelfth of your current hitpoints (at least 2; the Pyramid and the Wilderness lava hit harder) and pays nothing. The odds fall as you level and reach zero 70 levels above the obstacle: every course obstacle below is level 1 or 10, so from level 71 (75 at the Agility Pyramid and on the Ape Atoll course, which check that themselves) they never fail. The werewolf death slide and the Dorgesh-Kaan course, which can fail at any level, are the exceptions (below).
+* The [[Gnome Stronghold Agility Course]] has no failing obstacles at all.
+* '''Skilling tasks''': with the [[Skilling master]]'s Broader horizons unlock (250 skilling points) he also gives Agility tasks, a number of laps of one course (the Gnome Stronghold at 1 up to the Wilderness course at 52; Ape Atoll after [[Monkey Madness]]), paying skilling points on top of the experience.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[The Grand Tree]]'s 7,900 Agility is worth about {{World|quest_worth|7900|86.5}} Gnome laps.
+* [[The Grand Tree]] (Agility 25, and a level 172 demon to beat): {{Quest XP here|7900}}.
+* [[The Fremennik Trials]] (Woodcutting 40, Crafting 40, Fletching 25): {{Quest XP here|2812.4}}.
+* [[Recruitment Drive]] (Black Knights' Fortress and Druidic Ritual): {{Quest XP here|1000}}.
+* [[The Dig Site]], [[The Lost Tribe]], [[Troll Stronghold]], [[Haunted Mine]], [[Horror from the Deep]] and [[Roving Elves]] need Agility levels: the courses below are how you reach them.
+
+== The courses ==
+{| class="wikitable"
+! Course !! Level !! XP a lap here !! Fails? !! Where
+|-
+| [[Gnome Stronghold Agility Course]] || 1 || {{XP here|86.5}} (47.5 obstacles + 39 bonus) || never || Tree Gnome Stronghold, from the log at 2474, 3436
+|-
+| [[Barbarian Outpost Agility Course]] || 35 (the entry pipe) || {{XP here|152.2}} (106 + 46.2 bonus) || yes, until 71 || Barbarian Outpost; the gate wants the Alfred Grimhand's Barcrawl card finished (counted done for every character where unlock-only errands are skipped: {{World|skip_errands}} here), the pipe at 2552, 3560 needs 35
+|-
+| [[Agility Pyramid]] || 30 (the climbing rocks) || {{XP here|1000}} for the pyramid top alone, plus every obstacle || under 3% until 75, then never || the desert, base at 3364, 2830
+|-
+| [[Wilderness Agility Course]] || 52 (the gate) || {{XP here|571.5}} (72.5 + 499 bonus) || yes, until 71 || deep Wilderness (about level 50), gate at 2998, 3916
+|-
+| [[Ape Atoll Agility Course]] || 48, as a ninja monkey || {{XP here|580}} (280 obstacles + 300 bonus) || the stepping stone and the climb down, until 75 || Marim, Ape Atoll, from the stepping stone at 2754, 2742; wield a ninja greegree (4024 or 4025)
+|-
+| [[Werewolf Agility Course]] || 60 || at least {{XP here|550}} with the stick || the death slide only || under Canifis (trapdoor at 3543, 3463); wear a ring of charos
+|-
+| [[Dorgesh-Kaan Agility Course]] || 70 || {{XP here|2750}} a round trip (318 obstacles + 2,432 for Turgall's part) || cables, swings and ladders: 3% at 70 to 0.5% at 99, never none || over the Dorgesh-Kaan South Dungeon, stairs up at 2716, 5241
+|-
+| [[Brimhaven Agility Arena]] || 1 (some traps 20 and 40) || tickets, see below || yes, until 71 || Brimhaven; Cap'n Izzy charges 200 coins to enter
+|}
+
+== You at levels 1-35: Gnome Stronghold ==
+The Gnome course never fails, so it is the safe start: {{Actions to level|1|35|86.5}} laps take you from 1 to 35. Obstacles in order: log balance (7.5), obstacle net (7.5), tree branch up (5), balancing rope (7.5), tree branch down (5), obstacle net (7.5), obstacle pipe (7.5, the lap bonus of 39 lands here).
+
+[[The Grand Tree]] needs Agility 25; its 7,900 Agility reward is worth about four laps here, so do it for the quest, not the experience.
+
+== You at levels 35-52: Barbarian Outpost ==
+Rope swing (22), log balance (13.5), obstacle net (8), balancing ledge (22) and three low walls (13.5 each; the bonus lands on the second, so cross all three). 35 to 52 is about {{Actions to level|35|52|152.2}} laps.
+* The log balance fails often here: about 65% of crossings at 35 and still 48% at 52; the ledge about 43% at 35. A fall into the water or the pit costs a twelfth of your hitpoints, so bring food.
+* Or stay on the Gnome course: it is slower per lap but never fails.
+
+== You at levels 52-99: Wilderness or the Pyramid ==
+* '''Wilderness course''' (52): obstacle pipe (12.5, needs 49), rope swing (20), stepping stones (20), log balance (20) and the climb out (0), with a lap bonus of 499. 52 to 70 is about {{Actions to level|52|70|571.5}} laps, 70 to 99 about {{Actions to level|70|99|571.5}}. It is deep in the Wilderness: other players can attack you there.
+* '''Agility Pyramid''' (30): low walls (8), ledges (52), planks (56.4), gaps (22) and the top (1,000, plus a [[pyramid top]] once per lap, which Simon Templeton buys for 1,000 coins). Failing is rare (about 2% at 30) and impossible from 75.
+* '''Werewolf course''' (60): stepping stones (10 each, six of them), hurdles (20), pipes (15), skull slope (25), the death slide (200; 180, 160 or 140 if you fall partway) and the stick (190 when you hand it to the trainer). The slide's chance here is about 80% less 1% per kg you carry; from Agility and Strength 80 at 2 kg or less it never fails.
+* '''Dorgesh-Kaan course''' (70): fetch [[Turgall]]'s heavy part from the old power station over eight obstacles each way ({{XP here|159}} a way) and bring it back for a bonus of {{XP here|2432}}: {{XP here|2750}} a round trip, about {{Actions to level|70|99|2750}} trips from 70 to 99. A fall (cables, swings and ladders) drops you to the dungeon floor for 10 damage and breaks the part. The grapple route pays Ranged instead; see the course's page.
+
+== Brimhaven Agility Arena ==
+Tag the pillar the arrow points to; from the second pillar in a row, each tag gives an [[agility arena ticket]]. Trade tickets with Pirate Jackie the Fruit for experience:
+{| class="wikitable"
+! Tickets !! XP per ticket !! XP here per ticket
+|-
+| 1 || 240 || {{XP here|240}}
+|-
+| 10 || 248 || {{XP here|248}}
+|-
+| 25 || 260 || {{XP here|260}}
+|-
+| 100 || 280 || {{XP here|280}}
+|-
+| 1,000 || 320 || {{XP here|320}}
+|}
+Level 1 to 99 is {{Actions to level|1|99|240}} single tickets. The arena's obstacles pay too (6 to 22 each), and Karamja gloves add 10% to both (the obstacles need the second tier of gloves). Tickets also buy a [[toadflax]] (3), [[snapdragon]] (10) or a [[pirate's hook]] (800).
+
+== Plan at a glance ==
+{| class="wikitable"
+! Levels !! Where !! XP a lap here !! Laps
+|-
+| 1-35 || Gnome Stronghold || {{XP here|86.5}} || {{Actions to level|1|35|86.5}}
+|-
+| 35-52 || Barbarian Outpost || {{XP here|152.2}} || {{Actions to level|35|52|152.2}}
+|-
+| 52-99 || Wilderness course || {{XP here|571.5}} || {{Actions to level|52|99|571.5}}
+|-
+| any || Agility Arena tickets || {{XP here|240}} a ticket || {{Actions to level|1|99|240}} tickets, 1-99
+|}
+
+== Shortcuts ==
+Each shortcut checks your Agility level; most pay nothing.
+{| class="wikitable"
+! Shortcut !! Level !! Where
+|-
+| Monkey bars || 1 || Edgeville Dungeon (3120, 9964), 14 xp
+|-
+| Log across the river || 1 || Karamja (2910, 3049)
+|-
+| Loose railing || 1 || Tree Gnome Village (2515, 3161)
+|-
+| Crumbling wall || 5 || Falador, west wall (2935, 3355)
+|-
+| Grapple across the River Lum || 8 (Ranged 37, Strength 19) || Lumbridge to Al Kharid (3246, 3179)
+|-
+| Grapple up the wall || 11 (Ranged 19, Strength 37) || Falador (3033, 3390) and Yanille (2556, 3072)
+|-
+| Fence || 13 || Champions' Guild, Varrock (3240, 3335)
+|-
+| Hole under the wall || 16 || Yanille (2575, 3111)
+|-
+| Log balance || 20 || Coal Trucks (2598, 3477), 5 xp
+|-
+| Pipe || 22 || Brimhaven Dungeon (2698, 9498), 8.5 xp
+|-
+| Rocks || 25 || Eagles' Peak
+|-
+| Underwall tunnel || 26 || Falador, south (2948, 3310)
+|-
+| Stepping stones || 31 || River Lum (3149, 3363)
+|-
+| Grapple || 32 (Ranged 35, Strength 35) || Catherby (2866, 3429)
+|-
+| Log balance || 33 || East Ardougne (2602, 3336)
+|-
+| Pipe || 34 || Brimhaven Dungeon (2655, 9567), 10 xp
+|-
+| Grapple to the Water Obelisk || 36 (Ranged 39, Strength 22) || Catherby (2841, 3427)
+|-
+| Rocks || 38 || Al Kharid mine (3303, 3315)
+|-
+| Log balances || 45 || Tirannwn (Isafdar)
+|-
+| Jutting wall || 46 (66 for two of them) || Zanaris
+|-
+| Log balance || 48 || Fremennik Province (2722, 3592)
+|-
+| Pipe || 49 || Yanille Agility Dungeon (2577, 9506)
+|-
+| Pipe || 51 || Edgeville Dungeon (3150, 9906), 10 xp
+|-
+| Grapple || 53 (Ranged 42, Strength 21) || Karamja (2874, 3127)
+|-
+| Monkey bars || 57 || Yanille Agility Dungeon (2598, 9489), 20 xp
+|-
+| Rocks || 59, 68, 85 || Arandar pass
+|-
+| Rocky handholds || 60 || God Wars Dungeon entrance (2942, 3767)
+|-
+| Ornate railing || 66 || Paterdomus (3424, 3476)
+|-
+| Pipe || 70 || Taverley Dungeon (2887, 9799), 10 xp
+|-
+| Strange floor || 80 || Taverley Dungeon (2879, 9813)
+|}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

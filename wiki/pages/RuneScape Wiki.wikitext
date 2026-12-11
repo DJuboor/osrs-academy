@@ -1,0 +1,2 @@
+{{Academy note|This is the RuneScape Wiki as it stood on 1 February 2009, kept for this world (RuneScape build 530), with every item, monster, object, shop and quest also described from the game's own data and code. Your AI reads the same pages: add /api/page/ before any title, or search at /api/search. New here? Start with the [[New player guide]], or watch the [[Demo reel]].}}
+{{Main page}}

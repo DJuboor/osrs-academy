@@ -1,0 +1,31 @@
+{{Academy note|The Dorgesh-Kaan course as this world's code runs it: Turgall's parts, the two routes, the experience at this world's rate, and failing. The 2009 article below describes the original course; where they differ, this note is right.}}
+The '''Dorgesh-Kaan Agility Course''' hangs over the [[Dorgesh-Kaan South Dungeon]]. It is not a loop: [[Turgall]], in the new power station at its north-east corner, wants a part from the old power station at its south-west, and pays experience when you bring it back. The obstacles need '''Agility 70''' and [[Death to the Dorgeshuun]] completed; the grapple route also needs 70 [[Ranged]] and 70 [[Strength]].
+
+== Getting there ==
+From the dungeon floor, the stairs at 2716,5241 climb onto the course at its north-east end; fairy ring AJQ is close by. Turgall stands a floor below the course's end (the stairs at 2742,5237), and the old power station is down the stairs at the course's south-west end (2702,5196).
+
+== Turgall's parts ==
+* Talk to Turgall and agree to help ("Okay!"): he gives you his '''spanner''' (again whenever you have none in your pack or bank) and names the two parts he needs now, one heavy and one delicate: a cog, lever or powerbox, and a capacitor, fuse or meter. He keeps asking for the same two until they come.
+* At the old power station, use the spanner on the '''boiler''' for the heavy part or the '''console''' for the delicate one.
+* Bring it back and talk to him (or use it on him). He pays by the way you went out and the way you came back, then picks a new part of that kind:
+{| class="wikitable"
+! Out !! Back !! Bonus here
+|-
+| obstacles || obstacles (a heavy part) || {{XP here|2432}} Agility
+|-
+| grapples || grapples (a delicate part) || {{XP here|1142}} Ranged
+|-
+| one route || the other || {{XP here|1216}} Agility and {{XP here|571}} Ranged
+|}
+* A heavy part can only come back over the obstacles: on a grapple you fall with it. A delicate part can only come back by the grapples: the tunnel on the obstacle route breaks it. A broken part is worthless; Turgall takes it off you.
+
+== The obstacle route ==
+Eight obstacles each way: a walk-across cable, a swinging cable, a swing-across ladder, a second swinging cable, the jutting wall, the tunnel, a second walk-across cable and a second ladder. Each way pays {{XP here|159}} Agility from the obstacles (cables and ladders 25, swinging cables 22, the wall and the tunnel 7.5). A round trip with a heavy part is {{XP here|2750}} Agility: 318 from the obstacles and the 2,432 bonus.
+
+== The grapple route ==
+Three pylons each way. Wield a mithril, adamant, rune or Dorgeshuun crossbow and wear a [[mithril grapple]], then Grapple each pylon. Each crossing pays {{XP here|18}} Agility and {{XP here|18}} Ranged, and 1 crossing in 25 breaks the grapple, so carry spares. A round trip with a delicate part is {{XP here|108}} Agility and {{XP here|1250}} Ranged. The rocks on the grapple platforms climb down to the dungeon floor, breaking a delicate part on the way.
+
+== Failing ==
+Cables, swinging cables, ladders and grapples can fail at any level: 3% of the time at 70, falling steadily to 0.5% at 99. The jutting wall and the tunnel never fail. A fall drops you to the dungeon floor below for 10 damage and breaks every part you carry; the stairs at 2716,5241 take you back up.
+
+{{2009 article}}

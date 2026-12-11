@@ -1,0 +1,54 @@
+{{Academy note|Melee weapons in this world by metal and by type, with the reasons to pick one over another. The tables are drawn from the game's item data; the max hits are worked from the engine's melee formula. For the strongest weapons of all, see [[Weapons/Highest bonuses]].}}
+A melee weapon gives three things: '''attack bonuses''' (how often you hit, per attack type), a '''Strength bonus''' (how hard), and a '''speed''' (ticks between swings). The metal sets the Attack level: none for bronze and iron, 5 steel, 10 black, 20 mithril, 30 adamant, 40 rune, 60 dragon. Every metal weapon up to rune is free-to-play; dragon weapons are members-only and several need a quest as well.
+
+== Which type ==
+Damage over time is the max hit divided by the speed. At 60 Strength on the Aggressive style, using only the weapon's bonus:
+{| class="wikitable"
+! Weapon !! Strength bonus !! Speed (ticks) !! Max hit !! Max hit per tick
+|-
+| Rune scimitar || +44 || 4 || 12 || 3.0
+|-
+| Rune longsword || +49 || 5 || 13 || 2.6
+|-
+| Rune battleaxe || +64 || 6 || 14 || 2.3
+|-
+| Rune 2h sword || +70 || 7 || 15 || 2.1
+|-
+| Dragon scimitar || +66 || 4 || 14 || 3.5
+|-
+| Dragon longsword || +71 || 5 || 15 || 3.0
+|-
+| Dragon 2h sword || +93 || 7 || 17 || 2.4
+|-
+| Abyssal whip || +82 || 4 || 16 || 4.0
+|}
+(Max hit = ⌊0.5 + (Strength + 3 + 8) × (bonus + 64) / 640⌋; see [[Equipment bonuses]].)
+
+* '''Scimitar for training.''' The scimitar swings every 4 ticks, as fast as a dagger or sword, but with more Strength and a high Slash bonus, so it deals the most damage over time of any one-handed weapon of its metal. Its Chop, Slash and Block styles are all Slash; Lunge (Controlled) stabs.
+* '''Two-handed sword or battleaxe for the biggest single hit.''' A 2h sword has the most Strength of its metal and the highest max hit, but at 7 ticks it does less damage over time, and it takes the shield slot: you lose the shield's defence. It hits hardest when a single hit matters (finishing a kill, a slow target you can't miss).
+* '''Longsword''' sits between: one-handed, 5 ticks, strong Stab as well as Slash.
+* '''Dagger, sword''' are Stab weapons, for monsters with low Stab defence. '''Mace and warhammer''' are Crush weapons; maces add a little Prayer bonus.
+* '''Abyssal whip''' (70 Attack, members) is a 4-tick weapon with +82 Slash and +82 Strength. Its styles are Accurate, Controlled and Defensive: it has no Aggressive style, so it can't train Strength alone.
+
+== Scimitars ==
+{{Gear table|melee weapon|Bronze scimitar|Iron scimitar|Steel scimitar|Black scimitar|Mithril scimitar|Adamant scimitar|Rune scimitar|Dragon scimitar}}
+The black scimitar has no known source in this world (no shop, drop or spawn gives it); the dragon scimitar needs [[Monkey Madness]].
+
+== Longswords ==
+{{Gear table|melee weapon|Bronze longsword|Iron longsword|Steel longsword|Black longsword|Mithril longsword|Adamant longsword|Rune longsword|Dragon longsword}}
+
+== Two-handed swords ==
+{{Gear table|melee weapon|Bronze 2h sword|Iron 2h sword|Steel 2h sword|Black 2h sword|Mithril 2h sword|Adamant 2h sword|Rune 2h sword|Dragon 2h sword}}
+
+== Battleaxes, maces and warhammers ==
+{{Gear table|melee weapon|Mithril battleaxe|Adamant battleaxe|Rune battleaxe|Dragon battleaxe|Adamant mace|Rune mace|Dragon mace|Adamant warhammer|Rune warhammer}}
+The dragon battleaxe and dragon mace need [[Heroes' Quest]].
+
+== Daggers and swords ==
+{{Gear table|melee weapon|Bronze dagger|Iron dagger|Steel dagger|Mithril dagger|Adamant dagger|Rune dagger|Dragon dagger|Adamant sword|Rune sword}}
+The dragon dagger and dragon longsword need [[Lost City]].
+
+== Beyond dragon (members) ==
+{{Gear table|melee weapon|Abyssal whip|Granite maul|Saradomin sword|Dharok's greataxe|Verac's flail|Guthan's warspear|Torag's hammers|Zamorakian spear}}
+
+[[Category:Academy pages]] [[Category:Equipment]]

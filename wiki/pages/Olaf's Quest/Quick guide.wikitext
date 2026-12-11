@@ -1,0 +1,545 @@
+{{Academy note|A step guide for this world, written from its quest code (Olaf Hradson's camp, the windswept tree, his family in Rellekka, and the Brine Rat Cavern under the hill: the picture wall, the rotten walkway and its gate, Sven's wreck and Captain Ulfric). Dialogue options are the ones the quest offers.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. Rellekka's bank is a short walk south-west of Olaf; the cavern is a long way from any bank, so carry everything for it in one trip.
+
+<questhelper>
+{
+  "quest": "quest/olafs-quest",
+  "name": "Olaf's Quest",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's OlafsQuest, OlafsQuestDialogues (every line from the OSRS transcript), OlafsQuestListeners and OlafsCavern, with the step order of the OSRS quest helper and places from the map.",
+  "requirements": {
+    "notes": "Woodcutting 50 for the windswept tree, Firemaking 40 to light Olaf's fire. In the cavern every tile of the rotten walkway rolls against Agility (Agility x 0.86 + 32.47 percent, 2.4 more for each fall so far): a slip washes you up on the shore by Olaf and you dig back in. Captain Ulfric is level 100 with 60 hitpoints and melee only: Protect from Melee, Crumble Undead or a salve amulet help.",
+    "quests": [
+      "The Fremennik Trials"
+    ],
+    "skills": {
+      "Woodcutting": 50,
+      "Firemaking": 40
+    },
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "count": 6,
+        "note": "the cavern's coast has ropes and rotten barrels too"
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "note": "any one cooked fish or meat for Olaf"
+      },
+      {
+        "item": "Rune axe",
+        "id": 1359,
+        "note": "any axe, for the windswept tree"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Agility potion(4)",
+        "id": 3032,
+        "note": "drink it before the walkway"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Olaf Hradson at his camp north-east of Rellekka and agree to help him.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/olaf-hradson",
+        "name": "Olaf Hradson",
+        "x": 2724,
+        "y": 3729,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "chop",
+      "text": "Chop the windswept tree on the hill east of Olaf (Woodcutting 50 and an axe) for windswept logs.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Windswept logs",
+            "id": 11035
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/windswept-tree",
+        "name": "Windswept tree",
+        "x": 2748,
+        "y": 3734,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop down"
+      },
+      "items": [
+        {
+          "item": "Rune axe",
+          "id": 1359
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "text": "Bring the windswept logs to Olaf; he carves them into a crude carving for his wife and a cruder one for his son.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/olaf-hradson",
+        "name": "Olaf Hradson",
+        "x": 2724,
+        "y": 3729,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Windswept logs",
+          "id": 11035
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "ingrid",
+      "text": "Give the crude carving to Ingrid Hradson near the well in south-east Rellekka.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Crude carving",
+            "id": 11032
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ingrid-hradson",
+        "name": "Ingrid Hradson",
+        "x": 2673,
+        "y": 3658,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Crude carving",
+          "id": 11032
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cruder carving",
+            "id": 11033
+          }
+        ]
+      }
+    },
+    {
+      "id": "volf",
+      "text": "Give the cruder carving to Volf Olafson north of the longhall.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Cruder carving",
+            "id": 11033
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/volf-olafson",
+        "name": "Volf Olafson",
+        "x": 2661,
+        "y": 3701,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Cruder carving",
+          "id": 11033
+        }
+      ]
+    },
+    {
+      "id": "lost-carving",
+      "text": "If a carving is lost, ask Olaf for another.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/olaf-hradson",
+        "name": "Olaf Hradson",
+        "x": 2724,
+        "y": 3729,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "return",
+      "text": "Return to Olaf. His fire has gone out; he hands you damp planks.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/olaf-hradson",
+        "name": "Olaf Hradson",
+        "x": 2724,
+        "y": 3729,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "fire",
+      "text": "Use the damp planks on Olaf's embers with a tinderbox in your pack (Firemaking 40). Olaf has more planks if you lose them.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "loc": "loc/embers",
+        "name": "Embers",
+        "x": 2724,
+        "y": 3728,
+        "z": 0
+      },
+      "action": {
+        "use": "Damp planks"
+      },
+      "items": [
+        {
+          "item": "Damp planks",
+          "id": 11031
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "map",
+      "text": "Talk to Olaf and give him some cooked food; he gives you Sven's last map.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/olaf-hradson",
+        "name": "Olaf Hradson",
+        "x": 2724,
+        "y": 3729,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Alright, here, have some food. Now give me the map."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Dig with a spade right beside the windswept tree, where Sven's map marks its cross, and fall into the Brine Rat Cavern.",
+      "when": {
+        "stage": 60,
+        "not": {
+          "area": [
+            2689,
+            10116,
+            2749,
+            10170
+          ]
+        }
+      },
+      "target": {
+        "name": "Windswept tree dig spot",
+        "x": 2748,
+        "y": 3733,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig",
+        "item": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "text": "Follow the corridor east and north. Kill a Skeleton fremennik for a rusty key (one of five shapes); the salty air spoils Telekinetic Grab.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Key",
+            "id": [
+              11039,
+              11040,
+              11041,
+              11042,
+              11043
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/skeleton-fremennik",
+        "name": "Skeleton fremennik",
+        "x": 2712,
+        "y": 10142,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": [
+              11039,
+              11040,
+              11041,
+              11042,
+              11043
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall",
+      "text": "Search the picture wall and pull its levers until the skull and crossbones shows (right, top, left, bottom as needed), then the horizontal lever at the bottom. The wall opens and stays open.",
+      "when": {
+        "stage": 60,
+        "area": [
+          2702,
+          10141,
+          2714,
+          10153,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/picture-wall",
+        "name": "Picture wall",
+        "x": 2707,
+        "y": 10147,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "puzzle": "olaf-wall"
+    },
+    {
+      "id": "barrels",
+      "text": "On the coast past the wall, take two rotten barrels and ropes (three a barrel). Walk on to the walkway to the north-east and use a barrel on each gap (2722 and 2724). Every tile you walk rolls against Agility.",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Rotten barrel",
+            "id": 11045,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "name": "Rotten barrel",
+        "x": 2710,
+        "y": 10157,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "gaps",
+      "text": "Use a rotten barrel on each gap in the walkway, with three ropes for each.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Walkway",
+        "x": 2722,
+        "y": 10168,
+        "z": 0
+      },
+      "action": {
+        "use": "Rotten barrel"
+      },
+      "items": [
+        {
+          "item": "Rotten barrel",
+          "id": 11045
+        },
+        {
+          "item": "Rope",
+          "id": 954,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "area": [
+          2721,
+          10165,
+          2727,
+          10171,
+          0
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "text": "Use your key on the gate in the walkway and click the lock whose shape matches the key's handle. The key is used up; falling past the gate means another key.",
+      "when": {
+        "stage": 60,
+        "area": [
+          2721,
+          10165,
+          2727,
+          10171,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/gate",
+        "name": "Gate",
+        "x": 2725,
+        "y": 10168,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "puzzle": "olaf-lock"
+    },
+    {
+      "id": "chest",
+      "text": "Walk off the walkway to Sven's wreck and open the chest. Captain Ulfric rises from his grave: kill him (he steps up to you if you hide behind the grave).",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2740,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "ulfric",
+      "text": "Kill Ulfric.",
+      "when": {
+        "stage": 60,
+        "area": [
+          2734,
+          10150,
+          2754,
+          10170,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/ulfric-level-100",
+        "name": "Ulfric",
+        "x": 2745,
+        "y": 10160,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "optional": true
+    },
+    {
+      "id": "treasure",
+      "text": "Open the chest again with five free slots for Sven's treasure and the parchment. Roll the boulder by the cavern's south-west entrance to leave.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2740,
+        "y": 10164,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+== After the quest ==
+The Brine Rat Cavern stays open: dig beside the windswept tree to get in and roll the boulder to get out. Brine rats (level 70, Slayer 47) are a Slayer task from Vannaka and Chaeldar and drop the brine sabre. The picture wall opens on a search; the gate still wants a key and the matching lock from the west. The chest gives the parchment again if it is lost.

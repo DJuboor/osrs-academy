@@ -1,0 +1,35 @@
+{{Academy note|Yk'Lagor the Thunderous is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Yk'Lagor the Thunderous''' is one of the six bosses of [[Daemonheim]]'s Occult floors. He can guard only floors 45 to 47 of [[Dungeoneering]]; floor 45 asks Dungeoneering level 89. The Occult floors are for members.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+'''The mages.''' Eight '''mysterious mages''' stand in a ring round him, channelling their power into him. They are of the level of the floor's monsters, they don't move, and they don't attack until attacked.
+* While they channel, he doesn't fight and no hit hurts him.
+* A mage is distracted while it fights or once it is dead. With four or more distracted, each tick has a one in five chance that he shouts '''"MY TURN!"'''.
+* Ten ticks after the shout he strikes ("You dare steal my power?!"): everyone in the room takes up to his usual magic hit, through prayer, every mage still alive dies, and he comes for one of the party at random.
+
+'''Yk'Lagor himself''' never walks. He fights in melee and magic, and every 20 to 32 ticks he fights he uses one of two specials in turn, the pull first:
+* '''"Come closer!"''': seven ticks after the shout he drags everyone to him who isn't hidden behind a pillar ("Yk'Lagor sees you and pulls you closer, energising him."; "There is no escape!"). Each player pulled heals him 15% of his life points. On arrival you are held for 8 ticks and all your prayers are off for 10 ("You've been injured and you cannot use protective prayers!").
+* '''"This is..."''', then five ticks later '''"TRUE POWER!"''' as cracks open across the floor. Two ticks after that, everyone not hidden behind a pillar takes from 1 up to all of their life points, through prayer.
+* '''The pillars''': four stand in the room, two by each of two facing walls. Standing on the tile behind one hides you from both specials ("Hiding behind the pillar manages to stop Yk'Lagor from pulling you in.").
+* The mages vanish when he dies.
+
+== Killing it ==
+* Attack four mages to start the fight; they need not die, since his strike kills the ones left. Expect his strike ten ticks after "MY TURN!".
+* Both specials give seven ticks from the first shout. Go behind a pillar at "Come closer!" and at "This is...": the first is always the pull, and they alternate after.
+* True Power can take every life point you have and can't be prayed against. Hiding is the only defence.
+* A party pulled together heals him 15% for each player caught, so everyone hides.
+
+== Drops ==
+* One '''battleaxe''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One kill in ten, the battleaxe is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal battleaxe.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Occult's other bosses: [[Skeletal trio]], [[Runebound behemoth]], [[Gravecreeper]], [[Necrolord]], [[Flesh-Spoiler Haasghenahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

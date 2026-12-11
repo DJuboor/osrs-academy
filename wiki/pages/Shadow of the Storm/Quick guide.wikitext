@@ -1,0 +1,982 @@
+{{Academy note|A step guide for this world, written from its quest code (Reen and Badden, the black sword and clothes, Evil Dave, Denath's incantation, the sigil, the golem and the kilns, the two rituals, Agrith-Naar, Darklight) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/shadow-of-the-storm",
+  "name": "Shadow of the Storm",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's ShadowOfTheStorm, ShadowListeners and its dialogues, with the step order and option labels of the OSRS quest helper, ids, varbits and tiles from this cache and the walkthrough of the 2009 wiki",
+  "requirements": {
+    "notes": "Crafting 30. A level 100 demon to kill. Three pieces of black clothing to wear. Coins for the carpet to Uzer.",
+    "quests": [
+      "Demon Slayer",
+      "The Golem"
+    ],
+    "skills": {
+      "Crafting": 30
+    },
+    "items": [
+      {
+        "item": "Silverlight",
+        "id": 2402,
+        "note": "Father Reen gives one if you have none"
+      },
+      {
+        "item": "Silver bar",
+        "id": 2355
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Vial",
+        "id": 229,
+        "note": "one per item dyed"
+      },
+      {
+        "item": "Black full helm",
+        "id": 1165,
+        "worn": true,
+        "note": "any three black items"
+      },
+      {
+        "item": "Black platebody",
+        "id": 1125,
+        "worn": true
+      },
+      {
+        "item": "Black platelegs",
+        "id": 1077,
+        "worn": true
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "note": "or any good food"
+      },
+      {
+        "item": "Waterskin(4)",
+        "note": "the desert around Uzer"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "reen",
+      "text": "Talk to Father Reen just south of Al Kharid's bank and agree to help. He gives a Silverlight if you have none.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Father Reen",
+        "x": 3270,
+        "y": 3159,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That's me!",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "badden",
+      "text": "Go to Uzer (east of the Shantay Pass; the carpet from the pass flies there) and talk to Father Badden by the stairs.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Father Badden",
+        "x": 3490,
+        "y": 3090,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Reen sent me.",
+        "So what do you want me to do?",
+        "How can I do that?"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "mushroom",
+      "text": "Pick a black mushroom beside the stairs.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight",
+            "id": 6745
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          },
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          }
+        ]
+      },
+      "target": {
+        "name": "Black mushrooms",
+        "x": 3495,
+        "y": 3088,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "note": "One ink per item dyed: Silverlight, and a desert shirt and desert robe if those are your black clothes.",
+      "expect": {
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          }
+        ]
+      }
+    },
+    {
+      "id": "grind",
+      "text": "Grind the black mushroom into a vial with a pestle and mortar to make black mushroom ink.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Silverlight",
+            "id": 6745
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Black mushroom"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Vial",
+          "id": 229
+        },
+        {
+          "item": "Black mushroom",
+          "id": 4620
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye",
+      "text": "Use the black mushroom ink on Silverlight.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Silverlight",
+            "id": 6745
+          }
+        ]
+      },
+      "note": "Do not carry an undyed Silverlight to Evil Dave.",
+      "action": {
+        "use": "Black mushroom ink",
+        "on": "Silverlight"
+      },
+      "items": [
+        {
+          "item": "Black mushroom ink",
+          "id": 4622
+        },
+        {
+          "item": "Silverlight",
+          "id": 2402
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silverlight",
+            "id": 6745
+          }
+        ]
+      }
+    },
+    {
+      "id": "dave",
+      "text": "Wearing at least three black items (black armour, dyed desert shirt and robe, black cape, black robe, wizard hat, dark mystic, ghostly, shade or priest robes, black dragonhide), go down the stairs and talk to Evil Dave by the door at the north end of the ruin.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Silverlight",
+            "id": 6745
+          }
+        ]
+      },
+      "target": {
+        "name": "Evil Dave",
+        "x": 2721,
+        "y": 4911,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I want to join your group.",
+        "I'm evil!"
+      ],
+      "note": "The strange implement on the floor in the north-west corner (2713,4913) is needed later; take it now.",
+      "expect": {
+        "stage": 30
+      },
+      "items": [
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "worn": true
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "worn": true
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "denath",
+      "text": "Enter the door's portal (it leads to your own copy of the throne room while the quest runs) and talk to Denath by the throne. He teaches you the incantation (your quest journal keeps it).",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Denath",
+        "x": 3552,
+        "y": 4975,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do I have to do?"
+      ],
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter the portal in the ruin beneath Uzer (2720,4912, the door Evil Dave guards): while the quest runs it leads to your own copy of the throne room.",
+          "target": {
+            "name": "Door",
+            "x": 2720,
+            "y": 4912,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2690,
+                4860,
+                2760,
+                4930,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "jennifer",
+      "text": "Ask Jennifer in the circle for the sigil mould.",
+      "when": {
+        "stage": [
+          40,
+          60
+        ],
+        "lacks": [
+          {
+            "item": "Demonic sigil mould",
+            "id": 6747
+          },
+          {
+            "item": "Demonic sigil",
+            "id": 6748
+          }
+        ]
+      },
+      "target": {
+        "name": "Jennifer",
+        "x": 3554,
+        "y": 4965,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have the demonic sigil mould?"
+      ]
+    },
+    {
+      "id": "matthew",
+      "text": "Ask Matthew about Josef.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Matthew",
+        "x": 3554,
+        "y": 4963,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know what happened to Josef?"
+      ],
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "sigil",
+      "text": "Cast a demonic sigil at any furnace from a silver bar, with the mould in your inventory (Al Kharid's furnace is nearest).",
+      "when": {
+        "stage": [
+          50,
+          60
+        ],
+        "has": [
+          {
+            "item": "Demonic sigil mould",
+            "id": 6747
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Demonic sigil",
+            "id": 6748
+          }
+        ]
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 3274,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "use": "Silver bar"
+      }
+    },
+    {
+      "id": "golem",
+      "text": "Ask the clay golem at Uzer what it saw.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Did you see anything happen last night?"
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "kilns",
+      "text": "Look in the four broken kilns of Uzer until one gives the Demonic tome: north by the carpet (3467,3123), south-west (3478,3082), west (3472,3092) and east (3500,3084).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Demonic tome",
+            "id": 6749
+          }
+        ]
+      },
+      "target": {
+        "name": "Broken kiln",
+        "x": 3472,
+        "y": 3092,
+        "z": 0
+      },
+      "action": {
+        "option": "Look-in"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Demonic tome",
+            "id": 6749
+          }
+        ],
+        "attribute": {
+          "shadow-of-the-storm:read-tome": false
+        }
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the Demonic tome.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Demonic tome",
+            "id": 6749
+          }
+        ],
+        "attribute": {
+          "shadow-of-the-storm:read-tome": false
+        }
+      },
+      "action": {
+        "option": "Read",
+        "item": "Demonic tome"
+      },
+      "items": [
+        {
+          "item": "Demonic tome",
+          "id": 6749
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "shadow-of-the-storm:read-tome": true
+        }
+      }
+    },
+    {
+      "id": "show",
+      "text": "With the tome and your sigil, return through the ruin's portal and talk to Matthew. Denath calls the circle.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Demonic tome",
+            "id": 6749
+          },
+          {
+            "item": "Demonic sigil",
+            "id": 6748
+          }
+        ]
+      },
+      "target": {
+        "name": "Matthew",
+        "x": 3554,
+        "y": 4963,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "circle",
+      "text": "If the circle has not formed, talk to Denath.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Denath",
+        "x": 3552,
+        "y": 4975,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "chant1",
+      "text": "Stand in the gap on the south side of the circle and Chant with the sigil, choosing the five words in the order Denath taught (the journal has it).",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "The gap in the circle",
+        "x": 3552,
+        "y": 4961,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "note": "The words are always offered as Caldar, Nahudu, Agrith-Naar, Camerinthum, Tarren. A wrong order does nothing; chant again.",
+      "action": {
+        "option": "Chant",
+        "item": "Demonic sigil"
+      },
+      "items": [
+        {
+          "item": "Demonic sigil",
+          "id": 6748
+        }
+      ],
+      "expect": {
+        "stage": 90
+      },
+      "judgement": "the gap is in this player's own copy of the throne room (no fixed tile), and the five words' order is this player's own (varbits 1373-1377, Denath's, the tome's reversed order): quest_helper needs a puzzle hook that gives the tile and the five dialogue picks"
+    },
+    {
+      "id": "sigil-denath",
+      "text": "After the scene, pick up Denath's sigil from the middle of the circle.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1380": 1
+        },
+        "lacks": [
+          {
+            "item": "Demonic sigil",
+            "id": 6748,
+            "count": 2
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2706,
+                4881,
+                2738,
+                4918,
+                0
+              ]
+            },
+            {
+              "area": [
+                3456,
+                3072,
+                3519,
+                3135,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Demonic sigil",
+        "x": 3552,
+        "y": 4963,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "You need one sigil to keep and one each for Badden, Reen and the golem. Tanya's and Eric's lie in the ruin's passage; Jennifer's mould casts more.",
+      "expect": {
+        "area": [
+          2706,
+          4881,
+          2738,
+          4918,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sigils-ruin",
+      "text": "Leave by the portal at the south end. A scene shows Eric and Tanya die in the ruin; then pick up Eric's sigil by the rubble (2723,4899) and Tanya's by her body (2722,4896). Take the strange implement from the north-west corner if you have none.",
+      "when": {
+        "stage": 90,
+        "area": [
+          2706,
+          4881,
+          2738,
+          4918,
+          0
+        ],
+        "varbit": {
+          "1380": 1
+        }
+      },
+      "target": {
+        "name": "Demonic sigil",
+        "x": 2723,
+        "y": 4899,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Rocks fall in the ruin and sand blows at Uzer until the demon is dead: small hits, never fatal."
+    },
+    {
+      "id": "dave-back",
+      "text": "Talk to Evil Dave, hiding in the ruin's passage.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1380": 1
+        }
+      },
+      "target": {
+        "name": "Evil Dave",
+        "x": 2721,
+        "y": 4900,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You've got to get back to the throne room!"
+      ],
+      "expect": {
+        "varbit": {
+          "1381": 1
+        }
+      }
+    },
+    {
+      "id": "badden-back",
+      "text": "Climb the stairs and give Father Badden a sigil.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1381": 1
+        }
+      },
+      "target": {
+        "name": "Father Badden",
+        "x": 3490,
+        "y": 3090,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "1382": 1
+        }
+      }
+    },
+    {
+      "id": "reen-back",
+      "text": "Talk Father Reen round and give him a sigil.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1382": 1
+        }
+      },
+      "target": {
+        "name": "Father Reen",
+        "x": 3489,
+        "y": 3090,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Oh, don't be so simple-minded!"
+      ],
+      "expect": {
+        "varbit": {
+          "1379": 0
+        }
+      }
+    },
+    {
+      "id": "golem-ask",
+      "text": "Ask the clay golem to help. It refuses.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1379": 0
+        }
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "1379": 1
+        }
+      }
+    },
+    {
+      "id": "golem-key",
+      "text": "Use the strange implement on the clay golem.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1379": 1
+        }
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "use": "Strange implement"
+      },
+      "expect": {
+        "varbit": {
+          "1379": 2
+        }
+      }
+    },
+    {
+      "id": "golem-back",
+      "text": "Talk to the golem again and give it a sigil.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1379": 2
+        }
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "1379": 3,
+          "1380": 2,
+          "1381": 2,
+          "1382": 2
+        }
+      }
+    },
+    {
+      "id": "begin",
+      "text": "Bring food, armour and the dyed Silverlight. Return to the throne room and tell Matthew you are ready.",
+      "when": {
+        "stage": 90,
+        "varbit": {
+          "1379": 3,
+          "1380": 2,
+          "1381": 2,
+          "1382": 2
+        }
+      },
+      "target": {
+        "name": "Matthew",
+        "x": 3554,
+        "y": 4963,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 92
+      }
+    },
+    {
+      "id": "chant2",
+      "text": "Stand in the gap on the south side of the circle and Chant with the sigil, in the tome's order (the reverse of Denath's; the journal has it).",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "The gap in the circle",
+        "x": 3552,
+        "y": 4961,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Chant",
+        "item": "Demonic sigil"
+      },
+      "items": [
+        {
+          "item": "Demonic sigil",
+          "id": 6748
+        }
+      ],
+      "expect": {
+        "stage": 95
+      },
+      "judgement": "the gap is in this player's own copy of the throne room (no fixed tile), and the five words' order is this player's own (varbits 1373-1377, the tome's order): quest_helper needs a puzzle hook that gives the tile and the five dialogue picks"
+    },
+    {
+      "id": "fight",
+      "text": "Kill Agrith-Naar (level 100). He claws in melee range and throws fire from a distance, uses whichever of the two you are not praying against, and drags you back if you run. Any weapon hurts him, but the last blow must be struck with Silverlight wielded, or he regains half his health.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "name": "Agrith Naar",
+        "x": 3552,
+        "y": 4963,
+        "z": 0,
+        "spawned": true,
+        "note": "in your own copy of the throne room: the tile is the real room's"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Dying in this fight costs nothing: you wake at Uzer's stairs and he waits in the throne room.",
+      "expect": {
+        "stage": 97
+      }
+    },
+    {
+      "id": "reward",
+      "text": "Choose Attack, Strength, Defence, Ranged, Magic or Hitpoints on the reward screen for your 10,000 XP. If it closed, take Darklight off or wield it to be shown it again.",
+      "when": {
+        "stage": 97
+      },
+      "clicks": [
+        {
+          "interface": 134,
+          "component": 29
+        },
+        {
+          "interface": 134,
+          "component": 2
+        }
+      ],
+      "expect": {
+        "stage": 100
+      },
+      "note": "The written clicks choose Attack (component 29; Strength 30, Defence 31, Ranged 32, Hitpoints 34, Magic 35) and confirm (2)."
+    }
+  ],
+  "order": [
+    "reen",
+    "badden",
+    "mushroom",
+    "grind",
+    "dye",
+    "dave",
+    "denath",
+    "jennifer",
+    "matthew",
+    "sigil",
+    "golem",
+    "kilns",
+    "read",
+    "show",
+    "circle",
+    "chant1",
+    "sigil-denath",
+    "sigils-ruin",
+    "dave-back",
+    "badden-back",
+    "reen-back",
+    "golem-ask",
+    "golem-key",
+    "golem-back",
+    "begin",
+    "chant2",
+    "fight",
+    "reward"
+  ],
+  "differences": "While the quest runs the ruin's portal leads to a private copy of the throne room; your circle of cultists stands in it. The gap in the circle is the south tile both times, and standing next to it is enough. A lost Darklight is replaced by Sir Prysin in Varrock Palace for 1,000 coins (ask for another Silverlight)."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

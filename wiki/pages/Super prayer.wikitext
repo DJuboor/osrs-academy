@@ -1,0 +1,14 @@
+{{Academy note|December 2009's super prayer, as the wiki gave it in 2010.}}
+'''Super prayer''' comes in 4, 3, 2 and 1 doses. It can't be traded.
+
+== Making it ==
+* '''Needs''' Herblore 94 and [[Druidic Ritual]].
+* '''Recipe''': [[bonemeal]] of wyvern bones (ground at the [[Ectofuntus]]) used on a [[Prayer potion]](3) makes a Super prayer(3). On a world whose Herblore makes 4-dose potions ({{World|potion_doses}} here), a Prayer potion(4) makes a Super prayer(4).
+* '''XP''': {{XP here|270}} per potion.
+* Empty turns it back into a vial.
+
+== Drinking it ==
+* Restores 7 + 34.5% of your Prayer level in prayer points, rounded down (41 at 99), against a prayer potion's 7 + 25%.
+* Unlike the [[extreme potions]], it can be drunk anywhere, the Wilderness included.
+
+[[Category:Academy pages]] [[Category:Herblore]]

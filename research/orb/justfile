@@ -1,0 +1,17 @@
+# The spectator site's inner loops (from the repository root: `just research orb <recipe>`). The page (web/) needs no build;
+# the renderer is built into the published academy-orb image too (`just research publish orb`).
+set no-exit-message
+
+[private]
+default:
+    @echo "The spectator site (research/orb): /live's renderer. From the repository root: just research orb <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the renderer's dependencies
+setup:
+    cd renderer && HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund
+
+# the renderer's static build, served under /live/renderer/
+build:
+    [ -d renderer/node_modules ] || just setup
+    cd renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/live/renderer npm run build

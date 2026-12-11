@@ -1,0 +1,1394 @@
+{{Academy note|A step guide for this world's Lumbridge and Draynor diary, beginner tier, written from the diary's code (each task's finishTask call) with places from the knowledge store.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+ "quest": "activity/lumbridge-diary-beginner",
+ "name": "Lumbridge Diary (Beginner)",
+ "activity": "diary",
+ "members": false,
+ "drafted": "2026-11-17, written from the diary's code; no account has walked it yet.",
+ "source": "This world's DiaryType.LUMBRIDGE, LumbridgeAchivementDiary and the finishTask call sites (LumbridgeNodePlugin, DoorActionHandler, the Draynor and Fred's farm zones, PotteryPlugin, SoftclayPlugin, MillingListener, the Doomsayer, Lumbridge Guide, Town Crier, Father Aereck and Explorer Jack dialogues), with places from the knowledge store",
+ "setup": {
+  "x": 3222,
+  "y": 3218,
+  "z": 0,
+  "inventory": [
+   {
+    "item": "Bronze pickaxe"
+   },
+   {
+    "item": "Small fishing net"
+   },
+   {
+    "item": "Bucket of water"
+   },
+   {
+    "item": "Coins",
+    "count": 50
+   }
+  ]
+ },
+ "requirements": {
+  "items": [
+   {
+    "item": "Bronze pickaxe",
+    "id": 1265
+   },
+   {
+    "item": "Small fishing net",
+    "id": 303
+   },
+   {
+    "item": "Bucket of water",
+    "id": 1929
+   },
+   {
+    "item": "Coins",
+    "id": 995,
+    "count": 10,
+    "note": "the Al Kharid toll, each way"
+   }
+  ],
+  "quests": [],
+  "notes": "No skill levels. The clay mined for one task becomes the soft clay, the pot and the flour pot of four others."
+ },
+ "complete": {
+  "diary": [
+   "Lumbridge",
+   0
+  ]
+ },
+ "steps": [
+  {
+   "id": "duke",
+   "text": "Talk to Duke Horacio on the first floor of Lumbridge Castle.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      2
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/duke-horacio",
+    "name": "Duke Horacio",
+    "x": 3212,
+    "y": 3220,
+    "z": 1
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "route": [
+    {
+     "text": "Go up the castle stairs to the first floor.",
+     "target": {
+      "x": 3212,
+      "y": 3220,
+      "z": 1
+     },
+     "action": {
+      "travel": true
+     },
+     "done": {
+      "area": [
+       3208,
+       3216,
+       3216,
+       3224,
+       1
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "id": "flag",
+   "text": "Climb to the roof over the Lumbridge bank and raise the flag (the lever takes about twelve ticks).",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      1
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/flag",
+    "name": "Flag",
+    "x": 3210,
+    "y": 3218,
+    "z": 3
+   },
+   "action": {
+    "option": "Raise"
+   },
+   "route": [
+    {
+     "text": "Go up to the top floor of the castle and climb the ladder to the roof.",
+     "target": {
+      "x": 3209,
+      "y": 3218,
+      "z": 3
+     },
+     "action": {
+      "travel": true
+     },
+     "done": {
+      "area": [
+       3206,
+       3215,
+       3212,
+       3221,
+       3
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "roof",
+   "text": "Stand on the castle roof beside the flag, the highest point in Lumbridge.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      0
+     ]
+    }
+   },
+   "target": {
+    "x": 3209,
+    "y": 3218,
+    "z": 3
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "guide",
+   "text": "Ask the Lumbridge Guide about security; he tells you of the Stronghold of Security.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      17
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/lumbridge-guide",
+    "name": "Lumbridge Guide",
+    "x": 3233,
+    "y": 3228,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "I'd like to know more about security."
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     17
+    ]
+   }
+  },
+  {
+   "id": "doomsayer",
+   "text": "Talk to the Doomsayer about his warnings, to the end, and answer either way.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      3
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/doomsayer",
+    "name": "Doomsayer",
+    "x": 3230,
+    "y": 3231,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Not right now."
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "id": "store",
+   "text": "Trade with the Shopkeeper of the Lumbridge General Store.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      18
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/shopkeeper",
+    "name": "Shopkeeper",
+    "x": 3217,
+    "y": 3241,
+    "z": 0
+   },
+   "action": {
+    "option": "Trade"
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     18
+    ]
+   }
+  },
+  {
+   "id": "organ",
+   "text": "Play the organ in the Lumbridge church.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      16
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/organ",
+    "name": "Organ",
+    "x": 3243,
+    "y": 3214,
+    "z": 0
+   },
+   "action": {
+    "option": "Play"
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     16
+    ]
+   }
+  },
+  {
+   "id": "bell",
+   "text": "Climb the church tower and ring the bell.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      22
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/bell",
+    "name": "Bell",
+    "x": 3243,
+    "y": 3206,
+    "z": 2
+   },
+   "action": {
+    "option": "Ring"
+   },
+   "route": [
+    {
+     "text": "Climb the two ladders of the church tower.",
+     "target": {
+      "x": 3243,
+      "y": 3206,
+      "z": 2
+     },
+     "action": {
+      "travel": true
+     },
+     "done": {
+      "area": [
+       3240,
+       3203,
+       3246,
+       3209,
+       2
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     22
+    ]
+   }
+  },
+  {
+   "id": "gravestones",
+   "text": "Ask Father Aereck to change your gravestone; his list opens.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      15
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/father-aereck",
+    "name": "Father Aereck",
+    "x": 3244,
+    "y": 3205,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Can you change my gravestone now?"
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     15
+    ]
+   }
+  },
+  {
+   "id": "gate",
+   "text": "Pay the toll and go through the gate to Al Kharid (free after Prince Ali Rescue).",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      4
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/gate-toll-gate",
+    "name": "Gate",
+    "x": 3268,
+    "y": 3227,
+    "z": 0
+   },
+   "action": {
+    "option": "Pay-toll(10gp)"
+   },
+   "items": [
+    {
+     "item": "Coins",
+     "id": 995,
+     "count": 10
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "id": "tutor",
+   "text": "Ask the Fishing Tutor in Lumbridge Swamp for work; take the task list he offers.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      14
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/fishing-tutor",
+    "name": "Fishing Tutor",
+    "x": 3245,
+    "y": 3157,
+    "z": 0
+   },
+   "action": {
+    "option": "Work-for"
+   },
+   "dialogue": [
+    "Yes, please."
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     14
+    ]
+   }
+  },
+  {
+   "id": "shrimps",
+   "text": "Net shrimps at the fishing spot beside the tutor.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      13
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/fishing-spot",
+    "name": "Fishing spot",
+    "x": 3246,
+    "y": 3156,
+    "z": 0
+   },
+   "action": {
+    "option": "Net"
+   },
+   "items": [
+    {
+     "item": "Small fishing net",
+     "id": 303
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     13
+    ]
+   }
+  },
+  {
+   "id": "copper",
+   "text": "Mine copper ore at the mine in the south-east of Lumbridge Swamp.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      12
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/rocks",
+    "name": "Rocks",
+    "x": 3229,
+    "y": 3145,
+    "z": 0
+   },
+   "action": {
+    "option": "Mine"
+   },
+   "items": [
+    {
+     "item": "Bronze pickaxe",
+     "id": 1265
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "id": "tower",
+   "text": "Climb to the top floor of the Wizards' Tower.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      11
+     ]
+    }
+   },
+   "target": {
+    "x": 3113,
+    "y": 3160,
+    "z": 2
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     11
+    ]
+   }
+  },
+  {
+   "id": "market",
+   "text": "Walk into the Draynor Village market.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      9
+     ]
+    }
+   },
+   "target": {
+    "x": 3080,
+    "y": 3249,
+    "z": 0
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     9
+    ]
+   }
+  },
+  {
+   "id": "crier",
+   "text": "Ask the Draynor Town crier about the rules; he shows his book.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      10
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/town-crier",
+    "name": "Town crier",
+    "x": 3077,
+    "y": 3250,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Tell me about the Rules of"
+   ],
+   "note": "The option ends with the world's own name (its configured name: OSRS Academy on Express, rs09.dev on the dev world).",
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "id": "mansion",
+   "text": "Walk into the courtyard of Draynor Manor.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      8
+     ]
+    }
+   },
+   "target": {
+    "x": 3107,
+    "y": 3343,
+    "z": 0
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     8
+    ]
+   }
+  },
+  {
+   "id": "oven-pot",
+   "text": "Pick the pot in the menu.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      7
+     ]
+    },
+    "has": [
+     {
+      "item": "Unfired pot",
+      "id": 1787
+     }
+    ],
+    "dialogue": true,
+    "area": [
+     3072,
+     3392,
+     3135,
+     3455
+    ]
+   },
+   "clicks": [
+    {
+     "interface": 309,
+     "component": 14
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     7
+    ]
+   }
+  },
+  {
+   "id": "oven",
+   "text": "Fire the unfired pot in the pottery oven of the Barbarian Village potter's house; a menu opens.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      7
+     ]
+    },
+    "has": [
+     {
+      "item": "Unfired pot",
+      "id": 1787
+     }
+    ]
+   },
+   "target": {
+    "loc": "loc/pottery-oven",
+    "name": "Pottery Oven",
+    "x": 3084,
+    "y": 3407,
+    "z": 0
+   },
+   "action": {
+    "option": "Fire"
+   },
+   "items": [
+    {
+     "item": "Unfired pot",
+     "id": 1787
+    }
+   ],
+   "expect": {
+    "dialogue": true
+   }
+  },
+  {
+   "id": "wheel-pot",
+   "text": "Pick the pot in the menu.",
+   "when": {
+    "any": [
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        21
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        7
+       ]
+      }
+     }
+    ],
+    "has": [
+     {
+      "item": "Soft clay",
+      "id": 1761
+     }
+    ],
+    "dialogue": true,
+    "area": [
+     3072,
+     3392,
+     3135,
+     3455
+    ]
+   },
+   "clicks": [
+    {
+     "interface": 309,
+     "component": 14
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Unfired pot",
+      "id": 1787
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel",
+   "text": "Use the soft clay on the potter's wheel in the same house; a menu opens.",
+   "when": {
+    "any": [
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        21
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        7
+       ]
+      }
+     }
+    ],
+    "has": [
+     {
+      "item": "Soft clay",
+      "id": 1761
+     }
+    ]
+   },
+   "target": {
+    "loc": "loc/potters-wheel",
+    "name": "Potter's Wheel",
+    "x": 3087,
+    "y": 3410,
+    "z": 0
+   },
+   "action": {
+    "use": "Soft clay"
+   },
+   "items": [
+    {
+     "item": "Soft clay",
+     "id": 1761
+    }
+   ],
+   "expect": {
+    "dialogue": true
+   }
+  },
+  {
+   "id": "softclay",
+   "text": "In Barbarian Village, use the bucket of water on the clay to make soft clay.",
+   "when": {
+    "any": [
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        6
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        21
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        7
+       ]
+      }
+     }
+    ],
+    "has": [
+     {
+      "item": "Clay",
+      "id": 434
+     }
+    ]
+   },
+   "action": {
+    "use": "Bucket of water",
+    "on": "Clay"
+   },
+   "items": [
+    {
+     "item": "Clay",
+     "id": 434
+    },
+    {
+     "item": "Bucket of water",
+     "id": 1929
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Soft clay",
+      "id": 1761
+     }
+    ]
+   },
+   "route": [
+    {
+     "text": "Go to the potter's house in Barbarian Village.",
+     "target": {
+      "x": 3085,
+      "y": 3409,
+      "z": 0
+     },
+     "action": {
+      "travel": true
+     },
+     "done": {
+      "area": [
+       3072,
+       3392,
+       3135,
+       3455
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "clay",
+   "text": "Mine clay at the mine north of the Champions' Guild.",
+   "when": {
+    "any": [
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        5
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        6
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        21
+       ]
+      }
+     },
+     {
+      "not": {
+       "diary": [
+        "Lumbridge",
+        0,
+        7
+       ]
+      }
+     }
+    ]
+   },
+   "target": {
+    "loc": "loc/rocks",
+    "name": "Rocks",
+    "x": 3179,
+    "y": 3371,
+    "z": 0
+   },
+   "action": {
+    "option": "Mine"
+   },
+   "items": [
+    {
+     "item": "Bronze pickaxe",
+     "id": 1265
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Clay",
+      "id": 434
+     }
+    ]
+   }
+  },
+  {
+   "id": "mill-bin",
+   "text": "Back on the ground floor of the windmill north of Lumbridge, empty the flour bin into the pot.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      20
+     ]
+    },
+    "varp": {
+     "695": 1
+    }
+   },
+   "target": {
+    "loc": "loc/flour-bin",
+    "name": "Flour bin",
+    "x": 3166,
+    "y": 3306,
+    "z": 0
+   },
+   "action": {
+    "option": "Empty"
+   },
+   "items": [
+    {
+     "item": "Empty pot",
+     "id": 1931
+    }
+   ],
+   "route": [
+    {
+     "text": "Climb back down to the ground floor.",
+     "target": {
+      "x": 3166,
+      "y": 3306,
+      "z": 0
+     },
+     "action": {
+      "travel": true
+     },
+     "done": {
+      "area": [
+       3161,
+       3301,
+       3171,
+       3311,
+       0
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     20
+    ]
+   }
+  },
+  {
+   "id": "mill-controls",
+   "text": "Operate the hopper controls; the grain becomes flour in the bin below.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      20
+     ]
+    },
+    "attribute": {
+     "milling:hopper": 1947
+    }
+   },
+   "target": {
+    "loc": "loc/hopper-controls",
+    "name": "Hopper controls",
+    "x": 3166,
+    "y": 3305,
+    "z": 2
+   },
+   "action": {
+    "option": "Operate"
+   },
+   "route": [
+    {
+     "text": "Climb the ladder inside the windmill.",
+     "target": {
+      "loc": "loc/ladder",
+      "name": "Ladder",
+      "x": 3164,
+      "y": 3307,
+      "z": 0
+     },
+     "action": {
+      "option": "Climb-up"
+     },
+     "done": {
+      "any": [
+       {
+        "area": [
+         3160,
+         3300,
+         3172,
+         3312,
+         1
+        ]
+       },
+       {
+        "area": [
+         3160,
+         3300,
+         3172,
+         3312,
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "text": "Climb up again to the top floor.",
+     "target": {
+      "loc": "loc/ladder-climb-climb-up-climb-down",
+      "name": "Ladder",
+      "x": 3164,
+      "y": 3307,
+      "z": 1
+     },
+     "action": {
+      "option": "Climb-up"
+     },
+     "done": {
+      "area": [
+       3160,
+       3300,
+       3172,
+       3312,
+       2
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "varp": {
+     "695": 1
+    }
+   }
+  },
+  {
+   "id": "mill-hopper",
+   "text": "Climb to the top of the windmill and put the grain in the hopper.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      20
+     ]
+    },
+    "has": [
+     {
+      "item": "Grain",
+      "id": 1947
+     }
+    ]
+   },
+   "target": {
+    "loc": "loc/hopper",
+    "name": "Hopper",
+    "x": 3166,
+    "y": 3307,
+    "z": 2
+   },
+   "action": {
+    "use": "Grain"
+   },
+   "items": [
+    {
+     "item": "Grain",
+     "id": 1947
+    },
+    {
+     "item": "Empty pot",
+     "id": 1931
+    }
+   ],
+   "route": [
+    {
+     "text": "Climb the ladder inside the windmill.",
+     "target": {
+      "loc": "loc/ladder",
+      "name": "Ladder",
+      "x": 3164,
+      "y": 3307,
+      "z": 0
+     },
+     "action": {
+      "option": "Climb-up"
+     },
+     "done": {
+      "any": [
+       {
+        "area": [
+         3160,
+         3300,
+         3172,
+         3312,
+         1
+        ]
+       },
+       {
+        "area": [
+         3160,
+         3300,
+         3172,
+         3312,
+         2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "text": "Climb up again to the top floor.",
+     "target": {
+      "loc": "loc/ladder-climb-climb-up-climb-down",
+      "name": "Ladder",
+      "x": 3164,
+      "y": 3307,
+      "z": 1
+     },
+     "action": {
+      "option": "Climb-up"
+     },
+     "done": {
+      "area": [
+       3160,
+       3300,
+       3172,
+       3312,
+       2
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "attribute": {
+     "milling:hopper": 1947
+    }
+   }
+  },
+  {
+   "id": "mill-wheat",
+   "text": "Pick wheat in the field beside the windmill.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      20
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/wheat",
+    "name": "Wheat",
+    "x": 3158,
+    "y": 3299,
+    "z": 0
+   },
+   "action": {
+    "option": "Pick"
+   },
+   "items": [
+    {
+     "item": "Empty pot",
+     "id": 1931
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Grain",
+      "id": 1947
+     }
+    ]
+   }
+  },
+  {
+   "id": "farm",
+   "text": "Walk into Fred the Farmer's house, north-west of Lumbridge.",
+   "when": {
+    "not": {
+     "diary": [
+      "Lumbridge",
+      0,
+      19
+     ]
+    }
+   },
+   "target": {
+    "x": 3190,
+    "y": 3273,
+    "z": 0
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "diary": [
+     "Lumbridge",
+     0,
+     19
+    ]
+   }
+  },
+  {
+   "id": "claim",
+   "text": "Tell Explorer Jack, in his house by the Lumbridge General Store, that the beginner tasks are done; he gives the explorer's ring and an experience lamp.",
+   "when": {
+    "diary": [
+     "Lumbridge",
+     0
+    ],
+    "lacks": [
+     {
+      "item": "Explorer's ring 1",
+      "id": 13560
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/explorer-jack",
+    "name": "Explorer Jack",
+    "x": 3205,
+    "y": 3240,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "I have a query about the Tasks.",
+    "About the Tasks..."
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Explorer's ring 1",
+      "id": 13560
+     }
+    ]
+   },
+   "note": "He needs two free backpack slots. The first option is the one offered before Myths of the White Lands is started, the second after."
+  }
+ ],
+ "rewards": "Explorer's ring 1 and an experience lamp (500 experience), and the Explore emote.",
+ "differences": "This world's tier has 23 tasks: the 2009 game's pot on the potter's wheel and church bell are in it.",
+ "order": [
+  "duke",
+  "flag",
+  "roof",
+  "guide",
+  "doomsayer",
+  "store",
+  "organ",
+  "bell",
+  "gravestones",
+  "gate",
+  "tutor",
+  "shrimps",
+  "copper",
+  "tower",
+  "market",
+  "crier",
+  "mansion",
+  "oven-pot",
+  "oven",
+  "wheel-pot",
+  "wheel",
+  "softclay",
+  "clay",
+  "mill-bin",
+  "mill-controls",
+  "mill-hopper",
+  "mill-wheat",
+  "farm",
+  "claim"
+ ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,1232 @@
+{{Academy note|A step guide for this world, written from its quest code (the Crux Eqal, Movario's base, the White Knights' Castle, the Dark Squall's catacombs, Lucien's camp, the chasm and the Ancient Guthix Temple) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/while-guthix-sleeps",
+  "name": "While Guthix Sleeps",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's While Guthix Sleeps (WgsTalk, WgsListeners, WgsBase, WgsCastle, WgsChasm) with the OSRS quest helper's step order",
+  "requirements": {
+    "questPoints": 180,
+    "notes": "75 Magic, 65 Defence, Herblore and Farming, 60 Thieving, 55 Hunter, 23 Summoning; 180 quest points; entry to the Warriors' Guild. Fights: two assassins, three mercenaries, Surok (magic only), the Balance Elemental, two tormented demons.",
+    "quests": [
+      "Defender of Varrock",
+      "Dream Mentor",
+      "The Hand in the Sand",
+      "King's Ransom",
+      "Legends' Quest",
+      "Mourning's End Part II",
+      "The Path of Glouphrie",
+      "Recipe for Disaster",
+      "Summer's End",
+      "Swan Song",
+      "Tears of Guthix",
+      "Zogre Flesh Eaters"
+    ],
+    "items": [
+      {
+        "item": "Coins",
+        "count": 500
+      },
+      {
+        "item": "Sapphire lantern",
+        "id": 4702
+      },
+      {
+        "item": "Lobster",
+        "id": 379
+      },
+      {
+        "item": "Restore potion(4)",
+        "id": 2430
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Radimus Erkle in the Legends' Guild. Choose 'Yes, I'm interested, where do I report?' and accept the quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/radimus-erkle",
+        "name": "Radimus Erkle",
+        "x": 2728,
+        "y": 3377,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm interested, where do I report?",
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "ivy",
+      "text": "Talk to Ivy Sophista in Taverley, by the ladder south of the witch's house. Ask about 'While Guthix Sleeps' and give the passphrase.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/ivy-sophista",
+        "name": "Ivy Sophista",
+        "x": 2907,
+        "y": 3450,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about 'While Guthix Sleeps'.",
+        "Our friend in common places great faith in totems."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "thaerisk",
+      "text": "Climb the ladder beside Ivy and talk to Thaerisk Cemphier.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/thaerisk-cemphier",
+        "name": "Thaerisk Cemphier",
+        "x": 2909,
+        "y": 3449,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "assassins",
+      "text": "Kill the two assassins (they use ranged: protect from missiles helps).",
+      "when": {
+        "stage": 3
+      },
+      "fight": {
+        "npc": "Assassin",
+        "id": 8423,
+        "x": 2913,
+        "y": 3450,
+        "z": 1,
+        "count": 2,
+        "ends": {
+          "stage": 4
+        }
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "launderer",
+      "text": "Talk to the Khazard launderer west of the Fight Arena and pay him 500 coins for Movario's dirty laundry.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/khazard-launderer",
+        "name": "Khazard launderer",
+        "x": 2564,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Would 500 coins change your mind?"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "count": 500
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "expert",
+      "text": "Talk to the hunting expert in the Feldip Hills for mort myre fungus, set the pit trap west of him (55 Hunter), bait it with the fungus and dismantle it once a broav falls in.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Unconscious broav",
+            "id": 14459
+          }
+        ],
+        "attribute": {
+          "wgs:expert": false
+        }
+      },
+      "target": {
+        "npc": "npc/hunting-expert",
+        "name": "Hunting expert",
+        "x": 2525,
+        "y": 2916,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you think you could help me with broavs?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970
+          }
+        ]
+      }
+    },
+    {
+      "id": "pit",
+      "text": "Set the pit trap, use the mort myre fungus on it, wait for the broav, then dismantle the trap.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Unconscious broav",
+            "id": 14459
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pit",
+        "name": "Pit",
+        "x": 2499,
+        "y": 2910,
+        "z": 0
+      },
+      "action": {
+        "option": "Trap"
+      },
+      "clicks": [
+        {
+          "object": 41352,
+          "x": 2499,
+          "y": 2910,
+          "z": 0,
+          "use": "Mort myre fungus"
+        },
+        {
+          "object": 41349,
+          "x": 2499,
+          "y": 2910,
+          "z": 0,
+          "option": "Dismantle"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Unconscious broav",
+            "id": 14459
+          }
+        ]
+      },
+      "note": "The broav falls in 8 ticks after the bait: the first round sets and baits the trap, the next dismantles it."
+    },
+    {
+      "id": "train",
+      "text": "Ask the hunting expert to train the unconscious broav.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/hunting-expert",
+        "name": "Hunting expert",
+        "x": 2525,
+        "y": 2916,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you think you could train this broav for me?"
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "track",
+      "text": "On the Khazard side of the battlefield, drop the broav with the dirty laundry in your pack: it runs to a broken table.",
+      "when": {
+        "stage": 6,
+        "area": [
+          2478,
+          3209,
+          2558,
+          3289,
+          0
+        ]
+      },
+      "action": {
+        "option": "Drop",
+        "item": "Broav"
+      },
+      "items": [
+        {
+          "item": "Broav",
+          "id": 14533
+        },
+        {
+          "item": "Dirty laundry",
+          "id": 14460
+        }
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "track-go",
+      "text": "Go to the Khazard side of the battlefield.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "loc": "loc/broken-table",
+        "name": "Broken table",
+        "x": 2519,
+        "y": 3250,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Broav",
+          "id": 14533
+        },
+        {
+          "item": "Dirty laundry",
+          "id": 14460
+        }
+      ],
+      "expect": {
+        "area": [
+          2478,
+          3209,
+          2558,
+          3289,
+          0
+        ]
+      }
+    },
+    {
+      "id": "table",
+      "text": "Search the broken table, open the trapdoor and climb into Movario's base.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "loc": "loc/broken-table",
+        "name": "Broken table",
+        "x": 2518,
+        "y": 3249,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 8
+      },
+      "clicks": [
+        {
+          "object": "Trapdoor table",
+          "x": 2518,
+          "y": 3249,
+          "z": 0,
+          "option": "Open"
+        },
+        {
+          "object": "Trapdoor",
+          "x": 2518,
+          "y": 3249,
+          "z": 0,
+          "option": "Climb-into"
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "text": "Go down the stairs to the old battered door. Search it: the sign asks for a {attr:/save:wgs:answer-rune} rune. Use that rune on the door, search it again and disarm the trap, then open it.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2069,
+        "y": 4389,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "levers",
+      "text": "Search the bookcases a wire runs into (look at each one): {attr:/save:wgs:answer-bookcases}. A wrong one resets the levers. Then search the spiral staircase to disarm its trap and climb it.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "loc": "loc/spiral-staircase",
+        "name": "Spiral staircase",
+        "x": 2069,
+        "y": 4374,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "study",
+      "text": "Search the desk for Movario's notes (volume 1); pick up the waste-paper basket and search it for a ruby key; use the key on the bookcase by the contraption and climb the steps.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 2060,
+        "y": 4378,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "use": "Ruby key"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "bed",
+      "text": "Search the bed, search the bed chest to disarm its trap, use the ruby key on it and open it for the second notes and two strange key pieces.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "loc": "loc/bed",
+        "name": "Bed",
+        "x": 2067,
+        "y": 4378,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "weights",
+      "text": "Downstairs, check the thermometer's tickits, take weights from the pile and put on the statue in the study whatever you weigh beyond the tickits; then open the office door. Three failures gas you into a cell (pick the gate).",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "loc": "loc/thermometer",
+        "name": "Thermometer",
+        "x": 2080,
+        "y": 4383,
+        "z": 0
+      },
+      "action": {
+        "option": "Look-at"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Movario's notes (volume 1)",
+            "id": 14464
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "text": "Take both volumes of Movario's notes to Thaerisk in Taverley.",
+      "when": {
+        "stage": 12,
+        "has": [
+          {
+            "item": "Movario's notes (volume 1)",
+            "id": 14464
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thaerisk-cemphier",
+        "name": "Thaerisk Cemphier",
+        "x": 2909,
+        "y": 3449,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "mcgrubor-axemen",
+      "text": "Kill the two mercenary axemen north of McGrubor's Wood.",
+      "when": {
+        "stage": 14,
+        "near": {
+          "npc": "Mercenary axeman",
+          "radius": 15
+        }
+      },
+      "target": {
+        "npc": "npc/mercenary-axeman",
+        "name": "Mercenary axeman",
+        "x": 2655,
+        "y": 3502,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Mercenary axeman",
+        "id": 8334,
+        "x": 2655,
+        "y": 3502,
+        "z": 0,
+        "count": 2,
+        "ends": "death"
+      }
+    },
+    {
+      "id": "mcgrubor-mage",
+      "text": "Kill the mercenary mage north of McGrubor's Wood.",
+      "when": {
+        "stage": 14,
+        "near": {
+          "npc": "Mercenary mage",
+          "radius": 15
+        }
+      },
+      "target": {
+        "npc": "npc/mercenary-mage",
+        "name": "Mercenary mage",
+        "x": 2657,
+        "y": 3504,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Mercenary mage",
+        "id": 8335,
+        "x": 2657,
+        "y": 3504,
+        "z": 0,
+        "ends": {
+          "stage": 15
+        }
+      }
+    },
+    {
+      "id": "mcgrubor",
+      "text": "No mercenaries in sight north of McGrubor's Wood: talk to Idria and they attack.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2656,
+        "y": 3500,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "near": {
+          "npc": "Mercenary axeman",
+          "radius": 15
+        }
+      }
+    },
+    {
+      "id": "idria",
+      "text": "Talk to Idria north of McGrubor's Wood.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2656,
+        "y": 3500,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "akrisae",
+      "text": "Talk to Akrisae in the White Knights' Castle, ground floor east; take the teleorb.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "npc": "npc/akrisae",
+        "name": "Akrisae",
+        "x": 2990,
+        "y": 3342,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "teleorb",
+      "text": "Use the teleorb on the shady stranger by Draynor Village bank (not the suspicious outsider).",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "npc": "npc/shady-stranger",
+        "name": "Shady stranger",
+        "x": 3085,
+        "y": 3243,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Teleorb"
+      },
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "group",
+      "text": "Return to the group in the castle and watch the spy's interrogation.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "npc": "npc/akrisae",
+        "name": "Akrisae",
+        "x": 2990,
+        "y": 3342,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 19
+      }
+    },
+    {
+      "id": "betty",
+      "text": "Get a snapdragon seed from Thaerisk, then talk to Betty in Port Sarim: give her the seed, make a rose-tinted lens, stand in her doorway, use the lens on the counter and take the enriched seed.",
+      "when": {
+        "stage": 19
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Show Thaerisk the seed, then plant it in the herb patch on the castle's top floor (65 Farming).",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "loc": "loc/herb-patch",
+        "name": "Herb patch",
+        "x": 2962,
+        "y": 3339,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "use": "Enriched snapdragon seed"
+      },
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "recruit1",
+      "text": "Recruit Turael (Burthorpe), Mazchna (Canifis), Duradel (Shilo Village) and Cyrisus (NPC Contact only), then talk to Idria.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2989,
+        "y": 3341,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "harvest",
+      "text": "On the standard spellbook, pick the enriched snapdragon on the castle roof and take it to Thaerisk.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "loc": "loc/herbs",
+        "name": "Herbs",
+        "x": 2962,
+        "y": 3339,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "serum",
+      "text": "Use the enriched snapdragon on the truth serum (65 Herblore), enter the cell and use the super truth serum on the shady stranger.",
+      "when": {
+        "stage": 23
+      },
+      "target": {
+        "npc": "npc/shady-stranger",
+        "name": "Shady stranger",
+        "x": 2989,
+        "y": 3345,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Super truth serum"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "sketch",
+      "text": "Search the drawers in the south-east of the room for charcoal and papyrus; in the cell, use the charcoal on the papyrus as the stranger talks.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2986,
+        "y": 3337,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "sketchidria",
+      "text": "Use the suspect sketch on Idria.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2989,
+        "y": 3341,
+        "z": 0
+      },
+      "action": {
+        "use": "Suspect sketch"
+      },
+      "expect": {
+        "stage": 26
+      }
+    },
+    {
+      "id": "recruit2",
+      "text": "Recruit Ghommal, Harrallak Menarous and Sloane at the Warriors' Guild, then talk to Akrisae.",
+      "when": {
+        "stage": 26
+      },
+      "target": {
+        "npc": "npc/akrisae",
+        "name": "Akrisae",
+        "x": 2990,
+        "y": 3342,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "hazelmere",
+      "text": "Talk to Akrisae for the plan; Hazelmere arrives.",
+      "when": {
+        "stage": 27
+      },
+      "target": {
+        "npc": "npc/akrisae",
+        "name": "Akrisae",
+        "x": 2990,
+        "y": 3342,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 28
+      }
+    },
+    {
+      "id": "tile",
+      "text": "In the Black Knights' Fortress basement (push the secret wall, climb down), cast any charge orb spell on the carved tile.",
+      "when": {
+        "stage": 28
+      },
+      "target": {
+        "loc": "loc/tile",
+        "name": "Tile",
+        "x": 1870,
+        "y": 4237,
+        "z": 0
+      },
+      "action": {
+        "spell": "Charge Water Orb"
+      },
+      "items": [
+        {
+          "item": "Unpowered orb",
+          "id": 567
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 30
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "stage": 29
+      }
+    },
+    {
+      "id": "tile-down",
+      "text": "Search the carved tile to climb down it into the catacombs.",
+      "when": {
+        "stage": 29,
+        "area": [
+          1856,
+          4224,
+          1919,
+          4287,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/tile",
+        "name": "Tile",
+        "x": 1870,
+        "y": 4237,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            1856,
+            4224,
+            1919,
+            4287,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "silif",
+      "text": "In the catacombs take the cell key from the key rack in the Dark Squall's base, free Silif, give him food, a restore potion and a set of elite black armour (from the knights), lead him to the map, then climb the ladder in elite black armour and beat Surok with magic. Use the teleorb Silif gave you on Surok.",
+      "when": {
+        "stage": 29
+      },
+      "target": {
+        "npc": "npc/silif",
+        "name": "Silif",
+        "x": 3046,
+        "y": 10038,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "report",
+      "text": "Talk to the group in the castle.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/akrisae",
+        "name": "Akrisae",
+        "x": 2990,
+        "y": 3342,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 31
+      }
+    },
+    {
+      "id": "squall",
+      "text": "Wear the Dark Squall robes, get the strange teleorb from the Dark Squall's desk and activate it (or open the castle cell door in the robes); in Lucien's camp climb the ice wall by the Chaos Temple and jump to the ledge.",
+      "when": {
+        "stage": 31
+      },
+      "target": {
+        "loc": "loc/ice-wall",
+        "name": "Ice wall",
+        "x": 2942,
+        "y": 3822,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "afterlucien",
+      "text": "Talk to Idria in the castle.",
+      "when": {
+        "stage": 32
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2989,
+        "y": 3341,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 33
+      }
+    },
+    {
+      "id": "movario",
+      "text": "In the Dark Squall robes, talk to Movario, Darve and Juna in the Tears of Guthix cave.",
+      "when": {
+        "stage": 33
+      },
+      "target": {
+        "npc": "npc/movario",
+        "name": "Movario",
+        "x": 3247,
+        "y": 9518,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 34
+      }
+    },
+    {
+      "id": "chasm",
+      "text": "Use a lit sapphire lantern on a light creature and choose \"Into the Chasm\".",
+      "when": {
+        "stage": 34
+      },
+      "target": {
+        "npc": "npc/light-creature",
+        "name": "Light creature",
+        "x": 3224,
+        "y": 9516,
+        "z": 2
+      },
+      "action": {
+        "use": "Sapphire lantern"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "orbs",
+      "text": "Search the skeletal remains for a spade and a hammer and chisel; dig the fire and earth orbs from under the rocks and chip the air and water orbs from the braziers; use each orb on its recess for an elemental key, put the air, water and earth keys in the west, middle and east skull cavities and the fire key in the stone cube, then push the cube.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "loc": "loc/skeletal-remains",
+        "name": "Skeletal remains",
+        "x": 2531,
+        "y": 5880,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 36
+      }
+    },
+    {
+      "id": "temple",
+      "text": "Free the druid spirits with the druid pouch and place the eight dolmens on the stone table.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "loc": "loc/stone-table",
+        "name": "Stone table",
+        "x": 2525,
+        "y": 5795,
+        "z": 0
+      },
+      "action": {
+        "use": "Dolmen"
+      },
+      "expect": {
+        "stage": 37
+      }
+    },
+    {
+      "id": "balance",
+      "text": "Search the mysterious stone and defeat the Balance Elemental; search the stone again.",
+      "when": {
+        "stage": 37
+      },
+      "target": {
+        "loc": "loc/mysterious-stone",
+        "name": "Mysterious stone",
+        "x": 2525,
+        "y": 5768,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 38
+      }
+    },
+    {
+      "id": "jas",
+      "text": "Talk to Movario and listen; Lucien arrives.",
+      "when": {
+        "stage": 38
+      },
+      "target": {
+        "npc": "npc/movario",
+        "name": "Movario",
+        "x": 2525,
+        "y": 5772,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 39
+      }
+    },
+    {
+      "id": "demons",
+      "text": "Kill the two tormented demons with Idria and the Guardians, then talk to Idria.",
+      "when": {
+        "stage": 39
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2524,
+        "y": 5769,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Idria in the White Knights' Castle for the reward, then again for the four 100,000 xp rewards.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/idria",
+        "name": "Idria",
+        "x": 2989,
+        "y": 3341,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "ivy",
+    "thaerisk",
+    "assassins",
+    "launderer",
+    "expert",
+    "pit",
+    "train",
+    "track",
+    "track-go",
+    "table",
+    "door",
+    "levers",
+    "study",
+    "bed",
+    "weights",
+    "notes",
+    "mcgrubor-axemen",
+    "mcgrubor-mage",
+    "mcgrubor",
+    "idria",
+    "akrisae",
+    "teleorb",
+    "group",
+    "betty",
+    "plant",
+    "recruit1",
+    "harvest",
+    "serum",
+    "sketch",
+    "sketchidria",
+    "recruit2",
+    "hazelmere",
+    "tile",
+    "tile-down",
+    "silif",
+    "report",
+    "squall",
+    "afterlucien",
+    "movario",
+    "chasm",
+    "orbs",
+    "temple",
+    "balance",
+    "jas",
+    "demons",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

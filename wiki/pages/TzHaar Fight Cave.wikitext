@@ -1,0 +1,50 @@
+{{Academy note|The Fight Cave as this world's code runs it: 63 waves, alone, ending with [[TzTok-Jad]]. The prize is the [[Fire cape]] (+4 Strength, +11 to every defence, +2 Prayer). Dying is safe, so the only cost of a failed attempt is supplies, and every wave reached pays [[Tokkul]]. Jad practice (paying to fight Jad directly) is switched off in this world.}}
+The '''TzHaar Fight Cave''' is a solo combat minigame under [[TzHaar City]]. You fight waves of TzHaar monsters until you kill TzTok-Jad or leave.
+
+== Why play ==
+* '''Fire cape.''' Killing TzTok-Jad gives the cape: Strength +4, all attack bonuses +1, all defences +11, Prayer +2. It cannot be traded. TzHaar-Mej-Jal will buy one back for 8,000 Tokkul. A fire cape also opens [[Mor Ul Rek]]'s hot vent doors, and one given to TzHaar-Ket-Keh there opens [[The Inferno]].
+* '''Tokkul.''' Leaving or dying after N waves pays N × (N + 1) Tokkul (2 for the first wave, 4 more for the second, and so on: 3,906 after 62); killing TzTok-Jad pays 4,000 more, 8,032 in all, with the cape. Tokkul is spent in TzHaar City's shops (TzHaar-Hur-Tel's equipment, TzHaar-Hur-Lek's ores and gems, TzHaar-Mej-Roh's runes).
+* '''Safe deaths.''' The cave is a safe zone: you keep your items when you die.
+
+== Getting there ==
+# Go to the cave entrance in the Karamja Volcano dungeon; Enter takes you into TzHaar City.
+# Walk to the Fight Cave entrance by TzHaar-Mej-Jal (about 2440, 5168) and Enter. You cannot bring a familiar ("No Kimit-Zil in the cave!"), and cannons and random events are off inside.
+# Leaving through the cave exit, dying or winning puts you back outside at 2438, 5169.
+
+== How it works ==
+* '''The first wave.''' On Express a run starts at wave 31, the first with a Ket-Zek, and TzHaar-Mej-Jal tells you so ("Here the fight starts at wave 31 of 63."); on Normal it starts at wave 1. The Fire cape and the Tokkul are counted by the wave you reach, as for a full run.
+* After you enter, the first wave appears 16 ticks later; each later wave appears 9 ticks after the last monster of the previous one dies.
+* Every monster is aggressive toward you and only you; the cave is multi-combat.
+* '''Logging out''': the first logout request is held until the current wave ends, then the game pauses and you are logged out. If you log out sooner, you repeat the wave when you return.
+* '''Protection prayers block completely.''' A cave monster's hit of a style you are praying against does 0 damage, Jad included.
+
+=== The monsters ===
+{| class="wikitable"
+! Monster !! Level !! Hitpoints !! Style and behaviour
+|-
+| Tz-Kih || 22 || 10 || Melee, up to 4; each hit also drains its damage + 1 Prayer, even a 0.
+|-
+| Tz-Kek || 45 || 20 || Melee, up to 7; hitting it with melee hurts you for 1, through prayer. Splits into two level 22 Tz-Kek (up to 4) when it dies.
+|-
+| Tok-Xil || 90 || 40 || Ranged, up to 13; melee 40% of the time when next to you.
+|-
+| Yt-MejKot || 180 || 80 || Melee, up to 25. When it is next to you and it or a monster beside it is below half health, it heals that one up to 10 in place of a swing, at most every other swing.
+|-
+| Ket-Zek || 360 || 160 || Magic, up to 49; melee 40% of the time when next to you.
+|-
+| TzTok-Jad || 702 || 250 || Up to 97. Chooses Ranged or Magic at random every attack (8-tick attack speed); melee 40% of the time when next to you. His ranged and magic land 4 ticks after his animation starts, wherever you stand, and your prayer counts when they land: switch on seeing the animation. His melee lands at once.
+|-
+| Yt-HurKot || 108 || 60 || Up to 14. Jad's healers: four appear once Jad is below half health and each heals him 5 a swing. One you hit turns on you for good. Killed while Jad is back above half, they come again when he next drops below it.
+|}
+Every monster but Jad attacks every 4 ticks.
+
+=== The waves ===
+Waves are built from the monsters' weights (Tz-Kih 1, Tz-Kek 3, Tok-Xil 7, Yt-MejKot 15, Ket-Zek 31, Jad 63): each wave's number is split into the largest monsters that fit, so wave 3 is the first Tz-Kek, wave 7 the first Tok-Xil, wave 15 the first Yt-MejKot, wave 31 the first Ket-Zek, and wave 63 is TzTok-Jad alone. There are five spawn points (north-west, centre, south-west, south-east, south), visited in a fixed cycle that a run enters at a random place: each wave's strongest monster takes the next point after the last wave's, and the rest the points after it. TzTok-Jad comes in where wave 3's Tz-Kek did.
+
+== Tips ==
+* Bring Prayer potions and food, and switch protection prayers to the monster that is hitting you: the right prayer makes its hits 0, so fighting from range with Protect from Magic or Missiles up takes most of the damage away.
+* Kill Tz-Kih first on mixed waves; their hits drain the Prayer you depend on. Do not melee Tz-Kek if your hits are big.
+* At Jad, watch his animation each attack and switch between Protect from Magic and Protect from Missiles; stay out of melee range so he never uses melee. When he drops below half, hit each healer once to draw it off him.
+* You can leave at any time through the exit and keep the Tokkul earned so far.
+
+[[Category:Academy pages]] [[Category:Minigames]]

@@ -1,0 +1,697 @@
+chamber -48 -40 55 ffffffff ffffffff
+chamber -47 -40 55 ffffffff ffffffff
+chamber -46 -40 55 ffffffff ffffffff
+chamber -45 -40 55 ffffffff ffffffff
+chamber -44 -40 55 ffffffff ffffffff
+chamber -43 -40 55 ffffffff ffffffff
+chamber -42 -40 55 ffffffff ffffffff
+chamber -41 -40 55 ffffffff ffffffff
+chamber -40 -40 55 ffffffff ffffffff
+chamber -39 -40 55 ffffffff ffffffff
+chamber -38 -40 55 ffffffff ffffffff
+chamber -37 -40 55 ffffffff ffffffff
+chamber -36 -40 55 ffffffff ffffffff
+chamber -35 -40 55 ffffffff ffffffff
+chamber -34 -40 55 ffffffff ffffffff
+chamber -33 -40 55 ffffffff ffffffff
+chamber -32 -40 55 ffffffff ffffffff
+chamber -31 -40 55 ffffffff ffffffff
+chamber -30 -40 55 ffffffff ffffffff
+chamber -29 -40 55 ffffffff ffffffff
+chamber -28 -40 55 ffffffff ffffffff
+chamber -27 -40 55 ffffffff ffffffff
+chamber -26 -40 55 ffffffff ffffffff
+chamber -25 -40 55 ffffffff ffffffff
+chamber -24 -40 55 ffffffff ffffffff
+chamber -23 -40 55 ffffffff ffffffff
+chamber -22 -40 55 ffffffff ffffffff
+chamber -21 -40 55 ffffffff ffffffff
+chamber -20 -40 55 ffffffff ffffffff
+chamber -19 -40 55 ffffffff ffffffff
+chamber -18 -40 55 ffffffff ffffffff
+chamber -17 -40 55 ffffffff ffffffff
+chamber -16 -40 55 ffffffff ffffffff
+chamber -15 -40 55 ffffffff ffffffff
+chamber -14 -40 55 ffffffff ffffffff
+chamber -13 -40 55 ffffffff ffffffff
+chamber -12 -40 55 ffffffff ffffffff
+chamber -11 -40 55 ffffffff ffffffff
+chamber -10 -40 55 ffffffff ffffffff
+chamber -9 -40 -11 ffffffff ffffffff
+chamber -9 -10 53 200000 0
+chamber -9 54 55 ffffffff ffffffff
+chamber -8 -40 -11 ffffffff ffffffff
+chamber -8 -10 53 200000 0
+chamber -8 54 55 ffffffff ffffffff
+chamber -7 -40 -11 ffffffff ffffffff
+chamber -7 -10 53 200000 0
+chamber -7 54 55 ffffffff ffffffff
+chamber -6 -40 -11 ffffffff ffffffff
+chamber -6 -10 6 200000 0
+chamber -6 7 14 220100 20100
+chamber -6 15 53 200000 0
+chamber -6 54 55 ffffffff ffffffff
+chamber -5 -40 -11 ffffffff ffffffff
+chamber -5 -10 6 200000 0
+chamber -5 7 7 220100 20100
+chamber -5 8 8 200804 804
+chamber -5 9 12 201008 1008
+chamber -5 13 13 202010 2010
+chamber -5 14 14 220100 20100
+chamber -5 15 53 200000 0
+chamber -5 54 55 ffffffff ffffffff
+chamber -4 -40 -11 ffffffff ffffffff
+chamber -4 -10 6 200000 0
+chamber -4 7 7 220100 20100
+chamber -4 8 8 200402 402
+chamber -4 9 9 3c1e0 3c1e0
+chamber -4 10 11 30180 30180
+chamber -4 12 12 30783 30783
+chamber -4 13 13 204020 4020
+chamber -4 14 14 220100 20100
+chamber -4 15 53 200000 0
+chamber -4 54 55 ffffffff ffffffff
+chamber -3 -40 -11 ffffffff ffffffff
+chamber -3 -10 6 200000 0
+chamber -3 7 7 220100 20100
+chamber -3 8 8 200402 402
+chamber -3 9 9 24120 24120
+chamber -3 10 11 20100 20100
+chamber -3 12 12 20502 20502
+chamber -3 13 13 204020 4020
+chamber -3 14 14 220100 20100
+chamber -3 15 53 200000 0
+chamber -3 54 55 ffffffff ffffffff
+chamber -2 -40 -11 ffffffff ffffffff
+chamber -2 -10 -3 200000 0
+chamber -2 -2 7 220100 20100
+chamber -2 8 8 200402 402
+chamber -2 9 9 24120 24120
+chamber -2 10 11 20100 20100
+chamber -2 12 12 20502 20502
+chamber -2 13 13 204020 4020
+chamber -2 14 20 220100 20100
+chamber -2 21 53 200000 0
+chamber -2 54 55 ffffffff ffffffff
+chamber -1 -40 -11 ffffffff ffffffff
+chamber -1 -10 -3 200000 0
+chamber -1 -2 -2 220100 20100
+chamber -1 -1 -1 200804 804
+chamber -1 0 0 1008 1008
+chamber -1 1 7 201008 1008
+chamber -1 8 13 20100 20100
+chamber -1 14 18 201008 1008
+chamber -1 19 19 202010 2010
+chamber -1 20 20 220100 20100
+chamber -1 21 53 200000 0
+chamber -1 54 55 ffffffff ffffffff
+chamber 0 -40 -11 ffffffff ffffffff
+chamber 0 -10 -3 200000 0
+chamber 0 -2 -2 220100 20100
+chamber 0 -1 -1 402 402
+chamber 0 0 0 1c0e0 1c0e0
+chamber 0 1 7 10080 10080
+chamber 0 14 17 10080 10080
+chamber 0 18 18 10683 10683
+chamber 0 19 19 204020 4020
+chamber 0 20 20 220100 20100
+chamber 0 21 53 200000 0
+chamber 0 54 55 ffffffff ffffffff
+chamber 1 -40 -11 ffffffff ffffffff
+chamber 1 -10 -3 200000 0
+chamber 1 -2 -2 220100 20100
+chamber 1 -1 -1 200402 402
+chamber 1 0 0 4020 4020
+chamber 1 18 18 402 402
+chamber 1 19 19 204020 4020
+chamber 1 20 20 220100 20100
+chamber 1 21 53 200000 0
+chamber 1 54 55 ffffffff ffffffff
+chamber 2 -40 -11 ffffffff ffffffff
+chamber 2 -10 -3 200000 0
+chamber 2 -2 -2 220100 20100
+chamber 2 -1 -1 200402 402
+chamber 2 0 0 4020 4020
+chamber 2 18 18 402 402
+chamber 2 19 19 204020 4020
+chamber 2 20 20 220100 20100
+chamber 2 21 53 200000 0
+chamber 2 54 55 ffffffff ffffffff
+chamber 3 -40 -11 ffffffff ffffffff
+chamber 3 -10 -3 200000 0
+chamber 3 -2 -2 220100 20100
+chamber 3 -1 -1 200402 402
+chamber 3 0 0 4020 4020
+chamber 3 18 18 402 402
+chamber 3 19 19 204020 4020
+chamber 3 20 20 220100 20100
+chamber 3 21 53 200000 0
+chamber 3 54 55 ffffffff ffffffff
+chamber 4 -40 -11 ffffffff ffffffff
+chamber 4 -10 -3 200000 0
+chamber 4 -2 -2 220100 20100
+chamber 4 -1 -1 200402 402
+chamber 4 0 0 4020 4020
+chamber 4 18 18 402 402
+chamber 4 19 19 204020 4020
+chamber 4 20 20 220100 20100
+chamber 4 21 53 200000 0
+chamber 4 54 55 ffffffff ffffffff
+chamber 5 -40 -11 ffffffff ffffffff
+chamber 5 -10 -3 200000 0
+chamber 5 -2 -2 220100 20100
+chamber 5 -1 -1 200402 402
+chamber 5 0 0 4020 4020
+chamber 5 18 18 402 402
+chamber 5 19 19 204020 4020
+chamber 5 20 20 220100 20100
+chamber 5 21 53 200000 0
+chamber 5 54 55 ffffffff ffffffff
+chamber 6 -40 -11 ffffffff ffffffff
+chamber 6 -10 -3 200000 0
+chamber 6 -2 -2 220100 20100
+chamber 6 -1 -1 200402 402
+chamber 6 0 0 4020 4020
+chamber 6 18 18 402 402
+chamber 6 19 19 204020 4020
+chamber 6 20 20 220100 20100
+chamber 6 21 53 200000 0
+chamber 6 54 55 ffffffff ffffffff
+chamber 7 -40 -11 ffffffff ffffffff
+chamber 7 -10 -3 200000 0
+chamber 7 -2 -2 220100 20100
+chamber 7 -1 -1 200402 402
+chamber 7 0 0 4020 4020
+chamber 7 18 18 402 402
+chamber 7 19 19 204020 4020
+chamber 7 20 20 220100 20100
+chamber 7 21 53 200000 0
+chamber 7 54 55 ffffffff ffffffff
+chamber 8 -40 -11 ffffffff ffffffff
+chamber 8 -10 -3 200000 0
+chamber 8 -2 -2 220100 20100
+chamber 8 -1 -1 200402 402
+chamber 8 0 0 4020 4020
+chamber 8 18 18 402 402
+chamber 8 19 19 204020 4020
+chamber 8 20 20 220100 20100
+chamber 8 21 53 200000 0
+chamber 8 54 55 ffffffff ffffffff
+chamber 9 -40 -11 ffffffff ffffffff
+chamber 9 -10 -3 200000 0
+chamber 9 -2 -2 220100 20100
+chamber 9 -1 -1 200402 402
+chamber 9 0 0 4020 4020
+chamber 9 18 18 402 402
+chamber 9 19 19 204020 4020
+chamber 9 20 20 220100 20100
+chamber 9 21 53 200000 0
+chamber 9 54 55 ffffffff ffffffff
+chamber 10 -40 -11 ffffffff ffffffff
+chamber 10 -10 -3 200000 0
+chamber 10 -2 -2 220100 20100
+chamber 10 -1 -1 200402 402
+chamber 10 0 0 4020 4020
+chamber 10 18 18 402 402
+chamber 10 19 19 204020 4020
+chamber 10 20 20 220100 20100
+chamber 10 21 53 200000 0
+chamber 10 54 55 ffffffff ffffffff
+chamber 11 -40 -11 ffffffff ffffffff
+chamber 11 -10 -3 200000 0
+chamber 11 -2 -2 220100 20100
+chamber 11 -1 -1 200402 402
+chamber 11 0 0 4020 4020
+chamber 11 18 18 402 402
+chamber 11 19 19 204020 4020
+chamber 11 20 20 220100 20100
+chamber 11 21 53 200000 0
+chamber 11 54 55 ffffffff ffffffff
+chamber 12 -40 -11 ffffffff ffffffff
+chamber 12 -10 -3 200000 0
+chamber 12 -2 -2 220100 20100
+chamber 12 -1 -1 200402 402
+chamber 12 0 0 4020 4020
+chamber 12 18 18 402 402
+chamber 12 19 19 204020 4020
+chamber 12 20 20 220100 20100
+chamber 12 21 53 200000 0
+chamber 12 54 55 ffffffff ffffffff
+chamber 13 -40 -11 ffffffff ffffffff
+chamber 13 -10 -3 200000 0
+chamber 13 -2 -2 220100 20100
+chamber 13 -1 -1 200402 402
+chamber 13 0 0 4020 4020
+chamber 13 18 18 402 402
+chamber 13 19 19 204020 4020
+chamber 13 20 20 220100 20100
+chamber 13 21 53 200000 0
+chamber 13 54 55 ffffffff ffffffff
+chamber 14 -40 -11 ffffffff ffffffff
+chamber 14 -10 -3 200000 0
+chamber 14 -2 -2 220100 20100
+chamber 14 -1 -1 200402 402
+chamber 14 0 0 4020 4020
+chamber 14 18 18 402 402
+chamber 14 19 19 204020 4020
+chamber 14 20 20 220100 20100
+chamber 14 21 53 200000 0
+chamber 14 54 55 ffffffff ffffffff
+chamber 15 -40 -11 ffffffff ffffffff
+chamber 15 -10 -3 200000 0
+chamber 15 -2 -2 220100 20100
+chamber 15 -1 -1 200402 402
+chamber 15 0 0 4020 4020
+chamber 15 18 18 402 402
+chamber 15 19 19 204020 4020
+chamber 15 20 20 220100 20100
+chamber 15 21 53 200000 0
+chamber 15 54 55 ffffffff ffffffff
+chamber 16 -40 -11 ffffffff ffffffff
+chamber 16 -10 -3 200000 0
+chamber 16 -2 -2 220100 20100
+chamber 16 -1 -1 200402 402
+chamber 16 0 0 4020 4020
+chamber 16 18 18 402 402
+chamber 16 19 19 204020 4020
+chamber 16 20 20 220100 20100
+chamber 16 21 53 200000 0
+chamber 16 54 55 ffffffff ffffffff
+chamber 17 -40 -11 ffffffff ffffffff
+chamber 17 -10 -3 200000 0
+chamber 17 -2 -2 220100 20100
+chamber 17 -1 -1 200402 402
+chamber 17 0 0 4020 4020
+chamber 17 18 18 402 402
+chamber 17 19 19 204020 4020
+chamber 17 20 20 220100 20100
+chamber 17 21 53 200000 0
+chamber 17 54 55 ffffffff ffffffff
+chamber 18 -40 -11 ffffffff ffffffff
+chamber 18 -10 -3 200000 0
+chamber 18 -2 -2 220100 20100
+chamber 18 -1 -1 200402 402
+chamber 18 0 0 7038 7038
+chamber 18 1 17 1008 1008
+chamber 18 18 18 1c0e 1c0e
+chamber 18 19 19 204020 4020
+chamber 18 20 20 220100 20100
+chamber 18 21 53 200000 0
+chamber 18 54 55 ffffffff ffffffff
+chamber 19 -40 -11 ffffffff ffffffff
+chamber 19 -10 -3 200000 0
+chamber 19 -2 -2 220100 20100
+chamber 19 -1 -1 200201 201
+chamber 19 0 4 210080 10080
+chamber 19 5 5 210482 10482
+chamber 19 6 6 341a0 341a0
+chamber 19 7 7 10080 10080
+chamber 19 8 8 30582 30582
+chamber 19 9 9 2140a0 140a0
+chamber 19 10 18 210080 10080
+chamber 19 19 19 208040 8040
+chamber 19 20 20 220100 20100
+chamber 19 21 53 200000 0
+chamber 19 54 55 ffffffff ffffffff
+chamber 20 -40 -11 ffffffff ffffffff
+chamber 20 -10 -3 200000 0
+chamber 20 -2 -2 220100 20100
+chamber 20 -1 -1 200000 0
+chamber 20 0 0 200804 804
+chamber 20 1 4 201008 1008
+chamber 20 5 5 20140a 140a
+chamber 20 6 6 4020 4020
+chamber 20 8 8 402 402
+chamber 20 9 9 205028 5028
+chamber 20 10 13 201008 1008
+chamber 20 14 14 202010 2010
+chamber 20 15 15 200000 0
+chamber 20 16 20 220100 20100
+chamber 20 21 53 200000 0
+chamber 20 54 55 ffffffff ffffffff
+chamber 21 -40 -11 ffffffff ffffffff
+chamber 21 -10 -3 200000 0
+chamber 21 -2 -2 220100 20100
+chamber 21 -1 -1 200000 0
+chamber 21 0 0 402 402
+chamber 21 1 1 21c0e0 1c0e0
+chamber 21 2 3 210080 10080
+chamber 21 4 5 10080 10080
+chamber 21 9 12 10080 10080
+chamber 21 13 13 10683 10683
+chamber 21 14 14 204020 4020
+chamber 21 15 15 200000 0
+chamber 21 16 16 220100 20100
+chamber 21 17 53 200000 0
+chamber 21 54 55 ffffffff ffffffff
+chamber 22 -40 -11 ffffffff ffffffff
+chamber 22 -10 -3 200000 0
+chamber 22 -2 -2 220100 20100
+chamber 22 -1 -1 200000 0
+chamber 22 0 0 200402 402
+chamber 22 1 1 204020 4020
+chamber 22 2 2 200000 0
+chamber 22 3 3 220100 20100
+chamber 22 4 5 200000 0
+chamber 22 13 13 402 402
+chamber 22 14 14 204020 4020
+chamber 22 15 15 200000 0
+chamber 22 16 16 220100 20100
+chamber 22 17 53 200000 0
+chamber 22 54 55 ffffffff ffffffff
+chamber 23 -40 -11 ffffffff ffffffff
+chamber 23 -10 -3 200000 0
+chamber 23 -2 -2 220100 20100
+chamber 23 -1 -1 200000 0
+chamber 23 0 0 200402 402
+chamber 23 1 1 206030 6030
+chamber 23 2 6 200000 0
+chamber 23 14 14 20100 20100
+chamber 23 15 15 202010 2010
+chamber 23 16 17 220100 20100
+chamber 23 18 53 200000 0
+chamber 23 54 55 ffffffff ffffffff
+chamber 24 -40 -11 ffffffff ffffffff
+chamber 24 -10 -3 200000 0
+chamber 24 -2 -1 220100 20100
+chamber 24 0 0 200201 201
+chamber 24 1 1 220100 20100
+chamber 24 2 4 200000 0
+chamber 24 5 6 220100 20100
+chamber 24 7 7 200000 0
+chamber 24 14 14 201 201
+chamber 24 15 15 20100 20100
+chamber 24 16 16 202010 2010
+chamber 24 17 18 220100 20100
+chamber 24 19 53 200000 0
+chamber 24 54 55 ffffffff ffffffff
+chamber 25 -40 -11 ffffffff ffffffff
+chamber 25 -10 -2 200000 0
+chamber 25 -1 -1 220100 20100
+chamber 25 0 0 200000 0
+chamber 25 1 1 200402 402
+chamber 25 2 2 204020 4020
+chamber 25 3 4 200000 0
+chamber 25 5 6 220100 20100
+chamber 25 7 7 200000 0
+chamber 25 15 15 201 201
+chamber 25 16 16 20100 20100
+chamber 25 17 17 202010 2010
+chamber 25 18 18 220100 20100
+chamber 25 19 53 200000 0
+chamber 25 54 55 ffffffff ffffffff
+chamber 26 -40 -11 ffffffff ffffffff
+chamber 26 -10 -2 200000 0
+chamber 26 -1 -1 220100 20100
+chamber 26 0 0 200000 0
+chamber 26 1 1 200402 402
+chamber 26 2 2 204020 4020
+chamber 26 3 8 200000 0
+chamber 26 16 16 20703 20703
+chamber 26 17 17 204020 4020
+chamber 26 18 18 220100 20100
+chamber 26 19 53 200000 0
+chamber 26 54 55 ffffffff ffffffff
+chamber 27 -40 -11 ffffffff ffffffff
+chamber 27 -10 -2 200000 0
+chamber 27 -1 -1 220100 20100
+chamber 27 0 0 200000 0
+chamber 27 1 1 200402 402
+chamber 27 2 2 206030 6030
+chamber 27 3 5 200000 0
+chamber 27 6 7 220100 20100
+chamber 27 8 9 200000 0
+chamber 27 16 16 402 402
+chamber 27 17 17 204020 4020
+chamber 27 18 18 220100 20100
+chamber 27 19 53 200000 0
+chamber 27 54 55 ffffffff ffffffff
+chamber 28 -40 -11 ffffffff ffffffff
+chamber 28 -10 -2 200000 0
+chamber 28 -1 0 220100 20100
+chamber 28 1 1 200201 201
+chamber 28 2 2 20100 20100
+chamber 28 3 5 200000 0
+chamber 28 6 7 220100 20100
+chamber 28 8 11 200000 0
+chamber 28 16 16 402 402
+chamber 28 17 17 204020 4020
+chamber 28 18 18 220100 20100
+chamber 28 19 53 200000 0
+chamber 28 54 55 ffffffff ffffffff
+chamber 29 -40 -11 ffffffff ffffffff
+chamber 29 -10 -1 200000 0
+chamber 29 0 0 220100 20100
+chamber 29 1 1 200000 0
+chamber 29 2 2 200402 402
+chamber 29 3 3 204020 4020
+chamber 29 4 8 200000 0
+chamber 29 9 10 220100 20100
+chamber 29 11 12 200000 0
+chamber 29 16 16 402 402
+chamber 29 17 17 204020 4020
+chamber 29 18 18 220100 20100
+chamber 29 19 53 200000 0
+chamber 29 54 55 ffffffff ffffffff
+chamber 30 -40 -11 ffffffff ffffffff
+chamber 30 -10 -1 200000 0
+chamber 30 0 0 220100 20100
+chamber 30 1 1 200000 0
+chamber 30 2 2 200402 402
+chamber 30 3 3 204020 4020
+chamber 30 4 8 200000 0
+chamber 30 9 10 220100 20100
+chamber 30 11 14 200000 0
+chamber 30 16 16 402 402
+chamber 30 17 17 204020 4020
+chamber 30 18 18 220100 20100
+chamber 30 19 53 200000 0
+chamber 30 54 55 ffffffff ffffffff
+chamber 31 -40 -11 ffffffff ffffffff
+chamber 31 -10 -1 200000 0
+chamber 31 0 0 220100 20100
+chamber 31 1 1 200000 0
+chamber 31 2 2 200402 402
+chamber 31 3 3 204020 4020
+chamber 31 4 11 200000 0
+chamber 31 12 12 220100 20100
+chamber 31 13 15 200000 0
+chamber 31 16 16 20502 20502
+chamber 31 17 17 204020 4020
+chamber 31 18 18 220100 20100
+chamber 31 19 53 200000 0
+chamber 31 54 55 ffffffff ffffffff
+chamber 32 -40 -11 ffffffff ffffffff
+chamber 32 -10 -1 200000 0
+chamber 32 0 0 220100 20100
+chamber 32 1 1 200000 0
+chamber 32 2 2 200402 402
+chamber 32 3 3 204020 4020
+chamber 32 4 15 200000 0
+chamber 32 16 16 200402 402
+chamber 32 17 17 204020 4020
+chamber 32 18 18 220100 20100
+chamber 32 19 53 200000 0
+chamber 32 54 55 ffffffff ffffffff
+chamber 33 -40 -11 ffffffff ffffffff
+chamber 33 -10 -1 200000 0
+chamber 33 0 0 220100 20100
+chamber 33 1 1 200000 0
+chamber 33 2 2 200402 402
+chamber 33 3 3 204020 4020
+chamber 33 4 11 200000 0
+chamber 33 12 13 220100 20100
+chamber 33 14 14 200000 0
+chamber 33 15 19 220100 20100
+chamber 33 20 53 200000 0
+chamber 33 54 55 ffffffff ffffffff
+chamber 34 -40 -11 ffffffff ffffffff
+chamber 34 -10 -1 200000 0
+chamber 34 0 0 220100 20100
+chamber 34 1 1 200000 0
+chamber 34 2 2 200402 402
+chamber 34 3 3 7038 7038
+chamber 34 4 11 200000 0
+chamber 34 12 13 220100 20100
+chamber 34 14 14 200000 0
+chamber 34 15 19 220100 20100
+chamber 34 20 53 200000 0
+chamber 34 54 55 ffffffff ffffffff
+chamber 35 -40 -11 ffffffff ffffffff
+chamber 35 -10 -1 200000 0
+chamber 35 0 1 220100 20100
+chamber 35 2 2 200201 201
+chamber 35 3 3 210080 10080
+chamber 35 4 4 20100 20100
+chamber 35 5 5 203018 3018
+chamber 35 6 14 200000 0
+chamber 35 15 19 220100 20100
+chamber 35 20 53 200000 0
+chamber 35 54 55 ffffffff ffffffff
+chamber 36 -40 -11 ffffffff ffffffff
+chamber 36 -10 0 200000 0
+chamber 36 1 2 220100 20100
+chamber 36 3 3 200000 0
+chamber 36 4 4 200201 201
+chamber 36 5 5 210080 10080
+chamber 36 6 6 220100 20100
+chamber 36 7 7 203018 3018
+chamber 36 8 15 200000 0
+chamber 36 16 16 200c06 c06
+chamber 36 17 17 204020 4020
+chamber 36 18 18 220100 20100
+chamber 36 19 53 200000 0
+chamber 36 54 55 ffffffff ffffffff
+chamber 37 -40 -11 ffffffff ffffffff
+chamber 37 -10 1 200000 0
+chamber 37 2 4 220100 20100
+chamber 37 5 5 200000 0
+chamber 37 6 6 200201 201
+chamber 37 7 7 210080 10080
+chamber 37 8 8 220100 20100
+chamber 37 9 14 200000 0
+chamber 37 15 15 200804 804
+chamber 37 16 16 20100 20100
+chamber 37 17 17 208040 8040
+chamber 37 18 18 220100 20100
+chamber 37 19 53 200000 0
+chamber 37 54 55 ffffffff ffffffff
+chamber 38 -40 -11 ffffffff ffffffff
+chamber 38 -10 3 200000 0
+chamber 38 4 6 220100 20100
+chamber 38 7 7 200000 0
+chamber 38 8 8 200402 402
+chamber 38 9 9 206030 6030
+chamber 38 10 14 200000 0
+chamber 38 15 15 20100 20100
+chamber 38 16 16 208040 8040
+chamber 38 17 18 220100 20100
+chamber 38 19 53 200000 0
+chamber 38 54 55 ffffffff ffffffff
+chamber 39 -40 -11 ffffffff ffffffff
+chamber 39 -10 5 200000 0
+chamber 39 6 7 220100 20100
+chamber 39 8 8 200201 201
+chamber 39 9 9 20100 20100
+chamber 39 10 10 3018 3018
+chamber 39 11 13 200000 0
+chamber 39 14 14 1c0e 1c0e
+chamber 39 15 15 204020 4020
+chamber 39 16 17 220100 20100
+chamber 39 18 53 200000 0
+chamber 39 54 55 ffffffff ffffffff
+chamber 40 -40 -11 ffffffff ffffffff
+chamber 40 -10 6 200000 0
+chamber 40 7 8 220100 20100
+chamber 40 9 9 200201 201
+chamber 40 10 10 210080 10080
+chamber 40 11 11 20100 20100
+chamber 40 12 12 381c 381c
+chamber 40 13 13 20100 20100
+chamber 40 14 14 210080 10080
+chamber 40 15 15 208040 8040
+chamber 40 16 16 220100 20100
+chamber 40 17 53 200000 0
+chamber 40 54 55 ffffffff ffffffff
+chamber 41 -40 -11 ffffffff ffffffff
+chamber 41 -10 7 200000 0
+chamber 41 8 9 220100 20100
+chamber 41 10 10 200000 0
+chamber 41 11 11 200201 201
+chamber 41 12 12 210080 10080
+chamber 41 13 13 208040 8040
+chamber 41 14 16 220100 20100
+chamber 41 17 53 200000 0
+chamber 41 54 55 ffffffff ffffffff
+chamber 42 -40 -11 ffffffff ffffffff
+chamber 42 -10 8 200000 0
+chamber 42 9 14 220100 20100
+chamber 42 15 53 200000 0
+chamber 42 54 55 ffffffff ffffffff
+chamber 43 -40 -11 ffffffff ffffffff
+chamber 43 -10 53 200000 0
+chamber 43 54 55 ffffffff ffffffff
+chamber 44 -40 -11 ffffffff ffffffff
+chamber 44 -10 53 200000 0
+chamber 44 54 55 ffffffff ffffffff
+chamber 45 -40 -11 ffffffff ffffffff
+chamber 45 -10 53 200000 0
+chamber 45 54 55 ffffffff ffffffff
+chamber 46 -40 -11 ffffffff ffffffff
+chamber 46 -10 53 200000 0
+chamber 46 54 55 ffffffff ffffffff
+chamber 47 -40 -11 ffffffff ffffffff
+chamber 47 -10 53 200000 0
+chamber 47 54 55 ffffffff ffffffff
+item 145 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_attack(3)
+item 157 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_strength(3)
+item 163 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_defence(3)
+item 229 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Vial
+item 385 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Shark
+item 2434 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Prayer_potion(4)
+item 3024 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_restore(4)
+item 3144 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Cooked_karambwan
+item 4151 3 4 0 0 0 1 -1 -1 0 0 -1 70 0 0 0 0 0 0 0 82 0 0 0 0 0 0 0 0 0 82 0 0 0 Abyssal_whip
+item 6570 1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 1 1 1 1 1 11 11 11 11 11 11 4 2 0 0 Fire_cape
+item 6585 2 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 10 10 10 10 10 15 15 15 15 15 15 8 5 0 0 Amulet_of_fury
+item 6685 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Saradomin_brew(4)
+item 6737 12 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 4 0 0 0 Berserker_ring
+item 7462 9 4 0 0 0 2 -1 -1 0 0 -1 0 41 0 0 0 0 0 12 12 12 6 12 12 12 12 6 12 6 12 0 0 0 Gloves
+item 8850 5 4 0 0 0 2 -1 -1 0 0 -1 40 40 0 0 0 0 0 20 19 18 -3 -2 20 19 18 -3 -2 8 5 0 0 0 Rune_defender
+item 10828 0 4 0 0 0 2 -1 -1 0 0 -1 0 55 0 0 0 0 0 0 0 0 0 0 31 29 34 3 30 8 3 3 0 0 Helm_of_neitiznot
+item 11696 3 6 1 0 0 1 -1 -1 0 0 -1 75 0 0 0 0 0 0 0 132 80 0 0 0 0 0 0 0 0 132 8 0 0 Bandos_godsword
+item 11724 4 4 0 0 0 2 -1 -1 0 0 -1 0 65 0 0 0 0 0 0 0 0 -15 -10 98 93 105 -6 133 52 4 1 0 0 Bandos_chestplate
+item 11726 7 4 0 0 0 2 -1 -1 0 0 -1 0 65 0 0 0 0 0 0 0 0 -21 -7 71 63 66 -4 93 25 2 1 0 0 Bandos_tassets
+item 11732 10 4 0 0 0 2 -1 -1 0 0 -1 0 60 0 0 0 0 0 0 0 0 -3 -1 16 17 18 0 0 15 4 0 0 0 Dragon_boots
+F 6247 98 114 117 99 4151 3 1 40 17 | 19928 8036 37 44 0 74851 67081 81576 43264 43264 9718 27 26 32
+F 6248 89 92 111 99 11696 0 1 70 26,17 | 25623 6162 45 53 0 15996 1240 8576 46428 46428 10502 15 1 14
+F 6250 117 107 85 99 4151 2 1 120 19 | 23688 10062 35 41 0 8066 740 10176 31772 31772 8858 12 1 17
+F 6252 98 93 90 99 4151 3 1 130 17 | 19928 10842 30 36 0 8806 11766 5696 34138 34138 9030 10 16 10
+F 6247 99 106 90 99 4151 2 1 300 17 | 20304 50676 35 41 0 74851 67081 81576 33462 33462 8944 27 26 32
+F 6248 81 91 95 99 4151 3 1 120 26,18 | 19740 10062 36 42 0 15996 1240 8576 43602 43602 9718 15 1 14
+F 6250 105 87 92 99 11696 1 1 94 26,18 | 29346 8034 44 52 0 8066 740 10176 39114 39114 9879 12 1 17
+F 6252 118 81 93 99 4151 3 1 130 17 | 23688 10842 27 31 0 8806 11766 5696 35152 35152 9116 10 16 10
+F 6247 95 105 103 99 11696 3 1 300 17 | 22557 50676 42 50 0 74851 67081 81576 36252 36252 9701 27 26 32
+F 6248 89 113 104 99 11696 1 1 95 26,17 | 24966 8112 55 66 0 15996 1240 8576 43884 43884 10324 15 1 14
+F 6250 118 113 108 99 11696 3 1 120 26 | 32631 10062 54 64 0 8066 740 10176 46428 46428 10502 12 1 17
+F 6252 97 103 93 99 4151 2 1 82 26,17 | 23500 7098 41 49 0 8806 11766 5696 42250 42250 9632 10 16 10
+F 6247 91 104 87 99 11696 1 1 91 18 | 21681 16400 43 51 0 74851 67081 81576 30210 30210 9167 27 26 32
+F 6248 92 91 104 99 4151 2 1 120 26,17 | 22372 10062 36 42 0 15996 1240 8576 46982 46982 9976 15 1 14
+F 6250 95 93 114 99 4151 2 1 120 26,19 | 23124 10062 37 44 0 8066 740 10176 51038 51038 10320 12 1 17
+F 6252 112 96 115 99 11696 0 1 130 17 | 26937 10842 39 46 0 8806 11766 5696 39114 39114 9879 10 16 10
+F 6247 107 95 105 99 11696 0 1 300 26 | 30441 50676 46 55 0 74851 67081 81576 44202 44202 10324 27 26 32
+F 6248 109 103 106 99 4151 2 1 88 - | 22184 7566 34 40 0 15996 1240 8576 38870 38870 9374 15 1 14
+F 6250 90 104 82 99 11696 3 1 57 18 | 21462 5148 41 49 0 8066 740 10176 29574 29574 9078 12 1 17
+F 6252 94 90 82 99 4151 0 1 130 - | 19740 10842 29 34 0 8806 11766 5696 30420 30420 8686 10 16 10
+F 6247 103 97 118 99 4151 3 1 300 26,19 | 24628 50676 38 45 0 74851 67081 81576 53404 53404 10492 27 26 32
+F 6248 87 97 106 99 4151 3 1 115 26,17 | 21056 9672 38 45 0 15996 1240 8576 48334 48334 10062 15 1 14
+F 6250 96 85 108 99 4151 3 1 120 26,18 | 23124 10062 34 40 0 8066 740 10176 49348 49348 10148 12 1 17
+F 6252 84 89 114 99 11696 3 1 130 26,17 | 23652 10842 43 51 0 8806 11766 5696 48654 48654 10680 10 16 10
+F 6247 94 83 96 99 4151 3 1 300 26,18 | 22560 50676 33 39 0 74851 67081 81576 44278 44278 9804 27 26 32
+F 6248 102 117 94 99 4151 0 1 110 26,18 | 25004 9282 45 53 0 15996 1240 8576 42250 42250 9632 15 1 14
+F 6250 95 92 104 99 11696 3 1 120 18 | 22557 10062 37 44 0 8066 740 10176 36570 36570 9701 12 1 17
+F 6252 115 116 99 99 4151 2 1 130 26 | 27636 10842 45 53 0 8806 11766 5696 44616 44616 9804 10 16 10
+F 6247 85 107 95 99 11696 1 2 300 26,18 | 18370 50676 53 63 0 74851 67081 81576 40068 40068 9968 27 26 32
+F 6248 85 89 96 99 11696 1 1 120 26,17 | 24090 10062 44 52 0 15996 1240 8576 40704 40704 10057 15 1 14
+F 6250 96 106 83 99 4151 2 1 120 17 | 19740 10062 35 41 0 8066 740 10176 31096 31096 8772 12 1 17
+F 6252 96 96 118 99 4151 2 1 130 17 | 19740 10842 32 38 0 8806 11766 5696 42926 42926 9718 10 16 10
+F 6247 97 105 80 99 4151 2 1 181 17 | 19928 31160 34 40 0 74851 67081 81576 30082 30082 8686 27 26 32
+F 6248 119 100 88 99 11696 1 2 120 26,17 | 25050 9933 50 60 0 15996 1240 8576 37524 37524 9790 15 1 14
+F 6250 109 115 94 99 4151 3 1 81 26,17 | 25944 7020 45 53 0 8066 740 10176 43264 43264 9718 12 1 17
+F 6252 112 81 104 99 11696 3 1 130 26,18 | 31098 10842 40 48 0 8806 11766 5696 44838 44838 10413 10 16 10
+F 6247 101 102 87 99 11696 1 2 300 26,17 | 21543 50676 50 60 0 74851 67081 81576 36888 36888 9701 27 26 32
+F 6248 119 119 104 99 4151 2 1 8 17 | 24064 1326 38 45 0 15996 1240 8576 38194 38194 9288 15 1 14
+F 6250 91 96 107 99 4151 3 1 120 18 | 18612 10062 31 37 0 8066 740 10176 39884 39884 9460 12 1 17
+F 6252 81 105 114 99 4151 0 1 130 17 | 17296 10842 34 40 0 8806 11766 5696 41236 41236 9546 10 16 10
+F 6247 89 81 116 99 11696 0 1 300 26,17 | 25623 50676 40 48 0 74851 67081 81576 48654 48654 10680 27 26 32
+F 6248 85 90 115 99 11696 1 2 76 26,17 | 18370 6545 45 53 0 15996 1240 8576 48018 48018 10680 15 1 14
+F 6250 80 89 113 99 11696 1 2 120 26 | 17368 10062 44 52 0 8066 740 10176 47382 47382 10591 12 1 17
+F 6252 103 101 115 99 4151 2 1 130 18 | 21056 10842 33 39 0 8806 11766 5696 41912 41912 9632 10 16 10
+F 6247 100 99 101 99 11696 0 1 300 26,17 | 28689 50676 48 57 0 74851 67081 81576 42612 42612 10235 27 26 32
+F 6248 89 116 112 99 4151 0 1 120 26,17 | 21996 10062 45 53 0 15996 1240 8576 50024 50024 10234 15 1 14
+F 6250 93 86 103 99 4151 0 1 109 26,17 | 22936 9204 34 40 0 8066 740 10176 45968 45968 9890 12 1 17
+F 6252 117 115 80 99 4151 3 1 130 26,18 | 27824 10842 45 53 0 8806 11766 5696 37518 37518 9288 10 16 10
+death 6247 4
+death 6248 2
+death 6250 3
+death 6252 3

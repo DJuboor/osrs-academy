@@ -1,0 +1,114 @@
+{{Academy note|How fighting works in this world, read from the game engine itself (build 530, the 2009scape engine). Times are given in game ticks: a tick is {{World|seconds|1}} seconds on this world (2009 RuneScape's was 0.6 s). Experience is multiplied world-wide (x{{World|xp_multiplier}}). For where to fight at each level, see [[Combat training]].}}
+'''Combat''' is a fight between a player and a monster, or between two players where that is allowed (the [[Wilderness]], [[Duel Arena]], minigames). Every fight comes down to the same loop: each side swings when its attack timer runs out, the game rolls whether the swing lands ([[Maximum hit#Accuracy|accuracy]]), and if it lands, rolls a damage number from 0 up to the [[maximum hit]]. A fighter at 0 [[Hitpoints]] dies.
+
+There are three ways to fight: [[Melee]] (Attack, Strength, Defence), [[Ranged]] and [[Magic]]. Your gear and the attack style you pick in the combat tab decide which you are using.
+
+== Attack styles and experience ==
+The attack style changes three things: which skill gets the experience, a small hidden level boost while you fight, and (for Ranged) speed or reach. Experience is paid per point of damage dealt, before the world's x{{World|xp_multiplier}} multiplier.
+
+{| class="wikitable"
+! Style !! Weapons !! Experience per damage !! Hidden effect
+|-
+| Accurate || melee || 4 [[Attack]] || +3 Attack for accuracy
+|-
+| Aggressive || melee || 4 [[Strength]] || +3 Strength for max hit
+|-
+| Defensive || melee || 4 [[Defence]] || +3 Defence when you are hit
+|-
+| Controlled || some melee weapons (e.g. whip, spears) || 1.33 each to Attack, Strength, Defence || +1 to all three
+|-
+| Accurate (ranged) || bows, crossbows, thrown || 4 [[Ranged]] || +3 Ranged for accuracy '''and''' max hit
+|-
+| Rapid || bows, crossbows, thrown || 4 Ranged || attacks 1 tick faster
+|-
+| Long range || bows, crossbows, thrown || 2 Ranged + 2 Defence || +2 tiles of reach, +3 Defence when hit
+|-
+| Spell (autocast or cast) || staves, any || the spell's base XP, plus 4 [[Magic]] per damage || none
+|-
+| Defensive autocast || some staves || the spell's base XP, plus 2 Magic + 2 Defence per damage || none
+|}
+
+Every damaging hit also gives 1.33 [[Hitpoints]] experience per point. A magic spell pays its base experience even when it splashes; melee and ranged pay nothing on a miss.
+
+== The combat triangle ==
+There is no rule in the engine that says "magic beats melee". The triangle comes from equipment bonuses and from how each style is defended:
+
+* '''Melee armour is weak to Magic.''' Plate armour has big stab, slash, crush and ranged defence, but negative magic defence and a large magic attack penalty (a [[Rune platebody]] is -30 magic attack, -6 magic defence). A mage hits a knight often; a knight in plate casting spells misses.
+* '''Magic is weak to Ranged.''' Robes give magic defence and almost nothing against arrows. Against a player, the defence roll for magic uses 70% of the defender's Magic level and only 30% of Defence, so a high Magic level is itself magic protection, and robe-wearers have little else.
+* '''Ranged is weak to Melee.''' Dragonhide is good against magic and ranged (a green d'hide body has +20 magic and +40 ranged defence) but its stab and slash defence are about half of plate's.
+
+Monsters follow the same arithmetic: a monster's defence against your spells uses its '''Magic''' level, not its Defence level, which is why heavily armoured monsters with low Magic are good mage targets.
+
+== Accuracy and damage ==
+Every swing is two rolls. First, an attack roll (your effective level times your equipment bonus for that style) against the target's defence roll. Second, if the swing lands, a damage number from 0 to your maximum hit, all equally likely. A hit of 0 can be a landed swing; a splashed spell is a miss.
+
+The full formulas, worked examples and the multipliers (prayers, [[Void Knight equipment]], [[Salve amulet]], [[Black mask]], [[Dharok's greataxe|Dharok's]]) are on [[Maximum hit]].
+
+== Attack speed ==
+Each weapon has an attack speed in ticks, from 3 (darts, knives) to 7 (two-handed swords, halberds, [[Granite maul]]). Rapid style takes 1 tick off. Every combat spell a player casts takes 5 ticks, whatever the staff. Eating food pushes your next attack back by 3 ticks. Monsters without a listed speed attack every 5 ticks. See [[Attack speed]] for weapon-by-weapon numbers.
+
+== Attack range ==
+{| class="wikitable"
+! Attack !! Reach !! Notes
+|-
+| Melee || 1 tile, straight sides only || You cannot hit, or be hit by melee, diagonally. Nothing may stand between you and the target.
+|-
+| Halberds || 2 tiles || Any of the halberds, bronze to dragon, and the [[White halberd]]. Needs a clear line, like a projectile.
+|-
+| Bows, crossbows || 7 tiles, 9 on Long range || The [[Dark bow]] and crystal bow always reach 10.
+|-
+| Thrown weapons || 5 tiles, 7 on Long range || Darts, knives, thrownaxes, javelins.
+|-
+| Magic || 10 tiles || Spells and autocasting.
+|}
+
+Ranged and magic need a clear line of flight: walls, fences and rocks that block projectiles stop the attack, which is the basis of [[safe spot]]s. Against a target that is walking away you get one extra tile of reach. Large monsters are measured from their centre, so you can hit a big monster from further away.
+
+== Aggression and tolerance ==
+Some monsters attack on sight ([[Aggressiveness|aggressive]]). Each tick an aggressive monster has roughly a 3 in 10 chance of looking for a target within 4 tiles of itself (bosses look much further). It ignores you if your combat level is more than twice its own. After you have stayed in the same map region (a 64 by 64 tile square) for 10 minutes, its monsters stop attacking you; leave the region and come back and the 10 minutes start again. Aggressive monsters in the Wilderness never grow tolerant and attack any level, and [[Rock crab]]s attack any level everywhere. See [[Aggressiveness]].
+
+== Retreating ==
+You can always walk away from a fight: being hit does not stop your movement, and auto retaliate only fights back when you are standing still. A monster chases you with a simple straight-line walk; it does not path around obstacles. If it is stuck and cannot reach you for 10 ticks, it gives up.
+
+Most monsters also have a leash. A monster that has wandered more than one and a half times its walking range from its spawn point (about 16 tiles for a monster with the default range of 11) turns round and walks home. While it walks home it cannot be attacked and takes no damage, so drag a monster too far and you lose the fight. Bosses with very large ranges never leash.
+
+== Safespotting ==
+A [[safe spot]] is a tile where a monster cannot reach you but your arrows or spells can reach it, usually across a fence, a table or a rock, or diagonally past a corner. It works here because monsters walk straight at you and melee cannot reach diagonally or over obstacles. Two monsters, the [[Chaos Elemental]] and the [[Tormented demon]], fight back: if they are hit without being able to attack for more than 10 ticks, the game walks you and them together. See [[Safe spot]].
+
+== Single and multicombat ==
+In most of the world only one fighter can attack you at a time, and you can only attack a monster nobody else is fighting. Once something hits you, the lock lasts 10 seconds after its last attack. In [[Multicombat area]]s, marked by crossed swords on the screen, any number can attack each other; that includes much of the [[Wilderness]], the [[Kalphite Lair]], [[God Wars Dungeon]] and the [[Rock crab]] beaches. See [[Multicombat area]].
+
+== Poison ==
+Poisoned weapons, poisoned ammunition and some monsters poison you. Poison hits every 30 ticks and fades slowly; antipoison cures it and protects for a while. See [[Poison]].
+
+== Protection prayers ==
+{| class="wikitable"
+! Prayer !! Prayer level !! Against monsters !! Against players !! Ticks per prayer point (no prayer bonus)
+|-
+| [[Protect from Summoning]] || 35 || familiars' attacks on you never land || same || 6.7
+|-
+| [[Protect from Magic]] || 37 || blocks all magic damage || 40% less magic damage || 10
+|-
+| [[Protect from Missiles]] || 40 || blocks all ranged damage || 40% less ranged damage || 10
+|-
+| [[Protect from Melee]] || 43 || blocks all melee damage || 40% less melee damage || 13.3
+|-
+| [[Protect Item]] || 25 || keeps one extra item on death || same || 60
+|}
+
+Against a monster, the right protection prayer blocks the whole hit, so a fight against a single-style monster can be free. Exceptions: when the [[Barrows equipment|Verac's]] set effect triggers it hits through prayer; some bosses use attacks of their own design (dragonfire, for example, is reduced by Protect from Magic rather than blocked). Prayer bonus from equipment slows the drain: each point of prayer bonus makes every prayer last 1/30 longer. See [[Prayer]].
+
+== Eating, drinking and healing ==
+* You can '''eat''' once every 3 ticks, and each bite delays your next attack by 3 ticks. Drinking a potion uses a separate timer (once every 2 ticks) and does not delay attacks, so you can eat and drink in the same tick.
+* [[Cooked karambwan]] ignores the eating timer: eat a normal food, drink a potion, then a karambwan, all in one tick, for 3 heals at once. Eat the karambwan last, because it blocks other food for 3 ticks.
+* Good healing foods here: [[Shark]] 20, [[Monkfish]] 16, [[Swordfish]] 14, [[Lobster]] 12, cooked karambwan 18, sea turtle 21, manta ray 22, tuna potato 22.
+* Hitpoints regenerate 1 every 100 ticks on their own ({{World|duration|100}} on this world), twice as fast with [[Rapid Heal]], and 2 at a time instead of 1 with the [[Regen bracelet]].
+* A [[Ring of life]] teleports you home when a hit leaves you at or below 10% of your Hitpoints (not in safe areas), and the [[Redemption]] prayer heals you when you drop below 10%.
+
+== Monster respawns ==
+A monster comes back at its spawn point a fixed number of ticks after it dies. This world shortens the game's delays: the most common, 60 ticks, is {{World|respawn|60}} here ({{World|respawn_time|60}}); a monster without a set delay (17 ticks) returns after {{World|respawn|17}} ({{World|respawn_time|17}}). The loot goes to the player who did the most damage to it, not to whoever landed the last hit.
+
+== Death ==
+When your Hitpoints reach 0 you respawn in [[Lumbridge]] (or [[Falador]], if you chose it after [[Recruitment Drive]]) with your 3 most valuable items, and the rest wait in a gravestone where you died. Skulls, the Wilderness and Protect Item change that. See [[Death]].
+
+[[Category:Academy pages]] [[Category:Combat]]

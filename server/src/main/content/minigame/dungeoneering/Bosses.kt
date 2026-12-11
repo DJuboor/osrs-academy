@@ -1,0 +1,553 @@
+package content.minigame.dungeoneering
+
+import core.api.*
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.CombatSwingHandler
+import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.MultiSwingHandler
+import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.impl.Projectile
+import core.game.node.entity.player.Player
+import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
+import core.game.system.timer.impl.Frozen
+import core.game.world.map.Direction
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import core.tools.RandomFunction
+import kotlin.math.abs
+import kotlin.math.sign
+
+/**
+ * The Frozen bosses' fights beyond a plain swing, as the 2010-11 wiki's Dungeoneering and Bosses pages tell them
+ * (README). Their seqs and spots are 601's (Dg.seq, Dg.spot), told by eye in the 3D viewer, with a fan server's boss
+ * scripts for which spot is whose; every number the wiki never gave is ours and named so.
+ */
+object Bosses {
+    /**
+     * Each boss's own room among Frozen's six boss templates (its south-west tile in the template squares), and the tile
+     * of it, unturned, where the boss stands: a fan server's boss-room table, its chunks as tiles. It gives the
+     * luminescent icefiend To'Kash's room; ours gives it the one no boss had.
+     */
+    val ROOMS: Map<Boss, Pair<Int, Int>> = mapOf(
+        Boss.TOKASH_THE_BLOODCHILLER to (208 to 5008), Boss.PLANE_FREEZER_LAKHRAHNAZ to (208 to 4992),
+        Boss.LUMINESCENT_ICEFIEND to (192 to 4992), Boss.ICY_BONES to (192 to 5008),
+        Boss.GLUTTONOUS_BEHEMOTH to (224 to 4992), Boss.ASTEA_FROSTWEB to (240 to 4992),
+        // Abandoned's six, its square's (3, 80)
+        Boss.HOBGOBLIN_GEOMANCER to (192 to 5120), Boss.BULWARK_BEAST to (192 to 5136), Boss.UNHOLY_CURSEBEARER to (208 to 5120),
+        Boss.BALLAK_THE_PUMMELLER to (208 to 5136), Boss.SHADOW_FORGER_IHLAKHIZAN to (224 to 5120), Boss.DIVINE_SKINWEAVER to (240 to 5120),
+        // Furnished's six, its square's (3, 82)
+        Boss.NIGHT_GAZER_KHIGHORAHK to (192 to 5248), Boss.SAGITTARE to (192 to 5264), Boss.LEXICUS_RUNEWRIGHT to (208 to 5264),
+        Boss.RAMMERNAUT to (208 to 5248), Boss.HARLAKK_THE_RIFTSPLITTER to (224 to 5248), Boss.STOMP to (240 to 5248),
+        // Occult's six, its square's (3, 84)
+        Boss.SKELETAL_TRIO to (192 to 5376), Boss.YKLAGOR_THE_THUNDEROUS to (208 to 5376), Boss.GRAVECREEPER to (224 to 5376),
+        Boss.NECROLORD to (240 to 5376), Boss.FLESH_SPOILER_HAASGHENAHK to (192 to 5392), Boss.RUNEBOUND_BEHEMOTH to (208 to 5392),
+        // Warped's six, its square's (3, 86): Blink's sunken pillars, Gulega's, Dreadnaut's braziers, the Hope devourer's,
+        // Kal'Ger's furnaces and weapons, World-gorger's eyes in the walls
+        Boss.BLINK to (192 to 5504), Boss.WARPED_GULEGA to (208 to 5504), Boss.DREADNAUT to (224 to 5504),
+        Boss.HOPE_DEVOURER to (240 to 5504), Boss.KALGER_THE_WARMONGER to (192 to 5520), Boss.WORLD_GORGER_SHUKARHAZH to (208 to 5520),
+    )
+    val SPAWN: Map<Boss, Pair<Int, Int>> = mapOf(
+        Boss.TOKASH_THE_BLOODCHILLER to (5 to 10), Boss.PLANE_FREEZER_LAKHRAHNAZ to (7 to 11),
+        Boss.LUMINESCENT_ICEFIEND to (7 to 11), Boss.ICY_BONES to (7 to 11),
+        Boss.GLUTTONOUS_BEHEMOTH to (5 to 10), Boss.ASTEA_FROSTWEB to (8 to 12),
+        Boss.HOBGOBLIN_GEOMANCER to (6 to 8), Boss.BULWARK_BEAST to (5 to 10), Boss.UNHOLY_CURSEBEARER to (6 to 8),
+        Boss.BALLAK_THE_PUMMELLER to (6 to 8), Boss.SHADOW_FORGER_IHLAKHIZAN to (6 to 6), Boss.DIVINE_SKINWEAVER to (5 to 2),
+        Boss.NIGHT_GAZER_KHIGHORAHK to (6 to 6), Boss.SAGITTARE to (6 to 6), Boss.LEXICUS_RUNEWRIGHT to (8 to 7),
+        Boss.RAMMERNAUT to (7 to 7), Boss.HARLAKK_THE_RIFTSPLITTER to (6 to 6), Boss.STOMP to (6 to 9),
+        Boss.SKELETAL_TRIO to (5 to 6), Boss.YKLAGOR_THE_THUNDEROUS to (5 to 5), Boss.GRAVECREEPER to (5 to 5),
+        Boss.NECROLORD to (7 to 10), Boss.FLESH_SPOILER_HAASGHENAHK to (6 to 6), Boss.RUNEBOUND_BEHEMOTH to (6 to 8),
+        Boss.BLINK to (5 to 6), Boss.WARPED_GULEGA to (8 to 8), Boss.DREADNAUT to (7 to 5), Boss.HOPE_DEVOURER to (8 to 6),
+        Boss.KALGER_THE_WARMONGER to (6 to 9), Boss.WORLD_GORGER_SHUKARHAZH to (5 to 6),
+    )
+
+    fun fight(boss: Boss, npc: DungeonMonster): BossFight? = when (boss) {
+        Boss.GLUTTONOUS_BEHEMOTH -> Behemoth(npc)
+        Boss.ASTEA_FROSTWEB -> Astea(npc)
+        Boss.ICY_BONES -> IcyBones(npc)
+        Boss.LUMINESCENT_ICEFIEND -> Icefiend(npc)
+        Boss.PLANE_FREEZER_LAKHRAHNAZ -> Lakhrahnaz(npc)
+        Boss.TOKASH_THE_BLOODCHILLER -> ToKash(npc)
+        Boss.DIVINE_SKINWEAVER -> SkeletalHorde(npc)
+        Boss.HOBGOBLIN_GEOMANCER -> Geomancer(npc)
+        Boss.BULWARK_BEAST -> BulwarkBeast(npc)
+        Boss.UNHOLY_CURSEBEARER -> Cursebearer(npc)
+        Boss.SHADOW_FORGER_IHLAKHIZAN -> Ihlakhizan(npc)
+        Boss.BALLAK_THE_PUMMELLER -> Ballak(npc)
+        Boss.RAMMERNAUT -> Rammernaut(npc)
+        Boss.STOMP -> Stomp(npc)
+        Boss.HARLAKK_THE_RIFTSPLITTER -> HarLakk(npc)
+        Boss.LEXICUS_RUNEWRIGHT -> Lexicus(npc)
+        Boss.SAGITTARE -> Sagittare(npc)
+        Boss.NIGHT_GAZER_KHIGHORAHK -> NightGazer(npc)
+        Boss.SKELETAL_TRIO -> SkeletalTrio(npc)
+        Boss.RUNEBOUND_BEHEMOTH -> RuneboundBehemoth(npc)
+        Boss.GRAVECREEPER -> Gravecreeper(npc)
+        Boss.NECROLORD -> Necrolord(npc)
+        Boss.FLESH_SPOILER_HAASGHENAHK -> FleshSpoiler(npc)
+        Boss.YKLAGOR_THE_THUNDEROUS -> YkLagor(npc)
+        Boss.BLINK -> Blink(npc)
+        Boss.WARPED_GULEGA -> WarpedGulega(npc)
+        Boss.DREADNAUT -> Dreadnaut(npc)
+        Boss.HOPE_DEVOURER -> HopeDevourer(npc)
+        Boss.WORLD_GORGER_SHUKARHAZH -> WorldGorger(npc)
+        Boss.KALGER_THE_WARMONGER -> KalGer(npc)
+        else -> null
+    }
+
+    fun anim(id601: Int) = Animation(Dg.seq(id601))
+    fun gfx(id601: Int) = Graphics(Dg.spot(id601))
+    /** A shot from a SwitchAttack (MultiSwingHandler aims it). */
+    fun shot(id601: Int): Projectile = Projectile.create(null as Entity?, null, Dg.spot(id601), 41, 16, 41, 35)
+
+    /** Tiles between [e]'s footprint and the square of radius [r] about [l] (0 overlapping, 1 beside). */
+    /**
+     * Whether nothing may stand on [l], from its clipping flags alone: [RegionManager.isClipped] also calls a tile with no
+     * underlay or overlay void, and Lakhrahnaz's ice floor (601's map) has neither, though it walks.
+     */
+    fun blocked(l: Location): Boolean = RegionManager.getClippingFlag(l) and 0x12c01aa != 0
+
+    fun gap(e: Entity, l: Location, r: Int = 0): Int {
+        val s = e.size(); val x = e.location.x; val y = e.location.y
+        val dx = maxOf(0, x - (l.x + r), (l.x - r) - (x + s - 1))
+        val dy = maxOf(0, y - (l.y + r), (l.y - r) - (y + s - 1))
+        return maxOf(dx, dy)
+    }
+}
+
+/** One boss's fight: [DungeonMonster] hands it each tick, its swings, the hits on it and its death. */
+abstract class BossFight(val npc: DungeonMonster) {
+    val dungeon: Dungeon get() = npc.dungeon!!
+
+    /** The party in the boss's room, alive. */
+    fun party(): List<Player> = dungeon.players.filter { it.isActive && it.skills.lifepoints > 0 && dungeon.map.roomAt(it.location) == npc.room }
+    fun inMelee(e: Entity) = Bosses.gap(npc, e.location) <= 1
+    fun max(style: CombatStyle, victim: Entity) = style.swingHandler.calculateHit(npc, victim, 1.0)
+    /** The plain swings, or null for its config's. */
+    open val handler: CombatSwingHandler? = null
+    open fun spawned() {}
+    /** Each tick while alive; true while the boss is about its own business (no plain fighting this tick). */
+    open fun tick(): Boolean = false
+    /** A hit on the boss, before it lands. */
+    open fun hit(state: BattleState) {}
+    /** A hit by the boss, as it lands ([Entity.getFormattedHit]). */
+    open fun formatHit(state: BattleState, hit: Double): Double = hit
+    open fun died() {}
+    /** Whether this death ends the fight (a boss of several dies with its last): the ladder and the boss's drop. */
+    open fun ends(): Boolean = true
+
+    private var specialAt = -1
+    /** True once every [every] ticks (a random span each time, the first counted from the fight's start) while it fights. */
+    fun specialDue(every: IntRange): Boolean {
+        val now = getWorldTicks()
+        if (!npc.inCombat()) return false
+        if (specialAt < 0) specialAt = now + every.random()
+        if (now < specialAt) return false
+        specialAt = now + every.random()
+        return true
+    }
+    /** Who the boss fights, if one of the party. */
+    fun target(): Player? = npc.properties.combatPulse.getVictim() as? Player
+    fun stopFighting() = npc.properties.combatPulse.stop()
+}
+
+/**
+ * Gluttonous behemoth (wiki: "Heals by eating bovimastyx carcasses. Stand between it and the carcasses to prevent
+ * this"): below half its life points it goes to a carcass nobody stands by and eats; it eats to full once a dungeon,
+ * but a feed blocked short of full lets it eat again. One carcass for a party of one, two for more. Its swings: melee,
+ * magic and ranged. Ours: a player within a tile of a carcass blocks it; it heals a twentieth of its life points a tick.
+ */
+class Behemoth(npc: DungeonMonster) : BossFight(npc) {
+    override val handler = MultiSwingHandler(
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13719)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13719), null, Bosses.gfx(2613), Bosses.shot(2612)),
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13721), null, Bosses.gfx(2611), Bosses.shot(2610)),
+    )
+    /** The carcasses' middle tiles. */
+    val carcasses = ArrayList<Location>()
+    var ateToFull = false; private set
+    var eating: Location? = null; private set
+
+    override fun spawned() {
+        // the fan server's places: by the west wall always, the east for a party
+        place(0, 11, 3)
+        if (dungeon.partySize >= 2) place(11, 11, 0)
+    }
+
+    private fun place(x: Int, y: Int, rot: Int) {
+        val turns = dungeon.plan.getValue(npc.room).turns
+        val (tx, ty) = DungeonMap.turnSized(x, y, 3, 3, turns)
+        val at = dungeon.map.roomBase(npc.room).transform(tx, ty, 0)
+        SceneryBuilder.add(Scenery(Dg.loc(CARCASS), at, 10, (rot + turns) and 3))
+        carcasses += at.transform(1, 1, 0)
+    }
+
+    fun blocked(c: Location) = party().any { maxOf(abs(it.location.x - c.x), abs(it.location.y - c.y)) <= 2 }
+
+    override fun tick(): Boolean {
+        val lp = npc.skills.lifepoints; val max = npc.skills.maximumLifepoints
+        val c = eating
+        if (c == null) {
+            if (ateToFull || lp * 2 >= max) return false
+            eating = carcasses.firstOrNull { !blocked(it) } ?: return false
+            stopFighting()
+            forceWalk(npc, eating!!, "smart")
+            return true
+        }
+        if (lp >= max || blocked(c)) {
+            if (lp >= max) ateToFull = true
+            eating = null
+            return false
+        }
+        stopFighting()
+        if (Bosses.gap(npc, c, 1) <= 1) {
+            npc.walkingQueue.reset()
+            face(npc, c)
+            if (getWorldTicks() % 4 == 0) animate(npc, Bosses.anim(13720))
+            heal(npc, maxOf(1, max / 20))
+        } else if (!npc.walkingQueue.isMoving) forceWalk(npc, c, "smart")
+        return true
+    }
+
+    companion object { const val CARCASS = 49283 }
+}
+
+/**
+ * Astea Frostweb: magic that freezes as ice barrage does but for five seconds; melee beside you; summons ice spiders;
+ * changes her protection prayer at random every 30 to 60 seconds (wiki). 601 gives her three forms at each level, by
+ * head icon: 9965 against melee, 9966 magic, 9967 ranged. Ours: a spider every 25 to 45 seconds she fights, six at most
+ * (the fan server's cap); her barrage hits those beside her target too.
+ */
+class Astea(npc: DungeonMonster) : BossFight(npc) {
+    private val base = npc.id - (npc.id - Dg.npc(FIRST)) % 3
+    val spiders = ArrayList<DungeonMonster>()
+    private var switchAt = getWorldTicks() + (50..100).random()
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(711), null, Graphics(369)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(711)),
+    ) {
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            if (state?.style != CombatStyle.MAGIC || victim !is Player) return
+            freeze(victim)
+            for (p in party()) if (p != victim && maxOf(abs(p.location.x - victim.location.x), abs(p.location.y - victim.location.y)) <= 1) {
+                val hit = if (isAccurateImpact(npc, p, CombatStyle.MAGIC)) RandomFunction.random(max(CombatStyle.MAGIC, p) + 1) else 0
+                p.impactHandler.handleImpact(npc, if (p.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else hit, CombatStyle.MAGIC)
+                freeze(p)
+            }
+        }
+    }
+
+    private fun freeze(p: Player) {
+        if (hasTimerActive<Frozen>(p)) return
+        p.graphics(Graphics(369))
+        registerTimer(p, spawnTimer<Frozen>(8, true))
+    }
+
+    /** The style her prayer stops, by her form. */
+    fun protects(): CombatStyle = when (npc.id - base) { 0 -> CombatStyle.MELEE; 1 -> CombatStyle.MAGIC; else -> CombatStyle.RANGE }
+
+    override fun spawned() { npc.properties.protectStyle = protects() }
+
+    /** To another of her three forms, life points kept. */
+    fun switchPrayer() {
+        npc.transformWithHpCarryover(base + (npc.id - base + 1 + (0..1).random()) % 3)
+        npc.properties.protectStyle = protects()
+    }
+
+    override fun tick(): Boolean {
+        if (getWorldTicks() >= switchAt) { switchPrayer(); switchAt = getWorldTicks() + (50..100).random() }
+        if (spiders.size < 6 && specialDue(42..75)) spawnSpider()
+        return false
+    }
+
+    fun spawnSpider() {
+        val id = Monsters.pick("Ice spider", dungeon.monsterLevel) ?: return
+        val at = getPathableRandomLocalCoordinate(npc, 2, npc.location)
+        spiders += DungeonMonster(id, at, dungeon, npc.room).also { it.init() }
+    }
+
+    override fun died() { spiders.filter { it.isActive }.forEach { poofClear(it) } }
+
+    companion object { const val FIRST = 9965 }
+}
+
+/**
+ * Icy Bones (wiki): melee that hits every player beside him at once and through Protect from Melee in part; ice spikes
+ * from the floor at those not in melee range; a freeze on those fighting from a distance. Ours: prayer stops 40% of
+ * his melee (the fan server's); a spike rises under each player away from him and on half the tiles two out from him,
+ * standing ten ticks; specials every 12 to 20 ticks he fights.
+ */
+class IcyBones(npc: DungeonMonster) : BossFight(npc) {
+    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(10817))) {
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            for (p in party()) if (p != victim && inMelee(p)) {
+                val hit = if (isAccurateImpact(npc, p, CombatStyle.MELEE)) RandomFunction.random(max(CombatStyle.MELEE, p) + 1) else 0
+                p.impactHandler.handleImpact(npc, partial(p, hit.toDouble()).toInt(), CombatStyle.MELEE)
+            }
+        }
+    }
+    val spikes = ArrayList<Scenery>()
+
+    private fun partial(p: Player, hit: Double): Double {
+        if (!p.hasProtectionPrayer(CombatStyle.MELEE) || hit <= 0) return hit
+        sendMessage(p, "Your prayer offers only partial protection against the attack.")
+        return hit * 0.6
+    }
+
+    /** His melee through prayer: the engine stops a prayed-against hit whole, so his own comes back to 60%. */
+    override fun formatHit(state: BattleState, hit: Double): Double {
+        val p = state.victim as? Player ?: return hit
+        return if (state.style == CombatStyle.MELEE && p.hasProtectionPrayer(CombatStyle.MELEE)) partial(p, state.estimatedHit.toDouble()) else hit
+    }
+
+    override fun tick(): Boolean {
+        if (!specialDue(12..20)) return false
+        val far = party().filter { !inMelee(it) }
+        if (far.isEmpty()) return false
+        if (spikes.isEmpty() && RandomFunction.random(2) == 0) spikes(far) else freeze(far)
+        return false
+    }
+
+    fun spikes(far: List<Player>) {
+        animate(npc, Bosses.anim(10816))
+        npc.graphics(Bosses.gfx(2596))
+        val s = npc.size(); val x0 = npc.location.x; val y0 = npc.location.y
+        val ring = (-2..s + 1).flatMap { dx -> (-2..s + 1).map { dy -> dx to dy } }
+            .filter { (dx, dy) -> dx == -2 || dy == -2 || dx == s + 1 || dy == s + 1 }
+            .map { (dx, dy) -> Location(x0 + dx, y0 + dy, npc.location.z) }
+            .filter { RandomFunction.random(2) == 0 && dungeon.map.roomAt(it) == npc.room && !RegionManager.isClipped(it) }
+        rise((ring + far.map { it.location } + about()).distinct(), RISES)
+    }
+
+    /** [ABOUT] open tiles about his room, clear of him: where stalagmites stand besides his ring. */
+    private fun about(): List<Location> {
+        val base = dungeon.map.roomBase(npc.room)
+        return (1..14).flatMap { x -> (1..14).map { y -> base.transform(x, y, 0) } }
+            .filter { Bosses.gap(npc, it) > 1 && !RegionManager.isClipped(it) }.shuffled().take(ABOUT)
+    }
+
+    /** The stalagmites come up on [tiles], hurting whoever stands there, sink ten ticks later and come up [left] - 1 more times. */
+    private fun rise(tiles: List<Location>, left: Int) {
+        if (!npc.isActive || npc.skills.lifepoints <= 0) return
+        for (l in tiles) {
+            val sc = Scenery(Dg.loc(STALAGMITE + RandomFunction.random(3)), l, 10, RandomFunction.random(4))
+            SceneryBuilder.add(sc); spikes += sc
+        }
+        for (p in party()) if (p.location in tiles) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MELEE, p)), HitsplatType.NORMAL)
+        runWorldTask(10) {
+            spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear()
+            if (left > 1) runTask(npc, 3) { if (spikes.isEmpty()) rise(tiles, left - 1) }
+        }
+    }
+
+    fun freeze(far: List<Player>) {
+        animate(npc, Bosses.anim(10817))
+        npc.graphics(Bosses.gfx(2594))
+        for (p in far) {
+            Projectile.create(npc, p, Dg.spot(2595), 41, 16, 41, 40).send()
+            val hit = if (p.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else RandomFunction.random(max(CombatStyle.MAGIC, p) + 1)
+            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 2)
+            runTask(p, 2) { p.graphics(Bosses.gfx(2597)); registerTimer(p, spawnTimer<Frozen>(8, true)) }
+        }
+    }
+
+    override fun died() { spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear() }
+
+    companion object { const val STALAGMITE = 52285; const val ABOUT = 6; const val RISES = 2 }
+}
+
+/**
+ * Luminescent icefiend (wiki): ranged and magic; at times covered in an ice block (with a chat message) it cannot be
+ * hurt, and icicles fall following each player: keep moving; being hit once means the remaining icicles hit too; the
+ * icicles cannot kill you. Ours (the fan server's): the block comes at 75%, 50% and 25% of its life points and lasts
+ * 21 ticks, icicles from the fifth, each falling where a player stood the tick before; an icicle takes 2 to 10 life
+ * points but never below a tenth of yours. 601's 13352, which the fan server casts magic with, is it breaking out of
+ * the ice (the viewer shows it so): ours plays it as the block ends and casts with its attack.
+ */
+class Icefiend(npc: DungeonMonster) : BossFight(npc) {
+    override val handler = MultiSwingHandler(
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13337), null, Bosses.gfx(2531), Bosses.shot(2530)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13337), null, null, Bosses.shot(2529)),
+    )
+    private var stage = 3
+    /** Ticks of the ice block run, or -1 out of it. */
+    var block = -1; private set
+    private val last = HashMap<Player, Location>()
+    val struck = HashSet<Player>()
+
+    override fun hit(state: BattleState) { if (block >= 0) state.neutralizeHits() }
+
+    override fun tick(): Boolean {
+        if (block < 0) {
+            if (stage == 0 || npc.skills.lifepoints * 4 >= npc.skills.maximumLifepoints * stage) return false
+            stage--; block = 0
+            stopFighting()
+            animate(npc, Bosses.anim(13338)); npc.graphics(Bosses.gfx(2524))
+            party().forEach { sendMessage(it, "The luminescent icefiend is encased in ice and cannot be harmed!") }
+        }
+        stopFighting()
+        block++
+        val party = party()
+        if (block >= 5) for (p in party) {
+            val fell = last[p]
+            if (fell != null) {
+                sendGraphics(Bosses.gfx(2525), fell)
+                if (p.location == fell) struck += p
+            }
+            last[p] = p.location
+            if (p in struck) {
+                val floor = p.skills.maximumLifepoints / 10
+                val hit = minOf(RandomFunction.random(2, 11), p.skills.lifepoints - floor)
+                if (hit > 0) p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
+            }
+        }
+        if (block >= 21) { block = -1; last.clear(); struck.clear(); animate(npc, Bosses.anim(13352)); return false }
+        return true
+    }
+}
+
+/**
+ * Plane-freezer Lakhrahnaz (wiki): fights in several styles, can hit every player with a ranged attack, and pushes a
+ * player across the ice; "the player slides around when trying to move in this room", diagonally too, the "welcome mat"
+ * steps before the doors aside. Ours: the push sends whoever is beside him straight away from him until a wall stops
+ * them, six tiles at most; one special every 12 to 20 ticks, the volley or the push; a step on the ice slides on its way
+ * until a wall, a pillar, he or a mat (the two tiles before each doorway) stops it, while he lives.
+ */
+class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
+    override val handler = MultiSwingHandler(
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13771)),
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13775), Bosses.gfx(2574), Bosses.gfx(2576), Bosses.shot(2575)),
+    )
+
+    override fun tick(): Boolean {
+        if (!specialDue(12..20)) return false
+        val beside = party().filter { inMelee(it) }
+        if (beside.isNotEmpty() && RandomFunction.random(2) == 0) push(beside.random()) else volley()
+        return false
+    }
+
+    fun volley() {
+        animate(npc, Bosses.anim(13775))
+        for (p in party()) {
+            Projectile.create(npc, p, Dg.spot(2577), 16, 16, 41, 30).send()
+            val hit = if (p.hasProtectionPrayer(CombatStyle.RANGE)) 0 else RandomFunction.random(max(CombatStyle.RANGE, p) + 1)
+            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 1)
+            runTask(p, 1) { p.graphics(Bosses.gfx(2578)) }
+        }
+    }
+
+    /** Where a push from him sends [p]: tile by tile away from his middle while the floor is clear. */
+    fun pushTo(p: Player): Location {
+        val c = npc.centerLocation
+        val dx = (p.location.x - c.x).sign; val dy = (p.location.y - c.y).sign
+        var to = p.location
+        repeat(6) {
+            val next = to.transform(dx, dy, 0)
+            if ((dx == 0 && dy == 0) || dungeon.map.roomAt(next) != npc.room || Bosses.blocked(next)) return to
+            to = next
+        }
+        return to
+    }
+
+    /** The two tiles before each doorway, which are not ice. */
+    fun mat(l: Location): Boolean {
+        val base = dungeon.map.roomBase(npc.room)
+        return (l.x - base.x to l.y - base.y) in MATS
+    }
+
+    /** Where a slide from [from] on [dx], [dy] ends: on until the room's edge, something solid, him or a mat. */
+    fun slide(from: Location, dx: Int, dy: Int): Location {
+        val base = dungeon.map.roomBase(npc.room)
+        var at = from
+        while (true) {
+            val next = at.transform(dx, dy, 0)
+            if (next.x - base.x !in 1..14 || next.y - base.y !in 1..14 || Bosses.blocked(next) || Bosses.gap(npc, next) == 0) return at
+            at = next
+            if (mat(at)) return at
+        }
+    }
+
+    /** [p] steps from [from] to [to]: off the ice, or he dead, the step is theirs; on it the step becomes a slide (IceSlide). */
+    fun step(p: Player, from: Location, to: Location): Boolean {
+        if (!npc.isActive || npc.skills.lifepoints <= 0 || dungeon.map.roomAt(from) != npc.room || dungeon.map.roomAt(to) != npc.room) return true
+        return IceSlide.step(p, from, to, { dx, dy -> slide(from, dx, dy) })
+    }
+
+    fun push(p: Player) {
+        animate(npc, Bosses.anim(13779))
+        val to = pushTo(p)
+        val hit = if (p.hasProtectionPrayer(CombatStyle.MELEE)) 0 else RandomFunction.random(max(CombatStyle.MELEE, p) + 1)
+        p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE)
+        if (to != p.location) forceMove(p, p.location, to, 0, 30 * maxOf(1, p.location.getDistance(to).toInt()) / 2)
+    }
+
+    companion object { val MATS = setOf(7 to 1, 8 to 1, 7 to 14, 8 to 14, 1 to 7, 1 to 8, 14 to 7, 14 to 8) }
+}
+
+/**
+ * To'Kash the Bloodchiller (wiki): melee and magic; says "DEEP FREEZE" and freezes a player, who takes large damage a
+ * few seconds later unless a teammate rescues him; a solo player is freed at once but still takes the damage. Ours: a
+ * teammate beside the ice rescues; the ice shatters after eight ticks (two alone) for 90-100% of his best max hit,
+ * through prayer; one freeze every 25 to 40 ticks he fights.
+ */
+class ToKash(npc: DungeonMonster) : BossFight(npc) {
+    override val handler = MultiSwingHandler(
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13600)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13604), null, null, Bosses.shot(2546)),
+    )
+    var frozen: Player? = null; private set
+    private var shatterAt = 0
+
+    override fun tick(): Boolean {
+        val f = frozen
+        if (f != null) {
+            val rescuer = party().firstOrNull { it != f && maxOf(abs(it.location.x - f.location.x), abs(it.location.y - f.location.y)) <= 1 }
+            when {
+                rescuer != null -> { thaw(f); sendMessage(f, "${rescuer.username} breaks the ice around you.") }
+                getWorldTicks() >= shatterAt -> shatter(f)
+            }
+            return false
+        }
+        val t = target() ?: return false
+        if (specialDue(25..40)) deepFreeze(t)
+        return false
+    }
+
+    fun deepFreeze(p: Player) {
+        sendChat(npc, "DEEP FREEZE!")
+        animate(npc, Bosses.anim(13278)); npc.graphics(Bosses.gfx(2544))
+        p.walkingQueue.reset(); p.pulseManager.clear()
+        p.lock(30)
+        p.graphics(Bosses.gfx(2545))
+        p.appearance.transformNPC(Dg.npc(FROZEN_ADVENTURER)); p.appearance.sync()
+        sendMessage(p, "You have been frozen solid!")
+        frozen = p
+        shatterAt = getWorldTicks() + if (party().size > 1) 8 else 2
+    }
+
+    private fun thaw(p: Player) {
+        frozen = null
+        p.unlock()
+        p.appearance.transformNPC(-1); p.appearance.sync()
+        p.graphics(Bosses.gfx(2548))
+    }
+
+    fun shatter(p: Player) {
+        thaw(p)
+        npc.graphics(Bosses.gfx(2549))
+        val best = maxOf(max(CombatStyle.MELEE, p), max(CombatStyle.MAGIC, p))
+        p.impactHandler.manualHit(npc, RandomFunction.random(best * 9 / 10, best + 1), HitsplatType.NORMAL)
+        sendMessage(p, "The ice encasing you shatters violently.")
+    }
+
+    override fun died() { frozen?.let { thaw(it) } }
+
+    companion object { const val FROZEN_ADVENTURER = 10022 }
+}

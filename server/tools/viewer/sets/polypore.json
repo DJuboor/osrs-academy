@@ -1,0 +1,852 @@
+{
+ "outfits": [
+  {
+   "name": "grifolapine",
+   "label": "Grifolapine",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130008
+   ],
+   "recol": {},
+   "bas": 1900,
+   "anims": [
+    {
+     "name": "seq 12734 (699 15481)",
+     "seq": 12734
+    },
+    {
+     "name": "seq 12735 (699 15482)",
+     "seq": 12735
+    },
+    {
+     "name": "seq 12736 (699 15483)",
+     "seq": 12736
+    },
+    {
+     "name": "seq 12737 (699 15484)",
+     "seq": 12737
+    },
+    {
+     "name": "seq 12738 (699 15485)",
+     "seq": 12738
+    },
+    {
+     "name": "seq 12739 (699 15486)",
+     "seq": 12739
+    },
+    {
+     "name": "seq 12740 (699 15487)",
+     "seq": 12740
+    },
+    {
+     "name": "seq 12741 (699 15488)",
+     "seq": 12741
+    }
+   ]
+  },
+  {
+   "name": "grifolapine_oiled",
+   "label": "Grifolapine (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130009
+   ],
+   "recol": {},
+   "bas": 1900,
+   "anims": [
+    {
+     "name": "seq 12734 (699 15481)",
+     "seq": 12734
+    },
+    {
+     "name": "seq 12735 (699 15482)",
+     "seq": 12735
+    },
+    {
+     "name": "seq 12736 (699 15483)",
+     "seq": 12736
+    },
+    {
+     "name": "seq 12737 (699 15484)",
+     "seq": 12737
+    },
+    {
+     "name": "seq 12738 (699 15485)",
+     "seq": 12738
+    },
+    {
+     "name": "seq 12739 (699 15486)",
+     "seq": 12739
+    },
+    {
+     "name": "seq 12740 (699 15487)",
+     "seq": 12740
+    },
+    {
+     "name": "seq 12741 (699 15488)",
+     "seq": 12741
+    }
+   ]
+  },
+  {
+   "name": "fungal_mage",
+   "label": "Fungal mage",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130010
+   ],
+   "recol": {},
+   "bas": 1901,
+   "anims": [
+    {
+     "name": "seq 12758 (699 15505)",
+     "seq": 12758
+    },
+    {
+     "name": "seq 12759 (699 15506)",
+     "seq": 12759
+    },
+    {
+     "name": "seq 12760 (699 15507)",
+     "seq": 12760
+    },
+    {
+     "name": "seq 12761 (699 15508)",
+     "seq": 12761
+    },
+    {
+     "name": "seq 12762 (699 15509)",
+     "seq": 12762
+    },
+    {
+     "name": "seq 12764 (699 15511)",
+     "seq": 12764
+    }
+   ]
+  },
+  {
+   "name": "fungal_mage_oiled",
+   "label": "Fungal mage (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130011
+   ],
+   "recol": {},
+   "bas": 1901,
+   "anims": [
+    {
+     "name": "seq 12758 (699 15505)",
+     "seq": 12758
+    },
+    {
+     "name": "seq 12759 (699 15506)",
+     "seq": 12759
+    },
+    {
+     "name": "seq 12760 (699 15507)",
+     "seq": 12760
+    },
+    {
+     "name": "seq 12761 (699 15508)",
+     "seq": 12761
+    },
+    {
+     "name": "seq 12762 (699 15509)",
+     "seq": 12762
+    },
+    {
+     "name": "seq 12764 (699 15511)",
+     "seq": 12764
+    }
+   ]
+  },
+  {
+   "name": "fungal_rodent",
+   "label": "Fungal rodent",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130012
+   ],
+   "recol": {},
+   "bas": 1902,
+   "anims": [
+    {
+     "name": "seq 12765 (699 15512)",
+     "seq": 12765
+    },
+    {
+     "name": "seq 12766 (699 15513)",
+     "seq": 12766
+    },
+    {
+     "name": "seq 12767 (699 15514)",
+     "seq": 12767
+    },
+    {
+     "name": "seq 12768 (699 15515)",
+     "seq": 12768
+    },
+    {
+     "name": "seq 12769 (699 15516)",
+     "seq": 12769
+    },
+    {
+     "name": "seq 12771 (699 15518)",
+     "seq": 12771
+    }
+   ]
+  },
+  {
+   "name": "fungal_rodent_oiled",
+   "label": "Fungal rodent (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130013
+   ],
+   "recol": {},
+   "bas": 1902,
+   "anims": [
+    {
+     "name": "seq 12765 (699 15512)",
+     "seq": 12765
+    },
+    {
+     "name": "seq 12766 (699 15513)",
+     "seq": 12766
+    },
+    {
+     "name": "seq 12767 (699 15514)",
+     "seq": 12767
+    },
+    {
+     "name": "seq 12768 (699 15515)",
+     "seq": 12768
+    },
+    {
+     "name": "seq 12769 (699 15516)",
+     "seq": 12769
+    },
+    {
+     "name": "seq 12771 (699 15518)",
+     "seq": 12771
+    }
+   ]
+  },
+  {
+   "name": "infested_axe",
+   "label": "Infested axe",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130014
+   ],
+   "recol": {},
+   "bas": 1903,
+   "anims": [
+    {
+     "name": "seq 12753 (699 15500)",
+     "seq": 12753
+    },
+    {
+     "name": "seq 12754 (699 15501)",
+     "seq": 12754
+    },
+    {
+     "name": "seq 12755 (699 15502)",
+     "seq": 12755
+    },
+    {
+     "name": "seq 12756 (699 15503)",
+     "seq": 12756
+    },
+    {
+     "name": "seq 12757 (699 15504)",
+     "seq": 12757
+    }
+   ]
+  },
+  {
+   "name": "infested_axe_oiled",
+   "label": "Infested axe (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130015
+   ],
+   "recol": {},
+   "bas": 1903,
+   "anims": [
+    {
+     "name": "seq 12753 (699 15500)",
+     "seq": 12753
+    },
+    {
+     "name": "seq 12754 (699 15501)",
+     "seq": 12754
+    },
+    {
+     "name": "seq 12755 (699 15502)",
+     "seq": 12755
+    },
+    {
+     "name": "seq 12756 (699 15503)",
+     "seq": 12756
+    },
+    {
+     "name": "seq 12757 (699 15504)",
+     "seq": 12757
+    }
+   ]
+  },
+  {
+   "name": "ganodermic_beast",
+   "label": "Ganodermic beast",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130016
+   ],
+   "recol": {},
+   "bas": 1904,
+   "anims": [
+    {
+     "name": "seq 12717 (699 15464)",
+     "seq": 12717
+    },
+    {
+     "name": "seq 12718 (699 15465)",
+     "seq": 12718
+    },
+    {
+     "name": "seq 12719 (699 15466)",
+     "seq": 12719
+    },
+    {
+     "name": "seq 12721 (699 15468)",
+     "seq": 12721
+    },
+    {
+     "name": "seq 12723 (699 15470)",
+     "seq": 12723
+    },
+    {
+     "name": "seq 12726 (699 15473)",
+     "seq": 12726
+    }
+   ]
+  },
+  {
+   "name": "ganodermic_beast_oiled",
+   "label": "Ganodermic beast (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130017
+   ],
+   "recol": {},
+   "bas": 1904,
+   "anims": [
+    {
+     "name": "seq 12717 (699 15464)",
+     "seq": 12717
+    },
+    {
+     "name": "seq 12718 (699 15465)",
+     "seq": 12718
+    },
+    {
+     "name": "seq 12719 (699 15466)",
+     "seq": 12719
+    },
+    {
+     "name": "seq 12721 (699 15468)",
+     "seq": 12721
+    },
+    {
+     "name": "seq 12723 (699 15470)",
+     "seq": 12723
+    },
+    {
+     "name": "seq 12726 (699 15473)",
+     "seq": 12726
+    }
+   ]
+  },
+  {
+   "name": "ganodermic_runt",
+   "label": "Ganodermic runt",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130018
+   ],
+   "recol": {},
+   "bas": 1905,
+   "anims": [
+    {
+     "name": "seq 12728 (699 15475)",
+     "seq": 12728
+    },
+    {
+     "name": "seq 12729 (699 15476)",
+     "seq": 12729
+    },
+    {
+     "name": "seq 12730 (699 15477)",
+     "seq": 12730
+    },
+    {
+     "name": "seq 12731 (699 15478)",
+     "seq": 12731
+    },
+    {
+     "name": "seq 12732 (699 15479)",
+     "seq": 12732
+    },
+    {
+     "name": "seq 12733 (699 15480)",
+     "seq": 12733
+    }
+   ]
+  },
+  {
+   "name": "ganodermic_runt_oiled",
+   "label": "Ganodermic runt (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130019
+   ],
+   "recol": {},
+   "bas": 1905,
+   "anims": [
+    {
+     "name": "seq 12728 (699 15475)",
+     "seq": 12728
+    },
+    {
+     "name": "seq 12729 (699 15476)",
+     "seq": 12729
+    },
+    {
+     "name": "seq 12730 (699 15477)",
+     "seq": 12730
+    },
+    {
+     "name": "seq 12731 (699 15478)",
+     "seq": 12731
+    },
+    {
+     "name": "seq 12732 (699 15479)",
+     "seq": 12732
+    },
+    {
+     "name": "seq 12733 (699 15480)",
+     "seq": 12733
+    }
+   ]
+  },
+  {
+   "name": "grifolaroo",
+   "label": "Grifolaroo",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130020
+   ],
+   "recol": {},
+   "bas": 1906,
+   "anims": [
+    {
+     "name": "seq 12742 (699 15489)",
+     "seq": 12742
+    },
+    {
+     "name": "seq 12743 (699 15490)",
+     "seq": 12743
+    },
+    {
+     "name": "seq 12744 (699 15491)",
+     "seq": 12744
+    },
+    {
+     "name": "seq 12745 (699 15492)",
+     "seq": 12745
+    },
+    {
+     "name": "seq 12747 (699 15494)",
+     "seq": 12747
+    },
+    {
+     "name": "seq 12748 (699 15495)",
+     "seq": 12748
+    },
+    {
+     "name": "seq 12750 (699 15497)",
+     "seq": 12750
+    },
+    {
+     "name": "seq 12751 (699 15498)",
+     "seq": 12751
+    },
+    {
+     "name": "seq 12752 (699 15499)",
+     "seq": 12752
+    }
+   ]
+  },
+  {
+   "name": "grifolaroo_oiled",
+   "label": "Grifolaroo (neem-oiled)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    130021
+   ],
+   "recol": {},
+   "bas": 1906,
+   "anims": [
+    {
+     "name": "seq 12742 (699 15489)",
+     "seq": 12742
+    },
+    {
+     "name": "seq 12743 (699 15490)",
+     "seq": 12743
+    },
+    {
+     "name": "seq 12744 (699 15491)",
+     "seq": 12744
+    },
+    {
+     "name": "seq 12745 (699 15492)",
+     "seq": 12745
+    },
+    {
+     "name": "seq 12747 (699 15494)",
+     "seq": 12747
+    },
+    {
+     "name": "seq 12748 (699 15495)",
+     "seq": 12748
+    },
+    {
+     "name": "seq 12750 (699 15497)",
+     "seq": 12750
+    },
+    {
+     "name": "seq 12751 (699 15498)",
+     "seq": 12751
+    },
+    {
+     "name": "seq 12752 (699 15499)",
+     "seq": 12752
+    }
+   ]
+  },
+  {
+   "name": "fungal_set",
+   "label": "Fungal visor, poncho and leggings, polypore staff",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20958,
+    20966,
+    20962,
+    20994
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "cast",
+     "seq": 12701,
+     "spot": {
+      "model": 130001,
+      "seq": 12702,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "fungal_set_spent",
+   "label": "Fungal set, half spent",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20961,
+    20969,
+    20965,
+    20997
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "grifolic_set",
+   "label": "Grifolic visor, poncho and leggings, polypore staff",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20970,
+    20978,
+    20974,
+    20994
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "cast",
+     "seq": 12701,
+     "spot": {
+      "model": 130001,
+      "seq": 12702,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "grifolic_set_spent",
+   "label": "Grifolic set, half spent",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20973,
+    20981,
+    20977,
+    20997
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "ganodermic_set",
+   "label": "Ganodermic visor, poncho and leggings, polypore staff",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20982,
+    20990,
+    20986,
+    20994
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "cast",
+     "seq": 12701,
+     "spot": {
+      "model": 130001,
+      "seq": 12702,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ganodermic_set_spent",
+   "label": "Ganodermic set, half spent",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20985,
+    20993,
+    20989,
+    20997
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "webs",
+   "label": "Mycelium webs",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20952,
+    20956,
+    20954,
+    20998
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "player_actions",
+   "label": "The dungeon's own player animations (699)",
+   "kind": "outfit",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20958,
+    20966,
+    20962
+   ],
+   "bas": 1,
+   "anims": [
+    {
+     "name": "gap: leap (699 15458)",
+     "seq": 12711
+    },
+    {
+     "name": "gap: landing (699 15459)",
+     "seq": 12712
+    },
+    {
+     "name": "neem oil: sprinkle (699 15520)",
+     "seq": 12773
+    }
+   ]
+  }
+ ],
+ "items": [
+  20944,
+  20945,
+  20946,
+  20948,
+  20949,
+  20950,
+  20951,
+  20952,
+  20954,
+  20956,
+  20958,
+  20961,
+  20962,
+  20965,
+  20966,
+  20969,
+  20970,
+  20973,
+  20974,
+  20977,
+  20978,
+  20981,
+  20982,
+  20985,
+  20986,
+  20989,
+  20990,
+  20993,
+  20994,
+  20997,
+  20998
+ ],
+ "extra": {
+  "title": "The Polypore Dungeon (699, January 2012)",
+  "sources": {},
+  "outfitSources": {
+   "fungal_mage": [
+    "src/Fungal_mage.png"
+   ],
+   "fungal_rodent": [
+    "src/Fungal_rodent.png"
+   ],
+   "ganodermic_beast": [
+    "src/Ganodermic_beast.png"
+   ],
+   "grifolapine": [
+    "src/Grifolapine.png"
+   ],
+   "grifolaroo": [
+    "src/Grifolaroo.png"
+   ],
+   "fungal_set": [
+    "src/Polypore_staff_equipped.png"
+   ],
+   "grifolic_set": [
+    "src/Polypore_staff_equipped.png"
+   ],
+   "ganodermic_set": [
+    "src/Polypore_staff_equipped.png"
+   ]
+  }
+ }
+}

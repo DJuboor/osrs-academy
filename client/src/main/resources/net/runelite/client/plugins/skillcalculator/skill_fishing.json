@@ -1,0 +1,164 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  },
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Raw crayfish",
+   "level": 1,
+   "xp": 10.0,
+   "icon": 13435
+  },
+  {
+   "name": "Raw shrimps",
+   "level": 1,
+   "xp": 10.0,
+   "icon": 317
+  },
+  {
+   "name": "Raw karambwanji",
+   "level": 5,
+   "xp": 5.0,
+   "icon": 3150
+  },
+  {
+   "name": "Raw sardine",
+   "level": 5,
+   "xp": 20.0,
+   "icon": 327
+  },
+  {
+   "name": "Raw herring",
+   "level": 10,
+   "xp": 30.0,
+   "icon": 345
+  },
+  {
+   "name": "Raw anchovies",
+   "level": 15,
+   "xp": 40.0,
+   "icon": 321
+  },
+  {
+   "name": "Seaweed",
+   "level": 16,
+   "xp": 1.0,
+   "icon": 401
+  },
+  {
+   "name": "Raw mackerel",
+   "level": 16,
+   "xp": 20.0,
+   "icon": 353
+  },
+  {
+   "name": "Raw trout",
+   "level": 20,
+   "xp": 50.0,
+   "icon": 335
+  },
+  {
+   "name": "Raw cod",
+   "level": 23,
+   "xp": 45.0,
+   "icon": 341
+  },
+  {
+   "name": "Raw pike",
+   "level": 25,
+   "xp": 60.0,
+   "icon": 349
+  },
+  {
+   "name": "Slimy eel",
+   "level": 28,
+   "xp": 65.0,
+   "icon": 3379
+  },
+  {
+   "name": "Raw salmon",
+   "level": 30,
+   "xp": 70.0,
+   "icon": 331
+  },
+  {
+   "name": "Frog spawn",
+   "level": 33,
+   "xp": 75.0,
+   "icon": 5004
+  },
+  {
+   "name": "Raw tuna",
+   "level": 35,
+   "xp": 80.0,
+   "icon": 359
+  },
+  {
+   "name": "Raw cave eel",
+   "level": 38,
+   "xp": 80.0,
+   "icon": 5001
+  },
+  {
+   "name": "Raw rainbow fish",
+   "level": 38,
+   "xp": 80.0,
+   "icon": 10138
+  },
+  {
+   "name": "Raw lobster",
+   "level": 40,
+   "xp": 90.0,
+   "icon": 377
+  },
+  {
+   "name": "Raw bass",
+   "level": 46,
+   "xp": 100.0,
+   "icon": 363
+  },
+  {
+   "name": "Raw swordfish",
+   "level": 50,
+   "xp": 100.0,
+   "icon": 371
+  },
+  {
+   "name": "Raw lava eel",
+   "level": 53,
+   "xp": 60.0,
+   "icon": 2148
+  },
+  {
+   "name": "Raw monkfish",
+   "level": 62,
+   "xp": 120.0,
+   "icon": 7944
+  },
+  {
+   "name": "Raw karambwan",
+   "level": 65,
+   "xp": 105.0,
+   "icon": 3142
+  },
+  {
+   "name": "Raw shark",
+   "level": 76,
+   "xp": 110.0,
+   "icon": 383
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "about": "A4's reference routes: the model-free harness (harness/, `just verify`) completing each quest through quest_helper from its staged start (harness/harness/staging.py, the same set-up as agent.questcheck), on the dev world. ticks: the game ticks the whole run took. Scripted runs: never training data. optimum_ticks: the account planner's total from the same staged start (agent.planner.build): game mechanics alone, no time between calls.",
+ "made": "2026-11-24",
+ "quests": {
+  "Cook's Assistant": {
+   "ticks": 942,
+   "calls": 80,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 211
+  },
+  "Doric's Quest": {
+   "ticks": 236,
+   "calls": 38,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 30
+  },
+  "Ernest the Chicken": {
+   "ticks": 449,
+   "calls": 77,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 187
+  },
+  "Goblin Diplomacy": {
+   "ticks": 611,
+   "calls": 106,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 48
+  },
+  "Imp Catcher": {
+   "ticks": 222,
+   "calls": 32,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 83
+  },
+  "Romeo & Juliet": {
+   "ticks": 1520,
+   "calls": 230,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 485
+  },
+  "Rune Mysteries": {
+   "ticks": 2095,
+   "calls": 137,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 549
+  },
+  "Sheep Shearer": {
+   "ticks": 555,
+   "calls": 48,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 164
+  },
+  "The Restless Ghost": {
+   "ticks": 1022,
+   "calls": 101,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 442
+  },
+  "Witch's Potion": {
+   "ticks": 253,
+   "calls": 39,
+   "build": "18145784",
+   "preset": "research",
+   "optimum_ticks": 27
+  }
+ }
+}

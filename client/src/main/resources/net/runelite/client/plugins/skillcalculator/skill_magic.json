@@ -1,0 +1,827 @@
+{
+ "bonuses": [],
+ "actions": [
+  {
+   "name": "Wind Strike",
+   "level": 1,
+   "xp": 5.5,
+   "icon": 556
+  },
+  {
+   "name": "Confuse",
+   "level": 3,
+   "xp": 13.0,
+   "icon": 559
+  },
+  {
+   "name": "Enchant Opal Bolt",
+   "level": 4,
+   "xp": 9.0,
+   "icon": 564
+  },
+  {
+   "name": "Water Strike",
+   "level": 5,
+   "xp": 7.5,
+   "icon": 555
+  },
+  {
+   "name": "Enchant Sapphire Bolt",
+   "level": 7,
+   "xp": 17.5,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Sapphire Jewellery",
+   "level": 7,
+   "xp": 17.5,
+   "icon": 564
+  },
+  {
+   "name": "Earth Strike",
+   "level": 9,
+   "xp": 9.5,
+   "icon": 557
+  },
+  {
+   "name": "Weaken",
+   "level": 11,
+   "xp": 21.0,
+   "icon": 559
+  },
+  {
+   "name": "Fire Strike",
+   "level": 13,
+   "xp": 11.5,
+   "icon": 554
+  },
+  {
+   "name": "Enchant Jade Bolt",
+   "level": 14,
+   "xp": 19.0,
+   "icon": 564
+  },
+  {
+   "name": "Bones To Bananas",
+   "level": 15,
+   "xp": 25.0,
+   "icon": 561
+  },
+  {
+   "name": "Wind Bolt",
+   "level": 17,
+   "xp": 13.5,
+   "icon": 556
+  },
+  {
+   "name": "Curse",
+   "level": 19,
+   "xp": 29.0,
+   "icon": 559
+  },
+  {
+   "name": "Bind",
+   "level": 20,
+   "xp": 30.0,
+   "icon": 561
+  },
+  {
+   "name": "Low Level Alchemy",
+   "level": 21,
+   "xp": 31.0,
+   "icon": 561
+  },
+  {
+   "name": "Water Bolt",
+   "level": 23,
+   "xp": 16.5,
+   "icon": 555
+  },
+  {
+   "name": "Enchant Pearl Bolt",
+   "level": 24,
+   "xp": 29.0,
+   "icon": 564
+  },
+  {
+   "name": "Varrock Teleport",
+   "level": 25,
+   "xp": 35.0,
+   "icon": 563
+  },
+  {
+   "name": "Enchant Emerald Bolt",
+   "level": 27,
+   "xp": 37.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Emerald Jewellery",
+   "level": 27,
+   "xp": 37.0,
+   "icon": 564
+  },
+  {
+   "name": "Earth Bolt",
+   "level": 29,
+   "xp": 19.5,
+   "icon": 557
+  },
+  {
+   "name": "Enchant Topaz Bolt",
+   "level": 29,
+   "xp": 33.0,
+   "icon": 564
+  },
+  {
+   "name": "Lumbridge Teleport",
+   "level": 31,
+   "xp": 41.0,
+   "icon": 563
+  },
+  {
+   "name": "Telekinetic Grab",
+   "level": 33,
+   "xp": 43.0,
+   "icon": 563
+  },
+  {
+   "name": "Fire Bolt",
+   "level": 35,
+   "xp": 22.5,
+   "icon": 554
+  },
+  {
+   "name": "Falador Teleport",
+   "level": 37,
+   "xp": 48.0,
+   "icon": 563
+  },
+  {
+   "name": "Crumble Undead",
+   "level": 39,
+   "xp": 24.5,
+   "icon": 562
+  },
+  {
+   "name": "Teleport To House",
+   "level": 40,
+   "xp": 30.0,
+   "icon": 563
+  },
+  {
+   "name": "Wind Blast",
+   "level": 41,
+   "xp": 25.5,
+   "icon": 556
+  },
+  {
+   "name": "Superheat Item",
+   "level": 43,
+   "xp": 53.0,
+   "icon": 561
+  },
+  {
+   "name": "Camelot Teleport",
+   "level": 45,
+   "xp": 55.5,
+   "icon": 563
+  },
+  {
+   "name": "Water Blast",
+   "level": 47,
+   "xp": 28.5,
+   "icon": 555
+  },
+  {
+   "name": "Enchant Ruby Bolt",
+   "level": 49,
+   "xp": 59.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Ruby Jewellery",
+   "level": 49,
+   "xp": 59.0,
+   "icon": 564
+  },
+  {
+   "name": "Iban Blast",
+   "level": 50,
+   "xp": 30.0,
+   "icon": 560
+  },
+  {
+   "name": "Magic Dart",
+   "level": 50,
+   "xp": 30.0,
+   "icon": 560
+  },
+  {
+   "name": "Smoke Rush",
+   "level": 50,
+   "xp": 30.0,
+   "icon": 560
+  },
+  {
+   "name": "Snare",
+   "level": 50,
+   "xp": 60.0,
+   "icon": 561
+  },
+  {
+   "name": "Ardougne Teleport",
+   "level": 51,
+   "xp": 61.0,
+   "icon": 563
+  },
+  {
+   "name": "Shadow Rush",
+   "level": 52,
+   "xp": 31.0,
+   "icon": 560
+  },
+  {
+   "name": "Earth Blast",
+   "level": 53,
+   "xp": 31.5,
+   "icon": 557
+  },
+  {
+   "name": "Paddewwa Teleport",
+   "level": 54,
+   "xp": 64.0,
+   "icon": 563
+  },
+  {
+   "name": "High Level Alchemy",
+   "level": 55,
+   "xp": 65.0,
+   "icon": 561
+  },
+  {
+   "name": "Blood Rush",
+   "level": 56,
+   "xp": 33.0,
+   "icon": 565
+  },
+  {
+   "name": "Charge Water Orb",
+   "level": 56,
+   "xp": 66.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Diamond Bolt",
+   "level": 57,
+   "xp": 67.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Diamond Jewellery",
+   "level": 57,
+   "xp": 67.0,
+   "icon": 564
+  },
+  {
+   "name": "Ice Rush",
+   "level": 58,
+   "xp": 34.0,
+   "icon": 560
+  },
+  {
+   "name": "Watchtower Teleport",
+   "level": 58,
+   "xp": 68.0,
+   "icon": 563
+  },
+  {
+   "name": "Fire Blast",
+   "level": 59,
+   "xp": 34.5,
+   "icon": 554
+  },
+  {
+   "name": "Claws Of Guthix",
+   "level": 60,
+   "xp": 35.0,
+   "icon": 565
+  },
+  {
+   "name": "Flames Of Zamorak",
+   "level": 60,
+   "xp": 35.0,
+   "icon": 565
+  },
+  {
+   "name": "Saradomin Strike",
+   "level": 60,
+   "xp": 35.0,
+   "icon": 565
+  },
+  {
+   "name": "Bones To Peaches",
+   "level": 60,
+   "xp": 35.5,
+   "icon": 561
+  },
+  {
+   "name": "Charge Earth Orb",
+   "level": 60,
+   "xp": 70.0,
+   "icon": 564
+  },
+  {
+   "name": "Senntisten Teleport",
+   "level": 60,
+   "xp": 70.0,
+   "icon": 563
+  },
+  {
+   "name": "Miasmic Rush",
+   "level": 61,
+   "xp": 36.0,
+   "icon": 566
+  },
+  {
+   "name": "Trollheim Teleport",
+   "level": 61,
+   "xp": 68.0,
+   "icon": 563
+  },
+  {
+   "name": "Smoke Burst",
+   "level": 62,
+   "xp": 36.0,
+   "icon": 560
+  },
+  {
+   "name": "Wind Wave",
+   "level": 62,
+   "xp": 36.0,
+   "icon": 556
+  },
+  {
+   "name": "Charge Fire Orb",
+   "level": 63,
+   "xp": 73.0,
+   "icon": 564
+  },
+  {
+   "name": "Shadow Burst",
+   "level": 64,
+   "xp": 37.0,
+   "icon": 560
+  },
+  {
+   "name": "Teleport Ape Atoll",
+   "level": 64,
+   "xp": 74.0,
+   "icon": 563
+  },
+  {
+   "name": "Water Wave",
+   "level": 65,
+   "xp": 37.5,
+   "icon": 555
+  },
+  {
+   "name": "Bake Pie",
+   "level": 65,
+   "xp": 60.0,
+   "icon": 9075
+  },
+  {
+   "name": "Charge Air Orb",
+   "level": 66,
+   "xp": 76.0,
+   "icon": 564
+  },
+  {
+   "name": "Kharyrll Teleport",
+   "level": 66,
+   "xp": 76.0,
+   "icon": 563
+  },
+  {
+   "name": "Vulnerability",
+   "level": 66,
+   "xp": 76.0,
+   "icon": 566
+  },
+  {
+   "name": "Npc Contact",
+   "level": 67,
+   "xp": 63.0,
+   "icon": 9075
+  },
+  {
+   "name": "Blood Burst",
+   "level": 68,
+   "xp": 39.0,
+   "icon": 565
+  },
+  {
+   "name": "Cure Other",
+   "level": 68,
+   "xp": 65.0,
+   "icon": 9075
+  },
+  {
+   "name": "Humidify",
+   "level": 68,
+   "xp": 65.0,
+   "icon": 9075
+  },
+  {
+   "name": "Enchant Dragonstone Bolt",
+   "level": 68,
+   "xp": 78.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Dragonstone Jewellery",
+   "level": 68,
+   "xp": 78.0,
+   "icon": 564
+  },
+  {
+   "name": "Moonclan Teleport",
+   "level": 69,
+   "xp": 66.0,
+   "icon": 9075
+  },
+  {
+   "name": "Earth Wave",
+   "level": 70,
+   "xp": 40.0,
+   "icon": 557
+  },
+  {
+   "name": "Ice Burst",
+   "level": 70,
+   "xp": 40.0,
+   "icon": 560
+  },
+  {
+   "name": "Tele Group Moonclan",
+   "level": 70,
+   "xp": 67.0,
+   "icon": 9075
+  },
+  {
+   "name": "Cure Me",
+   "level": 71,
+   "xp": 69.0,
+   "icon": 9075
+  },
+  {
+   "name": "Ourania Teleport",
+   "level": 71,
+   "xp": 69.0,
+   "icon": 9075
+  },
+  {
+   "name": "Hunter Kit",
+   "level": 71,
+   "xp": 70.0,
+   "icon": 9075
+  },
+  {
+   "name": "Waterbirth Teleport",
+   "level": 72,
+   "xp": 71.0,
+   "icon": 9075
+  },
+  {
+   "name": "Lassar Teleport",
+   "level": 72,
+   "xp": 82.0,
+   "icon": 563
+  },
+  {
+   "name": "Miasmic Burst",
+   "level": 73,
+   "xp": 42.0,
+   "icon": 566
+  },
+  {
+   "name": "Tele Group Waterbirth",
+   "level": 73,
+   "xp": 72.0,
+   "icon": 9075
+  },
+  {
+   "name": "Enfeeble",
+   "level": 73,
+   "xp": 83.0,
+   "icon": 566
+  },
+  {
+   "name": "Smoke Blitz",
+   "level": 74,
+   "xp": 42.0,
+   "icon": 560
+  },
+  {
+   "name": "Cure Group",
+   "level": 74,
+   "xp": 74.0,
+   "icon": 9075
+  },
+  {
+   "name": "Teleother Lumbridge",
+   "level": 74,
+   "xp": 84.0,
+   "icon": 566
+  },
+  {
+   "name": "Fire Wave",
+   "level": 75,
+   "xp": 42.5,
+   "icon": 554
+  },
+  {
+   "name": "Barbarian Teleport",
+   "level": 75,
+   "xp": 76.0,
+   "icon": 9075
+  },
+  {
+   "name": "Stat Spy",
+   "level": 75,
+   "xp": 76.0,
+   "icon": 9075
+  },
+  {
+   "name": "Shadow Blitz",
+   "level": 76,
+   "xp": 43.0,
+   "icon": 560
+  },
+  {
+   "name": "Tele Group Barbarian",
+   "level": 76,
+   "xp": 77.0,
+   "icon": 9075
+  },
+  {
+   "name": "Superglass Make",
+   "level": 77,
+   "xp": 78.0,
+   "icon": 9075
+  },
+  {
+   "name": "Khazard Teleport",
+   "level": 78,
+   "xp": 80.0,
+   "icon": 9075
+  },
+  {
+   "name": "Dareeyak Teleport",
+   "level": 78,
+   "xp": 88.0,
+   "icon": 563
+  },
+  {
+   "name": "Tele Group Khazard",
+   "level": 79,
+   "xp": 81.0,
+   "icon": 9075
+  },
+  {
+   "name": "Dream",
+   "level": 79,
+   "xp": 82.0,
+   "icon": 9075
+  },
+  {
+   "name": "Entangle",
+   "level": 79,
+   "xp": 89.0,
+   "icon": 561
+  },
+  {
+   "name": "Blood Blitz",
+   "level": 80,
+   "xp": 45.0,
+   "icon": 565
+  },
+  {
+   "name": "String Jewellery",
+   "level": 80,
+   "xp": 83.0,
+   "icon": 9075
+  },
+  {
+   "name": "Stun",
+   "level": 80,
+   "xp": 90.0,
+   "icon": 566
+  },
+  {
+   "name": "Charge",
+   "level": 80,
+   "xp": 180.0,
+   "icon": 565
+  },
+  {
+   "name": "Stat Restore Pot Share",
+   "level": 81,
+   "xp": 84.0,
+   "icon": 9075
+  },
+  {
+   "name": "Ice Blitz",
+   "level": 82,
+   "xp": 46.0,
+   "icon": 560
+  },
+  {
+   "name": "Magic Imbue",
+   "level": 82,
+   "xp": 86.0,
+   "icon": 9075
+  },
+  {
+   "name": "Teleother Falador",
+   "level": 82,
+   "xp": 92.0,
+   "icon": 566
+  },
+  {
+   "name": "Fertile Soil",
+   "level": 83,
+   "xp": 87.0,
+   "icon": 9075
+  },
+  {
+   "name": "Barrows Teleport",
+   "level": 83,
+   "xp": 90.0,
+   "icon": 566
+  },
+  {
+   "name": "Carrallanger Teleport",
+   "level": 84,
+   "xp": 82.0,
+   "icon": 563
+  },
+  {
+   "name": "Boost Potion Share",
+   "level": 84,
+   "xp": 88.0,
+   "icon": 9075
+  },
+  {
+   "name": "Miasmic Blitz",
+   "level": 85,
+   "xp": 48.0,
+   "icon": 566
+  },
+  {
+   "name": "Tele Block",
+   "level": 85,
+   "xp": 80.0,
+   "icon": 563
+  },
+  {
+   "name": "Fishing Guild Teleport",
+   "level": 85,
+   "xp": 89.0,
+   "icon": 9075
+  },
+  {
+   "name": "Smoke Barrage",
+   "level": 86,
+   "xp": 48.0,
+   "icon": 560
+  },
+  {
+   "name": "Plank Make",
+   "level": 86,
+   "xp": 90.0,
+   "icon": 9075
+  },
+  {
+   "name": "Tele Group Fishing Guild",
+   "level": 86,
+   "xp": 90.0,
+   "icon": 9075
+  },
+  {
+   "name": "Catherby Teleport",
+   "level": 87,
+   "xp": 92.0,
+   "icon": 9075
+  },
+  {
+   "name": "Enchant Onyx Bolt",
+   "level": 87,
+   "xp": 97.0,
+   "icon": 564
+  },
+  {
+   "name": "Enchant Onyx Jewellery",
+   "level": 87,
+   "xp": 97.0,
+   "icon": 564
+  },
+  {
+   "name": "Shadow Barrage",
+   "level": 88,
+   "xp": 48.0,
+   "icon": 560
+  },
+  {
+   "name": "Tele Group Catherby",
+   "level": 88,
+   "xp": 93.0,
+   "icon": 9075
+  },
+  {
+   "name": "Ice Plateau Teleport",
+   "level": 89,
+   "xp": 96.0,
+   "icon": 9075
+  },
+  {
+   "name": "Tele Group Ice Plateau",
+   "level": 90,
+   "xp": 99.0,
+   "icon": 9075
+  },
+  {
+   "name": "Annakarl Teleport",
+   "level": 90,
+   "xp": 100.0,
+   "icon": 563
+  },
+  {
+   "name": "Teleother Camelot",
+   "level": 90,
+   "xp": 100.0,
+   "icon": 566
+  },
+  {
+   "name": "Energy Transfer",
+   "level": 91,
+   "xp": 100.0,
+   "icon": 9075
+  },
+  {
+   "name": "Blood Barrage",
+   "level": 92,
+   "xp": 51.0,
+   "icon": 565
+  },
+  {
+   "name": "Heal Other",
+   "level": 92,
+   "xp": 101.0,
+   "icon": 9075
+  },
+  {
+   "name": "Vengeance Other",
+   "level": 93,
+   "xp": 108.0,
+   "icon": 9075
+  },
+  {
+   "name": "Ice Barrage",
+   "level": 94,
+   "xp": 52.0,
+   "icon": 560
+  },
+  {
+   "name": "Vengeance",
+   "level": 94,
+   "xp": 112.0,
+   "icon": 9075
+  },
+  {
+   "name": "Heal Group",
+   "level": 95,
+   "xp": 124.0,
+   "icon": 9075
+  },
+  {
+   "name": "Ghorrock Teleport",
+   "level": 96,
+   "xp": 106.0,
+   "icon": 563
+  },
+  {
+   "name": "Spellbook Swap",
+   "level": 96,
+   "xp": 130.0,
+   "icon": 9075
+  },
+  {
+   "name": "Miasmic Barrage",
+   "level": 97,
+   "xp": 54.0,
+   "icon": 566
+  }
+ ]
+}

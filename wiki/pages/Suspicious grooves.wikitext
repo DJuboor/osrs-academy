@@ -1,0 +1,32 @@
+{{Academy note|The suspicious grooves room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''suspicious grooves''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Three rows of '''suspicious grooves''' cross the floor between the way in and the rest of the room, four sets of grooves to a row.
+* The grooves can't be walked over. In each row one set of the four is safe; which one is drawn when the floor is made.
+
+== Solving it ==
+# Stand directly beside a set of grooves in the first row (not at a corner) and ''Step-onto'' it.
+# The safe set lets you step on. From there do the same at the second row, then the third.
+# Stepping onto the third row's safe set solves the room: "You hear a click. All the doors in the room are now unlocked."
+* There is no way to tell the safe set from the others but to try. At worst a row costs three wrong tries.
+* Sprung grooves stay sprung, so each row shows which sets have been tried.
+* Solving the room opens its doors for the whole party, but the grooves stay: each teammate still crosses by the safe sets, and a wrong one still hurts.
+
+== What can go wrong ==
+* A wrong set: "Spikes shoot up from the grooves!" You lose a fifth of your maximum life points and stay where you are. The spikes stay up for the rest of the floor.
+* ''Step-onto'' a set whose spikes are already up hurts the same again.
+* Three wrong tries in one row cost three fifths of your life points: eat between tries.
+* From too far off or from a corner: "You need to stand next to the grooves to step onto them."
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Agility maze]], [[Levers]], [[Toxin maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

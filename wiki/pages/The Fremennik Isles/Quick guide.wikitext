@@ -1,0 +1,923 @@
+{{Academy note|A step guide for this world, written from its quest code (King Sorvott's court on Jatizso, the Burgher's hall on Neitiznot, the jester's show, the rope bridges, the tax collection, the troll caves) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. Both villages have a bank, so most items can wait there until a step asks for them.
+
+<questhelper>
+{
+  "quest": "quest/the-fremennik-isles",
+  "name": "The Fremennik Isles",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's FremennikIsles, IslesDialogues (every line from the OSRS transcript), IslesListeners, JesterShow and TrollCave, with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "The King asks for 8 tin ore (Mining below 30), 7 coal (30 to 54) or 6 mithril ore (55 and up); noted ore is fine. The northern isle's ice trolls hit hard and the Troll King is level 122: melee him with Protect from Magic on, never Protect from Melee (he throws you across his lair for it). The Fremennik round shield turns the trolls' rocks. Dying in the troll caves is safe.",
+    "quests": [
+      "The Fremennik Trials"
+    ],
+    "skills": {
+      "Construction": 20
+    },
+    "items": [
+      {
+        "item": "Mithril ore",
+        "id": 447,
+        "count": 6,
+        "note": "at Mining 55 and up; 7 coal from 30 to 54, 8 tin ore below 30"
+      },
+      {
+        "item": "Raw tuna",
+        "id": 359,
+        "note": "Flosi Dalksson sells it on Jatizso"
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "count": 9,
+        "note": "spin yak hair at Neitiznot's spinning wheel"
+      },
+      {
+        "item": "Split log",
+        "id": 10812,
+        "count": 8,
+        "note": "split arctic pine on the woodcutting stump (56 Woodcutting and an axe)"
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Arctic pine logs",
+        "id": 10810,
+        "count": 2,
+        "note": "for the shield"
+      },
+      {
+        "item": "Bronze nails",
+        "id": 4819
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Needle",
+        "id": 1733
+      },
+      {
+        "item": "Thread",
+        "id": 1734
+      },
+      {
+        "item": "Yak-hide",
+        "id": 10818,
+        "count": 3,
+        "note": "from Neitiznot's yaks; Thakkrad cures each for 5 coins"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 5000,
+        "note": "optional: paying Vanligga's tax opens her contraband yak produce"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Silly jester hat",
+        "id": 10836,
+        "note": "the costume is in the chest behind the King's throne"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Mord Gunnars on Rellekka's northernmost pier, agree to start the quest, then ask him to ferry you to Jatizso.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/mord-gunnars-rellekka",
+        "name": "Mord Gunnars",
+        "x": 2644,
+        "y": 3709,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Can you ferry me to Jatizso?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "king",
+      "text": "Talk to King Gjuki Sorvott IV on his throne in the chequered hall of Jatizso. His cat Hrafn wants raw tuna.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/king-gjuki-sorvott-iv",
+        "name": "King Gjuki Sorvott IV",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "tuna",
+      "text": "Use a raw tuna on Hrafn, the King's cat (or give it through the King). Flosi Dalksson in the north-eastern house sells tuna.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/hrh-hrafn",
+        "name": "HRH Hrafn",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw tuna"
+      },
+      "items": [
+        {
+          "item": "Raw tuna",
+          "id": 359
+        }
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "king2",
+      "text": "Talk to the King again. Chancellor Thorkel needs ore for the Keldagrim traders: 8 tin, 7 coal or 6 mithril by your Mining level. The Jatizso mine is down the staircase in the town's north.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/king-gjuki-sorvott-iv",
+        "name": "King Gjuki Sorvott IV",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "ore",
+      "text": "Bring the ore to the King (or to Thorkel). He then asks you to spy on Neitiznot dressed as a jester; the password for his spymaster is 'free stuff please'.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/king-gjuki-sorvott-iv",
+        "name": "King Gjuki Sorvott IV",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 5
+      },
+      "items": [
+        {
+          "item": "Mithril ore",
+          "id": 447,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "costume",
+      "text": "Open the chest behind the King's throne and take all four pieces of the silly jester costume.",
+      "when": {
+        "stage": 5,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Silly jester hat",
+                "id": 10836
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Silly jester top",
+                "id": 10837
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Silly jester tights",
+                "id": 10838
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Silly jester boots",
+                "id": 10839
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2407,
+        "y": 3800,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "Take the jester's hat.",
+        "Take the jester's top.",
+        "Take the jester's tights.",
+        "Take the jester's boots."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silly jester hat",
+            "id": 10836
+          },
+          {
+            "item": "Silly jester top",
+            "id": 10837
+          },
+          {
+            "item": "Silly jester tights",
+            "id": 10838
+          },
+          {
+            "item": "Silly jester boots",
+            "id": 10839
+          }
+        ]
+      }
+    },
+    {
+      "id": "slug",
+      "text": "Ferry back to Rellekka with Mord (south dock) and on to Neitiznot with Maria. Wear all four costume pieces with nothing in your hands and talk to Slug Hemligssen, north of the bank.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/slug-hemligssen",
+        "name": "Slug Hemligssen",
+        "x": 2338,
+        "y": 3810,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Free stuff please.",
+        "I am ready."
+      ],
+      "expect": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "On Jatizso, take Mord's ferry back to Rellekka from the south dock.",
+          "target": {
+            "npc": "npc/mord-gunnars-jatizso",
+            "name": "Mord Gunnars",
+            "x": 2423,
+            "y": 3781,
+            "z": 0
+          },
+          "action": {
+            "option": "Ferry-Rellekka"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2600,
+                  3640,
+                  2700,
+                  3730,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2300,
+                  3770,
+                  2380,
+                  3840,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "At Rellekka's north dock, take Maria's ferry to Neitiznot.",
+          "target": {
+            "npc": "npc/maria-gunnars-rellekka",
+            "name": "Maria Gunnars",
+            "x": 2646,
+            "y": 3710,
+            "z": 0
+          },
+          "action": {
+            "option": "Ferry-Neitiznot"
+          },
+          "done": {
+            "area": [
+              2300,
+              3770,
+              2380,
+              3840,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Empty your hands: take off the scimitar.",
+          "action": {
+            "item": "Rune scimitar",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "worn": [
+                {
+                  "item": "Rune scimitar"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Empty your hands: take off the kiteshield.",
+          "action": {
+            "item": "Rune kiteshield",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "worn": [
+                {
+                  "item": "Rune kiteshield"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Silly jester hat",
+          "id": 10836,
+          "worn": true
+        },
+        {
+          "item": "Silly jester top",
+          "id": 10837,
+          "worn": true
+        },
+        {
+          "item": "Silly jester tights",
+          "id": 10838,
+          "worn": true
+        },
+        {
+          "item": "Silly jester boots",
+          "id": 10839,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "jester",
+      "text": "Wearing the costume with empty hands, talk to Burgher Mawnis Burowgar in the hall south of the bank. In the show, click on the jester controls what the Burgher calls out, at once; listen to Fridleif and Thakkrad.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "fremisles-jester",
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "report",
+      "text": "Report to Slug: the troops are ready in two days, seventeen militia are trained, two bridges need repairing. He pays 2,500 coins.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/slug-hemligssen",
+        "name": "Slug Hemligssen",
+        "x": 2338,
+        "y": 3810,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes I have.",
+        "They will be ready in two days.",
+        "Seventeen militia have been trained.",
+        "There are two bridges to repair."
+      ],
+      "expect": {
+        "stage": [
+          8,
+          100
+        ]
+      }
+    },
+    {
+      "id": "burgher",
+      "text": "Take the costume off and talk to the Burgher. Thakkrad wants eight ropes (kill yaks for hair and spin it at the spinning wheel in the south-east, or bring rope).",
+      "when": {
+        "stage": [
+          8,
+          9
+        ]
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954,
+          "count": 8
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Cut eight arctic pine logs, split them on the woodcutting stump in the middle of the village (56 Woodcutting and an axe), and bring the eight split logs to the Burgher.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Split log",
+          "id": 10812,
+          "count": 8
+        }
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "west-bridge",
+      "text": "Leave by the west gate, cross the rope bridge north, and Repair the western broken bridge with four ropes, four split logs and a knife (20 Construction). Trolls throw rocks here.",
+      "when": {
+        "stage": 11,
+        "attribute": {
+          "fremisles:west-bridge": false
+        }
+      },
+      "target": {
+        "loc": "loc/rope-bridge-neitiznot",
+        "name": "Rope bridge",
+        "x": 2314,
+        "y": 3840,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954,
+          "count": 4
+        },
+        {
+          "item": "Split log",
+          "id": 10812,
+          "count": 4
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "fremisles:centre-bridge": false
+        }
+      }
+    },
+    {
+      "id": "centre-bridge",
+      "text": "Repair the central broken bridge the same way.",
+      "when": {
+        "stage": 11,
+        "attribute": {
+          "fremisles:centre-bridge": false
+        }
+      },
+      "target": {
+        "loc": "loc/rope-bridge-neitiznot",
+        "name": "Rope bridge",
+        "x": 2355,
+        "y": 3840,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954,
+          "count": 4
+        },
+        {
+          "item": "Split log",
+          "id": 10812,
+          "count": 4
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ]
+    },
+    {
+      "id": "bridges-done",
+      "text": "Tell the Burgher the bridges are mended. He plans a raid on the trolls and asks you to learn King Sorvott's plans.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "tax-start",
+      "text": "Sail to Jatizso (Maria to Rellekka, then Mord) and talk to the King: you become his tax collector.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/king-gjuki-sorvott-iv",
+        "name": "King Gjuki Sorvott IV",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "window-tax",
+      "text": "Collect the window tax (1,000 a window, once per building) and give the King the bag: Hring Hring or Raum Urda-Stein owe 8000, Skuli Myrka 6000, Vanligga Gastfrihet 5000 (or pay hers yourself), Keepa Kettilon or Flosi Dalksson 5000. Type the amount when asked, then 'But rules are rules. Pay up!'.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "npc": "npc/raum-urda-stein",
+        "name": "Raum Urda-Stein",
+        "x": 2393,
+        "y": 3796,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But rules are rules. Pay up!"
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "beard-tax",
+      "text": "Collect the beard tax, 1,000 each, from Raum Urda-Stein, Hring Hring, Skuli Myrka, Flosi Dalksson and Keepa Kettilon, then talk to the King.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "npc": "npc/hring-hring",
+        "name": "Hring Hring",
+        "x": 2395,
+        "y": 3796,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But rules are rules. Pay up!"
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "slug-again",
+      "text": "Sail back to Neitiznot and talk to Slug, wearing the jester costume with empty hands.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/slug-hemligssen",
+        "name": "Slug Hemligssen",
+        "x": 2338,
+        "y": 3810,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "jester-again",
+      "text": "In costume, talk to the Burgher and perform again, doing what he calls.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "fremisles-jester",
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "report-again",
+      "text": "Report to Slug: the militia are near Etceteria, they will be given potions, and you have been helping Neitiznot.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "npc": "npc/slug-hemligssen",
+        "name": "Slug Hemligssen",
+        "x": 2338,
+        "y": 3810,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I am.",
+        "They are in a secluded bay, near Etceteria.",
+        "They will be given some potions.",
+        "I have been helping Neitiznot."
+      ],
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "decree",
+      "text": "Sail to Jatizso and talk to the King with a free inventory slot: he gives you a royal decree for the Burgher.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "npc": "npc/king-gjuki-sorvott-iv",
+        "name": "King Gjuki Sorvott IV",
+        "x": 2407,
+        "y": 3803,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 19
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Take the costume off and give the decree to the Burgher on Neitiznot.",
+      "when": {
+        "stage": 19
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Royal decree",
+          "id": 10830
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "armour",
+      "text": "Make yak-hide armour: kill yaks in the pen west of the village for three yak-hides, have Thakkrad cure them (5 coins each), and sew a body (2 hides, 46 Crafting) and legs (1 hide, 43 Crafting) with needle and thread. Then talk to the Burgher.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/thakkrad-sigmundson",
+        "name": "Thakkrad Sigmundson",
+        "x": 2334,
+        "y": 3798,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cure my yak-hide, please.",
+        "Cure all my hides."
+      ],
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "shield",
+      "text": "Make a Fremennik round shield on the woodcutting stump (two arctic pine logs, a rope, a bronze nail and a hammer; 56 Woodcutting), then talk to the Burgher and swear the oath.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "loc": "loc/woodcutting-stump",
+        "name": "Woodcutting stump",
+        "x": 2342,
+        "y": 3807,
+        "z": 0
+      },
+      "action": {
+        "option": "Cut-wood"
+      },
+      "dialogue": [
+        "Make a Fremennik round shield."
+      ],
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "caves",
+      "text": "Cross the mended bridges to the northern isle and enter the eastern cave. Talk to Bork for food and potions, kill ten trolls, then cross the bridge south to the Troll King and kill him (Protect from Magic, not Melee).",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "loc": "loc/cave-fremennik-isles",
+        "name": "Cave",
+        "x": 2401,
+        "y": 3889,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "head",
+      "text": "Decapitate the Troll King's body for his head (the eastern cave brings you straight back to him).",
+      "when": {
+        "stage": 23
+      },
+      "target": {
+        "loc": "loc/cave-fremennik-isles",
+        "name": "Cave",
+        "x": 2401,
+        "y": 3889,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give the Troll King's head to the Burgher in Neitiznot. Choose a combat skill twice for 10,000 experience each.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "npc": "npc/mawnis-burowgar",
+        "name": "Mawnis Burowgar",
+        "x": 2336,
+        "y": 3799,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Decapitated head",
+          "id": 10842
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+== Rewards ==
+1 quest point; 5,000 Construction, 5,000 Crafting and 10,000 Woodcutting experience; two lots of 10,000 experience in Attack, Strength, Defence or Hitpoints; the Helm of Neitiznot (lost helms are 50,000 coins from the Burgher); the bridge to the runite isle; and, if you paid or refunded Vanligga's tax, her contraband yak produce. After the quest the western cave on the northern isle leads into the Ice Troll Caves, where the honour guards still hold the north against the trolls (the Troll King is gone; dying there is an ordinary death).

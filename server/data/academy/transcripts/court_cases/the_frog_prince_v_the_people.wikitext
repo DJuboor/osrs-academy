@@ -1,0 +1,461 @@
+{{Dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}the Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Arresting officer|Frog Prince|Flora}}
+
+==Court documents==
+===Court summons===
+{{Transcript|Court summons (The Frog Prince v. The People)}}
+
+===Fingerprint report===
+{{Transcript|Case report 1 (The Frog Prince v. The People)}}
+
+===Circumstances and evidence report===
+{{Transcript|Case report 2 (The Frog Prince v. The People)}}
+
+===Character background===
+{{Transcript|Case report 3 (The Frog Prince v. The People)}}
+
+==Pre-trial==
+===Starting the case===
+====Talking to the Clerk about the Court summons====
+* {{tact|gotop|Transcript:Court Cases|Case start}}
+
+====Searching the File cabinet====
+* {{tact|gotop|Transcript:Court Cases|Searching the filing cabinet}}
+* {{tact|Case reports 1, 2 and 3 are placed in your inventory}}
+
+===Talking to Frog Prince===
+* '''Player:''' Hello. I'm investigating an allegation that you impersonate royalty in order to get kisses.
+* '''Frog Prince:''' It beggars belief how royalty is treated here; however, I shall bend to your customs. You may proceed.
+* {{tselect|Ask about:}}
+** {{topt|The kissing incident.}}
+*** '''Player:''' Can you tell me about the kissing incident?
+*** '''Frog Prince:''' Once upon a time, I was cursed to be a frog forever. The only way to undo it was to find a girl and gain her kiss. Being of royal birth in my homeland, I would find a wandering girl and explain who I was, and that I needed a kiss to return to my natural form. Unfortunately, this Flora girl thought a kiss meant we were to get married and she would become a princess. But how can I? I am forbidden from marrying anyone on this plane, and she is but a commoner.
+*** '''Player:''' If she kissed you, why are you still a frog?
+*** '''Frog Prince:''' That is the worst part of it. A kiss only removes the curse for a short while. I do not know how I'll be rid of it for good.
+*** {{tact|previous}}
+** {{topt|Lineage.}}
+*** '''Player:''' Do you have any proof that you are a prince?
+*** '''Frog Prince:''' I have my crown, do I not? Anyway, royalty does not need to prove itself, it is in the blood.
+*** {{tact|previous}}
+** {{topt|Dress.}}
+*** '''Player:''' You gave the dress to Flora, after the kissing incident, didn't you? I believe you referred to it as a 'princess dress'?
+*** '''Frog Prince:''' It is customary in my country to give a gift to those who help you. I never referred to it as a 'princess dress'. I simply sent one of my minions to get a gift for Flora.
+*** '''Player:''' So, where did the princess dress come from?
+*** '''Frog Prince:''' I believe it was one of your 'fancy dress' shops.
+*** '''Player:''' So you didn't intend it to mean you were getting married?
+*** '''Frog Prince:''' Of course not!
+*** {{tact|previous}}
+** {{topt|I don't have any more questions.}}
+*** '''Player:''' I don't have any more questions.
+*** {{tact|end}}
+
+===Talking to Flora===
+* '''Flora:''' What do you want?
+* '''Player:''' I need to ask you some questions about your case against the Frog Prince.
+* '''Flora:''' Prince? Ha!
+* {{tselect|Ask about:}}
+** {{topt|The kissing incident.}}
+*** '''Player:''' Can you tell me about the kissing incident?
+*** '''Flora:''' I was minding my own business, doing my chores, when frogs started hopping out of my mop bucket! They were ribbiting that the Frog Prince wanted to speak with me. So, I went with 'em and this frog in a crown told me he was a prince, that he'd marry me and take me away from this dreary life, if only I'd give him a kiss.
+*** '''Player:''' Did he really say all that?
+*** '''Flora:''' I may not have it word-for-word, but that's what he meant.
+*** '''Player:''' If you did kiss him, why is he still a frog?
+*** '''Flora:''' Exactly! He must scam kisses from every unsuspecting girl. He can't really be a human; that prince thing is just a chat-up line.
+*** {{tact|previous}}
+** {{topt|Royalty.}}
+*** '''Player:''' What gave you the idea that he was a prince and that he'd marry you?
+*** '''Flora:''' Well, he said he was a prince, and there's that crown on his head. Also, after I kissed him, he gave me this princess dress! It doesn't get much clearer than that does it?
+*** '''Player:''' Well, actually it does. A proper proposal would have made it a whole lot clearer.
+*** {{tact|previous}}
+** {{topt|Marriage.}}
+*** '''Player:''' Why are you so bent on marrying him?
+*** '''Flora:''' I spend all day weeding: weeding the farm patches, weeding my garden, weeding my house of all the weeds I accidentally dragged in when weeding. It's a dull life. Who wouldn't want to be a princess?
+*** '''Player:''' But he's a frog! You don't really want to marry a frog, do you?
+*** '''Flora:''' If he's a prince, I don't care! It can't be worse than weeding.
+*** {{tact|previous}}
+** {{topt|Why are you in jail?}}
+*** '''Player:''' I know why the frog is in jail, but why are you? You're the one accusing him of a crime.
+*** '''Flora:''' The Judge felt if I was foolish enough to want to marry a frog, I might wander off with any old fool that came along. So he said I needed to stay here until the court date.
+*** '''Player:''' That's not the nicest thing to say, but I see what he means.
+*** {{tact|previous}}
+** {{topt|I don't have any more questions.}}
+*** '''Player:''' I don't have any more questions.
+*** {{tact|end}}
+
+===Talking to Arresting officer===
+* '''Player:''' Hi, I need to ask some questions about the Frog Prince case.
+* '''Arresting officer:''' Well, I was the arresting officer, so I'd be a good person to ask.
+* {{tselect|Ask about:}}
+** {{topt|The kissing incident.}}
+*** '''Player:''' What do you know about the kissing incident that led to the frog's arrest?
+*** '''Arresting officer:''' Only what's in the case report. I had heard other reports of frogs appearing and asking for kisses, though.
+*** '''Player:''' Do you think there's any truth to these stories?
+*** '''Arresting officer:''' I think so. The Mysterious Old Man mentioned that he wasn't surprised the frog was being arrested.
+*** {{tact|previous}}
+** {{topt|The arrest.}}
+*** '''Player:''' Could you tell me about the arrest?
+*** '''Arresting officer:''' Certainly. The frog was living in a cave, inaccessible from normal routes.
+*** '''Player:''' How did you manage to arrest him?
+*** '''Arresting officer:''' The Mysterious Old Man lent us a hand. He was able to locate the frog, and got a few of us in there to arrest him.
+*** '''Player:''' So, the frog lives on another plane of reality?
+*** '''Arresting officer:''' It would appear so, yes.
+*** '''Player:''' Would you consider where he lives to be a kingdom and him to be the ruler?
+*** '''Arresting officer:''' Yes, I would actually. All the frogs in the cavern treat him as their leader. They also call him 'Prince', and 'Your Highness'.
+*** {{tact|previous}}
+** {{topt|I don't have any more questions.}}
+*** '''Player:''' I don't have any more questions.
+*** {{tact|end}}
+
+===Enter the court room===
+* {{tact|gotop|Transcript:Court Cases|Entering the court room}}
+
+==Trial==
+===Commencement===
+* {{tact|gotop|Transcript:Court Cases|Trial commencement}}
+
+===Opening statement===
+* {{tcond|If prosecuting:}}
+** '''Player:''' Members of the Jury, I am going to present you with evidence that decisively proves the alleged 'Prince' is in fact a devious frog, with no royal lineage, who lied to the victim in order to get a kiss.
+** {{tact|below3|Evidences|Your Honour, I'd like to present evidence.}}
+
+* {{tcond|If defending:}}
+** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** {{tact|gotop|Transcript:Court Cases|Asking the judge for advice}}
+** {{topt|Your Honour, I'd like to present evidence. {{Anchor|Evidences}}}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+**** {{tselect|What evidence do you want to present?}}
+***** {{topt|Princess dress.}}
+****** {{tact|below3|Princess dress|Presenting evidence: Princess dress}}
+***** {{topt|None. I want to move on to witnesses.}}
+****** {{tact|below}}
+** {{topt|Your Honour, I'd like to call a witness. {{Anchor|Witnesses}}}}
+*** '''Player:'''  Your Honour, I would like to call a witness.
+*** {{tcond|If the player did not interview anyone prior to the trial:}}
+**** '''Judge:''' You haven't interviewed anyone. That's going to make it hard for you to ask them pertinent questions, don't you think?
+*** {{tcond|Otherwise:}}
+**** {{tselect|Choose your witness:}}
+***** {{topt|cond=interviewed|Frog Prince}}
+****** '''Player:''' The [Prosecution/Defence] calls the Frog Prince.
+****** {{qact|The Frog Prince is called to the stand}}
+****** {{tact|below3|Frog Prince|Cross-examination: Frog Prince}}
+***** {{topt|cond=interviewed|Flora}}
+****** '''Player:''' The [Prosecution/Defence] calls Flora.
+****** {{qact|Flora is called to the stand}}
+****** {{tact|below3|Flora|Cross-examination: Flora}}
+***** {{topt|cond=interviewed|Arresting officer}}
+****** '''Player:''' The [Prosecution/Defence] calls Arresting officer.
+****** {{qact|The arresting officer is called to the stand}}
+****** {{tact|below3|Flora|Cross-examination: Arresting officer}}
+***** {{topt|No one at this time. I would like to present physical evidence.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to present physical evidence.
+****** {{tact|above3|Evidences|Your Honour, I'd like to present evidence.}}
+***** {{topt|No one at this time. I would like to finish and summarise my case.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+****** {{tact|goto|Summary}}
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to finish by summarising my case to the Jury.
+*** {{tact|goto|Summary}}
+
+===Presenting evidence===
+====Princess dress====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen, if I could draw your attention to the Prosecution Evidence #1: A princess dress
+** {{tact|The Prosecution presents the dress as evidence.}}
+** '''Player:''' I present the so-called 'princess' dress, given to Flora for services rendered. What was the poor girl to think, except that, by kissing the frog, she would become a princess? Clearly the frog was trying to misdirect her with false promises.
+** {{qact|The Jury reacts to the argument.}}
+** {{RSFont|The jury agrees with your argument.|shadow=no}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen, I believe the Prosecution has misconstrued the intention of the dress. My client was only trying to be generous, offering Flora a gift in exchange for her help. The misinterpretation is all on her side. It is not my client's fault that she mistook a simple gift for a marriage proposal. I have presented all of my physical evidence, Your Honour. I'd like to call a witness.
+** {{qact|The Jury reacts to the argument.}}
+** {{RSFont|The jury agrees with your argument.|shadow=no}}
+
+===Cross-examination===
+====Frog Prince====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' Can you tell us about the kissing incident?
+**** '''Frog Prince:''' Once upon a time, I was cursed to be a frog forever. The only way to undo it was to find a girl and gain her kiss. Being of royal birth in my homeland, I would find a wandering firl and explain who I was, and that I needed a kiss to return to my natural form. Unfortunately, this Flora girl thought a kiss meant we were to get married and she would become a princess. But how can I? I am forbidden from marying anyone on this plane, and she is but a commoner.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Royal lineage}}
+**** '''Player:''' Do you have any proof that you are a prince?
+**** '''Frog Prince:''' I have my crown, do I not? Anyway, royalty does not need to prove itself, it is in the blood.
+**** '''Player:''' Well, I might put on a crown too. That way I can be royal as well.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the Frog Prince before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The dress.}}
+**** '''Player:''' You gave the dress to Flora, after the kissing incident, didn't you? I believe you referred to it as a 'princess dress'?
+**** '''Frog Prince:''' It is customary in my country to give a gift to those who help you. I never referred to it as a 'princess dress'. I simply sent one of my minions to get a gift for Flora.
+**** '''Player:''' So, where did the princess dress come from?
+**** '''Frog Prince:''' I believe it was one of your 'fancy dress' shops.
+**** '''Player:''' So you didn't intend it to mean you were getting married?
+**** '''Frog Prince:''' Of course not!
+**** {{tcond|If the Jury didn't agree with the player's argument about the Frog Prince before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' Can you tell us about the kissing incident?
+**** '''Frog Prince:''' Once upon a time, I was cursed to be a frog forever. The only way to undo it was to find a girl and gain her kiss. Being of royal birth in my homeland, I would find a wandering girl and explain who I was, and that I needed a kiss to return to my natural form. Unfortunately, this Flora girl thought a kiss meant we were to get married and she would become a princess. But how can I? I am forbidden from marrying anyone on this plane, and she is but a commoner.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Royal lineage.}}
+**** '''Player:''' Do you have any proof you are a prince?
+**** '''Frog Prince:''' I have my crown, don't I? Anyway, royalty doesn't need to prove itself, it's in the blood!
+**** '''Player:''' Hmm, that's not how it works in this plane of existence.
+**** {{tcond|If the Jury didn't agree with the player's argument about the Frog Prince before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The dress.}}
+**** '''Player:''' You gave a dress to Flora, after the kissing incident, didn't you? I believe you referred to it as a 'princess dress'?
+**** '''Frog Prince:''' It is customary in my country to give a gift to those who help you. I never referred to it as a 'princess dress'. I simply sent one of my minions to get a gift for Flora.
+**** '''Player:''' So, where did the Princess Dress come from?
+**** '''Frog Prince:''' I believe it was one of your 'fancy dress' shops.
+**** '''Player:''' So, you didn't intend it to mean you were getting married?
+**** '''Frog Prince:''' Of course not!
+**** {{tcond|If the Jury didn't disagree with the player's argument about the Frog Prince before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Flora====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' Could you tell us about the kissing incident?
+**** '''Flora:''' I was minding my own business, doing my chores, when frogs started hopping out of my mop bucket! They were ribbiting that the Frog Prince wanted to speak with me. So, I went with 'em and this frog in a crown told me he was a prince, that he'd marry me and take me away from this dreary life, if only I'd give him a kiss.
+**** '''Player:''' Did he really say all that?
+**** '''Flora:''' I may not have it word-for-word, but that's what he meant.
+**** '''Player:''' You don't seem too sure about your story, Flora.
+**** {{tcond|If the Jury didn't agree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Princess dress.}}
+**** '''Player:''' I believe the frog gave you something after kissing him. Can you tell us what it was?
+**** '''Flora:''' He gave me this white gown and called it a 'princess dress'. It doesn't get much clearer that we were going to get married, does it?
+**** {{tcond|If the Jury didn't disagree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Marriage.}}
+**** '''Player:''' Why are you so bent on marrying him?
+**** '''Flora:''' I spend all day weeding: weeding the farm patches, weeding my garden, weeding my house of all the weeds I accidentally dragged in when weeding. It's a dull life. Who wouldn't want to be a princess?
+**** '''Player:''' But he's a frog! You don't really want to marry a frog, do you?
+**** '''Flora:''' If he's a prince, I don't care! It can't be worse than weeding.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' Could you tell us about the kissing incident?
+**** '''Flora:''' I was minding my own business, doing my chores, when frogs started hopping out of my mop bucket! They were ribbiting that the Frog Prince wanted to speak with me. So, I went with 'em and this frog in a crown told me he was a prince, that he'd marry me and take me away from this dreary life, if only I'd give him a kiss.
+**** '''Player:''' Did he really say all that?
+**** '''Flora:''' I may not have it word-for-word, but that's what he meant.
+**** '''Player:''' So, you're admitting that he didn't say all of that?
+**** '''Flora:''' I said I didn't get it word-for-word. He really did imply that he'd take me away, though.
+**** {{tcond|If the Jury didn't agree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Princess dress.}}
+**** '''Player:''' I believe the frog gave you something after kissing him. Can you tell us what it was?
+**** '''Flora:''' He gave me this white gown and called it a 'princess dress'. It doesn't get much clearer that we were going to get married, does it?
+**** '''Player:''' Actually, it does. A verbal or written proposal would have made it very clear, but, as of yet, there is no proof he said that anything of the sort.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Marriage.}}
+**** '''Player:''' Why are you so bent on marrying him?
+**** '''Flora:''' I spend all day weeding: weeding the farm patches, weeding my garden, weeding my house of all the weeds I accidentally dragged in when weeding. It's a dull life. Who wouldn't want to be a princess?
+**** '''Player:''' But he's a frog! You don't really want to marry a frog, do you?
+**** '''Flora:''' If he's a prince, I don't care! It can't be worse than weeding.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====The arresting officer====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' What do you know about the kissing incident that led to the frog's arrest?
+**** '''Arresting officer:''' Only what's in the case report. I had head other reports of frogs appearing and asking for kisses, though.
+**** '''Player:''' Do you think there's any truth to these stories?
+**** '''Arresting officer:''' I think so. The Mysterious Old Man mentioned that he wasn't surprised the frog was being arrested.
+**** '''Player:''' That certainly confirms Flora's suspicion of the frog being a scammer.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The Arrest.}}
+**** '''Player:''' Could you tell us about the arrest, please?
+**** '''Arresting officer:''' Certainly. He was living in a cave, inaccessible from normal routes.
+**** '''Player:''' How did you manage to arrest him?
+**** '''Arresting officer:''' The Mysterious Old Man lent us a hand and got a few of us in there to arrest him.
+**** '''Player:''' So, the frog does in fact live on another plane of reality?
+**** '''Arresting officer:''' It would appear so, yes.
+**** '''Player:''' Would you consider where he lives to be a kingdom and him to be the ruler?
+**** '''Arresting officer:''' Yes, I would actually. All the frogs in the cavern treat him as their leader. They also call him 'Prince', and 'Your Highness'.
+**** {{tcond|If the Jury didn't agree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The kissing incident.}}
+**** '''Player:''' What do you know about the kissing incident that led to the frog's arrest?
+**** '''Arresting officer:''' Only what's in the case report. I had heard other reports of frogs appearing and asking for kisses, though.
+**** '''Player:''' Do you think there's any truth to these stories?
+**** '''Arresting officer:''' I think so. The Mysterious Old Man mentioned that he wasn't surprised the frog was being arrested.
+**** {{tcond|If the Jury didn't agree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The Arrest.}}
+**** '''Player:''' Could you tell me about the arrest?
+**** '''Arresting officer:''' Certainly. He was living in a cave, inaccessible from normal routes.
+**** '''Player:''' How did you manage to arrest him?
+**** '''Arresting officer:''' The Mysterious Old Man lent us a hand and got a few of us in there to arrest him.
+**** '''Player:''' So, the frog does in fact live on another plane of reality?
+**** '''Arresting officer:''' It would appear so, yes.
+**** '''Player:''' Would you consider where he lives to be a kingdom and him to be the ruler?
+**** '''Arresting officer:''' Yes, I would actually. All the frogs in the cavern treat him as their leader. They also call him 'Prince' and 'Your Highness'.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Flora before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending.:}}
+** '''Player:''' Could you state your case for me?
+** '''Prosecutor:''' Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_2|The prosecution's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting.:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure. Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_3|The defence's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case_2|The defence's case: Full case}}
+
+===All evidence presented===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence:}}
+** '''Player:''' I have presented all of my physical evidence, Your Honour. I'd like to call a witness.
+** {{tact|above3|Witnesses|Your Honour, I'd like to call a witness.}}
+
+===All evidence presented and witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence and each witness:}}
+** '''Judge:''' I think that is enough. It's time for you to summarise your case to the Jury.
+** {{tact|goto|Summary}}
+
+===Summary===
+* Which member of the Jury would you like to try to appeal to?
+* {{qact|Opens Jury selection interface.}}
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is a fraud whose aim in life is to mislead and scam others. Flora was promised royalty, but she only became princess of her own disappointment. Whenever I'm promised land, wealth and power in exchange for a kiss from an animal, I expect that promise to be kept.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that the Defendant lies about his past and uses it to scam others. Poor Flora was scammed into giving the Frog Prince a kiss. She could have got any number of frog-based diseases, like gooey green-eye.
+** '''Judge:''' Very well. Now, the Defence may present their case.
+** {{tact|below3|Full case_2|The defence's case: Full case}}
+* {{tcond|If defending:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes. It's hard to recall a case where an act of such generosity has led to someone being taken to court. My client is a stranger from a strange land. He does not understand our customs and made something that we consider to be a mistake. Still, he meant no harm! Surely we can all sympathise with his situation.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have shown that my client is, er, a friend to gullible women everywhere. My client didn't take the time to understand our customs. That makes him a little lazy, but not a criminal.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+===The prosecution's case===
+* {{tcond|Only if defending:}}
+====Summary====
+* '''Prosecutor:''' My case rests on these points: The gift of a 'princess' dress was a clear indication of becoming a princess. I called Flora to the stand and asked what happened. She kissed the frog and was then given a white dress. That's pretty clear. I then called the arresting officer. He confirmed that the frog is in fact a prince in another plane of reality.
+====Full case====
+* '''Prosecutor:''' Members of the Jury, I am going to present you with evidence that decisively proves the alleged 'Prince' is in fact a devious frog, with no royal lineage, who lied to the victim in order to get a kiss. First, I present the so-called 'princess' dress given to Flora for services rendered. What was the poor girl to think, except that, by kissing the frog, she would become a princess? Clearly the frog was trying to misdirect her with false promises.
+* {{tact|The Prosecution presents the dress as evidence.}}
+* '''Prosecutor:''' I would now like to call a witness. The Prosecution calls Flora.
+* {{qact|Flora is called to the stand.}}
+* '''Prosecutor:''' I believe the frog gave you something after kissing him. Can you tell us what it was?
+* '''Flora:''' He gave me this white gown and called it a 'princess dress'. It doesn't get much clearer that we were going to get married, does it?
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Prosecutor:''' The Prosecution calls the arresting officer.
+* {{qact|Flora leaves the stand. The Arresting officer is called to the stand.}}
+* '''Prosecutor:''' You arrested the alleged prince. Could you tell us about the arrest, please?
+* '''Arresting:''' Certainly. He was living in a cave, inaccessible from normal routes. Fortunately, the Mysterious Old Man helped us to locate him.
+* '''Prosecutor:''' So, he does in fact live on another plane of reality?
+* '''Arresting:''' It would appear so, yes.
+* '''Prosecutor:''' Would you consider where he lives to be a kingdom and him to be the ruler?
+* '''Arresting:''' Yes, I would actually. All the frogs in the cavern treat him as their leader. They also call him 'Prince' and 'Your Highness'.
+* {{qact|The Jury reacts to the argument and disagrees with the prosecutor.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Prosecutor:''' Ladies and Gentlemen of the Jury, I have presented evidence that proves that the Defendant is a fraud, whose aim in life is to mislead and scam others.
+* {{tact|The Arresting officer leaves the stand.}}
+* '''Prosecutor:''' Flora was promised royalty, but she only became princess of her own disappointment. Personally, when I'm promised land, wealth and power in exchange for a kiss from an animal, I expect that promise to be kept.
+* {{tact|end}}
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+====Summary====
+* '''Defender:''' My case rests on these points: The dress given to Flora was simply a gift. The frog is foreign and didn't understand the meaning, a simple miscommunication. I called Flora to the stand and asked her about the dress. She thought it was a clear indication of marriage, but as there were no other such suggestions, it's circumstantial. I then called the arresting officer. He confirmed that the frog is royalty from another plane of existence.
+====Full case====
+* '''Defender:''' Members of the Jury, I am going to present you with evidence that decisively proves the Frog Prince is innocent. If I could refer you to the Prosecution's evidence, the princess dress. It seems that my client was only trying to be generous, offering Flora a gift in exchange for her help. The misinterpretation is all on her side. It is not my client's fault that she mistook a simple gift for a marriage propsal. The Defence calls the arresting officer.
+* {{qact|The Arresting officer is called to the stand.}}
+* '''Defender:''' You arrested the Frog Prince. Could you tell us about it, please?
+* '''Arresting officer:''' Certainly. He was living in a cave, inaccessible from normal routes. Fortunately, the Mysterious Old Man helped us to locate him.
+* '''Defender:''' So, he does in fact live on another plane of reality?
+* '''Arresting officer:''' It would appear that way, yes.
+* '''Defender:''' Would you consider where he lives to be a kingdom and him to be the ruler?
+* '''Arresting officer:''' Yes, I would actually. All the frogs in the cavern treat him as their leader. They also call him 'Prince' and 'Your Highness'.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Defender:''' The Defence calls Flora.
+* {{qact|The arresting officer leaves the stand. Flora is called to the stand.}}
+* '''Defender:''' I believe the frog gave you something after kissing him. Can you tell us what it was?
+* '''Flora:''' He gave me this white gown and called it a 'princess dress'. It doesn't get much clearer that we were going to get married, does it?
+* '''Defender:''' Actually, it does. A verbal or written proposal would have made it very clear but, as of yet, there is no proof he said anything of the sort.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Defender:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes.
+* {{tact|Flora leaves the stand.}}
+* '''Defender:''' My client has the misfortune of living with a curse. He asked for a little sympathy and help, and in return he got a lawsuit! If anyone is guilty here, it is Flora for attempting to slur the good name of my client.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

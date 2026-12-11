@@ -1,0 +1,31 @@
+{{Academy note|The drygore weapons are 2013 rewards brought into this world. They drop only from the [[Kalphite King]].}}
+'''Drygore weapons''' are melee weapons carved from the Kalphite King's chitin. Each needs 90 Attack.
+
+{| class="wikitable"
+! Weapon !! Style !! Attack bonus !! Strength !! Speed (ticks)
+|-
+| Drygore rapier || Stab || +110 stab, +55 slash || +94 || 4
+|-
+| Drygore longsword || Slash || +55 stab, +108 slash || +96 || 4
+|-
+| Drygore mace || Crush || +40 stab, +110 crush || +108 || 5
+|-
+| Off-hand drygore rapier || Stab || +55 stab, +27 slash || +47 || —
+|-
+| Off-hand drygore longsword || Slash || +27 stab, +54 slash || +48 || —
+|-
+| Off-hand drygore mace || Crush || +20 stab, +55 crush || +54 || —
+|}
+
+== Dual wielding ==
+An off-hand drygore goes in the shield slot, beside a main-hand drygore. Together they swing once, at the main hand's speed, with both weapons' bonuses. Each hand rolls its own hit: the main hand up to two thirds of the pair's max hit, the off-hand up to the third left, its hitsplat a tick after the main hand's. An off-hand that hits nothing shows no hitsplat. A rapier in the main hand stabs, whatever the off-hand; the other pairs strike with one hand, then the other.
+
+== Getting one ==
+* Only the [[Kalphite King]] drops them, all six alike. Everyone who hit him has a chance each kill: 1 in 42 divided by their share of the damage, boosted by this world's drop dials. A player who does all the damage has about 1 in {{World|rare_one_in|42}}.
+* They are tradeable.
+
+== Wear and mending ==
+A drygore wears as it attacks and breaks after about 15,000 swings. A broken one goes into your pack.
+* '''Bob''' in [[Lumbridge]] mends a broken drygore for coins: 300,000 for a main hand, 150,000 for an off-hand.
+* With 90 Smithing you can mend one yourself with 20 '''chitin scraps'''. The [[Kalphite King]] drops 21 to 45 of them to each player who hits him, every kill.
+* An armour stand in a [[player-owned house]] workshop mends one too, for Bob's price less half your Smithing level in percent.

@@ -1,0 +1,43 @@
+{{Academy note|The Smuggler is Dungeoneering's trader, later content brought into this world (RuneScape, 2010). His stock is the one he had then, shown here as the tabs of one trade window.}}
+The '''Smuggler''' is the trader of [[Daemonheim]]'s dungeons. He sells the tools and materials a floor's skills need and buys what you find, all for the '''rusty coins''' found below.
+
+== Getting there ==
+* He stands in the '''start room''' of every floor of [[Dungeoneering]]. He is nowhere on the surface.
+* The Dungeon Home Teleport brings you back to him from anywhere on the floor.
+
+== Talking to him ==
+"Hail, (your name). Need something?" He offers:
+* '''Who are you?''': "A friend."
+* '''I'm here to trade.''': opens his shop, as ''Trade'' does.
+* '''What do you know of the boss?''', once the boss's room is open: he knows [[Icy Bones]] ("Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club.") and [[Plane-freezer Lakhrahnaz]] ("Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."). He has nothing to say of the others.
+* '''I've come for my runes.''', when the Daemonheim Tasks owe you some.
+* ''Bind'' on him opens your bound items (see [[Dungeoneering#Binding|Binding]]).
+* '''Use an item on him''' and he tells you what it is and what he would pay for one. Of a few things (ashes, journals, bananas, power crystals, blastboxes, arrowtips and puzzle pieces) he says only "Never seen anything like it before. I've no idea, sorry."
+
+== His shop ==
+''Trade'' opens one window. Its tabs are '''Resources''', '''Supplies''' and '''Tools''', and a tab shows only when the floor's complexity gives it stock. He has 100 of each thing, and prices are in rusty coins.
+
+{| class="wikitable"
+! Complexity !! Resources !! Supplies !! Tools
+|-
+| 1 || colspan="3" | Nothing: "Sorry, but I don't have anything to sell."
+|-
+| 2 || Tangle gum branches || Raw heim crab || Novite hatchet, tinderbox, fly fishing rod, feather, antipoison
+|-
+| 3 || Novite, Bathus and Marmaros ore; Tangle gum, Seeping elm and Blood spindle branches || Raw heim crab, red-eye and dusk eel; rune essence; Novite arrows || Tangle gum shortbow, longbow and staff; Novite rapier, kiteshield, pickaxe and hatchet; hammer, tinderbox, fly fishing rod, knife, bow string, feather, antipoison
+|-
+| 4 || Complexity 3's, and Salve nettles, Wildercress and Blightleaf; Protomastyx, Submastyx and Paramastyx hides || As complexity 3 || Complexity 3's, and needle and thread
+|-
+| 5 and 6 || All ten ores (Novite to Promethium), all ten textiles (Salve nettles to Spiritbloom), all ten hides (Protomastyx to Tyrannomastyx) and all ten branches (Tangle gum to Grave creeper) || Ten raw fish (heim crab, red-eye, dusk eel, giant flatfish, short-finned eel, web snipper, bouldabass, salve eel, blue crab, cave moray); cave potato seeds, Gissel and Edicap mushroom spores; rune essence; Novite, Bathus, Marmaros, Kratonite and Fractite arrows; pouches, spirit shards, void dust, firebreath whiskey, red moss and misshapen claws || Complexity 4's, and Bathus and Marmaros pickaxes and hatchets, and vials
+|}
+That is 7 things at complexity 2, 25 at 3, 33 at 4 and 86 at 5 and 6.
+
+== What he buys ==
+* Almost anything found in the dungeon, even what can't be traded elsewhere, for 30% of its value.
+* Not keys, the ring of kinship, gatestones, bound items or rusty coins themselves, and nothing worth less than a coin to him.
+
+== See also ==
+* [[Dungeoneering]]: the floors, their skills and what his goods make
+* [[Daemonheim]]: the camp above, where the Rewards trader sells for tokens
+
+[[Category:Academy pages]] [[Category:Dungeoneering]]

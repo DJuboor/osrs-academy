@@ -1,0 +1,91 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp), and multiplies every skilling success chance by {{World|skill_success_multiplier}}. For Thieving that means pickpocketing almost never fails: worked through the engine's tables, every target succeeds every time from the level it unlocks or a few levels later (warriors from 29, rogues from 33, guards from 42, paladins from 77), and only heroes still fail at 99, about one try in five. So the guide is simply: pick the best target your level allows. Numbers on this page are computed from the engine.}}
+'''Thieving''' is trained by pickpocketing people (their Pickpocket option) and stealing from market stalls (Steal-from). Both pay experience per success and give coins or goods.
+
+== Fastest route ==
+Pickpocketing the best target your level allows, a success every 2 ticks<ref name="th">XP each is the game's listed figure. Counts are successes: the experience between the levels on each world's curve over a success's experience there. Times are those counts at one success every 2 ticks (400 ms ticks on Express, 600 on Normal): the least the route can take. On Normal, at 2009's odds, failures stun you and add to it.</ref>:
+{| class="wikitable"
+! Levels !! Pickpocket !! XP each (as listed) !! Express: successes (time) !! Normal: successes (time)
+|-
+| 1–10 || [[Man|Men]] || 8 || 5 (4 s) || 145 (3 min)
+|-
+| 10–20 || [[Farmer]]s || 14.5 || 6 (5 s) || 229 (5 min)
+|-
+| 20–38 || [[H.A.M. Member|H.A.M. members]] (male) || 22.5 || 19 (15 s) || 1,153 (23 min)
+|-
+| 38–55 || [[Master Farmer|Master farmers]] || 43 || 31 (25 s) || 3,169 (63 min)
+|-
+| 55–65 || [[Knight of Ardougne|Knights of Ardougne]] || 84.3 || 23 (18 s) || 3,355 (67 min)
+|-
+| 65–70 || [[Watchman|Watchmen]] in Yanille || 137.5 || 12 (10 s) || 2,096 (42 min)
+|-
+| 70–99 || [[Paladin]]s || 151.75 || 229 (3 min) || 81,034 (27.0 h)
+|}
+* '''Express: 325 successes from 1 to 99.''' Every target here succeeds every time from its level or a few later, so take the best one you can reach. Heroes (80) and elves (85) pay more a success but still fail, and a fail stuns.
+* '''Stalls on Express''' are back the next tick, so a steal every 3 ticks: the [[gem stall]] (75) pays 160 a steal, less per tick than paladins.
+* '''Money while you train''': paladins pay 80 coins and 2 chaos runes a success; master farmers' seeds are worth the most, but the bots buy only {{Price|bot cap|Ranarr seed}} ranarr seeds an hour from you on Express.
+
+== How thieving works here ==
+* '''Pickpocketing''': each success locks you for 2 game ticks ({{World|duration|2}} on this world) and pays the target's experience. A failure stuns you for a few ticks and hits you for 1 to 6 damage, depending on the target. You cannot pickpocket while in combat.
+* '''Stalls''': a steal takes 3 game ticks and then the stall stays empty for a while (the refill times below, in game ticks on this world). With "resources respawn at once" (this world: {{World|instant_resources}}) every stall is full again the next tick. Your level does not change the chance; instead, on about 4 steals in 15 the game looks for a guard within 8 tiles, and a guard who sees you attacks.
+* '''Gloves of silence''' add a little to the pickpocket chance.
+* Warriors, Knights of Ardougne, paladins, gnomes and heroes now and then hand over a [[court summons]] for [[Court Cases]], once you can take one.
+
+== Skilling tasks ==
+* The [[Skilling master]] in Falador Park gives Thieving tasks: pickpocket a kind of person (men or women up to heroes) or steal from a kind of stall (baker's and tea up to gem), a set number of successes. They pay skilling points on top of the experience; see [[Skilling master]] for the rewards.
+* '''[[Rich pickings]]''': on a pickpocketing task, a rich mark (a copy of your target that stands still and is yours alone) may appear beside you for 10 more pickpockets; on a stall task, your next theft may be a bumper one, 3 more of what it gives.
+* The [[Skilling master's satchel]] does not bank Thieving takings, and the [[Gatherer's outfit]] does not add Thieving experience.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}.
+* [[Fight Arena]] (the journal warns of a level 137 enemy): Thieving {{Quest XP here|2175}}, with Attack and 1,000 coins (see [[Combat training]]).
+* [[Hazeel Cult]] (no requirements): {{Quest XP here|1500}} and 2,000 coins.
+* [[Tribal Totem]]: {{Quest XP here|1775}} and 5 swordfish.
+* [[Creature of Fenkenstrain]] (the Ring of Charos), [[The Golem]] and [[The Hand in the Sand]]: {{Quest XP here|1000}} each.
+* [[The Dig Site]] needs Thieving 25 and [[Temple of Ikov]] Thieving 42.
+
+== Pickpocket targets ==
+{| class="wikitable"
+! Target !! Level !! XP each here !! Never fails from !! Where (this world's spawns)
+|-
+| [[Man]] or woman || 1 || {{XP here|8}} || 1 || everywhere; Edgeville, Lumbridge
+|-
+| [[Farmer]] || 10 || {{XP here|14.5}} || 10 || Lumbridge, Draynor Village, Taverley
+|-
+| [[H.A.M. Member]] (female, male) || 15, 20 || {{XP here|18.5}}, {{XP here|22.5}} || 15, 20 || Draynor Village, Lumbridge Swamp
+|-
+| [[Warrior woman]] || 25 || {{XP here|26}} || 29 || East Ardougne
+|-
+| [[Rogue]] || 32 || {{XP here|35.5}} || 33 || Rogues' Castle (Wilderness level 52)
+|-
+| [[Master Farmer]] (seeds) || 38 || {{XP here|43}} || 38 || the Market, Champions' Guild
+|-
+| [[Guard]] || 40 || {{XP here|46.5}} || 42 || Varrock, Falador
+|-
+| [[Knight of Ardougne]] || 55 || {{XP here|84.3}} || 55 || East Ardougne
+|-
+| [[Watchman]] || 65 || {{XP here|137.5}} || 65 || Yanille
+|-
+| [[Paladin]] || 70 || {{XP here|151.75}} || 77 || East Ardougne
+|-
+| [[Hero]] || 80 || {{XP here|273.3}} || never (64% at 80, 79% at 99) || East Ardougne
+|-
+| [[Pollnivian Bandit|Bandit]] (no beard) || 55 || {{XP here|84.3}} || see [[The Feud]] for blackjacking || Pollnivneach, north of the well
+|-
+| [[Elf]] (Goreu, Ysgawyn, Arvel, Mawrth, Kelyn) || 85 || {{XP here|353.3}} || never || Lletya
+|}
+
+== You at levels 1-55 ==
+* Men and women to 10 ({{Actions to level|1|10|8}} pickpockets), farmers to 20, H.A.M. members to 38 ({{Actions to level|20|38|22.5}} from 20).
+* Or steal from the [[baker's stall]] in East Ardougne's market from level 5: {{XP here|16}} xp a steal, and it refills in {{World|resource_respawn|4}} ticks, so you can steal almost without pause. The cakes and bread are food.
+* Master farmers from 38 pay a little more than H.A.M. members and drop seeds for [[Farming]]; guards from 42 pay a little more again.
+
+== You at levels 55-99 ==
+* [[Knight of Ardougne|Knights of Ardougne]] in East Ardougne: {{XP here|84.3}} xp and never fail. 55 to 65 is about {{Actions to level|55|65|84.3}} pickpockets.
+* [[Watchman|Watchmen]] in Yanille from 65: {{XP here|137.5}} xp, never fail. 65 to 80 is about {{Actions to level|65|80|137.5}}.
+* [[Hero|Heroes]] from 80 pay the most ({{XP here|273.3}} xp) but fail one try in three at 80, and a failure stuns and hits for 6. Paladins (70, never fail from 77) are the steady alternative. 80 to 99 on heroes is about {{Actions to level|80|99|273.3}} successes.
+* [[Elf|Elves]] in Lletya from 85: {{XP here|353.3}} xp, 280 to 350 coins, and now and then death or nature runes, a diamond, a fire orb or a unicorn horn. A failure hits for 5.
+* '''Dorgesh-Kaan chests''' (with a lockpick, Pick-lock): average chests in the houses from 52 ({{XP here|200}} xp, empty for 90 seconds; coins, lanterns, a mining helmet, cave goblin wire, charms), rich chests from 78 ({{XP here|650}} xp, empty for 5 minutes; uncut gems, frog-leather, light orbs, charms or up to 2,500 coins). A slip leaves the lock shut; try again.
+* '''Keldagrim's market''': the gem and silver stalls refill twice as fast as elsewhere and pay half; the bakery refills half as fast and pays double. The Black Guards on the market floor attack a thief they catch. The clothes stall can't be stolen from.
+* Higher stalls pay more per steal but refill slowly: silk (20, {{XP here|24}} xp, {{World|resource_respawn|13}} ticks), fur (35, {{XP here|36}}, {{World|resource_respawn|25}} ticks), silver (50, {{XP here|54}}, {{World|resource_respawn|50}} ticks), spice (65, {{XP here|81}}, {{World|resource_respawn|134}} ticks), gem (75, {{XP here|160}}, {{World|resource_respawn|300}} ticks).
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

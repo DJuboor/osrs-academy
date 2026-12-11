@@ -1,0 +1,6 @@
+{{Academy note|Treus Dayth as this world's code runs him in [[Haunted Mine]]. The 2009 article below says he teleports after every hit; here he runs, and not every time.}}
+'''Treus Dayth''' rises when you take the innocent-looking key in the [[Haunted Mine]], and only you can fight him: anyone else is told "It's not after you...". He fights with melee, or throws pickaxes at you from anywhere, through walls.
+
+After you hit him there is a 1 in 3 chance he flees: he runs, two tiles a tick and straight through walls, to another of the room's spots, and does not attack until he gets there. Wait for him to stop, keeping clear of the machinery around him, and hit him again. When he dies the machinery falls silent and the quest moves on.
+
+{{2009 article}}

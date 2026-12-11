@@ -1,0 +1,841 @@
+"""deploy/config.py: config.yaml's worlds rendered over upstream's server config."""
+
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("config", ROOT / "deploy/config.py")
+config = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(config)
+
+
+def conf(tmp_path, text: str) -> dict:
+    """config.yaml with `text`, loaded."""
+    (tmp_path / "config.yaml").write_text(text)
+    config.CONFIG = tmp_path / "config.yaml"
+    return config.load()
+
+
+def keys(rendered: str) -> dict:
+    return {l.split(" = ")[0]: l.split(" = ", 1)[1].split(" #")[0] for l in rendered.splitlines() if " = " in l}
+
+
+def test_a_world_under_its_old_name_is_refused(tmp_path):
+    # Given a config written before the worlds were renamed (live, scratch), When it is read, Then it is refused, naming the new
+    with pytest.raises(SystemExit, match=r"live \(now express\), scratch \(now dev\)"):
+        conf(tmp_path, "worlds:\n  live: {id: 6}\n  scratch: {id: 7}\n")
+
+
+def test_a_world_starts_from_its_roles_defaults_and_config_wins(tmp_path):
+    # Given a dev world that names its own preset
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  dev: {id: 7, preset: express}\n")
+    express, dev = keys(config.render(c, "express")), keys(config.render(c, "dev"))
+    # Then each keeps every upstream key, its role's switches, and config's value where it set one
+    assert express["preset"] == '"express"' and express["minigame_bots_cw"] == "32" and "fixtures" not in express
+    assert express["action_buffer"] == "true" and "action_buffer" not in dev
+    assert dev["preset"] == '"express"' and dev["fixtures"] == "true" and dev["debug"] == "true"
+    assert express["world_id"] == '"6"' and "database_password" in express
+
+
+def test_a_world_logs_in_to_its_database_as_the_user_it_is_given_else_upstreams_root(tmp_path):
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    assert keys(config.render(c, "express", "pw", "game"))["database_username"] == '"game"'
+    assert keys(config.render(c, "express", "pw"))["database_username"] == '"root"'   # research/rl/pool.sh's own database
+
+
+def test_a_world_enforces_the_operator_token_unless_it_is_open(tmp_path):
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  dev: {id: 7, open: true}\n")
+    assert "agent_http_open" not in keys(config.render(c, "express"))
+    assert keys(config.render(c, "dev"))["agent_http_open"] == "true"
+
+
+def test_defaults_reach_every_world_and_a_lean_world_has_no_bots_unless_it_asks(tmp_path):
+    c = conf(tmp_path, "defaults: {world_bots: 20}\nworlds:\n  express: {id: 6}\n  rl: {id: 101, lean: true, random_events: true}\n")
+    express, rl = keys(config.render(c, "express")), keys(config.render(c, "rl"))
+    assert express["world_bots"] == rl["world_bots"] == "20"
+    assert rl["enable_bots"] == "false" and rl["minigame_bots"] == "false" and rl["random_events"] == "true"
+    assert express.get("enable_bots", "true") == "true"
+
+
+def test_worlds_of_one_group_share_the_homes_database_and_fixtures_never_join_the_live_worlds(tmp_path):
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  clone: {id: 9, group: express}\n  dev: {id: 7}\n")
+    assert config.home(c, "clone") == "express" and config.home(c, "dev") == "dev"
+    assert keys(config.render(c, "clone"))["database_address"] == '"academy-express-db-1"'
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  practice: {id: 9, group: express, fixtures: true}\n")
+    with pytest.raises(SystemExit, match="fixtures"):
+        config.render(c, "practice")
+
+
+def test_a_groups_worlds_reach_each_others_agent_layers_and_a_world_alone_none(tmp_path):
+    # Given Express with Normal on its accounts, and the dev world in a group of its own
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  normal: {id: 5}\n  dev: {id: 7}\n")
+    # Then each of the group names the other by its container on the home's network (an MCP call for a character there)
+    assert keys(config.render(c, "express"))["world_agents"] == '["5|http://academy-normal-server-1:7795"]'
+    assert keys(config.render(c, "normal"))["world_agents"] == '["6|http://academy-express-server-1:7796"]'
+    assert "world_agents" not in keys(config.render(c, "dev"))
+
+
+def test_a_worlds_account_limits_go_under_world_and_unset_leave_the_servers_defaults(tmp_path):
+    # Given a self-hosted world that sets the three limits (platform.accounts.Characters) and one that sets none
+    c = conf(tmp_path, "worlds:\n  express: {id: 6, characters_max: 80, characters_per_day: 30, ai_at_once: 0}\n  dev: {id: 7}\n")
+    rendered = config.render(c, "express")
+    world = rendered.split("[world]\n", 1)[1].split("\n[", 1)[0]
+    # Then they are settings under [world], where the server reads them; unset, the server's own (50, 15, adaptive)
+    assert {k: keys(world)[k] for k in ("characters_max", "characters_per_day", "ai_at_once")} == {"characters_max": "80", "characters_per_day": "30", "ai_at_once": "0"}
+    assert not {"characters_max", "characters_per_day", "ai_at_once"} & keys(config.render(c, "dev")).keys()
+
+
+def test_the_downloadable_client_is_lives_with_the_friends_keys_over_it(tmp_path):
+    # Given a host with no friends: keys, Then the downloadable client's config is the express world's own, updating itself
+    c = conf(tmp_path, "address: 192.0.2.11\nworlds:\n  dev: {id: 7}\n  express: {id: 6}\n")
+    assert config.friends(c) == {**config.client(c, "express"), "update_check": True}
+    assert config.get(c, "downloads_url") == "http://192.0.2.11:7796/api/client/download/"
+    # When players reach the worlds at another address than this machine does
+    c = conf(tmp_path, "address: 192.0.2.11\nworlds:\n  express: {id: 6}\n"
+                       "friends: {ip_address: play.example, copilot_url: 'https://play.example:8443', invite_note: Ask first.}\n")
+    # Then those keys win, the rest stays the world's, and the wiki's download links follow
+    f = config.friends(c)
+    assert (f["ip_address"], f["copilot_url"], f["invite_note"], f["js5_port"]) == ("play.example", "https://play.example:8443", "Ask first.", 43600)
+    assert config.services_env(c)["DOWNLOADS_URL"] == "https://play.example:8443/api/client/download/"
+
+
+def test_a_world_and_the_internal_services_publish_where_their_own_bind_says(tmp_path):
+    # Given a public host whose dev world, agent layers, viewer and seat server stay private
+    c = conf(tmp_path, "bind: 0.0.0.0\nagent_bind: 127.0.0.1\nviewer: {bind: 127.0.0.1}\nseats: {serve: true, bind: 10.0.0.2}\n"
+                       "worlds:\n  express: {id: 6}\n  dev: {id: 7, bind: 127.0.0.1}\n  open: {id: 4, preset: express, agent_bind: 0.0.0.0}\n")
+    # Then the game answers anyone on express and nobody outside on the dev world, and each agent layer where it is told
+    assert (config.env(c, "express")["BIND"], config.env(c, "express")["AGENT_BIND"]) == ("0.0.0.0", "127.0.0.1")
+    assert (config.env(c, "dev")["BIND"], config.env(c, "dev")["AGENT_BIND"]) == ("127.0.0.1", "127.0.0.1")
+    assert config.env(c, "open")["AGENT_BIND"] == "0.0.0.0"
+    e = config.services_env(c)
+    assert (e["BIND"], e["VIEWER_BIND"], e["SEATS_BIND"]) == ("0.0.0.0", "127.0.0.1", "10.0.0.2")
+    assert "\nbind = " not in config.render(c, "dev") and "agent_bind" not in config.render(c, "open")
+    # And with none of them set, everything follows config's bind as before
+    c = conf(tmp_path, "bind: 0.0.0.0\nworlds:\n  express: {id: 6}\n")
+    assert config.env(c, "express")["AGENT_BIND"] == "0.0.0.0" and config.services_env(c)["VIEWER_BIND"] == "0.0.0.0"
+
+
+def test_ports_and_the_client_follow_the_world_id(tmp_path):
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  dev: {id: 7}\n")
+    e = config.env(c, "dev")
+    assert (e["GAME_PORT"], e["AGENT_PORT"], e["TICK_MS"]) == (43601, 7797, 100)
+    cl = config.client(c, "dev")
+    # the hopper asks world n at server_port + n (rt4.AcademyHop.port): the base port and the world's own id
+    assert (cl["server_port"], cl["world"], cl["js5_port"], cl["ip_address"]) == (43594, 7, 43601, "10.0.0.2")
+
+
+def test_two_worlds_with_one_id_are_refused(tmp_path):
+    with pytest.raises(SystemExit, match="same id"):
+        conf(tmp_path, "worlds:\n  express: {id: 6}\n  other: {id: 6}\n")
+
+
+def test_the_tests_run_on_the_worlds_host_unless_config_names_another(tmp_path):
+    assert config.get(conf(tmp_path, "host: box\nworlds:\n  express: {id: 6}\n"), "test_host") == "box"
+    assert config.get(conf(tmp_path, "host: box\ntest_host: box2\nworlds:\n  express: {id: 6}\n"), "test_host") == "box2"
+
+
+def test_backups_are_copied_where_the_config_says_and_nowhere_by_default(tmp_path):
+    assert config.get(conf(tmp_path, "worlds:\n  express: {id: 6}\n"), "backup_copy_to") == ""
+    c = conf(tmp_path, "backup_copy_to: backup@10.0.0.2::rs\nworlds:\n  express: {id: 6}\n")
+    assert config.get(c, "backup_copy_to") == "backup@10.0.0.2::rs"
+    # and uploaded to a bucket when one is named, as s3://<bucket>/<prefix>
+    assert config.get(conf(tmp_path, "worlds:\n  express: {id: 6}\n"), "backup_s3") == ""
+    assert config.get(conf(tmp_path, "backup_s3: s3://rs-backups/backups/\nworlds:\n  express: {id: 6}\n"), "backup_s3") == "s3://rs-backups/backups"
+    with pytest.raises(SystemExit, match="backup_s3"):
+        conf(tmp_path, "backup_s3: rs-backups\nworlds:\n  express: {id: 6}\n")
+
+
+def test_reports_s3_is_a_bucket_and_prefix(tmp_path):
+    # Given a host with reports_s3, Then it is read without its trailing slash, and anything but s3://<bucket>/<prefix> is refused
+    c = conf(tmp_path, "reports_s3: s3://rsb/reports/\nworlds:\n  express: {id: 6}\n")
+    assert config.get(c, "reports_s3") == "s3://rsb/reports"
+    with pytest.raises(SystemExit, match="reports_s3"):
+        conf(tmp_path, "reports_s3: rsb\nworlds:\n  express: {id: 6}\n")
+
+
+def test_the_hosts_check_is_told_its_worlds_services_names_and_channels(tmp_path):
+    # Given a public host with a domain, two worlds, a bucket and alert channels
+    c = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nbackup_s3: s3://rsb/backups\n"
+                       "alerts: {discord_webhook: 'https://discord.example/hook', sns_topic: 'arn:aws:sns:us-east-1:1:t', disk_warn: 70}\n"
+                       "worlds:\n  express: {id: 6}\n  normal: {id: 5}\n")
+    m = config.monitor(c, "rs")
+    # Then the check knows each world's port and tick, every container and name to look at, its thresholds and channels
+    assert [(w["name"], w["title"], w["port"], w["tick_ms"]) for w in m["worlds"]] == [("express", "Express", 7796, 400), ("normal", "Normal", 7795, 600)]
+    assert m["containers"] == ["academy-express-server-1", "academy-express-db-1", "academy-normal-server-1", "academy-normal-db-1",
+                               "academy-services-wiki-1", "academy-services-web-1", "academy-services-tls-1"]
+    assert m["tls"] == ["example.org", "www.example.org", "wiki.example.org", "w6.play.example.org", "w5.play.example.org", "play.example.org"]
+    assert m["http"] == {"wiki": 7810, "web": 7850} and m["backup_s3"] == "s3://rsb/backups" and m["thresholds"] == {"disk_warn": 70}
+    assert m["alerts"] == {"discord_webhook": "https://discord.example/hook", "sns_topic": "arn:aws:sns:us-east-1:1:t"} and m["mail"] == {}
+    # and the table `just status` asks for carries no channel
+    assert "alerts" not in config.monitor(c, "rs", alerts=False) and "mail" not in config.monitor(c, "rs", alerts=False)
+    # a machine that runs worlds only has no services or names to check
+    c = conf(tmp_path, "host: a\naddress: 10.0.0.1\ndomain: example.org\nworlds:\n  express: {id: 6, host: b, address: 10.0.0.2}\n")
+    assert config.monitor(c, "b")["http"] == {} and config.monitor(c, "b")["tls"] == [] and config.monitor(c, "b")["containers"] == ["academy-express-server-1", "academy-express-db-1"]
+
+
+def test_the_iphone_apps_identifier_is_the_configs_or_the_repositorys(tmp_path):
+    assert config.get(conf(tmp_path, "worlds:\n  express: {id: 6}\n"), "ios_app_id") == "lab.rsacademy.client"
+    assert config.get(conf(tmp_path, "ios_app_id: com.example.rs\nworlds:\n  express: {id: 6}\n"), "ios_app_id") == "com.example.rs"
+
+
+def test_the_residents_get_a_fight_server_only_when_config_names_one(tmp_path):
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\nagents: {residents: true}\n")
+    assert "OSRS_FIGHT_URL" not in config.services_env(c)  # unset: the services' environment does not move
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\nagents: {residents: true, fight_url: 'http://rlfight:7830'}\n")
+    assert config.services_env(c)["OSRS_FIGHT_URL"] == "http://rlfight:7830"
+
+
+def test_the_websites_release_directory_is_the_configs_or_left_to_the_data_dir(tmp_path):
+    assert "RESEARCH_DIR" not in config.services_env(conf(tmp_path, "worlds:\n  express: {id: 6}\n"))
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\nweb: {research_dir: /srv/research}\n")
+    assert config.services_env(c)["RESEARCH_DIR"] == "/srv/research"
+
+
+def test_the_seat_server_runs_and_reaches_the_worlds_only_when_config_turns_it_on(tmp_path):
+    # Given no seats key: no profile, no environment, no world told of a server
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    env = config.services_env(c)
+    assert "seats" not in env["COMPOSE_PROFILES"] and "SEATS_PORT" not in env
+    assert "rl_seats_url" not in keys(config.render(c, "express"))
+    # When it is on with two tiers' checkpoints, Then the profile runs them and every world knows its address, its
+    # games' dials still off unless a world sets one
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  dev: {id: 7, rl_bots_duel: true}\n"
+                       "seats: {serve: true, mem_gb: 3, cpuset: 5-9, policies: {novice: /runs/a/u1.pt, elite: /runs/b/u9.pt}}\n")
+    env = config.services_env(c)
+    assert "seats" in env["COMPOSE_PROFILES"] and env["SEATS_PORT"] == 7840 and env["SEATS_MEM_GB"] == 3 and env["SEATS_CPUSET"] == "5-9"
+    assert env["SEATS_POLICIES"] == "--policy novice=/runs/a/u1.pt --policy elite=/runs/b/u9.pt"
+    express, dev = keys(config.render(c, "express")), keys(config.render(c, "dev"))
+    assert express["rl_seats_url"] == '"http://10.0.0.2:7840"' and "rl_bots_duel" not in express
+    assert dev["rl_bots_duel"] == "true"
+    # and the dev world's play is kept for training, live's is not
+    assert dev["rl_log_live"] == "true" and "rl_log_live" not in express
+
+
+def test_the_questing_world_shares_lives_accounts_and_keeps_its_own_saves(tmp_path):
+    # Given express and the Questing world with nothing but its id
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  quest: {id: 9}\n")
+    q = keys(config.render(c, "quest"))
+    # Then it logs in against express's database, on Express, as a Questing world, with no fixtures
+    assert config.home(c, "quest") == "express" and q["database_address"] == '"academy-express-db-1"'
+    assert q["preset"] == '"express"' and q["questing"] == "true" and q["questing_rl"] == "true" and "fixtures" not in q
+    e = config.env(c, "quest")
+    assert (e["GAME_PORT"], e["AGENT_PORT"]) == (43603, 7799)
+    # and its saves are its own: the compose file mounts its own data/players, never the home's
+    mounts = [v.replace("${SAVES}", e["SAVES"]).replace("${HOME_SAVES}", e["HOME_SAVES"])
+              for v in yaml.safe_load((ROOT / "deploy/docker/world.group.yml").read_text())["services"]["server"]["volumes"]]
+    # with the home's saves read-only beside them, where Beta copies a character from at its first login
+    assert mounts == ["./data/players:/app/server/data/players", "../express/data/players:/app/server/data/home-players:ro"]
+    # while a world of the group that shares saves mounts the home's
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  clone: {id: 10, group: express, preset: express}\n")
+    assert config.env(c, "clone")["SAVES"] == "../express/data/players"
+
+
+def test_own_saves_need_a_home_elsewhere(tmp_path):
+    c = conf(tmp_path, "worlds:\n  alone: {id: 9, saves: own, preset: express}\n")
+    with pytest.raises(SystemExit, match="saves"):
+        config.env(c, "alone")
+
+
+def test_the_world_list_tags_the_questing_world_and_takes_its_name_from_config(tmp_path):
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  quest: {id: 9, list_name: Speedruns}\n")
+    rows = config.world_list(c)
+    assert '"9|Speedruns|10.0.0.2|Quest Speedruns|express|ownsaves,questing|3"' in rows
+    assert '"6|Express|10.0.0.2|Express|express||2"' in rows
+
+
+def test_the_world_list_names_each_world_by_what_it_is_for(tmp_path):
+    # Given express (its server name set in config) and dev
+    c = conf(tmp_path, "worlds:\n  express: {id: 6, name: rs09.main}\n  dev: {id: 7}\n")
+    # Then the list carries each role's list name and activity, and the server keeps its own name
+    rows = config.world_list(c)
+    assert '"6|Express|127.0.0.1|Express|express||2"' in rows and '"7|Testing|127.0.0.1|Agent Testing|dev|unlisted|5"' in rows
+    express = keys(config.render(c, "express"))
+    assert express["name"] == '"rs09.main"' and "list_name" not in express
+
+
+def test_beta_shares_lives_accounts_keeps_its_own_saves_and_tags_itself_recorded(tmp_path):
+    # Given express and Beta (the `beta` role) with nothing but its id
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  beta: {id: 8}\n")
+    b = keys(config.render(c, "beta"))
+    # Then it logs in against express's database on express's preset, takes manual tests, has no fixtures and its own saves
+    assert config.home(c, "beta") == "express" and b["database_address"] == '"academy-express-db-1"'
+    assert b["preset"] == '"express"' and b["manual_tests"] == "true" and "fixtures" not in b
+    assert b["enable_bots"] == "true" and config.env(c, "beta")["SAVES"] == "./data/players"
+    # and the world list names it Beta, says it records, and tags it
+    assert '"8|Beta|10.0.0.2|Beta (recorded)|express|ownsaves,beta|4"' in config.world_list(c)
+
+
+def test_the_normal_world_plays_2009s_rules_on_lives_accounts_with_its_own_saves(tmp_path):
+    # Given express and the Normal world with nothing but its id
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  normal: {id: 5}\n")
+    n = keys(config.render(c, "normal"))
+    # Then it logs in against express's database on the authentic preset (2009's rates, quests not done), with express's bots
+    assert config.home(c, "normal") == "express" and n["database_address"] == '"academy-express-db-1"'
+    assert n["preset"] == '"authentic"' and n["enable_bots"] == "true" and n["minigame_bots"] == "true" and "fixtures" not in n
+    assert config.env(c, "normal")["SAVES"] == "./data/players" and config.env(c, "normal")["GAME_PORT"] == 43599
+    # and the world list names it Normal
+    assert '"5|Normal|10.0.0.2|Normal|express|ownsaves|1"' in config.world_list(c)
+
+
+def test_the_hopper_reads_normal_express_quest_beta_by_world_number(tmp_path):
+    # Given every world at its default id
+    c = conf(tmp_path, "worlds:\n  express: {}\n  beta: {}\n  quest: {}\n  normal: {}\n")
+    # Then sorted by world, as the hopper sorts them, the names read Normal, Express, Quest, Beta
+    rows = sorted((int(r.split("|")[0].strip('"[ ')), r.split("|")[1]) for r in config.world_list(c).strip("[]").split(", "))
+    assert [name for _, name in rows] == ["Normal", "Express", "Quest", "Beta"]
+
+
+def test_players_see_worlds_numbered_from_one_while_ids_keep_the_ports(tmp_path):
+    # Given every world at its default id, and one more world of no role
+    c = conf(tmp_path, "worlds:\n  express: {}\n  beta: {}\n  quest: {}\n  normal: {}\n  dev: {}\n  trial: {id: 10}\n")
+    # Then Normal is 1, Express 2, Quest 3, Beta 4, the dev world last and the other after it; the ports still follow the id
+    assert {n: w["number"] for n, w in c["worlds"].items()} == {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5, "trial": 6}
+    assert config.env(c, "express")["GAME_PORT"] == 43600 and config.client(c, "express")["world_number"] == 2
+    assert {w["name"]: w["number"] for w in config.web_config(c)["worlds"]}["Express"] == 2
+    # and a number given twice is refused
+    with pytest.raises(SystemExit, match="same number"):
+        conf(tmp_path, "worlds:\n  express: {number: 1}\n  normal: {}\n")
+
+
+def test_express_and_normal_offer_ironman_at_the_tutorials_end_and_the_others_do_not(tmp_path):
+    # Given every world at its default
+    c = conf(tmp_path, "worlds:\n  express: {}\n  normal: {}\n  beta: {}\n  quest: {}\n")
+    # Then the magic tutor offers ironman mode on Express and Normal only (Hans in Lumbridge offers it everywhere)
+    assert {w: keys(config.render(c, w)).get("ironman") for w in ("express", "normal", "beta", "quest")} == \
+        {"express": "true", "normal": "true", "beta": "false", "quest": "false"}
+
+
+def test_the_models_memory_is_set_from_config_and_defaults_to_the_bench(tmp_path):
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\nmodel: {selfhost: true}\n")
+    e = config.services_env(c)
+    assert (e["OSRS_LLM_GPU_MEMORY"], e["OSRS_LLM_KV_BYTES"], e["OSRS_LLM_MAX_LEN"]) == (0.37, 15569256448, 131072)
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\nmodel: {selfhost: true, gpu_memory: 0.25, kv_cache_bytes: 4.0e9, max_len: 32768}\n")
+    e = config.services_env(c)
+    assert (e["OSRS_LLM_GPU_MEMORY"], e["OSRS_LLM_KV_BYTES"], e["OSRS_LLM_MAX_LEN"]) == (0.25, 4000000000, 32768)
+
+
+def test_a_worlds_fight_server_is_told_how_to_reach_the_world(tmp_path):
+    # Given a world whose Group Finder's RL members fight through a fight server, and one with none
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n  dev: {id: 7, rl_fight_url: 'http://10.0.0.2:7831'}\n")
+    express, dev = keys(config.render(c, "express")), keys(config.render(c, "dev"))
+    # Then only that world has the server, with its own agent URL for the server to step its members through
+    assert "rl_fight_url" not in express and "rl_fight_world" not in express
+    assert dev["rl_fight_url"] == '"http://10.0.0.2:7831"' and dev["rl_fight_world"] == '"http://10.0.0.2:7797/mcp"'
+    # And rl_members switches a world on with the fight server on its network, which reaches the world there by name
+    # (its agent port may be on loopback only, as on the public host)
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6, rl_members: true}\n")
+    express = keys(config.render(c, "express"))
+    assert express["rl_fight_url"] == '"http://rlfight:7830"' and express["rl_fight_world"] == '"http://academy-express-server-1:7796/mcp"' and "rl_members" not in express
+
+
+def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
+    # Given the public host's form: rl_image, seats on loopback, RL members on two worlds and a world on another machine
+    c = conf(tmp_path, "address: play.example.org\nbind: 0.0.0.0\nrl_image: true\nrl_runs_from: 'box:~/ra/rl-runs'\n"
+                       "seats: {serve: true, bind: 127.0.0.1, policies: {default: model}, games: {stealingcreation: model}}\n"
+                       "worlds:\n  express: {id: 6, rl_members: true, rl_bots_duel: true}\n  normal: {id: 5, rl_members: true}\n"
+                       "  dev: {id: 7, bind: 127.0.0.1}\n  trial: {id: 10, host: box2, address: 10.0.0.3, rl_members: true}\n")
+    env = config.services_env(c)
+    # Then the image's two servers run, not the pool's seats (which reserve a GPU), the fight server holding the host's
+    # worlds with RL members by agent port, and the seat server published on loopback only
+    profiles = env["COMPOSE_PROFILES"].split(",")
+    assert "rl-seats" in profiles and "rl-fight" in profiles and "seats" not in profiles
+    assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token --token 7795=/tmp/token" and env["SEATS_BIND"] == "127.0.0.1"
+    assert env["SEATS_POLICIES"] == "--policy default=model --game stealingcreation=model"
+    # and the host's worlds ask both by name on their networks, the other machine's at the address
+    express, trial = keys(config.render(c, "express")), keys(config.render(c, "trial"))
+    assert express["rl_seats_url"] == '"http://rlseats:7840"' and express["rl_bots_duel"] == "true"
+    assert express["rl_seats_games"] == '"stealingcreation"'  # the spaces a person's game may be handed over in: the server's
+    assert express["rl_fight_url"] == '"http://rlfight:7830"' and express["rl_fight_world"] == '"http://academy-express-server-1:7796/mcp"'
+    assert trial["rl_seats_url"] == '"http://play.example.org:7840"' and trial["rl_fight_url"] == '"http://play.example.org:7830"'
+    # and the deploy copies the one model's checkpoint with its run's manifest (research/rl/league/fight.json's model)
+    run, unit = config.json.loads((config.ROOT / "research/rl/league/fight.json").read_text())["model"].split("/")
+    assert config.rl_files(c) == [f"{run}/manifest.json", f"{run}/checkpoints/{unit}.pt"]
+    assert config.get(c, "rl_image") == "true" and config.get(c, "rl_runs_from") == "box:~/ra/rl-runs"
+    # and those two services ask for no GPU, take a low CPU weight and at most 1 GB, the fight server publishing no port
+    svc = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
+    for name, profile in (("rlseats", "rl-seats"), ("rlfight", "rl-fight")):
+        s = svc[name]
+        assert s["profiles"] == [profile] and s["container_name"] == name and s["image"] == "academy-rl" and "deploy" not in s
+        assert s["cpu_shares"] <= 256 and s["mem_limit"] == "1g"
+    assert svc["rlfight"]["ports"] == [] and "rs_rl.fight" in svc["rlfight"]["command"][-1]
+    # while a GPU host without rl_image runs the pool's seats and fight server and copies nothing, the fight server holding
+    # every world that asks it, on this machine by name or on another at this host's address
+    c = conf(tmp_path, "address: 10.0.0.2\nseats: {serve: true}\nworlds:\n  express: {id: 6, rl_members: true}\n"
+                       "  trial: {id: 10, host: box2, address: 10.0.0.3, rl_members: true, preset: express}\n")
+    env = config.services_env(c)
+    assert {"seats", "fight"} <= set(env["COMPOSE_PROFILES"].split(",")) and "rl-fight" not in env["COMPOSE_PROFILES"]
+    assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token --token 7800=/tmp/token"
+    assert keys(config.render(c, "trial"))["rl_fight_url"] == '"http://10.0.0.2:7830"'
+    assert config.rl_files(c) == [] and config.get(c, "rl_image") == ""
+    fight = svc["fight"]
+    assert fight["container_name"] == "rlfight" and fight["ports"] == ["${SEATS_BIND}:7830:7830"] and fight["deploy"] == {}
+    assert "rs_rl.fight" in fight["command"][-1] and "${FIGHT_TOKENS:-}" in fight["command"][-1]
+    # and no world asking: no fight server
+    c = conf(tmp_path, "seats: {serve: true}\nworlds:\n  express: {id: 6}\n")
+    assert "fight" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "FIGHT_TOKENS" not in config.services_env(c)
+
+
+def test_every_world_runs_on_the_one_host_unless_it_names_its_own(tmp_path):
+    # Given no world naming a host: every world and the services on config's host, at its address
+    c = conf(tmp_path, "host: box\naddress: 10.0.0.2\nworlds:\n  express: {id: 6}\n  dev: {id: 7}\n")
+    assert config.hosts(c) == ["box"] and config.host(c, "express") == "box" and config.address(c, "express") == "10.0.0.2"
+    assert "BRIDGE" not in config.services_env(c) and "bridge" not in config.services_env(c)["COMPOSE_PROFILES"]
+    # When a world of its own group runs on box2
+    c = conf(tmp_path, "host: box\naddress: 10.0.0.2\nseats: {serve: true}\nworlds:\n  express: {id: 6}\n"
+                       "  trial: {id: 10, host: box2, address: 10.0.0.3, rl_members: true, preset: express}\n")
+    t = keys(config.render(c, "trial"))
+    # Then it is listed, dialled and called at box2's address, and reaches the services' machine for seats, fights and the wiki
+    assert config.hosts(c) == ["box", "box2"] and config.host(c, "trial") == "box2"
+    assert '"10|trial|10.0.0.3||trial||6"' in config.world_list(c) and config.client(c, "trial")["ip_address"] == "10.0.0.3"
+    assert config.services_env(c)["OSRS_MCP_URL_TRIAL"] == "http://10.0.0.3:7800/mcp"
+    assert t["rl_fight_url"] == '"http://10.0.0.2:7830"' and t["rl_fight_world"] == '"http://10.0.0.3:7800/mcp"'
+    assert t["rl_seats_url"] == '"http://10.0.0.2:7840"' and config.client(c, "trial")["wiki_url"] == "http://10.0.0.2:7810"
+    # and the services' machine still answers on its ports, through the bridge
+    assert config.services_env(c)["BRIDGE"] == "43604=10.0.0.3:43604 53604=10.0.0.3:53604 7800=10.0.0.3:7800"
+    assert "bridge" in config.services_env(c)["COMPOSE_PROFILES"]
+    # while express keeps the fight server on its own network
+    assert keys(config.render(c, "express")).get("rl_fight_url") is None
+
+
+def test_a_world_on_another_host_needs_its_address(tmp_path):
+    with pytest.raises(SystemExit, match="address"):
+        conf(tmp_path, "host: box\nworlds:\n  express: {id: 6, host: box2}\n")
+
+
+def test_an_account_groups_worlds_share_one_machine(tmp_path):
+    # Beta on box2 while express's database stays on box would split the group: refused
+    with pytest.raises(SystemExit, match="runs where express does"):
+        conf(tmp_path, "host: box\nworlds:\n  express: {id: 6}\n  beta: {id: 9, host: box2, address: 10.0.0.3}\n")
+    # the whole group moved together is fine
+    c = conf(tmp_path, "host: box\nworlds:\n  express: {id: 6, host: box2, address: 10.0.0.3}\n  beta: {id: 9, host: box2, address: 10.0.0.3}\n")
+    assert config.hosts(c) == ["box", "box2"]
+
+
+def test_a_world_pinned_to_cores_gets_them_and_the_others_keep_none(tmp_path):
+    # Given express pinned to two cores on a host that also runs the tests, and normal left free
+    c = conf(tmp_path, "test_cpuset: 0-3,6-9\nworlds:\n  express: {id: 6, cpuset: \"4-5,10-11\"}\n  normal: {id: 5}\n")
+    # Then express's compose environment names its cores, normal's names none, and the cpuset is no server setting
+    assert config.env(c, "express")["CPUSET"] == "4-5,10-11" and "CPUSET" not in config.env(c, "normal")
+    assert "cpuset" not in keys(config.render(c, "express"))
+    assert config.get(c, "test_cpuset") == "0-3,6-9"
+
+
+def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(tmp_path):
+    # Given the four public worlds and the dev world, and the website's links
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6, host: worlds, address: 10.0.0.5}\n  dev: {id: 7}\n  normal: {id: 5, host: worlds, address: 10.0.0.5}\n"
+                       "  beta: {id: 9, host: worlds, address: 10.0.0.2}\n  quest: {id: 8, host: worlds, address: 10.0.0.2}\n"
+                       "web: {wiki_url: 'https://wiki.example/', testflight: 'https://testflight.example/join/x'}\n")
+    w = config.web_config(c)
+    # Then it lists the public worlds in the hopper's order, never the dev world, each at its own agent layer (worlds on
+    # another machine at their address; on the services' own host by container name, as the domain's test has it)
+    assert [(x["id"], x["name"], x["url"], x["home"]) for x in w["worlds"]] == [
+        (5, "Normal", "http://10.0.0.5:7795", False), (6, "Express", "http://10.0.0.5:7796", True),
+        (8, "Quest", "http://10.0.0.2:7798", False), (9, "Beta", "http://10.0.0.2:7799", False)]
+    # And each says what it is and the boards it keeps: rankings on the two main worlds, the speedruns on Questing, none on Beta
+    assert all(x["about"] for x in w["worlds"])
+    assert [x["boards"] for x in w["worlds"]] == [["skills", "wealth"], ["skills", "wealth"], ["speedruns"], []]
+    # And accounts are made on Express, whose database Normal shares; the links are config's, the reels empty until set
+    assert w["signup"] == "http://10.0.0.5:7796"
+    # And a player's own AI is offered where the world lets every account's play: its /mcp as the internet reaches it
+    assert [x["mcp"] for x in w["worlds"]] == [""] * 4
+    ai = conf(tmp_path, "address: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6, copilot_for_all: true}\n  quest: {id: 8}\n")
+    assert [x["mcp"] for x in config.web_config(ai)["worlds"]] == ["https://w6.play.example.org/mcp", ""]
+    assert w["links"]["wiki"] == "https://wiki.example" and w["links"]["mcp"] == "https://wiki.example/w/Connect_your_AI"
+    assert w["links"]["testflight"].endswith("/join/x") and w["reels"] == {"player": "", "research": ""}
+    assert config.services_env(c)["WEB_PORT"] == 7850
+
+
+def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
+    # Given a public host with a domain and two worlds
+    c = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n  normal: {id: 5}\n")
+    # Then the downloadable client is sent to the proxy's names, the game to the address, and tooling keeps the port itself
+    client = config.friends(c)
+    assert client["ip_address"] == "play.example.org" and client["copilot_url"] == "https://w6.play.example.org"
+    assert client["wiki_url"] == "https://wiki.example.org" and client["update_check"] is True and client["site_url"] == "https://example.org"
+    # its updates and the zips come from the proxy's disk, never through a world or the website
+    assert client["update_url"] == "https://example.org/client" and config.web_config(c)["downloads"] == "/client/{build}/{file}"
+    assert config.downloads_url(c) == "https://example.org/download/"
+    assert config.services_env(c)["OSRS_MCP_URL_EXPRESS"] == "http://play.example.org:7796/mcp" and config.wiki_url(c) == "https://wiki.example.org"
+    assert config.web_config(c)["links"]["wiki"] == "https://wiki.example.org" and config.web_config(c)["signup"] == "http://academy-express-server-1:7796"
+    # and the proxy serves the website, the wiki and, of each world, what a player's client and AI ask of it
+    sites = config.caddyfile(c)
+    assert "tls" in config.services_env(c)["COMPOSE_PROFILES"]
+    web = sites.split("wiki.example.org {")[0]
+    assert web.startswith("example.org, www.example.org {\n") and "\thandle {\n\t\treverse_proxy 127.0.0.1:7850\n\t}\n}\n" in web
+    # with the client's files and the released models' from its own disk: only those, by name, no folder listed, and a
+    # request for anything else there never reaches a file
+    assert "handle @files {\n\t\troot * /srv\n" in web and "\t\t\tfile_server\n\t\t\trespond 404\n" in web and "browse" not in sites
+    assert sites.count("file_server") == 1 and web.index("handle @files") < web.index("reverse_proxy")
+    served = re.compile(re.search(r"@files path_regexp (\S+)\n", web).group(1))
+    assert all(served.search(p) for p in ("/client/version.json", "/client/abc1234/client.jar", "/client/abc1234-dirty/client.jar",
+                                          "/client/abc1234/osrs-academy-windows-x64.zip", "/client/abc1234/osrs-academy-mac-arm64.zip",
+                                          "/research/files/index.json", "/research/files/models/r39.pt", "/research/files/SHA256SUMS"))
+    for path in ("/client", "/client/", "/client/abc1234", "/client/abc1234/", "/client/abc1234/client.jar.sig", "/client/.version.json.Xy12ab",
+                 "/client/abc1234/.client.jar.Xy12ab", "/client/ships.jsonl", "/client/abc1234/sub/client.jar", "/client/abc1234/secrets.env",
+                 "/client/abc1234/other.zip", "/clientx/version.json", "/research/files", "/research/files/", "/research/view/x.md", "/api/downloads"):
+        assert not served.search(path), path
+    # each kept as long as it may be (a build's files a day, the version that names the build half a minute), by its type
+    for line in ('header /client/* Cache-Control "public, max-age=86400"', 'header /client/version.json Cache-Control "public, max-age=30"',
+                 "header X-Content-Type-Options nosniff", "header @jar Content-Type application/java-archive", "header @zip Content-Disposition attachment",
+                 'header @text Content-Type "text/plain; charset=utf-8"', "header @weights Content-Type application/octet-stream"):
+        assert f"\t\t\t{line}\n" in web and web.index(line) < web.index("file_server"), line
+    # (a header line's first word is a matcher only as a path from / or a named one: `header *.zip ...` set nothing)
+    for named in ("@jar path */client.jar", "@zip path *.zip", "@text path *.md */SHA256SUMS", "@weights path *.pt"):
+        assert f"\t{named}\n" in web, named
+    assert not re.search(r"header (?![/@])\S+ \S+ \S+ \S", web)
+    assert web.index('max-age=300"') < web.index('max-age=86400"') < web.index('max-age=30"')  # in a route: the narrower one last, so it stands
+    assert "wiki.example.org {\n\treverse_proxy 127.0.0.1:7810" in sites
+    assert "w6.play.example.org, play.example.org {" in sites and "w5.play.example.org {" in sites
+    assert "reverse_proxy @public 127.0.0.1:7795" in sites and sites.count("respond 404") == 3
+    # and a world published on loopback only (the dev world: fixtures and dev commands) gets no name from the proxy
+    dev = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n  dev: {id: 7, bind: 127.0.0.1}\n")
+    assert "w7.play" not in config.caddyfile(dev) and "w6.play.example.org" in config.caddyfile(dev)
+    assert "w7.play.example.org" not in config.monitor(dev, "rs")["tls"]
+    public = config.PUBLIC_PATHS.split()
+    assert {"/mcp", "/connect", "/api/mcp-token*", "/api/client/*", "/api/login-token*", "/api/world", "/api/bugreport*"} <= set(public)
+    # the AI Spectator's view of a player's own co-pilot session (the world checks their session key): a 404 at the proxy
+    # left the plugin blank on the public worlds
+    assert "/api/copilot/spectate" in public
+    # the owner panel's staff route, exactly (an owner's session and login secret, the world checks)
+    assert "/api/world/staff" in public and not [p for p in public if "staff" in p and p != "/api/world/staff"]
+    # never the operator's: no path of theirs is passed, and a request with the operator token is refused first
+    assert not [p for p in public if p != "/api/world/staff" and any(x in p for x in ("metrics", "staff", "update", "signup", "preset", "/api/live", "/api/world/"))]
+    assert sites.index("respond @operator 403") < sites.index("reverse_proxy @public") and "header X-Academy-Token *" in sites
+    # and under its old name, which the worlds still take
+    assert sites.index("respond @operator_old 403") < sites.index("reverse_proxy @public") and "@operator_old header X-Lab-Token *" in sites
+    # an operator's orb cookie is dropped before the world, never passed (nor a blank 403 page for its browser)
+    assert sites.index("request_header -Cookie") < sites.index("reverse_proxy @public") and "path /api/world/preset\n\t\tmethod GET" in sites
+    # a path with a . or .. element or an empty one, as sent (/metrics/../api/world matched /api/world), is refused first
+    assert "@unplain expression `{http.request.orig_uri.path}.matches(" in sites and sites.index("respond @unplain 400") < sites.index("reverse_proxy @public")
+    unplain = re.compile(re.search(r'matches\("(.*)"\)`', sites).group(1))
+    assert all(unplain.search(p) for p in ("/metrics/../api/world", "/api/world/staff/./x", "/metrics//api/world", "/health/.."))
+    assert not any(unplain.search(p) for p in ("/api/world", "/api/prices/a..b", "/mcp/tools", "/api/client/jar"))
+    # When no domain is named: no proxy, the ports themselves
+    c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n")
+    assert "tls" not in config.services_env(c)["COMPOSE_PROFILES"] and config.client(c, "express")["copilot_url"] == "http://10.0.0.2:7796"
+    assert config.caddyfile(c) == ""
+    # and the zips are the world's own, the client's updates too
+    assert config.web_config(c)["downloads"] == "http://10.0.0.2:7796/api/client/download/{key}" and "update_url" not in config.friends(c)
+
+
+def test_every_world_of_a_public_host_signs_in_under_the_groups_name(tmp_path):
+    # Given a public host whose Express is named for the site, and a world with a name of its own
+    c = conf(tmp_path, 'host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6, name: "OSRS Academy"}\n  normal: {id: 5}\n')
+    # Then each world's sign-in pages name the group, not the world
+    assert config.table(c, "normal")["site_name"] == config.table(c, "express")["site_name"] == "OSRS Academy"
+    assert config.table(c, "normal")["name"] == "Normal"
+    # and a host with no domain keeps each world's own name
+    assert "site_name" not in config.table(conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n"), "express")
+
+
+def test_the_proxy_passes_the_mcp_sign_in_and_the_agents_routes_by_their_exact_paths(tmp_path):
+    # Given a public host
+    c = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n")
+    # When the proxy's sites are written
+    sites = config.caddyfile(c)
+    public = re.search(r"@public path (.*)\n", sites).group(1).split()
+    # Then every route of the MCP sign-in reaches the world, each by its exact path (no prefix opens a neighbour)
+    oauth = config.OAUTH_PATHS.split()
+    assert {"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server",
+            "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device", "/api/agents", "/api/agents/token",
+            "/api/agents/beat", "/api/agents/say", "/api/agents/stop", "/api/agents/pause", "/api/agents/resume", "/api/agents/lines",
+            "/api/agents/mine", "/api/agents/mine/pause", "/api/agents/mine/resume", "/api/agents/mine/stop"} == set(oauth) and set(oauth) <= set(public)
+    assert not [p for p in oauth if "*" in p]
+    # and it rides on no cookie: the proxy still drops them all, the operator's token is still refused first
+    assert sites.index("request_header -Cookie") < sites.index("reverse_proxy @public") and sites.index("respond @operator 403") < sites.index("reverse_proxy @public")
+    unplain = re.compile(re.search(r'matches\("(.*)"\)`', sites).group(1))
+    assert not any(unplain.search(p) for p in oauth)
+
+
+def test_a_public_host_keeps_the_viewer_and_seats_on_loopback_and_runs_no_residents(tmp_path):
+    # Given a public host as the AWS one is configured: games on every interface, the review tools on loopback
+    public = "domain: example.org\naddress: play.example.org\nbind: 0.0.0.0\nworlds:\n  express: {id: 6}\n"
+    e = config.services_env(conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\nseats: {serve: true, bind: 127.0.0.1}\n"))
+    assert (e["BIND"], e["VIEWER_BIND"], e["SEATS_BIND"]) == ("0.0.0.0", "127.0.0.1", "127.0.0.1")
+    # Then one left to follow bind (every interface) is refused, the seat server only when it is served
+    for wide in ("", "viewer: {bind: 0.0.0.0}\n", "viewer: {bind: 127.0.0.1}\nseats: {serve: true}\n"):
+        with pytest.raises(SystemExit, match="off the internet"):
+            conf(tmp_path, public + wide)
+    conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\nseats: {bind: 0.0.0.0}\n")
+    # And residents (model-written code beside the operator token) only with the explicit override
+    with pytest.raises(SystemExit, match="no residents"):
+        conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\nagents: {residents: true}\n")
+    assert conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\nagents: {residents: true, residents_on_public: true}\n")["agents"]["residents"]
+    assert conf(tmp_path, "bind: 0.0.0.0\nagents: {residents: true}\nworlds:\n  express: {id: 6}\n")["agents"]["residents"]  # no domain: a LAN host
+    # And an address plays five accounts a day there, a home host's load test a thousand, and config may say otherwise
+    assert config.table(conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\n"), "express")["daily_accounts_per_ip"] == 5
+    assert config.table(conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n"), "express")["daily_accounts_per_ip"] == 1000
+    assert config.table(conf(tmp_path, public + "viewer: {bind: 127.0.0.1}\ndefaults: {daily_accounts_per_ip: 9}\n"), "express")["daily_accounts_per_ip"] == 9
+
+
+def test_the_website_mails_through_the_configured_sender_and_none_unless_named(tmp_path):
+    # Given no mail block, Then the website has no sender (recovery is closed), and its links lead to the site's own address
+    w = config.web_config(conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6}\n"))
+    assert w["mail"] == {} and w["site"] == "http://10.0.0.2:7850"
+    # Given a domain and Amazon SES, Then mail leaves by the region's SMTP endpoint with STARTTLS, from no-reply@<domain>
+    c = conf(tmp_path, "domain: example.org\nmail: {backend: ses}\nworlds:\n  express: {id: 6}\n")
+    w = config.web_config(c)
+    assert w["site"] == "https://example.org"
+    assert w["mail"] == {"backend": "ses", "from": "no-reply@example.org", "host": "email-smtp.us-east-1.amazonaws.com", "port": 587, "starttls": True}
+    # And any SMTP server can be named instead; the log backend needs nothing; no secret is ever in the config
+    c = conf(tmp_path, "mail: {backend: smtp, host: smtp.example.net, port: 2587, from: 'game@example.net'}\nworlds:\n  express: {id: 6}\n")
+    assert config.web_config(c)["mail"] == {"backend": "smtp", "from": "game@example.net", "host": "smtp.example.net", "port": 2587, "starttls": True}
+    assert config.mail_config(conf(tmp_path, "mail: {backend: log}\nworlds:\n  express: {id: 6}\n")) == {"backend": "log", "from": ""}
+    # And a backend that is not one, or a sender with no address to send from, is refused
+    for bad in ("mail: {backend: sendgrid}", "mail: {backend: ses}", "mail: {backend: smtp, from: 'a@b.example'}"):
+        with pytest.raises(SystemExit):
+            config.mail_config(conf(tmp_path, bad + "\nworlds:\n  express: {id: 6}\n"))
+
+
+def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_local_names(tmp_path):
+    # Given no registry, Then the images are the ones a host builds itself: academy:<sha> and the services' untagged names
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    assert config.get(c, "registry") == "" and config.get(c, "build_host") == ""
+    assert [config.image(c, t, "abc1234") for t in ("server", "wiki", "viewer", "web")] == ["academy:abc1234", "academy-wiki", "academy-viewer", "academy-web"]
+    # Given a registry and the machine that builds for it, Then each image is its repository's tag for the commit
+    r = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+    ecr = f"registry: {r}\nbuild_host: box2\nworlds:\n  express: {{id: 6}}\n"
+    c = conf(tmp_path, ecr)
+    assert config.get(c, "registry") == r and config.get(c, "build_host") == "box2"
+    assert [config.image(c, t, "abc1234") for t in ("server", "viewer", "web")] == [f"{r}/academy:abc1234", f"{r}/academy-viewer:abc1234", f"{r}/academy-web:abc1234"]
+    # And the wiki's tag also tells its build arguments (the public addresses written into its pages): one config's
+    # wiki is never another's, and the same config's is found again
+    wiki = config.image(c, "wiki", "abc1234")
+    assert wiki.startswith(f"{r}/academy-wiki:abc1234-") and len(wiki.rsplit("-", 1)[1]) == 8 and wiki == config.image(conf(tmp_path, ecr), "wiki", "abc1234")
+    public = conf(tmp_path, "domain: example.org\n" + ecr)
+    assert config.wiki_args(public) == {"ORB_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/"}
+    assert config.image(public, "wiki", "abc1234") != wiki and config.image(public, "web", "abc1234") == f"{r}/academy-web:abc1234"
+    # And a registry with nobody to build for it, or one that is not ECR's name, is refused
+    for bad in (f"registry: {r}", f"registry: {r}\nbuild_host: local", "registry: docker.io/someone\nbuild_host: box2"):
+        with pytest.raises(SystemExit, match="registry"):
+            conf(tmp_path, bad + "\nworlds:\n  express: {id: 6}\n")
+
+
+def test_the_research_half_is_published_images_and_its_tests_run_only_with_a_test_host(tmp_path, monkeypatch):
+    # Given the example's form (everything on this machine) and the commits `just research publish` pinned (none for orb)
+    pins = tmp_path / "published.json"
+    pins.write_text('{"rl": "abc1234", "agents": "def5678", "orb": ""}')
+    monkeypatch.setattr(config, "PINS", pins)
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    # Then the gate leaves the research half out, and each image is the host's own build of its pinned commit, or none
+    assert config.get(c, "research") == "" and [config.published(c, n) for n in config.PUBLISHED] == ["academy-rl:abc1234", "academy-agents:def5678", ""]
+    # Given a test host and a registry, Then the gate runs it, and the images are the registry's tag of that commit (its
+    # tags are immutable: never one that moves), unless config.yaml names another
+    r = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+    c = conf(tmp_path, f"test_host: hp\nregistry: {r}\nbuild_host: hp\nimages: {{orb: {r}/academy-orb:0ff1ce0}}\nworlds:\n  express: {{id: 6}}\n")
+    assert config.get(c, "research") == "true" and config.published(c, "rl") == f"{r}/academy-rl:abc1234" and config.published(c, "orb") == f"{r}/academy-orb:0ff1ce0"
+    assert config.get(conf(tmp_path, "test_host: hp\nresearch: false\nworlds:\n  express: {id: 6}\n"), "research") == ""
+
+
+def test_a_pin_with_its_digest_is_pulled_by_the_digest_and_a_pin_that_is_not_one_is_refused(tmp_path, monkeypatch):
+    # Given a registry and a pin that carries the digest `just research publish` pushed (a tag a lifecycle rule expired
+    # can be pushed again by whoever holds the push key; the digest can't be)
+    r = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+    digest = "sha256:" + "ab" * 32
+    pins = tmp_path / "published.json"
+    monkeypatch.setattr(config, "PINS", pins)
+    c = conf(tmp_path, f"registry: {r}\nbuild_host: hp\nworlds:\n  express: {{id: 6}}\n")
+    pins.write_text(json.dumps({"rl": f"abc1234@{digest}"}))
+    # Then the deploy pulls that digest, and a host without the registry builds the commit's tag as before
+    assert config.published(c, "rl") == f"{r}/academy-rl@{digest}"
+    assert config.published(conf(tmp_path, "worlds:\n  express: {id: 6}\n"), "rl") == "academy-rl:abc1234"
+    # And a pin that is not a commit (with its digest) never reaches the shell lines it is put into (stack.sh, over ssh)
+    for bad in ("x;touch /tmp/p", "abc1234 ", "ABC1234", "abc1234@sha256:short", "abc12"):
+        pins.write_text(json.dumps({"rl": bad}))
+        with pytest.raises(SystemExit, match="published.json"):
+            config.published(c, "rl")
+
+
+def test_a_host_without_the_rl_pool_stands_the_champions_wall(tmp_path):
+    # Given the public host's form with rl_wall naming its express world
+    c = conf(tmp_path, "rl_image: true\nrl_wall: express\nworlds:\n  express: {id: 6}\n")
+    env = config.services_env(c)
+    # Then the wall's arena runs, asking that world by name on its network, from the wall's run
+    assert "rl-arena" in env["COMPOSE_PROFILES"].split(",")
+    assert env["WALL_URL"] == "http://academy-express-server-1:7796" and env["WALL_RUN"] == "wall"
+    # and the deploy copies that run's wall.json (its stretches) beside the one model; rl_wall_run names another run
+    assert config.rl_files(c)[-1] == "wall/wall.json"
+    c2 = conf(tmp_path, "rl_image: true\nrl_wall: express\nrl_wall_run: duel-mixed\nworlds:\n  express: {id: 6}\n")
+    assert config.services_env(c2)["WALL_RUN"] == "duel-mixed" and config.rl_files(c2)[-1] == "duel-mixed/wall.json"
+    # and the service is the image's, low weight, capped, no port, no ladder, the one model at every place
+    s = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]["rlarena"]
+    assert s["profiles"] == ["rl-arena"] and s["image"] == "academy-rl" and s["cpu_shares"] <= 256 and s["mem_limit"] == "1g"
+    assert s["ports"] == [] and "--ladder-url" not in s["command"][-1] and "--model model" in s["command"][-1]
+    # while without rl_image (a GPU host runs its own arenas: research/rl/pool.sh arena) nothing of it
+    c = conf(tmp_path, "rl_wall: express\nworlds:\n  express: {id: 6}\n")
+    assert "rl-arena" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "WALL_URL" not in config.services_env(c)
+
+
+def test_rl_true_is_the_rl_services_on_the_cpu_from_the_released_model(tmp_path):
+    # Given a walk-up config: one key
+    c = conf(tmp_path, "rl: true\nworlds:\n  express: {id: 6}\n  dev: {id: 7}\n")
+    env = config.services_env(c)
+    # Then the image's seat and fight servers and the wall run, the model fetched from the release
+    assert {"rl-seats", "rl-fight", "rl-arena"} <= set(env["COMPOSE_PROFILES"].split(","))
+    assert config.get(c, "rl_runs_from") == config.RELEASE_URL and env["WALL_URL"] == "http://academy-express-server-1:7796"
+    # and every world fills its groups with RL members and its duels with RL bots, unless config says otherwise
+    express = keys(config.render(c, "express"))
+    assert express["rl_fight_url"] == '"http://rlfight:7830"' and express["rl_bots_duel"] == "true"
+    # and the seat server plays every minigame the model has a live seat in, which the worlds are told
+    assert env["SEATS_POLICIES"] == "--policy default=model " + " ".join(f"--game {g}=model" for g in config.SEAT_GAMES)
+    assert express["rl_seats_games"] == '"stealingcreation,fog,castlewars,pit,bounty,wild"'
+    c = conf(tmp_path, "rl: true\ndefaults: {rl_bots_duel: false}\nworlds:\n  express: {id: 6}\n")
+    assert keys(config.render(c, "express"))["rl_bots_duel"] == "false"
+
+
+def test_a_world_reads_rl_runs_read_only_and_writes_only_the_walls_match_requests(tmp_path):
+    # Given a world's compose file and its environment
+    server = yaml.safe_load((ROOT / "deploy/docker/world.yml").read_text())["services"]["server"]
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    assert config.env(c, "express")["WALL_RUN"] == "wall"
+    # Then rl-runs (the RL containers load checkpoints and written bots from it) is read-only, and the only writable
+    # mounts under it are the wall run's match queue and stops
+    runs = [v for v in server["volumes"] if v.startswith("../rl-runs")]
+    assert runs[0] == "../rl-runs:/app/server/data/rl-runs:ro"
+    assert runs[1:] == [f"../rl-runs/${{WALL_RUN:-wall}}/matches/{d}:/app/server/data/rl-runs/${{WALL_RUN:-wall}}/matches/{d}" for d in ("queue", "stop")]
+    # and the browser transport's port, off on every world, is not published
+    assert not any("WS_PORT" in p for p in server["ports"])
+
+
+def test_a_world_stopping_has_time_to_save_every_player():
+    # Docker's own 10 s killed a world mid-shutdown: a player not yet saved kept a Grand Exchange trade twice
+    server = yaml.safe_load((ROOT / "deploy/docker/world.yml").read_text())["services"]["server"]
+    assert server["stop_grace_period"] == "90s"
+
+
+def test_the_public_images_the_worlds_run_are_pinned_by_digest():
+    # a tag can be moved under us; a digest cannot
+    for f, service in (("world.yml", "db"), ("services.yml", "tls")):
+        image = yaml.safe_load((ROOT / "deploy/docker" / f).read_text())["services"][service]["image"]
+        assert "@sha256:" in image, (f, image)
+
+def test_a_public_config_without_its_own_login_key_is_refused_for_builds(tmp_path):
+    # Given a public host's config (a domain) with no login_modulus, then with one, and a home config with none
+    public = conf(tmp_path, "domain: example.org\nworlds:\n  express: {id: 6}\n")
+    keyed = conf(tmp_path, "domain: example.org\nlogin_modulus: '1234'\nworlds:\n  express: {id: 6}\n")
+    home = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    # Then only the first is refused
+    assert "login_modulus" in config.login_key_check(public)
+    assert config.login_key_check(keyed) == "" and config.login_key_check(home) == ""
+    # and so is a host without a domain whose world other machines reach, and that world is told it must have its own key
+    lan = conf(tmp_path, "bind: 0.0.0.0\nworlds:\n  express: {id: 6}\n")
+    assert "publishes express beyond loopback" in config.login_key_check(lan)
+    assert config.env(lan, "express")["LOGIN_KEY_REQUIRED"] == "1" and config.env(home, "express")["LOGIN_KEY_REQUIRED"] == ""
+
+
+def test_a_world_behind_the_tls_proxy_believes_only_the_proxys_forwarded_address(tmp_path):
+    # Given a public host (a domain: Caddy in front, the agent ports on loopback) and a home config
+    public = conf(tmp_path, "domain: example.org\nagent_bind: 127.0.0.1\nworlds:\n  express: {id: 6}\n")
+    home = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    # Then the public world takes X-Forwarded-For from Docker's networks (where the proxy's requests come from), under
+    # [world], and the home world from nobody
+    rendered = config.render(public, "express")
+    assert keys(rendered)["trusted_proxies"] == '"172.16.0.0/12"'
+    assert rendered.index("trusted_proxies") > rendered.index("[world]")
+    assert "trusted_proxies" not in keys(config.render(home, "express"))
+
+
+def test_no_checkout_compiles_or_tests_on_a_machine_of_players_worlds(tmp_path):
+    # Given a public host's config whose tests default to that host, one with a test host of its own, and the dev config
+    public = conf(tmp_path, "host: rs\nworlds:\n  express: {id: 6}\n  dev: {id: 7}\n")
+    assert "rs runs this config's players' worlds (express)" in config.test_host_check(public, config.get(public, "test_host"))
+    tested = conf(tmp_path, "host: rs\ntest_host: box\nworlds:\n  express: {id: 6, host: rs2, address: 10.0.0.2}\n")
+    assert config.test_host_check(tested, "box") == "" and "rs2" in config.test_host_check(tested, "rs2") and config.test_host_check(tested, "rs")
+    # Then the dev config's own host (the dev world alone) still compiles and tests
+    assert config.test_host_check(conf(tmp_path, "host: box\nworlds:\n  dev: {id: 7}\n"), "box") == ""
+
+
+def test_a_config_players_reach_keeps_its_dev_world_on_loopback(tmp_path):
+    # Given a public host whose dev world is published on every interface, and one whose players' world is reached on the LAN
+    for text in ("domain: example.org\nbind: 0.0.0.0\nviewer: {bind: 127.0.0.1}\nworlds:\n  express: {id: 6}\n  dev: {id: 7}\n",
+                 "bind: 0.0.0.0\nworlds:\n  express: {id: 6}\n  dev: {id: 7}\n"):
+        # Then each is refused: anyone there would get every ::command and the harness's characters
+        with pytest.raises(SystemExit, match=r"dev: \{bind: 127.0.0.1\}"):
+            conf(tmp_path, text)
+    # and the dev world on loopback beside them, or a dev world alone on the LAN (the home config: no players), is fine
+    assert conf(tmp_path, "domain: example.org\nbind: 0.0.0.0\nviewer: {bind: 127.0.0.1}\nworlds:\n  express: {id: 6}\n  dev: {id: 7, bind: 127.0.0.1}\n")
+    assert conf(tmp_path, "bind: 0.0.0.0\nworlds:\n  dev: {id: 7}\n")
+
+
+def test_a_config_of_the_dev_world_alone_runs_no_site_and_needs_no_live_world(tmp_path):
+    # Given the home config: the dev world on another machine, the RL seat server beside it
+    c = conf(tmp_path, "host: box\naddress: 10.0.0.1\nagents: {copilot: true}\nseats: {serve: true}\n"
+                       "worlds:\n  dev: {id: 7, host: box2, address: 10.0.0.2}\n")
+    # Then it is a dev config: no wiki, website, viewer or co-pilot; the seat server and the bridge still on
+    assert config.get(c, "dev") == "true" and config.get(c, "dev_worlds") == "dev" and config.get(c, "player_worlds") == ""
+    profiles = config.services_env(c)["COMPOSE_PROFILES"].split(",")
+    assert "site" not in profiles and "copilot" not in profiles and {"seats", "bridge"} <= set(profiles)
+    assert config.monitor(c, "box")["containers"] == [] and config.monitor(c, "box")["http"] == {}
+    # and everything the deploy scripts render works without a live world
+    assert "fixtures = true" in config.render(c, "dev") and config.friends(c)["world"] == 7
+    assert config.web_config(c)["signup"] == "http://10.0.0.2:7797" and config.caddyfile(c) == ""
+
+
+def test_a_public_config_runs_its_site_and_ships_its_players_worlds_live_first(tmp_path):
+    c = conf(tmp_path, "worlds:\n  normal: {}\n  express: {}\n  beta: {}\n  dev: {}\n")
+    assert config.get(c, "dev") == "" and config.get(c, "player_worlds") == "express normal beta" and config.get(c, "dev_worlds") == "dev"
+    assert "site" in config.services_env(c)["COMPOSE_PROFILES"].split(",")
+
+
+def example(tmp_path) -> Path:
+    """config.yaml as the first `just setup` makes it."""
+    (tmp_path / "config.yaml").write_text((ROOT / "config.example.yaml").read_text())
+    config.CONFIG = tmp_path / "config.yaml"
+    return config.CONFIG
+
+
+def test_world_add_takes_up_the_examples_line_and_the_dev_world_stays_on_loopback(tmp_path):
+    # Given a config of the dev world alone: Beta, on Express's accounts, is refused and nothing is written
+    conf(tmp_path, "worlds:\n  dev: {id: 7}\n")
+    with pytest.raises(SystemExit, match="just world add express first"):
+        config.world_add("beta")
+    assert config.CONFIG.read_text() == "worlds:\n  dev: {id: 7}\n"
+    # When, on the example config, Beta and the dev world are added under the names people say
+    path = example(tmp_path)
+    assert config.world_add("beta") == "beta" and config.world_add("dev") == "dev"
+    # Then each is its example line taken up at its id, the comment kept; the dev world binds loopback whatever `bind` says
+    text, c = path.read_text(), config.load()
+    assert re.search(r"^  beta: \{id: 9\} +# Beta", text, re.M) and c["worlds"]["beta"]["id"] == 9
+    assert config.env(c, "dev")["BIND"] == "127.0.0.1" and "# dev:" not in text
+    with pytest.raises(SystemExit, match="already"):
+        config.world_add("express")
+
+
+def test_world_remove_comments_a_world_out_and_keeps_a_groups_home(tmp_path):
+    path = example(tmp_path)
+    config.world_add("beta")
+    # Then Express goes only after the worlds on its accounts, and the last world stays
+    with pytest.raises(SystemExit, match="beta plays on express's accounts"):
+        config.world_remove("express")
+    config.world_remove("beta")
+    assert "  # beta: {id: 9}" in path.read_text() and list(config.load()["worlds"]) == ["express"]
+    with pytest.raises(SystemExit, match="only world"):
+        config.world_remove("express")
+    assert config.world_add("beta") == "beta"   # and its line comes back
+
+
+def test_an_owner_and_the_rl_switch_are_written_into_their_lines(tmp_path):
+    path = example(tmp_path)
+    config.owner_add("admin_a")
+    config.set_key("rl", "true")
+    # Then each line keeps its comment and the config reads them
+    text, c = path.read_text(), config.load()
+    assert re.search(r'^owners: \["admin_a"\] +# accounts', text, re.M) and re.search(r"^rl: true +# the RL", text, re.M)
+    assert c["owners"] == ["admin_a"] and c["rl_image"] is True
+
+
+def test_a_relative_ra_config_is_found_from_a_folders_recipe(tmp_path, monkeypatch):
+    # Given a config beside the checkout's root, named relatively, and a recipe running in one of its folders
+    (tmp_path / "config.aws.yaml").write_text("host: rs\n")
+    (tmp_path / "client").mkdir()
+    monkeypatch.chdir(tmp_path / "client")
+    # Then the name is found at the root; an absolute one and the default stay as they are
+    assert config.config_file("config.aws.yaml", tmp_path) == tmp_path / "config.aws.yaml"
+    assert config.config_file(str(tmp_path / "x.yaml"), tmp_path) == tmp_path / "x.yaml"
+    assert config.config_file("", tmp_path) == tmp_path / "config.yaml"
+

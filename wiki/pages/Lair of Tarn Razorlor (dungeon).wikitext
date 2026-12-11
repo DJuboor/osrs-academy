@@ -1,0 +1,18 @@
+{{Academy note|The Lair of Tarn Razorlor's traps as this world's code runs them, read from the map: what each does, how to get past it and what it costs. The 2009 article below describes the original dungeon; where they differ, this note is right.}}
+Every trap in the lair is where the map puts it, on all its floors, and each one works for every player in it.
+
+{| class="wikitable"
+! Trap !! What it does !! Getting past
+|-
+| '''Floor spikes''' (a floor tile marked with an X) || Step on one and the spikes spring for 7-8 damage. || Walk round it, or '''Search''' it: a Thieving roll (better with level, times {{World|skill_success_multiplier}} here) disarms it for you alone until you disarm another ("...You hear a click."); a failed one springs beside you without hurting you.
+|-
+| '''Spear walls''' in the narrow passages || Walk past one and it springs for 7-10 damage and throws you back a step; it shows sprung for a few seconds. || '''Search''' the wall: you disarm it and walk three tiles past.
+|-
+| '''Hanging logs''' over three of the pillars || Jump to that pillar and the log swings into you for 15-20 damage, knocking you to the floor below. || '''Search''' a flagstone near the pillar: it holds the log back for 10-15 seconds, for everyone ("That flagstone has already been pressed down" until it comes back up).
+|-
+| '''Receding walls''' on the slim ledges || Each shoots out every few seconds and pushes whoever stands in front of it a tile on: off the ledge to the floor below, or onto a trapdoor. It does no damage itself. || Wait until it slides back, then run past.
+|-
+| '''Trapdoors''' || One opens under you and drops you a floor down onto spikes for 8 damage. || Walk round it.
+|}
+
+{{2009 article}}

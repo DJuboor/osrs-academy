@@ -1,0 +1,416 @@
+{{Academy note|A step guide for this world, written from its quest code (Kennith, his parents, Kimberly and the villagers she fears, Ezekial Lovecraft, the three caverns of the mines under the shrine) and its map. Agents read the same steps through quest_helper.}}
+
+<questhelper>
+{
+  "quest": "quest/kennith-s-concerns",
+  "name": "Kennith's Concerns",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's KennithsConcerns, KennithMine and KennithsConcernsDialogues (dialogue verbatim from the RuneScape wiki transcript), with the step order of the RuneScape wiki quick guide and the cache's own map",
+  "requirements": {
+    "notes": "Level 46 Mining; level 30 Agility helps. A pickaxe. No fighting. Followers must be put away before the mines.",
+    "quests": [
+      "The Slug Menace"
+    ],
+    "items": [
+      {
+        "item": "Rune pickaxe",
+        "id": 1275,
+        "note": "any pickaxe: the weak wall and the rubium"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Kennith in his house west of the church in Witchaven, and accept.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/kennith",
+        "name": "Kennith",
+        "x": 2711,
+        "y": 3282,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "guards",
+      "text": "Climb down the old ruin entrance west of Kennith's house. In the shrine, try the wall opening on the east wall (or talk to a villager beside it): they will not let you in.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/witchaven-villager",
+        "name": "Witchaven villager",
+        "x": 2700,
+        "y": 9687,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "rockfall",
+      "text": "Climb back up the shrine's exit (rocks fall behind you) and talk to Kennith again.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/kennith",
+        "name": "Kennith",
+        "x": 2711,
+        "y": 3282,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "parents",
+      "text": "Talk to Kent or Caroline outside the east side of the church. Kent slips you a note and runs off.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/caroline",
+        "name": "Caroline",
+        "x": 2735,
+        "y": 3283,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "guild",
+      "text": "Walk north to the entrance of the Legends' Guild and talk to Kent.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/kent",
+        "name": "Kent",
+        "x": 2728,
+        "y": 3346,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "kimberly",
+      "text": "Go back to Witchaven and talk to Kimberly in the northernmost house, near Jeb and Holgart. Agree to go with her.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/kimberly",
+        "name": "Kimberly",
+        "x": 2714,
+        "y": 3309,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course I will."
+      ],
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "lure1",
+      "text": "Four villagers chant outside Kimberly's house. Run near them so they follow you, lead all four into the church, and step out again so they are shut in. Then talk to Kimberly. Do not leave town or log out, or she runs home and you start again.",
+      "when": {
+        "stage": 27
+      },
+      "target": {
+        "npc": "npc/kimberly",
+        "name": "Kimberly",
+        "x": 2714,
+        "y": 3309,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I've locked them all up."
+      ],
+      "expect": {
+        "stage": 30
+      },
+      "puzzle": "kennith-lure",
+      "repeat": 40
+    },
+    {
+      "id": "kennith",
+      "text": "Follow Kimberly to Kennith's house and talk to Kennith (or her) there.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/kennith",
+        "name": "Kennith",
+        "x": 2711,
+        "y": 3282,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "lure2",
+      "text": "The villagers are back round Kennith's house: lure all four into the church again, then talk to Kimberly.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "npc": "npc/kimberly",
+        "name": "Kimberly",
+        "x": 2712,
+        "y": 3281,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I've locked them all up."
+      ],
+      "expect": {
+        "stage": 40
+      },
+      "puzzle": "kennith-lure",
+      "repeat": 40
+    },
+    {
+      "id": "ezekial",
+      "text": "Follow Kimberly to Ezekial Lovecraft's fishing shop and talk to her to start the talk with Ezekial.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/ezekial-lovecraft",
+        "name": "Ezekial Lovecraft",
+        "x": 2732,
+        "y": 3292,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Dismiss any follower. Climb down the old ruin entrance, talk to Ezekial by the wall opening, then to a guarding villager: they let you in.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "npc": "npc/witchaven-villager",
+        "name": "Witchaven villager",
+        "x": 2700,
+        "y": 9687,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "cavern1",
+      "text": "Talk to Ezekial, then go through the wooden door. Crouch behind the minecarts and keep out of the villagers' sight (they see about six squares ahead of where they face). Prospect the east wall: the weak section is north of the middle alcove. Mine it, enter the hole, and pull the lever by the metal door.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2661,
+        "y": 4901,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 55
+      },
+      "puzzle": "kennith-cavern",
+      "repeat": 120,
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "alt": [
+            "Adamant pickaxe",
+            "Mithril pickaxe",
+            "Steel pickaxe",
+            "Iron pickaxe",
+            "Bronze pickaxe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cavern2",
+      "text": "Ezekial follows you. Go round the tunnel to the door south of the hole (Kent and Caroline are inside), talk to Ezekial, then go through the east door. Mine four rubium from the red patches without being seen and drop one in each of the four steam vents; the villagers collapse. Rubium burns up if you leave the cavern carrying it, and a sign of the porter banks it.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "loc": "loc/steam-vent",
+        "name": "Steam vent",
+        "x": 2636,
+        "y": 4921,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "cavern3",
+      "text": "Go through the east door to the third cavern. Break the rocks in the middle, mine rubium and fill its four steam vents the same way.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/steam-vent",
+        "name": "Steam vent",
+        "x": 2638,
+        "y": 4923,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "clive",
+      "text": "Go through the east door and talk to Clive or Katherine, Kimberly's parents.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "npc": "npc/clive",
+        "name": "Clive",
+        "x": 2632,
+        "y": 4889,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "lair",
+      "text": "Walk back through the caverns to the tunnel and go through the metal door opposite the lever. Talk to Kennith.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/kennith",
+        "name": "Kennith",
+        "x": 2632,
+        "y": 4890,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "train",
+      "text": "Talk to Kimberly in the bubble: she remembers where she lost the train (by Ezekial's house, by Mayor Hobb's house, or by the water south of town). Pick it up there: it shows on no minimap. Come back through the mines and use the train on Kennith.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "npc": "npc/kimberly",
+        "name": "Kimberly",
+        "x": 2632,
+        "y": 4892,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

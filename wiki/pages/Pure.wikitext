@@ -1,0 +1,102 @@
+{{Academy note|A pure is an account built to hit hard for its [[combat level]] by leaving Defence (and often Prayer and Hitpoints) low. On this world two things change the old advice: experience is {{World|xp_multiplier}} times as fast on this world's curve (quest rewards are paid {{World|quest_xp_paid}}: see the tables for what each does to a level 1 skill), and players fight each other only in minigames (the [[Duel Arena]], [[Bounty Hunter]], [[Clan Wars]], the [[TzHaar Fight Pit]]); the open Wilderness is closed to player fights (see [[Player killing]]). Read the quest tables before doing any quest on a pure.}}
+A '''pure''' is a character trained in only some of the combat skills, on purpose. The usual pure has high [[Strength]] or [[Ranged]] and 1 [[Defence]]: it deals the damage of a much stronger player while showing a low [[combat level]]. The idea comes from player killing, where your combat level decides who you can fight.
+
+== Why people build pures ==
+The [[combat level]] formula counts Defence and Hitpoints a quarter each and Prayer an eighth, but none of them adds damage. Strength, Ranged and Magic add damage. So for any combat level, the account with the most damage is the one with the least Defence and Prayer. A 60 Attack, 99 Strength, 1 Defence, 85 Hitpoints account is combat level 73 and hits as hard as anyone; a balanced level 73 has perhaps 60 Strength.
+
+That matters where combat level picks your opponents:
+* '''The Wilderness combat range.''' You can only fight players within (the lower Wilderness level) of your combat level. A low combat level puts you among weaker opponents. '''On this world the effect is small''': fights could only happen at level 49 and deeper, so the range is always 49 levels or more, and a level 73 pure could be attacked by anyone from 24 to 122.
+* '''[[Bounty Hunter]] craters''' take only combat 3–55 (low) or 50–100 (middle). A pure that stays at 55 or below fights only in the low crater.
+* '''[[Revenants]]''' attack only players within the lower of the two Wilderness levels of their own combat level, so a low combat level is safe from the strongest of them in the shallow Wilderness.
+
+And the costs, which do not change here: monsters hit a 1 Defence account almost every time, so training and bossing are harder; Defence-gated armour (rune at 40, dragonhide bodies at 40, the [[Berserker helm]] at 45) is closed; [[Protect from Melee]] needs Prayer 43, [[Piety]] needs 70 Defence.
+
+== The builds ==
+{| class="wikitable"
+! Build !! Defence !! Idea !! Page
+|-
+| 1 Defence pure (melee) || 1 || Attack 60 for dragon weapons, Strength as high as possible || [[1 Defence pure]]
+|-
+| Ranged pure || 1 || Ranged as high as possible, everything else low; hits from a distance || [[Ranged pure]]
+|-
+| Mage pure || 1 || Magic for freezes and big spells; 1 Defence robes || –
+|-
+| Berserker pure ("zerker") || 45 || Enough Defence for the Berserker helm, the [[The Fremennik Trials|Fremennik Trials]] and better armour, Prayer for protection prayers || [[Berserker pure]]
+|-
+| Rune pure || 40 || Rune armour and green dragonhide; a halfway house || –
+|}
+
+== Never train Defence by accident ==
+Each of these gives Defence experience:
+* the '''Defensive''' melee style (all Defence) and '''Controlled''' (a third each to Attack, Strength and Defence);
+* '''Long range''' with bows, crossbows and thrown weapons (half Ranged, half Defence);
+* '''Defensive casting''' with a staff (Magic and Defence);
+* the quests in the next section.
+Every hit also gives Hitpoints experience (1.33 per damage), so Hitpoints always rises; that is the unavoidable part of a pure's combat level.
+
+== Quests ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}, on this world's level curve (level 50 is {{XP at level|50}} experience here, 60 is {{XP at level|60}} and 99 is {{XP at level|99}}). The "From level 1" column is what the quest alone does to such a skill. On a trained skill it adds a few levels at most.
+
+'''Quests to weigh on a Defence or Prayer pure:'''
+{| class="wikitable"
+! Quest !! Reward !! From level 1
+|-
+| [[Dragon Slayer]] || 18,650 Defence (and Strength) || Defence {{World|quest_level|18650}}: past rune armour's 40, the end of a 1 Defence build
+|-
+| [[Heroes' Quest]] (needs Dragon Slayer) || 3,075 Defence and Hitpoints (and Attack, Strength; 2,075 Ranged) || Defence {{World|quest_level|3075}}
+|-
+| [[The Fremennik Trials]] || 2,812 Defence and Hitpoints (and Attack, Strength) || Defence {{World|quest_level|2812}}
+|-
+| [[What Lies Below]] || 2,000 Defence || Defence {{World|quest_level|2000}}
+|-
+| [[Nature Spirit]] || 2,000 Defence and Hitpoints || Defence {{World|quest_level|2000}}
+|-
+| [[Priest in Peril]] || 1,406 Prayer || Prayer {{World|quest_level|1406}}
+|-
+| [[The Restless Ghost]] || 1,125 Prayer || Prayer {{World|quest_level|1125}}
+|-
+| [[Recruitment Drive]] || 1,000 Prayer || Prayer {{World|quest_level|1000}}
+|-
+| [[Rag and Bone Man]] || 500 Prayer || Prayer {{World|quest_level|500}}
+|-
+| [[Witch's House]] || 6,325 Hitpoints || Hitpoints {{World|quest_level|6325}}
+|}
+Every one of them costs a 1 Defence pure its 1 (each alone gives {{World|quest_level|2000}} to {{World|quest_level|2812}} Defence; the Fremennik Trials, What Lies Below and Nature Spirit together {{World|quest_level|6812}}); the smaller ones suit a pure with a Defence target such as the [[Berserker pure]]'s 45. Restless Ghost and Priest in Peril together give Prayer {{World|quest_level|2531}}, and with Recruitment Drive and Rag and Bone Man {{World|quest_level|4031}} ([[Protect Item]] needs 25). Quests that need Priest in Peril ([[Desert Treasure]] and the [[Ancient Magicks]], [[Nature Spirit]], [[Haunted Mine]], [[Animal Magnetism]] and [[Ava's accumulator]]) cost only its {{World|quest_level|1406}} Prayer.
+
+'''Quests that raise only attack skills''' (safe for Defence; they open gear and spells more than levels):
+{| class="wikitable"
+! Quest !! Reward !! From level 1 !! Opens
+|-
+| [[Waterfall Quest]] || 13,750 Attack and Strength || Attack {{World|quest_level|13750}}, Strength {{World|quest_level|13750}} ||
+|-
+| [[The Grand Tree]] || 18,400 Attack, 2,150 Magic || Attack {{World|quest_level|18400}} ||
+|-
+| [[Fight Arena]] || 12,175 Attack || Attack {{World|quest_level|12175}} ||
+|-
+| [[Tree Gnome Village]] || 11,450 Attack || Attack {{World|quest_level|11450}} || the gnome amulet of protection
+|-
+| [[Vampire Slayer]] || 4,825 Attack || Attack {{World|quest_level|4825}} ||
+|-
+| [[Death Plateau]] || 3,000 Attack || Attack {{World|quest_level|3000}} || claws
+|-
+| [[Haunted Mine]] || 22,000 Strength || Strength {{World|quest_level|22000}} || Tarn's Lair (the Salve amulet)
+|-
+| [[Scorpion Catcher]] (needs Prayer 31) || 6,625 Strength || Strength {{World|quest_level|6625}} ||
+|-
+| [[Horror from the Deep]] || 4,662 Ranged, Magic and Strength || each {{World|quest_level|4662}} ||
+|-
+| [[Temple of Ikov]] || 10,500 Ranged || Ranged {{World|quest_level|10500}} ||
+|-
+| [[Zogre Flesh Eaters]] || 2,000 Ranged || Ranged {{World|quest_level|2000}} || brutal arrows
+|-
+| [[Big Chompy Bird Hunting]] || 735 Ranged || Ranged {{World|quest_level|735}} || the ogre bow and ogre arrows
+|-
+| [[Desert Treasure]] || 20,000 Magic || Magic {{World|quest_level|20000}} || [[Ancient Magicks]]
+|-
+| [[Imp Catcher]], [[Witch's Potion]] || 875, 325 Magic || Magic {{World|quest_level|875}}, {{World|quest_level|325}} || the amulet of accuracy (Imp Catcher)
+|-
+| [[Wolf Whistle]] || 276 Summoning || Summoning {{World|quest_level|276}} || the Summoning skill
+|}
+All six Attack quests above together take Attack from 1 to {{World|quest_level|63600}} (dragon weapons need 60; [[Lost City]], no experience, lets you wield the dragon dagger and longsword); a Strength pure that keeps Attack at 1 skips them all. [[Roving Elves]] (10,000 Strength) needs [[Regicide]] first.
+
+[[Category:Academy pages]]

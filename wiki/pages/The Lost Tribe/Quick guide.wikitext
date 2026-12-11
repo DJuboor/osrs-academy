@@ -1,0 +1,1956 @@
+{{Academy note|A step guide for this world, written from its quest code (Sigmund, the cook, Duke Horacio, the cellar rubble, Reldo and the goblin book, the goblin generals, Kazgar and Mistag, Sigmund's key and chest, and the H.A.M. hideout). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-lost-tribe",
+  "name": "The Lost Tribe",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture set Goblin Diplomacy and Rune Mysteries done and gave Mining 17, Agility 13, Thieving 13, Hitpoints 20-30, a bronze pickaxe, then a lit candle and later a lit candle lantern and lobsters after the first death (no light in the cave). The trapped tunnels to the mines were tried three times with travel_to and walk_to and each time a pit dropped the account into the Lumbridge Swamp caves, so both trips to Mistag were made by fixture teleport: the tunnel leg is the one part not walked. Everything else (cook, Duke, rubble, hole, brooch, Reldo, bookcase, generals, the goblin bow, Follow Mistag back, pickpocket, chest, H.A.M. trapdoor and crate, treaty and cutscene) was done as written.",
+  "source": "2009scape's LostTribe, SigmundDialogue, LumbridgeCookDialogue, DukeHoracioTLTDialogue, PickaxeOnRubble, ReldoDialogue, LostTribeOptionHandler (bookcase, crate), HistoryOfTheGoblinRace, GDiplomacyCutscene (the generals), KazgarDialogue, Emotes (goblin bow), MistagLTDialogue, PickpocketSigmund, SigmundChestHandler and LostTribeCutscene (stages 0-50, 100; varp 465)",
+  "requirements": {
+    "items": [
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "alt": [
+          "Iron pickaxe",
+          "Steel pickaxe",
+          "Mithril pickaxe",
+          "Adamant pickaxe",
+          "Rune pickaxe"
+        ],
+        "consumed": false
+      },
+      {
+        "item": "Candle",
+        "id": 36,
+        "alt": [
+          {
+            "item": "Lit candle",
+            "id": 33
+          },
+          "Lit torch",
+          "Candle lantern",
+          "Oil lamp",
+          "Oil lantern",
+          "Bullseye lantern"
+        ],
+        "consumed": false,
+        "note": "light it with a tinderbox before going under the castle"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Candle lantern",
+        "id": 4531,
+        "note": "lit; closed flame, safe in swamp gas"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 5,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Mining": 17,
+      "Agility": 13,
+      "Thieving": 13
+    },
+    "quests": [
+      "Goblin Diplomacy",
+      "Rune Mysteries"
+    ],
+    "notes": "No fighting, but the caves behind the castle cellar are dark: carry a lit light source (a lit candle is enough) or biting insects kill you. Breaking the rubble needs Mining 13 and a pickaxe you can use; the journal asks for Mining 17, Agility 13 and Thieving 13."
+  },
+  "order": [
+    "start",
+    "cook",
+    "duke-cook",
+    "rubble",
+    "light",
+    "hole",
+    "brooch",
+    "leave-cave",
+    "leave-mines",
+    "duke-brooch",
+    "reldo",
+    "book",
+    "read",
+    "generals",
+    "duke-generals",
+    "mistag",
+    "duke-peace",
+    "pickpocket",
+    "chest",
+    "crate",
+    "duke-silver",
+    "treaty"
+  ],
+  "steps": [
+    {
+      "id": "swamp-caves",
+      "kind": "recovery",
+      "text": "A trapped tile in the tunnels dropped you into the Lumbridge Swamp caves: climb the rope at 3169,9572 up to the swamp, then go back to Lumbridge Castle. Wall beasts here hit hard unless you wear a spiny helmet.",
+      "when": {
+        "stage": [
+          30,
+          50
+        ],
+        "area": [
+          3140,
+          9530,
+          3260,
+          9599,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/climbing-rope",
+        "name": "Climbing rope",
+        "x": 3169,
+        "y": 9572,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "start",
+      "text": "Ask Sigmund, the Duke's advisor on the first floor of Lumbridge Castle, for a quest: he tells you about the collapsed cellar wall.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Sigmund",
+        "x": 3210,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/sigmund"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any quests for me?"
+      ],
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "cook",
+      "text": "Ask the Lumbridge Castle cook what he saw in the cellar.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Cook",
+        "x": 3209,
+        "y": 3215,
+        "z": 0,
+        "npc": "npc/cook"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "duke-cook",
+      "text": "Tell Duke Horacio what the cook saw: he lets you investigate the tunnel.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Lost Tribe"
+      ],
+      "note": "Talk-to the Duke offers a choice of quests: pick Lost Tribe.",
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "duke-brooch",
+      "text": "Show Duke Horacio the brooch: he asks you to have the Varrock librarian identify its symbol.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Brooch",
+            "id": 5008
+          }
+        ]
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Lost Tribe"
+      ],
+      "items": [
+        {
+          "item": "Brooch",
+          "id": 5008
+        }
+      ],
+      "note": "Talk-to the Duke offers a choice of quests: pick Lost Tribe.",
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "brooch",
+      "text": "Pick up the brooch lying in the cave behind the rubble.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Brooch",
+            "id": 5008
+          }
+        ],
+        "area": [
+          3221,
+          9600,
+          3240,
+          9625,
+          0
+        ]
+      },
+      "target": {
+        "name": "Brooch",
+        "x": 3230,
+        "y": 9609,
+        "z": 0,
+        "obj": "item/brooch"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "leave-cave",
+      "text": "Squeeze back west through the hole to the castle cellar.",
+      "when": {
+        "stage": [
+          30,
+          49
+        ],
+        "not": {
+          "stage": 45
+        },
+        "area": [
+          3221,
+          9600,
+          3240,
+          9625,
+          0
+        ]
+      },
+      "target": {
+        "name": "Hole",
+        "x": 3221,
+        "y": 9618,
+        "z": 0,
+        "loc": "loc/hole-lumbridge"
+      },
+      "action": {
+        "option": "Squeeze-through"
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light your candle: use a tinderbox on it. The tunnels are dark.",
+      "when": {
+        "any": [
+          {
+            "stage": 30,
+            "lacks": [
+              {
+                "item": "Brooch",
+                "id": 5008
+              }
+            ]
+          },
+          {
+            "stage": 45
+          },
+          {
+            "stage": 50
+          }
+        ],
+        "has": [
+          {
+            "item": "Candle",
+            "id": 36
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Lit candle",
+              "id": 33,
+              "alt": [
+                "Lit torch",
+                "Candle lantern",
+                "Oil lamp",
+                "Oil lantern",
+                "Bullseye lantern"
+              ],
+              "consumed": false
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Candle"
+      },
+      "items": [
+        {
+          "item": "Candle",
+          "id": 36
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "hole",
+      "text": "Squeeze through the hole you dug in the cellar's east wall, with your light source lit, and pick up the brooch in the cave beyond (3230,9609).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Brooch",
+            "id": 5008
+          }
+        ],
+        "varbit": {
+          "532": [
+            4,
+            20
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the trapdoor in the Lumbridge Castle kitchen into the cellar.",
+          "target": {
+            "loc": "loc/trapdoor-climb-down",
+            "name": "Trapdoor",
+            "x": 3209,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  9600,
+                  3220,
+                  9640,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Hole",
+        "x": 3219,
+        "y": 9618,
+        "z": 0,
+        "loc": "loc/hole-lumbridge"
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "items": [
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "alt": [
+            "Lit torch",
+            "Candle lantern",
+            "Oil lamp",
+            "Oil lantern",
+            "Bullseye lantern"
+          ],
+          "consumed": false
+        }
+      ],
+      "combat": "The cave behind the hole is dark: without a lit candle, torch or lantern, biting insects kill you there in about 20 ticks. Light it before you squeeze through.",
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          3221,
+          9600,
+          3240,
+          9625,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rubble",
+      "text": "In the castle cellar, use a pickaxe on the rubble blocking the hole in the east wall to dig a narrow tunnel (Mining 13), then go through it and pick up the brooch in the cave beyond (3230,9609).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Brooch",
+            "id": 5008
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the trapdoor in the Lumbridge Castle kitchen into the cellar.",
+          "target": {
+            "loc": "loc/trapdoor-climb-down",
+            "name": "Trapdoor",
+            "x": 3209,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  9600,
+                  3220,
+                  9640,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Rubble",
+        "x": 3219,
+        "y": 9618,
+        "z": 0,
+        "loc": "loc/rubble-6903"
+      },
+      "action": {
+        "use": "Bronze pickaxe"
+      },
+      "items": [
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "alt": [
+            "Iron pickaxe",
+            "Steel pickaxe",
+            "Mithril pickaxe",
+            "Adamant pickaxe",
+            "Rune pickaxe"
+          ],
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "alt": [
+            "Lit torch",
+            "Candle lantern",
+            "Oil lamp",
+            "Oil lantern",
+            "Bullseye lantern"
+          ],
+          "consumed": false
+        }
+      ],
+      "combat": "The cave behind the hole is dark: without a lit candle, torch or lantern, biting insects kill you there in about 20 ticks. Light it before you squeeze through.",
+      "fight": "ambient"
+    },
+    {
+      "id": "reldo",
+      "text": "Ask Reldo in Varrock Palace library about the brooch.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0,
+        "npc": "npc/reldo"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the brooch."
+      ],
+      "items": [
+        {
+          "item": "Brooch",
+          "id": 5008
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          41,
+          100
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the goblin symbol book (inventory Read) and close it (close_interface): the Dorgeshuun symbol matches the brooch.",
+      "when": {
+        "stage": [
+          41,
+          42
+        ],
+        "has": [
+          {
+            "item": "Goblin symbol book",
+            "id": 5009
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Goblin symbol book"
+      },
+      "expect": {
+        "stage": 43
+      }
+    },
+    {
+      "id": "book",
+      "text": "Search the bookcase at 3207,3496, at the west end of the Varrock Palace library, for 'A History of the Goblin Race'.",
+      "when": {
+        "stage": [
+          41,
+          42
+        ]
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 3207,
+        "y": 3496,
+        "z": 0,
+        "loc": "loc/bookcase"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Goblin symbol book",
+            "id": 5009
+          }
+        ]
+      }
+    },
+    {
+      "id": "generals",
+      "text": "Ask the goblin generals in Goblin Village about the Dorgeshuun; when they argue, say it doesn't matter. They teach you the goblin bow and salute.",
+      "when": {
+        "stage": 43
+      },
+      "target": {
+        "name": "General Bentnoze",
+        "x": 2957,
+        "y": 3513,
+        "z": 0,
+        "npc": "npc/general-bentnoze"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It doesn't really matter."
+      ],
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 44
+      }
+    },
+    {
+      "id": "duke-generals",
+      "text": "Tell Duke Horacio what the generals said.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Lost Tribe"
+      ],
+      "note": "Talk-to the Duke offers a choice of quests: pick Lost Tribe.",
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "mistag",
+      "text": "Find Mistag at the entrance of the Dorgeshuun mines and do the goblin bow emote within 3 tiles of him (press_button 464 24): he greets you as a friend.",
+      "when": {
+        "stage": 45
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the trapdoor in the Lumbridge Castle kitchen into the cellar.",
+          "target": {
+            "loc": "loc/trapdoor-climb-down",
+            "name": "Trapdoor",
+            "x": 3209,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  9600,
+                  3220,
+                  9640,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the hole you dug in the cellar's east wall, with your light source lit.",
+          "target": {
+            "name": "Hole",
+            "x": 3219,
+            "y": 9618,
+            "z": 0,
+            "loc": "loc/hole-lumbridge"
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the tunnels to the Dorgeshuun mines, reading the symbols on the rocks at each junction (Look-at, then the goblin symbol book) and taking the way they point. The direct route crosses trapped tiles. Kazgar, the guide, only appears after the quest.",
+          "target": {
+            "name": "Mistag",
+            "x": 3314,
+            "y": 9612,
+            "z": 0,
+            "npc": "npc/mistag"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "area": [
+              3300,
+              9600,
+              3330,
+              9630,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/mistag",
+        "name": "Mistag",
+        "x": 3314,
+        "y": 9612,
+        "z": 0
+      },
+      "items": [
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "alt": [
+            "Lit torch",
+            "Candle lantern",
+            "Oil lamp",
+            "Oil lantern",
+            "Bullseye lantern"
+          ],
+          "consumed": false
+        }
+      ],
+      "combat": "The cave behind the hole is dark: without a lit candle, torch or lantern, biting insects kill you there in about 20 ticks. Light it before you squeeze through. The tunnels to the mines are trapped. Trapped tiles in the tunnels: 3241,9614, 3257,9616, 3258,9633, 3244,9635, 3233,9626, 3249,9646, 3260,9638, 3273,9641, 3275,9631, 3287,9631 and 3302,9618. Stepping off one either drops a rock on you (1-7 damage) or, about 1 time in 3, drops you through a pit into the Lumbridge Swamp caves, where wall beasts hit 13-18 unless you wear a spiny helmet. Carry food and a lantern: a naked candle flame sets off the swamp gas there.",
+      "note": "Talking to him first only makes him panic; the bow is what works.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 46
+      },
+      "clicks": [
+        {
+          "interface": 464,
+          "component": 24
+        }
+      ]
+    },
+    {
+      "id": "leave-mines",
+      "text": "Follow Mistag (his Follow option): he leads you back to the cave behind the castle cellar.",
+      "when": {
+        "stage": [
+          46,
+          49
+        ],
+        "area": [
+          3300,
+          9600,
+          3330,
+          9630,
+          0
+        ]
+      },
+      "target": {
+        "name": "Mistag",
+        "x": 3314,
+        "y": 9612,
+        "z": 0,
+        "npc": "npc/mistag"
+      },
+      "action": {
+        "option": "Follow"
+      }
+    },
+    {
+      "id": "duke-peace",
+      "text": "Tell Duke Horacio the cave goblins want peace: he says castle silverware is missing.",
+      "when": {
+        "stage": 46
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Lost Tribe"
+      ],
+      "note": "Talk-to the Duke offers a choice of quests: pick Lost Tribe.",
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 47
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Open Sigmund's chest with his key: it holds H.A.M. robes.",
+      "when": {
+        "stage": 47,
+        "has": [
+          {
+            "item": "Key",
+            "id": 5010,
+            "note": "Sigmund's key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 3209,
+        "y": 3217,
+        "z": 1,
+        "loc": "loc/chest"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Key",
+          "id": 5010,
+          "note": "Sigmund's key"
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 48
+      }
+    },
+    {
+      "id": "pickpocket",
+      "text": "Pickpocket Sigmund for a small key.",
+      "when": {
+        "stage": 47
+      },
+      "target": {
+        "name": "Sigmund",
+        "x": 3210,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/sigmund"
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 5010,
+            "note": "Sigmund's key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Search the crate in the H.A.M. hideout for the silverware.",
+      "when": {
+        "stage": 48
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pick the lock of the H.A.M. hideout trapdoor west of the Lumbridge general store (Pick-lock; it can take a few tries), then Climb-down at once before it locks again.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3165,
+            "y": 3252,
+            "z": 0,
+            "loc": "loc/trapdoor-draynor-village"
+          },
+          "action": {
+            "option": "Pick-lock"
+          },
+          "done": {
+            "area": [
+              3140,
+              9620,
+              3180,
+              9660,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Crate",
+        "x": 3152,
+        "y": 9645,
+        "z": 0,
+        "loc": "loc/crate"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The crate at 3152,9645, next to the ladder.",
+      "expect": {
+        "stage": 49
+      }
+    },
+    {
+      "id": "duke-silver",
+      "text": "Give Duke Horacio the silverware: Sigmund is dismissed and the Duke writes a peace treaty.",
+      "when": {
+        "stage": 49,
+        "has": [
+          {
+            "item": "Silverware",
+            "id": 5011
+          }
+        ]
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Lost Tribe"
+      ],
+      "items": [
+        {
+          "item": "Silverware",
+          "id": 5011
+        }
+      ],
+      "note": "Talk-to the Duke offers a choice of quests: pick Lost Tribe.",
+      "route": [
+        {
+          "text": "If you are in the castle cellar, climb the ladder at 3209,9616 up to the kitchen.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3209,
+            "y": 9616,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9600,
+                3220,
+                9640,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the H.A.M. hideout, climb the ladder at 3149,9653 back up.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3149,
+            "y": 9653,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9620,
+                3180,
+                9660,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase at 3204,3207 in Lumbridge Castle to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3200,
+              3230,
+              3235,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "treaty",
+      "text": "Take the peace treaty to Mistag; Ur-tag comes to sign it with the Duke and the quest is done.",
+      "when": {
+        "stage": 50
+      },
+      "route": [
+        {
+          "text": "If you are on Lumbridge Castle's first floor, climb down the staircase at 3204,3207.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3200,
+                3230,
+                3235,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the trapdoor in the Lumbridge Castle kitchen into the cellar.",
+          "target": {
+            "loc": "loc/trapdoor-climb-down",
+            "name": "Trapdoor",
+            "x": 3209,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  9600,
+                  3220,
+                  9640,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the hole you dug in the cellar's east wall, with your light source lit.",
+          "target": {
+            "name": "Hole",
+            "x": 3219,
+            "y": 9618,
+            "z": 0,
+            "loc": "loc/hole-lumbridge"
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3221,
+                  9600,
+                  3240,
+                  9625,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3300,
+                  9600,
+                  3330,
+                  9630,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the tunnels to the Dorgeshuun mines, reading the symbols on the rocks at each junction (Look-at, then the goblin symbol book) and taking the way they point. The direct route crosses trapped tiles. Kazgar, the guide, only appears after the quest.",
+          "target": {
+            "name": "Mistag",
+            "x": 3314,
+            "y": 9612,
+            "z": 0,
+            "npc": "npc/mistag"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "area": [
+              3300,
+              9600,
+              3330,
+              9630,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Mistag",
+        "x": 3314,
+        "y": 9612,
+        "z": 0,
+        "npc": "npc/mistag"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Peace treaty",
+          "id": 5012
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "alt": [
+            "Lit torch",
+            "Candle lantern",
+            "Oil lamp",
+            "Oil lantern",
+            "Bullseye lantern"
+          ],
+          "consumed": false
+        }
+      ],
+      "combat": "The cave behind the hole is dark: without a lit candle, torch or lantern, biting insects kill you there in about 20 ticks. Light it before you squeeze through. The tunnels to the mines are trapped. Trapped tiles in the tunnels: 3241,9614, 3257,9616, 3258,9633, 3244,9635, 3233,9626, 3249,9646, 3260,9638, 3273,9641, 3275,9631, 3287,9631 and 3302,9618. Stepping off one either drops a rock on you (1-7 damage) or, about 1 time in 3, drops you through a pit into the Lumbridge Swamp caves, where wall beasts hit 13-18 unless you wear a spiny helmet. Carry food and a lantern: a naked candle flame sets off the swamp gas there.",
+      "note": "The signing plays as a cutscene in Lumbridge Castle; click through it.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

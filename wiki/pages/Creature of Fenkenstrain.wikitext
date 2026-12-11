@@ -1,0 +1,2 @@
+{{Academy note|In this world the cavern key in the Experiment Cave is not carried by an experiment: Search the chest at 3500,9967 in the cave for it ("You take a key out of the chest."), then open the entrance at 3510,9957 with it. The [[Creature of Fenkenstrain/Quick guide|quick guide]] has every step.}}
+{{2009 article}}

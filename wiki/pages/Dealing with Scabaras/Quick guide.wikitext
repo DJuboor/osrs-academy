@@ -1,0 +1,516 @@
+{{Academy note|A step guide for this world, written from its quest code (the High Priest of Sophanem, Maisa, the archaeologists, Simon Templeton, the clay golem's storehouses, the High Priest of Scabaras) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/dealing-with-scabaras",
+  "name": "Dealing with Scabaras",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's DealingWithScabaras, ScabarasDialogues, ScabarasListeners and ScabarasStorehouse (dialogue from the RuneScape wiki transcript, the walkthrough from the 2009 snapshot, ids, tiles and varbits from this world's cache and map)",
+  "requirements": {
+    "notes": "The giant scarab (level 191, 285 life points less the steam) and the High Priest of Scabaras (level 139 to 179, three times) with scarab swarms; the vault's Scabarites are multi-combat and poison. Antipoison and food recommended.",
+    "quests": [
+      "Contact!",
+      "Zogre Flesh Eaters",
+      "The Feud"
+    ],
+    "skills": {
+      "Firemaking": 21,
+      "Agility": 50,
+      "Strength": 60,
+      "Thieving": 60
+    },
+    "items": [
+      {
+        "item": "Pyramid top",
+        "id": 6970
+      },
+      {
+        "item": "Ugthanki dung",
+        "id": 4601
+      },
+      {
+        "item": "Bronze dagger",
+        "id": 1205,
+        "note": "or whichever bronze gear Abigail names"
+      },
+      {
+        "item": "Golden scarab",
+        "id": 9028,
+        "count": 10,
+        "note": "ten gold objects from Pyramid Plunder in Sophanem: golden scarabs, seals or statuettes"
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 12,
+        "note": "for the clay golem's furnace (Firemaking 21 burns them there)"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446
+      },
+      {
+        "item": "Waterskin(4)",
+        "id": 1823
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Keris",
+        "id": 10581
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      },
+      {
+        "item": "Bronze dagger",
+        "id": 1205,
+        "count": 18,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze med helm",
+        "id": 1139,
+        "count": 18,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze sword",
+        "id": 1277,
+        "count": 18,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze scimitar",
+        "id": 1321,
+        "count": 9,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze longsword",
+        "id": 1291,
+        "count": 9,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze full helm",
+        "id": 1155,
+        "count": 9,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze sq shield",
+        "id": 1173,
+        "count": 9,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze chainbody",
+        "id": 1103,
+        "count": 6,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze kiteshield",
+        "id": 1189,
+        "count": 6,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze 2h sword",
+        "id": 1307,
+        "count": 6,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze platelegs",
+        "id": 1075,
+        "count": 6,
+        "note": "Abigail names one bronze kind for the crate"
+      },
+      {
+        "item": "Bronze plateskirt",
+        "id": 1087,
+        "count": 6,
+        "note": "Abigail names one bronze kind for the crate"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the High Priest in the temple in the south of Sophanem and accept his grave news.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What news?",
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "ladder",
+      "text": "Climb the ladder east of the altar, then the ladder at the top of it, to the embalming room: the corpse is a scene.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3283,
+        "y": 2771,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "maisa",
+      "text": "Talk to Maisa in the embalming room and ask why she is here. Ending the talk takes you back down.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/maisa",
+        "name": "Maisa",
+        "x": 3281,
+        "y": 2773,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why are you here?",
+        "Actually, I don't have any more questions."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Tell the High Priest about Maisa's plan.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "camp",
+      "text": "Go to the archaeologists' camp on the cliffs of Ullek, east of the Agility Pyramid (use a rope on the overhanging rock south-east of the pyramid once to make a shortcut, or come up through the swamp and over the fallen pillar). Talk to Lead archaeologist Abigail and answer her sums: always round down.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/lead-archaeologist-abigail",
+        "name": "Lead archaeologist Abigail",
+        "x": 3409,
+        "y": 2812,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've had dealings with his sort before; feel free to test me.",
+        "{attr:scab:answer-q1}"
+      ],
+      "expect": {
+        "stage": 5
+      },
+      "input": [
+        "{attr:scab:sum-s2}",
+        "{attr:scab:sum-s3}",
+        "{attr:scab:sum-s4}"
+      ],
+      "note": "Your sums are drawn the first time she tests you and stay the same until you pass: the largest is {attr:scab:answer-q1}, then {attr:scab:sum-s2}, {attr:scab:sum-s3} and {attr:scab:sum-s4}."
+    },
+    {
+      "id": "crate",
+      "text": "Make the smelly crate Simon wants: Abigail gives you an empty crate and names the bronze: one kind, 6 to 18 of it. Under the desert sun, rub Ugthanki dung into each new bronze item (Crafting 60) and put the distressed pieces in the crate until it is full. Or fill it with new bronze and leave it with Kerner for three hours.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Smelly crate",
+            "id": 11970
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lead-archaeologist-abigail",
+        "name": "Lead archaeologist Abigail",
+        "x": 3409,
+        "y": 2812,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "scab-crate",
+      "repeat": 60,
+      "expect": {
+        "has": [
+          {
+            "item": "Smelly crate",
+            "id": 11970
+          }
+        ]
+      }
+    },
+    {
+      "id": "supply",
+      "text": "Abigail names the bronze gear Simon wants (18, 9 or 6 of one kind; your quest journal says which). Use Ugthanki dung on each piece while in the desert (60 Crafting) and put them in the empty crate, or fill the crate with new pieces and give it to Kerner with a bucket of Ugthanki dung (three hours). Then give Simon Templeton, south-east of the Agility Pyramid, ten gold Pyramid Plunder artefacts, a pyramid top and the smelly crate.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/simon-templeton",
+        "name": "Simon Templeton",
+        "x": 3344,
+        "y": 2827,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Pyramid top",
+          "id": 6970
+        },
+        {
+          "item": "Smelly crate",
+          "id": 11970
+        },
+        {
+          "item": "Golden scarab",
+          "id": 9028,
+          "count": 10,
+          "note": "or gold seals and golden statuettes, unnoted"
+        }
+      ],
+      "dialogue": [
+        "Some archaeologists asked me to deliver some artefacts to you.",
+        "I'd like to supply some gold objects from Pyramid Plunder.",
+        "I'd like to supply a golden Agility Pyramid artefact.",
+        "I'd like to supply a crate of bronze antiquities."
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "receipt",
+      "text": "Take Simon's receipt back to Abigail for the research journal.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/lead-archaeologist-abigail",
+        "name": "Lead archaeologist Abigail",
+        "x": 3409,
+        "y": 2812,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "notes",
+      "text": "Kill the dried zombies and skeletons north of the camp, the mummies to the west, or the Scabarites in the swamp until four different Scabarite notes drop; use Copy to log on each, then talk to Abigail for the key.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/lead-archaeologist-abigail",
+        "name": "Lead archaeologist Abigail",
+        "x": 3409,
+        "y": 2812,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Scabaras research",
+          "id": 11973
+        }
+      ],
+      "expect": {
+        "stage": 8
+      },
+      "puzzle": "scab-notes",
+      "repeat": 200
+    },
+    {
+      "id": "door",
+      "text": "Go north to the stairs in the ruins and enter with the Scabarite key in your pack.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "loc": "loc/stairs-down-agility-pyramid",
+        "name": "Stairs down",
+        "x": 3408,
+        "y": 2847,
+        "z": 1
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "items": [
+        {
+          "item": "Scabarite key",
+          "id": 11994
+        },
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "golem",
+      "text": "Put logs you can light at Firemaking level minus 20 in the furnace (the storage box holds three random ones), talk to the clay golem and set the power: highest to the mysterious box room, then the narrow walkway, then the empty room; the scarab room gets the rest. Stoke the furnace again to start it burning (each log is two minutes), then pull all four levers before it goes out: cross the pipe in the north-east room, pull the stiff lever in the south-east room, kill the giant scarab in the north-west room, and solve the mechanism in the south-west room (turn tiles three at a time to find the runes' triples; the cog, pinion and switch can win more tries).",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "npc": "npc/clay-golem",
+        "name": "Clay golem",
+        "x": 3442,
+        "y": 9245,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am ready for you to operate the levers.",
+        "Set the mysterious box room to highest power.",
+        "Set the narrow walkway room to second highest power.",
+        "Set the empty room to second lowest power."
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      },
+      "puzzle": "scab-golem",
+      "repeat": 300
+    },
+    {
+      "id": "vault",
+      "text": "Go west through the vault (Search the floor traps or step round them; the Scabarites are aggressive and poison) to the High Priest of Scabaras behind the door in the north-west. Insult one of his combat styles to fight him; beat him three times, talking to him after each, and the fourth talk brings him round.",
+      "when": {
+        "stage": [
+          10,
+          11
+        ]
+      },
+      "target": {
+        "npc": "npc/high-priest-of-scabaras",
+        "name": "High Priest of Scabaras",
+        "x": 3368,
+        "y": 9263,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Conversion, eh?",
+        "I do not fear your pathetic beetle-brained magics."
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell the High Priest in Sophanem.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "ladder",
+    "maisa",
+    "priest",
+    "camp",
+    "crate",
+    "supply",
+    "receipt",
+    "notes",
+    "door",
+    "golem",
+    "vault",
+    "finish"
+  ],
+  "differences": "The furnace's burn time per log (two minutes), the sums' number ranges, the note drop rate (one kill in six), the mechanism's five extra tries per part and the trap damage are this world's figures; no source gives them. The vault's sealed way west is the corridor past the floor trap, sealed until the levers are pulled; the cache places no door there."
+}
+</questhelper>
+
+[[Category:Quick guides]]

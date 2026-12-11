@@ -1,0 +1,1223 @@
+<!-- OSRS Wiki Transcript:<NPC> pages for Ratcatchers' people; each top heading is prefixed with the NPC. -->
+{{Transcript|NPC}}
+
+==Hooknosed Jack: Standard dialogue==
+===Before starting Ratcatchers===
+* '''Player:''' Hello.
+* '''Hooknosed Jack:''' What do you want? 
+* '''Hooknosed Jack:''' Actually, I've got no time for this. I don't want to talk to you.
+* {{tact|end}}
+
+===Attempting to enter the rat pits===
+* '''Hooknosed Jack:''' Step away from that manhole, you've no business down there.
+* {{tact|end}}
+
+===After completing Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I would find ....}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you tell me where I could find Phingspet and Grimesquit?
+*** '''Hooknosed Jack:''' The sisters Grime? You'll find them down in the sewers here in Varrock.
+*** {{tact|end}}
+** {{topt|Jimmy Dazzler}}
+*** '''Player:''' Can you tell me where I could find Jimmy Dazzler?
+*** '''Hooknosed Jack:''' Pah! There's nothing else he can teach you, I'll tell you that.
+*** '''Player:''' But where would I find him?
+*** '''Hooknosed Jack:''' Probably cosying up to the nobles over in Ardougne.
+*** '''Player:''' What's your problem with Jimmy, anyway?
+*** '''Hooknosed Jack:''' He reckons he's too good for the likes of us.
+*** '''Player:''' Are you sure? He spoke very highly of you.
+*** '''Hooknosed Jack:'''  I'll believe it when I see it.
+*** '''Hooknosed Jack:'''  Anyway. The Flying Horse, Ardougne. You'll find him there.
+*** {{tact|end}}
+** {{topt|Smokin' Joe}}
+*** '''Player:''' Can you tell me where I could find Smokin' Joe?
+*** '''Hooknosed Jack:''' He should be in Keldagrim, the city of the dwarves. 
+*** '''Hooknosed Jack:''' Tell him I said hello, will you? I've been meaning to catch up.
+*** {{tact|end}}
+** {{topt|The Face}}
+*** '''Player:''' Can you tell me where I could find 'The Face'?
+*** '''Hooknosed Jack:''' She'll be in Port Sarim, scaring people away from the entrance to the pits.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I could find Felkrash?
+*** '''Hooknosed Jack:''' Her nibs? She'll be in the rat pits at Port Sarim. Good luck getting in there, though.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a Rat Pits manual in their inventory:}}
+*** '''Hooknosed Jack:''' Here take this, you might find it useful.
+*** {{tbox|pic=Book (Ratpits) detail.png|You are handed the rat pits manual.}}
+*** {{tact|receives=Book (Ratpits)}}
+*** {{tact|continues}}
+** '''Hooknosed Jack:''' What do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Hooknosed Jack:''' You should wear an Amulet of Catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Hooknosed Jack:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Hooknosed Jack:''' Well if that's the case then you're left with two choices.
+**** '''Hooknosed Jack:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence but causes it to flee sooner. 
+**** '''Hooknosed Jack:''' Or you can adopt a less defensive strategy, which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Hooknosed Jack:''' In that case you should tell your cat: 'Just take care of yourself cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Hooknosed Jack:''' In that case you should tell your cat: 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Hooknosed Jack:''' In that case you are left with two choices.
+**** '''Hooknosed Jack:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it.
+**** '''Hooknosed Jack:''' Or, go for a less aggressive stance, which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy
+***** '''Hooknosed Jack:''' In that case you should tell your cat: 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Hooknosed Jack:''' In that case you should tell your cat: 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Hooknosed Jack:''' It depends on what kind of cat you have.
+*** '''Hooknosed Jack:''' In the Varrock pits, your cat will grow up faster by gaining more experience.
+*** '''Player:''' Thanks for your help.
+*** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+* {{topt|Can you show me to the rat pits?}}
+** '''Player:''' Can you show me to the rat pits?
+** '''Hooknosed Jack:''' Didn't you hear me? They're through that manhole over there. You can't miss it!
+** {{tact|end}}
+
+==Hooknosed Jack: Historical dialogue==
+===Before starting Ratcatchers===
+* '''Player:''' Hello.
+* '''Hooknosed Jack:''' What? 
+* '''Hooknosed Jack:''' Actually I've got no time for this. I don't want to talk to you.
+* {{tact|end}}
+
+===After completing Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I would find ....}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you tell me where I could find Phingspet and Grimesquit?
+*** '''Hooknosed Jack:''' Oh the girls? You'll find them down in the sewers here in Varrock.
+*** {{tact|end}}
+** {{topt|Jimmy Dazzler}}
+*** '''Player:''' Can you tell me where I would find Jimmy Dazzler?
+*** '''Hooknosed Jack:''' That conceited popinjay?
+*** '''Player:''' You could call him that. But where would I find him?
+*** '''Hooknosed Jack:''' Probably cowering in his apartment at the back of the Flying Horse in Ardougne, praying that I don't go looking for him.
+*** '''Player:''' So you two know each other?
+*** {{tbox|Jack shoots you a look that could rout a regiment of black knights.}}
+*** {{tact|end}}
+** {{topt|Smokin' Joe}}
+*** '''Player:''' Can you tell me where I could find Smokin Joe?
+*** '''Hooknosed Jack:''' He should be in Keldagrim, the city of the dwarves.
+*** {{tact|end}}
+** {{topt|The face}}
+*** '''Player:''' Can you tell me where I would find 'The Face'?
+*** '''Hooknosed Jack:''' She'll be in Port Sarim, scaring people away from the entrance of the pits with her face.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I would find Felkrash?
+*** '''Hooknosed Jack:''' Her nibs? She'll be in the pits of Port Sarim.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a Rat Pits manual in their inventory:}}
+*** '''Hooknosed Jack:''' Here take this, you might find it useful
+*** {{tbox|pic=Book (Ratpits) detail.png|You are handed a manual concerning the ratpits.}}
+*** {{tact|receives=Book (Ratpits)}}
+*** {{tact|continues}}
+** '''Hooknosed Jack:''' Well what do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Hooknosed Jack:''' You should wear an amulet of catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Hooknosed Jack:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Hooknosed Jack:''' Well if that's the case then your are left with two choices.
+**** '''Hooknosed Jack:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence, the drawback to this is that your cat will flee sooner.
+**** '''Hooknosed Jack:''' Your other option is to adopt a less defensive strategy which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Hooknosed Jack:''' In that case you should tell your cat, 'Just take care of yourself cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Hooknosed Jack:''' In that case you should tell your cat, 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Hooknosed Jack:''' In that case you are left with two choices.
+**** '''Hooknosed Jack:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it
+**** '''Hooknosed Jack:''' or go for a less aggressive stance which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy
+***** '''Hooknosed Jack:''' In that case you should tell your cat, 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Hooknosed Jack:''' In that case you should tell this to your cat, 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Hooknosed Jack:''' It depends on what kind of cat you have.
+*** '''Hooknosed Jack:''' In the Varrock pits, your cat will grow up faster by gaining more experience.
+*** '''Player:''' Thanks for your help.
+*** '''Hooknosed Jack:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+* {{topt|Can you show me to the rat pits?}}
+** '''Player:''' Can you show me to the rat pits?
+** '''Hooknosed Jack:''' Argh you just don't listen do you? See that manhole yonder? Well climb down and you'll find the pits.
+** {{tact|end}}
+
+==Hooknosed Jack: Attempting to go down the manhole before finishing Ratcatchers==
+* '''Hooknosed Jack:''' Step away from that manhole, you've no business down there.
+* {{tact|end}}
+
+{{Transcript|npc}}
+{{Transcript list|Jimmy Dazzler|Bones (kitten)}}
+
+==Jimmy Dazzler: Standard dialogue==
+===Before starting Ratcatchers===
+* '''Jimmy Dazzler:''' Who are you, and what do you want?
+* '''Player:''' My name is [player name], and I have a couple of questions for you.
+* '''Jimmy Dazzler:''' No.
+* '''Player:''' What?
+* '''Jimmy Dazzler:''' I don't know you, therefore I will not answer any questions. Now be gone from here, you're drawing attention.
+* '''Player:''' As if those clothes you're wearing wouldn't do that already.
+* {{tact|end}}
+
+===Trying to go down the nearby ladder into the Rat Pits===
+* '''Player:''' I can't see the bottom of the ladder. I think I'll leave it be, for now.
+* {{tact|end}}
+
+===After completing Ratcatchers===
+* '''Jimmy Dazzler:''' Ah, [player name]. Back for more intonation?
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I can find...}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you tell me where I can find Phingspet and Grimesquit?
+*** '''Jimmy Dazzler:''' They live in the sewers below Varrock. 
+*** '''Jimmy Dazzler:''' Please don't say hello from me.
+*** {{tact|end}}
+** {{topt|Hooknosed Jack}}
+*** '''Player:''' Can you tell me where I can find Hooknosed Jack?
+*** '''Jimmy Dazzler:''' He hangs around in a rather unfashionable part of Varrock. He likes a good scrap, does Jack.
+*** {{tact|end}}
+** {{topt|Smokin' Joe}}
+*** '''Player:''' Can you tell me where I can find Smokin' Joe?
+*** '''Jimmy Dazzler:''' If the old rascal's lungs haven't given up yet, you should find him in Keldagrim.
+*** {{tact|end}}
+** {{topt|The Face}}
+*** '''Player:''' Can you tell me where I might find 'The Face'?
+*** '''Jimmy Dazzler:''' Port Sarim is your best bet.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I might find Felkrash?
+*** '''Jimmy Dazzler:''' The Boss? 
+*** '''Jimmy Dazzler:''' You'll find her in Port Sarim, probably in the Rat Pits there.
+*** '''Player:''' She's your boss?
+*** '''Jimmy Dazzler:''' Well, sort of. She's the unofficial leader of the Ratcatchers.
+*** '''Jimmy Dazzler:''' Nobody elected her or anything.
+*** '''Player:''' Got it. She's the boss.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the Rat Pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have the Rat Pits manual:}}
+*** '''Jimmy Dazzler:''' Here take this, you might find it useful.
+*** {{tbox|pic=Book (Ratpits) detail.png|You are handed the rat pits manual.}}
+*** {{tact|continue}}
+** '''Jimmy Dazzler:''' What do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Jimmy Dazzler:''' You should wear an Amulet of Catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Jimmy Dazzler:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Jimmy Dazzler:''' Well if that's the case then you're left with two choices.
+**** '''Jimmy Dazzler:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence but causes it to flee sooner. 
+**** '''Jimmy Dazzler:''' Or you can adopt a less defensive strategy, which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt an ultra defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Jimmy Dazzler:''' In that case you should tell your cat: 'Just take care of yourself, cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|initial}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Jimmy Dazzler:''' In that case you should tell your cat: 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|above}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Jimmy Dazzler:''' In that case you are left with two choices.
+**** '''Jimmy Dazzler:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it.
+**** '''Jimmy Dazzler:''' Or, go for a less aggressive stance, which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy.
+***** '''Jimmy Dazzler:''' In that case you should tell your cat: 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|above}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Jimmy Dazzler:''' In that case you should tell your cat: 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|above}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Jimmy Dazzler:''' It depends on what kind of cat you have.
+*** '''Jimmy Dazzler:''' In the Ardougne pits, your kitten will grow up faster whether it wins or loses.
+*** '''Player:''' What if it wins then?
+*** '''Jimmy Dazzler:''' It will gain more experience, it'll be happier, and it'll be fed, too.
+*** '''Player:''' Thanks for your help.
+*** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|above}}
+*** {{topt|No thanks}}
+**** {{tact|above}}
+* {{topt|Can you show me to the Rat Pits?}}
+** '''Player:''' Can you show me to the Rat Pits?
+** '''Jimmy Dazzler:''' See that ladder there? That's the way in.
+** '''Player:''' Thanks.
+** '''Jimmy Dazzler:''' Good luck!
+** {{tact|end}}
+* {{topt|How do you spell your name again?}}
+** '''Player:''' How do you spell your name again?
+** '''Jimmy Dazzler:'''  J-I-M-M-Y D-A-Z-Z-L-E-R. 
+** '''Jimmy Dazzler:'''  Why?
+** '''Player:''' Ever thought about putting a '1' in it?
+** '''Jimmy Dazzler:''' Why on Gielinor would I do that?
+** '''Player:''' Might add a bit of pizzazz, that's all.
+** '''Jimmy Dazzler:''' Pizzazz, you say? I'll think about it.
+** {{tact|end}}
+
+==Jimmy Dazzler: Historical dialogue==
+===Before starting Ratcatchers===
+* '''Jimmy Dazzler:''' What's your name and your business here?
+* '''Player:''' My name is [player name], and I have a couple of questions for you.
+* '''Jimmy Dazzler:''' No.
+* '''Player:''' What do you mean by no?
+* '''Jimmy Dazzler:''' That just isn't the ticket. I don't know you nor I will not answer any questions. Now get gone from here, you'll attract unwanted attention to me.
+* '''Player:''' As if those 'clothes' you're wearing wouldn't do that already.
+* {{tact|end}}
+
+===After completing Ratcatchers===
+* '''Jimmy Dazzler:''' Ah [player name] aren't you just the ticket?
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I would find...}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you tell me where I could find Phingspet and Grimesquit?
+*** '''Jimmy Dazzler:''' You can find those vile harpies in the sewers of Varrock.
+*** '''Jimmy Dazzler:''' {{colour|#0000ff|~Jimmy shudders when he thinks of them.}}
+*** '''Jimmy Dazzler:''' If you ask me it's too good a place for them.
+*** {{tact|end}}
+** {{topt|Hooknosed Jack}}
+*** '''Player:''' Can you tell me where I could find Hooknosed Jack?
+*** '''Jimmy Dazzler:''' He should be in the roughest area of Varrock knowing him. He likes a good scrap does Jack.
+*** {{tact|end}}
+** {{topt|Smokin' Joe}}
+*** '''Player:''' Can you tell me where I could find Smokin Joe?
+*** '''Jimmy Dazzler:''' You won't find him around here. They wouldn't let a filthy old dwarf like him into a civilised town like this.
+*** '''Player:''' Well if he's not here where would I find him?
+*** '''Jimmy Dazzler:''' If the old rascal's lungs haven't given up yet, you should find him in Keldagrim, the city of Dwarves.
+*** {{tact|end}}
+** {{topt|The face}}
+*** '''Player:''' Can you tell me where I would find 'The Face'?
+*** '''Jimmy Dazzler:''' Old pugly, my oh my but did she ever get her comeuppance.
+*** '''Player:''' Old pugly?
+*** '''Jimmy Dazzler:''' Pug ugly.
+*** '''Bones:''' She's worse than that.
+*** '''Player:''' She is?
+*** '''Bones:''' Her looks are the stuff of legend. She's so ugly she ...
+*** '''Player:''' You guys are really nasty.
+*** '''Jimmy Dazzler:''' Believe me she deserves everything she gets!
+*** '''Player:''' What did she do?
+*** '''Jimmy Dazzler:''' I couldn't possibly tell you, but be careful around her.
+*** '''Player:''' Will you please tell me where I could find her?
+*** '''Jimmy Dazzler:''' She'll be in or around Port Sarim I reckon.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I would find Felkrash?
+*** '''Jimmy Dazzler:''' The Boss?
+*** '''Jimmy Dazzler:''' You'll find her in Port Sarim, probably in the ratpits.
+*** '''Player:''' She's your boss?
+*** '''Jimmy Dazzler:''' Well sort of, she's the unofficial head of the rat catchers.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a copy of Book (Ratpits):}}
+*** '''Jimmy Dazzler:''' Here take this, you might find it useful
+*** {{tbox|You are handed a manual concerning the ratpits.}}
+*** {{tact|continues}}
+** '''Jimmy Dazzler:''' Well what do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Jimmy Dazzler:''' You should wear an amulet of catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Jimmy Dazzler:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Jimmy Dazzler:''' Well if that's the case then your are left with two choices.
+**** '''Jimmy Dazzler:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence, the drawback to this is that your cat will flee sooner.
+**** '''Jimmy Dazzler:''' Your other option is to adopt a less defensive strategy which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Jimmy Dazzler:''' In that case you should tell your cat, 'Just take care of yourself cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Jimmy Dazzler:''' In that case you should tell your cat, 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Jimmy Dazzler:''' In that case you are left with two choices.
+**** '''Jimmy Dazzler:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it
+**** '''Jimmy Dazzler:''' or go for a less aggressive stance which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy
+***** '''Jimmy Dazzler:''' In that case you should tell your cat, 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Jimmy Dazzler:''' In that case you should tell this to your cat, 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|above}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Jimmy Dazzler:''' It depends on what kind of cat you have.
+*** '''Jimmy Dazzler:''' In the Ardougne pits your kitten will grow up faster, whether it wins or loses.
+*** '''Player:''' What if it wins then?
+*** '''Jimmy Dazzler:''' It will gain more experience and will become happier and will be fed.
+*** '''Player:''' Thanks for your help.
+*** '''Jimmy Dazzler:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** {{tact|above}}
+* {{topt|Can you show me to the rat pits?}}
+** '''Player:''' Can you show me to the rat pits?
+** '''Jimmy Dazzler:''' The pits lie below this very pub.
+
+{{Transcript|NPC}}
+
+==Smokin' Joe: Standard dialogue==
+===Before starting Ratcatchers===
+* '''Player:''' Hello!
+* '''Player:''' Hello?
+* '''Player:''' Hey!
+* {{tbox|Smokin' Joe ignores you.}}
+* {{tact|end}}
+
+===After completing Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I would find ....}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you tell me where I could find Phingspet and Grimesquit?
+*** '''Smokin' Joe:''' Ah, the sisters Grime, as strange a pair as you're ever likely to meet.
+*** '''Smokin' Joe:''' You'll find them in the sewers of Varrock.
+*** {{tact|end}}
+** {{topt|Jimmy Dazzler}}
+*** '''Player:''' Can you tell me where I could find Jimmy Dazzler?
+*** '''Smokin' Joe:''' Ah, young Jimmy, he must be a made man by now. 
+*** '''Smokin' Joe:''' I remember when he was a lad...
+*** '''Player:''' Do you remember where to find him, too?
+*** '''Smokin' Joe:''' Hrmph! His old waterin' hole was the Flying Horse in Ardougne.
+*** {{tact|end}}
+** {{topt|Hooknosed Jack}}
+*** '''Player:''' Can you tell me where I could find Hooknosed Jack?
+*** '''Smokin' Joe:''' That old brawler? Is he still knockin' about?
+*** '''Smokin' Joe:''' Well, your best bet would be somewhere on the east side of Varrock. It's rough around there though, be careful.
+*** {{tact|end}}
+** {{topt|The Face}}
+*** '''Player:''' Can you tell me where I could find 'The Face'?
+*** '''Smokin' Joe:''' You'll find her in Port Sarim.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I could find Felkrash?
+*** '''Smokin' Joe:''' Ah, the boss herself. You'll probably find her in the Port Sarim rat pits.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a Rat Pits manual in their inventory:}}
+*** '''Smokin' Joe:''' Here take this, you might find it useful.
+*** {{tbox|pic=Book (Ratpits) detail.png|You are handed the rat pits manual.}}
+*** {{tact|receives=Book (Ratpits)}}
+*** {{tact|continues}}
+** '''Smokin' Joe:''' What do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Smokin' Joe:''' You should wear an Amulet of Catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Smokin' Joe:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Smokin' Joe:''' Well if that's the case then you're left with two choices.
+**** '''Smokin' Joe:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence but causes it to flee sooner. 
+**** '''Smokin' Joe:''' Or you can adopt a less defensive strategy, which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Smokin' Joe:''' In that case you should tell your cat: 'Just take care of yourself, cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Smokin' Joe:''' In that case you should tell your cat: 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Smokin' Joe:''' In that case you are left with two choices.
+**** '''Smokin' Joe:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it.
+**** '''Smokin' Joe:''' Or, go for a less aggressive stance, which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy.
+***** '''Smokin' Joe:''' In that case you should tell your cat: 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Smokin' Joe:''' In that case you should tell your cat: 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Smokin' Joe:''' It depends on what kind of cat you have.
+*** '''Smokin' Joe:''' In the Keldagrim pits, your cat will grow wiser by gaining more experience.
+*** '''Player:''' Thanks for your help.
+*** '''Smokin' Joe:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+* {{topt|Can you show me to the rat pits?}}
+** '''Player:''' Can you tell me where I can find the rat pits in Keldagrim?
+** '''Smokin' Joe:''' Down the stairs into the basement of the 'Laughing Miner'. A grand waterin' hole it is. Just look for The Beast, you'll find it.
+** {{tact|end}}
+
+==Smokin' Joe: Historical dialogue==
+===Before starting Ratcatchers===
+* '''Player:''' Hello!
+* '''Player:''' Hey!
+* '''Player:''' Yo, shortstuff!
+* {{tbox|Despite your wild articulations and gesticulations you fail to catch Joe's attention.}}
+* {{tact|end}}
+===After completing Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you tell me where I would find ....}}
+** {{tselect|Select an Option}}
+** {{topt|Grimesquit and Phingspet}}
+*** '''Player:''' Can you  tell me where I could find Phingspet and Grimesquit?
+*** '''Smokin' Joe:''' Ah the sisters, as strange a pair as you're ever likely to meet.
+*** '''Smokin' Joe:''' You're most likely to find them in the sewers of Varrock.
+*** {{tact|end}}
+** {{topt|Jimmy Dazzler}}
+*** '''Player:''' Can you tell me where I would find Jimmy Dazzler?
+*** '''Smokin' Joe:''' Ah young Jimmy, he must be a made man by now. 
+*** '''Smokin' Joe:''' I remember when ...
+*** '''Player:''' Do you know where I would find him or not?
+*** '''Smokin' Joe:''' Hrmph! The entrance to the pits of Ardougne are in the back of the Flying Horse in Ardougne.
+*** '''Smokin' Joe:''' I doubt he would be too far away from there.
+*** {{tact|end}}
+** {{topt|Hooknosed Jack}}
+*** '''Player:''' Can you tell me where I could find Hooknosed Jack?
+*** '''Smokin' Joe:''' That old brawler? Is he still knocking about?
+*** '''Smokin' Joe:''' Well your best bet would be somewhere on the rough side of Varrock, the east side if I remember correctly.
+*** {{tact|end}}
+** {{topt|The face}}
+*** '''Player:''' Can you tell me where I would find 'The Face'?
+*** '''Smokin' Joe:''' What a tragedy, that girl.
+*** '''Smokin' Joe:''' Look for her in Port Sarim.
+*** {{tact|end}}
+** {{topt|Felkrash}}
+*** '''Player:''' Can you tell me where I would find Felkrash?
+*** '''Smokin' Joe:''' Ah, Queen Muck, you'll probably find her in the Port Sarim pits.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a Rat Pits manual in their inventory:}}
+*** '''Smokin' Joe:''' Here take this, you might find it useful
+*** {{tbox|pic=Book (Ratpits) detail.png|You are handed a manual concerning the ratpits.}}
+*** {{tact|receives=Book (Ratpits)}}
+*** {{tact|continues}}
+** '''Smokin' Joe:''' Well what do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Smokin' Joe:''' You should wear an amulet of catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Smokin' Joe:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Smokin' Joe:''' Well if that's the case then your are left with two choices.
+**** '''Smokin' Joe:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence, the drawback to this is that your cat will flee sooner.
+**** '''Smokin' Joe:''' Your other option is to adopt a less defensive strategy which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Smokin' Joe:''' In that case you should tell your cat, 'Just take care of yourself cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Smokin' Joe:''' In that case you should tell your cat, 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Smokin' Joe:''' In that case you are left with two choices.
+**** '''Smokin' Joe:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it
+**** '''Smokin' Joe:''' or go for a less aggressive stance which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy
+***** '''Smokin' Joe:''' In that case you should tell your cat, 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Smokin' Joe:''' In that case you should tell this to your cat, 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Smokin' Joe:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** '''Player:''' No thanks.
+****** {{tact|end}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Smokin' Joe:''' It depends on what kind of cat you have.
+*** '''Smokin' Joe:''' In the Keldagrim pits, your cat will grow wiser by gaining more experience.
+*** '''Player:''' Thanks for your help.
+*** '''Smokin' Joe:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+* {{topt|Can you show me to the rat pits?}}
+** '''Player:''' Can you tell me where I could find the rat pits in Keldagrim?
+** '''Smokin' Joe:''' Try the stairs into the basement of the 'Laughing Miner'. A grand watering hole it is. My cat should be standing next to it.
+** {{tact|end}}
+
+{{Transcript|npc}}
+
+==The Face: Standard dialogue==
+===Before Ratcatchers===
+* '''Player:''' Hello.
+* '''The Face:''' ...
+* '''Player:''' Never mind!
+* {{tact|end}}
+
+===After Ratcatchers===
+* '''Player:''' Hello.
+* '''The Face:''' Oh. It's you again.
+* '''The Face:''' That was an amazing performance! I've only seen one like it... as you know.
+* '''Player:''' Don't worry, Felkrash has no idea how I figured it out.
+* '''The Face:''' And it had better stay that way!
+* {{tact|end}}
+
+==The Face: Treasure Trails==
+===Easy===
+* '''The Face:''' Here you go.
+* {{tcond|If the reward is another clue scroll:}}
+** {{tbox|pic=clue scroll (easy) detail.png|You've found another clue!}}
+** {{tact|end}}
+* {{tcond|If the reward is a casket:}}
+** {{tbox|pic=reward casket (easy) detail.png|You've obtained a casket!}}
+** {{tact|end}}
+
+==The Face: Historical dialogue==
+===Before Ratcatchers===
+* '''Player:''' Hello.
+* {{tbox|She looks through you as if you don't exist.}}
+* {{tact|end}}
+
+===Attempting to enter the manhole before Smokin' Joe tells the player about The Face in Ratcatchers===
+* '''The Face:''' Step away from that manhole, you've no business down there.
+* {{tact|end}}
+
+===During Ratcatchers===
+====After helping Smokin' Joe, before talking to Felkrash====
+* '''The Face:''' Ah you, peasant. Felkrash wishes to speak with you.
+* {{tbox|'The Face' comports herself in an air of haughtiness uncommon to those with appearances as ugly as hers.}}
+* '''Player:''' Ok, where would I find her?
+* '''The Face:''' You should find her below in the pits.
+* {{tact|end}}
+
+====After talking to Felkrash the first time====
+* '''Player:''' Hello.
+* '''The Face:''' Oh it's you again. {{Colour|#0000ff|*She glances at you with barely disguised disdain.*}}
+* '''Player:''' {{Colour|#0000ff|*Aside* I wonder what her problem is?}}
+* '''The Face:''' Have you spoken with Felkrash yet?
+* '''Player:''' Yes.
+* {{tbox|You notice a rather unkempt looking cat nearby. Despite its bedraggled appearance it exudes power, strength and intelligence beyond that of a normal cat.}}
+* '''Player:''' That's an interesting looking cat.
+* '''The Face:''' Ah yes Belle. What a cat. Felkrash trained her for me shortly after she single handedly charmed all the rats of the Port and drowned them.
+* '''Player:''' I love that story. My favourite part is how she managed to get rid of all the rats. Would you tell it to me?
+* '''The Face:''' I don't know, I really shouldn't.
+* '''Player:''' {{Colour|#0000ff|*Aside* I'll get the story out of her, a little sweet talking should do the trick.}}
+* '''Player:''' Oh please tell me, I'm sure you'd tell the story wonderfully, you have such a pretty ...
+* '''The Face:''' Yes..?
+* '''The Face:''' {{Colour|#0000ff|*The face's face perks up at the mention of the word pretty.*}}
+* '''Player:''' ...voice.
+* '''The Face:''' <!--Frowning face-->Oh. {{Colour|#0000ff|*And just as quickly turns sour again.*}}
+* '''Player:''' {{Colour|#0000ff|*Aside* Dang!}}
+* '''Player:''' ... which compliments your radiant aura!
+* '''Player:''' {{Colour|#0000ff|*Aside* That should do the trick.}}
+* '''The Face:''' Oh you're too generous.
+* '''The Face:''' Do you know something, I think I'll tell you, mind you, don't tell Felkrash about this, she'd only get sore with me.
+* '''The Face:''' She's the story teller not me.
+* '''The Face:''' One day ......
+* '''The Face:''' {{RSChat|One day ......}}
+* {{qact|The camera fades briefly to black and back.}}
+* '''The Face:''' And that is how she drowned the rats.
+* '''The Face:''' {{RSChat|..and that is how she drowned the rats.}}
+* {{tbox|You just about manage to stay awake through the long and turgid recital of the story.}}
+* {{tbox|The snakecharmer of Pollnivneach from what you gathered seemed to play a critical role in the story.}}
+* '''Player:''' {{Colour|#0000ff|*Aside*Perhaps I should pay this snake charmer a visit.}}
+* {{tact|end}}
+
+====After hearing the story====
+* '''Player:''' Hello.
+* '''The Face:''' Oh it's you again. {{Colour|#0000ff|*She glances at you with barely disguised disdain.*}}
+* '''Player:''' {{Colour|#0000ff|*Aside* I wonder what her problem is?}}
+* '''The Face:''' Felkrash told me of the task she set you.
+* '''Player:''' Really?
+* '''The Face:''' I shouldn't have told that story. Shame on you for coaxing it out of me.
+* '''Player:''' I promise I won't tell her you helped me.
+* {{tact|end}}
+
+===After Ratcatchers===
+* '''Player:''' Hello.
+* '''The Face:''' Oh it's you again. {{Colour|#0000ff|*She glances at you with barely disguised disdain.*}}
+* '''Player:''' {{Colour|#0000ff|*Aside* I wonder what her problem is?}}
+* '''The Face:''' I must congratulate you on your performance, I have only ever seen one other display of musicality to match, as you should know.
+* '''Player:''' Thank you, and don't worry, I won't tell Felkrash that you helped me.
+* {{tact|end}}
+
+{{Transcript|npc}}
+{{Incomplete|Missing catspeak amulet dialogue after renaming the cat.}}
+{{Transcript list|Felkrash|Cat}}
+
+==Felkrash: Standard dialogue==
+===After Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you train my cat for me?}}
+** '''Player:''' Can you train my cat to be a wily cat?
+** {{tcond|If the player has an overgrown cat:}}
+*** '''Player:''' Can you train my cat to be a wily cat?
+*** {{tbox|Your overgrown cat has grown into a lean mean hunting cat.}}
+*** '''Cat:''' {{RSChat|Meeow Meeeoow!}}
+*** '''Felkrash:''' A heroic cat like yours needs a heroic name, don't you think? 
+*** '''Felkrash:''' Shall we rename it?
+*** {{tact|opens2=Cat naming}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground and cat-speak ability:}}
+**** '''Cat:''' Hey [player name], you finally got around to naming me.
+**** '''Player:''' Sorry I took so long, [cat name], it took a while to come up with a name for you.
+**** {{tact|end}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground without cat-speak ability:}}
+**** '''Player:''' So cat, what do you think of the name?
+**** '''Kitty :''' Miaaow!
+**** {{tact|end}}
+*** '''Player:''' Can you tell me more about wily cats?
+*** '''Felkrash:''' Of course!
+*** {{tact|below}}
+** {{tcond|If the player has a wily cat:}}
+*** '''Felkrash:''' You already have a mature cat, look after that first.
+*** {{tact|end}}
+** {{tcond|If the player does not have a wily or overgrown cat:}}
+*** '''Felkrash:''' I can only train overgrown cats into wily cats.
+*** {{tact|end}}
+* {{topt|Can you rename my cat?}}
+** '''Player:''' Can you rename my cat?
+** {{tcond|If the player has a wily or lazy cat:}}
+*** {{tact|opens2=Cat naming}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground and cat-speak ability:}}
+**** '''Cat:''' Hey [player name], you finally got around to naming me.
+**** '''Player:''' Sorry I took so long, [cat name], it took a while to come up with a name for you.
+**** {{tact|end}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground without cat-speak ability:}}
+**** '''Player:''' So cat, what do you think of the name?
+**** '''Cat:''' Miaaow!
+**** {{tact|end}}
+*** '''Player:''' Can you tell me more about wily cats?
+*** '''Felkrash:''' Of course!
+*** {{tact|below}}
+** {{tcond|If the player does not have a wily or lazy cat:}}
+*** '''Felkrash:''' I'll only help you name wily or lazy cats. Bring me one and I'll help you out.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+** {{tcond|If the player does not have a book in their inventory:}}
+*** '''Felkrash:''' Here take this, you might find it useful.
+*** {{tbox|pic=Book_(Ratpits).png|You are handed the rat pits manual.}}
+*** {{tact|continue}}
+** '''Felkrash:''' What do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Felkrash:''' You should wear an Amulet of Catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Felkrash:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Felkrash:''' Well if that's the case then you're left with two choices.
+**** '''Felkrash:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence but causes it to flee sooner.
+**** '''Felkrash:''' Or you can adopt a less defensive strategy, which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt an ultra defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Felkrash:''' In that case you should tell your cat: 'Just take care of yourself, cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Felkrash:''' In that case you should tell your cat: 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Felkrash:''' In that case you are left with two choices.
+**** '''Felkrash:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it.
+**** '''Felkrash:''' Or, go for a less aggressive stance, which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy.
+***** '''Felkrash:''' In that case you should tell your cat: 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Felkrash:''' In that case you should tell your cat: 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Felkrash:''' It depends on what kind of cat you have.
+*** '''Felkrash:''' In the Port Sarim pits, your cat will become happier and fitter after fighting.
+*** '''Player:''' Thanks for your help.
+*** '''Felkrash:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+**** {{tact|end}}
+* {{topt|Can you tell me more about wily cats?}}
+** '''Player:''' Can you tell me more about Wily cats?
+** '''Felkrash:''' Of course!
+** '''Felkrash:''' They're tougher, stronger and faster than other kinds of cats. They have superior hunting skills and can even catch butterflies and kalphite larvae.
+** '''Player:''' So are there any drawbacks to owning them?
+** '''Felkrash:''' Wily cats need lots more exercise, otherwise they'll get fat and lazy.
+** '''Player:''' What's the best way to exercise them?
+** '''Felkrash:''' Bring it hunting or take it to the Rat Pits regularly.
+** '''Felkrash:''' Try and keep it happy too, wily cats can be a little nasty when they're cranky.
+** '''Player:''' What happens if I neglect my cat? Not that I would!
+** '''Felkrash:''' It'll get fat and lazy and become much worse at hunting. Plus, everyone will know you're a bad cat trainer.
+** '''Player:''' Can I retrain my lazy cat?
+** '''Felkrash:''' Yes, you can get your lazy cat back in shape with lots of rat catching. But you really shouldn't let things get that bad.
+** {{tact|end}}
+* {{topt|How's the poem going?}}
+** '''Player:''' How's the poem going?
+** '''Felkrash:''' Ah yes, the poem... your performance was incredibly inspiring. I think it'll be a real masterpiece...
+** '''Felkrash:''' Just as soon as I get around to writing it all down.
+** {{tact|end}}
+
+==Felkrash: Historical dialogue==
+===During Ratcatchers===
+====After talking to The Face====
+* '''Player:''' Hello, the face said that you were looking to talk with me.
+* '''Felkrash:''' Indeed, word has gotten to me from our other ratcatcher chapters that you are quite a talent.
+* '''Player:''' Well I can't take all the credit, I've had more than a little help from my cat.
+* '''Felkrash:''' Modesty, a trait seldom displayed by adventurers these days.
+* '''Felkrash:''' Too many more like you and I'll lose half of my business.
+* '''Player:''' Why is that?
+* '''Felkrash:''' Epic poems of bravery and heroics aren't usually commissioned by the shy and retiring.
+* '''Player:''' Smokin' Joe said that you know lots about training wily cats.
+* '''Felkrash:''' Indeed I do. It's for this very reason that I requested to talk to you.
+* '''Player:''' So you will show me how to turn my cat into a wily cat?
+* '''Felkrash:''' No, not yet.
+* '''Player:''' *Sighs.*
+* '''Felkrash:''' No I need you to carry out just one task for me.
+* '''Player:''' Well experience has taught me to expect as much, what must I do?
+* '''Felkrash:''' Nothing too difficult, just rid the port of every single rat, with just one action.
+* '''Player:''' What?
+* '''Player:''' Are you serious?
+* '''Felkrash:''' Deadly.
+* {{tact|You see a manic glint in her eye which you had previously missed.}}
+* '''Player:''' But why? Why one stroke, why not a slow eradication?
+* '''Felkrash:''' I want to write a new poem.
+* '''Player:''' But...
+* '''Player:''' I am touched that you want to write an epic poem about me, but why can't you write the poem about seagulls or daffodils or something?
+* '''Felkrash:''' Well seagulls rarely make good central characters. They're a bit too ... uhm.... flighty.
+* '''Felkrash:''' Besides the poem is about me not you.
+* '''Player:''' Sorry I don't follow.
+* '''Felkrash:''' I myself carried out the very same feat once upon a time.
+* '''Player:''' So why do you need me to repeat your most heroic of feats?
+* '''Felkrash:''' It's all about objectivity and integrity. I need to be utterly divorced from the process.
+* '''Player:''' Umm... ok, I suppose.
+* '''Player:''' So can you tell me how you went about achieving this?
+* '''Felkrash:''' No. Therein lies the challenge.
+* '''Player:''' *Sigh* Why does it always have to be like this?
+* {{tact|end}}
+
+====Before ridding the port of rats====
+* '''Felkrash:''' You haven't completed the task yet.
+* '''Player:''' What do I have to do again?
+* '''Felkrash:''' Rid the port of all its rats with one action.
+* '''Player:''' I'd better get to it then.
+* {{tact|end}}
+
+====After hearing The Face's story====
+* '''Player:''' I think I know how to carry out the task.
+* '''Felkrash:''' Has the face being telling tall tales again?
+* '''Player:''' Oh no, she didn't say a word.
+* '''Player:''' Really she didn't.
+* {{tact|end}}
+
+====Once the rats have been taken care of====
+* '''Player:''' Ha! I did it. Did you see me?
+* '''Felkrash:''' Yes I saw that, now what can I do for you? Don't keep me overly long, I'm trying to complete my poem.
+* '''Player:''' Can you show me how to train my cat into a wily cat?
+* {{tcond|If the player does not have a lazy cat:}}
+** '''Felkrash:''' I can only train overgrown cats into wilycats.
+** {{tact|end}}
+* {{tcond|If the player does not have a lazy cat:}}
+** '''Felkrash:''' You already have a mature cat, look after that first.
+** {{tact|end}}
+* {{tcond|{{tmissing|Unknown condition}}:}}
+** '''Felkrash:''' You should really name your cat.
+** {{tmissing}}
+
+===After Ratcatchers===
+* {{tselect|Select an Option}}
+* {{topt|Can you train my cat for me?}}
+** '''Player:''' Can you show me how to train my cat into a wily cat?
+** {{tcond|If the player has an overgrown cat:}}
+*** {{tact|Your overgrown cat has grown into a lean mean hunting cat.}}
+*** {{tact|end}}
+** {{tcond|If the player has a wily cat:}}
+*** '''Felkrash:''' You already have a mature cat, look after that first.
+*** {{tact|end}}
+** {{tcond|If the player does not have a wily or lazy cat:}}
+*** '''Felkrash:''' I can only train overgrown cats into wilycats.
+*** {{tact|end}}
+* {{topt|Can you rename my cat?}}
+** '''Player:''' Can you rename my cat?
+** {{tcond|If the player has a wily or lazy cat:}}
+*** {{tact|Cat naming interface opens.}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground and cat-speak ability:}}
+**** '''Cat:''' Hey [username], you finally got around to naming me.
+**** '''Player:''' Sorry I took so long, [catname], it took a while to come up with a name for you.
+**** {{tact|end}}
+*** {{tcond|Upon pressing enter on the interface with a cat out on the ground without cat-speak ability:}}
+**** '''Cat:''' Miaaow!
+**** '''Player:''' Can you tell me more about Wily cats?
+**** {{tact|below}}
+** {{tcond|If the player does not have a wily or lazy cat:}}
+*** '''Felkrash:''' I'll only help you name wily or lazy cats. Bring me one and I'll help you out.
+*** {{tact|end}}
+* {{topt|Can you tell me more about the pits?}}
+** '''Player:''' Can you tell me more about the pits?
+*** {{tcond|If the player does not have a book in their inventory:}}
+**** '''Felkrash:''' Here take this, you might find it useful
+**** {{tact|receives=a book}}
+**** {{tact|You are handed a manual concerning the ratpits.}}
+**** {{tact|continue}}
+** '''Felkrash:''' Well what do you want to know?
+** {{tselect|Select an Option}}
+** {{topt|Do you have any pointers for me and my cat?}}
+*** '''Player:''' Do you have any pointers for me and my cat?
+*** '''Felkrash:''' You should wear an amulet of catspeak. It will allow you to organise tactics with your cat.
+*** '''Player:''' What would be the best tactic to adopt then?
+*** '''Felkrash:''' Well, that depends on your outlook, whether you're ready to risk your cat's life or not and how defensive or aggressive you want your cat to be.
+*** {{tselect|Select an Option}}
+*** {{topt|I will not risk my cat's life.}}
+**** '''Player:''' I will not risk my cat's life.
+**** '''Felkrash:''' Well if that's the case then your are left with two choices.
+**** '''Felkrash:''' You can adopt an ultra defensive strategy, which increases your cat's hitpoints and defence, the drawback to this is that your cat will flee sooner.
+**** '''Felkrash:''' Your other option is to adopt a less defensive strategy which will allow your cat to stay in the pit for longer.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very defensive strategy.}}
+***** '''Player:''' I think I would adopt a very defensive strategy
+***** '''Felkrash:''' In that case you should tell your cat, 'Just take care of yourself cat.'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+**** {{topt|I think I would adopt a less defensive strategy.}}
+***** '''Player:''' I think I would adopt a less defensive strategy.
+***** '''Felkrash:''' In that case you should tell your cat, 'Stay in for as long as you can.'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+*** {{topt|I am willing to risk my cat if it improves my chances.}}
+**** '''Player:''' I am willing to risk my cat, if it increases my chances of victory.
+**** '''Felkrash:''' In that case you are left with two choices.
+**** '''Felkrash:''' You could go for all out attack which will boost your cat's attack and strength, but weaken it
+**** '''Felkrash:''' or go for a less aggressive stance which will increase your cat's strength and attack to a lesser degree, but carries no defensive penalties.
+**** {{tselect|Select an Option}}
+**** {{topt|I think I would adopt a very aggressive strategy.}}
+***** '''Player:''' I think I would adopt a very aggressive strategy
+***** '''Felkrash:''' In that case you should tell your cat, 'Go berserk!'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+**** {{topt|I think I would adopt a less aggressive strategy.}}
+***** '''Player:''' I think I would adopt a less aggressive strategy.
+***** '''Felkrash:''' In that case you should tell this to your cat, 'No guts, no glory!'
+***** '''Player:''' Thanks for your help.
+***** '''Felkrash:''' Do you have any other questions about the pits?
+***** {{tselect|Select an Option}}
+***** {{topt|I'd like to ask you...}}
+****** {{tact|previous3}}
+***** {{topt|No thanks}}
+****** {{tact|below}}
+** {{topt|What benefits does my cat get from training in the pits?}}
+*** '''Player:''' What benefits does my cat get from training in the pits?
+*** '''Felkrash:''' It depends on what kind of cat you have.
+*** '''Felkrash:''' In the Port Sarim pits, your cat will become happier and fitter after fighting.
+*** '''Player:''' Thanks for your help.
+*** '''Felkrash:''' Do you have any other questions about the pits?
+*** {{tselect|Select an Option}}
+*** {{topt|I'd like to ask you...}}
+**** {{tact|previous}}
+*** {{topt|No thanks}}
+**** '''Player:''' No thanks.
+**** {{tact|end}}
+* {{topt|Can you tell me more about wily cats?}}
+** '''Player:''' Can you tell me more about Wily cats?
+** '''Felkrash:''' Of course, of course, they're the highest form of cat that I know of.
+** '''Felkrash:''' They're tougher, stronger and faster than other variations of cat, they can catch butterflies and kalphite larva and are far superior to any other type of cat at hunting.
+** '''Player:''' So is there any drawbacks to owning them?
+** '''Felkrash:''' Wily cats need looking after or else they get fat and lazy.
+** '''Player:''' So how do I look after them then?
+** '''Felkrash:''' The key is to keep it active, bring it hunting or to the ratpits regularly.
+** '''Felkrash:''' Try keep it happy too, they can be a little nasty when they're cranky.
+** '''Player:''' What happens if I neglect my cat.. not that I would or anything?
+** '''Felkrash:''' They would get fat and lazy, be much worse at hunting and would show you up as a really poor cat trainer.
+** '''Player:''' Can I retrain my lazy cat?
+** '''Felkrash:''' Yes you can get your lazy cat back in shape with a lot of rat catching, but you really shouldn't let it get into that state in the first place.
+** {{tact|end}}

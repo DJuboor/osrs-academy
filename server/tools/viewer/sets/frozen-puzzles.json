@@ -1,0 +1,351 @@
+{
+ "outfits": [
+  {
+   "name": "n11600",
+   "label": "Sliding block (npc 11600, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92220
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11601",
+   "label": "Sliding block (npc 11601, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92221
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11602",
+   "label": "Sliding block (npc 11602, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92222
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11603",
+   "label": "Sliding block (npc 11603, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92223
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11604",
+   "label": "Sliding block (npc 11604, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92224
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11605",
+   "label": "Sliding block (npc 11605, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92225
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11606",
+   "label": "Sliding block (npc 11606, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92226
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11607",
+   "label": "Sliding block (npc 11607, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92227
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11608",
+   "label": "Block (npc 11608, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92228,
+    92229
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12418
+    },
+    {
+     "name": "walk",
+     "seq": 12418
+    }
+   ]
+  },
+  {
+   "name": "n11609",
+   "label": "Blue block (npc 11609, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92228,
+    92230
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12418
+    },
+    {
+     "name": "walk",
+     "seq": 12418
+    }
+   ]
+  },
+  {
+   "name": "n11610",
+   "label": "Green block (npc 11610, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92228,
+    92231
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12418
+    },
+    {
+     "name": "walk",
+     "seq": 12418
+    }
+   ]
+  },
+  {
+   "name": "n11611",
+   "label": "Yellow block (npc 11611, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92228,
+    92232
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12418
+    },
+    {
+     "name": "walk",
+     "seq": 12418
+    }
+   ]
+  },
+  {
+   "name": "n11612",
+   "label": "Violet block (npc 11612, from 634)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92228,
+    92233
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12418
+    },
+    {
+     "name": "walk",
+     "seq": 12418
+    }
+   ]
+  },
+  {
+   "name": "n11231",
+   "label": "Statue (npc 11231, from 601 10942)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92217
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11232",
+   "label": "Statue (npc 11232, from 601 10943)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92218
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11233",
+   "label": "Statue (npc 11233, from 601 10944)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92217
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11234",
+   "label": "Statue (npc 11234, from 601 10945)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92218
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11243",
+   "label": "Statue (npc 11243, from 601 10954)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92217
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11244",
+   "label": "Statue (npc 11244, from 601 10955)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92218
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11245",
+   "label": "Statue (npc 11245, from 601 10956)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92217
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11246",
+   "label": "Statue (npc 11246, from 601 10957)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92218
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "n11290",
+   "label": "Fremennik scout (npc 11290, from 601 11001)",
+   "kits": [],
+   "items": [],
+   "models": [
+    4220,
+    252,
+    292,
+    162,
+    176,
+    4221,
+    4219,
+    4226,
+    4218,
+    550,
+    4235,
+    4391
+   ],
+   "recol": {
+    "6798": 6722,
+    "25238": 5272,
+    "8741": 5545,
+    "8078": 5421,
+    "906": 4525
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12219
+    },
+    {
+     "name": "walk",
+     "seq": 12214
+    }
+   ]
+  },
+  {
+   "name": "n11296",
+   "label": "Ferret (npc 11296, from 601 11007)",
+   "kits": [],
+   "items": [],
+   "models": [
+    92219
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12416
+    },
+    {
+     "name": "walk",
+     "seq": 12417
+    }
+   ]
+  }
+ ],
+ "items": [
+  20100,
+  20102,
+  20104,
+  20106
+ ],
+ "extra": {
+  "title": "Daemonheim's Frozen puzzle rooms: ported npcs and vials"
+ }
+}

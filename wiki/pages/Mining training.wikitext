@@ -1,0 +1,76 @@
+{{Academy note|This world pays {{XP here|1|Mining}} xp in Mining for every 1 xp the game's tables list: the world-wide x{{World|xp_multiplier}}, times {{World|skill_xp|14}} for Mining's own rate. Its level curve is its own: level 50 needs {{XP at level|50}} xp and 99 needs {{XP at level|99}}. Levels come in a handful of ores, so the order you do things in matters more than where you grind. The numbers on this page are computed from the engine's tables; places and walks are this world's map.}}
+'''Mining''' is trained by mining rocks with a [[pickaxe]] in your backpack, worn or on your [[toolbelt]]. Each ore pays its experience once, when it lands in your backpack. Ore is banked, smelted at a [[furnace]] for [[Smithing]], or sold.
+
+== Fastest route ==
+The quickest ore at each level, worked out from the engine's chance per swing<ref name="mine">From the engine's mining code: a swing lands when a roll up to 100 × the rock's rate falls under a roll up to (level + 1 − the rock's level) × (1 + the pickaxe's bonus) × the world's success dial, with the best pickaxe your level allows. An hour counts swings until a backpack is full (27 ore on Express, the noted extras beside them; 28 on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank. Normal's figures assume the rock still has ore: there a rock runs out after each ore, so it takes a site with several rocks to come near them.</ref>. Every ore of the Express route is in the mine north of the [[Wizards' Guild]] in Yanille, 37 to 53 tiles from its bank.
+{| class="wikitable"
+! Levels !! Express: ore !! XP an hour !! Time !! Normal: ore !! XP an hour
+|-
+| 1–17 || [[Copper ore|Copper]] or [[tin ore|tin]] || 2,419,526 || under a minute || copper or tin (to 26) || 2,752
+|-
+| 17–36 || [[Iron ore|Iron]] || 4,252,500 || under a minute || iron (26–54) || 17,439
+|-
+| 36–68 || [[Coal]] || 8,214,198 || under a minute || coal (from 54) || 32,633
+|-
+| 68–99 || [[Mithril ore|Mithril]] || 13,189,145 || 3 minutes || coal || 37,515 at 60, 47,875 at 99
+|}
+* '''Express: 1 to 99 in about 4 minutes''', a swing every tick on rocks that never run out for you; the bank runs are most of it. [[Gem rock]]s north-west of Shilo Village (Mining 40, 53 tiles from Shilo's bank) pay nearly as much as coal and mithril, 11 to 13 million an hour from 60, and their gems go to Crafting.
+* '''Normal: iron, then coal.''' Iron pays most until the mid-50s at the odds above; mithril, adamantite and runite land too rarely and respawn too slowly to train on. 1 to 99 is about 283 hours at the table's rates.
+* '''Cheapest''': mining costs nothing but the pickaxe; the [[rune pickaxe]] at 41 is the last upgrade that matters (the dragon pickaxe has rune's chance).
+
+== How mining works here ==
+* '''Swings''': 2009 swings once every 4 game ticks on ore rocks; essence goes quicker with a better pickaxe, every 7 ticks with bronze down to every 2 with rune. This world's mining swing dial sets the ticks between every swing you take, on any rock with any pickaxe: {{World|mining_ticks|4}} here (where the dial is off, 4 and 2009's essence speeds). Each swing succeeds or not.
+* '''The chance per swing''' grows with how far your level is above the rock's, times the pickaxe's bonus. This world multiplies every skilling success chance by {{World|skill_success_multiplier}} (the world's success dial), so a rock you just unlocked is slow and the same rock ten levels later is close to certain.
+* '''Rocks that stay''' (this world: {{World|rocks_stay}}): with it on, a rock you mine never runs out, so you mine one rock until your backpack is full. With it off, a rock empties after each ore until it respawns (below).
+* '''A batch of ore''': each ore or essence you mine comes as {{World|batch}}: one in your backpack and the rest noted beside it, so a backpack of ore is worth {{World|batch}} backpacks' worth at the bank. The experience is for the one ore.
+* '''Pickaxes''' (Mining level to use; wielding needs Attack too): bronze and iron 1, steel 6, mithril 21, adamant 31, rune 41, [[dragon pickaxe|dragon]] 61. The game uses the best one you can, from your backpack, your hands or your toolbelt. The dragon pickaxe, a [[Kalphite Queen]] drop, mines about 6% faster than rune.
+* '''Ore rocks''': every ore rock, and every mined-out one, has the older look that the rocks west of Yanille have. Gem rocks, limestone, granite, sandstone and wall rocks are unchanged.
+* '''Gems''': every ore (not essence) has a 1 in 282 chance of an uncut gem; a [[ring of wealth]] or a charged amulet of glory makes it about 1 in 188.
+* '''Respawns''', where rocks run out (game ticks while the world is quiet; longer as it fills up): copper and tin {{World|resource_respawn|4}}, iron {{World|resource_respawn|15}}, coal {{World|resource_respawn|50}}, gold and silver {{World|resource_respawn|100}}, mithril {{World|resource_respawn|200}}, adamantite {{World|resource_respawn|400}}, runite {{World|resource_respawn|1250}}. With "resources respawn at once" (this world: {{World|instant_resources}}) every rock is back the next tick. Where rocks run out and respawn slowly, the wait between better ores is the respawn, not your swing, so a site with many rocks of one kind beats a closer site with two.
+
+== Skilling tasks, gear and containers ==
+* '''Skilling tasks''': the [[Skilling master]] in Falador Park gives Mining tasks (copper and tin up to runite ore, and pure essence) that pay skilling points on top of the experience.
+* '''[[Gatherer's outfit]]''' (skilling points): up to 2.5% more Mining experience with all four pieces.
+* '''[[Skilling master's satchel]]''': your task's ore goes straight to the bank, with a chance of a bonus ore, so a task needs no bank trips.
+* '''[[Mining bag]]''' (Slayer or skilling points): carried, it takes the coal you mine, and from its second tier every uncut gem; coal in it counts when you smelt.
+* '''[[Rich pickings]]''': on task, a glittering vein may appear beside you for 10 more ores.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[The Dig Site]]'s 15,300, the largest, is about {{World|quest_worth|15300|35|14}} iron ores here.
+* [[Doric's Quest]] (no requirements; the journal says Mining 15 helps): bring Doric 6 clay, 4 copper ore and 2 iron ore. It opens Doric's anvils north of Falador and pays 180 coins and {{Quest XP here|1300}}. Mine to 15 first (about {{Actions to level|1|15|17.5|Mining}} copper or tin ores), mine the iron, hand it in.
+* [[Plague City]] (no requirements): an Ardougne teleport scroll and {{Quest XP here|2425}}.
+* [[The Knight's Sword]] needs Mining 10 to mine its blurite and gives Smithing, not Mining: do it in the same trip, see [[Smithing training]].
+* [[The Tourist Trap]]: the desert mining camp, with mithril and adamantite rocks.
+* [[The Lost Tribe]]: the Dorgeshuun mines, a ring of life and {{Quest XP here|3000}}.
+* Later: [[The Dig Site]] (Agility 10, Herblore 10, Thieving 25) {{Quest XP here|15300}}; [[Heroes' Quest]] (the Heroes' Guild) {{Quest XP here|2575}}.
+
+== You at levels 1-25: copper and tin ==
+Mine [[copper ore]] or [[tin ore]] (level 1, {{XP here|17.5|Mining}} xp each). It takes {{Actions to level|1|15|17.5|Mining}} ores to reach 15 and {{Actions to level|1|25|17.5|Mining}} to reach 25. Iron unlocks at 15, but at 15 even a steel pickaxe lands iron on only about one swing in sixteen at 2009's odds ({{World|skill_success_multiplier}} times that here); copper pays more per swing until the low 20s (with a mithril pickaxe from 21).
+* South-east of [[Varrock]] (Varrock's east mine) has copper, tin and iron together, 84 to 91 tiles from Varrock's bank: the natural first mine from Lumbridge.
+* Mine one ore of each kind and keep them: 14 copper and 14 tin make bronze bars for Smithing's first levels.
+* Buy a better pickaxe as soon as you can use it: steel at 6, mithril at 21.
+
+== You at levels 25-60: iron ==
+[[Iron ore]] (level 15, {{XP here|35|Mining}} xp each) is the training ore from the mid-20s on: it pays twice what copper does, its rocks are back in {{World|resource_respawn|15}} ticks, and by level 30 most swings land. 25 to 45 is about {{Actions to level|25|45|35|Mining}} iron ores, 45 to 60 about {{Actions to level|45|60|35|Mining}}.
+* Pick a site with several iron rocks: north of the Wizards' Guild has 2 and 7 rocks in two clusters, about 50 tiles from the bank; south-east of Varrock has 4.
+* Coal (level 30, {{XP here|50|Mining}} xp) pays more per ore but lands far less often until the mid-40s, and its rocks take longer to come back. Mine it when you want coal for steel and better bars, not for speed.
+* Bank the iron for Smithing (it smelts into iron bars, half of which fail without a ring of forging) or drop it if you only want the levels.
+
+== You at levels 60-99 ==
+Where rocks stay (Express), nothing waits on a respawn: mithril from 68 (see [[#Fastest route|above]]). Where rocks run out (Normal), iron and coal are the training ores: a level 60 miner with a rune pickaxe lands iron on almost every swing, and the better ores pay more each but land less often and respawn slowly.
+* [[Gold ore]] (40, {{XP here|65|Mining}} xp) and [[mithril ore]] (55, {{XP here|80|Mining}} xp) catch up with iron per swing in the 70s and 80s.
+* [[Adamantite ore]] (70, {{XP here|95|Mining}} xp) and [[runite ore]] (85, {{XP here|125|Mining}} xp) are for money: runite rocks take the longest of all to respawn, and three of the seven are in the [[Wilderness]] (the Lava Maze, level 44-46).
+* The [[Living Rock Caverns]] under the Dwarven Mine: concentrated coal from 77 and gold from 80, which never run out under your pickaxe and sometimes give two ores, and creature remains (73) for [[living minerals]]. The creatures there are aggressive.
+* 60 to 99 on iron is about {{Actions to level|60|99|35|Mining}} ores; on mithril about {{Actions to level|60|99|80|Mining}}.
+
+== Plan at a glance ==
+{{Training plan|Mining|1-17 Tin ore @north of Wizards' Guild|17-36 Iron ore @north of Wizards' Guild|36-68 Coal @north of Wizards' Guild|68-99 Mithril ore @north of Wizards' Guild}}
+
+== Every place ==
+{{Training sites|Mining}}
+
+== See also ==
+* [[Smithing training]]: furnaces and anvils nearest a bank
+* [[Mining]], the skill; [[Money making guide/Mining (F2P)]] (2009)
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

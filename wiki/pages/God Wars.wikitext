@@ -1,0 +1,136 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || [[Troll Stronghold]] as far as beating Dad: the arena on the way north lets no one in before the quest is started and no one out the far side before Dad is beaten.
+|-
+| To get in || Strength 60 (Boulder) or Agility 60 (Little crack) to reach the hole; Agility 15 to climb down; a [[Rope]] the first time.
+|-
+| Bandos side || Strength 70 and a [[Hammer]] for the big door.
+|-
+| Armadyl side || Ranged 70, a crossbow wielded and a [[Mithril grapple]] in the ammunition slot.
+|-
+| Saradomin side || Agility 70 and two ropes the first time.
+|-
+| Zamorak side || Hitpoints 70 to swim the ice bridge. It drains all your Prayer.
+|-
+| A boss chamber || 40 kills of that god's followers in this visit. Entering spends the 40; leaving the dungeon resets every count.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| One item of each god you will walk past || A god's followers do not attack anyone wearing an item of their god, and each such item adds a point when that god's altar restores your Prayer.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions or [[Super restore(4)]] || Every boss is fought behind a Protect prayer; the altar inside each chamber can top Prayer up once every 10 minutes.
+|-
+| Ranged or Magic || Melee cannot reach Kree'arra or the Armadyl followers.
+|-
+| [[Climbing boots]] || The route north over Death Plateau needs them.
+|}
+
+== Route ==
+'''To the dungeon''', from the Warriors' Guild bank booth (2842, 3543).
+# Bank at 2842, 3543 and put on Climbing boots.
+# Walk to 2880, 3593. Rocks: option '''Climb''' (to 2880, 3596).
+# Walk to 2856, 3611. Rocks: '''Climb''' (to 2856, 3613).
+# Walk to 2858, 3626. Rocks: '''Climb''' (to 2861, 3626).
+# Walk to 2877, 3623. Rocks: '''Climb''' (to 2880, 3623).
+# Walk to 2896, 3618. Arena Entrance: option '''Open'''.
+# Walk to 2916, 3628. Arena Exit: option '''Open'''.
+# Walk to 2903, 3643. Cave Entrance: option '''Enter''' (to 2907, 10019).
+# Walk to 2907, 10035. Cave Exit: option '''Exit''' (to 2908, 3654).
+# Walk north to 2898, 3713.
+# Boulder at 2898, 3716: option '''Move''' (Strength 60), or Little crack at 2900, 3713: option '''Crawl-through''' (Agility 60, lands on 2904, 3720).
+# Knight at 2912, 3749: option '''Talk-to''' and continue to the end; he hands you a scroll. Until you have spoken to him the hole will not let you down.
+# Hole at 2917, 3745: option '''Tie-rope''' (first time; uses a rope).
+# Hole at 2917, 3745: option '''Climb-down'''. You land on 2882, 5311, floor 2.
+
+'''Leaving:''' Rope at 2881, 5311 (floor 2): option '''Climb''' to 2915, 3746.
+
+'''To each chamber''' from 2882, 5311.
+{| class="wikitable"
+! God !! Way in !! Chamber door (40 kills) !! Boss starts at
+|-
+| Bandos || Big door at 2851, 5333: option '''Bang''' || Big door at 2863, 5354 || General Graardor, 2870, 5359
+|-
+| Armadyl || Pillar at 2871, 5270: option '''Grapple''' (between 2872, 5269 and 2872, 5279) || Big door at 2839, 5295 || Kree'arra, 2831, 5301
+|-
+| Saradomin || Rock at 2913, 5300: '''Tie-rope''', then '''Climb-down''' to 2915, 5300 (floor 1); Rock at 2920, 5274: '''Tie-rope''', then '''Climb-down''' to 2919, 5274 (floor 0) || Big door at 2908, 5265, floor 0 || Commander Zilyana, 2894, 5265
+|-
+| Zamorak || Ice bridge at 2885, 5333: option '''Climb-off''' (lands on 2885, 5345) || Big door at 2925, 5332 || K'ril Tsutsaroth, 2924, 5322
+|}
+
+You cannot leave a chamber by its door: use the altar's '''Teleport''' option, which puts you at the chamber door.
+
+== Private instance ==
+When your killcount opens a chamber door, the door asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 150,000 coins (the OSRS price). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+The killcount is taken whichever room you choose. Leave a private chamber by the altar's '''Teleport''' option, the same as in the public one.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+Each boss has 255 hitpoints and comes back {{World|respawn|150}} ticks after dying, with three bodyguards (back after {{World|respawn|50}}). Every attack below is stopped by the matching Protect prayer, except K'ril's special.
+
+{| class="wikitable"
+! Boss !! Attack !! Max hit !! Who it hits
+|-
+| General Graardor (every 6 ticks) || Melee, 7 swings in 10 || 59 || You
+|-
+| General Graardor || Ranged || 35 || Everyone in the chamber
+|-
+| Kree'arra (every 3 ticks) || Melee, two hits, half the time when you are next to it || 24 each || You
+|-
+| Kree'arra || Ranged (7 in 10 per target) || 70 || Everyone in the chamber
+|-
+| Kree'arra || Magic (3 in 10 per target) || 21 || Everyone in the chamber
+|-
+| Commander Zilyana (every 2 ticks) || Melee, 7 swings in 10 || 26 || You
+|-
+| Commander Zilyana || Magic || 31 || Everyone within a few tiles of her
+|-
+| K'ril Tsutsaroth (every 6 ticks) || Melee, poisons (starting at 16) || 45 || You
+|-
+| K'ril Tsutsaroth || Magic, 4 swings in 10 || 21 || You
+|-
+| K'ril Tsutsaroth || Special: 1 in 10 of his melee swings when you pray against melee || 48 || You, through Protect from Melee, and drains Prayer by half the hit
+|}
+
+== Drops worth having ==
+Every boss rolls hard clue scrolls and the rare drop table. Rates of 1 in 100 or rarer are given at this world's rare drop dials.
+
+{| class="wikitable"
+! Item !! Boss !! Rate
+|-
+| [[Bandos hilt]] || Graardor || 1 in {{World|rare_one_in|380}}
+|-
+| [[Armadyl hilt]] || Kree'arra || 1 in {{World|rare_one_in|380}}
+|-
+| [[Saradomin hilt]] || Zilyana || 1 in {{World|rare_one_in|380}}
+|-
+| [[Zamorak hilt]] || K'ril || 1 in {{World|rare_one_in|380}}
+|-
+| [[Godsword shard 1]], [[Godsword shard 2]], [[Godsword shard 3]] || Every boss || 1 in {{World|rare_one_in|540}} each
+|-
+| [[Bandos chestplate]], [[Bandos tassets]], [[Bandos boots]] || Graardor || 1 in {{World|rare_one_in|270}} each
+|-
+| [[Armadyl helmet]], [[Armadyl chestplate]], [[Armadyl plateskirt]] || Kree'arra || 1 in {{World|rare_one_in|270}} each
+|-
+| [[Saradomin sword]] || Zilyana || 1 in 90
+|-
+| [[Zamorakian spear]] || K'ril || 1 in 90
+|-
+| [[Rune platebody]], [[Rune 2h sword]] || Graardor || 1 in 7 each
+|}
+
+== Strategy ==
+Wear an item of each god on your path so the followers leave you alone while you collect kills for one side. On the [[Express preset]] the followers outside the boss rooms never attack you first, whatever you wear; they fight back when attacked, and the bosses and their bodyguards are as ever. Kill 40 of one god's followers without leaving the dungeon; logging out keeps the count, walking out does not. In a chamber, the bodyguards and boss all attack you at once, and Graardor's Ranged, Kree'arra's Ranged and Magic and Zilyana's Magic hit everyone, so group fights spread the damage but not the danger. Against K'ril keep Protect from Melee on anyway: only 1 of his melee swings in 10 gets through it.
+
+[[Category:Academy pages]] [[Category:Bosses]]

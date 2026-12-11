@@ -1,0 +1,32 @@
+{{Academy note|Dreadnaut is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Dreadnaut''' is one of the six bosses of [[Daemonheim]]'s Warped floors. He can guard any floor from 48 to 60 of [[Dungeoneering]]; floor 48 asks Dungeoneering level 95, and the Warped floors are for members. He fights in melee alone, and most of each blow goes through Protect from Melee.
+
+== Getting there ==
+* He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
+* His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
+
+== The fight ==
+* '''Melee''': his only swing. Protect from Melee cuts a blow to 60% of itself, not to nothing.
+* Every 8 to 14 ticks he fights, if his target is within a tile of him, he uses the beam or the splash, an even chance of each.
+* '''The beam''': a red beam from his shield at his target, for anything up to the most his melee can hit, through prayer. "You have been injured and are unable to use protection prayers.": all your prayers go out and stay out for 8 ticks.
+* '''The splash''': everyone within 2 tiles of his target is hit for anything up to the most his melee can hit, or 60% of that through Protect from Melee. Each player it hurts gets an '''orange blob''' on the tile they stand on.
+* '''Orange blobs''' lie for 50 ticks. Every second tick, whoever stands on one is hit for 1 up to a quarter of the life points they have left.
+* '''"You cannot run from me forever!"''': he shouts it once, after 25 ticks in all of fighting with someone in the room more than a tile from him. From then on each melee blow of his that does 10 or more lowers your Magic by a tenth of the damage.
+
+== Killing it ==
+* Keep Protect from Melee up. It still lets 60% through, so bring food.
+* Step off a blob as soon as it lands under you, and fight him away from the old ones: a blob takes up to a quarter of your life points every second tick.
+* After a beam your prayers are out for 8 ticks. Eat through it, and turn Protect from Melee back on when it ends.
+* The count to his shout runs only while someone stands more than a tile from him. A party that all stays beside him never hears it. Mages lose the most to it: stand next to him and cast from there.
+* The beam and the splash come only while his target is within a tile of him.
+
+== Drops ==
+* A '''platebody''', lying where he died for the party to take: usually of the tier of his combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).
+* One kill in ten the platebody is of any of the eleven tiers instead, the Primal one included.
+* A ladder appears by the far wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* [[Blink]], [[Warped Gulega]], [[Hope devourer]], [[World-gorger Shukarhazh]] and [[Kal'Ger the Warmonger]], Warped's other bosses
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

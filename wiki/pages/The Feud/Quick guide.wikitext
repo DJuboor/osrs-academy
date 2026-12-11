@@ -1,0 +1,1503 @@
+{{Academy note|A step guide for this world, written from its quest code (Ali Morrisane, Pollnivneach's two gangs, the Operator's jobs, the mayor's safe, Traitorous Ali, the Tough Guy and the Bandit champion) and its map. Agents read the same steps through quest_helper.}}
+
+<questhelper>
+{
+ "quest": "quest/the-feud",
+ "name": "The Feud",
+ "members": true,
+ "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+ "source": "This world's The Feud (FeudHooks, FeudListeners, and FeudChat generated from the OSRS wiki transcript), with the step order of the OSRS quest helper; stages are the cache's varbit 334.",
+ "requirements": {
+  "notes": "Level 30 Thieving. Two fights: the Tough Guy (level 75, safespot him behind a chair in the Menaphite tent) and the Bandit champion (level 70, safespot behind the stool in the house east of the northern carpet). Bring about 1,100 coins: three beers, the camels (500), ten for the urchin, three for the snake charmer, the disguise.",
+  "skills": {
+   "Thieving": 30
+  },
+  "items": [
+   {
+    "item": "Coins",
+    "id": 995,
+    "count": 1100
+   },
+   {
+    "item": "Leather gloves",
+    "id": 1059,
+    "worn": true,
+    "note": "any gloves; vambraces leave fingerprints"
+   },
+   {
+    "item": "Bucket",
+    "id": 1925
+   },
+   {
+    "item": "Shantay pass",
+    "id": 1854,
+    "note": "or a carpet from the Shantay Pass"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "start",
+   "text": "Talk to Ali Morrisane by the silk stall in Al Kharid. Ask why the greatest salesman sells from a stall, offer help, and say Yes.",
+   "when": {
+    "stage": 0
+   },
+   "target": {
+    "npc": "npc/ali-morrisane-toll-gate",
+    "name": "Ali Morrisane",
+    "x": 3304,
+    "y": 3211,
+    "z": 0
+   },
+   "dialogue": [
+    "Are you really the greatest salesman in the world?",
+    "I'd like to help you, but...",
+    "Yes.",
+    "No, I'm really too busy."
+   ],
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 1
+   }
+  },
+  {
+   "id": "disguise-buy",
+   "text": "Buy a Karidian headpiece and a fake beard from Ali Morrisane's wares (talk to him and say Okay. to see them).",
+   "when": {
+    "stage": 1,
+    "lacks": [
+     {
+      "item": "Desert disguise",
+      "id": 4611
+     }
+    ],
+    "not": {
+     "has": [
+      {
+       "item": "Karidian headpiece",
+       "id": 4591
+      },
+      {
+       "item": "Fake beard",
+       "id": 4593
+      }
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/ali-morrisane-toll-gate",
+    "name": "Ali Morrisane",
+    "x": 3304,
+    "y": 3211,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Okay."
+   ],
+   "items": [
+    {
+     "item": "Karidian headpiece",
+     "id": 4591
+    },
+    {
+     "item": "Fake beard",
+     "id": 4593
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Karidian headpiece",
+      "id": 4591
+     },
+     {
+      "item": "Fake beard",
+      "id": 4593
+     }
+    ]
+   }
+  },
+  {
+   "id": "disguise",
+   "text": "Use the headpiece on the fake beard for a desert disguise.",
+   "when": {
+    "stage": 1,
+    "lacks": [
+     {
+      "item": "Desert disguise",
+      "id": 4611
+     }
+    ]
+   },
+   "action": {
+    "use": "Karidian headpiece",
+    "on": "Fake beard"
+   },
+   "items": [
+    {
+     "item": "Karidian headpiece",
+     "id": 4591
+    },
+    {
+     "item": "Fake beard",
+     "id": 4593
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Desert disguise",
+      "id": 4611
+     }
+    ]
+   }
+  },
+  {
+   "id": "beers-buy",
+   "text": "Go to Pollnivneach (carpet from the Shantay Pass). Buy three beers from Ali the Barman (talk to him and ask for a drink).",
+   "when": {
+    "stage": 1,
+    "not": {
+     "has": [
+      {
+       "item": "Beer",
+       "id": 1917
+      }
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/ali-the-barman",
+    "name": "Ali The barman",
+    "x": 3363,
+    "y": 2956,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Yes, I'd like a drink please."
+   ],
+   "items": [
+    {
+     "item": "Beer",
+     "id": 1917,
+     "count": 3
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Beer",
+      "id": 1917,
+      "count": 3
+     }
+    ]
+   },
+   "note": "Varbit 318 counts the beers Drunken Ali has had (0 to 3)."
+  },
+  {
+   "id": "beers",
+   "text": "Use the beers one at a time on Drunken Ali in the bar, talking to him in full after each.",
+   "when": {
+    "stage": 1
+   },
+   "target": {
+    "npc": "npc/drunken-ali",
+    "name": "Drunken Ali",
+    "x": 3358,
+    "y": 2956,
+    "z": 0
+   },
+   "action": {
+    "use": "Beer"
+   },
+   "items": [
+    {
+     "item": "Beer",
+     "id": 1917
+    }
+   ],
+   "expect": {
+    "stage": 2
+   }
+  },
+  {
+   "id": "gangs-bandit",
+   "text": "Talk to a bandit in the north of town.",
+   "when": {
+    "stage": 2,
+    "any": [
+     {
+      "varbit": {
+       "315": 0
+      }
+     },
+     {
+      "varbit": {
+       "315": 2
+      }
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/bandit-1880",
+    "name": "Bandit",
+    "x": 3362,
+    "y": 2997,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "any": [
+     {
+      "varbit": {
+       "315": 1
+      }
+     },
+     {
+      "stage": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "gangs",
+   "text": "Talk to a Menaphite Thug in the south.",
+   "when": {
+    "stage": 2
+   },
+   "target": {
+    "npc": "npc/menaphite-thug",
+    "name": "Menaphite Thug",
+    "x": 3335,
+    "y": 2948,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 3
+   }
+  },
+  {
+   "id": "camels",
+   "text": "Talk to Ali the Camel Man: ask about the camels around the side, then offer 500 gold coins for the pair. Keep two inventory spaces free for the receipts.",
+   "when": {
+    "stage": 3
+   },
+   "target": {
+    "npc": "npc/ali-the-camel-man",
+    "name": "Ali the Camel Man",
+    "x": 3347,
+    "y": 2966,
+    "z": 0
+   },
+   "dialogue": [
+    "Are those camels around the side for sale?",
+    "What price do you want for both of them?",
+    "Would 500 gold coins for the pair of them do?",
+    "No, but thanks for your time."
+   ],
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Coins",
+     "id": 995,
+     "count": 500
+    }
+   ],
+   "expect": {
+    "stage": 4,
+    "has": [
+     {
+      "item": "Receipt",
+      "id": 4603,
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "receipts-thug",
+   "text": "Give one receipt to a Menaphite Thug (talk to him).",
+   "when": {
+    "stage": 4,
+    "any": [
+     {
+      "varbit": {
+       "316": 0
+      }
+     },
+     {
+      "varbit": {
+       "316": 1
+      }
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/menaphite-thug",
+    "name": "Menaphite Thug",
+    "x": 3335,
+    "y": 2948,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Receipt",
+     "id": 4603
+    }
+   ],
+   "expect": {
+    "any": [
+     {
+      "varbit": {
+       "316": 2
+      }
+     },
+     {
+      "stage": 5
+     }
+    ]
+   }
+  },
+  {
+   "id": "receipts",
+   "text": "Give the other receipt to a bandit (talk to him).",
+   "when": {
+    "stage": 4
+   },
+   "target": {
+    "npc": "npc/bandit-1880",
+    "name": "Bandit",
+    "x": 3362,
+    "y": 2997,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Receipt",
+     "id": 4603
+    }
+   ],
+   "expect": {
+    "stage": 5
+   }
+  },
+  {
+   "id": "join",
+   "text": "Talk to Ali the Operator in the big tent in the south-west and join his gang.",
+   "when": {
+    "stage": 5
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "dialogue": [
+    "Yes, of course, those bandits should be taught a lesson.",
+    "No thanks."
+   ],
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 6
+   }
+  },
+  {
+   "id": "first-pocket",
+   "text": "Try to pickpocket a villager; you will be caught.",
+   "when": {
+    "stage": 6
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Pickpocket"
+   },
+   "expect": {
+    "stage": 7
+   }
+  },
+  {
+   "id": "advice",
+   "text": "Talk to a street urchin near a villager: he distracts them, and wants ten coins afterwards. (Ali the Operator's advice is offered but not needed.)",
+   "when": {
+    "stage": 7
+   },
+   "target": {
+    "npc": "npc/street-urchin",
+    "name": "Street urchin",
+    "x": 3359,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 8
+   },
+   "note": "The urchin distracts the villager nearest you (within 8 tiles) for about 25 ticks: stand beside a villager when you talk to him."
+  },
+  {
+   "id": "distracted",
+   "text": "Pickpocket the villager the urchin is distracting.",
+   "when": {
+    "stage": 8
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Pickpocket"
+   },
+   "expect": {
+    "stage": 9
+   },
+   "note": "Pick the villager who was nearest when you spoke to the urchin, while the distraction lasts (about 25 ticks)."
+  },
+  {
+   "id": "blackjack-get",
+   "text": "Talk to Ali the Operator for an oak blackjack (ask for advice; keep an inventory space free).",
+   "when": {
+    "stage": [
+     9,
+     11
+    ],
+    "not": {
+     "has": [
+      {
+       "item": "Oak-blackjack",
+       "id": 4599
+      }
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Yeah, I could do with a bit of advice."
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Oak-blackjack",
+      "id": 4599
+     }
+    ]
+   }
+  },
+  {
+   "id": "blackjack-wield",
+   "text": "Wield the blackjack.",
+   "when": {
+    "stage": [
+     9,
+     10
+    ],
+    "not": {
+     "worn": [
+      {
+       "item": "Oak-blackjack",
+       "id": 4599
+      }
+     ]
+    }
+   },
+   "action": {
+    "option": "Wield",
+    "item": "Oak-blackjack"
+   },
+   "items": [
+    {
+     "item": "Oak-blackjack",
+     "id": 4599
+    }
+   ],
+   "expect": {
+    "worn": [
+     {
+      "item": "Oak-blackjack",
+      "id": 4599
+     }
+    ]
+   }
+  },
+  {
+   "id": "blackjack-lure",
+   "text": "Lure a villager: he follows you for a while.",
+   "when": {
+    "stage": 9
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Lure"
+   },
+   "expect": {
+    "stage": 10
+   }
+  },
+  {
+   "id": "blackjack",
+   "text": "Lead the villager somewhere no other villager can see (a house with its door shut) and Knock-Out.",
+   "when": {
+    "stage": 10
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Knock-Out"
+   },
+   "items": [
+    {
+     "item": "Oak-blackjack",
+     "id": 4599,
+     "worn": true
+    }
+   ],
+   "expect": {
+    "stage": 11
+   },
+   "puzzle": "feud-blackjack",
+   "repeat": 40,
+   "note": "Knock-Out is refused while any other villager within 6 tiles can see the mark, and a lured villager follows for only about 25 ticks: lure him again when he stops. A blow that glances off makes him attack; try again."
+  },
+  {
+   "id": "blackjack-pick",
+   "text": "Pickpocket the unconscious villager.",
+   "when": {
+    "stage": 11
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Pickpocket"
+   },
+   "expect": {
+    "stage": 12
+   },
+   "note": "He is out for 8 ticks. If he has woken, Knock-Out again first."
+  },
+  {
+   "id": "keys",
+   "text": "Talk to Ali the Operator for the mayor's keys.",
+   "when": {
+    "stage": 12
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 13,
+    "has": [
+     {
+      "item": "Keys",
+      "id": 4589
+     }
+    ]
+   },
+   "note": "Needs a free inventory space."
+  },
+  {
+   "id": "cactus-wear",
+   "text": "Wear the desert disguise (and gloves).",
+   "when": {
+    "stage": 13,
+    "not": {
+     "worn": [
+      {
+       "item": "Desert disguise",
+       "id": 4611
+      }
+     ]
+    }
+   },
+   "action": {
+    "option": "Wear",
+    "item": "Desert disguise"
+   },
+   "items": [
+    {
+     "item": "Desert disguise",
+     "id": 4611
+    }
+   ],
+   "expect": {
+    "worn": [
+     {
+      "item": "Desert disguise",
+      "id": 4611
+     }
+    ]
+   }
+  },
+  {
+   "id": "cactus",
+   "text": "Hide behind the cactus by the mayor's house.",
+   "when": {
+    "stage": 13,
+    "worn": [
+     {
+      "item": "Desert disguise",
+      "id": 4611
+     }
+    ]
+   },
+   "target": {
+    "loc": "loc/cactus-pollnivneach",
+    "name": "Cactus",
+    "x": 3363,
+    "y": 2967,
+    "z": 0
+   },
+   "action": {
+    "option": "Hide-behind"
+   },
+   "items": [
+    {
+     "item": "Desert disguise",
+     "id": 4611,
+     "worn": true
+    },
+    {
+     "item": "Leather gloves",
+     "id": 1059,
+     "worn": true,
+     "note": "any gloves; vambraces leave fingerprints"
+    }
+   ],
+   "expect": {
+    "stage": 14
+   }
+  },
+  {
+   "id": "safe-door",
+   "text": "Use the keys on the mayor's door.",
+   "when": {
+    "stage": 14,
+    "varbit": {
+     "320": 0
+    }
+   },
+   "target": {
+    "loc": "loc/door",
+    "name": "Door",
+    "x": 3370,
+    "y": 2971,
+    "z": 0
+   },
+   "action": {
+    "use": "Keys"
+   },
+   "items": [
+    {
+     "item": "Keys",
+     "id": 4589
+    }
+   ],
+   "expect": {
+    "varbit": {
+     "320": 1
+    }
+   },
+   "note": "Lost keys: Ali the Operator gives another set."
+  },
+  {
+   "id": "safe",
+   "text": "Go up the stairs in the north-east corner and search the landscape: the safe's dial opens. Press its reset, then turn it to 1, 1, 2, 3, 5, 8.",
+   "when": {
+    "stage": 14,
+    "varbit": {
+     "320": 1
+    }
+   },
+   "target": {
+    "loc": "loc/landscape",
+    "name": "Landscape",
+    "x": 3374,
+    "y": 2974,
+    "z": 1
+   },
+   "action": {
+    "option": "Search"
+   },
+   "route": [
+    {
+     "text": "Climb the staircase in the north-east corner of the mayor's house.",
+     "target": {
+      "loc": "loc/staircase-climb-up",
+      "name": "Staircase",
+      "x": 3373,
+      "y": 2978,
+      "z": 0
+     },
+     "action": {
+      "option": "Climb-up"
+     },
+     "done": {
+      "area": [
+       3366,
+       2964,
+       3378,
+       2980,
+       1
+      ]
+     }
+    }
+   ],
+   "clicks": [
+    {
+     "interface": 330,
+     "component": 13
+    },
+    {
+     "interface": 330,
+     "component": 4
+    },
+    {
+     "interface": 330,
+     "component": 4
+    },
+    {
+     "interface": 330,
+     "component": 5
+    },
+    {
+     "interface": 330,
+     "component": 6
+    },
+    {
+     "interface": 330,
+     "component": 8
+    },
+    {
+     "interface": 330,
+     "component": 11
+    }
+   ],
+   "expect": {
+    "stage": 15,
+    "has": [
+     {
+      "item": "Jewels",
+      "id": 4590
+     }
+    ]
+   },
+   "note": "The dial is interface 330, open after the landscape is searched (buttons 4 to 12 are 1 to 9, 13 resets). Keep an inventory space free for the jewels."
+  },
+  {
+   "id": "jewels",
+   "text": "Give the jewels to Ali the Operator.",
+   "when": {
+    "stage": 15
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Jewels",
+     "id": 4590
+    }
+   ],
+   "expect": {
+    "stage": 16
+   }
+  },
+  {
+   "id": "traitor-ask",
+   "text": "Ask a Menaphite Thug about the traitor.",
+   "when": {
+    "stage": 16,
+    "varbit": {
+     "342": 0
+    }
+   },
+   "target": {
+    "npc": "npc/menaphite-thug",
+    "name": "Menaphite Thug",
+    "x": 3335,
+    "y": 2948,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "varbit": {
+     "342": 1
+    }
+   }
+  },
+  {
+   "id": "traitor",
+   "text": "Report to Ali the Operator.",
+   "when": {
+    "stage": 16
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "No thanks."
+   ],
+   "expect": {
+    "stage": 17
+   }
+  },
+  {
+   "id": "barman",
+   "text": "Ask Ali the Barman about Traitorous Ali.",
+   "when": {
+    "stage": 17,
+    "varbit": {
+     "321": 0
+    }
+   },
+   "target": {
+    "npc": "npc/ali-the-barman",
+    "name": "Ali The barman",
+    "x": 3363,
+    "y": 2956,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "I'm looking for Traitorous Ali.",
+    "No thanks, I'm ok."
+   ],
+   "expect": {
+    "varbit": {
+     "321": 1
+    }
+   }
+  },
+  {
+   "id": "hag-ask",
+   "text": "Ask Ali the Hag for poison: she wants a snake.",
+   "when": {
+    "stage": 17,
+    "varbit": {
+     "328": 0
+    }
+   },
+   "target": {
+    "npc": "npc/ali-the-hag",
+    "name": "Ali the Hag",
+    "x": 3344,
+    "y": 2986,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "varbit": {
+     "328": 1
+    }
+   }
+  },
+  {
+   "id": "hag-snake",
+   "text": "Give the full basket to the hag.",
+   "when": {
+    "stage": 17,
+    "has": [
+     {
+      "item": "Snake basket full",
+      "id": 4607
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/ali-the-hag",
+    "name": "Ali the Hag",
+    "x": 3344,
+    "y": 2986,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Snake basket full",
+     "id": 4607
+    }
+   ],
+   "expect": {
+    "stage": 18
+   }
+  },
+  {
+   "id": "snake-kit",
+   "text": "Use a few coins on the snake charmer's money pot for a snake charm and basket.",
+   "when": {
+    "stage": 17,
+    "not": {
+     "has": [
+      {
+       "item": "Snake basket",
+       "id": 4606
+      }
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/money-pot",
+    "name": "Money Pot",
+    "x": 3355,
+    "y": 2953,
+    "z": 0
+   },
+   "action": {
+    "use": "Coins"
+   },
+   "items": [
+    {
+     "item": "Coins",
+     "id": 995,
+     "count": 3
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Snake charm",
+      "id": 4605
+     },
+     {
+      "item": "Snake basket",
+      "id": 4606
+     }
+    ]
+   },
+   "note": "Two free inventory spaces, or the kit lands on the ground. He gives one kit only: a kit in the bank counts as given."
+  },
+  {
+   "id": "snake",
+   "text": "Use the charm on a desert snake west of the tent until it is in the basket.",
+   "when": {
+    "stage": 17,
+    "has": [
+     {
+      "item": "Snake basket",
+      "id": 4606
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/desert-snake",
+    "name": "Desert snake",
+    "x": 3328,
+    "y": 2957,
+    "z": 0
+   },
+   "action": {
+    "use": "Snake charm"
+   },
+   "items": [
+    {
+     "item": "Snake charm",
+     "id": 4605
+    },
+    {
+     "item": "Snake basket",
+     "id": 4606
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Snake basket full",
+      "id": 4607
+     }
+    ]
+   },
+   "note": "Half the attempts fail; repeat."
+  },
+  {
+   "id": "dung-give",
+   "text": "Give the dung to Ali the Hag.",
+   "when": {
+    "stage": 18,
+    "has": [
+     {
+      "item": "Ugthanki dung",
+      "id": 4601
+     }
+    ]
+   },
+   "target": {
+    "npc": "npc/ali-the-hag",
+    "name": "Ali the Hag",
+    "x": 3344,
+    "y": 2986,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "items": [
+    {
+     "item": "Ugthanki dung",
+     "id": 4601
+    }
+   ],
+   "expect": {
+    "stage": 22,
+    "has": [
+     {
+      "item": "Hag's poison",
+      "id": 4604
+     }
+    ]
+   }
+  },
+  {
+   "id": "dung-sauce",
+   "text": "Use the red hot sauce on the camels' trough behind the camel shop.",
+   "when": {
+    "stage": 18,
+    "has": [
+     {
+      "item": "Red hot sauce",
+      "id": 4610
+     }
+    ]
+   },
+   "target": {
+    "name": "Trough",
+    "x": 3342,
+    "y": 2960,
+    "z": 0
+   },
+   "action": {
+    "use": "Red hot sauce"
+   },
+   "items": [
+    {
+     "item": "Red hot sauce",
+     "id": 4610
+    }
+   ],
+   "expect": {
+    "varbit": {
+     "337": 1
+    }
+   }
+  },
+  {
+   "id": "dung",
+   "text": "Use a bucket on the dung the camel leaves.",
+   "when": {
+    "stage": 18,
+    "varbit": {
+     "337": 1
+    }
+   },
+   "target": {
+    "name": "Dung",
+    "x": 3344,
+    "y": 2961,
+    "z": 0,
+    "spawned": true
+   },
+   "action": {
+    "use": "Bucket"
+   },
+   "items": [
+    {
+     "item": "Bucket",
+     "id": 1925
+    }
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Ugthanki dung",
+      "id": 4601
+     }
+    ]
+   },
+   "note": "The pile appears about four ticks after the sauce and lasts 200 ticks. If it has gone, get another bottle from Ali the Kebab seller and pour again."
+  },
+  {
+   "id": "dung-kebab",
+   "text": "Get red hot sauce from Ali the Kebab seller.",
+   "when": {
+    "stage": 18
+   },
+   "target": {
+    "npc": "npc/ali-the-kebab-seller",
+    "name": "Ali the Kebab seller",
+    "x": 3352,
+    "y": 2974,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Yes, thanks.",
+    "Would you sell me that bottle of special kebab sauce?"
+   ],
+   "expect": {
+    "has": [
+     {
+      "item": "Red hot sauce",
+      "id": 4610
+     }
+    ]
+   }
+  },
+  {
+   "id": "poison",
+   "text": "Use the hag's poison on the table with a beer in the bar.",
+   "when": {
+    "stage": 22
+   },
+   "target": {
+    "loc": "loc/table-pollnivneach",
+    "name": "Table",
+    "x": 3356,
+    "y": 2957,
+    "z": 0
+   },
+   "action": {
+    "use": "Hag's poison"
+   },
+   "items": [
+    {
+     "item": "Hag's poison",
+     "id": 4604
+    }
+   ],
+   "expect": {
+    "stage": 23
+   },
+   "note": "Lost poison: Ali the Hag gives more."
+  },
+  {
+   "id": "report",
+   "text": "Tell Ali the Operator.",
+   "when": {
+    "stage": 23
+   },
+   "target": {
+    "npc": "npc/ali-the-operator",
+    "name": "Ali the Operator",
+    "x": 3333,
+    "y": 2946,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 24
+   }
+  },
+  {
+   "id": "tough-guy-call",
+   "text": "Talk to the Menaphite Leader outside the tent: he calls the Tough Guy.",
+   "when": {
+    "stage": 24,
+    "varbit": {
+     "322": 0
+    }
+   },
+   "target": {
+    "name": "Menaphite Leader",
+    "x": 3334,
+    "y": 2956,
+    "z": 0,
+    "spawned": true
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "varbit": {
+     "322": 1
+    }
+   }
+  },
+  {
+   "id": "tough-guy",
+   "text": "Kill the Tough Guy (level 75). He drops a willow blackjack.",
+   "when": {
+    "stage": 24
+   },
+   "target": {
+    "npc": "npc/tough-guy",
+    "name": "Tough Guy",
+    "x": 3335,
+    "y": 2957,
+    "z": 0,
+    "spawned": true
+   },
+   "action": {
+    "option": "Attack"
+   },
+   "fight": {
+    "npc": "Tough Guy",
+    "id": 1906,
+    "x": 3335,
+    "y": 2957,
+    "z": 0,
+    "ends": {
+     "stage": 25
+    }
+   },
+   "expect": {
+    "stage": 25
+   },
+   "note": "He is yours alone and does not come back by himself: if he has gone, talk to the Menaphite Leader again."
+  },
+  {
+   "id": "villager",
+   "text": "Talk to a villager.",
+   "when": {
+    "stage": 25,
+    "varbit": {
+     "343": 0
+    }
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Ok I'll get to it."
+   ],
+   "expect": {
+    "varbit": {
+     "343": 1
+    }
+   }
+  },
+  {
+   "id": "champion-call",
+   "text": "Talk to the Bandit Leader by the northern carpet: he calls his champion.",
+   "when": {
+    "stage": 25,
+    "varbit": {
+     "323": 0
+    }
+   },
+   "target": {
+    "name": "Bandit Leader",
+    "x": 3353,
+    "y": 3002,
+    "z": 0,
+    "spawned": true
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "varbit": {
+     "323": 1
+    }
+   }
+  },
+  {
+   "id": "champion",
+   "text": "Kill the Bandit champion (level 70).",
+   "when": {
+    "stage": 25
+   },
+   "target": {
+    "npc": "npc/bandit-champion",
+    "name": "Bandit champion",
+    "x": 3355,
+    "y": 3001,
+    "z": 0,
+    "spawned": true
+   },
+   "action": {
+    "option": "Attack"
+   },
+   "fight": {
+    "npc": "Bandit champion",
+    "id": 1885,
+    "x": 3355,
+    "y": 3001,
+    "z": 0,
+    "ends": {
+     "stage": 26
+    }
+   },
+   "expect": {
+    "stage": 26
+   },
+   "note": "If he has gone, talk to the Bandit Leader again."
+  },
+  {
+   "id": "mayor-villager",
+   "text": "Talk to a villager: the mayor comes out of hiding.",
+   "when": {
+    "stage": 26,
+    "varbit": {
+     "343": [
+      0,
+      1
+     ]
+    }
+   },
+   "target": {
+    "npc": "npc/villager-talk-to-pickpocket-lure",
+    "name": "Villager",
+    "x": 3358,
+    "y": 2969,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "varbit": {
+     "343": 2
+    }
+   }
+  },
+  {
+   "id": "mayor",
+   "text": "Talk to Ali the Mayor.",
+   "when": {
+    "stage": 26
+   },
+   "target": {
+    "npc": "npc/ali-the-mayor",
+    "name": "Ali the Mayor",
+    "x": 3373,
+    "y": 2972,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 27
+   }
+  },
+  {
+   "id": "finish",
+   "text": "Return to Ali Morrisane in Al Kharid.",
+   "when": {
+    "stage": 27
+   },
+   "target": {
+    "npc": "npc/ali-morrisane-toll-gate",
+    "name": "Ali Morrisane",
+    "x": 3304,
+    "y": 3211,
+    "z": 0
+   },
+   "dialogue": [
+    "No, I'm really too busy."
+   ],
+   "action": {
+    "option": "Talk-to"
+   },
+   "expect": {
+    "stage": 100
+   }
+  }
+ ],
+ "rewards": [
+  "1 Quest Point",
+  "15,000 Thieving XP",
+  "500 coins",
+  "Blackjacking villagers, bandits and Menaphite thugs",
+  "Rogue Trader"
+ ]
+}
+</questhelper>

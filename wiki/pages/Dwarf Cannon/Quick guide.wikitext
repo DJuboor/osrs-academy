@@ -1,0 +1,575 @@
+{{Academy note|A step guide for this world, written from its quest code (Captain Lawgof, the camp's railings, the watchtower, the goblin cave and Lollk, the broken cannon and Nulodion) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/dwarf-cannon",
+  "name": "Dwarf Cannon",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account (fixture: Hitpoints, Attack, Strength and Defence 40, a hammer and lobsters): Lawgof, all six railings (one failed once and was redone), the watchtower ladders and remains, the goblin cave and Lollk's crate, Lollk, the toolkit on the cannon, Lawgof, Nulodion through the Black Guard door, and the hand-in. The guide was written from that walk and the code; its conditions were then checked with quest_helper on a second account set by the fixture to each stage at the camp, the watchtower, the cave mouth and inside the cave, and at Nulodion.",
+  "source": "2009scape's DwarfCannon, DwarfCannonPlugin (railings, watchtower ladder and remains, goblin cave and Lollk's crate, the cannon, Nulodion's door), CaptainLawgofDialogue, LollkDialogue and NulodionDialogue (stages 0, 10, 20, 30, 40, 50, 60, 70, 80, 100); places from the knowledge store and the dev world",
+  "requirements": {
+    "items": [
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "note": "for the railings"
+      }
+    ],
+    "notes": "No levels or quests. Goblins (level 2 to 13) roam the camp and their cave; white wolves bite on the way to Ice Mountain. A railing replacement sometimes fails (you crush your hand): try it again."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Captain Lawgof at the dwarf camp north-east of the Coal Trucks and join the Black Guard: he gives you six railings for the broken fence.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "railings-report",
+      "text": "With all six railings replaced, report to Captain Lawgof.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "2240": 1,
+          "2241": 1,
+          "2242": 1,
+          "2243": 1,
+          "2244": 1,
+          "2245": 1
+        }
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "railings",
+      "text": "With a hammer, inspect each broken railing of the camp's fence and replace it: they are at 2563,3457, 2559,3458, 2573,3457, 2577,3457, 2557,3468 and 2555,3479 (the last one outside, north-west). When all six are done you say so; then report to Lawgof.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/railing",
+        "name": "Railing",
+        "x": 2563,
+        "y": 3457,
+        "z": 0
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "clicks": [
+        {
+          "object": "Railing",
+          "x": 2559,
+          "y": 3458,
+          "z": 0,
+          "option": "Inspect"
+        },
+        {
+          "object": "Railing",
+          "x": 2573,
+          "y": 3457,
+          "z": 0,
+          "option": "Inspect"
+        },
+        {
+          "object": "Railing",
+          "x": 2577,
+          "y": 3457,
+          "z": 0,
+          "option": "Inspect"
+        },
+        {
+          "object": "Railing",
+          "x": 2557,
+          "y": 3468,
+          "z": 0,
+          "option": "Inspect"
+        },
+        {
+          "object": "Railing",
+          "x": 2555,
+          "y": 3479,
+          "z": 0,
+          "option": "Inspect"
+        }
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Railing",
+          "id": 14
+        }
+      ],
+      "note": "Out of railings? Lawgof gives another. Lawgof only moves on once all six are fixed.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "remains",
+      "text": "Climb the ladders of the watchtower south of the camp to the top floor and take the dwarf remains.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Dwarf remains",
+            "id": 0
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb up the watchtower's first ladder.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2570,
+            "y": 3441,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2560,
+                  3435,
+                  2580,
+                  3450,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2560,
+                  3435,
+                  2580,
+                  3450,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the second ladder.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2570,
+            "y": 3443,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2560,
+              3435,
+              2580,
+              3450,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/dwarf-remains",
+        "name": "Dwarf remains",
+        "x": 2567,
+        "y": 3444,
+        "z": 2
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "report-remains",
+      "text": "Give Captain Lawgof the remains: he asks you to find Gilob's son Lollk, taken by the goblins.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Dwarf remains",
+          "id": 0
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the watchtower's top ladder.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2570,
+            "y": 3443,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2560,
+                3435,
+                2580,
+                3450,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the ground.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2570,
+            "y": 3441,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2560,
+                    3435,
+                    2580,
+                    3450,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2560,
+                    3435,
+                    2580,
+                    3450,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Enter the goblin cave south of the Fishing Guild and search the crate at 2571,9850 in its north-west: Lollk is tied up inside.",
+      "when": {
+        "stage": 30
+      },
+      "route": [
+        {
+          "text": "Enter the cave entrance south of the Fishing Guild.",
+          "target": {
+            "loc": "loc/cave-entrance",
+            "name": "Cave entrance",
+            "x": 2622,
+            "y": 3392,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2540,
+              9780,
+              2660,
+              9880,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2571,
+        "y": 9850,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Only that crate holds him; the others find nothing. Lollk shows for every player for a while after anyone frees him, and the crate then finds nothing: wait a little and search again.",
+      "combat": "Goblins in the cave attack weaker players.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "lawgof-lollk",
+      "text": "Lollk runs home (talk to him if you like); tell Captain Lawgof: he asks you to fix the cannon and gives you a toolkit.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Leave the goblin cave: climb over the mud pile at its entrance.",
+          "target": {
+            "loc": "loc/mud-pile-fishing-guild",
+            "name": "Mud pile",
+            "x": 2621,
+            "y": 9796,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2540,
+                9780,
+                2660,
+                9880,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "kit-again",
+      "kind": "recovery",
+      "text": "You have lost the toolkit: Lawgof has another.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Toolkit",
+            "id": 1
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "fix",
+      "text": "Use the toolkit on the broken multicannon in the camp.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "loc": "loc/broken-multicannon",
+        "name": "Broken multicannon",
+        "x": 2562,
+        "y": 3461,
+        "z": 0
+      },
+      "action": {
+        "use": "Toolkit"
+      },
+      "items": [
+        {
+          "item": "Toolkit",
+          "id": 1
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "lawgof-fixed",
+      "text": "Tell Captain Lawgof the cannon works: he sends you to the Cannon Engineer, Nulodion, south of Ice Mountain.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "nulodion",
+      "text": "Go into the Black Guard's building south of Ice Mountain (its door opens from now on) and talk to Nulodion: he gives you an ammo mould and his notes for Lawgof.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/nulodion",
+        "name": "Nulodion",
+        "x": 3013,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "notes-again",
+      "kind": "recovery",
+      "text": "You have lost the ammo mould or the notes: Nulodion gives you another.",
+      "when": {
+        "stage": 80,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Ammo mould",
+                "id": 4
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Nulodion's notes",
+                "id": 3
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/nulodion",
+        "name": "Nulodion",
+        "x": 3013,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Bring the ammo mould and Nulodion's notes to Captain Lawgof.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "npc": "npc/captain-lawgof",
+        "name": "Captain Lawgof",
+        "x": 2568,
+        "y": 3459,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ammo mould",
+          "id": 4
+        },
+        {
+          "item": "Nulodion's notes",
+          "id": 3
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "railings-report",
+    "railings",
+    "remains",
+    "report-remains",
+    "crate",
+    "lawgof-lollk",
+    "fix",
+    "lawgof-fixed",
+    "nulodion",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

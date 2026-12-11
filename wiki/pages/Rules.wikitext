@@ -1,0 +1,53 @@
+{{Academy note|The rules of these worlds, how to report a player who breaks them, and what happens then.}}
+The '''rules''' are the ones the Report Abuse window lists, as RuneScape had them in 2009. They hold on every world.
+
+== The rules ==
+{| class="wikitable"
+! Rule !! What it means
+|-
+| Offensive language || No slurs, harassment, threats or sexual talk, in public, clan or private chat, or in a name.
+|-
+| Item scamming || No tricking a player out of items or coins: switching a trade, promising to double money, luring.
+|-
+| Password scamming || Never ask for a password, and never give yours. Staff will never ask for it.
+|-
+| Bug abuse || Report a bug you find (the bug report button); do not use it for gain.
+|-
+| Staff impersonation || Do not claim to be a moderator or an owner.
+|-
+| Account sharing or trading || Your account is yours alone; do not sell, buy or lend one.
+|-
+| Macroing || No third-party bots or auto-clickers. The worlds' own bots, and the co-pilot the game gives you, are part of the game.
+|-
+| Multiple logging in || Do not use several accounts at once to get round a limit or to crowd others out.
+|-
+| Encouraging others to break rules || Do not talk another player into any of the above.
+|-
+| Misuse of customer support || No false reports, and no reporting the same thing over and over.
+|-
+| Advertising || No advertising of other servers, websites or services.
+|-
+| Real-world trading || No selling or buying of items, coins or services for real money.
+|-
+| Asking for personal details || Do not ask for, or share, real names, addresses, phone numbers or the like.
+|}
+
+== Reporting a player ==
+# Click '''Report Abuse''' under the chat box.
+# Type the player's name.
+# Choose the rule they broke.
+The world attaches what that player last said in public and clan chat, and any private messages they sent you, so there is nothing to copy down. Messages they sent to other players are not included. You can send one report a minute, and one an hour about the same player. Reports are read by the worlds' moderators and stay on the game's own machine.
+
+If someone is only annoying you, add them to your '''ignore list''': you will no longer see their chat or private messages.
+
+== The chat filter ==
+Slurs and strong language are starred out before anyone sees them, and a name containing one cannot be registered. Sending many messages in a few seconds drops the extra ones.
+
+== Moderators ==
+Moderators are players chosen by the worlds' owner; a silver crown shows beside their name in chat, and a gold crown beside an administrator's. They can:
+* '''Mute''' a player: the player can still play, but not use public, clan or private chat until the mute ends.
+* '''Kick''' a player from the game.
+* '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.
+A banned account's login says "Your account has been disabled." A mute or ban for a time ends by itself.
+
+[[Category:Academy pages]]

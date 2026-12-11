@@ -1,0 +1,59 @@
+{{Academy note|This world is RuneScape as it stood in early 2009, with later content brought in from the game's own later years and from Old School RuneScape. This page lists what was added, where it is and what it asks of you. Each link has the details.}}
+'''Later content''' is everything in this world that RuneScape did not have in February 2009.
+
+== Bosses ==
+{| class="wikitable"
+! Boss !! From !! Where !! Needs !! Why go
+|-
+| [[Nex]] || 2011 || The Ancient Prison, in the God Wars Dungeon || The frozen key, from the four generals; killcount for her barrier || Torva armour, the zaryte crossbow
+|-
+| [[Kalphite King]] || 2013 || The Exiled Kalphite Hive, by the spike south of the Jaldraocht Pyramid || A team of 2 to 5 || [[Drygore weapons]]
+|-
+| [[Rise of the Six]] || 2013 || The well west of the [[Barrows]] mounds || A [[Barrows totem]]; a team of 2 to 4 || Malevolent energy for [[Malevolent armour]]; the [[Tier-90 kiteshields]]
+|-
+| [[The Inferno]] and TzKal-Zuk || Old School, 2017 || [[Mor Ul Rek]], beyond TzHaar City || A [[Fire cape]] given up, once || The [[Infernal cape]]
+|-
+| [[Zulrah]] || Old School, 2015 || Zul-Andra, south of Port Tyras || Alone || Zulrah's scales and its uniques
+|}
+The [[Group Finder]] finds a team for the team bosses, and fills empty places with trained fighters where the world has them.
+
+== Skills ==
+* '''[[Dungeoneering]]''' (2010), the 25th skill, at [[Daemonheim]]: floors 1 to 60 in five themes, parties of one to five, levels to 120, and a rewards shop. Each of its thirty [[:Category:Dungeoneering bosses|bosses]] and its [[:Category:Dungeoneering puzzles|puzzle rooms]] has a page. The [[Max cape]] needs 99 in it.
+* '''[[Ancient Curses]]''' (2009): a second prayer book, from [[The Temple at Senntisten]], with Soul Split at 92 Prayer and Turmoil at 95.
+* '''[[Herblore]]''': the [[extreme potions]] (88 to 92), [[super prayer]] (94), [[prayer renewal]] (94, from [[fellstalk]] at 91 Farming and [[morchella mushroom]]s at 74) and the [[overload]] (96).
+* '''[[Slayer]]''': the [[strykewyrms]] (jungle at 73, desert at 77, ice at 93) with the [[full slayer helmet]]; the [[Polypore Dungeon]]'s creatures (82 to 95).
+* '''[[Mining]]''', '''[[Fishing]]''' and '''[[Cooking]]''': the [[Living Rock Caverns]], with concentrated coal and gold deposits, [[cavefish]] (85 Fishing) and [[rocktail]] (90).
+* '''[[Crafting]]''': the [[fungal armour|fungal]], [[grifolic armour|grifolic]] and [[ganodermic armour]] (3 to 98), and the [[accursed urn|accursed]] and infernal urns (26 and 62) that collect [[accursed ashes]] for [[Prayer]].
+* '''[[Farming]]''': [[fellstalk]] (91), morchella mushrooms (74), and the [[polypore staff]] grown at 80.
+* '''[[Smithing]]''': [[malevolent armour]] (91 to 93).
+* '''Any skill over 90''': [[ancient effigies]], dropped by the strykewyrms and the Polypore Dungeon's creatures.
+
+== Places ==
+* [[Daemonheim]], by ferry from Al Kharid.
+* The [[Polypore Dungeon]], on an island in the River Salve.
+* The [[Living Rock Caverns]], under the Dwarven Mine.
+* [[Mor Ul Rek]], the TzHaar's inner city.
+* The Exiled Kalphite Hive ([[Kalphite King]]).
+
+== Minigames and activities ==
+* [[Soul Wars]] (2009), by the portal in south-west Edgeville.
+* [[Court Cases]] (2010) at the Seers' Village courthouse.
+* The [[Group Finder]]: groups for bosses, minigames and duels.
+* The [[Duel Arena]]'s champions: trained fighters to challenge, by tier.
+
+== Quests ==
+[[The Tale of the Muspah]], [[Missing My Mummy]], [[The Curse of Arrav]] and [[The Temple at Senntisten]] (all 2009), each with a step guide.
+
+== Gear ==
+* Tier 90: [[drygore weapons]], [[malevolent armour]], the [[tier-90 kiteshields]].
+* Capes: the [[Infernal cape]], the [[Max cape]] and [[Fire max cape]], and the Dungeoneering master cape at 120 (see [[Dungeoneering]]).
+* Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering#Rewards]]).
+* [[Korasi's sword]] is in the game, but nothing gives it out yet.
+
+== The world itself ==
+* [[Worlds]]: Normal, Express, Quest and Beta, and what each changes.
+* The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] modes; the [[Game client]] and its plugins.
+* The [[Toolbelt]], [[Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
+* [[Connect your AI]]: playing with an AI of your own. [[Rules]]: what is and isn't allowed.
+
+[[Category:Academy pages]] [[Category:Guides]]

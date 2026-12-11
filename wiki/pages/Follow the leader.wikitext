@@ -1,0 +1,32 @@
+{{Academy note|Follow the leader is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+'''Follow the leader''' is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Five '''statues''', each with a '''pressure pad''' before it.
+* One statue and its pad work for each player on the floor when the room is first opened; the other statues are broken and their pads do nothing.
+
+== Solving it ==
+# Stand on the pads: every working pad needs a player on it.
+# With all of them stood on, the working statues perform an emote: '''Yes''', '''No''', '''Wave''', '''Laugh''' or '''Cry'''.
+# Each player on a pad performs the same emote from the emotes tab, within '''10 ticks'''.
+# When everyone has copied it: "Well done. Keep following the leader." The statues then perform the next.
+# Copy '''three in a row''': "The statues fall still, and you hear a click. All the doors in the room are now unlocked."
+* Have the emotes tab open before you step on, and stay on your pad between rounds.
+
+== What can go wrong ==
+A round fails if anyone on a pad performs a different emote, if 10 ticks pass before everyone has copied, or if someone steps off a pad during a round. Then:
+* "The statues are displeased with your performance."
+* Everyone on a pad loses a tenth of their maximum life points; a player doing the room alone loses a fifth.
+* The count of three starts again.
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Levers]], [[Sliding statues]], [[Three statue weapon]], [[Ten statue weapon]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

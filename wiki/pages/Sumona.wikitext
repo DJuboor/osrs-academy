@@ -1,0 +1,106 @@
+{{Academy note|This world adds February 2010's [[Strykewyrms]] and November 2011's [[fungal mage|fungal magi]] ([[Polypore Dungeon]]; with 50 [[Magic]]) to the list below.}}
+{{Infobox non-player character 
+|name           = Sumona
+|image          = [[Image:Sumona.gif]]
+|race           = God
+|members        = Yes
+|quest          = [[Smoking Kills]]
+|location       = [[Pollnivneach]]
+|shop           = Slayer stuff
+|skillrequired  = 85 [[Combat]] and 35 [[Slayer]]
+|questrequired  = [[Smoking Kills]]
+|features       = [[Slayer Master]], secretly [[Amascut]]
+|examine        = She radiates unnatural power.
+}}[[Image:Sumona detail.png|left]]
+'''Sumona''' is a non-player character found in the north of [[Pollnivneach]], near the [[Magic carpet]] transport spot. Talk to Sumona to begin the [[Smoking Kills]] quest.
+
+After players complete the quest, Sumona reveals herself to be the newest [[Slayer master]]. She also explains about the [[Slayer reward point]]s obtained for each slayer assignment completed. She gives 12 points for each task, 60 points for every 10th task, and 180 for every 50th task completed.
+
+Strangely, on the interface for [[NPC Contact]], her skin is lighter and her hair is blonde.
+
+==Jesmona==
+'''Jesmona''' is supposed to be the twin sister of Sumona. However, after the Smoking Kills quest, players learn that there is no such person called Jesmona, and that Sumona and Jesmona are one and the same.  This is revealed by [[Catolax]] in the [[Desert Slayer Dungeon]], after the quest in the final cutscene.  He further explains that Sumona and Jesmona are, in fact, a manifestation of [[Amascut]], the Devourer. However, due to the fact that during the quest Amascut promised you a reward, she is forced to act as a new slayer master for you after the quest is complete. (It is also possible she is simply sending you on slayer assignments in further attempts to get you killed.)
+
+==Assignments==
+The following are all the possible assignments a player can receive from Sumona:
+{| class= "wikitable"
+! Monster !! Amount !! Rarity !! XP/monster
+|-
+| [[Aberrant spectre]]s || 110 - 190 || ||90
+|-
+| [[Abyssal Demon]]s || || ||150
+|-
+| [[Banshee]]s || 110 - 190 || Very common ||22/85
+|-
+| [[Basilisk]]s || 110 - 175 || ||75
+|-
+| [[Black Demon]]s || 110 - 190 || || 157
+|-
+| [[Bloodveld]]s || 110 - 190 || ||120
+|-
+| [[Blue dragon]]s || 110 - 190 || || 107.5/50
+|-
+| [[Cave crawler]]s || 110 - 190 ||Very Common ||22
+|-
+| [[Cave horror]] || 110 - 190 || ||55
+|-
+| [[Crawling hand]]s || 110 - 190 || ||16/19
+|-
+| [[Dagannoth]]s || 110 - 190 || ||
+|-
+| [[Dark Beast]]s || || ||225.4
+|-
+| [[Strykewyrms|Desert strykewyrm]]s || 90 - 110 || ||120
+|-
+| [[Strykewyrms|Jungle strykewyrm]]s || 90 - 120 || ||110
+|-
+| [[Dust devil]]s || 110 - 190 || Uncommon||105
+|-
+| [[Elves]] || 30 - 90 || ||105/108
+|-
+| [[Fungal mage|Fungal magi]] || 120 - 150 || ||120
+|-
+| [[Fire giant]]s || 110 - 190 || Common || 111 
+|-
+| [[Gargoyle]]s || 110 - 190 ||common ||105
+|-
+| [[Greater Demon]]s ||110 - 190 || ||87
+|-
+| [[Hellhound]]s || ||Common ||116
+|-
+| [[Iron Dragon]]s || 33 - 58 ||rare ||173.2
+|-
+| [[Kalphite]]s || 110 - 190 || common||30
+|-
+| [[Kurask]]s || 110 - 190 || Very Common ||97
+|-
+| [[Nechryael]]s || || common||105
+|-
+| [[Red Dragon]]s ||30-55 || common||142.5
+|-
+| [[Scabarite|Scabarite minions]] || ||rare ||
+|-
+| [[Spiritual Mage]]s || || ||85
+|-
+| [[Spiritual Warrior]]s || || rare||
+|-
+| [[Terror Dog]]s || || rare|| 82/87
+|-
+| [[Troll]]s || 110 - 193 || Common ||84/90/150
+|-
+| [[Turoth]] || 110 - 190 ||common ||76/77/79/81
+|-
+| [[Warped tortoise]]s || 110 - 190 || rare||87
+|}
+
+==Trivia==
+* When you ask Sumona "I have some questions about your sister and the smoky dungeons", Sumona responds at one point saying "Am I my sister's keeper?". This is referring to the Biblical story of Cain and Abel, when Cain says "Am I my brother's keeper?" when God asks him where Abel had gone. (As it happens, Cain murdered Abel)
+* It is impossible to move the curtains (which act as the door) in her house, the message which appears while trying to do so says that a mystical force keeps them from moving, and Sumona gives a "knowing smirk".
+
+{{Slayer Master}}
+[[Category:Non-player characters]]
+[[Category:Slayer]]
+[[Category:Quest NPCs]]
+[[Category:Kharidian Desert]]
+[[Category:Antagonists]]
+[[Category:NPC Contact characters]]

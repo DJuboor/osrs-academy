@@ -1,0 +1,15 @@
+{{Academy note|What this wiki is and where its pages come from.}}
+This wiki is the reference for this game: RuneScape as it stood in 2009, with bosses and content through 2013 (see [[Later content]]). Start with the [[New player guide]], or the [[RuneScape Wiki|main page]].
+
+== Where the pages come from ==
+* Most articles are the RuneScape Wiki as it stood on 1 February 2009 (runescape.wiki, CC BY-NC-SA 3.0). Each links the revision it was taken from.
+* Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original.
+* "In this world" boxes, quest guides, training guides, prices and drop rates come from this game's own data and code, so they match what you meet in the game.
+
+== Numbers for each world ==
+The worlds play at different rates (see [[Worlds]]). A number that depends on a world's settings, such as experience rates or prices, is worked out for the world named at the top of every page. Pick another world there to see its numbers.
+
+== For your AI ==
+Every page is also served as JSON for AI assistants: see [[Connect your AI]].
+
+[[Category:Academy pages]]

@@ -1,0 +1,953 @@
+"""The public website: the landing pages and the small JSON APIs they read.
+
+    python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
+
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /research /ai. Data, each asked of a
+world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
+A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
+
+    GET  /api/worlds                                  the listed worlds with who is playing now: people, AI, RL agents, bots
+    GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
+    GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
+    GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
+    GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
+    GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
+    GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
+    GET  /api/name?name=                              whether an account name is free
+    POST /api/signup {name, password, email?}         makes the account on the worlds' account home
+    POST /api/account/login|email|password            the Account page: an account's email (set, change, delete) and password
+    POST /api/account/forgot {account}                asks for a reset link; the answer never says whether one was mailed
+    POST /api/account/link|reset|confirm {token}      a mailed link: whose it is, the new password, the address confirmed
+    POST /api/account/characters|create|attach        the account's characters on every world: list, make one on a world, join one by its password
+    POST /api/account/delete_character|delete         deletes a character (name@world) or the whole account: the password and the name typed again
+    POST /api/admin/<action> {world?, ...}            the staff portal (/admin): the world's /api/staff with the sign-in's session
+
+The worlds never face the internet: this server is the only thing that does, and it holds one secret, the signup token
+(SIGNUP_TOKEN in its environment; the world refuses a signup without it). The config (deploy/config.py web-config) names
+the worlds, the links, the reels and the mail sender (`mail`: smtp, ses or log; MAIL_USER and MAIL_PASSWORD in the
+environment). The world decides what is mailed (its answers' `mail`); this server writes and sends it and never passes
+that list to a visitor. Without a sender the site says recovery is not available.
+
+No download passes through here: the client's zips and the released models' files (/research/files/) are the TLS proxy's
+to serve from disk (deploy/config.py caddyfile). This server says what there is (the world's build and sums, the
+release's index.json) and where: the config's `downloads`, a zip's address with {build}, {file} and {key} filled in.
+Without a proxy the zips are the world's own (/api/client/download/<key>) and the released files are not served.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import html
+import ipaddress
+import json
+import logging
+import mimetypes
+import os
+import re
+import smtplib
+import ssl
+import threading
+import time
+from collections import OrderedDict, deque
+from email.message import EmailMessage
+from email.utils import getaddresses
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.request import Request, urlopen
+
+log = logging.getLogger("web")
+HERE = Path(__file__).resolve().parent
+PAGES = {"/": "home", "/signup": "signup", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
+         "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
+         "/admin": "admin"}
+TITLES = {"home": "OSRS Academy", "signup": "Create an account", "download": "Download", "worlds": "Worlds",
+          "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
+          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff"}
+# the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
+# The world reads the signed-in account and its role from the session on every call; this server only carries them
+STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
+         "mute": ("target", "duration", "reason"), "unmute": ("target", "reason"), "ban": ("target", "duration", "reason"),
+         "unban": ("target", "reason"), "kick": ("target", "reason"), "role": ("account", "role", "reason"),
+         "preset": ("preset", "overrides", "flags", "restart", "reset"),
+         # accounts (a lookup, a reset link to its confirmed email, deletion on request), the list of controls, two-factor
+         "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
+         "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",)}
+# the staff actions about an account or the sign-in itself: asked of the account home, whatever world the portal shows
+STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm"}
+STAFF_BODY = 16384  # a preset's dials fit; every other request is under 4096
+STAFF_SEEN = 300  # seconds a sign-in's "is this staff" stands for the header's Admin link; every action is still the world's to allow
+# the Account pages' actions (the world's /api/account/<action>) and the fields each passes on
+ACTIONS = {"login": ("name", "password"), "email": ("name", "password", "email"), "password": ("name", "password", "new_password"),
+           "forgot": ("account",), "link": ("token",), "reset": ("token", "password"), "confirm": ("token",),
+           # the account's characters on every world (platform.live.Account): list, make, attach one by its password, delete
+           "characters": ("name", "password"), "create": ("name", "password", "world", "character"),
+           "attach": ("name", "password", "character", "character_password"),
+           "delete_character": ("name", "password", "character", "confirm"), "delete": ("name", "password", "confirm"),
+           # the account's agents and their characters: one of the person's handed to an agent, or taken back
+           "agents": ("name", "password"), "agent_give": ("name", "password", "character", "agent"), "agent_take": ("name", "password", "character"),
+           # the signed-in visitor's account (its session from the cookie, never from the page), and signing out
+           "me": ("name",), "logout": ()}
+# the actions a sign-in's session stands in for the password in (the world's WebSessions); the rest take the password,
+# the recovery email among them: a session alone must not choose where a reset link goes
+SESSION_ACTIONS = {"characters", "create", "me", "logout", "agents", "agent_give", "agent_take"}
+SESSION_COOKIE, NAME_COOKIE, SESSION_AGE = "ra_session", "ra_name", 4 * 3600
+# the mails, by the kind the world names: subject and text ({name} the account, {site} this website)
+MAILS = {
+    "reset": ("Reset your OSRS Academy password", "A password reset was asked for the account {name}.\n\nSet a new password here. The link works once, for 30 minutes:\n{site}/reset?token={token}\n\nIf this was not you, ignore this mail: nothing changes."),
+    "confirm": ("Confirm your email for OSRS Academy", "This address was set as the recovery email of the account {name}.\n\nConfirm it here, within a day:\n{site}/confirm?token={token}\n\nIf this was not you, ignore this mail."),
+    "changed": ("Your OSRS Academy email was changed", "The recovery email of the account {name} was changed to another address. This one no longer recovers it.\n\nIf this was not you, change the account's password: {site}/account"),
+    "removed": ("Your OSRS Academy email was removed", "The recovery email of the account {name} was deleted. This address is no longer kept.\n\nIf this was not you, change the account's password: {site}/account"),
+    "password": ("Your OSRS Academy password was changed", "The password of the account {name} was changed. Every remembered device and connected AI was signed out.\n\nIf this was not you, reset it: {site}/forgot"),
+}
+# what the site mails in a day (the site must not be a way to mail strangers): to one address, and in all. A
+# confirmation is asked for by whoever types an address, so confirmations spend a share of their own (to one address,
+# and in all): however many are asked for, the resets and notices (changed, removed, password) keep theirs
+MAILS_PER_ADDRESS, MAILS_PER_DAY = 5, 400
+CONFIRMS_PER_ADDRESS, CONFIRMS_PER_DAY = 3, 100
+# the longest password the world takes (core.net.registry.AccountRegister.PASSWORD_MAX, rt4.AcademyLogin's): the pages' maxlength
+PASSWORD_MAX = 50
+NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes one
+# a plain address (the world's AccountEmail.valid): no comma, bracket or quote, so the mail server reads the one
+# recipient the limits count; at most 254 characters ([email_ok])
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
+DOWNLOADS = {"windows": "Windows", "mac": "Mac (Apple silicon)"}
+WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
+REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
+# why the released model is the one offered: what the later versions it beats lost (research/rl/experiments.jsonl r39-v4-result, r39-v5k-s1-result)
+WHY = ("The strongest one model so far: no later checkpoint beats it on every task. The newest, v5k, kills the Kalphite King in"
+       " 8 of 8 teams but falls behind on any gear (0.35 against 0.50), the duel with no forced engagement and the familiar task.")
+# the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
+SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoints, on the engine"),
+          "free": ("Duel, no forced engagement", "the same, neither side made to fight"),
+          "pvm": ("Bosses", "General Graardor kills a trip on the engine, a fixed account"), "pvm_deaths": ("Bosses: deaths", "of 96 trips"),
+          "zilyana": ("Commander Zilyana", "kills an hour (a point, no interval)"),
+          "caves": ("Fight Cave", "Jad killed from wave 1, 1,000 runs"), "jad": ("Jad", "Jad killed of those reaching him from wave 55 on short supplies"),
+          "wild": ("Wilderness", "kills over kills and deaths against a scripted plan"), "bounty": ("Bounty Hunter", "the same"),
+          "fog": ("Fist of Guthix", "charges a match"), "pit": ("Fight Pit", "rounds won of four seats (0.25 is even)"),
+          "castlewars": ("Castle Wars", "games won"), "castlewars_captures": ("Castle Wars: captures", "a game"),
+          "stealingcreation": ("Stealing Creation", "games won against a team acting at random"),
+          "kite": ("Kiting", "kills at a kiting seat"), "kite_taken": ("Kiting: damage taken", "a trip"),
+          "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
+          "botgear": ("Any gear against bots", "the same against the scripted bots")}
+QUICKSTART = ("cd research/rl", "uv sync", "cargo build --release --manifest-path kernel/Cargo.toml", "uv run python -m rs_rl.quickstart eval --ckpt {file} --task jad")
+TIMEOUT = 4.0  # seconds a world gets to answer
+KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
+RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
+RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
+# who plays a world, as its /api/world `actors` counts them: the site shows people, AI (the sum of these: the world's LLM
+# residents, players' own AIs and co-pilots), RL agents and scripted bots
+AI = ("residents", "own", "copilots")
+# where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
+# also takes the documentation and other reserved ranges)
+PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
+SECURITY = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY",
+}
+
+
+class Cache:
+    """Answers kept for ttl seconds, at most `size` of them (the oldest dropped), so one query is asked of a world once."""
+
+    def __init__(self, ttl: float, size: int = 2000, now=time.monotonic):
+        self.ttl, self.size, self.now = ttl, size, now
+        self.items: OrderedDict[str, tuple[float, object]] = OrderedDict()
+        self.lock = threading.Lock()
+
+    def get(self, key: str, make):
+        with self.lock:
+            hit = self.items.get(key)
+            if hit and self.now() - hit[0] < self.ttl:
+                return hit[1]
+        value = make()
+        with self.lock:
+            self.items[key] = (self.now(), value)
+            self.items.move_to_end(key)
+            while len(self.items) > self.size:
+                self.items.popitem(last=False)
+        return value
+
+    def peek(self, key: str):
+        with self.lock:
+            hit = self.items.get(key)
+            return hit[1] if hit and self.now() - hit[0] < self.ttl else None
+
+    def put(self, key: str, value) -> None:
+        with self.lock:
+            self.items[key] = (self.now(), value)
+            self.items.move_to_end(key)
+            while len(self.items) > self.size:
+                self.items.popitem(last=False)
+
+
+class Limit:
+    """At most `count` events per address within `window` seconds."""
+
+    def __init__(self, count: int, window: float, now=time.monotonic):
+        self.count, self.window, self.now = count, window, now
+        self.seen: dict[str, deque[float]] = {}
+        self.lock = threading.Lock()
+
+    def allow(self, address: str) -> bool:
+        with self.lock:
+            t = self.now()
+            if len(self.seen) > 50_000:  # a flood of addresses: forget those whose window has passed
+                self.seen = {a: q for a, q in self.seen.items() if t - q[-1] < self.window}
+            q = self.seen.setdefault(address, deque())
+            while q and t - q[0] >= self.window:
+                q.popleft()
+            if len(q) >= self.count:
+                return False
+            q.append(t)
+            return True
+
+
+class Mail:
+    """The one sender (the config's `mail`). `smtp` and `ses` (Amazon SES by its SMTP endpoint) send through smtplib with
+    STARTTLS; `log` writes the mail to this server's log (development and tests, never a public host: the log then holds
+    live links); no backend: nothing is sent and the site says recovery is not available."""
+
+    def __init__(self, config: dict | None = None, user: str = "", password: str = "", smtp=smtplib.SMTP):
+        c = config or {}
+        self.backend, self.host, self.port = c.get("backend") or "", c.get("host") or "", int(c.get("port") or 587)
+        self.starttls, self.sender = c.get("starttls", True), c.get("from") or ""
+        self.user, self.password, self.smtp = c.get("user") or user, password, smtp
+        self.on = self.backend == "log" or (self.backend in ("smtp", "ses") and bool(self.host and self.sender))
+
+    def send(self, to: str, subject: str, text: str) -> None:
+        if self.backend == "log":
+            return log.info("mail to %s: %s\n%s", to, subject, text)
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"] = f"OSRS Academy <{self.sender}>", to, subject
+        m.set_content(text)
+        with self.smtp(self.host, self.port, timeout=10) as s:
+            if self.starttls:
+                s.starttls(context=ssl.create_default_context())
+            if self.user:
+                s.login(self.user, self.password)
+            s.send_message(m)
+
+
+def fetch(url: str, headers: dict | None = None, body: bytes | None = None) -> tuple[int, dict]:
+    """A world's JSON answer and its status; an answer that is not JSON, or none, raises."""
+    req = Request(url, body, {"Accept": "application/json", **(headers or {})})
+    try:
+        with urlopen(req, timeout=TIMEOUT) as r:
+            return r.status, json.loads(r.read())
+    except HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}")
+
+
+class Site:
+    """The config, and everything asked of the worlds."""
+
+    def __init__(self, config: dict, token: str = "", fetch=fetch, mail: Mail | None = None):
+        self.worlds = {int(w["id"]): w for w in config.get("worlds", [])}
+        self.signup_url = config.get("signup") or ""
+        self.links = {k: str(v or "") for k, v in (config.get("links") or {}).items()}
+        self.reels = {k: str(v or "") for k, v in (config.get("reels") or {}).items()}
+        self.token, self.fetch = token, fetch
+        self.counts, self.ranks, self.client, self.kept, self.catalogue = Cache(10), Cache(15), Cache(60), Cache(KEPT), Cache(300)
+        self.signups, self.asks, self.accounts = Limit(10, 600), Limit(30, 60), Limit(30, 600)
+        self.staffing = Limit(600, 600)  # the staff portal's requests an address: a working session's clicks, not a flood
+        self.staffed = Cache(STAFF_SEEN)
+        self.site_url, self.mail = (config.get("site") or "").rstrip("/"), mail or Mail()
+        self.repo = config.get("repo_name") or REPO
+        self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
+        self.inbox, self.outgoing = Limit(MAILS_PER_ADDRESS, 86400), Limit(MAILS_PER_DAY, 86400)
+        self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
+
+    def default_world(self) -> int:
+        return next((i for i, w in self.worlds.items() if w.get("home")), next(iter(self.worlds), 0))
+
+    def ask(self, url: str) -> tuple[int, dict]:
+        """A world's answer to a board's GET, kept for a few seconds; while the world does not answer, the last one it
+        gave (`stale`: true) rather than nothing, so a restart or a ship does not empty the hiscores. Raises when there
+        is none."""
+        try:
+            status, d = self.ranks.get(url, lambda: self.fetch(url))
+        except Exception:
+            kept = self.kept.peek(url)
+            if kept is None:
+                raise
+            return 200, {**kept, "stale": True}
+        if status == 200:
+            self.kept.put(url, d)
+        return status, d
+
+    def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
+        """The Questing world's Standard boards as the game ranks them: every quest's record, or with `quest` that
+        quest's fastest runs (each account's best), a run said as its rank, runner, ticks and day."""
+        w = next((w for w in self.worlds.values() if "speedruns" in w.get("boards", RANKED)), None)
+        if not w:
+            return 404, {"error": "no world runs speedruns"}
+        quest = q.get("quest", "")[:64]
+        url = w["url"] + ("/api/questing/board?" + urlencode({"quest": quest, "limit": 50}) if quest else "/api/questing/records")
+        try:
+            status, d = self.ask(url)
+        except Exception as e:
+            log.warning("world %s: speedruns failed (%s)", w["id"], e)
+            return 502, {"error": "The speedrun boards are unavailable right now"}
+        if status != 200:
+            return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "The speedrun boards are unavailable right now"})
+        rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
+        return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
+
+    def world_list(self) -> list[dict]:
+        """Each listed world: its name, what it is, the boards it keeps, whether it answers, how many people play there
+        now (`players`) and who plays by kind (`kinds`: people, ai, rl, bots; `ai` the sum of `aiParts`: residents,
+        players' own AIs, co-pilots). A world too old to count kinds says its people and bots only."""
+        def one(w: dict) -> dict:
+            row = {"id": w["id"], "number": w.get("number", w["id"]), "name": w["name"], "about": w.get("about", ""), "boards": w.get("boards", RANKED), "online": False, "players": 0,
+                   "kinds": {"people": 0, "ai": 0, "rl": 0, "bots": 0}, "aiParts": dict.fromkeys(AI, 0)}
+            try:
+                _, d = self.fetch(w["url"] + "/api/world")
+                a = d.get("actors") or {"people": d.get("people", 0), "bots": d.get("bots", 0)}
+                parts = {k: int(a.get(k, 0)) for k in AI}
+                row.update(online=True, players=int(d.get("people", 0)), aiParts=parts,
+                           kinds={"people": int(a.get("people", 0)), "ai": sum(parts.values()), "rl": int(a.get("rl", 0)), "bots": int(a.get("bots", 0))})
+            except Exception as e:  # down or restarting: listed as offline
+                log.warning("world %s: no answer (%s)", w["id"], e)
+            return row
+        return self.counts.get("worlds", lambda: [one(w) for w in self.worlds.values()])
+
+    def ai_worlds(self) -> list[dict]:
+        """The listed worlds where a player's own AI may play (the config's `mcp`: their /mcp as the internet reaches it)."""
+        return [w for w in self.worlds.values() if w.get("mcp")]
+
+    def ai_home(self) -> dict | None:
+        """The one address a player's AI connects to: the account home's /mcp where it takes players' AIs, else the first
+        world that does. An account's token works on every world of the group, and a call for a character on another
+        world is carried there (platform.agent's world_agents), so the visitor never picks a world."""
+        worlds = self.ai_worlds()
+        return next((w for w in worlds if w.get("home")), next(iter(worlds), None))
+
+    def tools(self) -> list[dict]:
+        """What a player's AI may call ({name, about, looks}), as a world's /mcp/tools lists PlayerMcp's allowlist; empty
+        while no world answers."""
+        w = self.ai_home() or self.worlds.get(self.default_world())
+        if not w:
+            return []
+
+        def ask() -> list[dict]:  # a silent world's empty list is kept too, so no page waits on it again for a while
+            try:
+                status, d = self.fetch(w["url"] + "/mcp/tools")
+            except Exception as e:
+                log.warning("world %s: no tool list (%s)", w["id"], e)
+                return []
+            return [{k: t[k] for k in ("name", "about", "looks") if k in t} for t in d.get("tools", [])] if status == 200 else []
+        return self.catalogue.get("tools", ask)
+
+    def hiscores(self, q: dict[str, str]) -> tuple[int, dict]:
+        """One page of a ranking from the asked world's table; only the known parameters are passed on."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        if wid not in self.worlds or "skills" not in self.worlds[wid].get("boards", RANKED):
+            return 404, {"error": "no such world"}
+        params = {k: q[k][:40] for k in ("skill", "who", "page", "name") if q.get(k)}
+        url = self.worlds[wid]["url"] + "/api/hiscores/table?" + urlencode(params)
+        try:
+            status, d = self.ask(url)
+        except Exception as e:
+            log.warning("world %s: hiscores failed (%s)", wid, e)
+            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its hiscores are unavailable until it is back"}
+        return status, {**d, "world": wid}
+
+    def player(self, q: dict[str, str]) -> tuple[int, dict]:
+        """A character's page from the asked world: its skills and ranks, wealth with its top slots, boss kills,
+        collection log and quest speedruns (the world says only what a hiscores page may)."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        if wid not in self.worlds or "skills" not in self.worlds[wid].get("boards", RANKED):
+            return 404, {"error": "no such world"}
+        name = q.get("name", "").strip()
+        if not NAME.fullmatch(name):
+            return 404, {"error": "No such player"}
+        url = self.worlds[wid]["url"] + "/api/hiscores/player?" + urlencode({"name": name})
+        try:
+            status, d = self.ask(url)
+        except Exception as e:
+            log.warning("world %s: player failed (%s)", wid, e)
+            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its hiscores are unavailable until it is back"}
+        if status != 200:
+            return (404, {"error": "No such player", "world": wid}) if status in (400, 404) else (502, {"error": "The hiscores are unavailable right now"})
+        return 200, {**d, "world": wid}
+
+    def downloads(self) -> dict:
+        """What a visitor can download: the client's build as the last ship placed it, and the phone's TestFlight link."""
+        def ask() -> dict:
+            out: dict = {"build": None, "shipped": None, "platforms": []}
+            if self.worlds:
+                try:
+                    status, d = self.fetch(self.worlds[self.default_world()]["url"] + "/api/client/version")
+                    if status == 200:
+                        out.update(build=d.get("build"), shipped=d.get("shipped"))
+                        have = d.get("downloads") or {}
+                        out["platforms"] = [{"key": k, "name": n, "url": self.zips.format(build=d.get("build"), file=have[k].get("file"), key=k),
+                                             "size": have[k]["size"], "sha256": have[k].get("sha256")} for k, n in DOWNLOADS.items() if k in have and self.zips]
+                except Exception as e:
+                    log.warning("downloads: no answer (%s)", e)
+            if self.links.get("testflight"):
+                out["platforms"].append({"key": "ios", "name": "iPhone (TestFlight)", "url": self.links["testflight"], "size": None, "sha256": None})
+            return out
+        return self.client.get("downloads", ask)
+
+    def name(self, name: str, address: str) -> tuple[int, dict]:
+        if not self.token or not self.signup_url:
+            return 503, {"error": "closed"}
+        if not self.asks.allow(address):
+            return 429, {"error": "limit"}
+        try:
+            return self.fetch(f"{self.signup_url}/api/signup/name?" + urlencode({"name": name[:40], "address": address}), {"X-Signup-Token": self.token})
+        except Exception as e:
+            log.warning("name check failed (%s)", e)
+            return 502, {"error": "unavailable"}
+
+    def signup(self, name: str, password: str, address: str, email: str = "") -> tuple[int, dict]:
+        """Passes a signup to the worlds' account home with the visitor's address; the world applies the game's rules.
+        An email is optional and only passed on when it looks like one; the world keeps it for password recovery."""
+        if not self.token or not self.signup_url:
+            return 503, {"error": "closed"}
+        email = email.strip()
+        if email and not email_ok(email):
+            return 400, {"error": "email"}
+        if not self.signups.allow(address):
+            return 429, {"error": "limit"}
+        body = json.dumps({"name": name[:40], "password": password[:254], "address": address, **({"email": email} if email else {})}).encode()
+        try:
+            status, d = self.fetch(self.signup_url + "/api/signup", {"X-Signup-Token": self.token, "Content-Type": "application/json"}, body)
+        except Exception as e:
+            log.warning("signup failed (%s)", e)
+            return 502, {"error": "unavailable"}
+        if status == 403 and d.get("error") == "forbidden":  # this server's token is not the world's: the operator's to fix
+            log.error("signup: the world refused this server's token")
+            return 503, {"error": "closed"}
+        self.deliver(d.pop("mail", None))
+        return status, d
+
+    def account(self, action: str, b: dict, address: str, session: str = "") -> tuple[int, dict]:
+        """An Account, Forgot or Reset page's action, passed to the account home with the visitor's address. What the
+        world wants mailed is sent from here and taken out of the answer; a reset request is answered the same whether
+        or not anything was mailed. A mailed link needs a sender: without one those actions are closed. [session] is
+        the sign-in cookie's: passed on for the actions it stands in for the password in, and a login's new one is the
+        answer's `session` (the handler moves it into the cookie, never the page)."""
+        if not self.token or not self.signup_url or (action in ("forgot", "link", "reset") and not self.mail.on):
+            return 503, {"error": "closed"}
+        if not self.accounts.allow(address):
+            return 429, {"error": "limit"}
+        fields = {k: str(b.get(k) or "")[:254] for k in ACTIONS[action]}
+        if action in SESSION_ACTIONS and session:
+            fields["session"] = session[:64]
+        body = json.dumps({**fields, "address": address}).encode()
+        try:
+            status, d = self.fetch(f"{self.signup_url}/api/account/{action}", {"X-Signup-Token": self.token, "Content-Type": "application/json"}, body)
+        except Exception as e:
+            log.warning("account %s failed (%s)", action, e)
+            return 502, {"error": "unavailable"}
+        if status == 403 and d.get("error") == "forbidden":  # the world's own refusal of this server's token, not a reason
+            log.error("account: the world refused this server's token")
+            return 503, {"error": "closed"}
+        self.deliver(d.pop("mail", None))
+        return (200, {"ok": True}) if action == "forgot" and status == 200 else (status, d)
+
+    def staff(self, action: str, b: dict, address: str, session: str) -> tuple[int, dict]:
+        """A staff portal action, asked of the world `world` names (a listed one; else the account home) with the
+        sign-in's session and the visitor's address. Only the action's fields go, each a plain value: text (cut to 255),
+        a number, true/false, or a dial table of those. `me` also lists the worlds the portal can pick. An account's
+        actions and two-factor's go to the account home ([STAFF_HOME]); a reset link the world wants mailed is sent from
+        here and never reaches the page."""
+        if not self.token or not self.signup_url:
+            return 503, {"error": "closed"}
+        if not session:
+            return 401, {"error": "session"}
+        if not self.staffing.allow(address):
+            return 429, {"error": "limit"}
+        if action == "reset" and not self.mail.on:
+            return 400, {"error": "refused", "why": "This site has no mail sender: a reset link cannot be mailed."}
+
+        def plain(v):
+            if isinstance(v, (bool, int, float)):
+                return v
+            if isinstance(v, str):
+                return v[:255]
+            if isinstance(v, dict):
+                return {str(k)[:64]: x for k, x in list(v.items())[:200] if isinstance(x, (bool, int, float))}
+            return None
+        world = self.worlds.get(b.get("world")) if isinstance(b.get("world"), int) else None
+        url = world["url"] if world and action not in STAFF_HOME else self.signup_url
+        body = {k: plain(b[k]) for k in STAFF[action] if k in b}
+        try:
+            status, d = self.fetch(f"{url}/api/staff/{action}", {"X-Signup-Token": self.token, "Content-Type": "application/json"},
+                                   json.dumps({**body, "session": session[:64], "address": address}).encode())
+        except Exception as e:
+            log.warning("staff %s failed (%s)", action, e)
+            return 502, {"error": "unavailable"}
+        if status == 403 and d.get("error") == "forbidden":
+            log.error("staff: the world refused this server's token")
+            return 503, {"error": "closed"}
+        self.deliver(d.pop("mail", None))
+        if action == "me" and status == 200:
+            d["worlds"] = [{"id": i, "number": w.get("number", i), "name": w["name"], "home": bool(w.get("home"))} for i, w in self.worlds.items()]
+        return status, d
+
+    def is_staff(self, session: str, address: str) -> bool:
+        """Whether the sign-in is a staff account's, as the account home says it (asked once in STAFF_SEEN a sign-in).
+        Only for showing the way to /admin: the world reads the role itself on every action there. A sign-in that
+        still owes its two-factor code is staff's too."""
+        if not session:
+            return False
+
+        def ask() -> bool:
+            status, d = self.staff("me", {}, address, session)
+            return status == 200 or d.get("error") == "code"
+        return self.staffed.get(session[:64], ask)
+
+    def deliver(self, mails) -> threading.Thread | None:
+        """Sends what the world listed ({to, kind, name, token?}) on a thread of its own, so the visitor's answer never
+        waits on the mail server (nor shows by its time whether there was mail to send)."""
+        todo = [m for m in (mails or [])[:12] if isinstance(m, dict) and m.get("kind") in MAILS and recipient(m.get("to"))]
+        if not todo or not self.mail.on:
+            return None
+
+        def allow(m: dict) -> bool:  # a confirmation spends the confirmations' share, anything else the rest
+            inbox, day = (self.confirm_inbox, self.confirms) if m["kind"] == "confirm" else (self.inbox, self.outgoing)
+            return inbox.allow(recipient(m["to"])) and day.allow("")
+        capped = [m for m in todo if not allow(m)]
+        for m in capped:  # the operator's to read: an address mailed too often, or the day's mail spent
+            log.warning("mail %s to %s not sent: past the day's cap", m["kind"], m["to"])
+        todo = [m for m in todo if m not in capped]
+        if not todo:
+            return None
+
+        def send() -> None:
+            for m in todo:
+                subject, text = MAILS[m["kind"]]
+                name = str(m.get("name") or "").replace("_", " ").title()
+                try:
+                    self.mail.send(m["to"], subject, text.format(name=name, site=self.site_url, token=m.get("token", "")))
+                except Exception as e:  # the mail server's trouble is the operator's to read, never the visitor's
+                    log.error("mail %s to %s failed (%s)", m["kind"], m["to"], e)
+        t = threading.Thread(target=send, daemon=True)
+        t.start()
+        return t
+
+
+def email_ok(address: str) -> bool:
+    """Whether [address] is one plain address the site may keep and mail ([EMAIL], at most 254 characters)."""
+    return len(address) <= 254 and bool(EMAIL.fullmatch(address))
+
+
+def recipient(to) -> str:
+    """The one address [to] is, as the mail server will read it, lower case: the key the per-address caps count; ""
+    for anything that is not exactly one plain address."""
+    to = str(to or "")
+    found = getaddresses([to])
+    return found[0][1].lower() if email_ok(to) and len(found) == 1 and found[0][1] == to else ""
+
+
+def grouped(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> str:
+    """[ip] as the per-address limits count it (the world's LoginGuard.net): an IPv4 address itself, an IPv6 one its
+    /64, one subscriber's usual block, so stepping through the block steps past no limit."""
+    if ip.version == 4:
+        return str(ip)
+    if ip.ipv4_mapped:
+        return str(ip.ipv4_mapped)
+    return str(ipaddress.IPv6Network((int(ip) >> 64 << 64, 64)))
+
+
+def client_address(peer: str, forwarded: str | None) -> str:
+    """The visitor's address as the limits count it ([grouped]): the socket's peer, or the last hop a proxy on a
+    private network (Caddy) names for it. A visitor who connects directly cannot claim another address."""
+    try:
+        ip = ipaddress.ip_address(peer)
+    except (ValueError, TypeError):
+        return peer
+    last = (forwarded or "").split(",")[-1].strip()
+    if last and any(ip in n for n in PROXY_NETS):
+        try:
+            return grouped(ipaddress.ip_address(last))
+        except ValueError:
+            pass
+    return grouped(ip)
+
+
+def reel(url: str, name: str) -> str:
+    """A reel's player: the film the config names, else the site's own (static/reel/<name>.mp4 and its poster)."""
+    if url:
+        return f'<video class="reel" controls preload="metadata" playsinline src="{html.escape(url)}"></video>'
+    return f'<video class="reel" controls preload="none" playsinline poster="/static/reel/{name}-poster.jpg" src="/static/reel/{name}.mp4"></video>'
+
+
+def released(root: Path | None) -> str:
+    """The research page's download block, from the release directory's index.json (research/rl/rs_rl/release.py: every model's
+    name, file, bytes, sha256, licence and card); nothing while there is no release."""
+    try:
+        models = [m for m in json.loads((root / "index.json").read_text())["models"] if (root / m["file"]).is_file()]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+    if not models:
+        return ""
+    e, at, view = html.escape, "/research/files/", "/research/view/"
+    rows = "".join(
+        f'<div class="model"><p class="model-head"><b>{e(m["name"])}</b>'
+        f'<span>{m["bytes"] / 1048576:.1f} MB · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a></span></p>'
+        f'<a class="btn big" href="{at}{e(m["file"])}" download>Download the model</a>'
+        f'<p class="sum"><span class="dim">sha256</span> <code title="{e(m["sha256"])}">{e(m["sha256"][:12])}...{e(m["sha256"][-6:])}</code>'
+        f' <button type="button" class="copy" data-copy="{e(m["sha256"])}">Copy</button></p>'
+        f'<p class="links"><a class="btn quiet" href="{view}{e(m["card"])}">Model card</a> <a class="btn quiet" href="{view}{e(m["benchmark"])}">Scores</a>'
+        f' <a class="btn quiet" href="{view}SHA256SUMS">Checksums</a></p></div>' for m in models)
+    lines = "\n".join(e(line.format(file=Path(models[-1]["file"]).name)) for line in QUICKSTART)
+    return ('<section class="panel" id="model"><h2>Download the model</h2>'
+            f"<p>One trained network that plays the simulator's tasks, on any CPU. {WHY}</p>"
+            f"{rows}<p>Put the file in <code>research/rl/</code> of the repository, then:</p><pre>{lines}</pre></section>")
+
+
+def inline(text: str) -> str:
+    """One line of markdown as HTML: escaped, then `code`, **bold** and [links](url)."""
+    parts = re.split(r"(`[^`]+`)", text)
+    out = []
+    for i, p in enumerate(parts):
+        if i % 2:
+            out.append(f"<code>{html.escape(p[1:-1])}</code>")
+            continue
+        p = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(p, quote=False))
+        out.append(re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda m: f'<a href="{html.escape(m[2])}">{m[1]}</a>', p))
+    return "".join(out)
+
+
+def markdown(text: str) -> str:
+    """The model card as HTML: headings, paragraphs, lists, fenced code and tables (all a card holds; research/rl/rs_rl/release.py)."""
+    out, lines, i = [], text.splitlines(), 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("```"):
+            j = next((k for k in range(i + 1, len(lines)) if lines[k].startswith("```")), len(lines))
+            out.append("<pre>" + html.escape("\n".join(lines[i + 1:j])) + "</pre>")
+            i = j + 1
+        elif m := re.match(r"(#{1,4}) (.*)", line):
+            n = min(len(m[1]) + 1, 4)  # the page's title is its h1
+            out.append(f"<h{n}>{inline(m[2])}</h{n}>")
+            i += 1
+        elif line.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                if not re.fullmatch(r"[|\s:]*-[|\s:-]*", lines[i]):  # the line under the head
+                    rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            head = "".join(f"<th>{inline(c)}</th>" for c in rows[0]) if any(rows[0]) else ""
+            out.append('<div class="wide"><table class="doc">' + (f"<thead><tr>{head}</tr></thead>" if head else "") + "<tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:]) + "</tbody></table></div>")
+        elif re.match(r"[-*] ", line):
+            items = []
+            while i < len(lines) and re.match(r"[-*] ", lines[i]):
+                item = [lines[i][2:]]
+                i += 1
+                while i < len(lines) and lines[i].startswith("  ") and lines[i].strip():  # an item's next lines
+                    item.append(lines[i].strip())
+                    i += 1
+                items.append(f"<li>{inline(' '.join(item))}</li>")
+            out.append("<ul>" + "".join(items) + "</ul>")
+        elif line.strip():
+            j = i
+            while j < len(lines) and lines[j].strip() and not re.match(r"(```|#{1,4} |\||[-*] )", lines[j]):
+                j += 1
+            out.append("<p>" + inline(" ".join(lines[i:max(j, i + 1)])) + "</p>")
+            i = max(j, i + 1)
+        else:
+            i += 1
+    return "".join(out)
+
+
+def research_view(root: Path | None, rel: str) -> tuple[str, str] | None:
+    """A released file as a page (title, body): the card's markdown, the scores as a table, the sums and the licence;
+    each with a link to the raw file. None for a file that is not there or not one of these."""
+    if not root:
+        return None
+    f = (root / rel).resolve()
+    if root.resolve() not in f.parents or not f.is_file():
+        return None
+    e, text = html.escape, f.read_text(errors="replace")
+    if f.suffix == ".md":
+        title, body = (text.splitlines() or [""])[0].lstrip("# ") or f.stem, markdown(text)
+    elif rel.startswith("benchmark/") and f.suffix == ".json":
+        d = json.loads(text)
+        num = lambda v: f"{v:,.3f}".rstrip("0").rstrip(".") if abs(v) < 100 else f"{v:,.0f}"
+        rows = "".join(
+            f"<tr><td>{e(SCORES.get(t, (t, ''))[0])}</td><td class=\"n\">{num(s['value'])}</td>"
+            f"<td class=\"n\">{'[' + num(s['low']) + ', ' + num(s['high']) + ']' if 'low' in s else ''}</td><td class=\"dim\">{e(SCORES.get(t, ('', ''))[1])}</td></tr>"
+            for t, s in d.get("scores", {}).items())
+        title = f"{d.get('model', f.stem)}: scores"
+        body = (f"<h1>{e(title)}</h1><p>From <code>{e(d.get('source', ''))}</code>, {e(d.get('date', ''))}; {e(d.get('interval', '95%'))} intervals.</p>"
+                f'<div class="wide"><table class="doc"><thead><tr><th>Task</th><th>Score</th><th>Interval</th><th>Measure</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                f"<details class=\"how\"><summary>How it was read</summary><p>{e(d.get('method', ''))}</p></details>")
+    elif f.name == "SHA256SUMS":
+        rows = "".join(f"<tr><td><code>{e(p)}</code></td><td><code>{e(h)}</code></td></tr>"
+                       for h, _, p in (line.partition("  ") for line in text.splitlines() if line.strip()))
+        title = "Checksums"
+        body = (f"<h1>{title}</h1><p>Check a download with <code>sha256sum -c SHA256SUMS</code> in the folder that holds it.</p>"
+                f'<div class="wide"><table class="doc"><thead><tr><th>File</th><th>sha256</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    elif f.suffix == ".txt":
+        title, body = "Licence of the weights", f"<h1>Licence of the weights</h1><pre>{e(text)}</pre>"
+    else:
+        return None
+    raw = f'<p class="dim"><a href="/research#model">Back to the model</a> · <a href="/research/files/{e(rel)}" download>raw</a></p>'
+    return title, f'<section class="panel prose doc">{raw}{body}</section>'
+
+
+def short(text: str, most: int = 140) -> str:
+    """[text] cut at a word to at most [most] characters."""
+    return text if len(text) <= most else text[:most].rsplit(" ", 1)[0].rstrip(",:;(") + "..."
+
+
+def tool_list(tools: list[dict]) -> str:
+    """The AI page's list of what a player's AI may call: the tools that only look, then those that act."""
+    e = html.escape
+    if not tools:
+        return '<p class="dim">The worlds are not answering right now, so the list is not here: it is every action a player has.</p>'
+
+    def group(title: str, note: str, part: list[dict]) -> str:
+        items = "".join(f'<li><code>{e(t["name"])}</code><span>{e(short(t.get("about", "")))}</span></li>' for t in part)
+        return f'<h3>{title} <span class="dim">({len(part)})</span></h3><p class="dim">{note}</p><ul class="tools">{items}</ul>'
+    return (group("Look and advise", "These work while you play too: it reads beside you and can tell you things in your chat.", [t for t in tools if t.get("looks")])
+            + group("Play", "While you are away, or on a goal you hand it from the game.", [t for t in tools if not t.get("looks")]))
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 60  # seconds a socket may sit idle: a connection that sends half a request, or reads nothing, is dropped, not kept on its thread
+    site: Site
+    sprites: Path
+    fonts: Path
+    research: Path | None = None
+    protocol_version = "HTTP/1.1"
+
+    def send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+        if len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")):
+            body, extra = gzip.compress(body, 5), {**(extra or {}), "Content-Encoding": "gzip"}
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **(extra or {})}.items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def json(self, code: int, obj, cache: str = "no-store") -> None:
+        self.send(code, json.dumps(obj).encode(), "application/json; charset=utf-8", {"Cache-Control": cache})
+
+    def cookies(self) -> dict[str, str]:
+        jar = {}
+        for part in (self.headers.get("Cookie") or "").split(";"):
+            k, _, v = part.strip().partition("=")
+            if k:
+                jar[k] = v
+        return jar
+
+    def signed_in(self) -> str:
+        """The signed-in account's name as the sign-in cookie says it (for the header only: the world checks the session
+        itself on every action), or ""."""
+        jar = self.cookies()
+        name = jar.get(NAME_COOKIE, "")
+        return name if jar.get(SESSION_COOKIE) and NAME.fullmatch(name) else ""
+
+    def session_cookies(self, session: str, name: str) -> list[str]:
+        """The sign-in's two cookies: the session, HttpOnly (no script reads it), and the name the header shows; both
+        SameSite=Lax, Secure on a site served over https, for [SESSION_AGE]. Empty values sign out."""
+        age = SESSION_AGE if session else 0
+        secure = "; Secure" if self.site.site_url.startswith("https") else ""
+        return [f"{SESSION_COOKIE}={session}; Path=/; Max-Age={age}; HttpOnly; SameSite=Lax{secure}",
+                f"{NAME_COOKIE}={name}; Path=/; Max-Age={age}; SameSite=Lax{secure}"]
+
+    def account(self, action: str, b: dict) -> None:
+        """An account action, with the sign-in's cookie: a login sets it, a sign-out (or a session the world no longer
+        takes) clears it."""
+        status, d = self.site.account(action, b, self.address(), self.cookies().get(SESSION_COOKIE, ""))
+        session = d.pop("session", None) if isinstance(d, dict) else None
+        cookies = []
+        if action == "login" and status == 200 and session:
+            cookies = self.session_cookies(str(session), str(d.get("name") or ""))
+        elif action == "logout" or (status == 401 and d.get("error") == "session"):
+            cookies = self.session_cookies("", "")
+        body = json.dumps(d).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in {**SECURITY, "Cache-Control": "no-store"}.items():
+            self.send_header(k, v)
+        for c in cookies:
+            self.send_header("Set-Cookie", c)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def address(self) -> str:
+        return client_address(self.client_address[0], self.headers.get("X-Forwarded-For"))
+
+    def page(self, name: str, code: int = 200, doc: tuple[str, str] | None = None) -> None:
+        """A page of pages/ in the shell, or with [doc] (title, body) a page made here, put in after the fill so its
+        text is never read as a {{key}}."""
+        s = self.site
+        fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "",
+                "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
+                "reel.player": reel(s.reels.get("player", ""), "player"),
+                "reel.research": reel(s.reels.get("research", ""), "research"),
+                "research.download": released(self.research) if name == "research" else "",
+                "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
+        who = self.signed_in()
+        fill["account.name"] = html.escape(who)
+        fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
+                                '<a href="/account">Your characters</a><a href="/ai">Your AI</a><button type="button" data-signout>Sign out</button></div></details>'
+                                if who else '<a class="signin" href="/account">Sign in</a>')
+        # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
+        staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
+        fill["nav.admin"] = '<a href="/admin" data-nav="admin">Admin</a>' if staff else ""
+        fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Open the staff portal</a></p>' if staff else ""
+        if name in ("ai", "home"):
+            tools = s.tools()
+            mcp = (s.ai_home() or {}).get("mcp", "")
+            fill.update({"ai.count": str(len(tools)) if tools else "every", "ai.tools": tool_list(tools) if name == "ai" else "",
+                         "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
+        body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
+        text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)
+        text = re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text)
+        if doc:
+            text = text.replace("\0doc\0", doc[1])
+        self.send(code, text.encode(), "text/html; charset=utf-8", {"Cache-Control": "private, no-cache" if who else "no-cache"})
+
+    def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        path = u.path.rstrip("/") or "/"
+        try:
+            if path in PAGES:
+                return self.page(PAGES[path])
+            if path == "/api/worlds":
+                return self.json(200, {"worlds": self.site.world_list()}, "max-age=10")
+            if path == "/api/hiscores":
+                return self.json(*self.site.hiscores(q), "max-age=15")
+            if path == "/api/player":
+                return self.json(*self.site.player(q), "max-age=15")
+            if path == "/api/speedruns":
+                return self.json(*self.site.speedruns(q), "max-age=15")
+            if path == "/api/downloads":
+                return self.json(200, self.site.downloads(), "max-age=60")
+            if path == "/api/name":
+                return self.json(*self.site.name(q.get("name", ""), self.address()))
+            if path.startswith("/download/"):
+                return self.download(path[10:])
+            if path.startswith("/research/view/"):
+                doc = research_view(self.research, path[15:])
+                return self.page("research", doc=doc) if doc else self.page("missing", 404)
+            for prefix, root, age in (("/static/", HERE / "static", 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
+                if path.startswith(prefix):
+                    return self.file(root, path[len(prefix):], age)
+            self.page("missing", 404)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:  # a failure answers plainly and says nothing of the inside
+            log.exception("GET %s", self.path)
+            self.send(500, b"error", "text/plain")
+
+    do_HEAD = do_GET  # noqa: N815
+
+    def do_POST(self) -> None:  # noqa: N802
+        try:
+            path = urlparse(self.path).path
+            action = path.removeprefix("/api/account/") if path.startswith("/api/account/") else ""
+            staff = path.removeprefix("/api/admin/") if path.startswith("/api/admin/") else ""
+            if path != "/api/signup" and action not in ACTIONS and staff not in STAFF:
+                return self.json(404, {"error": "not found"})
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= (STAFF_BODY if staff else 4096) or not self.headers.get("Content-Type", "").startswith("application/json"):
+                self.close_connection = True
+                return self.json(400, {"error": "bad request"})
+            try:
+                b = json.loads(self.rfile.read(n))
+                if staff:
+                    return self.json(*self.site.staff(staff, b, self.address(), self.cookies().get(SESSION_COOKIE, ""))) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
+                if action:
+                    return self.account(action, b) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
+                name, password, email = str(b["name"]), str(b["password"]), str(b.get("email") or "")
+            except (ValueError, KeyError, TypeError, AttributeError):
+                return self.json(400, {"error": "bad request"})
+            self.json(*self.site.signup(name, password, self.address(), email))
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:
+            log.exception("POST %s", self.path)
+            self.send(500, b"error", "text/plain")
+
+    def file(self, root: Path, rel: str, age: int) -> None:
+        f = (root / rel).resolve()
+        if root.resolve() not in f.parents or not f.is_file():
+            return self.send(404, b"not found", "text/plain")
+        size, ctype = f.stat().st_size, mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        extra = {"Cache-Control": f"max-age={age}"}
+        ranged = ctype.startswith(("video/", "application/octet-stream"))
+        if not ranged and size <= WHOLE_MOST:
+            return self.send(200, f.read_bytes(), ctype, extra)
+        # a film is asked for in pieces: a browser seeks (and Safari plays at all) only where a range is answered. It is
+        # sent from the file in pieces, never read whole: the whole film read for each request held 12 MB a request, and
+        # a thousand ranged requests at once filled the host
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "")) if ranged else None
+        if ranged:
+            extra["Accept-Ranges"] = "bytes"
+        if not m or not (m[1] or m[2]):
+            return self.stream(f, 0, size - 1, 200, ctype, extra)
+        start = int(m[1]) if m[1] else max(size - int(m[2]), 0)
+        end = min(int(m[2]), size - 1) if m[1] and m[2] else size - 1
+        if start > end:
+            return self.send(416, b"", ctype, {"Content-Range": f"bytes */{size}"})
+        self.stream(f, start, end, 206, ctype, {**extra, "Content-Range": f"bytes {start}-{end}/{size}"})
+
+    def stream(self, f: Path, start: int, end: int, code: int, ctype: str, extra: dict) -> None:
+        """Bytes [start, end] of [f], sent 64 KB at a time."""
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(end - start + 1))
+        for k, v in {**SECURITY, **extra}.items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with f.open("rb") as fh:
+            fh.seek(start)
+            left = end - start + 1
+            while left > 0 and (chunk := fh.read(min(1 << 16, left))):
+                self.wfile.write(chunk)
+                left -= len(chunk)
+
+    def download(self, key: str) -> None:
+        """Sends the visitor to a client zip where it is served from (the proxy's disk, else the world): never passed through here."""
+        url = next((p["url"] for p in self.site.downloads()["platforms"] if p["key"] == key and key in DOWNLOADS), "")
+        if not url:
+            return self.send(404, b"not found", "text/plain")
+        self.send(302, b"", "text/plain", {"Location": url, "Cache-Control": "no-cache"})
+
+    def log_message(self, fmt: str, *a) -> None:
+        log.debug(fmt, *a)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", type=Path, required=True, help="the worlds, links and reels (deploy/config.py web-config)")
+    ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
+    ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
+    ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the research page's block and /research/view")
+    ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--port", type=int, default=7850)
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    config = json.loads(args.config.read_text())
+    Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")))
+    Handler.sprites, Handler.fonts, Handler.research = args.sprites, args.fonts, args.research
+    if not Handler.site.token:
+        log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
+    if not Handler.site.mail.on:
+        log.warning("no mail sender (config.yaml mail:): password recovery is closed")
+    log.info("web on %s:%d, worlds %s", args.host, args.port, sorted(Handler.site.worlds))
+    ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,122 @@
+{{Academy note|A step guide for this world, written from the Varrock Museum's code (Orlando Smith's quiz, the natural historians, Historian Minas, the cleaning area and kudos).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/natural-history-quiz",
+  "name": "Natural History Quiz",
+  "complete": {
+    "not": {
+      "varbit": {
+        "3688": 0
+      }
+    }
+  },
+  "members": true,
+  "drafted": "2026-11-12, written from the museum code as it was built; no account has walked it yet.",
+  "source": "This world's NaturalHistory, Stories, Specimens and Kudos (dialogue from the OSRS transcripts, questions from the OSRS wiki), with places from the knowledge store",
+  "requirements": {
+    "notes": "Nothing for the quiz. Specimen cleaning needs The Dig Site; the tools rack in the cleaning area has the trowel, rock pick, specimen brush, leather gloves and boots.",
+    "quests": []
+  },
+  "steps": [
+    {
+      "id": "orlando",
+      "text": "Go down the stairs by the Varrock Museum's entrance and talk to Orlando Smith in the middle of the basement. Agree to check the displays.",
+      "when": {
+        "varbit": {
+          "3671": 0
+        }
+      },
+      "target": {
+        "npc": "npc/orlando-smith",
+        "name": "Orlando Smith",
+        "x": 1759,
+        "y": 4955,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure thing."
+      ],
+      "expect": {
+        "varbit": {
+          "3686": 0
+        }
+      }
+    },
+    {
+      "id": "plaques",
+      "text": "Study each of the fourteen plaques in front of the displays and answer three questions right on each (2 kudos a display). The natural historians' lectures give every answer.",
+      "when": {
+        "varbit": {
+          "3686": 0
+        }
+      },
+      "target": {
+        "loc": "loc/plaque",
+        "name": "Plaque",
+        "x": 1753,
+        "y": 4978,
+        "z": 0
+      },
+      "action": {
+        "option": "Study"
+      },
+      "expect": {
+        "varbit": {
+          "3688": 0
+        }
+      }
+    },
+    {
+      "id": "reward",
+      "text": "Talk to Orlando Smith again for 1,000 Hunter and 1,000 Slayer experience.",
+      "when": {
+        "varbit": {
+          "3688": 0
+        }
+      },
+      "target": {
+        "npc": "npc/orlando-smith",
+        "name": "Orlando Smith",
+        "x": 1759,
+        "y": 4955,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "minas",
+      "text": "For more kudos, tell Historian Minas on the museum's first floor about the quests you have done; after The Dig Site, clean finds in the ground floor's cleaning area and put the five museum-worthy ones in their cases. The information clerk by the entrance teaches you skills at 51, 101 and 151 kudos.",
+      "when": {},
+      "target": {
+        "npc": "npc/historian-minas",
+        "name": "Historian Minas",
+        "x": 3264,
+        "y": 3455,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have some information which might be of use in your displays."
+      ]
+    }
+  ],
+  "order": [
+    "orlando",
+    "plaques",
+    "reward",
+    "minas"
+  ],
+  "differences": "A wrong answer just costs a new question; answers already given right are not asked again."
+}
+</questhelper>
+
+[[Category:Quick guides]]

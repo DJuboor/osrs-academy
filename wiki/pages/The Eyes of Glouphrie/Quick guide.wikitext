@@ -1,0 +1,675 @@
+{{Academy note|A step guide for this world, written from its quest code (Brimstail's cave and Oaknock's workshop, Hazelmere's memories, the saboteur, the magic glue, Oaknock's machine and its disc puzzle, the six spies) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-eyes-of-glouphrie",
+  "name": "The Eyes of Glouphrie",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's EyesOfGlouphrie, EyesDialogues, EyesListeners, EyesCutscenes and OaknockMachine (dialogue and option labels from the OSRS transcript, stages and tiles from the OSRS quest helper, ids from this world's cache and map, rewards from the 2009 wiki)",
+  "requirements": {
+    "notes": "The six evil creatures have 1 hitpoint each. A small crystal seed is the reward: Sing-glass at the singing bowl (or use the seed on it) grows it into a crystal saw, a saw that builds as if Construction were 3 levels higher.",
+    "quests": [
+      "The Grand Tree"
+    ],
+    "skills": {
+      "Construction": 5,
+      "Magic": 46
+    },
+    "items": [
+      {
+        "item": "Mud rune",
+        "id": 4698
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Bucket of sap",
+        "id": 4687,
+        "note": "a knife on an evergreen with a bucket in the inventory"
+      },
+      {
+        "item": "Oak logs",
+        "id": 1521
+      },
+      {
+        "item": "Maple logs",
+        "id": 1517
+      },
+      {
+        "item": "Saw",
+        "id": 8794
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      }
+    ],
+    "recommended": []
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Brimstail in his cave in the south-west of the Tree Gnome Stronghold. Ask about the cute creature, agree to hear about his research and its history, then say Yes to start.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's that cute creature wandering around?",
+        "Yes, that sounds fascinating...",
+        "Oh, yes I love a bit of History.",
+        "Yes."
+      ],
+      "note": "Brimstail's cave is the entrance by the little lake south-west of the Spirit Tree in the Tree Gnome Stronghold (2403,3418): Enter it. Requirements: The Grand Tree, 5 Construction and 46 Magic (unboosted).",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "In the workshop west of Brimstail, Inspect the singing bowl in the pit.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "2515": 0
+        }
+      },
+      "target": {
+        "loc": "loc/singing-bowl",
+        "name": "Singing bowl",
+        "x": 2388,
+        "y": 9813,
+        "z": 0
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "note": "The bowl is in a pit: Inspect it from the pit's east rim."
+    },
+    {
+      "id": "machine",
+      "text": "Try to Unlock Oaknock's Machine at the north of the workshop.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "loc": "loc/oaknocks-machine-unlock",
+        "name": "Oaknock's Machine",
+        "x": 2390,
+        "y": 9826,
+        "z": 0
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "told",
+      "text": "Tell Brimstail what you found; agree to visit Hazelmere.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've had a look in the other room now.",
+        "Of course, I'd love to!"
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "hazelmere",
+      "text": "Talk to Hazelmere upstairs in his hut on the island east of Yanille. He links minds with you (46 Magic, not boostable) and shows you his memories; he gives you a violet pentagon.",
+      "when": {
+        "stage": [
+          5,
+          10
+        ]
+      },
+      "target": {
+        "npc": "npc/hazelmere",
+        "name": "Hazelmere",
+        "x": 2678,
+        "y": 3086,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Fairy ring CLS is beside his hut. If the talk is interrupted, talk to him again: he picks up from the mind link. Below 46 Magic the link fails.",
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "back",
+      "text": "Go back to Brimstail and tell him what Hazelmere told you. While you talk, a saboteur wrecks the machine.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've visited Hazelmere, he told me all sorts of interesting things."
+      ],
+      "note": "Bring a mud rune, a pestle and mortar, a bucket of sap (a knife on an evergreen with a bucket), oak logs, maple logs, a saw and a hammer for the repair.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "sabotage",
+      "text": "Talk to Brimstail about the sabotage.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The machine is broken, I suspect sabotage...!"
+      ],
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "damage",
+      "text": "Repair Oaknock's machine to look at the damage.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "loc": "loc/oaknocks-machine",
+        "name": "Oaknock's machine",
+        "x": 2389,
+        "y": 9825,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "grind",
+      "text": "Use the pestle and mortar on a mud rune to grind it.",
+      "when": {
+        "stage": 22,
+        "lacks": [
+          {
+            "item": "Ground mud runes",
+            "id": 9594
+          },
+          {
+            "item": "Magic glue",
+            "id": 9592
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Mud rune"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Mud rune",
+          "id": 4698
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ground mud runes",
+            "id": 9594
+          }
+        ]
+      }
+    },
+    {
+      "id": "glue",
+      "text": "Use the ground mud runes on the bucket of sap to make magic glue.",
+      "when": {
+        "stage": 22,
+        "lacks": [
+          {
+            "item": "Magic glue",
+            "id": 9592
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground mud runes",
+        "on": "Bucket of sap"
+      },
+      "items": [
+        {
+          "item": "Ground mud runes",
+          "id": 9594
+        },
+        {
+          "item": "Bucket of sap",
+          "id": 4687
+        }
+      ],
+      "note": "No sap? Use a knife on an evergreen with a bucket in your inventory.",
+      "expect": {
+        "has": [
+          {
+            "item": "Magic glue",
+            "id": 9592
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair",
+      "text": "Repair Oaknock's machine with the magic glue, oak logs, maple logs, a saw and a hammer in your inventory.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "loc": "loc/oaknocks-machine",
+        "name": "Oaknock's machine",
+        "x": 2389,
+        "y": 9825,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Magic glue",
+          "id": 9592
+        },
+        {
+          "item": "Oak logs",
+          "id": 1521
+        },
+        {
+          "item": "Maple logs",
+          "id": 1517
+        },
+        {
+          "item": "Saw",
+          "id": 8794
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "fixed",
+      "text": "Tell Brimstail you fixed the machine; he gives you a red square and a yellow triangle.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I think I've fixed the machine now!"
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "unlock",
+      "text": "Unlock Oaknock's Machine with one crystal disc worth the number it shows. A disc is worth its colour (red 1, orange 2, yellow 3, green 4, blue 5, indigo 6, violet 7) times its sides (circle 1, triangle 3, square 4, pentagon 5). Select the disc in the side panel, Insert coin, then Unlock machine.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/oaknocks-machine-unlock",
+        "name": "Oaknock's Machine",
+        "x": 2390,
+        "y": 9826,
+        "z": 0
+      },
+      "action": {
+        "option": "Unlock"
+      },
+      "puzzle": "eyes-oaknock",
+      "note": "Each player's numbers are their own; quest_helper lists the clicks for yours. Missing a value? Use Oaknock's exchanger beside the machine (2391,9826): put in up to three discs worth up to 35, Operate, and close it to take the discs it offers (same total). Brimstail ('I can't work out what to do with these discs!') hands out three more discs, and again whenever you have none. There is no yellow circle: a 3 is a red triangle.",
+      "expect": {
+        "stage": 35
+      },
+      "repeat": 40
+    },
+    {
+      "id": "operate",
+      "text": "Operate Oaknock's Machine and fill its slots: one disc for the first number, two for the second, three for the third, then Activate machine.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "loc": "loc/oaknocks-machine-operate",
+        "name": "Oaknock's Machine",
+        "x": 2390,
+        "y": 9826,
+        "z": 0
+      },
+      "action": {
+        "option": "Operate"
+      },
+      "puzzle": "eyes-oaknock",
+      "note": "Cancel returns the discs in the slots. The exchanger and Brimstail supply other values; quest_helper lists the clicks for your numbers and discs.",
+      "expect": {
+        "stage": 36
+      },
+      "repeat": 40
+    },
+    {
+      "id": "izzie",
+      "text": "Talk to Brimstail about the creature Izzie turned out to be.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "npc": "npc/brimstail",
+        "name": "Brimstail",
+        "x": 2409,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Phew! I've got that machine working now. What do I need to do now?"
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "king",
+      "text": "Tell King Narnode in the Grand Tree what is going on.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "kill1",
+      "text": "Kill the evil creature next to Brimstail (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2504": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2408,
+        "y": 9819,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "kill2",
+      "text": "Kill the evil creature next to King Narnode (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2505": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2465,
+        "y": 3494,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "kill3",
+      "text": "Kill the evil creature at the top of the Grand Tree (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2506": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2466,
+        "y": 3496,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "kill4",
+      "text": "Kill the evil creature by the giant tortoises' pen north-west of the Grand Tree (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2507": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2422,
+        "y": 3526,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "kill5",
+      "text": "Kill the evil creature by the Stronghold's entrance gate (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2508": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2461,
+        "y": 3388,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "kill6",
+      "text": "Kill the evil creature by the Stronghold's Spirit Tree (1 hitpoint).",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "varbit": {
+            "2509": 2
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/evil-creature",
+        "name": "Evil creature",
+        "x": 2462,
+        "y": 3443,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell King Narnode you've killed all six spies. He gives you a small crystal seed (one free inventory space).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/king-narnode-shareen",
+        "name": "King Narnode Shareen",
+        "x": 2465,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "bowl",
+    "machine",
+    "told",
+    "hazelmere",
+    "back",
+    "sabotage",
+    "damage",
+    "grind",
+    "glue",
+    "repair",
+    "fixed",
+    "unlock",
+    "operate",
+    "izzie",
+    "king",
+    "kill1",
+    "kill2",
+    "kill3",
+    "kill4",
+    "kill5",
+    "kill6",
+    "finish"
+  ],
+  "differences": "Every line of dialogue is the OSRS transcript's. The machine panel shows its chart as text, not as the panel's own interface (its interface id in this cache is not known). The three flashbacks are played in copies of the cache's own sets (the battle crowds of region 8525, Argento in region 9525); the quest's own cutscene music tracks are not in this cache's music list and do not play."
+}
+</questhelper>
+
+[[Category:Quick guides]]

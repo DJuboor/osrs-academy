@@ -1,0 +1,34 @@
+{{Academy note|Shadow-Forger Ihlakhizan is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in April 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Shadow-Forger Ihlakhizan''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 30 to 35 of [[Dungeoneering]], which are free floors. It hangs over a pit and never moves; the room's pillars are the only cover from its flash.
+
+== Getting there ==
+* Its room lies behind the '''boss door''', at the end of a floor. Floor 30, its first, asks Dungeoneering level 59.
+* A floor's boss is chosen when the floor is made, from those the floor may have. On floors 30 to 32 that is Ihlakhizan, the [[Skeletal horde]], the [[Hobgoblin Geomancer]], the [[Bulwark beast]] or the [[Unholy cursebearer]]; [[Bal'lak the Pummeller]] joins them from floor 33.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+
+== The fight ==
+* '''Melee''': at a player beside it. Protect from Melee stops it whole.
+* '''Orange beam''': its magic, at one player. It goes through Protect from Magic at full strength.
+* Every 12 to 20 ticks it fights it uses a special: the glow two times in three, the acid one time in three.
+* '''The glow''': "The shadow-forger starts to glow." It stops attacking, and 3 ticks later it '''flashes'''. Every player without a pillar between them and it takes 1 to 74% of their maximum life points, and their Attack, Defence, Strength, Ranged, Magic and Prayer are halved ("You are caught in a blinding explosion!"). A stat is never taken below half your level.
+* '''Green acid''': it spits at up to 10 tiles about the room. The acid lands 2 ticks later, and anyone standing on one of those tiles takes 1 to its usual ranged hit, through prayer.
+* '''The shadow''': a player with a pillar between them and it is struck by a shadow for 1 to a tenth of their maximum life points, through prayer. It strikes each hiding player once, then not again until after its next special.
+
+== Killing it ==
+* Fight in the open, beside a pillar. When the glow message comes you have 3 ticks to put the pillar on the line between you and its middle.
+* Step back out after the flash. Staying behind the pillar costs one shadow strike, up to a tenth of your life points, after every special; the flash costs up to 74% and half your stats.
+* Protect from Melee is the only protection prayer that does anything here, and only beside it. At range it has only the beam, which no prayer stops.
+* Watch where the acid is thrown and be off those tiles within 2 ticks.
+
+== Drops ==
+* A '''kiteshield''' of its tier, every kill, where it died, for anyone in the party to take.
+* The tier follows its combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
+* One kill in ten, the kiteshield is of any of the eleven tiers instead, each as likely.
+* By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Stalker notes (part 3)''', for every party member who has not kept them.
+* A '''ladder''' rises in the far wall when it dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Abandoned's other bosses: [[Skeletal horde]], [[Hobgoblin Geomancer]], [[Bulwark beast]], [[Unholy cursebearer]], [[Bal'lak the Pummeller]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

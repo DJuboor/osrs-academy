@@ -1,0 +1,108 @@
+== Requirements ==
+The chamber door asks for [[Summer's End]] completed. On Express every quest is done, so the door is open to every character.
+
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || [[Summer's End]] completed (it needs Spirit of Summer, and Prayer 55, Firemaking 47, Mining 45, Woodcutting 37, Hunter 35 and Summoning 23).
+|-
+| Items to enter || None.
+|-
+| Combat || The beast is combat level 785 with 2,000 hitpoints and attacks on sight.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| A spear: [[Zamorakian spear]], [[Dragon spear]] or [[Vesta's spear]] || Melee and Ranged hits on the beast are halved unless the weapon's name has "spear" or "hasta" in it. Its stab defence is +25, against slash +200, crush +100, Magic +150, Ranged +230.
+|-
+| Magic || Spells are never halved, but its Magic defence is +150.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Protect from Magic stops its strongest magic attack and cuts the others.
+|-
+| [[Super restore(4)]] || Its draining spell takes Prayer, Magic or Summoning down 1 to 6 at a time.
+|}
+
+== Route ==
+From [[Edgeville]] bank.
+# Bank at Edgeville bank (3094, 3491).
+# Walk to the Wilderness Ditch at 3082, 3520.
+# Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
+# Walk north-east to 3206, 3780 (level 33 Wilderness).
+# Entrance (object 37749) at 3209, 3780: option '''Go-through'''. You land on 2885, 4372, floor 2.
+# Walk east to 2917, 4382.
+# Passage (object 37929) at 2918, 4382: option '''Go-through'''. A warning opens: press_button interface 650, component 17. You land on 2921, 4382.
+# Walk east to 2970, 4382.
+# Passage (object 38811) at 2971, 4382: option '''Go-through''', then press_button interface 650, component 17. You land on 2974, 4382 inside the chamber.
+
+'''Leaving.''' Go-through either Passage from the east side to step 4 tiles back west. The Exit (object 37928) at 2883, 4370 returns you to 3214, 3782 in the Wilderness. Teleports work in the caves.
+
+== Private instance ==
+When you go through the passage into his lair and accept the warning, the passage asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 200,000 coins (the OSRS price). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+Leave by the passage or by teleport, the same as in the public lair.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+It attacks every 6 ticks.
+
+{| class="wikitable"
+! Attack !! Style !! Max hit !! Protect prayer !! Effect
+|-
+| Crush or slash || Melee (next to it only) || 51 || Protect from Melee stops it || None
+|-
+| Draining sphere || Magic || 55 || Protect from Magic stops it || 1–6 off Prayer, Magic or Summoning; if that is at 0, a 1–6 hit instead
+|-
+| Splitting sphere || Magic, aimed at your tile || 41 || Protect from Magic cuts it to 60% || Then splits onto 4 to 6 tiles around that spot, 41 each
+|-
+| Piercing sphere || Magic || 65 || Protect from Magic cuts it to 60% (39) || None
+|-
+| Stomp || Under it || 51 || None || Replaces its attack whenever anyone stands under it
+|}
+
+'''Dark energy core.''' While the beast is below 30% of its hitpoints (plus 5% for each player near it), each of its attacks has a 1 in 8 chance to throw a core next to its target; a hit on it of 32 or more gives its next attack the same chance. Only one core exists at a time. The core steals 5–10 hitpoints every 2 ticks from each player next to it and heals the beast by the same. After 3 checks with nobody next to it, it jumps to the beast's target.
+
+== Drops worth having ==
+It also rolls the rare drop table.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| [[Spectral sigil]] || 1 || 1 in 1,280
+|-
+| [[Arcane sigil]] || 1 || 1 in 2,560
+|-
+| [[Elysian sigil]] || 1 || 1 in 2,560
+|-
+| [[Divine sigil]] || 1 || 1 in 2,560
+|-
+| [[Holy elixir]] || 1 || 1 in 171
+|-
+| [[Spirit shield]] || 1 || 1 in 64
+|-
+| [[Onyx bolts (e)]] || 175 || 1 in 26
+|-
+| [[Mystic robe top]] || 1 || 1 in 28
+|-
+| [[Mystic robe bottom]] || 1 || 1 in 28
+|-
+| [[Runite ore]] (noted) || 20 || 1 in 43
+|-
+| [[Soul rune]] || 250 || 1 in 16
+|-
+| [[Death rune]] || 300 || 1 in 23
+|-
+| Coins || 20,000–50,000 || 1 in 43
+|}
+
+== Strategy ==
+Bring a spear or Magic: anything else does half damage. Keep Protect from Magic on, since every attack it makes from a distance is Magic, and step off your tile when the splitting sphere is coming. Never stand under it. When a dark core appears, kill it or move away from it at once, or it undoes your damage. No single hit on it does more than 100. The chamber is multi-way combat and the beast respawns 80 ticks after dying.
+
+[[Category:Academy pages]] [[Category:Bosses]]

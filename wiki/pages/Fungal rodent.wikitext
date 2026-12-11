@@ -1,0 +1,8 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Fungal rodent''' is the smallest of the fungal creatures.
+
+* '''Finding them''': the [[Polypore Dungeon]]'s top two floors.
+* '''Level''' 9, '''10''' life points; it casts a weak spell (max hit 3).
+* '''Slayer''': no Slayer level, and no master gives it.
+* '''Drops''': [[fungal flake]]s, [[polypore spore]]s, grimy herbs, chaos runes, swamp toads and bones. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
+* [[Neem oil]] weakens it for 20 seconds: it still casts, but more slowly.

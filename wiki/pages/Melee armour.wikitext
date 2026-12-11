@@ -1,0 +1,39 @@
+{{Academy note|Metal armour in this world from bronze to dragon and past it, drawn from the game's item data, with what it costs you. The best piece for every slot is on [[Armour/Highest bonuses]].}}
+'''Melee armour''' is metal armour: high Stab, Slash, Crush and Ranged defence, paid for with negative Magic attack, Ranged attack and Magic defence. Defence sets the level: none for bronze and iron, 5 steel, 10 black, 20 mithril, 30 adamant, 40 rune, 60 dragon, 70 for the Barrows sets.
+
+== What it costs ==
+A rune platebody alone gives −30 Magic attack, −10 Ranged attack and −6 Magic defence; a full set of platebody, platelegs, full helm and kiteshield gives −65 Magic attack. Spell accuracy reads Magic attack + 64, so in full metal your spells land rarely. Wear metal to fight with melee or to take melee and Ranged hits; take it off to cast. Against spells it barely helps: a player's defence against Magic is 70% Magic level and its Magic defence is slightly negative.
+
+None of the metal pieces add Strength. Strength comes from the weapon, an amulet, and a few members items (Berserker helm, Fighter torso, Bandos chestplate, Dragon boots, Fire cape, Berserker ring, and the best [[Recipe for Disaster]] gloves, named just "Gloves" in this world).
+
+== Platebodies ==
+{{Gear table|melee armour|Bronze platebody|Iron platebody|Steel platebody|Black platebody|Mithril platebody|Adamant platebody|Rune platebody|Dragon chainbody|Fighter torso|Bandos chestplate}}
+The rune platebody (and its trimmed, gilded and god versions) can't be worn before [[Dragon Slayer]]. The dragon chainbody has more defence than rune at 60 Defence and only half the Magic attack penalty. The Fighter torso trades some defence for +4 Strength.
+
+== Platelegs ==
+{{Gear table|melee armour|Bronze platelegs|Iron platelegs|Steel platelegs|Black platelegs|Mithril platelegs|Adamant platelegs|Rune platelegs|Dragon platelegs|Granite legs|Bandos tassets}}
+
+== Helmets ==
+{{Gear table|melee armour|Bronze full helm|Iron full helm|Steel full helm|Black full helm|Mithril full helm|Adamant full helm|Rune full helm|Dragon med helm|Berserker helm|Helm of neitiznot}}
+The Berserker, Warrior and Archer helms need [[The Fremennik Trials]] (the full list is on [[Worn Equipment]]); the Helm of neitiznot needs [[The Fremennik Isles]]. The Berserker helm and Helm of neitiznot add +3 Strength.
+
+== Shields ==
+{{Gear table|melee armour|Bronze kiteshield|Iron kiteshield|Steel kiteshield|Black kiteshield|Mithril kiteshield|Adamant kiteshield|Rune kiteshield|Dragon sq shield|Granite shield|Toktz-ket-xil}}
+The dragon sq shield needs [[Legend's Quest]]. A shield can't be worn with a two-handed weapon.
+
+For melee the shield slot's best items are the [[Warriors' Guild]] defenders, which add attack bonuses and Strength that no shield has, at the cost of some defence:
+{| class="wikitable"
+! Defender !! Needs !! Stab / Slash / Crush attack !! Strength !! Stab / Slash / Crush defence !! Magic / Ranged attack and defence
+|-
+| [[Rune defender]] || Attack and Defence 40 || +20 / +19 / +18 || +5 || +20 / +19 / +18 || −3 / −2
+|-
+| [[Dragon defender]] || Defence 60 || +25 / +24 / +23 || +6 || +25 / +24 / +23 || −3 / −2
+|-
+| [[Avernic defender]] || Attack and Defence 70 || +30 / +29 / +28 || +8 || +30 / +29 / +28 || −5 / −4
+|}
+
+== Barrows ==
+{{Gear table|melee armour|Dharok's helm|Dharok's platebody|Dharok's platelegs|Guthan's helm|Guthan's platebody|Guthan's chainskirt|Torag's helm|Torag's platebody|Torag's platelegs|Verac's helm|Verac's brassard|Verac's plateskirt}}
+Barrows armour needs 70 Defence and wears down in combat: each piece lasts 90,000 ticks of combat in four steps (100, 75, 50, 25) and then breaks (0) until repaired. That is 15 hours at the classic 600 ms tick and {{World|duration|90000}} on this world.
+
+[[Category:Academy pages]] [[Category:Equipment]]

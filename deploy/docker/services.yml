@@ -1,0 +1,228 @@
+# The services beside the worlds, started by deploy/stack.sh as the compose project academy-services from a build's tree:
+# the wiki, the website and the viewer (the site profile: every config but a dev one); the LLM residents, the co-pilot dispatcher and a self-hosted model when config.yaml's agents and
+# model ask for them (COMPOSE_PROFILES). Environment: deploy/config.py services-env and the host's secrets.env. Nothing
+# here builds from research/: the residents, the co-pilot and the RL servers run the research half's published images
+# (academy-agents, academy-rl: `just research publish`), which deploy/stack.sh pulls.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "50m", max-file: "3"}
+
+x-agent: &agent
+  image: academy-agents   # research/agents, published (deploy/stack.sh pulls it: config.py published agents)
+  init: true
+  restart: unless-stopped
+  logging: *logging
+  extra_hosts: ["host.docker.internal:host-gateway"]   # a model on this machine (http://host.docker.internal:<port>/v1)
+  environment: &agent-env
+    WORLD: express
+    ACADEMY_AGENT_TOKEN: ${OPERATOR_TOKEN}
+    OSRS_WORLD_HOST: ${OSRS_WORLD_HOST}
+    OSRS_MCP_URL: ${OSRS_MCP_URL_EXPRESS:-}
+    OSRS_MCP_URL_EXPRESS: ${OSRS_MCP_URL_EXPRESS:-}
+    OSRS_MCP_URL_DEV: ${OSRS_MCP_URL_DEV:-}
+    OSRS_MCP_URL_BETA: ${OSRS_MCP_URL_BETA:-}
+    WIKI_URL: http://wiki:7810
+    OSRS_OWNERS: ${OSRS_OWNERS}
+    OSRS_LLM_URL: ${OSRS_LLM_URL}
+    OSRS_LLM_MODEL: ${OSRS_LLM_MODEL}
+    OSRS_LLM_KEY: ${OSRS_LLM_KEY:-none}
+    OSRS_LLM_MAX_CONCURRENCY: ${OSRS_LLM_MAX_CONCURRENCY}
+    OSRS_PLAYER_PASSWORD: ${OSRS_PLAYER_PASSWORD}
+    OSRS_PASSWORDS: ${OSRS_PASSWORDS:-}
+    OSRS_FIGHT_URL: ${OSRS_FIGHT_URL:-}
+    OSRS_WORLD_BOTS: /world-bots
+
+services:
+  wiki:
+    profiles: [site]   # the wiki, the website and the viewer: not on a dev config (config.py dev)
+    image: academy-wiki
+    build: {context: ., dockerfile: deploy/docker/Dockerfile, target: wiki, args: {ORB_URL: "${ORB_URL}", DOWNLOADS_URL: "${DOWNLOADS_URL:-}"}}
+    restart: unless-stopped
+    logging: *logging
+    ports: ["${BIND}:${WIKI_PORT}:7810"]
+    environment: {SITE_URL: "${SITE_URL:-}", SITE_NAME: "${SITE_NAME:-}"}   # a public host's name and its website (config.yaml domain)
+    volumes: ["./wiki-worlds.json:/worlds.json:ro"]   # config.yaml's worlds (deploy/config.py wiki-worlds)
+    mem_limit: 2g   # a runaway (a flood of requests) is killed here, not the host's worlds by the OOM killer
+
+  web:   # the public website (web/): landing pages, signup, downloads, the world list and the hiscores. The one service
+    # meant to face the internet (behind Caddy); it reaches the worlds on the home network and holds the signup token only
+    profiles: [site]
+    image: academy-web
+    build: {context: ., dockerfile: deploy/docker/Dockerfile, target: web}
+    mem_limit: 1g   # a runaway (a flood of requests) is killed here, not the host's worlds by the OOM killer
+    restart: unless-stopped
+    logging: *logging
+    ports: ["${BIND}:${WEB_PORT:-7850}:7850"]
+    environment: {SIGNUP_TOKEN: "${SIGNUP_TOKEN:-}", MAIL_USER: "${MAIL_USER:-}", MAIL_PASSWORD: "${MAIL_PASSWORD:-}"}   # the mail sender's SMTP credentials (config.yaml mail:)
+    volumes:
+      - ./web-config.json:/web.json:ro   # the listed worlds, links and reels (deploy/config.py web-config)
+      # the released models' files (research/rl/rs_rl/release.py), for the research page's block and /research/view (the
+      # files themselves are the TLS proxy's to serve): config.yaml web.research_dir
+      - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/research:ro
+
+  viewer:   # the 3D viewer's sets built from this tree (server/tools/viewer); the owner's review marks stay in
+    # <data_dir>/viewer; its Report button keeps a report in <data_dir>/viewer/data/reports/ for deploy/host/reports.sh viewer
+    profiles: [site]
+    image: academy-viewer
+    build: {context: ., dockerfile: deploy/docker/Dockerfile, target: viewer}
+    restart: unless-stopped
+    logging: *logging
+    ports: ["${VIEWER_BIND}:${VIEWER_PORT:-7820}:7820"]   # config.yaml viewer.bind
+    volumes:
+      - ${DATA_DIR}/viewer:/data
+
+  residents:
+    <<: *agent
+    profiles: [residents]
+    stop_grace_period: 90s
+    environment: {<<: *agent-env, WORLD: "express,dev"}
+    volumes:
+      - ${DATA_DIR}/agents/characters:/app/characters
+      - ${DATA_DIR}/agents/skills:/app/skills
+      - ${DATA_DIR}/agents/runs:/app/runs      # the trajectories: training data, never deleted
+      - ${DATA_DIR}/agents/slots:/tmp/osrs-llm-slots
+      - ./server/src/main/content/global/bots:/world-bots:ro
+
+  copilot:
+    <<: *agent
+    profiles: [copilot]
+    command: ["/app/.venv/bin/python", "-m", "agent.copilot"]
+    volumes:
+      - ${DATA_DIR}/agents/runs:/app/runs
+      - ${DATA_DIR}/agents/slots:/tmp/osrs-llm-slots
+
+  bridge:   # the worlds that run on another machine (config.yaml worlds.<w>.host) still answer at this host's address:
+    # their game, browser and agent ports forwarded (BRIDGE: "<port>=<address>:<port> ..."), for the clients, the
+    # reverse proxy's names for this host
+    profiles: [bridge]
+    image: alpine/socat@sha256:c95c67c1b4860a195bb2ea1351cb8388e1ec1bf4636633ccac7e0d19661ed5fe   # pinned
+    restart: unless-stopped
+    logging: *logging
+    network_mode: host
+    environment: {BRIDGE: "${BRIDGE:-}"}
+    entrypoint: ["sh", "-c", "for f in $$BRIDGE; do socat TCP-LISTEN:$${f%%=*},fork,reuseaddr TCP:$${f#*=} & done; wait"]
+
+  tls:   # config.yaml's `domain`: Caddy on the host's network answers 443 for the website, wiki.<domain> and each world's w<id>.play.<domain> with its
+    # own Let's Encrypt certificates (kept in <data_dir>/caddy) and hands the requests to the wiki and the worlds' agent
+    # layers on this host, the public paths only (deploy/config.py caddyfile); the names' DNS records must point here first.
+    # The downloads it serves from disk itself: the client's files a ship places and the released models'
+    profiles: [tls]
+    image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b   # pinned: a bump is a new digest here
+    restart: unless-stopped
+    logging: *logging
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR}/caddy:/data
+      - ${DATA_DIR}/web/client:/srv/client:ro   # /client/: version.json and each build's jar and zips (deploy/client_files.py)
+      - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/srv/research/files:ro   # /research/files/
+
+  # The RL services: the seat server (the RL-driven minigame bots' steps, config.yaml seats), the fight server (the Group
+  # Finder's RL members and the residents' fight tool, a world's rl_members) and the champions' wall (rl_wall). Two forms:
+  # on a GPU host that trains (`seats`, `fight`), from that host's copy of research/rl (`just research rl push`, at
+  # compile/<tree>/rl there) in the RL pool's image and environment (research/rl/pool.sh); with config.yaml's rl_image
+  # (`rlseats`, `rlfight`, `rlarena`), from the published academy-rl image (`just research publish rl`) on the CPU with the checkpoints deploy/stack.sh fetched into <data_dir>/rl-runs. Each is on each world's network
+  # by name (stack.sh connects it), where config.py points the worlds.
+  seats: &tree
+    profiles: [seats]
+    image: rlpool-train
+    restart: unless-stopped
+    # a tick's batch waits on nothing: its CPUs before the trainers' (8x the default weight), on the cores config names
+    cpu_shares: 8192
+    cpuset: "${SEATS_CPUSET:-}"
+    logging: *logging
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: all, capabilities: [gpu]}]}}}
+    working_dir: /rl
+    volumes:
+      - ${DATA_DIR}/compile/${RL_TREE:-osrs-academy}/rl:/rl
+      - rlpool-uv:/root/.cache/uv
+      - ${DATA_DIR}/rl-runs:/runs:ro
+      - ${DATA_DIR}/rl-runs/live:/live   # the play of the worlds that ask (rl_log_live), for training (rs_rl.livelog)
+    ports: ["${SEATS_BIND}:${SEATS_PORT:-7840}:7840"]   # config.yaml seats.bind
+    command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.seats --port 7840 --mem-cap-gb ${SEATS_MEM_GB:-4} --log-dir /live ${SEATS_POLICIES:-}"]
+
+  fight:   # on the CPU; worlds on another machine reach it at this host's address (config.py FIGHT_PORT), each world's
+    # operator token this host's (every machine that runs worlds holds one secrets.env), as the file /tmp/token only
+    <<: *tree
+    profiles: [fight]
+    container_name: rlfight
+    cpu_shares: 1024
+    cpuset: ""
+    deploy: {}
+    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    ports: ["${SEATS_BIND}:7830:7830"]
+    command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.fight --port 7830 --runs /runs --log-dir /live ${FIGHT_TOKENS:-}"]
+
+  rlseats: &rl   # rl_image: each a little of the CPU (the worlds win it) and at most 1 GB
+    profiles: [rl-seats]
+    image: academy-rl   # research/rl, published (deploy/stack.sh pulls it: config.py published rl)
+    container_name: rlseats
+    restart: unless-stopped
+    logging: *logging
+    cpu_shares: 256
+    mem_limit: 1g
+    volumes: ["${DATA_DIR}/rl-runs:/runs:ro"]
+    ports: ["${SEATS_BIND}:${SEATS_PORT:-7840}:7840"]   # for a world on another machine (config.yaml seats.bind)
+    command: ["sh", "-c", "exec python -m rs_rl.seats --port 7840 --runs /runs ${SEATS_POLICIES:-}"]
+
+  rlfight:
+    <<: *rl
+    profiles: [rl-fight]
+    container_name: rlfight
+    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    ports: []
+    command: ["sh", "-c", "exec python -m rs_rl.fight --port 7830 --runs /runs ${FIGHT_TOKENS:-}"]
+
+  rlarena:   # the champions' wall (config.yaml rl_wall: its world, rl_wall_run: its run folder): the one model at every
+    # place of every kit's stretch, without a ladder (the one model's tiers need no ratings); a stretch the folder's
+    # wall.json hands to another run is left to it. It writes only the folder's matches (the challenges' and the page's
+    # fights). SIGTERM logs the champions out
+    <<: *rl
+    profiles: [rl-arena]
+    container_name: rlarena
+    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    stop_grace_period: 60s
+    ports: []
+    volumes: ["${DATA_DIR}/rl-runs:/runs:ro", "${DATA_DIR}/rl-runs/${WALL_RUN:-none}:/run"]
+    command: ["sh", "-c", "exec python -m rs_rl.arena --run-dir /run --run-name ${WALL_RUN:-} --token-file /tmp/token
+      --task duel_macro_mixed --match-url ${WALL_URL:-} --reaction-delay 1 --gallery 4 --gallery-kits pure,tribrid,nh,main --match-names rl_mred rl_mblue
+      --tiers --model model --runs /runs"]
+
+  model:   # vLLM on this host's GPU (model.selfhost): Qwen4-35B-A3B NVFP4 (RadixArk's), on vLLM's Qwen4 image until a
+    # release carries it
+    profiles: [selfhost]
+    image: vllm/vllm-openai:qwen4@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286   # the build host's qwen4, pinned
+    restart: unless-stopped
+    ipc: host
+    environment: ["HF_TOKEN=${HF_TOKEN:-}"]
+    deploy: {resources: {reservations: {devices: [{driver: nvidia, count: all, capabilities: [gpu]}]}}}
+    volumes: ["${HF_CACHE:-~/.cache/huggingface}:/root/.cache/huggingface"]
+    ports: ["127.0.0.1:8001:8000"]
+    command:
+      - --model=RadixArk/Qwen4-35B-A3B-NVFP4
+      - --served-model-name=qwen4-35b-nvfp4
+      - --host=0.0.0.0
+      - --port=8000
+      - --trust-remote-code
+      - --kv-cache-dtype=fp8
+      # its share of the GPU's memory (of the RAM the worlds share, on a unified-memory machine): config.yaml model.gpu_memory
+      - --gpu-memory-utilization=${OSRS_LLM_GPU_MEMORY:-0.37}
+      - --kv-cache-memory=${OSRS_LLM_KV_BYTES:-15569256448}
+      - --max-model-len=${OSRS_LLM_MAX_LEN:-131072}
+      - --max-num-seqs=${OSRS_LLM_MAX_CONCURRENCY}
+      - --max-num-batched-tokens=8192
+      - --enable-chunked-prefill
+      - --async-scheduling
+      - --enable-prefix-caching
+      - '--speculative-config={"method":"mtp","num_speculative_tokens":3}'
+      - --reasoning-parser=qwen4
+      - --tool-call-parser=qwen4
+      - --enable-auto-tool-choice
+
+# The host's operator token for the fight servers and the wall, which drive characters through the worlds' operator-only
+# env_* tools: copied into each as the file /tmp/token (0400), never into a container's environment (docker inspect)
+secrets:
+  operator_token: {environment: OPERATOR_TOKEN}
+
+volumes:
+  rlpool-uv: {name: rlpool-uv}   # the RL pool's uv cache (research/rl/pool.sh) for the seat server; made empty where no pool ran

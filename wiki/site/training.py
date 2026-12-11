@@ -1,0 +1,273 @@
+"""{{Training sites|Mining}}, {{Training sites|Woodcutting}}, {{Training sites|Fishing}} and {{Stations|anvil}}: tables
+drawn from the knowledge store's skilling section (the engine's gathering tables, placed on the map, with the nearest
+bank, furnace or range walked by the agents' planner, the Wilderness level and aggressive monsters close by).
+
+The guides' numbers at the asking world's rates, stored as world.py formulas and filled in by serve.py: {{Training plan|Mining|1-25 Copper ore @Varrock|...}} (a row per level range),
+{{XP here|17.5}}, {{Actions to level|1|15|17.5}}, {{XP at level|50}} and {{Quest XP here|13750}} (quest and lamp rewards, paid as listed).
+"""
+
+from __future__ import annotations
+
+import html
+
+from render import tile_link, url
+from world import SKILLS, formula
+
+
+def _icon(item_id) -> str:
+    return f'<img src="/sprite/item/{item_id}.png" alt="" width="24" height="24">' if item_id else ""
+
+
+def _walk(st: dict | None) -> str:
+    """A station as one cell: its place, map link and the walk to it."""
+    if not st:
+        return "<i>none in reach</i>"
+    d = f"{st['walk']} tiles" if "walk" in st else f"~{st['tiles']} tiles <small>(straight line)</small>"
+    return f'{html.escape(st["near"])} {tile_link(st["x"], st["y"], st["z"])}<br><small>{d}</small>'
+
+
+# underground the store's "near" is the closest surface place by number, not the way in: the dungeons by their tiles
+DUNGEONS = [("Taverley Dungeon", 2810, 9660, 2970, 9860), ("Edgeville Dungeon", 3090, 9830, 3150, 9999), ("Varrock Sewers", 3150, 9850, 3300, 9920),
+            ("Asgarnian Ice Dungeon", 2980, 9530, 3080, 9600), ("Dwarven Mine", 2960, 9690, 3070, 9829), ("Brimhaven Dungeon", 2620, 9410, 2750, 9600),
+            ("Karamja Volcano", 2820, 9550, 2880, 9600), ("Lumbridge Swamp Caves", 3140, 9540, 3260, 9610), ("Legends' Guild dungeon", 2700, 9750, 2740, 9780)]
+
+
+def _place(s: dict) -> str:
+    """What a place is called: its dungeon if underground, else the surface place it is near."""
+    if s.get("underground"):
+        for name, x1, y1, x2, y2 in DUNGEONS:
+            if x1 <= s["x"] <= x2 and y1 <= s["y"] <= y2:
+                return name
+        return f'Underground, near {s["near"]}'
+    return s["near"]
+
+
+def _where(s: dict) -> str:
+    n = f' ×{s["count"]}' if s.get("count", 1) > 1 else ""
+    return f'<b>{html.escape(_place(s))}</b>{n}<br>{tile_link(s["x"], s["y"], s["z"])}'
+
+
+def _danger(s: dict, skip: str | None = None) -> str:
+    out = []
+    if s.get("wilderness"):
+        out.append(f'<span class="pill warn">Wilderness {s["wilderness"]}</span>')
+    for a in [a for a in s.get("aggressive", []) if a.get("name") and a["name"] != skip][:3]:
+        out.append(f'<span class="pill warn">{html.escape(a["name"])} {a["level"]}</span>')
+    if s.get("underground"):
+        out.append('<span class="pill quiet">underground</span>')
+    return " ".join(out) or "—"
+
+
+def _table(head: list[str], rows: list[list[str]], cls: str = "") -> str:
+    th = "".join(f"<th>{h}</th>" for h in head)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<div class="table-wrap"><table class="wikitable training {cls}"><tr>{th}</tr>{body}</table></div>'
+
+
+SHOWN = 6  # rows per table before the rest fold away
+MAX_ROWS = 40  # places per method at most, so an agent's section stays under its 5,500 characters (logs grow on 315)
+
+
+def _sites_table(sites: list[dict], extra: tuple[str, ...]) -> str:
+    names = {"furnace": "Furnace from that bank", "range": "Range from that bank", "anvil": "Anvil from that bank"}
+    head = ["Where", "Nearest bank"] + [names[k] for k in extra] + ["Danger"]
+    rows = [[_where(s), _walk(s.get("bank"))] + [_walk(s.get(k)) for k in extra] + [_danger(s)] for s in sites]
+    if not rows:
+        return "<p><i>Not placed in this world.</i></p>"
+    left = len(rows) - MAX_ROWS
+    rows = rows[:MAX_ROWS]
+    more = f"<details><summary>{len(rows) - SHOWN} more places</summary>{_table(head, rows[SHOWN:])}</details>" if len(rows) > SHOWN else ""
+    rest = f"<p><i>{left} more places, farther from a bank or less safe, are left out of this table; the page's data for agents lists them all.</i></p>" if left > 0 else ""
+    return _table(head, rows[:SHOWN]) + more + rest
+
+
+NOTE = ('<p class="tr-note">From this world\'s own data. Places are listed safest and nearest a bank first; distances are tiles '
+        'walked on the free route the agents\' planner finds (no levels, quests or coins), "straight line" where no route was found. '
+        'Danger lists the Wilderness level and monsters within 8 tiles that attack on sight.</p>')
+
+
+def training_sites(skilling: dict, skill: str) -> str:
+    """A section per method (what it gives, level and XP) with a table of its places."""
+    out = [NOTE]
+    if skill == "Fishing":
+        for m in skilling.get("Fishing", []):
+            names = ", ".join(f["item"].replace("Raw ", "") for f in m["fish"])
+            gear = f'<a href="{url(m["tool"])}">{html.escape(m["tool"])}</a>' if m.get("tool") else "nothing"
+            if m.get("bait"):
+                gear += " and " + " or ".join(f'<a href="{url(b)}">{html.escape(b)}</a>' for b in m["bait"] if b)
+            fish = "; ".join(f'{_icon(f["itemId"])}<a href="{url(f["item"])}">{html.escape(f["item"])}</a> level {f["level"]}, {formula("xp_here", f["xp"], SKILLS.index("Fishing"))} xp here' for f in m["fish"])
+            head = f'{m["option"]}: {names}'
+            out.append(f'<h3 id="{_anchor(head)}">{html.escape(head)}</h3><p class="tr-meta">Level {m["level"]} · needs {gear} · catches {fish}</p>'
+                       + _sites_table(m["sites"], ("range",)))
+    else:
+        extra = ("furnace",) if skill == "Mining" else ()
+        for m in skilling.get(skill, []):
+            out.append(f'<h3 id="{_anchor(m["item"])}">{html.escape(m["item"])}</h3>'
+                       f'<p class="tr-meta">{_icon(m["itemId"])}Level {m["level"]} · {formula("xp_here", m["xp"], SKILLS.index(skill))} xp each here · gives <a href="{url(m["item"])}">{html.escape(m["item"])}</a></p>'
+                       + _sites_table(m["sites"], extra))
+    return "".join(out)
+
+
+def _anchor(s: str) -> str:
+    return html.escape(s.replace(" ", "_"))
+
+
+STATION_CHUNK = 15  # rows per section, so an agent's section stays well under its 5,500 characters
+
+
+def stations(skilling: dict, kind: str) -> str:
+    """Every anvil, furnace or range in tables, nearest a bank first."""
+    sites = sorted(skilling.get("stations", {}).get(kind, []), key=lambda s: ("bank" not in s, s.get("bank", {}).get("walk", s.get("bank", {}).get("tiles", 999))))
+    plural = {"anvil": "Anvils", "furnace": "Furnaces", "range": "Ranges"}.get(kind, kind.capitalize())
+    out = []
+    for i in range(0, len(sites), STATION_CHUNK):
+        part = sites[i:i + STATION_CHUNK]
+        head = f"{plural} {i + 1}-{i + len(part)}" + (" (nearest a bank)" if i == 0 else "")
+        out.append(f'<h3 id="{_anchor(head)}">{html.escape(head)}</h3>'
+                   + _table(["Where", "Nearest bank", "Danger"], [[_where(s), _walk(s.get("bank")), _danger(s)] for s in part]))
+    return "".join(out)
+
+
+BANDS = [(1, 10), (11, 20), (21, 30), (31, 45), (46, 60), (61, 80), (81, 100), (101, 130), (131, 999)]
+PER_BAND = 15  # monsters per level band, most spawns first: the ones a player can train on
+
+
+def best_picks(monsters: list[dict], n: int = 3) -> str:
+    """The few of a band worth walking to: above ground, outside the Wilderness, a bank in reach, nothing else that attacks
+    on sight beside them; nearest a bank first. Empty when a band has none."""
+    good = []
+    for m in monsters:
+        s = m["sites"][0] if m["sites"] else None
+        walk = (s.get("bank") or {}).get("walk") if s else None
+        if s and walk and not s.get("underground") and not s.get("wilderness") and m["spawns"] >= 3 \
+                and not [a for a in s.get("aggressive", []) if a.get("name") and a["name"] != m["name"]]:
+            good.append((walk, m["name"], m, s))
+    if not good:
+        return ""
+    items = [f'<b>{html.escape(m["name"])}</b> (level {m["level"]}) at {html.escape(s["near"])} {tile_link(s["x"], s["y"], s["z"])}, bank {w} tiles away'
+             for w, _, m, s in sorted(good, key=lambda g: g[:2])[:n]]
+    return '<p class="tr-note"><b>Best picks</b> (above ground, outside the Wilderness, nearest a bank): ' + "; ".join(items) + ".</p>"
+
+
+def combat_training(skilling: dict, title_of: dict | None = None) -> str:
+    """A table per level band: each monster's level, hitpoints, whether it attacks on sight, what a kill is worth, and its
+    best place (safest and nearest a bank) with the walk to that bank."""
+    out = ['<p class="tr-note">From this world\'s own data: every monster a player can attack, placed on its map. Within a band, '
+           'the monsters with the most spawns are listed (the ones a player can train on), by level. Drops are ranked by what they are worth '
+           'per kill on average (shop value times drop rate; this world\'s Grand Exchange prices differ). The place is the safest '
+           'one nearest a bank; the monster\'s page lists them all.</p>']
+    for lo, hi in BANDS:
+        band = sorted((m for m in skilling.get("Combat", []) if lo <= m["level"] <= hi), key=lambda m: -m["spawns"])[:PER_BAND]
+        if not band:
+            continue
+        head = f"Monsters level {lo}-{hi}" if hi < 999 else f"Monsters level {lo} and up"
+        picks = best_picks([m for m in skilling.get("Combat", []) if lo <= m["level"] <= hi])
+        rows = []
+        for m in sorted(band, key=lambda m: (m["level"], m["name"])):
+            s = m["sites"][0] if m["sites"] else None
+            page = lambda slug, name: (title_of or {}).get(slug, name)
+            drops = ", ".join(f'<a href="{url(page(d.get("slug"), d["item"]))}">{html.escape(d["item"])}</a>' for d in m["drops"][:2]) or "—"
+            rows.append([f'<a href="{url(page(m["slug"], m["name"]))}"><b>{html.escape(m["name"])}</b></a>', str(m["level"]), str(m.get("hitpoints") or "?"),
+                         '<span class="pill warn">yes</span>' if m["aggressive"] else "no", drops,
+                         _where(s) if s else "—", _walk(s.get("bank")) if s else "—", _danger(s, m["name"]) if s else "—"])
+        out.append(f'<h3 id="{_anchor(head)}">{html.escape(head)}</h3>' + picks
+                   + _table(["Monster", "Level", "HP", "Attacks on sight", "Best drops", "Best place", "Nearest bank", "Danger"], rows, "combat"))
+    return "".join(out)
+
+
+def prayer_training(skilling: dict, title_of: dict | None = None) -> str:
+    """Bones by the Prayer XP they give when buried, each with the monsters that drop them and where those are."""
+    page = lambda slug, name: (title_of or {}).get(slug, name)
+    out = ['<p class="tr-note">From this world\'s own data: every bone the game\'s Prayer skill knows, the XP it gives when buried, and '
+           'the monsters that drop it (those that always drop it first, then the lowest level), each at its safest place nearest a bank.</p>']
+    bones = skilling.get("Prayer", [])
+    for head, part in (("Bones up to 15 xp", [b for b in bones if b["xp"] <= 15]), ("Bones over 15 xp", [b for b in bones if b["xp"] > 15])):
+        rows = []
+        for b in part:
+            ds = b["droppers"]
+            first = ds[0] if ds else None
+            rows.append([f'{_icon(b["itemId"])}<a href="{url(page(b["slug"], b["item"]))}"><b>{html.escape(b["item"])}</b></a>', formula("bone_xp", b["xp"]),
+                         (f'<a href="{url(page(first["slug"], first["name"]))}">{html.escape(first["name"])}</a> level {first["level"]}'
+                          + (' <span class="pill warn">attacks</span>' if first["aggressive"] else "")) if first else "—",
+                         _where(first["site"]) if first and first["site"] else "—",
+                         _walk(first["site"].get("bank")) if first and first["site"] else "—",
+                         ", ".join(f'<a href="{url(page(d["slug"], d["name"]))}">{html.escape(d["name"])}</a> {d["level"]}' for d in ds[1:]) or "—"])
+        if rows:
+            out.append(f'<h3 id="{_anchor(head)}">{head}</h3>' + _table(["Bone", "XP here", "Easiest source", "Where", "Nearest bank", "Also from"], rows, "combat"))
+    return "".join(out)
+
+
+def quest_xp(base: float) -> str:
+    """A quest or lamp reward as the asking world pays it, and the level it takes a skill to from level 1. Quest rewards
+    and lamps are paid as listed on the academy's worlds (Skills.getExperienceMod returns 1 while the quest-complete scroll,
+    interface 277, or a lamp's skill choice, 134, is open; Skills.addExperienceAsListed does the same for rewards given
+    in conversation: the Tourist Trap's picks, the Abyss miniquest, Wizard Elriss); world_info's quest_xp_multiplier
+    says so per world. Other experience given during a quest gets the world's rate."""
+    return f"<b>{formula('quest_xp_here', base)} xp</b>, level {formula('quest_level', base)} from level 1"
+
+
+def _method(skilling: dict, skill: str, name: str) -> tuple[dict, dict] | None:
+    """(method, what it gives) by the item's name: a rock or tree, or one fish of a fishing option."""
+    for m in skilling.get(skill, []):
+        if skill == "Fishing":
+            f = next((f for f in m["fish"] if (f["item"] or "").lower() == name.lower()), None)
+            if f and m["sites"]:
+                return m, f
+        elif m["item"].lower() == name.lower() and m["sites"]:
+            return m, m
+    return None
+
+
+def training_plan(skilling: dict, skill: str, rows: list[str]) -> str:
+    """A row per level range the page recommends ("1-15 Copper ore @Varrock"): what it gives at this world's rates, how
+    many it takes, and the place (the first whose name holds the text after @, else the safest nearest a bank)."""
+    out = []
+    for spec in rows:
+        spec, _, at = spec.partition("@")
+        rng, name = spec.strip().split(" ", 1)
+        lo, hi = (int(x) for x in rng.split("-"))
+        found = _method(skilling, skill, name.strip())
+        if not found:
+            raise ValueError(f"Training plan: no {name.strip()!r} in this world's {skill} data")
+        m, f = found
+        sites = [s for s in m["sites"] if at.strip().lower() in s["near"].lower()] or m["sites"]
+        s = sites[0]
+        what = f'{_icon(f["itemId"])}<a href="{url(f["item"])}">{html.escape(f["item"])}</a> <small>(level {f["level"]})</small>'
+        if skill == "Fishing":
+            what += f'<br><small>{html.escape(m["option"])}: {html.escape(m["tool"] or "")}{" and " + html.escape(m["bait"][0]) if m.get("bait") and m["bait"][0] else ""}</small>'
+        slot = SKILLS.index(skill)  # the skill's own rate (skill_xp)
+        out.append([f"{lo}-{hi}", what, formula("xp_here", f["xp"], slot), formula("actions_to_level", lo, hi, f["xp"], slot), _where(s), _walk(s.get("bank")), _danger(s)])
+    return _table(["Levels", "Train on", "XP each here", "How many", "Where", "Nearest bank", "Danger"], out)
+
+
+def _slot(rest: list[str]) -> list[int]:
+    """A template's optional skill name as the formulas' slot argument ([] when none): {{XP here|17.5|Mining}}."""
+    names = [a.strip().capitalize() for a in rest if a.strip()]
+    if names and names[0] not in SKILLS:
+        raise ValueError(f"no skill {names[0]!r}")
+    return [SKILLS.index(names[0])] if names else []
+
+
+def template(skilling: dict, title_of: dict | None = None):
+    """The ctx.data hook for render.Context."""
+    def data(name: str, args: list[str]) -> str | None:
+        if name == "training plan" and len(args) > 1:
+            return training_plan(skilling, args[0].strip().capitalize(), args[1:])
+        if name == "actions to level" and len(args) in (3, 4):  # a fourth: the skill, for its own rate (skill_xp)
+            return formula("actions_to_level", int(args[0]), int(args[1]), float(args[2]), *_slot(args[3:]))
+        if name == "xp here" and args:
+            return formula("xp_here", float(args[0]), *_slot(args[1:]))
+        if name == "xp at level" and args:
+            return formula("xp_at_level", int(args[0]))
+        if name == "quest xp here" and args:
+            return quest_xp(float(args[0]))
+        if name == "training sites" and args:
+            return training_sites(skilling, args[0].strip().capitalize())
+        if name == "stations" and args:
+            return stations(skilling, args[0].strip().lower())
+        if name == "combat training":
+            return combat_training(skilling, title_of)
+        if name == "prayer training":
+            return prayer_training(skilling, title_of)
+        return None
+    return data

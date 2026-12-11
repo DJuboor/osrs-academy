@@ -1,0 +1,542 @@
+{{Academy note|A step guide for this world, written from its quest code (Romeo's, Juliet's, Father Lawrence's and the Apothecary's dialogue, the cadava bushes and the two scenes) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/romeo-and-juliet",
+  "name": "Romeo & Juliet",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, every trip by travel_to (Juliet's stairs included) and every chat option as listed; the two recovery steps (lost message, lost potion) were not walked.",
+  "source": "2009scape's RomeoJuliet, RJCutscenePlugin (Romeo's dialogue and the closing cutscene), JulietDialogue and JulietCutscenePlugin, FatherLawrenceDialogue, ApothecaryDialogue and RomeoQuestPlugin (the cadava bushes); stages 0, 10, 20, 30, 40, 50, 60, 70, 100; places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 19.6 minutes with no deaths (run 20261107-082439-copilot-qfz3wz18-rs09dev-quest-romeo-juliet).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Cadava berries",
+        "id": 753,
+        "note": "picked from the cadava bushes south-east of Varrock during the quest",
+        "alt": [
+          {
+            "item": "Cadava potion",
+            "id": 756
+          }
+        ]
+      }
+    ],
+    "notes": "No levels or quests."
+  },
+  "order": [
+    "start",
+    "juliet",
+    "message",
+    "message-again",
+    "lawrence",
+    "apothecary",
+    "berries",
+    "potion",
+    "potion-again",
+    "juliet-potion",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Romeo in Varrock's central square and offer to find Juliet.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/romeo",
+        "name": "Romeo",
+        "x": 3211,
+        "y": 3425,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Perhaps I could help to find her for you?",
+        "Yes okay, I'll let her know."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "juliet",
+      "text": "Talk to Juliet upstairs in her father's house on the western edge of Varrock; she gives you a message for Romeo.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/juliet",
+        "name": "Juliet",
+        "x": 3158,
+        "y": 3425,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in Juliet's house to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3150,
+              3424,
+              3166,
+              3440,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "message",
+      "text": "Take Juliet's message to Romeo in Varrock square.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Message",
+            "id": 755
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/romeo",
+        "name": "Romeo",
+        "x": 3211,
+        "y": 3425,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Message",
+          "id": 755
+        }
+      ],
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "route": [
+        {
+          "text": "If you are upstairs in Juliet's house, climb down the staircase at 3156,3435.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3150,
+                3424,
+                3166,
+                3440,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "message-again",
+      "kind": "recovery",
+      "text": "You have lost Juliet's message: talk to Juliet for another.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Message",
+            "id": 755
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/juliet",
+        "name": "Juliet",
+        "x": 3158,
+        "y": 3425,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in Juliet's house to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3150,
+              3424,
+              3166,
+              3440,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lawrence",
+      "text": "Talk to Father Lawrence in the church in north-east Varrock.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/father-lawrence",
+        "name": "Father Lawrence",
+        "x": 3253,
+        "y": 3487,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in Juliet's house, climb down the staircase at 3156,3435.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3150,
+                3424,
+                3166,
+                3440,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "apothecary",
+      "text": "Talk to the Apothecary in south-west Varrock about the potion Father Lawrence wants.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/apothecary",
+        "name": "Apothecary",
+        "x": 3195,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "berries",
+      "text": "Pick cadava berries from a cadava bush south-east of Varrock, by the path to Varrock's south-east mine.",
+      "when": {
+        "stage": [
+          50,
+          60
+        ],
+        "lacks": [
+          {
+            "item": "Cadava berries",
+            "id": 753
+          },
+          {
+            "item": "Cadava potion",
+            "id": 756
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cadava-bush",
+        "name": "Cadava bush",
+        "x": 3268,
+        "y": 3370,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-from"
+      },
+      "note": "A bush is bare after three picks and grows back; try another nearby. Something on the road back hit a fresh account for a few points: keep your food.",
+      "route": [
+        {
+          "text": "If you are upstairs in Juliet's house, climb down the staircase at 3156,3435.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3150,
+                3424,
+                3166,
+                3440,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "potion",
+      "text": "Bring the cadava berries to the Apothecary; he makes the cadava potion.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Cadava berries",
+            "id": 753
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/apothecary",
+        "name": "Apothecary",
+        "x": 3195,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Cadava berries",
+          "id": 753
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "potion-again",
+      "kind": "recovery",
+      "text": "You have lost the cadava potion: bring cadava berries to the Apothecary for another.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Cadava berries",
+            "id": 753
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Cadava potion",
+            "id": 756
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/apothecary",
+        "name": "Apothecary",
+        "x": 3195,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Cadava berries",
+          "id": 753
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are upstairs in Juliet's house, climb down the staircase at 3156,3435.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3150,
+                3424,
+                3166,
+                3440,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "juliet-potion",
+      "text": "Take the cadava potion to Juliet; a short scene follows.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Cadava potion",
+            "id": 756
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/juliet",
+        "name": "Juliet",
+        "x": 3158,
+        "y": 3425,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Cadava potion",
+          "id": 756
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase in Juliet's house to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3150,
+              3424,
+              3166,
+              3440,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell Romeo the plan; a closing scene in the crypt finishes the quest.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/romeo",
+        "name": "Romeo",
+        "x": 3211,
+        "y": 3425,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in Juliet's house, climb down the staircase at 3156,3435.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3156,
+            "y": 3435,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3150,
+                3424,
+                3166,
+                3440,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

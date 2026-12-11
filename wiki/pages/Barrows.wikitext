@@ -1,0 +1,71 @@
+{{Academy note|The Barrows as this world's code runs it. Come for [[Barrows equipment]]: each of the six brothers' four pieces is tradeable and high-level armour and weapons (Dharok's platebody alone has +122 stab defence), and the engine gives each full set its effect. The chest also pays runes, coins and bolt racks every time. It is not a safe area: a death here is an ordinary death. The chest also gives [[Barrows totem]]s, which open [[Rise of the Six]] at the well west of the mounds.}}
+The '''Barrows''' are six burial mounds in [[Morytania]]. You dig into each mound, kill the brother who rises from his sarcophagus, then cross the tunnels to the chest in the middle.
+
+== Why play ==
+* '''Barrows equipment''': Ahrim's (Magic), Dharok's, Guthan's, Torag's and Verac's (melee) and Karil's (Ranged), four pieces each. Every chest can hold pieces of the brothers you killed that run.
+* '''Runes and coins''' on every chest: mind, chaos, death and blood runes, bolt racks, coins.
+* Rarely, a half of the crystal key or a dragon med helm.
+
+== Getting there and in ==
+'''Barrows Teleport''' in the [[Ancient Magicks]] book (Magic 83; 1 blood, 2 law and 2 soul runes; {{XP here|90}} Magic xp) lands you at 3565, 3316, just north of the mounds. Without it, walk in through [[Morytania]].
+
+The mounds are at these spots; stand within two tiles of the centre and dig with a spade (one on your toolbelt works too) to drop into the crypt:
+
+{| class="wikitable"
+! Brother !! Mound (x, y) !! Level !! Hitpoints !! Attack speed (ticks)
+|-
+| Ahrim the Blighted || 3565, 3289 || 98 || 100 || 5
+|-
+| Dharok the Wretched || 3575, 3298 || 115 || 100 || 7
+|-
+| Guthan the Infested || 3577, 3283 || 115 || 100 || 5
+|-
+| Karil the Tainted || 3565, 3276 || 98 || 100 || 4
+|-
+| Torag the Corrupted || 3553, 3283 || 115 || 100 || 5
+|-
+| Verac the Defiled || 3557, 3298 || 115 || 100 || 5
+|}
+
+== How it works ==
+# In each crypt, search the sarcophagus: the brother rises and attacks. Kill him to mark him killed for this run.
+# One random brother's sarcophagus is the entrance to the tunnels instead (it asks whether you want to go in). Leave that brother for last: he rises when you open the chest.
+# The tunnels are rooms joined by doors. Opening a door has a 1 in 15 chance of raising a brother you have not killed yet. One door needs its puzzle solved before it opens.
+# Open the chest in the middle room. If its brother is still alive he rises; kill him, then search the chest. You can loot it once per run.
+# After looting, rocks fall in the tunnels: every few ticks there is a small chance of a hit of up to 5. Leave promptly.
+
+'''Prayer drain.''' While you are in the crypts and tunnels, every 30 game ticks your Prayer drops by 8, plus 1 for each brother you have killed this run (up to 14 with all six). Bring Prayer potions if you plan to pray against the brothers.
+
+== The chest ==
+The chest rolls once for each brother killed, plus one. Each roll first has a chance of a Barrows piece: 1 in (450 − 58 × brothers killed) in the real game's terms, raised by this world's rare drop dials. With all six killed that is 1 in 102, which is 1 in {{World|rare_one_in|102}} here. A piece is always from a brother you killed, and no piece repeats in one chest. A roll that misses gives one item from the table below instead. With all six killed that is 7 rolls, so even at the real game's rates the chance of at least one piece is about 1 in 15.
+
+{| class="wikitable"
+! Item !! Amount !! Weight (of 1,012)
+|-
+| Coins || 1–777 || 380
+|-
+| Mind rune || 250–350 || 125
+|-
+| Chaos rune || 115–135 || 125
+|-
+| Death rune || 70–85 || 125
+|-
+| Blood rune || 35–45 || 125
+|-
+| Bolt rack || 35–40 || 125
+|-
+| Tooth half of a key || 1 || 3
+|-
+| Loop half of a key || 1 || 3
+|-
+| Dragon med helm || 1 || 1
+|}
+
+Kill all six every run: fewer brothers means fewer rolls and a much lower chance per roll (1 in {{World|rare_one_in|392}} here with one brother killed).
+
+== What to bring ==
+* A spade, food and Prayer potions.
+* A way to hit both kinds of brother: Ahrim casts Magic and Karil uses Ranged, the other four fight in melee.
+* Only what you are prepared to lose: a death here drops your items like anywhere else, and Barrows pieces you are wearing turn into their broken versions.
+
+[[Category:Academy pages]] [[Category:Minigames]]

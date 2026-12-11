@@ -1,0 +1,45 @@
+{{Academy note|Carry it and the bones your kills drop are crushed for their full Prayer XP, with nothing to pick up or bury. Later tiers scatter demons' ashes too, and turn it into a necklace that restores Prayer points as it crushes. You unlock it with Slayer or skilling points.}}
+The '''bonecrusher''' crushes the bones of the monsters you kill, as long as it is in your inventory, on your [[Toolbelt|Slayer belt]] (it goes on with Deposit tools once the belt is unlocked, and works there at whatever tier it has), or worn, from its necklace tier. Each bone gives the Prayer XP that burying it would.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the bonecrusher in your inventory. It is untradeable, and its tier belongs to your account.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Bonecrusher || 600 || Crushes the bones your kills drop, for their Prayer XP.
+|-
+| Ash sanctifier || 300 || Also scatters the ashes that demons drop, for Prayer XP.
+|-
+| [[Bonecrusher necklace]] || 400 || It can be worn in the amulet slot, and each bone it crushes restores Prayer points.
+|}
+
+== How it works ==
+* The bonecrusher only takes drops from your own kills. Bones lying on the ground, or bones you pick up, are left alone.
+* Every kind of bone counts, and each gives its full burying XP, scaled by the world's XP rate like any other XP.
+* '''Ash sanctifier.''' In this world demons drop plain ashes. The sanctifier scatters them for the XP of the Old School demonic ashes each demon would drop. Ashes from other monsters drop as usual.
+
+{| class="wikitable"
+! Demon !! Prayer XP per ashes (before the world rate)
+|-
+| Imp, pyrefiend || 10
+|-
+| Lesser demon, greater demon, Chronozon, Othainian, Doomion, Holthion || 25
+|-
+| Black demon, nechryael, jungle demon, K'ril Tsutsaroth's bodyguards (Tstanon Karlak, Zakl'n Gritch, Balfrug Kreeyath) || 65
+|-
+| Abyssal demon || 85
+|-
+| K'ril Tsutsaroth, tormented demon || 110
+|}
+
+== Options ==
+* '''Check''' says what it is crushing, or that it is switched off.
+* '''Activity''' switches crushing off and on. While it is off, bones drop as usual.
+* '''Wear''' works only from the necklace tier. Before that the bonecrusher refuses to be worn.
+* '''Examine''' says what it crushes at your tier.
+
+== Death ==
+The bonecrusher holds nothing, so it drops nothing on death. It is not one of the items always kept on death; it is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back at the tier you had. You must reclaim a lost bonecrusher before you can buy its next tier.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Prayer]]

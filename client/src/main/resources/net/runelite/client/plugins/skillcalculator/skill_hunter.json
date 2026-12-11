@@ -1,0 +1,290 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  },
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Crimson swift",
+   "level": 1,
+   "xp": 34.0,
+   "icon": 10088
+  },
+  {
+   "name": "Golden warbler",
+   "level": 5,
+   "xp": 48.0,
+   "icon": 10090
+  },
+  {
+   "name": "Copper longtail",
+   "level": 9,
+   "xp": 61.0,
+   "icon": 10091
+  },
+  {
+   "name": "Cerulean twitch",
+   "level": 11,
+   "xp": 64.7,
+   "icon": 10089
+  },
+  {
+   "name": "Ruby harvest",
+   "level": 15,
+   "xp": 24.0,
+   "icon": 10020
+  },
+  {
+   "name": "Baby Impling",
+   "level": 17,
+   "xp": 20.0,
+   "icon": 11238
+  },
+  {
+   "name": "Tropical wagtail",
+   "level": 19,
+   "xp": 95.2,
+   "icon": 10087
+  },
+  {
+   "name": "Young Impling",
+   "level": 22,
+   "xp": 22.0,
+   "icon": 11240
+  },
+  {
+   "name": "Wild kebbit",
+   "level": 23,
+   "xp": 128.0,
+   "icon": 10113
+  },
+  {
+   "name": "Sapphire glacialis",
+   "level": 25,
+   "xp": 34.0,
+   "icon": 10018
+  },
+  {
+   "name": "Baby gecko",
+   "level": 27,
+   "xp": 100.0,
+   "icon": 12488
+  },
+  {
+   "name": "Baby monkey",
+   "level": 27,
+   "xp": 100.0,
+   "icon": 12496
+  },
+  {
+   "name": "Baby raccoon",
+   "level": 27,
+   "xp": 100.0,
+   "icon": 12486
+  },
+  {
+   "name": "Ferret",
+   "level": 27,
+   "xp": 100.0,
+   "icon": 10092
+  },
+  {
+   "name": "Gourmet Impling",
+   "level": 28,
+   "xp": 24.0,
+   "icon": 11242
+  },
+  {
+   "name": "Baby squirrel",
+   "level": 29,
+   "xp": 152.0,
+   "icon": 12490
+  },
+  {
+   "name": "Swamp lizard",
+   "level": 29,
+   "xp": 152.0,
+   "icon": 10149
+  },
+  {
+   "name": "Spined larupia",
+   "level": 31,
+   "xp": 180.0,
+   "icon": 10095
+  },
+  {
+   "name": "Barb-tailed kebbit",
+   "level": 33,
+   "xp": 168.0,
+   "icon": 10129
+  },
+  {
+   "name": "Snowy knight",
+   "level": 35,
+   "xp": 44.0,
+   "icon": 10016
+  },
+  {
+   "name": "Earth Impling",
+   "level": 36,
+   "xp": 27.0,
+   "icon": 11244
+  },
+  {
+   "name": "Prickly kebbit",
+   "level": 37,
+   "xp": 204.0,
+   "icon": 10105
+  },
+  {
+   "name": "Wimpy bird",
+   "level": 39,
+   "xp": 167.0,
+   "icon": 11525
+  },
+  {
+   "name": "Horned graahk",
+   "level": 41,
+   "xp": 240.0,
+   "icon": 10099
+  },
+  {
+   "name": "Essence Impling",
+   "level": 42,
+   "xp": 29.0,
+   "icon": 11246
+  },
+  {
+   "name": "Spotted kebbit",
+   "level": 43,
+   "xp": 104.0,
+   "icon": 10125
+  },
+  {
+   "name": "Diseased kebbit",
+   "level": 44,
+   "xp": 200.0,
+   "icon": 12567
+  },
+  {
+   "name": "Black warlock",
+   "level": 45,
+   "xp": 54.0,
+   "icon": 10014
+  },
+  {
+   "name": "Orange salamander",
+   "level": 47,
+   "xp": 224.0,
+   "icon": 10146
+  },
+  {
+   "name": "Platypus",
+   "level": 48,
+   "xp": 150.0,
+   "icon": 12551
+  },
+  {
+   "name": "Eclectic Impling",
+   "level": 50,
+   "xp": 32.0,
+   "icon": 11248
+  },
+  {
+   "name": "Sabre-toothed kebbit",
+   "level": 51,
+   "xp": 200.0,
+   "icon": 10109
+  },
+  {
+   "name": "Chinchompa",
+   "level": 53,
+   "xp": 198.0,
+   "icon": 10033
+  },
+  {
+   "name": "Sabre-toothed kyatt",
+   "level": 55,
+   "xp": 300.0,
+   "icon": 10103
+  },
+  {
+   "name": "Dark kebbit",
+   "level": 57,
+   "xp": 132.0,
+   "icon": 10115
+  },
+  {
+   "name": "Nature Impling",
+   "level": 58,
+   "xp": 36.0,
+   "icon": 11250
+  },
+  {
+   "name": "Red salamander",
+   "level": 59,
+   "xp": 272.0,
+   "icon": 10147
+  },
+  {
+   "name": "Carnivorous chinchompa",
+   "level": 63,
+   "xp": 265.0,
+   "icon": 10034
+  },
+  {
+   "name": "Magpie Impling",
+   "level": 65,
+   "xp": 216.0,
+   "icon": 11252
+  },
+  {
+   "name": "Pawya",
+   "level": 66,
+   "xp": 400.0,
+   "icon": 12535
+  },
+  {
+   "name": "Black salamander",
+   "level": 67,
+   "xp": 304.0,
+   "icon": 10148
+  },
+  {
+   "name": "Dashing kebbit",
+   "level": 69,
+   "xp": 156.0,
+   "icon": 10127
+  },
+  {
+   "name": "Imp",
+   "level": 71,
+   "xp": 450.0,
+   "icon": 10027
+  },
+  {
+   "name": "Ninja Impling",
+   "level": 74,
+   "xp": 240.0,
+   "icon": 11254
+  },
+  {
+   "name": "Dragon impling",
+   "level": 83,
+   "xp": 300.0,
+   "icon": 11256
+  }
+ ]
+}

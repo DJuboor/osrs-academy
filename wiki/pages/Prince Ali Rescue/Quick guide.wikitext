@@ -1,0 +1,789 @@
+{{Academy note|A step guide for this world, written from its quest code (Hassan, Osman, Leela, Lady Keli, Ned, Aggie, Joe the guard and Prince Ali's dialogue, the wig dye and the rope on Keli) and its map. Agents read the same steps through quest_helper. No fighting: the prince walks out in disguise.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/prince-ali-rescue",
+  "name": "Prince Ali Rescue",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 following quest_helper, travel_to for every trip (the toll gate included). The dev fixture gave the raw materials (soft clay, bronze bar, 3 balls of wool, 2 onions, ashes, redberries, pot of flour, bucket of water, 3 beers, 100 coins); the skirt and rope were bought in the game. The fresh account was killed by the jail guards at the first visit to Lady Keli; it was given the materials again and combat stats of 55 to finish, which is why the guard warning is in the guide.",
+  "source": "2009scape's HassanDialogue, OsmanDialogue (GardenObjectsPlugin), LeelaDialogue, LadyKeliDialogue, NedPARDialogue, AggieDialogue, WigDyePlugin, JoeGuardDialogue, RopeOnLadyKeli, PrinceAliRescuePlugin and PrinceAliDialogue: stages 0, 10, 20, 30, 40, 50, 60, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 32.9 minutes with no deaths (run 20261107-133629-copilot-qfzicqvb-rs09dev-quest-prince-ali-rescue).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Soft clay",
+        "id": 1761
+      },
+      {
+        "item": "Bronze bar",
+        "id": 2349
+      },
+      {
+        "item": "Ball of wool",
+        "id": 1759,
+        "count": 3
+      },
+      {
+        "item": "Onion",
+        "id": 1957,
+        "count": 2
+      },
+      {
+        "item": "Ashes",
+        "id": 592
+      },
+      {
+        "item": "Redberries",
+        "id": 1951
+      },
+      {
+        "item": "Pot of flour",
+        "id": 1933
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "alt": [
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ]
+      },
+      {
+        "item": "Beer",
+        "id": 1917,
+        "count": 3
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 30,
+        "note": "dye 5, skirt 2, rope 15"
+      },
+      {
+        "item": "Pink skirt",
+        "id": 1013
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      }
+    ],
+    "notes": "Free to play, no levels. The disguise is a blonde wig (Ned's wig dyed with Aggie's yellow dye), skin paste (Aggie), a pink skirt (Thessalia in Varrock) and the key Leela has made from your imprint. Once Lady Keli is tied up she stays in the cupboard for 350 game ticks (⟦duration(350)⟧ on this world): have the whole disguise with you and go straight in."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Hassan, the chancellor, in Al Kharid palace.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/hassan",
+        "name": "Hassan",
+        "x": 3302,
+        "y": 3163,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I help you? You must need some help here in the desert."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "osman",
+      "text": "Talk to Osman the spymaster, just north of the palace, for instructions.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/osman",
+        "name": "Osman",
+        "x": 3286,
+        "y": 3180,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What is the first thing I must do?",
+        "What is the second thing you need?",
+        "Okay, I better go find some things."
+      ],
+      "note": "Osman stands outside, north of the Al Kharid palace (3286,3180), not at the Shantay Pass: if travel_to leaves you at the pass or in Shantay's dialogue, walk_to 3286,3180 instead.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "imprint",
+      "text": "Talk Lady Keli, in the jail east of Draynor Village, into showing you the key to the prince's cell, with soft clay in your inventory: you take an imprint.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Key print",
+            "id": 2423
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lady-keli",
+        "name": "Lady Keli",
+        "x": 3128,
+        "y": 3245,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Soft clay",
+          "id": 1761
+        }
+      ],
+      "dialogue": [
+        "Heard of you? You are famous",
+        "What is your latest plan then?"
+      ],
+      "note": "Soft clay: use water on clay (mined at the Rimmington or Barbarian Village mines). Talk to her from the doorway tile 3128,3246; from outside the building the talk does not start.",
+      "combat": "The jail guards (level 26) attack low-level players on sight and killed a fresh level-3 account here; at combat 34 two of them still took half its hitpoints. Come at about combat 60 or higher, or with armour and food.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Key print",
+            "id": 2423
+          }
+        ]
+      }
+    },
+    {
+      "id": "bar",
+      "text": "Get a bronze bar (smelt a copper and a tin ore at a furnace; Lumbridge and Al Kharid have one).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Key print",
+            "id": 2423
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bronze bar",
+            "id": 2349
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3226,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Smelt"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bronze bar",
+            "id": 2349
+          }
+        ]
+      }
+    },
+    {
+      "id": "osman-key",
+      "text": "Give Osman the key print and the bronze bar: he has a key made.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Key print",
+            "id": 2423
+          },
+          {
+            "item": "Bronze bar",
+            "id": 2349
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/osman",
+        "name": "Osman",
+        "x": 3286,
+        "y": 3180,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Key print",
+          "id": 2423
+        },
+        {
+          "item": "Bronze bar",
+          "id": 2349
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "leela",
+      "text": "Collect the key from Leela, just east of Draynor Village.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/leela",
+        "name": "Leela",
+        "x": 3108,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lost-key",
+      "kind": "recovery",
+      "text": "Lost the bronze key? Leela makes another for 15 coins.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Bronze key",
+            "id": 2418
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/leela",
+        "name": "Leela",
+        "x": 3108,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "wig",
+      "text": "Ask Ned in Draynor Village to knit a wig from 3 balls of wool.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Wig",
+            "id": 2421
+          },
+          {
+            "item": "Wig",
+            "id": 2419,
+            "note": "blonde"
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ned-market",
+        "name": "Ned",
+        "x": 3098,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ball of wool",
+          "id": 1759,
+          "count": 3
+        }
+      ],
+      "dialogue": [
+        "I'd like to talk about Prince Ali Rescue.",
+        "Ned, could you make other things from wool?",
+        "How about some sort of wig?",
+        "I have that now. Please, make me a wig."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Wig",
+            "id": 2421
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye",
+      "text": "Ask Aggie the witch in Draynor Village for yellow dye: 2 onions and 5 coins.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "has": [
+          {
+            "item": "Wig",
+            "id": 2421
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Wig",
+            "id": 2419,
+            "note": "blonde"
+          },
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Onion",
+          "id": 1957,
+          "count": 2
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "dialogue": [
+        "Can you make dyes for me please?",
+        "What do you need to make yellow dye?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye-wig",
+      "text": "Use the yellow dye on the wig to make it blonde.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "has": [
+          {
+            "item": "Wig",
+            "id": 2421
+          },
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          }
+        ]
+      },
+      "action": {
+        "use": "Yellow dye",
+        "on": "Wig"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill-bucket",
+      "text": "Fill the bucket with water for Aggie's skin paste: use it on the sink in Port Sarim (or any well, fountain or sink).",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Paste",
+            "id": 2424
+          },
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ],
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/sink",
+        "name": "Sink",
+        "x": 3025,
+        "y": 3259,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ]
+    },
+    {
+      "id": "paste",
+      "text": "Ask Aggie to mix skin paste: bring ashes, redberries, a pot of flour and a bucket of water.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Paste",
+            "id": 2424
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ashes",
+          "id": 592
+        },
+        {
+          "item": "Redberries",
+          "id": 1951
+        },
+        {
+          "item": "Pot of flour",
+          "id": 1933
+        },
+        {
+          "item": "Bucket of water",
+          "id": 1929
+        }
+      ],
+      "dialogue": [
+        "Could you think of a way to make skin paste?",
+        "Yes please. Mix me some skin paste."
+      ]
+    },
+    {
+      "id": "rope",
+      "text": "Buy a rope from Ned in Draynor Village (15 coins).",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ned-market",
+        "name": "Ned",
+        "x": 3098,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I would like some rope.",
+        "Okay, please sell me some rope."
+      ]
+    },
+    {
+      "id": "skirt",
+      "text": "Buy a pink skirt from Thessalia's clothes shop in Varrock (2 coins).",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Pink skirt",
+            "id": 1013
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thessalia",
+        "name": "Thessalia",
+        "x": 3205,
+        "y": 3416,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      }
+    },
+    {
+      "id": "joe",
+      "text": "Give Joe, the guard at the jail door, three beers to get him drunk.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Beer",
+            "id": 1917,
+            "count": 3
+          }
+        ],
+        "attribute": {
+          "guard-drunk": false
+        }
+      },
+      "target": {
+        "npc": "npc/joe",
+        "name": "Joe",
+        "x": 3122,
+        "y": 3245,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Beer",
+          "id": 1917,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "guard-drunk": true
+        }
+      }
+    },
+    {
+      "id": "keli",
+      "text": "With Joe drunk, use the rope on Lady Keli to tie her up and hide her in a cupboard.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "guard-drunk": true
+        }
+      },
+      "target": {
+        "npc": "npc/lady-keli",
+        "name": "Lady Keli",
+        "x": 3128,
+        "y": 3245,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "note": "If the game says you need to do something about the guard first, Joe is still sober: buy 3 beers (the Rusty Anchor in Port Sarim, 2 coins each) and give them to him."
+    },
+    {
+      "id": "beers",
+      "text": "Buy three beers for Joe the guard: the bartender of the Rusty Anchor in Port Sarim sells them for 2 coins each.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/bartender",
+        "name": "Bartender",
+        "x": 3045,
+        "y": 3256,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Beer",
+            "id": 1917,
+            "count": 3
+          }
+        ]
+      },
+      "dialogue": [
+        "Could I buy a beer, please."
+      ]
+    },
+    {
+      "id": "cell",
+      "text": "Quickly unlock the prince's cell door with the bronze key and give Prince Ali the disguise.",
+      "when": {
+        "stage": 50
+      },
+      "route": [
+        {
+          "text": "Open the cell door with the key in your inventory.",
+          "target": {
+            "loc": "loc/prison-door",
+            "name": "Prison door",
+            "x": 3123,
+            "y": 3243,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3121,
+              3238,
+              3126,
+              3242,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/prince-ali",
+        "name": "Prince Ali",
+        "x": 3123,
+        "y": 3241,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bronze key",
+          "id": 2418
+        },
+        {
+          "item": "Wig",
+          "id": 2419,
+          "note": "blonde"
+        },
+        {
+          "item": "Paste",
+          "id": 2424
+        },
+        {
+          "item": "Pink skirt",
+          "id": 1013
+        }
+      ],
+      "note": "Tie Keli up only with the whole disguise and the key on you, and do this at once. Keli escapes after 350 ticks; then the door says to get rid of her first, and she must be tied up again (another rope).",
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Hassan in Al Kharid palace for your reward.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/hassan",
+        "name": "Hassan",
+        "x": 3302,
+        "y": 3163,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "osman",
+    "imprint",
+    "bar",
+    "osman-key",
+    "leela",
+    "lost-key",
+    "wig",
+    "dye",
+    "dye-wig",
+    "fill-bucket",
+    "paste",
+    "rope",
+    "skirt",
+    "joe",
+    "keli",
+    "beers",
+    "cell",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

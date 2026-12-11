@@ -1,0 +1,132 @@
+The exiled [[Kalphite King]], a 2013 boss for teams, has his own hive in the desert further south.
+
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None.
+|-
+| Levels || None to enter. She has combat level 333 and two forms of 255 hitpoints each, and attacks on sight.
+|-
+| Items to enter || Two [[Rope]]s: one for the Tunnel entrance on the surface, one for the Tunnel entrance down to her chamber. Each is used up. A [[Shantay pass]] (5 coins from Shantay) to cross into the desert.
+|-
+| Prayer || 40 for Protect from Missiles, 43 for Protect from Melee, 37 for Protect from Magic.
+|}
+
+== Gear and supplies ==
+You need two attack styles: melee for the first form, Ranged or Magic for the second.
+
+{| class="wikitable"
+! Item !! Why
+|-
+| [[Verac's flail]], [[Dragon mace]] or [[Saradomin sword]] || The first form's crush defence is +10 (stab and slash +50); it takes no damage from Ranged or Magic.
+|-
+| [[Rune crossbow]] with [[Rune bolts]], or [[Karil's crossbow]] with [[Bolt rack]]s || The second form's Ranged and Magic defence is +10 (melee +100); it takes no damage from melee.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Restore 7 points plus a quarter of your Prayer level per dose.
+|-
+| [[Super antipoison(4)]] || Kalphite guardians and soldiers on the way poison you.
+|-
+| Waterskin(4) || The walk from the pass to the entrance is desert: without water, every 116 ticks you take up to 8 damage.
+|-
+| [[Slayer helmet]] || On a Kalphites task it raises your melee damage against her first form too.
+|}
+
+== Route ==
+From the Shantay chest at Shantay Pass, the nearest bank.
+# Shantay chest (object 2693) at 3308, 3120: option '''Open''' to bank. Take two ropes.
+# Shantay at 3304, 3123: option '''Buy-pass''' (5 coins), then continue the dialogue.
+# Shantay Pass at 3304, 3116: option '''Quick-pass'''. The guard takes the pass and you land on 3303, 3115.
+# Walk west to 3228, 3110 (77 tiles of desert).
+# Use a Rope on the Tunnel entrance (object 3827) at 3227, 3108. It stays open for 500 ticks.
+# Tunnel entrance at 3227, 3108: option '''Climb-down'''. You land on 3483, 9509, floor 2.
+# Walk to 3510, 9498, floor 2 (about 160 tiles through the lair). Kalphite soldiers and guardians attack on the way.
+# Use a Rope on the Tunnel entrance (object 23609) at 3509, 9497, floor 2.
+# Tunnel entrance at 3509, 9497: option '''Climb-down'''. You land on 3508, 9493 in her chamber; she starts at 3484, 9491 with guardians around her.
+
+'''Leaving.''' Rope (object 3832) at 3508, 9494: '''Climb-up''' to 3509, 9496 on floor 2. Walk back to the Rope (object 3829) at 3483, 9510: '''Climb-up''' to 3229, 3109 on the surface. A teleport works anywhere in the lair.
+
+== Private instance ==
+When you climb down the Tunnel entrance (object 23609) at 3509, 9497, the tunnel asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 50,000 coins (OSRS has no instance here, so it costs the same as the King Black Dragon's). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+Leave by the Rope (object 3832) at the tunnel's foot or by teleport, the same as in the public lair.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+She attacks every 4 ticks. Standing next to her, 4 swings in 10 are melee; otherwise, and always from range, it is Ranged or Magic, half each.
+
+{| class="wikitable"
+! Attack !! Max hit !! Who it hits !! Blocked by
+|-
+| Melee || 30 || You || Protect from Melee
+|-
+| Ranged || 27 || Every player near you || Protect from Missiles
+|-
+| Magic || 31 || You, then chains to every player around her || Protect from Magic
+|}
+
+Her Ranged accuracy comes from a Ranged level of 1,000, so it almost never misses. The guardians in the chamber are level 141, hit up to 12 and poison.
+
+'''Her protection.'''
+{| class="wikitable"
+! Form !! Takes damage from !! Weakest defence
+|-
+| First (beetle) || Melee only || Crush (+10)
+|-
+| Second (wasp) || Ranged and Magic only || Ranged and Magic (+10)
+|}
+
+When the first form dies it drops nothing and turns into the second in place; the drop comes from the second.
+
+== Drops worth having ==
+Every roll is per kill of the second form. She also rolls the rare drop table and hard clue scrolls. The rarest drops are given at this world's rare drop dials; the [[Dragon pickaxe]] and the head are an extra roll on top of her main drop.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| [[Dragon pickaxe]] || 1 || 1 in {{World|rare_one_in|400}}
+|-
+| [[Dragon chainbody]] || 1 || 1 in {{World|rare_one_in|256}}
+|-
+| [[Dragon 2h sword]] || 1 || 1 in {{World|rare_one_in|256}}
+|-
+| [[Kq head]] || 1 || 1 in {{World|rare_one_in|256}}
+|-
+| [[Rune 2h sword]] || 1 || 1 in 34
+|-
+| [[Rune chainbody]] || 1 || 1 in 17
+|-
+| [[Rune battleaxe]] || 1 || 1 in 34
+|-
+| [[Rune warhammer]] || 1 || 1 in 34
+|-
+| [[Rune sq shield]] || 1 || 1 in 34
+|-
+| [[Lava battlestaff]] || 1 || 1 in 34
+|-
+| [[Rune axe]] || 1 || 1 in 17
+|-
+| [[Nature rune]] || 75 || 1 in 11
+|-
+| [[Blood rune]] || 50 || 1 in 17
+|-
+| [[Rune arrow]] || 100 || 1 in 17
+|-
+| [[Blue charm]] || 6 || 1 in 12
+|-
+| [[Crimson charm]] || 6 || 1 in 17
+|}
+The [[Dragon pickaxe]] is the best pickaxe in this world (Mining 61 to mine, Attack 60 to wield) and can be traded.
+
+== Strategy ==
+Fight the first form in melee with Protect from Missiles on: her Ranged rarely misses and hits everyone near you, so it is the attack to stop. Switch to your Ranged or Magic gear the moment she changes; melee does nothing to the second form. Kalphite guardians (level 141, 170 hitpoints) respawn 65 ticks after they die.
+
+Her Magic chains from player to player, so in a group each player needs Protect from Magic for that hit. The chamber is multi-way combat.
+
+[[Category:Academy pages]] [[Category:Bosses]]

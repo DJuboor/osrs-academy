@@ -1,0 +1,1903 @@
+{{Academy note|A step guide for this world, written from its quest code: the regent's investigation on both islands, the dungeon under Miscellania, the AMCE lift, the burnt diary's five fires, the Rellekka teenagers and the Giant Sea Snake.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/royal-trouble",
+  "name": "Royal Trouble",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Royal Trouble (RoyalTrouble, RoyalTroubleListeners, RoyalTroubleDialogues, RoyalTroubleCutscenes, RoyalTroubleLair), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Throne of Miscellania, 40 Agility and 40 Slayer (boosts count). The Giant Sea Snake (level 149, 100 hitpoints) bites and spits poison; antipoison helps. Bring 5 coal or mine it in the lift room with the dungeon's pickaxe.",
+    "quests": [
+      "Throne of Miscellania"
+    ],
+    "skills": {
+      "Agility": 40,
+      "Slayer": 40
+    },
+    "items": [
+      {
+        "item": "Coal",
+        "id": 453,
+        "count": 5
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Advisor Ghrim on the first floor of Miscellania castle (fairy ring CIP) and agree to sort out the quarrel.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/advisor-ghrim",
+        "name": "Advisor Ghrim",
+        "x": 2501,
+        "y": 3858,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What am I meant to be doing again?",
+        "Has anything been happening in the kingdom recently?",
+        "Yes.",
+        "Very well, I'll sort it out."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "heirs",
+      "text": "Talk to your partner (Princess Astrid in the north room, or Prince Brand in the south room, beside the throne room) and watch the throne room scene.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/prince-brand",
+        "name": "Prince Brand",
+        "x": 2502,
+        "y": 3852,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Either heir starts the scene; Princess Astrid stands at 2502,3868,1.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "vargas",
+      "text": "Talk to King Vargas in the throne room.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 0
+        }
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Right away, your Majesty."
+      ],
+      "expect": {
+        "varbit": {
+          "2141": 10,
+          "2143": 0
+        }
+      }
+    },
+    {
+      "id": "gunnhild",
+      "text": "Ask Gardener Gunnhild by the flax patch outside the castle entrance about the tithes.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 10,
+          "2143": 0
+        }
+      },
+      "target": {
+        "npc": "npc/gardener-gunnhild",
+        "name": "Gardener Gunnhild",
+        "x": 2527,
+        "y": 3855,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Lumberjack Leif or Miner Magnus will do as well.",
+      "expect": {
+        "varbit": {
+          "2142": 0,
+          "2143": 1
+        }
+      }
+    },
+    {
+      "id": "sigrid",
+      "text": "Sail to Etceteria and talk to Queen Sigrid on the first floor of her castle.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2142": 0,
+          "2143": 1
+        }
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course, it's my duty."
+      ],
+      "expect": {
+        "varbit": {
+          "2142": 10,
+          "2144": 0
+        }
+      }
+    },
+    {
+      "id": "matilda",
+      "text": "Talk to Matilda in the south of Etceteria's castle grounds.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2142": 10,
+          "2144": 0
+        }
+      },
+      "target": {
+        "name": "Matilda",
+        "x": 2603,
+        "y": 3871,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Helga, Ashild, Moldof or Arnor will do as well.",
+      "expect": {
+        "varbit": {
+          "2144": 1
+        }
+      }
+    },
+    {
+      "id": "sigrid-2",
+      "text": "Return to Queen Sigrid.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2142": 10,
+          "2144": 1
+        }
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I suppose so..."
+      ],
+      "expect": {
+        "varbit": {
+          "2141": 10,
+          "2142": 20
+        }
+      }
+    },
+    {
+      "id": "vargas-2",
+      "text": "Return to King Vargas. Bank at Etceteria first: bring 5 coal (or a free hand for the pickaxe below), antipoison, and food.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 10,
+          "2142": 20
+        }
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2141": 20
+        }
+      }
+    },
+    {
+      "id": "ghrim-2",
+      "text": "Ask Advisor Ghrim who the soldiers could be.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 20
+        }
+      },
+      "target": {
+        "npc": "npc/advisor-ghrim",
+        "name": "Advisor Ghrim",
+        "x": 2501,
+        "y": 3858,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "King Vargas asked me to talk to you."
+      ],
+      "expect": {
+        "varbit": {
+          "2141": 30
+        }
+      }
+    },
+    {
+      "id": "sailor",
+      "text": "Talk to the Sailor at the Miscellania docks.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 30
+        }
+      },
+      "target": {
+        "npc": "npc/sailor",
+        "name": "Sailor",
+        "x": 2581,
+        "y": 3847,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a sailor..."
+      ],
+      "expect": {
+        "varbit": {
+          "2141": 40
+        }
+      }
+    },
+    {
+      "id": "scroll",
+      "text": "Return to King Vargas with a free inventory slot for his scroll.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 40
+        }
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "/save:royal:guard-ok": false
+        },
+        "varbit": {
+          "2141": 50
+        }
+      }
+    },
+    {
+      "id": "guard",
+      "text": "Talk to the guard by the ladder in the courtyard along the castle's south wall and show him the scroll.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 50
+        },
+        "attribute": {
+          "/save:royal:guard-ok": false
+        }
+      },
+      "target": {
+        "npc": "npc/guard-344",
+        "name": "Guard",
+        "x": 2509,
+        "y": 3848,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Scroll",
+          "id": 7968
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:royal:guard-ok": true
+        }
+      }
+    },
+    {
+      "id": "ladder",
+      "text": "Climb down the ladder into the dungeon. The guard keeps the scroll.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 50
+        },
+        "attribute": {
+          "/save:royal:guard-ok": true
+        }
+      },
+      "target": {
+        "loc": "loc/ladder-climb-down",
+        "name": "Ladder",
+        "x": 2509,
+        "y": 3846,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "varbit": {
+          "2141": [
+            60,
+            70
+          ]
+        }
+      }
+    },
+    {
+      "id": "donal",
+      "text": "Talk to Donal in the pub of the underground village; he gives you a mining prop.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            60,
+            70
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/donal",
+        "name": "Donal",
+        "x": 2529,
+        "y": 10256,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course. Dealing with monsters is what I do best!"
+      ],
+      "expect": {
+        "varbit": {
+          "2141": 80,
+          "2156": [
+            0,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "pickaxe",
+      "text": "If you brought no coal, take a pickaxe from the rocks beside the dwarves north of the village; the coal rocks are inside the lift room.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2156": [
+            0,
+            4
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Coal",
+            "id": 453
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/rocks-miscellania",
+        "name": "Rocks",
+        "x": 2506,
+        "y": 10279,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-axe"
+      },
+      "note": "Skip this if you carry 5 coal.",
+      "expect": {
+        "varbit": {
+          "2145": 0
+        }
+      }
+    },
+    {
+      "id": "prop",
+      "text": "Use the mining prop on the crevice in the north-west corner of the dungeon.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2145": 0
+        }
+      },
+      "target": {
+        "loc": "loc/crevice",
+        "name": "Crevice",
+        "x": 2505,
+        "y": 10281,
+        "z": 0
+      },
+      "action": {
+        "use": "Mining prop"
+      },
+      "items": [
+        {
+          "item": "Mining prop",
+          "id": 7958
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2145": 1,
+          "2146": [
+            0,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "id": "crevice",
+      "text": "Squeeze through the propped crevice into the lift room.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2145": 1,
+          "2146": [
+            0,
+            6
+          ]
+        },
+        "not": {
+          "area": [
+            2501,
+            10282,
+            2509,
+            10291,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crevice",
+        "name": "Crevice",
+        "x": 2505,
+        "y": 10281,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "expect": {
+        "varbit": {
+          "2146": 0
+        }
+      }
+    },
+    {
+      "id": "pulley-1-take",
+      "text": "Take a pulley beam from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 0
+        },
+        "lacks": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-pulley-beam",
+        "name": "Crate",
+        "x": 2504,
+        "y": 10285,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-pulley-beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      }
+    },
+    {
+      "id": "pulley-1",
+      "text": "Take a pulley beam from the crate and use it on the broken scaffold.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 0
+        }
+      },
+      "target": {
+        "name": "Broken Scaffold",
+        "x": 2508,
+        "y": 10286,
+        "z": 0
+      },
+      "action": {
+        "use": "Pulley beam"
+      },
+      "items": [
+        {
+          "item": "Pulley beam",
+          "id": 7969
+        }
+      ],
+      "note": "Crates: pulley beams 2504,10285; beams 2504,10284; rope 2506,10289.",
+      "expect": {
+        "varbit": {
+          "2146": 1
+        }
+      }
+    },
+    {
+      "id": "top-beam-pulley",
+      "text": "Take a pulley beam from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 1
+        },
+        "lacks": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          },
+          {
+            "item": "Long pulley beam",
+            "id": 7970
+          },
+          {
+            "item": "Longer pulley beam",
+            "id": 7971
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-pulley-beam",
+        "name": "Crate",
+        "x": 2504,
+        "y": 10285,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-pulley-beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-beam-join-1",
+      "text": "Use a beam on the pulley beam: a long pulley beam.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 1
+        },
+        "has": [
+          {
+            "item": "Beam",
+            "id": 7973
+          },
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      },
+      "action": {
+        "use": "Beam",
+        "on": "Pulley beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Long pulley beam",
+            "id": 7970
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-beam-join-2",
+      "text": "Use a beam on the long pulley beam: a longer pulley beam.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 1
+        },
+        "has": [
+          {
+            "item": "Beam",
+            "id": 7973
+          },
+          {
+            "item": "Long pulley beam",
+            "id": 7970
+          }
+        ]
+      },
+      "action": {
+        "use": "Beam",
+        "on": "Long pulley beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Longer pulley beam",
+            "id": 7971
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-beam-beam",
+      "text": "Take a beam from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 1
+        },
+        "lacks": [
+          {
+            "item": "Beam",
+            "id": 7973
+          },
+          {
+            "item": "Longer pulley beam",
+            "id": 7971
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-beam",
+        "name": "Crate",
+        "x": 2504,
+        "y": 10284,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Beam",
+            "id": 7973
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-beam",
+      "text": "Take two beams and a pulley beam; use a beam on the pulley beam, then the other beam on the long pulley beam, and use the longer pulley beam on the scaffold.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 1
+        }
+      },
+      "target": {
+        "name": "Scaffold",
+        "x": 2508,
+        "y": 10286,
+        "z": 0
+      },
+      "action": {
+        "use": "Longer pulley beam"
+      },
+      "items": [
+        {
+          "item": "Longer pulley beam",
+          "id": 7971
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2146": 2
+        }
+      }
+    },
+    {
+      "id": "pulley-2-take",
+      "text": "Take another pulley beam from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 2
+        },
+        "lacks": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-pulley-beam",
+        "name": "Crate",
+        "x": 2504,
+        "y": 10285,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-pulley-beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pulley beam",
+            "id": 7969
+          }
+        ]
+      }
+    },
+    {
+      "id": "pulley-2",
+      "text": "Take another pulley beam and use it on the scaffold.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 2
+        }
+      },
+      "target": {
+        "name": "Scaffold",
+        "x": 2508,
+        "y": 10286,
+        "z": 0
+      },
+      "action": {
+        "use": "Pulley beam"
+      },
+      "items": [
+        {
+          "item": "Pulley beam",
+          "id": 7969
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2146": 3
+        }
+      }
+    },
+    {
+      "id": "rope-lift-take",
+      "text": "Take a rope from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 3
+        },
+        "lacks": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-rope",
+        "name": "Crate",
+        "x": 2506,
+        "y": 10289,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-rope"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      }
+    },
+    {
+      "id": "rope-lift",
+      "text": "Take a rope from the crate and use it on the scaffold.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 3
+        }
+      },
+      "target": {
+        "name": "Scaffold",
+        "x": 2508,
+        "y": 10286,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2146": 4
+        }
+      }
+    },
+    {
+      "id": "platform-take",
+      "text": "Take a beam from the crate.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 4
+        },
+        "lacks": [
+          {
+            "item": "Beam",
+            "id": 7973
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-beam",
+        "name": "Crate",
+        "x": 2504,
+        "y": 10284,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-beam"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Beam",
+            "id": 7973
+          }
+        ]
+      }
+    },
+    {
+      "id": "platform",
+      "text": "Take a beam and use it on the platform.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 4
+        }
+      },
+      "target": {
+        "loc": "loc/platform-miscellania",
+        "name": "Platform",
+        "x": 2508,
+        "y": 10288,
+        "z": 0
+      },
+      "action": {
+        "use": "Beam"
+      },
+      "items": [
+        {
+          "item": "Beam",
+          "id": 7973
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2146": 5
+        }
+      }
+    },
+    {
+      "id": "engine-take",
+      "text": "Pick up the engine lying in the room.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 5
+        },
+        "lacks": [
+          {
+            "item": "Engine",
+            "id": 7967
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/engine",
+        "name": "Engine",
+        "x": 2504,
+        "y": 10287,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Engine",
+            "id": 7967
+          }
+        ]
+      }
+    },
+    {
+      "id": "engine",
+      "text": "Pick up the engine lying in the room (the lift manual beside the rope crate explains the lift) and use it on the engine platform.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 5
+        }
+      },
+      "target": {
+        "name": "Engine Platform",
+        "x": 2508,
+        "y": 10287,
+        "z": 0
+      },
+      "action": {
+        "use": "Engine"
+      },
+      "items": [
+        {
+          "item": "Engine",
+          "id": 7967
+        }
+      ],
+      "note": "The engine lies at 2504,10287. Coal can go into the engine before or after it is placed.",
+      "expect": {
+        "varbit": {
+          "2146": 6
+        }
+      }
+    },
+    {
+      "id": "coal",
+      "text": "Put coal into the engine, one at a time, until it holds five.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 6
+        }
+      },
+      "target": {
+        "name": "Lift Engine",
+        "x": 2508,
+        "y": 10287,
+        "z": 0
+      },
+      "action": {
+        "use": "Coal"
+      },
+      "items": [
+        {
+          "item": "Coal",
+          "id": 453,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2146": 7,
+          "2147": 0
+        }
+      },
+      "repeat": 6
+    },
+    {
+      "id": "rope-2",
+      "text": "Take another rope from the crate for the cave beyond.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 7,
+          "2147": 0
+        },
+        "lacks": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-take-rope",
+        "name": "Crate",
+        "x": 2506,
+        "y": 10289,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-rope"
+      }
+    },
+    {
+      "id": "lift-up",
+      "text": "Use the lift.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2146": 7,
+          "2147": 0
+        }
+      },
+      "target": {
+        "loc": "loc/platform-miscellania",
+        "name": "Platform",
+        "x": 2508,
+        "y": 10288,
+        "z": 0
+      },
+      "action": {
+        "option": "Use-lift"
+      },
+      "expect": {
+        "area": [
+          2508,
+          10282,
+          2512,
+          10293,
+          1
+        ]
+      }
+    },
+    {
+      "id": "plank",
+      "text": "Pick up the plank at the top of the lift.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2147": 0
+        },
+        "area": [
+          2508,
+          10282,
+          2512,
+          10293,
+          1
+        ],
+        "lacks": [
+          {
+            "item": "Plank",
+            "id": 960
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/plank",
+        "name": "Plank",
+        "x": 2509,
+        "y": 10290,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "tunnel",
+      "text": "Enter the small tunnel; beams with pulleys are thrown away on the way through.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2147": 0
+        },
+        "area": [
+          2508,
+          10282,
+          2512,
+          10293,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/tunnel",
+        "name": "Tunnel",
+        "x": 2511,
+        "y": 10287,
+        "z": 1
+      },
+      "action": {
+        "option": "Enter"
+      }
+    },
+    {
+      "id": "rope-rock",
+      "text": "Run east and use your rope on the rock formation over the water.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 80,
+          "2147": 0
+        }
+      },
+      "target": {
+        "loc": "loc/ropeswing",
+        "name": "Rock",
+        "x": 2539,
+        "y": 10299,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2147": 1,
+          "2148": 0
+        },
+        "area": [
+          2509,
+          10289,
+          2538,
+          10302,
+          0
+        ]
+      }
+    },
+    {
+      "id": "swing",
+      "text": "Swing across the water on the rope.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2147": 1,
+          "2148": 0
+        },
+        "area": [
+          2509,
+          10289,
+          2538,
+          10302,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ropeswing",
+        "name": "Ropeswing",
+        "x": 2539,
+        "y": 10299,
+        "z": 0
+      },
+      "action": {
+        "option": "Swing-on"
+      }
+    },
+    {
+      "id": "fire-1",
+      "text": "Search the fire remains.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2148": 0
+        }
+      },
+      "target": {
+        "loc": "loc/fire-remains",
+        "name": "Fire remains",
+        "x": 2555,
+        "y": 10295,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The first fire holds Armod's diary.",
+      "expect": {
+        "varbit": {
+          "2148": 1
+        }
+      }
+    },
+    {
+      "id": "fire-2",
+      "text": "Search the fire remains further along the path.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2148": 1
+        }
+      },
+      "target": {
+        "loc": "loc/fire-remains",
+        "name": "Fire remains",
+        "x": 2534,
+        "y": 10281,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "West over the slippery rocks: use the plank on each of the four rocks (2548,10288; 2545,10287; 2542,10287; 2539,10286). Stepping on them costs 8 hitpoints every two ticks.",
+      "expect": {
+        "varbit": {
+          "2148": 2
+        }
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "note": "laid across each of the four slippery rocks"
+        }
+      ],
+      "route": [
+        {
+          "text": "Use the plank on the first slippery rock to cross it.",
+          "target": {
+            "loc": "loc/rocks-look-at",
+            "name": "Rocks",
+            "x": 2548,
+            "y": 10288,
+            "z": 0
+          },
+          "action": {
+            "use": "Plank"
+          },
+          "done": {
+            "area": [
+              2530,
+              10275,
+              2547,
+              10292,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the plank on the second slippery rock to cross it.",
+          "target": {
+            "loc": "loc/rocks-look-at",
+            "name": "Rocks",
+            "x": 2545,
+            "y": 10287,
+            "z": 0
+          },
+          "action": {
+            "use": "Plank"
+          },
+          "done": {
+            "area": [
+              2530,
+              10275,
+              2544,
+              10292,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the plank on the third slippery rock to cross it.",
+          "target": {
+            "loc": "loc/rocks-look-at",
+            "name": "Rocks",
+            "x": 2542,
+            "y": 10287,
+            "z": 0
+          },
+          "action": {
+            "use": "Plank"
+          },
+          "done": {
+            "area": [
+              2530,
+              10275,
+              2541,
+              10292,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the plank on the fourth slippery rock to cross it.",
+          "target": {
+            "loc": "loc/rocks-look-at",
+            "name": "Rocks",
+            "x": 2539,
+            "y": 10286,
+            "z": 0
+          },
+          "action": {
+            "use": "Plank"
+          },
+          "done": {
+            "area": [
+              2530,
+              10275,
+              2538,
+              10292,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fire-3",
+      "text": "Search the fire remains further along the path.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2148": 2
+        }
+      },
+      "target": {
+        "loc": "loc/fire-remains",
+        "name": "Fire remains",
+        "x": 2555,
+        "y": 10279,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "2148": 3
+        }
+      }
+    },
+    {
+      "id": "fire-4",
+      "text": "Search the fire remains further along the path.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2148": 3
+        }
+      },
+      "target": {
+        "loc": "loc/fire-remains",
+        "name": "Fire remains",
+        "x": 2548,
+        "y": 10261,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Past the steam vents: never step on a vent (9 damage a tick).",
+      "expect": {
+        "varbit": {
+          "2148": 4
+        }
+      }
+    },
+    {
+      "id": "fire-5",
+      "text": "Search the fire remains further along the path.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2148": 4
+        }
+      },
+      "target": {
+        "name": "Fire remains",
+        "x": 2573,
+        "y": 10246,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Rocks fall from the cliffs on the way: keep moving.",
+      "expect": {
+        "varbit": {
+          "2148": 5,
+          "2153": 0
+        }
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the burnt diary to the end.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2148": 5,
+          "2153": 0
+        }
+      },
+      "action": {
+        "option": "Read",
+        "item": "Burnt diary"
+      },
+      "items": [
+        {
+          "item": "Burnt diary",
+          "id": 7965
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2153": 1
+        }
+      }
+    },
+    {
+      "id": "kids",
+      "text": "Squeeze through the crevice at the end of the path and watch the scene.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": [
+            80,
+            90
+          ],
+          "2153": 1
+        }
+      },
+      "target": {
+        "name": "Crevice",
+        "x": 2585,
+        "y": 10260,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "expect": {
+        "varbit": {
+          "2141": 100
+        }
+      }
+    },
+    {
+      "id": "armod",
+      "text": "Talk to Armod (or any of the five).",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 100
+        }
+      },
+      "target": {
+        "npc": "npc/armod",
+        "name": "Armod",
+        "x": 2572,
+        "y": 10277,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2141": 110
+        }
+      }
+    },
+    {
+      "id": "lair",
+      "text": "Follow the passage past the sea snakes to the crevice in the east and squeeze into the Giant Sea Snake's lair.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 110
+        },
+        "not": {
+          "area": [
+            2608,
+            10272,
+            2622,
+            10290
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crevice",
+        "name": "Crevice",
+        "x": 2617,
+        "y": 10272,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "note": "Bring antipoison: its bite and spit poison from 9. It spits from range and bites up close; a death in the lair is safe."
+    },
+    {
+      "id": "snake",
+      "text": "Kill the Giant Sea Snake.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 110
+        }
+      },
+      "target": {
+        "name": "Giant Sea Snake",
+        "x": 2615,
+        "y": 10280,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "varbit": {
+          "2141": 120
+        },
+        "area": [
+          2560,
+          10240,
+          2623,
+          10303
+        ]
+      }
+    },
+    {
+      "id": "box",
+      "text": "Pick up the heavy box the snake dropped.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 120
+        },
+        "lacks": [
+          {
+            "item": "Heavy box",
+            "id": 7959
+          }
+        ],
+        "area": [
+          2560,
+          10240,
+          2623,
+          10303
+        ]
+      },
+      "target": {
+        "obj": "item/heavy-box",
+        "name": "Heavy box",
+        "x": 2615,
+        "y": 10280,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Lost it? The guard by the hole on Etceteria has it."
+    },
+    {
+      "id": "leave",
+      "text": "Squeeze back out of the lair.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 120
+        }
+      },
+      "target": {
+        "name": "Crevice",
+        "x": 2617,
+        "y": 10273,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Squeeze-through"
+      },
+      "expect": {
+        "area": [
+          2600,
+          10240,
+          2625,
+          10271,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rope-up",
+      "text": "Climb up the rope the guard has thrown down: it comes out beside Queen Sigrid's castle.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 120,
+          "2142": 20
+        },
+        "area": [
+          2494,
+          10240,
+          2625,
+          10304
+        ]
+      },
+      "target": {
+        "loc": "loc/exit",
+        "name": "Exit",
+        "x": 2618,
+        "y": 10265,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "varbit": {
+          "2142": [
+            20,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigrid-box",
+      "text": "Give Queen Sigrid the heavy box; take her letter and 20,000 coins (two free slots).",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2141": 120,
+          "2142": [
+            20,
+            30
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Heavy box",
+          "id": 7959
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2142": 40
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give King Vargas Sigrid's letter.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "2142": 40
+        }
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Letter",
+          "id": 7966
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "heirs",
+    "vargas",
+    "gunnhild",
+    "sigrid",
+    "matilda",
+    "sigrid-2",
+    "vargas-2",
+    "ghrim-2",
+    "sailor",
+    "scroll",
+    "guard",
+    "ladder",
+    "donal",
+    "pickaxe",
+    "prop",
+    "crevice",
+    "pulley-1-take",
+    "pulley-1",
+    "top-beam-pulley",
+    "top-beam-join-1",
+    "top-beam-join-2",
+    "top-beam-beam",
+    "top-beam",
+    "pulley-2-take",
+    "pulley-2",
+    "rope-lift-take",
+    "rope-lift",
+    "platform-take",
+    "platform",
+    "engine-take",
+    "engine",
+    "coal",
+    "rope-2",
+    "lift-up",
+    "plank",
+    "tunnel",
+    "rope-rock",
+    "swing",
+    "fire-1",
+    "fire-2",
+    "fire-3",
+    "fire-4",
+    "fire-5",
+    "read",
+    "kids",
+    "armod",
+    "lair",
+    "snake",
+    "box",
+    "leave",
+    "rope-up",
+    "sigrid-box",
+    "finish"
+  ],
+  "differences": "Matches the 2006 quest."
+}
+</questhelper>
+
+[[Category:Quick guides]]

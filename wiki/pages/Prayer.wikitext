@@ -1,0 +1,556 @@
+{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: its fungal magi drop [[accursed ashes]], scattered for Prayer (below, under Burying bones), and December 2009's [[Ancient Curses]], a second prayer book of twenty curses up to Turmoil at 95, from [[The Temple at Senntisten]]. The 2009 article follows; for this world's rates see [[Prayer training]].}}
+{{topright|[[Image:Prayer.gif|Prayer]]}}
+
+[[Image:Prayer_Detail.PNG|left|A detailed image of the prayer icon.]]
+'''Prayer''' is a [[skill]] that allows players to use prayers to their advantage in [[combat]]. It is currently the slowest skill to raise on the free world, however its benefits in combat can be exceedingly prosperous, especially amongst members. Prayer is much faster to raise on member servers, given the right resources. {{Skill minimum rank|Prayer}} 12 combat levels can also be achieved from '''Prayer''' (1 - 99).
+[[Image:Prayerlist2.PNG|frame|right|A picture of a completed prayer book.]]
+
+==History==
+Prayer was called Necromancy in the extremely early stages of ''RuneScape'', also known as [[Runescape Classic]],  and was the last of the original skills in which players were able to reach the maximum skill level of 99.  Prayer is also unique in that it was the first skill in which experience could be gained long before any use of the skill was released, similar to [[Construction|Carpentry]] and [[Crafting|Tailoring]].  Before any of the "Prayers" were made available, players could gain Prayer levels through burying bones and completing [[The Restless Ghost]].
+
+==Overview==
+[[Image:Praying.gif|frame|right|A player praying at an altar.]]
+Increasing a player's prayer level is done through various uses of [[bones]], with [[Non-members]] limited to burying them, though [[members]] have other options that are faster, such as using bones on a [[Gilded altar]].
+
+Similar to [[magic]], prayer has its own "spells." To use a prayer spell, players can click on the prayer menu, to the right of the equipment menu. Prayer spells available for use are highlighted, while prayers unavailable are dark. When a player clicks on a spell, a circle will appear around it, indicating that they are using it.   For some prayers, such as [[Protect from melee]], the prayer is indicated by a small icon above the players head.
+
+Using a prayer spell drains the player's prayer points; use of prayers is therefore temporary. To increase the time, players simply have to increase their prayer level (or equip items that add prayer bonuses, which reduces the drain rate of all prayers). Once the player's prayer points reach zero, all prayers will deactivate and they will not be able to use another prayer until they recharge their prayer points. To recharge, players must pray at an [[altar]]. Drinking [[prayer potion]]s can also restore prayer points. If a [[Holy wrench]] is in a player's inventory, an additional 1-2 prayer points is added when drinking a prayer potion.
+
+Prayers are excellent in [[combat]] because they give players certain advantages. For example, some prayers improve a player's [[combat]] skills, while others can protect them from damage, and others can damage opponents.
+
+Players with level 70 or greater Prayer may also bless the [[Gravestone|gravestones]] of others, sacrificing prayer points to increase the stones' lifespans.
+
+==Prayer bonus==
+[[Image:Prayer_level_use.png|frame|right|This prayer level is drained 34 points.]]
+To the right of the [[inventory]] menu is the equipment menu. Here, players can see their bonuses. These bonuses give players advantages and disadvantages in combat.
+
+Players have a prayer bonus. The higher the prayer bonus is, the slower the player's prayer points will drain, when using a prayer.
+
+Each point of prayer bonus slows the drain rate by 3⅓% of the prayer(s) rate. A general formula for a prayer's drain rate with a given prayer bonus is:
+
+''modified drain rate = prayer drain rate × (1 + (3⅓% × prayer bonus))''
+
+Where the drain rates are the number of seconds per point (i.e. 1 point per ''x'' seconds). 
+
+For example, if a player uses Protect from melee with a prayer bonus of 0, their prayer points will drain at a rate of 1 point every 3 seconds. If that player then equips armour giving a prayer bonus of +15, the drain rate of protect from melee is slowed by 3⅓%×15=50%, so the drain rate becomes 3×(1+50%)=4.5, that is 1 point per 4.5 seconds.
+
+A prayer bonus of +30 halves the drain rate of prayers - i.e. prayer points will last twice as long.
+
+To have a prayer bonus, players have to wear certain types of [[armour]], clothing, [[weapons]], and [[jewellery]]. See [[Prayer#Equipment|the Equipment section]] for more information.
+
+==Prayers==
+[[Image:Prayers_Above_Head.gif|right|frame|A player demonstrating overhead prayers.]]
+
+Members have access to all 26 prayer spells, while non-members cannot use the last five (along with Protect From Summoning). Players can also use some prayers at the same time with others, though doing so will drain their prayer faster. Prayers that cannot be used simultaneously are marked in the table with the same background colour. For example, selecting Smite while Protect from Melee is activated will automatically deactivate Protect from Melee.
+
+{| class=wikitable
+! Image !! Name !! Level !! Effect !! Drain rate !! Notes
+|- bgcolor="#BEE0FF"
+| [[Image:Thick skin.gif|Thick Skin]] || [[Thick Skin]] || 1 || Increases a player's [[Defence]] by 5% || 1 point per 12 seconds || +
+|- bgcolor="#98FB98"
+| [[Image:Burst of strength.gif|Burst of Strength]] || [[Burst of Strength]] || 4 || Increases a player's [[Strength]] by 5% || 1 point per 12 seconds|| +
+|- bgcolor="#faaaaa"
+| [[Image:Clarity of thought.gif|Clarity of Thought]] || [[Clarity of Thought]] || 7 || Increases a player's [[Attack]] by 5% || 1 point per 12 seconds|| +
+|- bgcolor="#BFFF3E"
+| [[Image:Sharp eye.gif|Sharp Eye]] || [[Sharp Eye]] || 8 || Increases a player's [[Ranged]] by 5% || 1 point per 12 seconds|| +
+|- bgcolor="#BFFF3E"
+| [[Image:Mystic will.gif|Mystic Will]] || [[Mystic Will]] || 9 || Increases a player's [[Magic]] by 5% || 1 point per 12 seconds|| +
+|- bgcolor="#BEE0FF"
+| [[Image:Rock skin.gif|Rock Skin]] || [[Rock Skin]] || 10 || Increases a player's [[Defence]] by 10%|| 1 point per 6 seconds|| +
+|- bgcolor="#98FB98"
+| [[Image:Superman strength.gif|Superhuman Strength]] || [[Superhuman Strength]] || 13 || Increases a player's [[Strength]] by 10% || 1 point per 6 seconds|| +
+|- bgcolor="#faaaaa"
+| [[Image:Improved reflexes.gif|Improved Reflexes]] || [[Improved Reflexes]] || 16 || Increases a player's [[Attack]] by 10% || 1 point per 6 seconds|| +
+|- bgcolor="#FFD700"
+| [[Image:Rapid restore.gif|Rapid Restore]] || [[Rapid Restore]] || 19 || 2x restore rate for all [[skills]] except [[Hitpoints]], Prayer and [[Summoning]] || 1 point per 26 seconds|| #
+|- bgcolor="#C6AAFF"
+| [[Image:Rapid heal.gif|Rapid heal]] || [[Rapid Heal]] || 22 || 2x restore rate for [[Hitpoints]] || 1 point per 18 seconds|| #
+|- bgcolor="#9ACD32"
+| [[Image:Protect Items Prayer.png|Protect Items]] || [[Protect Items]] || 25 || Players keep 1 extra item when they die || 1 point per 18 seconds|| #
+|- bgcolor="#BFFF3E"
+| [[Image:Hawk eye.gif|Hawk Eye]] || [[Hawk Eye]] || 26 || Increases a player's [[Ranged]] by 10% || 1 point per 6 seconds|| +
+|- bgcolor="#BFFF3E"
+| [[Image:Mystic lore.gif|Mystic Lore]] || [[Mystic Lore]] || 27 || Increases a player's [[Magic]] by 10% || 1 point per 6 seconds|| +
+|- bgcolor="#BEE0FF"
+| [[Image:Steel skin.gif|Steel Skin]] || [[Steel Skin]] || 28 || Increases a player's [[Defence]] by 15% || 1 point per 3 seconds|| +
+|- bgcolor="#98FB98"
+| [[Image:Ultimate strength.gif|Ultimate Strength]] || [[Ultimate Strength]] || 31 || Increases a player's [[Strength]] by 15% || 1 point per 3 seconds|| +
+|- bgcolor="#faaaaa"
+| [[Image:Incredible reflexes.gif|Incredible Reflexes]] || [[Incredible Reflexes]] || 34 || Increases a player's [[Attack]] by 15% || 1 point per 3 seconds|| +
+|- bgcolor="#D2B44C"
+| [[Image:Protect from summoning.gif|Protect from Summoning]] || [[Protect from Summoning]] || 35 || [[Member]]s only. Reduces the damage dealt through [[Summoning scroll]]s and prevents the use of a [[Familiar]]'s special attack || 1 point per 3 seconds|| =
+|- bgcolor="#D2B48C"
+| [[Image:Protect from magic.gif|Protection from Magic]] || [[Protect from Magic]] || 37 || Protection from [[Magic]] attacks - 100% monsters, 40% other players.  <BR>50% Time reduction from other players holding spells (such as [[Bind]], [[Snare]], [[Entangle]], etc.)~ || 1 point per 3 seconds|| * ~
+|- bgcolor="#D2B48C"
+| [[Image:Protect from ranged.gif|Protection from Missiles]] || [[Protect from Missiles]] || 40 || Protection from [[Ranged]] attacks - 100% monsters, 40% other players|| 1 point per 3 seconds|| *
+|- bgcolor="#D2B48C"
+| [[Image:Protect from melee.gif|Protection from Melee]] || [[Protect from Melee]] || 43 || Protection from [[Melee]] attacks - 100% monsters, 40% other players|| 1 point per 3 seconds|| *
+|- bgcolor="#BFFF3E"
+| [[Image:Eagle eye.gif|Eagle Eye]] || [[Eagle Eye]] || 44 || Increases a player's [[Ranged]] by 15% || 1 point per 3 seconds|| +
+|- bgcolor="#BFFF3E"
+| [[Image:Mystic might.gif|Mystic Might]] || [[Mystic Might]] || 45 || Increases a player's [[Magic]] by 15% || 1 point per 3 seconds|| +
+|- bgcolor="#D2B48C"
+| [[Image:Retribution.gif|Retribution]] || [[Retribution]] || 46 || [[Member]]s only. Players inflict damage to nearby opponents when they die. || 1 point per 12 seconds|| *
+|- bgcolor="#D2B48C"
+| [[Image:Redemption.gif|Redemption]] || [[Redemption]] || 49 || [[Member]]s only. Heals a player if their [[hitpoints]] fall below 10%. When this prayer takes effect, all remaining prayer points are drained. || 1 point per 6 seconds|| *
+|- bgcolor="#D2B48C"
+| [[Image:Smite.gif|Smite]] || [[Smite]] || 52 || [[Member]]s only. 1/4 of damage dealt is removed from opponent's prayer || 1 point per 2 seconds|| *
+|- bgcolor=""
+| [[Image:Chivalry.gif|Chivalry]] || [[Chivalry]] || 60 || [[Member]]s only. Increases a player's [[Defence]] by 20%, [[Strength]] by 18% and [[Attack]] by 15%. Requires completion of [[King's Ransom]] and the [[Knight Waves Training Grounds]] minigame. || 2 point per 3 seconds|| +
+|- bgcolor=""
+| [[Image:Piety.gif|Piety]] || [[Piety]] || 70 || [[Member]]s only. Increases a player's [[Defence]] by 25%, [[Strength]] by 23% and [[Attack]] by 20%. Requires completion of [[King's Ransom]] and the [[Knight Waves Training Grounds]] minigame. ||  2 points per 3 seconds ||+
+|}
+
+Notes:
+* + These Prayers will not stack with other versions of themselves (e.g. no Rock Skin + Steel Skin)
+* * These Prayers cannot be used at the same time as each other.
+* ~ Hold time is not reduced against [[Ancient Magick]] ice spells.
+* # These prayers have no restrictions, can be used with any others.
+* = Protect from Summoning can't be used at same time as Smite, Redemption or Retribution, but stacks with any other Protect prayer.
+
+==Formula==
+The formula for protection prayers used against players is:
+
+*'''Melee, Ranged, Magic, and Summoning attacks:''' '''<code> Reduced damage = ( 0.60 x normal damage )</code>''' <br>
+*For example, if 40 damage were inflicted to you, the damage would be be reduced to 24 damage (i.e. for every 5 damage that you normally take, only 3 damage is dealt instead.<br>
+*If you were to take 3 damage for example, the result would be rounded off as follows: <code> Reduced damage = ( 0.60 x 3 = 1.8 [1.8 --> 1 damage) </code> <br> <br>
+
+*'''Magic bind spells:''' '''<code> Reduced time = ( 0.50 * Time )</code>''' <br>
+*For example, a spell that would normally hold you for 10 seconds, would be halved to only hold you for 5 seconds.
+
+==Earning experience==
+
+:''See the [[Calculators/Bones|bone burial calculator]] for coins-per-experience-point analysis of bones using live data from the [[Grand Exchange Market Watch]].''
+
+
+==Burying bones==
+There are many types of bones that players can bury, giving them some Prayer [[experience]]. However, most of them are only available to members. To bury bones, players simply have to click on them or right-click the bury bones option.
+
+[[Image:Burybones.gif|right|frame|A player burying bones on the ground.]]
+
+{| class=wikitable
+! Image !! Name !! Xp !! Obtained/dropped by !! Notes
+|-
+| [[Image:Bones.png|center|Bones]] || [[Bones]] || 4.5 || Almost every monster || A very common type of bone to see.
+|-
+| [[Image:Wolf bones.PNG|center|Wolf bones]] || [[Wolf bones]] || 4.5 || [[Wolf|Wolves]] and [[Werewolf|Werewolves]] || [[Members]] only. [[F2P]] wolves drop regular bones.
+|-
+| [[Image:Burnt bones.PNG|center|Burnt bones]] || [[Burnt bones]] || 4.5 || Not dropped || Respawn in the [[Wilderness]] in the northeast around [[greater demon]]s. They are not rare and give no more experience than regular bones.
+|-
+| [[Image:Monkey bones.PNG|center|Monkey bones]] || [[Monkey bones]] || 5 || [[Monkey]]s || [[Monkey]]s can be found running around on [[Karamja]].
+|-
+| [[Image:Bat bones.PNG|center|Bat bones]] || [[Bat bones]] || 5.3 || [[Giant bat]]s and [[Bat|bats]]|| [[Members]] only.
+|-
+|[[Image:Big bones.png|center|Big bones]]|| [[Big bones]] || 15 || All giants || [[Big bones]] are the best bones [[non-members]] can bury.  
+|-
+| [[Image:Jogre bones.PNG|center|Jogre bones]] || [[Jogre bones]] || 15 || [[Jogre]]s || [[Members]] only. Give same experience as [[big bones]].
+|-
+| [[Image:Big bones.png|center|Large monkey bones]] || [[Large monkey bones]] || 18 || [[Monkey Guard]]s || [[Members]] only.
+|-
+| [[Image:Zogre bones.PNG|center|Zogre bones]] || [[Zogre bones]] || 22.5 || Zogres || [[Members]] only.
+|-
+| [[Image:Shaikahan bones.PNG|center|Shaikahan bones]] || [[Shaikahan bones]] || 25 || [[The Shaikahan]] || [[Members]] only.
+|-
+| [[Image:Baby dragon bones.PNG|center|Baby dragon bones]] || [[Baby dragon bones]] || 30 || Red, black, and blue baby [[dragons]] || [[Members]] only.
+|-
+| [[Image:Wyvern bones.PNG|center|Wyvern bones]] || [[Wyvern bones]] || 50 || [[Skeletal Wyvern]]s || [[Members]] only.
+|-
+| [[Image:Dragon bones.PNG|center|Dragon bones]] || [[Dragon bones]] || 72 || [[Dragons]] || [[Members]] only.
+|-
+| [[Image:Fayrg bones.PNG|center|Fayrg bones]] || [[Fayrg bones]] || 84 || [[Zogre]] coffins  || [[Members]] only.
+|-
+| [[Image:Raurg bones.PNG|center|Raurg bones]] || [[Raurg bones]] || 96 || [[Zogre]] coffins || [[Members]] only.
+|-
+| [[Image:Dagganoth bones.PNG|center|Dagannoth bones]] || [[Dagannoth bones]] || 125 || [[Dagannoth Kings]] || [[Members]] only.
+|-
+| [[Image:Ourg bones.PNG|center|Ourg bones]] || [[Ourg bones]] || 140 || [[Zogre]] coffins || [[Members]] only. Currently the best re-obtainable bones in Runescape.
+|-
+|}
+
+=== Accursed ashes ===
+'''Scatter''' [[accursed ashes]] for '''12.5''' Prayer experience. Every [[fungal mage]] in the [[Polypore Dungeon]] drops them. Worshipped at the [[Ectofuntus]] with a bucket of ectoplasm (no grinding) they pay 50; offered on a house altar they pay the altar's rate (43.75 on a gilded altar with both burners lit); and an [[accursed urn]] or infernal urn carried while you fight catches them as they drop, for a fifth more when the full urn is teleported away.
+
+===Worshiping the Ectofuntus===
+:''Main article: [[Ectofuntus]]''
+[[image:Ectofunctus_Pray.gif|right|frame|A player praying to the Ectofuntus.]]
+Completing the [[Ghosts Ahoy]] [[quest]] allows players to learn to worship the Ectofuntus in [[Port Phasmatys]]. At the Ectofuntus, players use ground bones and [[Ectoplasm]] to receive four times the normal experience they would receive from burying those bones. It is a somewhat slow method, but the experience earned is much better than burying bones. 
+
+The [[ectofuntus]] gives 400% experience compared to burying bones See [http://www.runescape.com/lang/en/aff/runescape/kbase/viewarticle.ws?article_id=2569 RuneScape Knowledge Base] for further information.
+
+'''Note :''' Finishing Ghosts Ahoy gives players the ability to use the [[Ectophial]], which helps significantly when worshipping the EctoFuntus.
+
+===Shades of Mort'ton===
+After completing the [[Shades of Mort'ton]] [[quest]], players will then be able to cremate [[Shade]]s to earn some prayer experience as well as some rewards. To learn more, see [[Shades of Mort'ton (minigame)]].
+
+===Ghasts===
+After completing the [[Nature Spirit]] quest, players can kill [[ghast]]s and earn prayer experience. Players will need a blessed [[Silver sickle]] and about 3 or 4 druid pouches. Ghasts are not corporeal until players use the druid pouch on them; thusly, an empty druid pouch will not work. Ghasts can be found in [[Mort'ton]] and Mort Myre swamp. Killing a ghast earns 30 prayer experience. Larger, more powerful varieties of ghasts that give more prayer experience can be found during [[Temple Trekking]].
+
+===Player Owned Houses===
+Members can also offer bones to their [[Altar]] in the [[Chapel]] room of a player's house (built with the [[Construction]] skill).
+
+The experience ranges from 100% to 250% depending upon the type of altar with an additional 50% or 100% for lighting 1 or 2 burners for a maximum of 350% for the best altar and burners.  
+
+Players need to use a [[Clean marrentill|marrentill]] on each burner to light it, while a tinderbox is in the inventory. The burners will stay lit for two minutes, or until the player leaves their house.
+
+All incense burners will give the same bonus. Candles and torches do NOT give any bonus.
+
+{| class=wikitable 
+|+ Prayer experience
+! rowspan=2| [[Altar]] ||rowspan=2 | [[Construction]] level|| colspan=3 |Experience 
+|-
+! No burner || 1 burner lit || 2 burners lit
+|-
+|[[Oak altar]] ||45|| 100% || 150% || 200%
+|-
+|[[Teak altar]] ||50|| 110% || 160% || 210%
+|-
+|[[Cloth altar]] ||56|| 125% || 175% || 225%
+|-
+|[[Mahogany altar]]  ||60|| 150% || 200% || 250%
+|-
+|[[Limestone altar]]  ||64|| 175% || 225% || 275%
+|-
+|[[Marble altar]] ||70|| 200% || 250% || 300%
+|-
+|[[Gilded altar]] ||75|| 250% || 300% || 350%
+|}
+
+[[Image:Bones_on_Altar.gif|frame|A player using bones on an altar in a [[POH]].]]
+
+{| class=wikitable
+|+ Burner bonus
+!Burners lit !! Bonus !! Text
+|-
+| 0 || +0% || The gods accept your offering.
+|-
+| 1 || +50% || The gods are pleased with your offering.
+|-
+| 2 || +100% ||The gods are very pleased with your offering.
+|}
+
+Many players with a high Construction level choose to build a [[gilded altar]] in their [[player owned house|house]] as this is a much faster way to gain prayer experience than any other. Although less experience is granted per bone than the [[ectofuntus]], more bones may be processed in a shorter time span. Often the [[official forums]] are a good place to find other players who are happy to allow 'loan' of their altars for a short amount of time.
+
+==Equipment==
+===Clothing===
+[[Image:Runescape combat prayer gravestone-bless-2.gif|frame|right|A player with Level 70 Prayer blessing a [[Gravestone]].]]
+{| class=wikitable
+! Image !! Item !! Location !! Prayer bonus
+|-
+| [[Image:Priest gown top.PNG|center|Priest gown (top)]] || [[Priest robes|Priest robe top]] || Clothing store in [[Varrock]] || +3
+|-
+| [[Image:Priest gown bottom.PNG|center|Priest gown (bottom)]] || [[Priest robes|Priest robe bottom]] || Clothing store in [[Varrock]] || +3
+|-
+| [[Image:Zamorak robe top.PNG|center|Zamorak robe (top)]] || [[Zamorak robes#top|Zamorak robe top]] (top) || Dropped by [[Iban disciple]]s and [[Necromancer]]s || +3
+|-
+| [[Image:Zamorak robe bottom.PNG|center|Zamorak robe (bottom)]] || [[Zamorak robes#bottom|Zamorak robe bottom]] (bottom) || Dropped by [[Iban disciple]]s and [[Necromancer]]s || +3
+|-
+| [[Image:Druid robe top.PNG|center|Druid robe (top)]] || [[Druid robe]] (top) || Dropped by [[druid]]s || +4
+|-
+| [[Image:Druid robe bottom.PNG|center|Druid robe (bottom)]] || [[Druid robe]] (bottom) || Dropped by [[druid]]s || +4
+|-
+| [[Image:Shade robe top.PNG|center|Shade robe (top)]] || [[Shade robes|Shade robe (top)]] || Dropped by [[Shade (random event)]] || +5
+|-
+| [[Image:Shade robe bottom.PNG|center|Shade robe (bottom)]] || [[Shade robes|Shade robe (bottom)]] || Dropped by [[Shade (random event)]] || +4
+|-
+| [[Image:Monk Robes.png|center|Monk's robe (top)]] || [[Monk's robe (top)]] || [[Monastery]] second floor || +6
+|-
+| [[Image:Monk's robe bottom.png|center|Monk's robe (bottom)]] || [[Monk's robe (bottom)]] || [[Monastery]] second floor || +5
+|-
+| [[Image:Dagon'hai robe top.gif|center|Dagon'hai robe top]] || [[Dagon'hai robe top]] || Obtained once from the quest [[While Guthix Sleeps]] and dropped by [[Dagon'hai Monk]]s || +2
+|-
+| [[Image:Dagon'hai robe bottom.gif|center|Dagon'hai robe bottom]] || [[Dagon'hai robe bottom]] || Obtained once from the quest [[While Guthix Sleeps]] and dropped by [[Dagon'hai Monk]]s || +2
+|}
+
+===Armour and weapons===
+[[Initiate armour]], [[Proselyte armour]], and [[white weapons]] and [[white armour|armour]] give small prayer bonuses. However, they are only available to [[members]]. Initiate armour can be bought from [[Sir Tiffy Cashien]] after completing the [[Recruitment Drive]] [[quest]], and Proselyte equipment can be bought after finishing [[Slug Menace]], while white armour and weapons can be bought after completing the [[Wanted!]] quest. All white weapons and armour give a +1 prayer bonus.
+
+{| class=wikitable
+!colspan=3|Armour and weapons
+|-
+! Image !! Item !! Prayer bonus
+|-
+| ||[[White Knight equipment]] <br>(includes shield, gloves, boots) || +1 each
+|-
+| [[Image:Initiate full helmet.PNG|center|Initiate sallet]] || [[Initiate sallet]] || +3
+|-
+| [[Image:Initiate platebody.PNG|center|Initiate hauberk]] || [[Initiate hauberk]] || +6
+|-
+| [[Image:Initiate platelegs.PNG|center|Initiate cuisse]] || [[Initiate cuisse]] || +5
+|-
+| [[Image:P_sallet.PNG|center|Proselyte sallet]] || [[Proselyte sallet]] || +4
+|-
+| [[Image:P_hauberk.PNG|center|Proselyte hauberk]] || [[Proselyte hauberk]] || +8
+|-
+| [[Image:P_cuisse.PNG|center|Proselyte cuisse]] || [[Proselyte cuisse]] || +5
+|-
+| [[Image:Proselyte tasset.png|center|Proselyte tasset]] || [[Proselyte tasset]] || +5
+|-
+| [[Image:Verac's helmet.png|center|Verac's helmet]] || [[Verac's helmet]] || +3
+|-
+| [[Image:Verac's flail.png|center|Verac's flail]] || [[Verac's flail]] || +6
+|-
+| [[Image:Verac's brassard.png|center|Verac's brassard]] || [[Verac's brassard]] || +5
+|-
+| [[Image:Verac's plateskirt.png|center|Verac's plateskirt]] || [[Verac's plateskirt]] || +4
+|-
+| [[Image:Rolling_pin.PNG|center|Rolling pin]] || [[Rolling pin]] || +4
+|-
+| [[Image:TokTz-Mej-Tal.png|center|TokTz-Mej-Tal]] || [[Toktz-Mej-Tal|TokTz-Mej-Tal]] || +5
+|-
+|[[Image:Godsword.gif|center|Godsword]] || [[Godsword]] || +8
+|-
+| [[Image:Rune_cane.png|center|Rune cane]] || [[Rune cane]] || +4
+|-
+| [[Image:Wolfbane_dagger.png|center|Wolfbane dagger]] || [[Wolfbane dagger]] || +5
+|-
+|}
+
+===Maces===
+All [[mace]]s also give a small prayer bonus. However, the dragon mace, Ancient Mace and Void Knight mace are only available to members.
+
+{| class=wikitable
+!colspan=4|Maces
+|-
+! Image || Name || Location || Prayer bonus
+|-
+| [[Image:Bronze Mace.PNG|center|Bronze mace]] || [[Bronze mace]] || Flynn's Mace Market in Falador || +1
+|-
+| [[Image:Iron mace.PNG|center|Iron mace]] || [[Iron mace]] || Flynn's Mace Market in Falador || +1
+|-
+| [[Image:Steel mace.PNG|center|Steel mace]] || [[Steel mace]] || Flynn's Mace Market in Falador || +2
+|-
+| [[Image:Black mace.PNG|center|Black mace]] || [[Black mace]] || Dropped by [[dark warrior]]s || +2
+|-
+| [[Image:Mithril mace.PNG|center|Mithril mace]] || [[Mithril mace]] || Flynn's Mace Market in Falador || +3
+|-
+| [[Image:Adamantite mace.PNG|center|Adamant mace]] || [[Adamant mace]] || Flynn's Mace Market in Falador || +3
+|-
+| [[Image:Ancient_mace.png|center|Ancient mace‎]] || [[Ancient mace]] || [[Another Slice of H.A.M.]] quest <br> [[Special attack]] increases prayer by damage dealt|| +3
+|-
+| [[Image:Rune mace.PNG|center|Rune mace]] || [[Rune mace]] || Scavvo's Rune Store in the [[Champions' Guild]] || +4
+|-
+| [[Image:Dragon mace.gif|center|Dragon mace]] || [[Dragon mace]] || Happy Heroes' H' Emporium in the [[Heroes' Guild]] || +5
+|-
+| [[Image:Void Knight mace.png|center|Void Knight mace]] || [[Void Knight mace]] || Void Knight Outpost || +6
+|-
+|}
+
+===Neckwear===
+Some of the more powerful [[amulets]], as well as religious symbols, give prayer bonuses.
+
+{| class=wikitable
+!Image !!Item||Prayer Bonus||Where / How to get
+|-
+|[[Image:Diamond_amulet.png]]||[[Amulet of Power]]||+1||Enchanted diamond amulet.
+|-
+|[[Image:Dragonstone_amulet.png]]||[[Amulet of Glory]]||+3||Enchanted dragonstone amulet, members only.
+|-
+|[[Image:Salve_amulet.PNG]]||[[Salve amulet (unenchanted)|Salve amulet]]||+3||[[Haunted Mine]] required. Members only.
+|-
+|[[Image:Amulet_of_fury.PNG]]||[[Amulet of Fury]]||+5||Enchanted onyx amulet, members only.
+|-
+|[[image:Holy symbol.png]]||[[Holy symbol]]||+8||[[crafting|Craft]] in silver, then bless (requires 31 Prayer to bless at [[Monastery]], or 50 Prayer with a [[God book]]).
+|-
+|[[image:Unholy symbol.png]]||[[Unholy symbol]]||+8||50 prayer to get this blessed with a prayer book, or blessed by Spirit of [[Scorpius]] after completing the [[Observatory]] quest.. Members only.
+|-
+|[[Image:God_stole.gif]]||[[God stole]]||+10||Level 3 [[Treasure trails]] reward, requires 60 prayer to wear. Members only.
+|-
+|}
+
+===Rings===
+Currently only one ring gives a prayer bonus.
+{| class=wikitable
+!Item||Prayer Bonus||Where / How to get
+|-
+|[[Image:Explorer's_ring_(1).png]][[Image:Explorer_ring.png]][[Image:ExplorerRing3.png]] [[Explorer's ring]]||+1||[[Lumbridge and Draynor Diary]]
+|-
+|}
+
+===Prayer Books===
+Prayer books are wielded in the [[shield]] slot.
+
+{| class=wikitable
+!Image||Item||Prayer Bonus||Where / How to get
+|-
+|[[Image:Saradomin_book.png]]||[[Holy book]]||rowspan=3|+5||rowspan=3|[[Horror from the Deep]]
+|-
+|[[Image:Guthix_book.png]]||[[Book of balance]]
+|-
+|[[Image:Zamorak_book.png]]||[[Unholy book]]
+|-
+|}
+
+===Spirit shields===
+The [[Spirit shield]] is made available upon completion of [[Summer's End]]. The Spirit Shield can be combined with a [[Holy elixir]] to make a [[Blessed spirit shield]]. Once a spirit shield is blessed the shield can be further modified by attaching [[Spirit sigils]] to create enhanced spirit shields. All spirit shields require completion of Summer's End to wield.
+
+{| class=wikitable
+!Image ||Item||Prayer Bonus||How to make||Requirements to wield
+|-
+|[[Image:Spirit_shield.png]]||[[Spirit shield]]||+1||Dropped by the [[Corporal Beast]], [[Tormented Wraith]] and [[Ghostly warrior]]s. Also a reward from the [[Summer's End]] quest.||40 defence, 55 prayer
+|-
+|[[Image:Blessed_Spirit_Shield.png]]||[[Blessed spirit shield]]||+3||Combine Spirit shield with [[Holy elixir]]<sup>(1)</sup>||70 defence, 60 prayer
+|-
+|[[Image:Arcane_spirit_shield.png]]||[[Arcane spirit shield]]||+3||Attach [[Arcane sigil]] to Blessed spirit shield<sup>(2)</sup>||75 defence, 70 prayer, 65 magic
+|-
+|[[Image:Divine_spirit_shield.png]]||[[Divine spirit shield]]||+3||Attach [[Divine sigil]] to Blessed spirit shield<sup>(2)</sup>||75 defence, 75 prayer
+|-
+|[[Image:Elysian_spirit_shield.png]]||[[Elysian spirit shield]]||+3||Attach [[Elysian sigil]] to Blessed spirit shield<sup>(2)</sup>||75 defence, 75 prayer
+|-
+|[[Image:Spectral_spirit_shield.png]]||[[Spectral spirit shield]]||+3||Attach [[Spectral sigil]] to Blessed spirit shield<sup>(2)</sup>||75 defence, 70 prayer, 65 magic
+|-
+|}
+
+''1. Players must use the elixir with the spirit shield at an altar of Saradomin, which requires 85 prayer. If they lack the required skill level, they can alternatively talk to [[Brother Jered]] with a [[Holy elixir]] and a plain [[Spirit shield]] in their inventory. The monk will then bless the shield, while charging the player in a manner akin to Oziach making a dragon fire shield.''
+
+''2. To attach a sigil to a Blessed spirit shield requires 90 prayer and 85 [[smithing]]. If the player lacks the required levels, [[Brother Bordiss]] will attach sigils to a blessed shield for 1,500,000 coins.''
+
+===Capes===
+[[Image:Runescape controls emotes skillcape prayer.gif|frame|right|A player wearing the [[Prayer cape]].]]
+{| class=wikitable
+!Image||Item||Prayer Bonus||Where / How to get
+|-
+|[[Image:Fire_cape.PNG]]||[[Fire cape]]||+2||Defeating [[TzTok-Jad]] in the [[TzHaar Fight Cave]] minigame.
+|-
+|[[Image:Vestment_cloaks.gif|70px]]||[[Vestment cloak]]||+3||Possible reward from Level 2 [[Treasure Trails]].
+|-
+|[[Image:Prayer_cape.gif]]||[[Cape of Achievement|Cape of Achievement (Trimmed)]]||+4||Bought from skill masters after achieving 99 in that particular skill and one other.
+|}
+
+==Gravestones==
+Prayer points may be used to repair decaying [[Gravestone| gravestones]]. At Level 70 Prayer, a player may bless a gravestone.
+
+==Random events==
+Burying bones can result in several types of [[random event]]s.
+
+*A [[zombie]] may appear and attack the player.
+*A [[Shade (random event)|shade]] may also appear and attack the player. This monster is noted for its potential (though not guaranteed) drop of [[shade robe]]s. Note that the combat levels of both of these monsters [[Random event#Monster levels|vary according to the player's level]], and both of these monsters are highly susceptible to [[Crumble Undead]].
+*Burying bones is the only way to trigger the [[Gravedigger]] random event.
+
+==Training==
+The most common method of training is to bury bones, or play minigames and miniquests.
+
+'''Free-to-play''':
+There are a number of bone respawn locations : 
+* Wilderness Graveyard of Shadows/Forgotten Cemetery (level 16-21): ~10 normal bones respawn
+* [[Edgeville dungeon]]: 7 normal bones respawn
+* Wilderness [[Chaos Temple (Wilderness)|Chaos Temple]] (Level 13) 10-13 normal bones respawn 
+* Once you reach about Level 37, Leveling up by using normal bones would become difficult. Consider [[Big bones|Big bones]]. 
+
+Since the update on December 10, 2007, the bone yard is now defunct due to it being replaced by the [[Clan Wars]] arena, resulting in a loss of that source.
+
+Players may also frequent popular training areas and gather the unwanted bones left behind by players that kill the monsters, or buy bones on the [[Grand Exchange]] (though this is quite expensive).
+
+Since the introduction of PvP worlds, another viable training method is to wander around Lumbridge, gather bones, and bury them.
+
+A highly recommended way for [[free-to-play|free players]] can train Prayer is to bury [[Big Bones]], as they give 15 xp, while [[bones|normal bones]] give about 4.5 xp. If players have enough [[coins]], they could buy Big Bones at the [[Grand Exchange]]. When burying large numbers of bones, you can cut the time spent in half with some timing. To do this, click any bone. About halfway through the animation, click another. You will have buried two bones while viewing the animation a single time. When simply burying bones after monster killing, Big bones are useful only if you can kill the monster faster then the time it takes to kill four [[Chicken]]s. 
+
+If burying bones isn't your thing, you can use a different method. This method is more efficient (especially for high level players) but can only be done  sparingly. In [[Lumbridge]] you can get 6 jobs per hour of play off the prayer tutor, buy a large amount (at least 100) of each of the items she asks for (logs, oak logs, willow logs, pizzas, apple pies, cakes, cooked chickens, crayfishes, cowhides, balls of wool, unstrung symbol, normal bones, leather boots and leather gloves) from the grand exchange and take them to her in note form. Then, once an hour you go up to her and skim through the jobs. It takes less than 5 minutes to do all 6. When you do 15 jobs she gives you an ancient lamp which you can use to get (25xlevel) xp. This is not so good for low levels or P2P but someone of level 80 would get 2k xp for less than 15 minutes work.
+ 
+'''Pay-to-play''':
+* [[Ectofuntus]] (renewable)
+* [[Wise Old Man]] tasks (renewable)
+* [[Ghast|Ghast hunting/killing]] (renewable)
+* [[Goblin High Priest]]/Hopespear's will (non-renewable)
+
+'''Bones Cost Analysis'''
+
+{| class="wikitable"
+!Item !!XP!!Cost!!Cost per XP
+|-
+|[[Bones]]||4.5||{{GEPriceUpdate|Bones}}||  {{#expr:({{:Exchange:Bones|View=price}}/4.5) round 2}}
+|-
+|[[Wolf bones]]||4.5||{{GEPriceUpdate|Wolf bones}}||{{#expr:({{:Exchange:Wolf bones|View=price}}/4.5) round 2}}
+|-
+|[[Burnt bones]]||4.5||{{GEPriceUpdate|Burnt bones}}||{{#expr:({{:Exchange:Burnt bones|View=price}}/4.5) round 2}}
+|-
+|[[Monkey bones]]||5||{{GEPriceUpdate|Monkey bones}}||{{#expr:({{:Exchange:Monkey bones|View=price}}/5) round 2}}
+|-
+|[[Bat bones]]||5.3||{{GEPriceUpdate|Bat bones}}||  {{#expr:({{:Exchange:Bat bones|View=price}}/5.3) round 2}}
+|-
+|[[Big bones]]||15||{{GEPriceUpdate|Big bones}}||  {{#expr:({{:Exchange:Big bones|View=price}}/15) round 2}}
+|-
+|[[Jogre bones]]||15||{{GEPriceUpdate|Jogre bones}}||{{#expr:({{:Exchange:Jogre bones|View=price}}/15) round 2}}
+|-
+|[[Zogre bones]]||22.5||{{GEPriceUpdate|Zogre bones}}||  {{#expr:({{:Exchange:Zogre bones|View=price}}/22.5) round 2}}
+|-
+|[[Shaikahan bones]]||25||{{GEPriceUpdate|Shaikahan bones}}||  {{#expr:({{:Exchange:Shaikahan bones|View=price}}/25) round 2}}
+|-
+|[[Baby dragon bones]]||30||{{GEPriceUpdate|Babydragon bones}}||  {{#expr:({{:Exchange:Babydragon bones|View=price}}/30) round 2}}
+|-
+|[[Wyvern bones]]||50||{{GEPriceUpdate|Wyvern bones}}||  {{#expr:({{:Exchange:Wyvern bones|View=price}}/50) round 2}}
+|-
+|[[Dragon bones]]||72||{{GEPriceUpdate|Dragon bones}}||  {{#expr:({{:Exchange:Dragon bones|View=price}}/72) round 2}}
+|-
+|[[Fayrg bones]]||84||{{GEPriceUpdate|Fayrg bones}}||  {{#expr:({{:Exchange:Fayrg bones|View=price}}/84) round 2}}
+|-
+|[[Raurg bones]]||96||{{GEPriceUpdate|Raurg bones}}||  {{#expr:({{:Exchange:Raurg bones|View=price}}/96) round 2}}
+|-
+|[[Dagannoth bones]]||125||{{GEPriceUpdate|Dagannoth bones}}||  {{#expr:({{:Exchange:Dagannoth bones|View=price}}/125) round 2}}
+|-
+|[[Ourg bones]]||140||{{GEPriceUpdate|Ourg bones}}||  {{#expr:({{:Exchange:Ourg bones|View=price}}/140) round 2}}
+|-
+|}
+
+If all the bones used to raise Prayer are bought, a player will likely spend 100 million coins to buy them all.
+
+==Prayer flashing==
+Occasionally, some players may prayer flash, which utilizes one of the three protection prayers. They will activate the prayer just before they are about to be hit, and turn it off immediately. Although it requires timing and skill, doing it successfully can effectively save prayer points and allow you to continue fighting monsters for much longer.
+
+==Maximum Prayer Bonus==
+{{:Armour/Prayer}}
+===Free-to-Play===
+{{:Armour/FTP Prayer}}
+
+== Related Links ==
+
+*[[Monastery]] Guide
+*[[Random Events]]
+*[[Crafting]] 
+*[[Construction]] 
+*[[Death to the Dorgeshuun]]
+*[[Ghosts Ahoy]] 
+*[[Horror from the Deep]]
+*[[Legacy of Seergaze]]
+*[[Nature Spirit]] 
+*[[Priest in Peril]] 
+*[[Recruitment Drive]] 
+*[[Rum Deal]] 
+*[[The Great Brain Robbery]] 
+*[[Zogre Flesh Eaters]] 
+*[[Barbarian Training]]
+*[[Summer's End]]
+
+==[[Trivia]]==
+*The first person to achieve 99 Prayer was Lilyuffie88.
+*For members, the minimum prayer bonus is -1, due to the [[Ancient staff]]'s negative prayer bonus. 
+*In the Prayer menu, prayers that have a level requirement less than 10 appear as 01, 03, 07, and so on.
+*In the [[Fist of Guthix]] minigame, the most used prayer is [[Protect from Magic]], followed by [[Protect from Missiles]] and then [[Protect from Melee]].
+*It is possible to obtain 135/99 prayer with the effect of the [[Ancient Mace]] special attack (Absolute maximum of 36 at the moment).
+*The lowest combat level you can have when having 99 prayer is level 15. The first person to ever achieve 99 prayer at combat level 15 was Teh Unseen.  However, his account has been banned and therefore removed from the hiscores list.
+
+
+
+'''NPCs that use Prayer''' 
+:* [[Kalphite Queen]]
+:* [[Sigmund]]
+:* [[Zamorak Sliver]]
+:* [[Tormented Demon]]
+:* [[Elite Black Knight]]
+:* [[Elite dark ranger]]
+:* [[Elite dark mage]]
+:* [[Elite dark Warrior]]
+
+==See also==
+*[[Altar]] for locations of altars across ''RuneScape''
+*[[Prayer items]]
+*[[Quest experience rewards#Prayer|Quest experience rewards - Prayer]]
+*[[Free-to-play Prayer training]]
+
+==References==
+*RuneScape [[Game Guide]] 
+**[http://www.runescape.com/lang/en/aff/runescape/kbase/viewcategory.ws?cat_id=777 Prayer]
+
+{{wpalso}}
+{{skills}}
+{{Interface}}
+[[Category:Skills]][[Category:Prayer|*]][[Category:Combat]]

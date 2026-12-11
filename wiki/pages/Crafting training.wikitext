@@ -1,0 +1,204 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). Quest rewards are paid {{World|quest_xp_paid}}, not at that rate: the full set of Crafting quests takes Crafting from 1 to 47, about four black d'hide bodies' worth. Nothing in Crafting fails (gems never shatter, glass never breaks), so the skilling success dial does not touch it. Numbers on this page are computed from the engine.}}
+'''Crafting''' covers spinning, pottery, leather and dragonhide armour, cutting gems, gold and silver jewellery, glass and battlestaves. Every item made pays experience; nothing fails.
+
+== Fastest route ==
+Gems cut one a tick, so they are the quickest experience; dragonhide pays more an item and costs less per experience<ref name="cr">XP each is the game's listed figure. Counts are the experience between the levels on each world's curve over an item's experience there; times are those counts at the engine's pace (a gem every tick, leather and dragonhide every 5 ticks; 400 ms ticks on Express, 600 on Normal), with no bank trips: the least the route can take.</ref>.
+{| class="wikitable"
+! Levels !! Make !! XP each (as listed) !! Express: items (time) !! Normal: items (time)
+|-
+| 1–20 || [[Leather gloves]] || 13.8 || 9 (18 s) || 324 (16 min)
+|-
+| 20–27 || Cut [[sapphire]]s || 50 || 3 (1 s) || 106 (64 s)
+|-
+| 27–34 || Cut [[emerald]]s || 67 || 3 (1 s) || 157 (2 min)
+|-
+| 34–43 || Cut [[ruby|rubies]] || 85 || 5 (2 s) || 355 (4 min)
+|-
+| 43–63 || Cut [[diamond]]s || 107.5 || 24 (10 s) || 2,961 (30 min)
+|-
+| 63–71 || [[Green d'hide body|Green d'hide bodies]] || 186 || 14 (28 s) || 2,398 (2.0 h)
+|-
+| 71–77 || [[Blue d'hide body|Blue d'hide bodies]] || 210 || 15 (30 s) || 3,149 (2.6 h)
+|-
+| 77–84 || [[Red d'hide body|Red d'hide bodies]] || 234 || 24 (48 s) || 6,307 (5.3 h)
+|-
+| 84–99 || [[Black d'hide body|Black d'hide bodies]] || 258 || 101 (3 min) || 39,082 (32.6 h)
+|}
+* '''Express: 198 items from 1 to 99.''' Buy the inputs: [[leather]] ({{Price|bot sells|Leather}}), uncut gems ([[uncut diamond]] {{Price|bot sells|Uncut diamond}}) and dragonhide, 3 to a body ([[black dragonhide]] {{Price|bot sells|Black dragonhide}}). Per experience, dragonhide costs about half what diamonds do, and onyx is not for sale from the bots at all.
+* '''Normal''': cutting gems is the fastest experience an hour in the game's crafting (a diamond every tick), but each gem must come from gem rocks, drops or players; dragonhide bodies are the steady route.
+* '''Quest shortcuts (Normal)''': the twelve Crafting quests' 27,568 experience; [[The Hand in the Sand]] (9,000) and [[Elemental Workshop I]] (5,000) are the big ones. See the table below.
+
+== How crafting works here ==
+* '''Cutting gems''' (a [[chisel]] on an uncut gem) is the fastest action in the skill: one gem '''every game tick''' ({{World|duration|1}} on this world).
+* '''Battlestaves''' (an elemental orb on a [[battlestaff]]): one every 2 ticks. '''Molten glass''' (soda ash and a bucket of sand used on a furnace): one every 2 ticks, {{XP here|20}} xp each.
+* '''Glassblowing''' (a glassblowing pipe on molten glass): one every 3 ticks. '''Spinning''' at a spinning wheel: one every 4 ticks.
+* '''Every 5 ticks''': pottery (shaping on a potter's wheel, then firing in a pottery oven, each step paying), leather, dragonhide and snakeskin armour (needle and thread), gold jewellery at a furnace (a mould and a gold bar) and silver items at a furnace (a mould and a silver bar).
+* '''Tools on the [[toolbelt]]''': the chisel, needle, thread, glassblowing pipe and the ring, necklace, amulet, bracelet, tiara, holy and unholy symbol, sickle and bolt moulds all count as carried once they are on the belt, so a backpack holds only materials.
+* '''Tanning''' hides at a tanner costs 1 coin (soft leather), 3 (hard leather), 15 or 20 (snakeskin) or 20 (any dragonhide) per hide.
+* The [[Crafting Guild]] needs Crafting 40 and a [[brown apron]] worn (Thessalia's and the Fancy Clothes Store in Varrock sell them); it has a spinning wheel, potter's wheel and oven, a tanner and cows outside.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}. All twelve Crafting quests together give 27,568 xp, which takes Crafting from 1 to {{World|quest_level|27568}}; a black d'hide body is {{XP here|258}} xp here, so the whole set is worth about {{World|quest_worth|27568|258}} of them. Do the quests for what they open:
+{| class="wikitable"
+! Quest !! Needs !! Crafting here !! Opens
+|-
+| [[Sheep Shearer]] || nothing || {{Quest XP here|150}} || 60 coins
+|-
+| [[Goblin Diplomacy]] || nothing || {{Quest XP here|200}} || a gold bar, 5 quest points
+|-
+| [[Dwarf Cannon]] || nothing || {{Quest XP here|750}} || the dwarf multicannon
+|-
+| [[Murder Mystery]] || nothing || {{Quest XP here|1406}} || 2,000 coins
+|-
+| [[Observatory Quest]] || Crafting 10 to cast the lens || {{Quest XP here|2250}} || a payment by the constellation you saw
+|-
+| [[Nature Spirit]] || Priest in Peril, The Restless Ghost || {{Quest XP here|3000}} || Defence and Hitpoints as well
+|-
+| [[Elemental Workshop I]] || Mining, Smithing and Crafting 20 || {{Quest XP here|5000}} || elemental shields; the same in Smithing
+|-
+| [[The Golem]] || Crafting 20, Thieving 25 || {{Quest XP here|1000}} || Thieving as well
+|-
+| [[The Fremennik Trials]] || Fletching 25, Woodcutting 40, Crafting 40 || {{Quest XP here|2812.4}} || the Fremennik helm; nine other skills as well
+|-
+| [[The Hand in the Sand]] || Thieving 17, Crafting 49 || {{Quest XP here|9000}} || Bert's sand reward
+|-
+| [[Animal Magnetism]] || Slayer 18, Crafting 19, Ranged 30, Woodcutting 35 and three quests || {{Quest XP here|1000}} || Ava's device
+|-
+| [[Tears of Guthix]] || 43 quest points, Firemaking 49, Crafting 20, Mining 20 || {{Quest XP here|1000}} || the Tears of Guthix cave
+|}
+The [[Crafting Guild]] (Crafting 40 and a brown apron) needs no quest.
+
+== Training plan ==
+{| class="wikitable"
+! Levels !! Method !! XP each here !! How many
+|-
+| 1-20 || [[Leather gloves]] (soft leather) || {{XP here|13.8}} || {{Actions to level|1|20|13.8}}
+|-
+| 20-43 || Cut [[sapphire]]s (20), [[emerald]]s (27), [[ruby|rubies]] (34) || {{XP here|50}} to {{XP here|85}} || {{Actions to level|20|43|67}} gems
+|-
+| 43-54 || Cut [[diamond]]s || {{XP here|107.5}} || {{Actions to level|43|54|107.5}} gems
+|-
+| 54-63 || [[Water battlestaff]] || {{XP here|100}} || {{Actions to level|54|63|100}}
+|-
+| 63-99 || [[Green d'hide body]] to [[black d'hide body]] || {{XP here|186}} to {{XP here|258}} || {{Actions to level|63|99|220}} bodies
+|}
+
+== You at levels 1-40 ==
+* Sheep Shearer, Goblin Diplomacy, Dwarf Cannon and Murder Mystery need nothing and together reach Crafting 17: worth doing on the way, not instead of crafting.
+* '''Leather''' from cowhides: cows always drop one (14 graze at Lumbridge, 8 by the Crafting Guild). Tan soft leather at 1 coin with [[Ellis]] in Al Kharid or the tanner in the Crafting Guild, then make gloves (1), boots (7), cowls (9), vambraces (11), bodies (14) and chaps (18).
+* '''Spinning''': [[flax]] into bow strings (10, {{XP here|15}} xp, every 4 ticks). Seers' Village has the largest flax field (48 plants, south of the village) and a spinning wheel upstairs in the village; bow strings are wanted for [[Fletching training]].
+* '''Gold jewellery''' at a furnace: rings (5, {{XP here|15}}), necklaces (6, {{XP here|20}}), amulets (8, {{XP here|30}}). Gold bars come from Smithing.
+
+== You at levels 40-99 ==
+* '''Gem cutting''' pays the most per second when you have gems: a diamond (43) is {{XP here|107.5}} xp and a dragonstone (55) {{XP here|137.5}}, one per tick. Shops in this world keep no uncut gems in stock; they come from gem rocks (Mining 40, north-west of Shilo Village) and monster drops (the gem table, TzHaar).
+* '''Dragonhide bodies''' are the steady path to 99: green (63, {{XP here|186}}), blue (71, {{XP here|210}}), red (77, {{XP here|234}}), black (84, {{XP here|258}}), three tanned hides each. Green dragons always drop a hide; most of them live in the Wilderness.
+* '''Battlestaves''' (54 to 66) pay {{XP here|100}} to {{XP here|137.5}} every 2 ticks, quicker than dragonhide per hour, but each needs a battlestaff (the Wizards' Guild store and Baba Yaga sell a few) and a charged orb from Magic.
+* '''Molten glass''' then glassblowing: unpowered orbs (46, {{XP here|52.5}}) and lantern lenses (49, {{XP here|55}}) on top of {{XP here|20}} for each glass.
+* '''Polypore armour''': sew the [[Polypore Dungeon]]'s flakes onto its [[mycelium web armour|mycelium webs]] (the Merchant's) with a needle and a thread a piece. [[Fungal armour]] (3, 12, 21) pays {{XP here|15}} to {{XP here|125}}, [[Grifolic armour]] (65, 72, 78) {{XP here|40}} to {{XP here|350}}, and [[Ganodermic armour]] (86, 92, 98) {{XP here|100}} to {{XP here|1000}} a piece; the flakes drop from the dungeon's creatures and from neem-oiled ones.
+
+== What it sells for ==
+Item values. Cut gems: sapphire {{Price|value|Sapphire}}, emerald {{Price|value|Emerald}}, ruby {{Price|value|Ruby}}, diamond {{Price|value|Diamond}}, dragonstone {{Price|value|Dragonstone}}. Uncut: sapphire {{Price|value|Uncut sapphire}}, emerald {{Price|value|Uncut emerald}}, ruby {{Price|value|Uncut ruby}}, diamond {{Price|value|Uncut diamond}}, dragonstone {{Price|value|Uncut dragonstone}}. Jewellery: gold ring {{Price|value|Gold ring}}, gold necklace {{Price|value|Gold necklace}}, sapphire ring {{Price|value|Sapphire ring}}, sapphire necklace {{Price|value|Sapphire necklace}}, emerald ring {{Price|value|Emerald ring}}, ruby amulet {{Price|value|Ruby amulet}}, diamond amulet {{Price|value|Diamond amulet}}. Dragonhide bodies: green {{Price|value|Green d'hide body}}, blue {{Price|value|Blue d'hide body}}, red {{Price|value|Red d'hide body}}, black {{Price|value|Black d'hide body}}. A finished water or air battlestaff is worth {{Price|value|Water battlestaff}} against {{Price|value|Battlestaff}} for the staff. Shops pay 40% of value, the [[Grand Exchange]] bots 80% of the guide price (32% to 48% of value, with no hourly limit, for what a shop stocks): see the [[Money making guide]].
+
+== Leather and dragonhide ==
+{| class="wikitable"
+! Item !! Level !! XP each here !! Material
+|-
+| [[Leather gloves]] || 1 || {{XP here|13.8}} || 1 leather
+|-
+| [[Leather boots]] || 7 || {{XP here|16.3}} || 1 leather
+|-
+| [[Leather cowl]] || 9 || {{XP here|18.5}} || 1 leather
+|-
+| [[Leather vambraces]] || 11 || {{XP here|22}} || 1 leather
+|-
+| [[Leather body]] || 14 || {{XP here|25}} || 1 leather
+|-
+| [[Leather chaps]] || 18 || {{XP here|27}} || 1 leather
+|-
+| [[Hardleather body]] || 28 || {{XP here|35}} || 1 hard leather
+|-
+| [[Coif]] || 38 || {{XP here|37}} || 1 leather
+|-
+| Studded body, studded chaps || 41, 44 || {{XP here|40}}, {{XP here|42}} || leather item and steel studs
+|-
+| Snakeskin boots to body || 45 to 53 || {{XP here|30}} to {{XP here|55}} || 6 to 15 snakeskins
+|-
+| [[Green d'hide vamb]]s, chaps, body || 57, 60, 63 || {{XP here|62}}, {{XP here|124}}, {{XP here|186}} || 1, 2, 3 hides
+|-
+| [[Blue d'hide vamb]]s, chaps, body || 66, 68, 71 || {{XP here|70}}, {{XP here|140}}, {{XP here|210}} || 1, 2, 3 hides
+|-
+| [[Red d'hide vamb]]s, chaps, body || 73, 75, 77 || {{XP here|78}}, {{XP here|156}}, {{XP here|234}} || 1, 2, 3 hides
+|-
+| [[Black d'hide vamb]]s, chaps, body || 79, 82, 84 || {{XP here|86}}, {{XP here|172}}, {{XP here|258}} || 1, 2, 3 hides
+|}
+
+== Gems and jewellery ==
+{| class="wikitable"
+! Gem !! Cut at, XP here !! Ring !! Necklace !! Amulet !! Bracelet
+|-
+| Gold (no gem) || || 5, {{XP here|15}} || 6, {{XP here|20}} || 8, {{XP here|30}} || 7, {{XP here|25}}
+|-
+| [[Opal]] || 1, {{XP here|10}} || || || ||
+|-
+| [[Jade]] || 13, {{XP here|20}} || || || ||
+|-
+| [[Red topaz]] || 16, {{XP here|25}} || || || ||
+|-
+| [[Sapphire]] || 20, {{XP here|50}} || 20, {{XP here|40}} || 22, {{XP here|55}} || 24, {{XP here|63}} || 23, {{XP here|60}}
+|-
+| [[Emerald]] || 27, {{XP here|67}} || 27, {{XP here|55}} || 29, {{XP here|60}} || 31, {{XP here|70}} || 30, {{XP here|65}}
+|-
+| [[Ruby]] || 34, {{XP here|85}} || 34, {{XP here|70}} || 40, {{XP here|75}} || 50, {{XP here|85}} || 42, {{XP here|80}}
+|-
+| [[Diamond]] || 43, {{XP here|107.5}} || 43, {{XP here|85}} || 56, {{XP here|90}} || 70, {{XP here|100}} || 58, {{XP here|95}}
+|-
+| [[Dragonstone]] || 55, {{XP here|137.5}} || 55, {{XP here|100}} || 72, {{XP here|105}} || 80, {{XP here|150}} || 74, {{XP here|110}}
+|-
+| [[Onyx]] || 67, {{XP here|168}} || 67, {{XP here|115}} || 82, {{XP here|120}} || 90, {{XP here|165}} || 84, {{XP here|125}}
+|}
+Jewellery is made at a furnace with a gold bar, the cut gem and the item's mould; at 75, with Slayer's Ring bling unlock, an enchanted gem makes a [[ring of slaying]] and an [[eternal gem]] a [[Slayer ring (eternal)]] ({{XP here|15}} each); [[Dommik]] in Al Kharid and [[Rommik]] in Rimmington sell the ring, necklace, amulet and bracelet moulds. Silver at a furnace: holy symbol (16), unholy symbol (17), sickle (18), conductor (20), silver bolts (21, 10 a bar), tiara (23, {{XP here|52.5}}), silvthrill rod (25) and silvthril chain (47, {{XP here|100}}).
+
+== Pottery, spinning, glass and staves ==
+{| class="wikitable"
+! Item !! Level !! XP each here
+|-
+| [[Ball of wool]] (spin wool) || 1 || {{XP here|2.5}}
+|-
+| [[Bow string]] (spin flax) || 10 || {{XP here|15}}
+|-
+| Crossbow string (spin tree roots) || 19 || {{XP here|30}}
+|-
+| [[Pot]], shaped and fired || 1 || {{XP here|6.3}} + {{XP here|6.3}}
+|-
+| [[Pie dish]] || 7 || {{XP here|15}} + {{XP here|10}}
+|-
+| [[Bowl]] || 8 || {{XP here|18}} + {{XP here|15}}
+|-
+| [[Plant pot]] || 19 || {{XP here|20}} + {{XP here|17.5}}
+|-
+| Pot lid || 25 || {{XP here|20}} + {{XP here|20}}
+|-
+| [[Accursed urn]] (two soft clay; an air rune readies it) || 26 || {{XP here|25}} + {{XP here|37.5}}
+|-
+| [[Infernal urn]] || 62 || {{XP here|40}} + {{XP here|60}}
+|-
+| [[Molten glass]] || 1 || {{XP here|20}}
+|-
+| [[Beer glass]], candle lantern, oil lamp || 1, 4, 12 || {{XP here|17.5}}, {{XP here|19}}, {{XP here|25}}
+|-
+| [[Vial]], fishbowl || 33, 42 || {{XP here|35}}, {{XP here|42.5}}
+|-
+| [[Unpowered orb]], lantern lens || 46, 49 || {{XP here|52.5}}, {{XP here|55}}
+|-
+| Light orb || 87 || {{XP here|70}}
+|-
+| [[Water battlestaff]], earth || 54, 58 || {{XP here|100}}, {{XP here|112.5}}
+|-
+| [[Fire battlestaff]], air || 62, 66 || {{XP here|125}}, {{XP here|137.5}}
+|}
+
+== Furnaces ==
+Jewellery, silver and molten glass are made at a furnace. These are this world's furnaces, nearest a bank first:
+{{Stations|furnace}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

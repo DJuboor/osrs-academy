@@ -1,0 +1,6 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Neem oil''' is a natural fungicide. A jug holds up to 2,000 doses.
+* '''Making it''': squeeze [[neem drupe]]s (from the [[Polypore Dungeon]]'s vines and creatures) into a [[jug]] with a [[pestle and mortar]], a dose a drupe, at any level.
+* '''Sprinkle''' it to weaken the nearest of the [[Polypore Dungeon]]'s creatures within six tiles (the one you are fighting first), for one dose: for 20 seconds it can't move, its defence drops, it attacks more slowly, and it doesn't infest you. A weakened ganodermic runt or beast stops casting and swings, and a weakened grifolaroo or grifolapine shoots; the fungal rodents and magi still cast. Half the time it sheds one or two things: its own flakes (1 to 10; polypore spores if you lack the Slayer level for it), polypore spores (1 to 10), a neem drupe, a grimy herb, a snapdragon seed, an eye of newt, swamp tar or a vial of water. Each sprinkle pays 6.5 [[Herblore]] experience.
+* '''Check''' the doses, or '''Empty''' the jug. The [[Merchant (Polypore Dungeon)|Merchant]] keeps one jug for you.
+* Not tradeable.

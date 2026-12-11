@@ -1,0 +1,44 @@
+# build output
+/target/
+/build/
+/bin/
+/out/
+/tools/cache/target/
+*.class
+# a machine's own ignore file may hide every build/ folder: this one is source
+!/src/main/core/game/world/map/build/
+
+# the game cache: built from tools/cache/base by tools/cache/build.sh
+/data/cache/
+/data/cache.build/
+
+# what a running server or its tests write here
+/data/logs/
+/data/profile/
+/data/players/
+/data/playerstats/
+/data/serverstore/
+/data/global_kill_stats.json
+/ge_test.db
+/latestdump.txt
+/worldprops/*
+!/worldprops/default.conf
+
+# a world's own state and secrets (on the host; never here)
+/data/academy/build.txt
+/data/academy/world-preset.json
+/data/academy/operator.token
+/data/academy/signup.token
+/data/academy/copilot-time.json
+/data/academy/copilot/
+/data/academy/reports.jsonl
+/data/academy/moderation.db
+/data/academy/states/
+/data/academy/knowledge.json
+/data/academy/quest-helper/drafts/
+
+# editors
+.project
+.classpath
+*.eml
+*.userlibraries

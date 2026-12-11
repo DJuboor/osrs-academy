@@ -1,0 +1,995 @@
+{{Academy note|A step guide for this world, written from its quest code (Gertrude, Shilop and Wilough, the lumber yard's fence, ladder and crates, and Gertrude's cat) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/gertrudes-cat",
+  "name": "Gertrude's Cat",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper; the dev fixture gave 200 coins, a bucket of milk and a raw sardine. Gertrude, the boys, the doogle bush and sardine, the fence and ladder, milk and sardine on the cat, the crates (the mewing came on the 7th search), the kittens and Gertrude.",
+  "source": "2009scape's GertrudesCat, GertrudeDialogue, ShilopDialogue, WiloughDialogue, GertrudesCatDialogue, GertrudeCatUsePlugin, LumberYardCratePlugin; stages 0, 10, 20, 30, 40, 50, 60, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 25.5 minutes with no deaths (run 20261107-142915-copilot-qfzkso8x-rs09dev-quest-gertrudes-cat).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 100,
+        "note": "for Shilop and Wilough"
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "alt": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      {
+        "item": "Raw sardine",
+        "id": 327,
+        "alt": [
+          {
+            "item": "Doogle sardine",
+            "id": 1552
+          }
+        ]
+      }
+    ],
+    "notes": "Members. Bring a bucket of milk, a raw sardine and 100 coins for the boys. Doogle leaves grow behind Gertrude's house."
+  },
+  "order": [
+    "start",
+    "kids",
+    "milk-cat",
+    "bucket",
+    "milk",
+    "sardine-cat",
+    "make-sardine",
+    "leaves",
+    "sardine",
+    "kitten-cat",
+    "kitten",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Gertrude in her house west of Varrock and agree to find her cat, Fluffs.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/gertrude",
+        "name": "Gertrude",
+        "x": 3151,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Well, I suppose I could."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "kids",
+      "text": "Find Gertrude's sons Shilop and Wilough in Varrock square and pay them 100 coins to say where they saw Fluffs: the lumber yard.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/shilop",
+        "name": "Shilop",
+        "x": 3221,
+        "y": 3434,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay then, I'll pay."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 100
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "milk-cat",
+      "text": "Use the bucket of milk on Gertrude's cat upstairs in the lumber yard (north-east of Varrock).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/gertrudes-cat",
+        "name": "Gertrude's cat",
+        "x": 3308,
+        "y": 3511,
+        "z": 1
+      },
+      "action": {
+        "use": "Bucket of milk"
+      },
+      "route": [
+        {
+          "text": "Squeeze under the broken fence on the lumber yard's west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "area": [
+              3296,
+              3490,
+              3330,
+              3520
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the lumber yard's building to the cat.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3295,
+              3490,
+              3330,
+              3520,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "milk",
+      "text": "Milk the dairy cow in the field north-west of Lumbridge with your empty bucket.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/dairy-cow",
+        "name": "Dairy cow",
+        "x": 3172,
+        "y": 3317,
+        "z": 0
+      },
+      "action": {
+        "option": "Milk"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "bucket",
+      "text": "Get an empty bucket: take one from your bank or buy one at the Lumbridge general store, north of the castle.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/shopkeeper",
+        "name": "Shopkeeper",
+        "x": 3217,
+        "y": 3241,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "sardine-cat",
+      "text": "Use the doogle sardine on Gertrude's cat.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Doogle sardine",
+            "id": 1552
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/gertrudes-cat",
+        "name": "Gertrude's cat",
+        "x": 3308,
+        "y": 3511,
+        "z": 1
+      },
+      "action": {
+        "use": "Doogle sardine"
+      },
+      "route": [
+        {
+          "text": "Squeeze under the broken fence on the lumber yard's west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "area": [
+              3296,
+              3490,
+              3330,
+              3520
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the lumber yard's building to the cat.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3295,
+              3490,
+              3330,
+              3520,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Doogle leaves",
+            "id": 1573
+          },
+          {
+            "item": "Raw sardine",
+            "id": 327
+          }
+        ]
+      }
+    },
+    {
+      "id": "make-sardine",
+      "text": "Use the doogle leaves on the raw sardine to make a doogle sardine.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Doogle leaves",
+            "id": 1573
+          },
+          {
+            "item": "Raw sardine",
+            "id": 327
+          }
+        ]
+      },
+      "action": {
+        "use": "Doogle leaves",
+        "on": "Raw sardine"
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves",
+      "text": "Pick doogle leaves from the bush behind Gertrude's house.",
+      "when": {
+        "stage": [
+          10,
+          30
+        ],
+        "lacks": [
+          {
+            "item": "Doogle leaves",
+            "id": 1573
+          },
+          {
+            "item": "Doogle sardine",
+            "id": 1552
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/doogle-bush",
+        "name": "Doogle bush",
+        "x": 3154,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-leaf"
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sardine",
+      "text": "Get a raw sardine (fish one with bait and a rod, or buy one).",
+      "when": {
+        "stage": [
+          10,
+          30
+        ],
+        "lacks": [
+          {
+            "item": "Raw sardine",
+            "id": 327
+          },
+          {
+            "item": "Doogle sardine",
+            "id": 1552
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Raw sardine",
+          "id": 327
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Raw sardine",
+            "id": 327
+          }
+        ]
+      }
+    },
+    {
+      "id": "kitten-cat",
+      "text": "Use the kittens on Gertrude's cat.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Three little kittens",
+            "id": 13236
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/gertrudes-cat",
+        "name": "Gertrude's cat",
+        "x": 3308,
+        "y": 3511,
+        "z": 1
+      },
+      "action": {
+        "use": "Three little kittens"
+      },
+      "route": [
+        {
+          "text": "Squeeze under the broken fence on the lumber yard's west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "area": [
+              3296,
+              3490,
+              3330,
+              3520
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the lumber yard's building to the cat.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3295,
+              3490,
+              3330,
+              3520,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kitten",
+      "text": "Search the crates on the lumber yard's ground floor until you hear kittens mewing, then search again to find them.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Three little kittens",
+            "id": 13236
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 3303,
+        "y": 3509,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Squeeze under the broken fence on the lumber yard's west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "area": [
+              3296,
+              3490,
+              3330,
+              3520
+            ]
+          }
+        }
+      ],
+      "note": "Any crate on the lumber yard's ground floor will do; keep a free inventory slot. Each search has a 1 in 4 chance of \"You can hear kittens mewing close by...\", and the next search after that finds the kittens.",
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Fluffs ran home: talk to Gertrude.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/gertrude",
+        "name": "Gertrude",
+        "x": 3151,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Leaving the lumber yard: climb down and squeeze under the fence at 3295,3498 again; it is the yard's only way out.",
+      "route": [
+        {
+          "text": "If you are upstairs in the lumber yard's building, climb down the ladder at 3310,3509.",
+          "target": {
+            "name": "Ladder",
+            "x": 3310,
+            "y": 3509,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3295,
+                3490,
+                3330,
+                3520,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are inside the lumber yard, leave the way you came: squeeze under the broken fence on its west side (3295,3498).",
+          "target": {
+            "loc": "loc/fence-lumber-yard",
+            "name": "Fence",
+            "x": 3295,
+            "y": 3498,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-under"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3296,
+                    3490,
+                    3330,
+                    3520,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3295,
+                    3490,
+                    3330,
+                    3520,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

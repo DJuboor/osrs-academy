@@ -1,0 +1,408 @@
+{{Academy note|A step guide for this world, written from its quest code (Brother Omad and Brother Cedric's dialogue) and its map. Agents read the same steps through quest_helper. Bring a jug of water and some logs.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/monks-friend",
+  "name": "Monk's Friend",
+  "members": true,
+  "source": "2009scape's BrotherOmadNPC, BrotherCedricNPC and MonasteryMonkNPC: stages 0, 10, 20, 30, 40, 41, 42, 50, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build fade14376, in 18.8 minutes with no deaths (run 20261107-150428-copilot-qfzmfdif-rs09dev-quest-monks-friend).",
+  "drafted": "Walked on dev on 2026-11-06 through the start (Brother Omad); the walk then failed to reach the thieves' room: the ring's six ladders all lead into one small cavern (2566-2572,9626-9631) whose secret wall (2576,9631) answers \"I can't reach that\", travel_to finds no route from any reachable cave tile to the large door (2565,9612) or the blanket (2570,9604), and the planner's other way in (the ladder at 2621,3261) ends among ogres east of it. The steps after the blanket follow the quest code and are not walked.",
+  "requirements": {
+    "items": [
+      {
+        "item": "Jug of water",
+        "id": 1937,
+        "note": "fill a jug at a sink or fountain: the well beside Brother Cedric takes only buckets"
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      }
+    ],
+    "notes": "Members only, no levels. The thieves in the cave under the ring of stones attack."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Brother Omad in the monastery south of Ardougne and offer to find the child's blanket.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brother-omad",
+        "name": "Brother Omad",
+        "x": 2604,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why can't you sleep, what's wrong?",
+        "Can I help at all?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "blanket",
+      "text": "Step into the ring of stones north-west of the monastery (a ladder appears), climb down into the thieves' cave, go east and take the first passage south, open the large door, and take the child's blanket from the table in the thieves' room.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Child's blanket",
+            "id": 90
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down a ladder in the ring of stones.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2569,
+            "y": 3227,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9590,
+              2600,
+              9640,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the large door into the thieves' room.",
+          "target": {
+            "loc": "loc/large-door",
+            "name": "Large door",
+            "x": 2565,
+            "y": 9612,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2560,
+              9598,
+              2575,
+              9611,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/childs-blanket",
+        "name": "Child's blanket",
+        "x": 2570,
+        "y": 9604,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Thieves (levels 14 and 26) in the room attack; hobgoblins (28) and ogres (53) wander the caves.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Child's blanket",
+            "id": 90
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-blanket",
+      "text": "Give the blanket to Brother Omad.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Child's blanket",
+            "id": 90
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brother-omad",
+        "name": "Brother Omad",
+        "x": 2604,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Child's blanket",
+          "id": 90
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb back up a ladder out of the thieves' cave (the ladders stand at the cave's north end).",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2569,
+            "y": 9631,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2550,
+                9590,
+                2600,
+                9650,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "party",
+      "text": "Talk to Brother Omad again about the party and offer to look for Brother Cedric.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/brother-omad",
+        "name": "Brother Omad",
+        "x": 2604,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Who's Brother Cedric?",
+        "Where should I look?"
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "cedric",
+      "text": "Find Brother Cedric, drunk in the forest north of the monastery, and tell him Omad needs the wine.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/brother-cedric",
+        "name": "Brother Cedric",
+        "x": 2615,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "water",
+      "text": "Give Brother Cedric a jug of water to sober him up.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Jug of water",
+            "id": 1937
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brother-cedric",
+        "name": "Brother Cedric",
+        "x": 2615,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Jug of water",
+          "id": 1937
+        }
+      ]
+    },
+    {
+      "id": "get-water",
+      "text": "Fetch a jug of water from the bank (or fill a jug at a sink or fountain: the well beside Brother Cedric takes only buckets).",
+      "when": {
+        "stage": 40,
+        "not": {
+          "has": [
+            {
+              "item": "Jug of water",
+              "id": 1937
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Jug of water",
+            "id": 1937
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Jug of water",
+          "id": 1937
+        }
+      ]
+    },
+    {
+      "id": "cart",
+      "text": "Offer to help Cedric fix his cart.",
+      "when": {
+        "stage": 41
+      },
+      "target": {
+        "npc": "npc/brother-cedric",
+        "name": "Brother Cedric",
+        "x": 2615,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'd be happy to!"
+      ],
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Give Cedric some logs for the cart.",
+      "when": {
+        "stage": 42,
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brother-cedric",
+        "name": "Brother Cedric",
+        "x": 2615,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511
+        }
+      ]
+    },
+    {
+      "id": "get-logs",
+      "text": "Chop some logs from a tree near Cedric (any axe).",
+      "when": {
+        "stage": 42,
+        "lacks": [
+          {
+            "item": "Logs",
+            "id": 1511
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tree",
+        "name": "Tree",
+        "x": 2617,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop down"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell Brother Omad that Cedric is on his way: the party starts and you are rewarded.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/brother-omad",
+        "name": "Brother Omad",
+        "x": 2604,
+        "y": 3209,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "blanket",
+    "give-blanket",
+    "party",
+    "cedric",
+    "water",
+    "get-water",
+    "cart",
+    "logs",
+    "get-logs",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,149 @@
+package core.agent
+
+import TestUtils
+import core.ServerConstants
+import core.auth.Auth
+import core.auth.ProductionAuthenticator
+import core.game.system.config.ServerConfigParser
+import core.game.world.GameWorld
+import core.storage.InMemoryStorageProvider
+import core.worker.MajorUpdateWorker
+import org.json.simple.JSONValue
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty
+import platform.accounts.LoginTokens
+import platform.accounts.McpTokens
+import platform.agent.AgentLayer
+import platform.agent.Mcp
+import java.io.File
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.sql.DriverManager
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
+
+/**
+ * AI-driven characters at scale, end to end: [N] players' AIs, each on its own token, log their characters in
+ * through /mcp's `login` (a real login: the account read, Login.proceedWith, the save parsed, the welcome screen) while
+ * the others already play, then call as deploy/loadtest/loadtest.py's AI does (observe, then walk_to or bank) in a world ticking
+ * at Express's 400 ms. Every login holds and every call is answered; none says the character is not in the world.
+ */
+class PlayerMcpCrowdTest {
+    companion object {
+        init { TestUtils.preTestSetup() }
+        const val N = 300
+    }
+
+    private val db = File.createTempFile("mcpcrowd", ".db").also { it.deleteOnExit() }
+    private val layer = AgentLayer()
+    private val loop = MajorUpdateWorker()
+    private val was = Triple(ServerConstants.TICK_MS, ServerConfigParser.tomlData, try { Auth.authenticator } catch (e: UninitializedPropertyAccessException) { null })
+    private val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(10)).build()
+    private val accounts = InMemoryStorageProvider()
+
+    /** An account (as the website's sign-up makes it) and its AI's token. */
+    private fun account(name: String): String {
+        accounts.store(core.auth.UserAccountInfo.createDefault().also { it.username = name })
+        return McpTokens.issue(name, "")!!
+    }
+
+    init {
+        LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        Auth.authenticator = ProductionAuthenticator().also { it.configureFor(accounts) }
+        world()
+        ServerConstants.TICK_MS = 400
+        GameWorld.tickListeners.add(layer)
+        Mcp.start(0)
+        loop.start()
+    }
+
+    /** The tests' world, whose players' AIs may play their characters (Express's copilot_for_all), with [more] under [world]. */
+    private fun world(more: String = "") {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml().read(File(this::class.java.getResource("/test.conf")!!.toURI()).readText()
+            .replace("[world]\n", "[world]\ncopilot_for_all = true\n$more"))
+    }
+
+    @AfterEach fun off() {
+        loop.stop(); loop.worker.join(5000)
+        GameWorld.tickListeners.remove(layer)
+        ServerConstants.TICK_MS = was.first; ServerConfigParser.tomlData = was.second; was.third?.let { Auth.authenticator = it }
+        LoginTokens.connect = null; db.delete()
+    }
+
+    /** A tool call's (code, text): code "" when it answered, its error's code, or "http <status>" when the call failed. */
+    private fun call(token: String, tool: String, args: Map<String, Any?> = emptyMap()): Pair<String, String> {
+        val r = try {
+            http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:${Mcp.port}/mcp")).timeout(Duration.ofSeconds(120))
+                .header("Authorization", "Bearer $token").header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(JSONValue.toJSONString(mapOf("jsonrpc" to "2.0", "id" to 1, "method" to "tools/call",
+                    "params" to mapOf("name" to tool, "arguments" to args))))).build(), HttpResponse.BodyHandlers.ofString())
+        } catch (e: Exception) { return "failed" to e.toString() }
+        val result = (JSONValue.parse(r.body()) as? Map<*, *>)?.get("result") as? Map<*, *> ?: return "http ${r.statusCode()}" to r.body()
+        val s = result["structuredContent"] as Map<*, *>
+        return (if (result["isError"] == true) s["error"].toString() else "") to ((result["content"] as List<*>).single() as Map<*, *>)["text"].toString()
+    }
+
+    /** Before, on the test host: 4 of 300 logins answered; 171 busy (the logins held the in-flight slots), 125 timed
+     *  out on the game thread's queue (one login a tick in the players' budget), and their AIs' calls said "not in the
+     *  world" 2,497 times. After: 300 of 300 in, p50 1.5 s. Out of the gate (75 s): `MVN_ARGS=-Dbench=1
+     *  deploy/ship/host-test.sh PlayerMcpCrowdTest`. */
+    @EnabledIfSystemProperty(named = "bench", matches = ".+")
+    @Test fun everyAisCharacterLogsInAndStaysInTheWorld() {
+        val errors = ConcurrentHashMap<String, AtomicInteger>()
+        val calls = AtomicInteger()
+        val logins = ConcurrentHashMap<String, Long>()
+        val loginsFailed = ConcurrentHashMap<String, String>()
+        val tokens = (0 until N).map { account("crowd$it") }
+        val start = System.currentTimeMillis()
+        val rampMs = 20_000L; val playMs = 30_000L
+        val ais = tokens.mapIndexed { i, token -> Thread {
+            val rnd = Random(i)
+            Thread.sleep(rnd.nextLong(rampMs))
+            val t0 = System.currentTimeMillis()
+            val (code, text) = call(token, "login")
+            if (code.isEmpty()) logins["crowd$i"] = System.currentTimeMillis() - t0 else loginsFailed["crowd$i"] = "$code: ${text.take(100)}"
+            while (System.currentTimeMillis() - start < rampMs + playMs) {
+                val (c, seen) = call(token, "observe")
+                calls.incrementAndGet()
+                if (c.isNotEmpty()) errors.computeIfAbsent("observe $c: ${seen.take(60)}") { AtomicInteger() }.incrementAndGet()
+                Thread.sleep(rnd.nextLong(500, 1500))
+                val at = (if (c.isEmpty()) JSONValue.parse(seen) as? Map<*, *> else null)?.let { o -> (o.takeIf { "x" in it } ?: o["status"] as? Map<*, *>) }
+                val walk = at != null && rnd.nextDouble() < 0.75
+                val (c2, text2) = if (walk) call(token, "walk_to", mapOf("x" to (at!!["x"] as Number).toInt() + rnd.nextInt(-6, 7), "y" to (at["y"] as Number).toInt() + rnd.nextInt(-6, 7)))
+                    else call(token, "bank")
+                calls.incrementAndGet()
+                if (c2.isNotEmpty() && c2 != "refused") errors.computeIfAbsent("${if (walk) "walk_to" else "bank"} $c2: ${text2.take(60)}") { AtomicInteger() }.incrementAndGet()
+                Thread.sleep(rnd.nextLong(500, 1500))
+            }
+            if (logins.containsKey("crowd$i")) call(token, "logout")
+        }.also { it.isDaemon = true; it.start() } }
+        ais.forEach { it.join() }
+        val sorted = logins.values.sorted()
+        println("CROWD $N AIs: logins ok ${logins.size}, failed ${loginsFailed.size} ${loginsFailed.values.groupingBy { it.take(60) }.eachCount()}; " +
+            "login ms p50 ${sorted.getOrNull(sorted.size / 2)} p95 ${sorted.getOrNull(sorted.size * 95 / 100)} max ${sorted.lastOrNull()}; " +
+            "calls ${calls.get()}, errors ${errors.mapValues { it.value.get() }}")
+        assertEquals(emptyMap<String, String>(), loginsFailed.toMap())
+        assertEquals(emptyMap<String, Int>(), errors.filterKeys { "not_logged_in" in it || " failed" in it || " http" in it }.mapValues { it.value.get() }, "every call answered, none out of the world")
+        // what is left is the players' game-thread budget at work (busy, a closure's 10 s), not the logins
+        assertTrue(errors.values.sumOf { it.get() } < calls.get() / 20, "errors ${errors.values.sumOf { it.get() }} of ${calls.get()} calls")
+    }
+
+    /** A login the engine turns away (here a full world) says why at once, and leaves nothing behind. */
+    @Test fun aRefusedLoginSaysWhyAtOnce() {
+        world("player_cap = 0\n")
+        val token = account("crowdfull")
+        val t0 = System.currentTimeMillis()
+        assertEquals("refused" to "the world is full; try again later", call(token, "login"))
+        assertTrue(System.currentTimeMillis() - t0 < 5000, "answered in ${System.currentTimeMillis() - t0} ms")
+        assertNull(platform.agent.Agents.get("crowdfull"))
+        assertEquals("not_logged_in", call(token, "observe").first)
+    }
+}

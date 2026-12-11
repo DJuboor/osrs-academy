@@ -1,0 +1,83 @@
+{{Academy note|The Kalphite King is later content brought into this world: he reached RuneScape in January 2013, after this world's 2009 snapshot. His fight is 2013's, its numbers scaled to 99-hitpoint combat. He is the only source of the [[Drygore weapons]].}}
+'''The Kalphite King''' is the exiled king of the kalphite. He has 2,600 hitpoints, and a team fights him in its own copy of his lair beneath the desert.
+
+== Getting there ==
+* A chitin '''spike''' juts out of the desert south of the [[Jaldraocht Pyramid]] (around 3223, 2868). ''Enter'' it to climb down into the '''Exiled Kalphite Hive'''.
+* You arrive beside the ramp in the hive's north-west corner. ''Climb-up'' the ramp's '''exit''' to go back to the desert.
+* ''Squeeze-through'' the '''tunnel''' in the wall to the east to reach the cave with the King's pit. The walk round without it is long. A '''small obelisk''' by the way renews your summoning points.
+* Kalphite guardians walk round the pit. They are aggressive.
+* Four exiled kalphite marauders guard the hive's '''graveyard''', west of the way down from the ramp. They are aggressive mages: expect a spell or two as you pass its opening.
+* ''Enter'' the '''pit''' to go down to the King.
+* The [[Group Finder]] lists him under Bosses (teams of 2 to 5), and its ''Teleport'' puts you beside the spike.
+
+== Teams ==
+Your team is everyone in your clan chat channel, plus anyone you and they both have on their friends lists. The first player down the tunnel opens a new lair, and the King rises a few ticks later. Teammates who come down after join that lair while he still fights. A player who isn't on your team gets a lair of their own. A Group Finder group shares its group's clan channel, so the whole group gets one lair.
+
+== What to bring ==
+* Melee, magic and ranged gear: he switches between three stances, and each is weak to a different style.
+* Food (sharks or better), prayer potions and super restores. The fight is long.
+* All three protection prayers. A protection prayer turns half of a hit, not all of it.
+
+== The fight ==
+{| class="wikitable"
+! Stance !! Wings !! Weak to !! Pray
+|-
+| Melee || Yellow || Magic || Protect from Melee
+|-
+| Ranged || Green || Stab || Protect from Missiles
+|-
+| Magic || Blue || Ranged || Protect from Magic
+|}
+He uses the next special in his stance's fixed rotation every 6 ticks in his melee stance and every 5 in the others. Before a special he may switch stance (1 in 31; never in place of Beetlejuice), and the new stance's rotation then starts from the beginning. If he doesn't switch he may raise an aura (1 in 21), which lasts 8 ticks. A '''green aura''' heals him for three quarters of each hit he takes, so stop attacking. A '''red aura''' heals him for everything he deals, counted before your prayer cuts it. His Defence level is 85.
+
+{| class="wikitable"
+! Stance !! Rotation
+|-
+| Melee || Dismember, Quake, Shove, Slaughter, Dismember, Charge, Quake, Slaughter, Beetlejuice
+|-
+| Ranged || Binding, Fragmentation, Stun aura, spines, spines, Beetlejuice, Incendiary, Binding, Fragmentation, Dig
+|-
+| Magic || Wrack, Impact, Stun aura, Impact, Combust, Dig, Wild magic, Wrack, Charge
+|}
+
+A protection prayer halves a hit he rolls for (Quake, Shove, spines, Impact). Bleeds, bursts, the charge, the dig and the impale go through prayer, except where a line says otherwise.
+* '''Dismember''': a bleed on his target, 5 hits of up to 3, one every 2 ticks.
+* '''Slaughter''': a bleed of 5 hits of up to 2, one every 2 ticks. A hit that finds you on a new tile is up to 6, so stand still.
+* '''Quake''': melee of up to 26 on everyone within 3 tiles of him. Step away.
+* '''Shove''': he pushes his target, and anyone beside them, a tile back for up to 10, and their next attack comes 2 ticks late.
+* '''Charge''': he lowers his head ("The King lowers his head to charge!") and 4 ticks later charges along a marked lane, five tiles wide and up to nine long, for 18 to 36. Get out of the lane. With room for two tiles or fewer, he impales his target against the wall at once instead, for 27 to 55.
+* '''Beetlejuice''': green goo holds one player for 12 ticks, after which he impales them for 240. The '''rest''' of the team must swing at him three times between them, hit or miss, to draw him off. He then turns that blow, all 240 of it, on whoever swung third: Protect from Melee turns it whole, so pray it whenever a teammate is in the goo.
+* '''Spines''': ranged of up to 13 at everyone.
+* '''Binding''': each player has a 60% chance of being held in place for 12 ticks.
+* '''Fragmentation''': a bleed on three players, 5 hits of up to 2, one every 2 ticks, and up to 6 on a hit that finds you on a new tile.
+* '''Stun aura''': players within 3 tiles of him are stunned for 3 ticks.
+* '''Incendiary''': a light shot at three players, then 5 ticks later a burst on each for 30 to 50. Protect from Missiles cuts the burst to two fifths.
+* '''Dig''': he burrows and can't be attacked. The ground cracks in the 5x5 round where his target stood, and 7 ticks after he went down he bursts up through it for 25 to 50. Get off the cracks.
+* '''Wrack''': an orb lands on every player's tile and, 7 ticks later, bursts in the 5x5 round it for 15 to 40. However many orbs catch you, you take one burst. Spread out and walk off the marks.
+* '''Impact''': magic of up to 26 at everyone, stunning for 3 ticks on a hit.
+* '''Combust''': one orb on one player's tile, as Wrack's, for 15 to 40; anyone it catches then burns three times, 4 ticks apart, for up to 6.
+* '''Wild magic''': two orbs for each player, on the tiles west and east of them, bursting 7 ticks later for 15 to 50.
+* Standing under him for 8 ticks starts hits of 1 to 14 every tick until you step out. When he comes up from a dig or a charge, he shoves aside anyone under him.
+* At 1,950 and at 650 hitpoints he stuns everyone within 3 tiles for a tick and calls his '''exiled marauders''': five, then ten. They are mages with 50 hitpoints that hit up to 7, and one hit in four poisons. Each rises on a tile of its own, and one that rises under a player hits them for 10 to 22. Kill them or tank them.
+* Below 300 hitpoints, a killing blow has a one in five chance of failing, once: he refuses to die and revives to 350.
+
+== Death ==
+A death in the lair is an ordinary death. You keep your three most valuable items (four with Protect Item, plus the always-kept list) and wake where you respawn. Your grave stands in the hive's graveyard, west of the way down from the ramp, not in the lair, so it stays when the lair ends. Bring food to fetch it: the graveyard's marauders guard it. The rest of your team fights on.
+
+== Leaving ==
+* ''Exit'' the tunnel at the lair's south end to go back up into the hive, beside the tunnel down.
+* Logging out in the lair puts you outside the spike when you log back in.
+* A lair ends once nobody is left in it. Going back down opens a new one.
+
+== Rewards ==
+Everyone in the lair who hit him gets a drop on his tile, and everyone in the lair gets a kill count.
+* '''A drygore weapon''': a rapier, longsword or mace, or one of their off-hands. Your chance is 1 in 42 divided by your share of the damage, boosted by this world's drop dials. A player who does all the damage has about '''1 in {{World|rare_one_in|42}}''' a kill.
+* '''His table''': one roll for each player who hit him: 50 noted sharks about one roll in 10, each of these about one in 19:
+** 30 noted grimy torstol, dwarf weed, lantadyme, snapdragon or kwuarm
+** 10 torstol, lantadyme, dwarf weed, snapdragon or yew seeds, or 5 magic or palm tree seeds
+** 40 noted rune bars, 200 onyx bolts (e), 100 noted black dragonhide or 40 noted super restores
+** 50 noted earth talismans, about one roll in 77
+* '''A charm''', two kills in three: crimson 33%, blue 18%, gold 8%, green 5%.
+* '''Chitin scraps''': 21 to 45 for each player who hit him, every kill (the damaged chitin of 2013, already smashed). Twenty mend a broken drygore weapon.
+* '''Charms''': 20 at a time (crimson, blue, gold or green), or none.
+See [[Drygore weapons]] for what the weapons do.

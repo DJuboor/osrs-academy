@@ -1,0 +1,46 @@
+{{Academy note|Your combat level is worked out from your base (unboosted) levels in seven skills, plus a Summoning bonus. The formula below is the one this world's engine uses; it differs from Old School's in how Ranged and Magic count (only every second level does) and in adding Summoning.}}
+'''Combat level''' is a single number for how strong a fighter is. It decides which players you could fight in the [[Wilderness]] (see [[Player killing]]), which [[Bounty Hunter]] crater you may enter, and whether an aggressive monster outside the Wilderness bothers with you (it ignores players more than twice its level). It is the number the whole idea of a [[Pure]] is built around.
+
+== The formula ==
+Using base levels (potions and prayers do not change it):
+# '''Base''' = 0.25 × (Defence + Hitpoints + floor(Prayer / 2))
+# '''Melee''' = 0.325 × (Attack + Strength)
+# '''Ranged''' = 0.325 × (floor(Ranged / 2) × 3)
+# '''Magic''' = 0.325 × (floor(Magic / 2) × 3)
+# '''Combat level''' = floor(Base + the largest of Melee, Ranged and Magic)
+# Then '''floor(Summoning / 8)''' is added on top.
+
+What this means in practice:
+* '''Only your best attack style counts.''' A player with 99 Ranged and 1 Attack and Strength is rated on Ranged alone, so raising a second style adds nothing until it overtakes the first.
+* '''Defence and Hitpoints count a quarter each; Prayer an eighth.''' Every 4 Defence or Hitpoints levels, or 8 Prayer levels, is about one combat level, and they make you no more dangerous. This is why pures avoid them.
+* '''Attack and Strength count 0.325 each''', so one level in either is worth about a third of a combat level. Strength raises your damage; Attack only your accuracy.
+* '''Ranged and Magic only count at even levels.''' floor(level / 2) × 3 is the same at 70 and 71: an odd Ranged or Magic level adds nothing. (Old School uses floor(level × 1.5), which counts every level.) At equal levels, 99 Ranged or Magic is worth 47.775 against 64.35 for 99 Attack and 99 Strength, so a ranger or mage has a lower combat level than a meleer with the same levels in their attack skills.
+* '''Summoning''' adds up to 12 (at 99). The Wilderness range check would leave it out unless you carry a pouch or have a familiar out, if player combat were switched on there.
+
+The highest combat level is 126 from the seven combat skills, 138 with 99 Summoning. A new character (1 in everything, 10 Hitpoints) is level 3.
+
+== Worked examples ==
+{| class="wikitable"
+! Build !! Att !! Str !! Def !! HP !! Pray !! Rng !! Mag !! Base !! Best style !! Combat
+|-
+| New character || 1 || 1 || 1 || 10 || 1 || 1 || 1 || 2.75 || 0.65 (melee) || '''3'''
+|-
+| Even 40s || 40 || 40 || 40 || 40 || 1 || 1 || 1 || 20 || 26 (melee) || '''46'''
+|-
+| [[1 Defence pure]] || 60 || 99 || 1 || 85 || 1 || 1 || 1 || 21.5 || 51.675 (melee) || '''73'''
+|-
+| [[Berserker pure]] || 75 || 99 || 45 || 99 || 52 || 1 || 1 || 42.5 || 56.55 (melee) || '''99'''
+|-
+| [[Ranged pure]] || 1 || 1 || 1 || 85 || 1 || 99 || 1 || 21.5 || 47.775 (ranged) || '''69'''
+|-
+| Maxed || 99 || 99 || 99 || 99 || 99 || 99 || 99 || 61.75 || 64.35 (melee) || '''126''' (+12 with 99 Summoning)
+|}
+
+Working the 1 Defence pure through: Base = 0.25 × (1 + 85 + floor(1 / 2)) = 0.25 × 86 = 21.5. Melee = 0.325 × (60 + 99) = 51.675. 21.5 + 51.675 = 73.175, rounded down to 73.
+
+Compare the [[Berserker pure]]: 45 Defence, 14 more Hitpoints and 52 Prayer add 21 to Base, and 15 more Attack adds 4.875 to Melee, for 26 combat levels more than the 1 Defence pure.
+
+== How fast it moves here ==
+This world gives {{World|xp_multiplier}} times the normal experience, on its own level curve. Quest rewards are paid {{World|quest_xp_paid}} ([[Dragon Slayer]] takes Defence from 1 to {{World|quest_level|18650}}; see [[Pure#Quests]]). Hitpoints rises with every hit you land in combat (1.33 experience per damage, before the world's multiplier), so it climbs alongside whatever you train.
+
+[[Category:Academy pages]]

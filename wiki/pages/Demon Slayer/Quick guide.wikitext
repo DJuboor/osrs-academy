@@ -1,0 +1,964 @@
+{{Academy note|A step guide for this world, written from its quest code (Gypsy Aris, Sir Prysin, Captain Rovin and Wizard Traiborn's dialogue, the palace drain and the sewer key, and the summoning at the stone circle) and its map. Agents read the same steps through quest_helper. Delrith (level 27) is fought with Silverlight wielded, and is banished with an incantation that is different for every player: note it when the Gypsy's vision shows it.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/demon-slayer",
+  "name": "Demon Slayer",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev with a fresh account from stage 0 to 100 following quest_helper, travel_to for every trip except the manhole (Open, Climb-down); the dev fixture gave the 25 bones, Attack, Strength, Defence and Hitpoints 30, and the starting inventory",
+  "source": "2009scape's GypsyArisDialogue, SirPyrsinDialogue, CaptainRovinDialogue (DemonSlayer), TraibornDialogue, DSlayerDrainPlugin, DemonSlayerPlugin and DemonSlayerCutscene: stages 0, 10, 20, 30, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "note": "1 coin for the Gypsy"
+      },
+      {
+        "item": "Bones",
+        "id": 526,
+        "count": 25
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "note": "filled at the palace kitchen sink"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Trout",
+        "id": 333,
+        "count": 5,
+        "note": "or any food; Delrith is level 27"
+      }
+    ],
+    "notes": "Free to play. Delrith (level 27) must be beaten in melee with Silverlight wielded. The incantation that banishes him is different for every player: the Gypsy's vision tells it (Wally says it in the cutscene), and she repeats it whenever you ask. The 25 bones fill 25 inventory slots and each key needs one: bring the bones you hold to Wizard Traiborn before you get Captain Rovin's key and the sewer key (the sewer key cannot be picked up with a full inventory). Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Gypsy Aris in her tent in Varrock Square and pay her a coin to read your future. In the vision Wally says the incantation: write it down.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/gypsy-aris",
+        "name": "Gypsy Aris",
+        "x": 3203,
+        "y": 3424,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, here you go.",
+        "Okay, where is he? I'll kill him for you!",
+        "So how did Wally kill Delrith?",
+        "Where can I find Silverlight?"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995
+        }
+      ],
+      "note": "The incantation is five words (Carlem, Aber, Camerinthum, Purchai, Gabindo) in an order of your own; ask her again with \"What is the magical incantation?\".",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "prysin",
+      "text": "Ask Sir Prysin in the south-west of Varrock Palace about Silverlight.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/sir-prysin",
+        "name": "Sir Prysin",
+        "x": 3204,
+        "y": 3470,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Gypsy Aris said I should come and talk to you.",
+        "I need to find the Silverlight.",
+        "He's back and unfortunately I've got to deal with him.",
+        "Well I'd better go key hunting."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "traiborn-bank",
+      "text": "Your bones are in the bank: at Draynor bank, deposit everything except the Silverlight keys you hold (Silverlight key 2400 from Captain Rovin, Silverlight key 2401 from the sewer), then withdraw 25 Bones (id 526) unnoted. Traiborn takes all 25 from the inventory at once, so they need 25 free slots.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Bones",
+                  "id": 526,
+                  "noted": false
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Bones",
+                  "id": 526
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank booth",
+        "x": 3091,
+        "y": 3243,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 25
+        }
+      ],
+      "note": "Banked or noted bones do not count for Traiborn; depositing noted bones and withdrawing them unnoted turns them back into bones. If the bank holds fewer than 25, withdraw them all and collect the rest from cows or chickens. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526,
+            "count": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "traiborn-ask",
+      "text": "With all 25 bones in your inventory, talk to Wizard Traiborn on the first floor of the Wizards' Tower and agree to fetch the bones; read on until you say \"Ok I'll speak to you when I've got some bones.\" (he only notes the request once that line has passed).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ],
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526,
+            "count": 25
+          }
+        ],
+        "not": {
+          "attribute": {
+            "demon-slayer:traiborn": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/traiborn",
+        "name": "Traiborn",
+        "x": 3112,
+        "y": 3162,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to get a key given to you by Sir Prysin.",
+        "I'll get the bones for you."
+      ],
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 25
+        }
+      ],
+      "note": "He takes the bones only in the next conversation; using bones on him does not hand them over. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "attribute": {
+          "demon-slayer:traiborn": true
+        }
+      }
+    },
+    {
+      "id": "traiborn",
+      "text": "Talk to Wizard Traiborn again with all 25 bones in your inventory: he asks \"How are you doing finding bones?\", takes the 25 bones at once and hands you the third key. There are no choices to make.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ],
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526,
+            "count": 25
+          }
+        ],
+        "attribute": {
+          "demon-slayer:traiborn": true
+        }
+      },
+      "target": {
+        "npc": "npc/traiborn",
+        "name": "Traiborn",
+        "x": 3112,
+        "y": 3162,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 25
+        }
+      ],
+      "note": "He accepts only all 25 at once, from the inventory: there are no partial hand-ins, and with fewer you only say \"I don't have all the bones yet.\" Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items."
+    },
+    {
+      "id": "rovin",
+      "text": "Get the second key from Captain Rovin at the top of Varrock Palace's north-west tower.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2400
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "lacks": [
+                {
+                  "item": "Silverlight key",
+                  "id": 2399
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                },
+                {
+                  "attribute": {
+                    "demon-slayer:traiborn": true
+                  }
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Silverlight key",
+                  "id": 2401
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bucket",
+                      "id": 1925
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Bucket of water",
+                      "id": 1929
+                    }
+                  ]
+                },
+                {
+                  "varp": {
+                    "222": 2660610
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/captain-rovin",
+        "name": "Captain Rovin",
+        "x": 3204,
+        "y": 3495,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes I know, but this is important."
+      ],
+      "note": "Keep one inventory slot free for the key. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ]
+      }
+    },
+    {
+      "id": "pour",
+      "text": "Use the Bucket of water on the Drain (object 17424) at 3225,3496 outside the palace kitchen: you stand on 3225,3495 and pour, which washes Sir Prysin's key into the sewer (\"OK, I think I've washed the key down into the sewer.\").",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          }
+        ],
+        "has": [
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "varp": {
+                "222": 2660610
+              }
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Silverlight key",
+                  "id": 2399
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                },
+                {
+                  "attribute": {
+                    "demon-slayer:traiborn": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/drain",
+        "id": 17424,
+        "name": "Drain",
+        "x": 3225,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket of water"
+      },
+      "items": [
+        {
+          "item": "Bucket of water",
+          "id": 1929
+        }
+      ],
+      "note": "Use the item on the Drain itself, not on the tiles around it: the engine walks you to 3225,3495 and pours. Searching the drain only shows the key. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "bucket",
+      "text": "Use a Bucket on the Sink (object 35762) at 3224,3494 in the palace kitchen, beside the drain: it fills the bucket with water.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          },
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ],
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "varp": {
+                "222": 2660610
+              }
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Silverlight key",
+                  "id": 2399
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                },
+                {
+                  "attribute": {
+                    "demon-slayer:traiborn": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sink",
+        "id": 35762,
+        "name": "Sink",
+        "x": 3224,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ],
+      "note": "Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items."
+    },
+    {
+      "id": "get-bucket",
+      "text": "No bucket? Take the Bucket on the floor upstairs in Varrock Palace (first floor, 3221,3497; another lies at 3222,3491), then go back down to the kitchen sink.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          },
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          },
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "varp": {
+                "222": 2660610
+              }
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Silverlight key",
+                  "id": 2399
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                },
+                {
+                  "attribute": {
+                    "demon-slayer:traiborn": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/bucket",
+        "name": "Bucket",
+        "x": 3221,
+        "y": 3497,
+        "z": 1
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The Varrock general store sells buckets too. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "varp": {
+          "222": 2660610
+        }
+      }
+    },
+    {
+      "id": "sewer-key",
+      "text": "Climb down the manhole east of Varrock Palace into the sewers and Take the Rusty key (object 17429) at 3225,9897, north-west of the ladder. Keep one inventory slot free.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          }
+        ],
+        "varp": {
+          "222": 2660610
+        },
+        "not": {
+          "lacks": [
+            {
+              "item": "Silverlight key",
+              "id": 2399
+            }
+          ],
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Bones",
+                  "id": 526
+                }
+              ]
+            },
+            {
+              "attribute": {
+                "demon-slayer:traiborn": true
+              }
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "At the Manhole east of the palace (3237,3458): Open the closed manhole (object 881), then straight away Climb-down the open one (object 882; it closes itself again after a while). You arrive at 3237,9858 in the sewer.",
+          "target": {
+            "loc": "loc/manhole",
+            "id": 882,
+            "name": "Manhole",
+            "x": 3237,
+            "y": 3458,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3150,
+              9850,
+              3300,
+              9950,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/rusty-key",
+        "id": 17429,
+        "name": "Rusty key",
+        "x": 3225,
+        "y": 9897,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Giant rats and the odd zombie in the sewer attack weak players.",
+      "note": "Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "fight": "ambient"
+    },
+    {
+      "id": "bones",
+      "text": "Collect 25 bones for Wizard Traiborn and carry all 25 in your inventory (25 free slots): chickens and cows north of Lumbridge drop them.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Bones",
+              "id": 526,
+              "count": 25
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/cow",
+        "name": "Cow",
+        "x": 3254,
+        "y": 3270,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Bones in the bank do not count: withdraw them (25 inventory slots) instead of killing anything. Bones bought on the Grand Exchange work too; noted bones do not. Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items. The three keys can be got in any order: the step shown is the key already under way (Traiborn's while you carry bones or have asked him, then the drain's while you hold a bucket or have poured), else Captain Rovin's first.",
+      "expect": {
+        "has": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          },
+          {
+            "item": "Silverlight key",
+            "id": 2400
+          },
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 25
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "text": "Take the three keys to Sir Prysin for Silverlight.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Silverlight key",
+            "id": 2401
+          },
+          {
+            "item": "Silverlight key",
+            "id": 2400
+          },
+          {
+            "item": "Silverlight key",
+            "id": 2399
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-prysin",
+        "name": "Sir Prysin",
+        "x": 3204,
+        "y": 3470,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Silverlight key",
+          "id": 2401
+        },
+        {
+          "item": "Silverlight key",
+          "id": 2400
+        },
+        {
+          "item": "Silverlight key",
+          "id": 2399
+        }
+      ],
+      "note": "Never drop or destroy a Silverlight key (2399 Traiborn's, 2400 Captain Rovin's, 2401 the drain's) and keep the keys in your inventory: to make room, bank other items.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "lost",
+      "text": "Lost Silverlight? Sir Prysin has it back.",
+      "kind": "recovery",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Silverlight",
+            "id": 2402
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-prysin",
+        "name": "Sir Prysin",
+        "x": 3204,
+        "y": 3470,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "wield",
+      "text": "Wield Silverlight (Delrith can only be fought with it).",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Silverlight",
+            "id": 2402
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Silverlight",
+              "id": 2402
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Silverlight"
+      }
+    },
+    {
+      "id": "circle",
+      "text": "From 3219,3373, west of the stone circle, walk east onto 3223,3373: stepping into the circle (x 3222-3234, y 3364-3375) carrying Silverlight starts the summoning cutscene.",
+      "when": {
+        "stage": 30,
+        "worn": [
+          {
+            "item": "Silverlight",
+            "id": 2402
+          }
+        ],
+        "not": {
+          "attribute": {
+            "demon-slayer:cutscene": true
+          }
+        }
+      },
+      "target": {
+        "name": "Stone circle",
+        "x": 3223,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "attribute": {
+          "demon-slayer:cutscene": true
+        }
+      },
+      "note": "If no incantation words show in the banishing step, ask Gypsy Aris \"What is the magical incantation?\" first. The circle is its own copy of the place while the fight lasts.",
+      "route": [
+        {
+          "text": "Walk to 3219,3373, three tiles west of the stone circle south of Varrock, and stop there. Do not travel into the circle itself: the cutscene starts the moment you step in, and a walk still going then keeps closing its dialogue.",
+          "target": {
+            "name": "West of the stone circle",
+            "x": 3219,
+            "y": 3373,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3217,
+                  3371,
+                  3221,
+                  3375,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3222,
+                  3364,
+                  3234,
+                  3375,
+                  0
+                ]
+              },
+              {
+                "attribute": {
+                  "demon-slayer:cutscene": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "delrith",
+      "text": "The summoning cutscene: do nothing but continue its dialogue (there are no choices) until it ends and you can move. Then, with Silverlight wielded (Wield it again if it is not), Attack Delrith (npc 879).",
+      "when": {
+        "stage": 30,
+        "worn": [
+          {
+            "item": "Silverlight",
+            "id": 2402
+          }
+        ],
+        "attribute": {
+          "demon-slayer:cutscene": true
+        },
+        "not": {
+          "near": {
+            "npc": "Weakened Delrith",
+            "radius": 15
+          }
+        }
+      },
+      "target": {
+        "name": "Delrith",
+        "spawned": true
+      },
+      "fight": {
+        "npc": "Delrith",
+        "id": 879,
+        "appears": "the summoning cutscene, started by stepping into the stone circle with Silverlight",
+        "requires": {
+          "weapon": "Silverlight",
+          "note": "At no hitpoints he becomes Weakened Delrith (880): Banish him and say the incantation; a wrong word restores him and he must be beaten again."
+        },
+        "ends": {
+          "stage": 100
+        }
+      },
+      "combat": "Delrith (npc 879) is level 27 and can only be attacked with Silverlight wielded (otherwise \"I'd better wield Silverlight first.\"). Dark wizards in the circle attack too. A wrong word ends with \"The vortex collapses. That was the wrong incantation.\" and Delrith recovers: beat him again and Banish again."
+    },
+    {
+      "id": "banish",
+      "text": "When Delrith falls he becomes Weakened Delrith (npc 880): Banish him, continue past \"Now what was that incantation again?\", and at the five \"Select a word\" prompts say the words in this order: {attr:demon-slayer:incantation}",
+      "when": {
+        "stage": 30,
+        "worn": [
+          {
+            "item": "Silverlight",
+            "id": 2402
+          }
+        ],
+        "attribute": {
+          "demon-slayer:cutscene": true
+        },
+        "near": {
+          "npc": "Weakened Delrith",
+          "radius": 15
+        }
+      },
+      "target": {
+        "name": "Weakened Delrith",
+        "spawned": true
+      },
+      "action": {
+        "option": "Banish"
+      },
+      "expect": {
+        "stage": 100
+      },
+      "note": "Your incantation is your own order of the words Carlem, Aber, Camerinthum, Purchai and Gabindo. A wrong word ends with \"The vortex collapses. That was the wrong incantation.\" and Delrith recovers: beat him again and Banish again. The right words end with \"Delrith is sucked into the vortex...\" and the quest completes; walk out of the circle (more than 8 tiles) to leave its copy.",
+      "dialogue": [
+        "{attr:demon-slayer:incantation}"
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "prysin",
+    "traiborn-bank",
+    "traiborn-ask",
+    "traiborn",
+    "rovin",
+    "pour",
+    "bucket",
+    "get-bucket",
+    "sewer-key",
+    "bones",
+    "keys",
+    "lost",
+    "wield",
+    "circle",
+    "delrith",
+    "banish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

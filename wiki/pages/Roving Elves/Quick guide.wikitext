@@ -1,0 +1,652 @@
+{{Academy note|A step guide for this world, written from its quest code (Islwyn and Eluned, the moss giant guardian in Glarial's tomb, the consecration seed, and the waterfall dungeon's inner chamber). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/roving-elves",
+  "name": "Roving Elves",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper, with the dev fixture setting Waterfall Quest done, Agility 56 and combat stats, giving the pebble, rope, spade and food, and teleporting the account for the three trips into and out of Isafdar (no route without Regicide). The first fight with the guardian killed the account (80/80/80, 85 Hitpoints, lobsters); the second, with 90/90/99, 99 Hitpoints and sharks, took three kills of moss giants for the seed. The tombstone, raft, rope on rock and tree, ledge, crate, both doors, planting and reward were done as written.",
+  "source": "2009scape's RovingElves, IslwynDialogue, ElunedDialogue, MossGiantGuardianNPC, RovingElvesPlugin (planting the seed) and WaterfallListeners (tombstone, raft, rope, ledge, large key and chamber door once Waterfall Quest is done); stages 0, 10, 15, 20, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Glarial's pebble",
+        "id": 294
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      }
+    ],
+    "skills": {
+      "Agility": 56
+    },
+    "quests": [
+      "Regicide",
+      "Waterfall Quest"
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15
+      }
+    ],
+    "notes": "Islwyn starts it once Waterfall Quest is done. He and Eluned rove Isafdar: five minutes by the magic trees south-west of Lletya (the tiles below), then five at the clearing north-east of Tyras Camp (2205,3160). Glarial's tomb takes no weapons, armour or runes, and its moss giants (level 84) hit hard."
+  },
+  "order": [
+    "start",
+    "eluned",
+    "pebble",
+    "bank-gear",
+    "tomb",
+    "guardian",
+    "charge",
+    "raft",
+    "rock",
+    "tree",
+    "ledge",
+    "cave-key",
+    "chamber",
+    "plant",
+    "reward"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Islwyn in the Isafdar forest. He and Eluned move together every five minutes between the magic trees south-west of Lletya (the tile below) and the clearing north-east of Tyras Camp (2205,3160): if they are not at one, they are at the other. Tell him the truth about Glarial's remains and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Islwyn",
+        "x": 2290,
+        "y": 3143,
+        "z": 0,
+        "npc": "npc/islwyn",
+        "also": [
+          [
+            2205,
+            3160,
+            0
+          ]
+        ]
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "live-npc",
+      "dialogue": [
+        "Tell the truth?",
+        "Maybe I could help."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "eluned",
+      "text": "Talk to Eluned, beside Islwyn at the magic trees south-west of Lletya (the tile below) or the clearing north-east of Tyras Camp (2205,3160): she needs the consecration seed from Glarial's old tomb.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Eluned",
+        "x": 2291,
+        "y": 3145,
+        "z": 0,
+        "npc": "npc/eluned",
+        "also": [
+          [
+            2205,
+            3160,
+            0
+          ]
+        ]
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "live-npc",
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Plant the charged consecration seed (inventory Plant) next to Glarial's new resting place in the waterfall dungeon's inner chamber, with a spade in your inventory.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ],
+        "area": [
+          2595,
+          9900,
+          2615,
+          9920,
+          0
+        ]
+      },
+      "target": {
+        "name": "Glarial's resting place",
+        "x": 2603,
+        "y": 9911,
+        "z": 0
+      },
+      "action": {
+        "option": "Plant",
+        "item": "Consecration seed"
+      },
+      "items": [
+        {
+          "item": "Consecration seed",
+          "id": 4206,
+          "note": "charged"
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "note": "Stand within 3 tiles of 2603,9911. The seed vanishes in a puff of smoke a few ticks later.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "chamber",
+      "text": "Use the large key on the south door (2568,9893) to pass it, walk onto the north door's tile (walk_to 2566,9901) and use the key on that door (use_item with x 2566, y 9901): with Waterfall Quest done it takes you into the inner chamber.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          },
+          {
+            "item": "A key",
+            "id": 298,
+            "note": "the large key"
+          }
+        ],
+        "area": [
+          2560,
+          9850,
+          2600,
+          9901,
+          0
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2566,
+        "y": 9901,
+        "z": 0
+      },
+      "action": {
+        "use": "A key"
+      },
+      "combat": "Fire giants (level 86) roam the waterfall dungeon.",
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          2595,
+          9900,
+          2615,
+          9920,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cave-key",
+      "text": "Search the crate in the waterfall dungeon for the large key.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ],
+        "area": [
+          2560,
+          9850,
+          2600,
+          9901,
+          0
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 2589,
+        "y": 9888,
+        "z": 0,
+        "loc": "loc/crate"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Fire giants (level 86) roam the waterfall dungeon.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "A key",
+            "id": 298,
+            "note": "the large key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ledge",
+      "text": "Open the ledge's door to enter the waterfall (with Waterfall Quest done the amulet is not needed).",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ],
+        "area": [
+          2505,
+          3460,
+          2518,
+          3465,
+          0
+        ]
+      },
+      "target": {
+        "name": "Ledge",
+        "x": 2511,
+        "y": 3464,
+        "z": 0,
+        "loc": "loc/ledge-baxtorian-falls"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2560,
+          9850,
+          2600,
+          9901,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tree",
+      "text": "Use the rope on the dead tree and lower yourself onto the ledge.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ],
+        "area": [
+          2505,
+          3466,
+          2518,
+          3471,
+          0
+        ]
+      },
+      "target": {
+        "name": "Dead tree",
+        "x": 2512,
+        "y": 3465,
+        "z": 0,
+        "loc": "loc/dead-tree-baxtorian-falls"
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "area": [
+          2505,
+          3460,
+          2518,
+          3465,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rock",
+      "text": "From the island, use the rope on the rock in the river and wade across along it.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ],
+        "area": [
+          2505,
+          3472,
+          2518,
+          3490,
+          0
+        ]
+      },
+      "target": {
+        "name": "Rock",
+        "x": 2512,
+        "y": 3468,
+        "z": 0,
+        "loc": "loc/rock-baxtorian-falls"
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "area": [
+          2505,
+          3466,
+          2518,
+          3471,
+          0
+        ]
+      }
+    },
+    {
+      "id": "raft",
+      "text": "Take the charged seed to the waterfall: board the log raft behind Almera's house by the Baxtorian Falls, carrying a rope and a spade.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ]
+      },
+      "target": {
+        "name": "Log raft",
+        "x": 2509,
+        "y": 3493,
+        "z": 0,
+        "loc": "loc/log-raft"
+      },
+      "action": {
+        "option": "Board"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "area": [
+          2505,
+          3472,
+          2518,
+          3490,
+          0
+        ]
+      }
+    },
+    {
+      "id": "charge",
+      "text": "Give the consecration seed to Eluned, at the magic trees south-west of Lletya (the tile below) or the clearing north-east of Tyras Camp (2205,3160): she charges it.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4205
+          }
+        ]
+      },
+      "target": {
+        "name": "Eluned",
+        "x": 2291,
+        "y": 3145,
+        "z": 0,
+        "npc": "npc/eluned",
+        "also": [
+          [
+            2205,
+            3160,
+            0
+          ]
+        ]
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "live-npc",
+      "dialogue": [
+        "Yes, I have it here."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4206,
+            "note": "charged"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guardian",
+      "text": "Kill the moss giant guardian in Glarial's tomb; it drops the consecration seed. Pick it up.",
+      "when": {
+        "stage": 15,
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ]
+      },
+      "target": {
+        "name": "Moss giant",
+        "x": 2544,
+        "y": 9843,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The tomb guardian is a moss giant (level 84) among skeletons that join in; an account with 80 Attack, Strength and Defence and 85 Hitpoints died here fighting bare-handed with lobsters; you fight bare-handed, since nothing worn or carried that counts as a weapon, armour or rune gets past the tombstone. Bring plenty of food.",
+      "fight": {
+        "npc": "Moss giant",
+        "id": 1681,
+        "x": 2544,
+        "y": 9843,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Consecration seed",
+              "id": 4205
+            }
+          ]
+        },
+        "requires": {
+          "note": "Fought bare-handed: nothing that counts as a weapon, armour or rune gets past the tombstone."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Consecration seed",
+            "id": 4205
+          }
+        ]
+      }
+    },
+    {
+      "id": "bank-gear",
+      "text": "Bank every weapon, piece of armour and rune: the tombstone lets in only someone who carries none. Keep Glarial's pebble and food.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ],
+        "unarmed": false
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Glarial's pebble",
+          "id": 294
+        },
+        {
+          "item": "Lobster",
+          "count": 20,
+          "food": true
+        }
+      ],
+      "expect": {
+        "unarmed": true
+      }
+    },
+    {
+      "id": "tomb",
+      "text": "Use Glarial's pebble on Glarial's tombstone, east of the Baxtorian Falls, carrying no weapon, armour or runes, to enter her tomb.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ],
+        "unarmed": true
+      },
+      "target": {
+        "name": "Glarial's tombstone",
+        "x": 2558,
+        "y": 3444,
+        "z": 0,
+        "loc": "loc/glarials-tombstone"
+      },
+      "action": {
+        "use": "Glarial's pebble"
+      },
+      "items": [
+        {
+          "item": "Glarial's pebble",
+          "id": 294
+        }
+      ],
+      "note": "Bank weapons, armour and runes first: with any of them the pebble fits but nothing happens. Entering empties your prayer.",
+      "combat": "The tomb guardian is a moss giant (level 84) among skeletons that join in; an account with 80 Attack, Strength and Defence and 85 Hitpoints died here fighting bare-handed with lobsters; you fight bare-handed, since nothing worn or carried that counts as a weapon, armour or rune gets past the tombstone. Bring plenty of food.",
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pebble",
+      "text": "Get Glarial's pebble again from Golrie in his cell under Tree Gnome Village.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Golrie",
+        "x": 2514,
+        "y": 9580,
+        "z": 0,
+        "npc": "npc/golrie"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ]
+      }
+    },
+    {
+      "id": "reward",
+      "text": "Tell Islwyn the tomb is consecrated and choose the crystal bow or the crystal shield. He is with Eluned at the magic trees south-west of Lletya (the tile below) or the clearing north-east of Tyras Camp (2205,3160).",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Islwyn",
+        "x": 2290,
+        "y": 3143,
+        "z": 0,
+        "npc": "npc/islwyn",
+        "also": [
+          [
+            2205,
+            3160,
+            0
+          ]
+        ]
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "live-npc",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

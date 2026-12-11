@@ -1,0 +1,1944 @@
+{{Academy note|A step guide for this world, written from its quest code (Dimintheis and his three sons, the gem trader and Boot, the Witchaven dungeon's levers and perfect gold, the perfect jewellery, Johnathon's antipoison and Chronozon's four blasts) and its map. Agents read the same steps through quest_helper. Crest parts lost on a death are not given again, so bank them before the hellhounds and Chronozon.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/family-crest",
+  "name": "Family Crest",
+  "members": true,
+  "source": "2009scape's FamilyCrest, DimintheisDialogue, CalebDialogue, GemTraderDialogue, AvanDialogue, BootDialogue, WitchavenLeverInteraction, MiningListener (perfect gold), PerfectGoldSmeltingHandler, PerfectJewelryHandler, JohnathonDialogue, JohnathonAntiPoisonInteraction, ChronozonCaveZone, ChronozonNPC, CrestCombiningInteraction; stages 0, 10 to 20, 100",
+  "requirements": {
+    "skills": {
+      "Crafting": 40,
+      "Smithing": 40,
+      "Mining": 40,
+      "Magic": 59
+    },
+    "notes": "Members. Bring cooked shrimps, salmon, tuna, bass and swordfish, two rubies, ring and necklace moulds, a pickaxe, an antipoison and runes for Wind, Water, Earth and Fire Blast. You fight Chronozon (level 170); hellhounds guard the gold.",
+    "items": [
+      {
+        "item": "Shrimps",
+        "id": 315
+      },
+      {
+        "item": "Salmon",
+        "id": 329
+      },
+      {
+        "item": "Tuna",
+        "id": 361
+      },
+      {
+        "item": "Bass",
+        "id": 365
+      },
+      {
+        "item": "Swordfish",
+        "id": 373
+      },
+      {
+        "item": "Ruby",
+        "id": 1603,
+        "count": 2,
+        "alt": [
+          {
+            "item": "'perfect' ring",
+            "id": 773
+          },
+          {
+            "item": "'perfect' necklace",
+            "id": 774
+          }
+        ]
+      },
+      {
+        "item": "Ring mould",
+        "id": 1592
+      },
+      {
+        "item": "Necklace mould",
+        "id": 1597
+      },
+      {
+        "item": "Rune pickaxe",
+        "id": 1275,
+        "alt": [
+          "Adamant pickaxe",
+          "Mithril pickaxe",
+          "Steel pickaxe",
+          "Iron pickaxe",
+          "Bronze pickaxe"
+        ]
+      },
+      {
+        "item": "Antipoison(4)",
+        "id": 2446,
+        "alt": [
+          {
+            "item": "Antipoison(3)",
+            "id": 175
+          },
+          {
+            "item": "Antipoison(2)",
+            "id": 177
+          },
+          {
+            "item": "Antipoison(1)",
+            "id": 179
+          }
+        ]
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 100,
+        "note": "Wind, Water, Earth and Fire Blast on Chronozon"
+      },
+      {
+        "item": "Water rune",
+        "id": 555,
+        "count": 20
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "count": 25
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "count": 30
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 25
+      }
+    ]
+  },
+  "order": [
+    "start",
+    "fish",
+    "caleb",
+    "caleb-give",
+    "gem",
+    "avan",
+    "boot",
+    "mine",
+    "smelt",
+    "ring",
+    "necklace",
+    "avan-give",
+    "john",
+    "john-cure",
+    "john-talk",
+    "parts-bank",
+    "chronozon-wind",
+    "chronozon-water",
+    "chronozon-earth",
+    "chronozon-fire",
+    "chronozon",
+    "combine",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Dimintheis in his house in south-east Varrock and agree to find his family crest: start with his son Caleb in Catherby.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/dimintheis",
+        "name": "Dimintheis",
+        "x": 3281,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hi, i am a bold adventurer.",
+        "So where is this crest?",
+        "Ok, I will help you"
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give Dimintheis the family crest: he gives you the family gauntlets.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/dimintheis",
+        "name": "Dimintheis",
+        "x": 3281,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of the Edgeville dungeon.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3097,
+            "y": 9867,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3080,
+                9850,
+                3140,
+                9999,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "combine",
+      "text": "Use one crest part on another: with all three in your inventory they make the family crest.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Crest part (779)",
+            "id": 779
+          },
+          {
+            "item": "Crest part (780)",
+            "id": 780
+          },
+          {
+            "item": "Crest part (781)",
+            "id": 781
+          }
+        ]
+      },
+      "action": {
+        "use": "Crest part (779)",
+        "on": "Crest part (780)"
+      },
+      "items": [
+        {
+          "item": "Crest part (779)",
+          "id": 779
+        },
+        {
+          "item": "Crest part (780)",
+          "id": 780
+        },
+        {
+          "item": "Crest part (781)",
+          "id": 781
+        }
+      ],
+      "note": "The three parts are all named Crest part; their ids tell them apart: Avan's is 779, Caleb's 780, Johnathon's 781. All three must be in the inventory at once.",
+      "expect": {
+        "has": [
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ]
+      }
+    },
+    {
+      "id": "parts-bank",
+      "text": "Withdraw the crest parts you banked (Avan's 779 and Caleb's 780): the crest is made only with all three in your inventory.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Crest part (781)",
+            "id": 781
+          }
+        ]
+      },
+      "note": "A part lost on a death is not given again.",
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Crest part",
+          "id": 779
+        },
+        {
+          "item": "Crest part",
+          "id": 780
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Crest part",
+            "id": 779
+          },
+          {
+            "item": "Crest part",
+            "id": 780
+          }
+        ]
+      }
+    },
+    {
+      "id": "chronozon-wind",
+      "text": "Cast Wind Blast on Chronozon in his den in the Wilderness part of the Edgeville dungeon (about 3086,9936) until it lands and he weakens. Each of the four blasts has to land before he takes damage.",
+      "when": {
+        "stage": [
+          19,
+          20
+        ],
+        "lacks": [
+          {
+            "item": "Crest part",
+            "id": 781
+          },
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ],
+        "attribute": {
+          "familycrest:chronozon-weakened-wind": false
+        }
+      },
+      "target": {
+        "name": "Chronozon",
+        "x": 3086,
+        "y": 9936,
+        "z": 0
+      },
+      "action": {
+        "spell": "Wind Blast"
+      },
+      "note": "From the Edgeville trapdoor (3097,3468) go north to the metal doors at 3132,9918 and confirm the Wilderness warning (press_button interface 382, component 18); Chronozon appears when you walk into his den. He drops the crest part on the ground: Take it. Poison spiders near the den poison you on the way out. Chronozon (level 170) hits about 14 a time: eat between casts, and bank Caleb's and Avan's crest parts before you come (a Wilderness death loses them).",
+      "route": [
+        {
+          "text": "Climb down the staircase in the Jolly Boar Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3275,
+                3485,
+                3295,
+                3510,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in Edgeville, by the ruined house south of the bank, and climb down into the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3097,
+            "y": 3468,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9850,
+              3140,
+              9999,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "familycrest:chronozon-weakened-wind": true
+        }
+      },
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 200
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 60
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 80
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 100
+        }
+      ]
+    },
+    {
+      "id": "chronozon-water",
+      "text": "Cast Water Blast on Chronozon in his den in the Wilderness part of the Edgeville dungeon (about 3086,9936) until it lands and he weakens. Each of the four blasts has to land before he takes damage.",
+      "when": {
+        "stage": [
+          19,
+          20
+        ],
+        "lacks": [
+          {
+            "item": "Crest part",
+            "id": 781
+          },
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ],
+        "attribute": {
+          "familycrest:chronozon-weakened-water": false
+        }
+      },
+      "target": {
+        "name": "Chronozon",
+        "x": 3086,
+        "y": 9936,
+        "z": 0
+      },
+      "action": {
+        "spell": "Water Blast"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in the Jolly Boar Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3275,
+                3485,
+                3295,
+                3510,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in Edgeville, by the ruined house south of the bank, and climb down into the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3097,
+            "y": 3468,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9850,
+              3140,
+              9999,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "familycrest:chronozon-weakened-water": true
+        }
+      },
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 200
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 60
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 80
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 100
+        }
+      ]
+    },
+    {
+      "id": "chronozon-earth",
+      "text": "Cast Earth Blast on Chronozon in his den in the Wilderness part of the Edgeville dungeon (about 3086,9936) until it lands and he weakens. Each of the four blasts has to land before he takes damage.",
+      "when": {
+        "stage": [
+          19,
+          20
+        ],
+        "lacks": [
+          {
+            "item": "Crest part",
+            "id": 781
+          },
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ],
+        "attribute": {
+          "familycrest:chronozon-weakened-earth": false
+        }
+      },
+      "target": {
+        "name": "Chronozon",
+        "x": 3086,
+        "y": 9936,
+        "z": 0
+      },
+      "action": {
+        "spell": "Earth Blast"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in the Jolly Boar Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3275,
+                3485,
+                3295,
+                3510,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in Edgeville, by the ruined house south of the bank, and climb down into the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3097,
+            "y": 3468,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9850,
+              3140,
+              9999,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "familycrest:chronozon-weakened-earth": true
+        }
+      },
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 200
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 60
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 80
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 100
+        }
+      ]
+    },
+    {
+      "id": "chronozon-fire",
+      "text": "Cast Fire Blast on Chronozon in his den in the Wilderness part of the Edgeville dungeon (about 3086,9936) until it lands and he weakens. Each of the four blasts has to land before he takes damage.",
+      "when": {
+        "stage": [
+          19,
+          20
+        ],
+        "lacks": [
+          {
+            "item": "Crest part",
+            "id": 781
+          },
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ],
+        "attribute": {
+          "familycrest:chronozon-weakened-fire": false
+        }
+      },
+      "target": {
+        "name": "Chronozon",
+        "x": 3086,
+        "y": 9936,
+        "z": 0
+      },
+      "action": {
+        "spell": "Fire Blast"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in the Jolly Boar Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3275,
+                3485,
+                3295,
+                3510,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in Edgeville, by the ruined house south of the bank, and climb down into the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3097,
+            "y": 3468,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9850,
+              3140,
+              9999,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "familycrest:chronozon-weakened-fire": true
+        }
+      },
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 200
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 60
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 80
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 100
+        }
+      ]
+    },
+    {
+      "id": "chronozon",
+      "text": "Chronozon weakened by all four blasts, finish him with more spells or weapons and take Johnathon's crest part from the ground.",
+      "when": {
+        "stage": [
+          19,
+          20
+        ],
+        "lacks": [
+          {
+            "item": "Crest part",
+            "id": 781
+          },
+          {
+            "item": "Family crest",
+            "id": 782
+          }
+        ],
+        "attribute": {
+          "familycrest:chronozon-weakened-wind": true,
+          "familycrest:chronozon-weakened-water": true,
+          "familycrest:chronozon-weakened-earth": true,
+          "familycrest:chronozon-weakened-fire": true
+        }
+      },
+      "target": {
+        "name": "Chronozon",
+        "x": 3086,
+        "y": 9936,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Chronozon (level 170) hits about 14 a time and his den is in the Wilderness, so a death there loses the crest parts you carry, and nobody gives them again: bank Caleb's and Avan's parts first. An account with 80 Hitpoints and 70 Defence died to him; with 99 Hitpoints, 99 Defence and sharks he went down in seven casts. Chronozon only takes damage once he has been hit by each of Wind Blast, Water Blast, Earth Blast and Fire Blast (Magic 59; death runes); before that every hit is cancelled, and the killing blow also has to wait for all four.",
+      "note": "From the Edgeville trapdoor (3097,3468) go north to the metal doors at 3132,9918 and confirm the Wilderness warning (press_button interface 382, component 18); Chronozon appears when you walk into his den. He drops the crest part on the ground: Take it. Poison spiders near the den poison you on the way out.",
+      "route": [
+        {
+          "text": "Climb down the staircase in the Jolly Boar Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3275,
+                3485,
+                3295,
+                3510,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in Edgeville, by the ruined house south of the bank, and climb down into the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3097,
+            "y": 3468,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9850,
+              3140,
+              9999,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Chronozon",
+        "id": 667,
+        "x": 3086,
+        "y": 9936,
+        "z": 0,
+        "appears": "walking into his den (3079-3095, 9927-9944) without a crest part 781",
+        "ends": {
+          "has": [
+            {
+              "item": "Crest part",
+              "id": 781
+            }
+          ]
+        },
+        "requires": {
+          "note": "Every hit is cancelled until Wind Blast, Water Blast, Earth Blast and Fire Blast have each damaged him; the killing blow must come after all four."
+        }
+      }
+    },
+    {
+      "id": "john-talk",
+      "text": "Talk to Johnathon again: he lost his crest part to the demon Chronozon in the Edgeville dungeon.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "npc": "npc/johnathon",
+        "name": "Johnathon",
+        "x": 3284,
+        "y": 3503,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in the Jolly Boar Inn, north-east of Varrock, to the upper floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3275,
+              3485,
+              3295,
+              3510,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "john-cure",
+      "text": "Use an antipoison on Johnathon: he lost his crest part to the demon Chronozon.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "npc": "npc/johnathon",
+        "name": "Johnathon",
+        "x": 3284,
+        "y": 3503,
+        "z": 1
+      },
+      "action": {
+        "use": "Antipoison(4)"
+      },
+      "items": [
+        {
+          "item": "Antipoison(4)",
+          "id": 2446,
+          "alt": [
+            {
+              "item": "Antipoison(3)",
+              "id": 175
+            },
+            {
+              "item": "Antipoison(2)",
+              "id": 177
+            },
+            {
+              "item": "Antipoison(1)",
+              "id": 179
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        "Where can I find Chronozon?",
+        "I will be on my way now."
+      ],
+      "note": "Any dose works: use Antipoison(3), (2) or (1) if that is what you have.",
+      "route": [
+        {
+          "text": "Climb the staircase in the Jolly Boar Inn, north-east of Varrock, to the upper floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3275,
+              3485,
+              3295,
+              3510,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "john",
+      "text": "Find Johnathon upstairs in the Jolly Boar Inn north-east of Varrock: he is poisoned.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "npc": "npc/johnathon",
+        "name": "Johnathon",
+        "x": 3284,
+        "y": 3503,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in the Jolly Boar Inn, north-east of Varrock, to the upper floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3285,
+            "y": 3493,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3275,
+              3485,
+              3295,
+              3510,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "avan-give",
+      "text": "Give Avan (the Man at the scorpion pit, 3290,3290) the perfect ruby ring and necklace: his crest part.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "'perfect' ring",
+            "id": 773
+          },
+          {
+            "item": "'perfect' necklace",
+            "id": 774
+          }
+        ]
+      },
+      "target": {
+        "name": "Man",
+        "x": 3290,
+        "y": 3290,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "necklace",
+      "text": "Use the perfect gold bar on a furnace and craft a perfect ruby necklace (needs a ruby and a necklace mould).",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "'perfect' gold bar",
+            "id": 2365
+          }
+        ],
+        "lacks": [
+          {
+            "item": "'perfect' necklace",
+            "id": 774
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3272,
+        "y": 3185,
+        "z": 0
+      },
+      "action": {
+        "use": "'perfect' gold bar"
+      },
+      "items": [
+        {
+          "item": "Ruby",
+          "id": 1603
+        },
+        {
+          "item": "Necklace mould",
+          "id": 1597
+        }
+      ],
+      "dialogue": [
+        "Craft perfect ruby necklace"
+      ],
+      "note": "The furnace stands on its own tiles: use the item on the Furnace (use_item with its x,y) from beside it.",
+      "expect": {
+        "has": [
+          {
+            "item": "'perfect' ring",
+            "id": 773
+          },
+          {
+            "item": "'perfect' necklace",
+            "id": 774
+          }
+        ]
+      }
+    },
+    {
+      "id": "ring",
+      "text": "Use the perfect gold bar on a furnace and craft a perfect ruby ring (needs a ruby and a ring mould).",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "'perfect' gold bar",
+            "id": 2365
+          }
+        ],
+        "lacks": [
+          {
+            "item": "'perfect' ring",
+            "id": 773
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3272,
+        "y": 3185,
+        "z": 0
+      },
+      "action": {
+        "use": "'perfect' gold bar"
+      },
+      "items": [
+        {
+          "item": "Ruby",
+          "id": 1603
+        },
+        {
+          "item": "Ring mould",
+          "id": 1592
+        }
+      ],
+      "dialogue": [
+        "Craft perfect ruby ring"
+      ],
+      "note": "The furnace stands on its own tiles: use the item on the Furnace (use_item with its x,y) from beside it."
+    },
+    {
+      "id": "mine-more",
+      "text": "Mine a second perfect gold ore while you are in the hellhound room: one for the ring, one for the necklace.",
+      "when": {
+        "stage": 15,
+        "area": [
+          2733,
+          9683,
+          2741,
+          9695
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "'perfect' gold ore",
+              "id": 446,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 2737,
+        "y": 9689,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of the dwarven mine.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3019,
+            "y": 9850,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2980,
+                9790,
+                3070,
+                9870,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the old ruin entrance just west of Witchaven into the dungeon.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9670,
+              2760,
+              9700,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "smelt",
+      "text": "Use the perfect gold ore on a furnace (Al Kharid's at 3274,3186): a perfect gold bar.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "'perfect' gold ore",
+            "id": 446
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3272,
+        "y": 3185,
+        "z": 0
+      },
+      "action": {
+        "use": "'perfect' gold ore"
+      },
+      "note": "The furnace stands on its own tiles: use the item on the Furnace (use_item with its x,y) from beside it.",
+      "route": [
+        {
+          "text": "Climb out of the Witchaven dungeon by the exit.",
+          "target": {
+            "loc": "loc/exit",
+            "name": "Exit",
+            "x": 2696,
+            "y": 9682,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2690,
+                9670,
+                2760,
+                9700,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "'perfect' gold bar",
+            "id": 2365
+          }
+        ]
+      }
+    },
+    {
+      "id": "mine",
+      "text": "Mine two perfect gold ores from the gold rocks in the Witchaven dungeon's hellhound room (2733-2741, 9683-9695): ordinary gold mined there becomes perfect gold.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 2737,
+        "y": 9689,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "note": "The doors open by three levers: A by the north door (2722,9710), B past the north door (2722,9718), S in the ogres' room past the south doors (2724,9669); all start down. North door (2723,9710) opens when A is down and S or B up; south-west door (2719,9672) when A is up and S down; south-east door (2722,9672) when A and S are up; the hellhound door (2727,9690) when A and B are up and S down. A sequence that works: pull A up, go through the south-west door, pull S up, come back by the south-east door, pull A down, go through the north door, pull B up, come back, pull A up, go through the south-east door, pull S down, come back by the south-west door, open the hellhound door.",
+      "combat": "Hellhounds (level 122) guard the gold rocks and attack while you mine: an account with 80 Hitpoints and 70 Defence died there mining its second ore. Bank the crest parts before you go; bring food and eat between swings.",
+      "route": [
+        {
+          "text": "Climb the ladder out of the dwarven mine.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3019,
+            "y": 9850,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2980,
+                9790,
+                3070,
+                9870,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the old ruin entrance just west of Witchaven into the dungeon.",
+          "target": {
+            "loc": "loc/old-ruin-entrance",
+            "name": "Old ruin entrance",
+            "x": 2696,
+            "y": 3283,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9660,
+              2760,
+              9730,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull lever A by the north door (2722,9710) up.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2722,
+            "y": 9710,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "any": [
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2421": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2423": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the south-west door (2719,9672) into the ogres' room.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2719,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2710,
+                  9655,
+                  2740,
+                  9671,
+                  0
+                ]
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2423": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pull the south lever (2724,9669) up.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2724,
+            "y": 9669,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "any": [
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2423": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Come back by the south-east door (2722,9672).",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2722,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2423": true
+                },
+                "not": {
+                  "area": [
+                    2710,
+                    9655,
+                    2740,
+                    9671,
+                    0
+                  ]
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pull lever A down.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2722,
+            "y": 9710,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "any": [
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2421": false,
+                  "family-crest:witchaven-lever:2423": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north door (2723,9710).",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2723,
+            "y": 9710,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2715,
+                  9711,
+                  2735,
+                  9730,
+                  0
+                ]
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pull lever B (2722,9718) up.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2722,
+            "y": 9718,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "attribute": {
+              "family-crest:witchaven-lever:2425": true
+            }
+          }
+        },
+        {
+          "text": "Come back through the north door.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2723,
+            "y": 9710,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "attribute": {
+              "family-crest:witchaven-lever:2425": true
+            },
+            "not": {
+              "area": [
+                2715,
+                9711,
+                2735,
+                9730,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pull lever A up.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2722,
+            "y": 9710,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "attribute": {
+              "family-crest:witchaven-lever:2421": true,
+              "family-crest:witchaven-lever:2425": true
+            }
+          }
+        },
+        {
+          "text": "Go through the south-east door into the ogres' room.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2722,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2710,
+                  9655,
+                  2740,
+                  9671,
+                  0
+                ],
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true
+                }
+              },
+              {
+                "attribute": {
+                  "family-crest:witchaven-lever:2425": true,
+                  "family-crest:witchaven-lever:2423": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pull the south lever down.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2724,
+            "y": 9669,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "attribute": {
+              "family-crest:witchaven-lever:2425": true,
+              "family-crest:witchaven-lever:2423": false
+            }
+          }
+        },
+        {
+          "text": "Come back by the south-west door.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2719,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "attribute": {
+              "family-crest:witchaven-lever:2425": true,
+              "family-crest:witchaven-lever:2423": false
+            },
+            "not": {
+              "area": [
+                2710,
+                9655,
+                2740,
+                9671,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the hellhound door (2727,9690) and go through.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2727,
+            "y": 9690,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2728,
+              9683,
+              2745,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "'perfect' gold ore",
+            "id": 446
+          }
+        ]
+      }
+    },
+    {
+      "id": "boot",
+      "text": "Ask Boot the dwarf, in the dwarven mine cave south of Ice Mountain (2986,9811), about very high quality gold: it is in the dungeon by Witchaven.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "npc": "npc/boot",
+        "name": "Boot",
+        "x": 2986,
+        "y": 9811,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello. I'm in search of very high quality gold."
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder in the hut on Ice Mountain into the dwarven mine.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3019,
+            "y": 3450,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2980,
+              9790,
+              3070,
+              9870,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "avan",
+      "text": "Find Avan by the gold rocks north of Al Kharid (the scorpion pit, 3290,3290) and ask the man there (shown as Man) for Avan Fitzharmon: he wants perfect gold jewellery.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "name": "Man",
+        "x": 3290,
+        "y": 3290,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a man... his name is Avan Fitzharmon."
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "gem",
+      "text": "Ask the gem trader in Al Kharid about Avan Fitzharmon.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/gem-trader",
+        "name": "Gem trader",
+        "x": 3288,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm in search of a man named Avan Fitzharmon"
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "caleb-give",
+      "text": "Give Caleb in Catherby the five cooked fish: his crest part.",
+      "when": {
+        "stage": 11,
+        "has": [
+          {
+            "item": "Shrimps",
+            "id": 315
+          },
+          {
+            "item": "Salmon",
+            "id": 329
+          },
+          {
+            "item": "Tuna",
+            "id": 361
+          },
+          {
+            "item": "Bass",
+            "id": 365
+          },
+          {
+            "item": "Swordfish",
+            "id": 373
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/caleb",
+        "name": "Caleb",
+        "x": 2819,
+        "y": 3451,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Thank you very much!"
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "fish",
+      "text": "Get the five cooked fish Caleb wants: shrimps, salmon, tuna, bass and swordfish (withdraw them from the bank, or catch and cook them at Catherby's shore).",
+      "when": {
+        "stage": 11
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Shrimps",
+          "id": 315
+        },
+        {
+          "item": "Salmon",
+          "id": 329
+        },
+        {
+          "item": "Tuna",
+          "id": 361
+        },
+        {
+          "item": "Bass",
+          "id": 365
+        },
+        {
+          "item": "Swordfish",
+          "id": 373
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Shrimps",
+            "id": 315
+          },
+          {
+            "item": "Salmon",
+            "id": 329
+          },
+          {
+            "item": "Tuna",
+            "id": 361
+          },
+          {
+            "item": "Bass",
+            "id": 365
+          },
+          {
+            "item": "Swordfish",
+            "id": 373
+          }
+        ]
+      }
+    },
+    {
+      "id": "caleb",
+      "text": "Find Caleb in his house in Catherby and ask for his part of the crest: he wants cooked swordfish, bass, tuna, salmon and shrimps.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/caleb",
+        "name": "Caleb",
+        "x": 2819,
+        "y": 3451,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are you Caleb Fitzharmon",
+        "So can I have your bit?",
+        "Ok, I will get those."
+      ],
+      "expect": {
+        "stage": 11
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

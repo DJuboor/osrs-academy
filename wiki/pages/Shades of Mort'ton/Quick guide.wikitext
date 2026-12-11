@@ -1,0 +1,673 @@
+{{Academy note|A step guide for this world, written from its quest code (the diary of Herbi Flax, Serum 207, Razmire and Ulsquire, the five Loar shades, the Flamtaer temple, sacred oil, pyre logs and the funeral pyre) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/shades-of-mortton",
+  "name": "Shades of Mort'ton",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's ShadesOfMortton, ShadesOfMorttonListeners and ShadesOfMorttonDialogues and the temple, pyre and catacomb code beside them (translated from the 2004 scripts), with the step order of the OSRS quest helper",
+  "requirements": {
+    "notes": "Five level 40 Loar shades to kill; more come to the temple while it is being rebuilt. Mort'ton is a long walk from a bank: bring everything.",
+    "quests": [
+      "Priest in Peril",
+      "Druidic Ritual"
+    ],
+    "skills": {
+      "Crafting": 20,
+      "Herblore": 15,
+      "Firemaking": 5
+    },
+    "items": [
+      {
+        "item": "Tarromin potion(unf)",
+        "id": 95,
+        "count": 2,
+        "note": "a clean tarromin in a vial of water; or make them there"
+      },
+      {
+        "item": "Vial of water",
+        "id": 227,
+        "count": 3,
+        "note": "Razmire's general store sells them once it is open"
+      },
+      {
+        "item": "Ashes",
+        "id": 592,
+        "count": 3
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false,
+        "alt": [
+          {
+            "item": "Flamtaer hammer",
+            "id": 3678
+          }
+        ]
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 5000,
+        "note": "for timber beams, limestone bricks and swamp paste"
+      },
+      {
+        "item": "Olive oil(3)",
+        "id": 3424,
+        "note": "sanctified in the lit altar for sacred oil"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Clean tarromin",
+        "id": 253,
+        "count": 3,
+        "note": "two grimy ones are on the table in the shack"
+      },
+      {
+        "item": "Pyre logs",
+        "id": 3438,
+        "count": 2,
+        "note": "a spare load, should the pyre be cleared before it is lit"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "shelf",
+      "text": "In Mort'ton, search the shelf in the shack on the south-west side of town for the Diary of Herbi Flax.",
+      "when": {
+        "stage": 0,
+        "lacks": [
+          {
+            "item": "Diary",
+            "id": 3395
+          }
+        ]
+      },
+      "target": {
+        "name": "Shelf",
+        "x": 3481,
+        "y": 3279,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Diary",
+            "id": 3395
+          }
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the diary and turn to its last page: that starts the quest.",
+      "when": {
+        "stage": 0,
+        "has": [
+          {
+            "item": "Diary",
+            "id": 3395
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Diary"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "table",
+      "text": "Search the smashed table in the same shack once for two grimy tarromin and a grimy rogue's purse.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Grimy tarromin",
+            "id": 203
+          },
+          {
+            "item": "Clean tarromin",
+            "id": 253
+          },
+          {
+            "item": "Tarromin potion(unf)",
+            "id": 95
+          }
+        ]
+      },
+      "target": {
+        "name": "Smashed table",
+        "x": 3482,
+        "y": 3278,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy tarromin",
+            "id": 203
+          }
+        ]
+      }
+    },
+    {
+      "id": "serum-clean",
+      "text": "Clean the tarromin.",
+      "when": {
+        "stage": 5,
+        "has": [
+          {
+            "item": "Grimy tarromin",
+            "id": 203
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy tarromin"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Clean tarromin",
+            "id": 253
+          }
+        ]
+      }
+    },
+    {
+      "id": "serum-unf",
+      "text": "Add the clean tarromin to a vial of water.",
+      "when": {
+        "stage": 5,
+        "has": [
+          {
+            "item": "Clean tarromin",
+            "id": 253
+          },
+          {
+            "item": "Vial of water",
+            "id": 227
+          }
+        ]
+      },
+      "action": {
+        "use": "Clean tarromin",
+        "on": "Vial of water"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tarromin potion(unf)",
+            "id": 95
+          }
+        ]
+      }
+    },
+    {
+      "id": "serum",
+      "text": "Add ashes to the tarromin potion: Serum 207 (15 Herblore). Make at least two vials.",
+      "when": {
+        "stage": 5
+      },
+      "action": {
+        "use": "Ashes",
+        "on": "Tarromin potion(unf)"
+      },
+      "items": [
+        {
+          "item": "Tarromin potion(unf)",
+          "id": 95
+        },
+        {
+          "item": "Ashes",
+          "id": 592
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Serum 207 (3)",
+            "id": 3410
+          }
+        ]
+      }
+    },
+    {
+      "id": "razmire",
+      "text": "Use Serum 207 on Razmire (he is Afflicted(Razmire) in the general store) and agree to kill five shades (\"What are all these shadow creatures?\", \"Yes, I'll dispatch those dark and evil creatures.\"). A dose holds for about 200 ticks for you alone: if he babbles, use another dose on him.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/razmire-keelgan",
+        "name": "Afflicted(Razmire)",
+        "x": 3489,
+        "y": 3296,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "dialogue": [
+        "What are all these shadow creatures?",
+        "Yes, I'll dispatch those dark and evil creatures."
+      ],
+      "expect": {
+        "stage": [
+          15,
+          100
+        ]
+      }
+    },
+    {
+      "id": "shades",
+      "text": "Kill five Loar shades (level 40; the shadows drifting about Mort'ton rise when attacked) and pick up their remains. Keep all five.",
+      "when": {
+        "stage": [
+          15,
+          35
+        ]
+      },
+      "target": {
+        "npc": "npc/loar-shadow",
+        "name": "Loar Shadow",
+        "x": 3492,
+        "y": 3286,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "pick-remains",
+      "text": "Pick up the Loar remains the shades dropped until you carry five.",
+      "when": {
+        "stage": 40,
+        "not": {
+          "has": [
+            {
+              "item": "Loar remains",
+              "id": 3396,
+              "count": 5
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/loar-remains",
+        "name": "Loar remains",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Loar remains",
+            "id": 3396,
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "remains",
+      "text": "With five Loar remains, use Serum 207 on Razmire again and talk: he takes two and opens his shops.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/razmire-keelgan",
+        "name": "Afflicted(Razmire)",
+        "x": 3489,
+        "y": 3296,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "expect": {
+        "stage": 45
+      },
+      "clicks": [
+        {
+          "npc": "Razmire Keelgan",
+          "x": 3489,
+          "y": 3296,
+          "z": 0,
+          "option": "Talk-to"
+        }
+      ],
+      "items": [
+        {
+          "item": "Loar remains",
+          "id": 3396,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "ulsquire",
+      "text": "Use Serum 207 on Ulsquire (Afflicted(Ulsquire), in the house east of Razmire's) with a Loar remains: he takes one.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "npc": "npc/ulsquire-shauncy",
+        "name": "Afflicted(Ulsquire)",
+        "x": 3496,
+        "y": 3289,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "expect": {
+        "stage": 47
+      },
+      "clicks": [
+        {
+          "npc": "Ulsquire Shauncy",
+          "x": 3496,
+          "y": 3289,
+          "z": 0,
+          "option": "Talk-to"
+        }
+      ]
+    },
+    {
+      "id": "temple-talk",
+      "text": "Talk to Ulsquire again (serum if he has slipped back) and ask \"What can you tell me about that temple?\".",
+      "when": {
+        "stage": 47
+      },
+      "target": {
+        "npc": "npc/ulsquire-shauncy",
+        "name": "Afflicted(Ulsquire)",
+        "x": 3496,
+        "y": 3289,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "dialogue": [
+        "What can you tell me about that temple?"
+      ],
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      },
+      "clicks": [
+        {
+          "npc": "Ulsquire Shauncy",
+          "x": 3496,
+          "y": 3289,
+          "z": 0,
+          "option": "Talk-to"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "text": "Buy timber beams, limestone bricks and swamp paste from Razmire (Trade-Builders-Store): one beam, one brick and five paste make 800 resource points. A set at a time fits a full pack; come back for more when the bricks run out.",
+      "when": {
+        "stage": [
+          50,
+          55
+        ],
+        "lacks": [
+          {
+            "item": "Limestone brick",
+            "id": 3420
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/razmire-keelgan",
+        "name": "Afflicted(Razmire)",
+        "x": 3489,
+        "y": 3296,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "clicks": [
+        {
+          "npc": "Razmire Keelgan",
+          "x": 3489,
+          "y": 3296,
+          "z": 0,
+          "option": "Trade-Builders-Store"
+        }
+      ],
+      "items": [
+        {
+          "item": "Timber beam",
+          "id": 8837,
+          "count": 1
+        },
+        {
+          "item": "Limestone brick",
+          "id": 3420,
+          "count": 1
+        },
+        {
+          "item": "Swamp paste",
+          "id": 1941,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Limestone brick",
+            "id": 3420
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "rebuild",
+      "text": "With a hammer, repair the walls of the temple north-east of town. Every wall section has to be raised to a whole wall (the overlay's repair state at 100%); shades come to knock it down, and killing them in the temple adds sanctity. Work on the sections that are still low.",
+      "when": {
+        "stage": [
+          50,
+          55
+        ]
+      },
+      "target": {
+        "name": "Broken Wall",
+        "x": 3504,
+        "y": 3315,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "expect": {
+        "stage": 60
+      },
+      "repeat": 40,
+      "puzzle": "mortton-walls"
+    },
+    {
+      "id": "altar",
+      "text": "While the temple stands, light the fire altar in its middle with a tinderbox (10% sanctity needed), then use olive oil on the flame.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Fire altar",
+        "x": 3506,
+        "y": 3316,
+        "z": 0
+      },
+      "action": {
+        "option": "Light"
+      },
+      "expect": {
+        "stage": 65
+      },
+      "puzzle": "mortton-altar",
+      "repeat": 20,
+      "items": [
+        {
+          "item": "Olive oil(3)",
+          "id": 3424
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "pyre-logs",
+      "text": "Use the sacred oil on ordinary logs (two doses) to make pyre logs.",
+      "when": {
+        "stage": 65
+      },
+      "action": {
+        "use": "Sacred oil(3)",
+        "on": "Logs"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pyre logs",
+            "id": 3438
+          }
+        ]
+      }
+    },
+    {
+      "id": "pyre",
+      "text": "Use the pyre logs on a funeral pyre south of the town.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Funeral Pyre",
+        "x": 3504,
+        "y": 3275,
+        "z": 0
+      },
+      "action": {
+        "use": "Pyre logs"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "cremate",
+      "text": "Use Loar remains on the pyre you loaded, then light it. A pyre left alone for half a minute is cleared, logs and all: load it again with pyre logs. Take the key or coins from the stone stand beside the pyre.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "name": "Funeral pyre",
+        "x": 3504,
+        "y": 3275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Loar remains"
+      },
+      "expect": {
+        "stage": 80
+      },
+      "puzzle": "shades-cremate",
+      "repeat": 12
+    },
+    {
+      "id": "finish",
+      "text": "Use Serum 207 on Ulsquire and talk to him to finish. Afterwards Razmire tells you where the shade lair is.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "npc": "npc/ulsquire-shauncy",
+        "name": "Afflicted(Ulsquire)",
+        "x": 3496,
+        "y": 3289,
+        "z": 0
+      },
+      "action": {
+        "use": "Serum 207 (3)"
+      },
+      "expect": {
+        "stage": 100
+      },
+      "clicks": [
+        {
+          "npc": "Ulsquire Shauncy",
+          "x": 3496,
+          "y": 3289,
+          "z": 0,
+          "option": "Talk-to"
+        }
+      ]
+    }
+  ],
+  "order": [
+    "shelf",
+    "read",
+    "table",
+    "serum-clean",
+    "serum-unf",
+    "serum",
+    "razmire",
+    "shades",
+    "pick-remains",
+    "remains",
+    "ulsquire",
+    "temple-talk",
+    "materials",
+    "rebuild",
+    "altar",
+    "pyre-logs",
+    "pyre",
+    "cremate",
+    "finish"
+  ],
+  "differences": "A dose of Serum 207 brings Razmire or Ulsquire round for the player who gave it; Serum 208 (Serum 207 sanctified in the temple flame at 20% sanctity) does it for good. The temple takes a timber beam or a plank. The repair state is shared by everyone at the temple; resources and sanctity are your own. Magic pyre logs show as a yew pyre. The shade's reward lies on the stone stand for you alone."
+}
+</questhelper>
+
+[[Category:Quick guides]]

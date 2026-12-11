@@ -1,0 +1,1820 @@
+{{Academy note|A step guide for this world, written from its quest code (Almera, Hudon, Hadley and Golrie's dialogue, the raft, river, rock, tree and ledge at the falls, Glarial's tomb, and the waterfall dungeon's pillars, statue and chalice) and its map. Agents read the same steps through quest_helper. Moss giants (level 84) guard Glarial's tomb, which you must enter unarmed and without prayer, and fire giants (level 86) roam the waterfall dungeon: bring plenty of food, and keep moving.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/waterfall-quest",
+  "name": "Waterfall Quest",
+  "members": true,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account, following quest_helper: every trip by travel_to except the river and ledge (raft, swim, rope), which are the game's own. The test account died twice in Glarial's tomb; it was restored with the dev fixture and given more Defence and Hitpoints to finish, which is why the tomb warning is in the guide. The pillar, statue and chalice steps were rewritten from what the walk showed and have not been walked again in their final form.",
+  "verified": "2026-11-08: a resident following quest_helper completed it on dev, build 9d122fd5b, in 78.5 minutes with 3 deaths (run 20261108-120038-copilot-qg18kpsk-rs09dev-quest-waterfall-quest).",
+  "source": "2009scape's AlmeraDialogue, HudonDialogueFile, HadleyDialogue, BaxtorianBook, GolrieDialogue and WaterfallListeners: stages 0, 10, 20, 30, 100; places from the engine's own placements",
+  "requirements": {
+    "items": [
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 6
+      },
+      {
+        "item": "Water rune",
+        "id": 555,
+        "count": 6
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "count": 6
+      },
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15,
+        "note": "the tomb's moss giants hit hard and you go in unarmed",
+        "food": true
+      }
+    ],
+    "notes": "Members only, no levels needed, but fire giants (level 86) attack in the waterfall dungeon. Glarial's amulet must be worn to enter the waterfall."
+  },
+  "order": [
+    "start",
+    "hudon",
+    "leave-island",
+    "stairs",
+    "book",
+    "read",
+    "key",
+    "golrie-gate",
+    "golrie",
+    "bank-for-tomb",
+    "tomb",
+    "amulet",
+    "urn",
+    "leave-tomb",
+    "runes",
+    "wear-amulet",
+    "falls",
+    "rock",
+    "tree",
+    "ledge",
+    "cave-key",
+    "pillar-door",
+    "north-door",
+    "pillars",
+    "statue",
+    "chalice"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Almera in her house by the Baxtorian Falls and offer to look for her son.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/almera",
+        "name": "Almera",
+        "x": 2520,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I help?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "hudon",
+      "text": "Board the log raft behind Almera's house; it crashes onto the island where Hudon is. Talk to him.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Board the log raft.",
+          "target": {
+            "loc": "loc/log-raft",
+            "name": "Log raft",
+            "x": 2509,
+            "y": 3493,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              2505,
+              3478,
+              2518,
+              3490,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/hudon",
+        "name": "Hudon",
+        "x": 2511,
+        "y": 3484,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "leave-island",
+      "text": "Leave the island: swim the river and the current washes you downstream, near the tourist office.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ],
+        "area": [
+          2505,
+          3472,
+          2518,
+          3490,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/river",
+        "name": "River",
+        "x": 2512,
+        "y": 3475,
+        "z": 0
+      },
+      "action": {
+        "option": "Swim"
+      }
+    },
+    {
+      "id": "stairs",
+      "text": "Go upstairs in Hadley's tourist office, south of the falls.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Book on baxtorian",
+            "id": 292
+          }
+        ],
+        "not": {
+          "area": [
+            2510,
+            3420,
+            2530,
+            3440,
+            1
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/staircase-climb-up",
+        "name": "Staircase",
+        "x": 2517,
+        "y": 3429,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "book",
+      "text": "Search the bookcase upstairs for the book on Baxtorian.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Book on baxtorian",
+            "id": 292
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 2520,
+        "y": 3426,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Book on baxtorian",
+            "id": 292
+          }
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the book on Baxtorian (its Read option in the inventory).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Book on baxtorian",
+            "id": 292
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Book on baxtorian"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "key",
+      "text": "Get a key: search the crate in the dungeon under Tree Gnome Village (the ladder is in the village, past the maze).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "A key",
+            "id": 293
+          },
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          },
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in Hadley's tourist office.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2518,
+            "y": 3430,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2510,
+                3420,
+                2530,
+                3440,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder out of Glarial's tomb (it stands where you arrive).",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2556,
+            "y": 9844,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2520,
+                    9800,
+                    2565,
+                    9850,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2510,
+                    3420,
+                    2530,
+                    3440,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk the Tree Gnome Village maze to the ladder at 2533,3155 and Climb-down it (no quest progress needed).",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2533,
+            "y": 3155,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2500,
+              9540,
+              2570,
+              9600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2548,
+        "y": 9565,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "No other quest is needed for this: Tree Gnome Village and its dungeon are open to everyone (not The Grand Tree, which is a different place, far north). Walk the village maze from its entrance to the ladder at 2533,3155 and climb down.",
+      "combat": "Hobgoblins (levels 28 and 42) and giant bats (level 27) in this dungeon attack players up to twice their level, and poison spiders (level 64), around 2570-2575,9567-9572 east of the crate, attack players up to level 128 and poison: stay west of x 2565. All of them fight in melee, so Protect from Melee (43 Prayer) stops their hits; without it, eat when below half hitpoints.",
+      "items": [
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 5,
+          "note": "for the dungeon's hobgoblins and bats",
+          "food": true
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "A key",
+            "id": 293
+          }
+        ]
+      }
+    },
+    {
+      "id": "golrie-gate",
+      "text": "Use the key, A key (293), on Golrie's locked gate in the dungeon under Tree Gnome Village.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "A key",
+            "id": 293
+          }
+        ],
+        "not": {
+          "area": [
+            2510,
+            9576,
+            2520,
+            9586,
+            0
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of Glarial's tomb (it stands where you arrive).",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2556,
+            "y": 9844,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2520,
+                9800,
+                2565,
+                9850,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk the Tree Gnome Village maze to the ladder at 2533,3155 and Climb-down it (no quest progress needed).",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2533,
+            "y": 3155,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2500,
+              9540,
+              2570,
+              9600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2515,
+        "y": 9575,
+        "z": 0
+      },
+      "action": {
+        "use": "A key (293)"
+      },
+      "combat": "Hobgoblins (levels 28 and 42) and giant bats (level 27) in this dungeon attack players up to twice their level, and poison spiders (level 64), around 2570-2575,9567-9572 east of the crate, attack players up to level 128 and poison: stay west of x 2565. All of them fight in melee, so Protect from Melee (43 Prayer) stops their hits; without it, eat when below half hitpoints.",
+      "note": "No other quest is needed for this: Tree Gnome Village and its dungeon are open to everyone (not The Grand Tree, which is a different place, far north). Walk the village maze from its entrance to the ladder at 2533,3155 and climb down.",
+      "items": [
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 5,
+          "note": "for the dungeon's hobgoblins and bats",
+          "food": true
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          2510,
+          9576,
+          2520,
+          9586,
+          0
+        ]
+      }
+    },
+    {
+      "id": "golrie",
+      "text": "Talk to Golrie in his cell; he gives you Glarial's pebble for the key.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "A key",
+            "id": 293
+          }
+        ],
+        "area": [
+          2510,
+          9576,
+          2520,
+          9586,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/golrie",
+        "name": "Golrie",
+        "x": 2514,
+        "y": 9580,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "After the first chat, wait a few seconds: you search Golrie's junk, find the pebble, and he talks again. Acting at once interrupts the search.",
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ]
+      }
+    },
+    {
+      "id": "bank-for-tomb",
+      "text": "Bank every rune, weapon and piece of armour: Glarial's tomb lets nobody in who carries them (the pebble only works on an empty-handed visitor).",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Air rune",
+                "id": 556
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Water rune",
+                "id": 555
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Earth rune",
+                "id": 557
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "note": "East Ardougne's north bank. Keep the pebble and plenty of food (15 or more): the tomb's moss giants hit hard. Take the runes out again afterwards: the waterfall's pillars need them.",
+      "route": [
+        {
+          "text": "Climb the ladder out of the dungeon under Tree Gnome Village.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2533,
+            "y": 9555,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2500,
+                9540,
+                2570,
+                9600,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Glarial's pebble",
+          "id": 294
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 8,
+          "food": true
+        }
+      ]
+    },
+    {
+      "id": "tomb",
+      "text": "Use Glarial's pebble on Glarial's tombstone, east of the falls, to enter her tomb.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's pebble",
+            "id": 294
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ],
+        "not": {
+          "area": [
+            2520,
+            9800,
+            2565,
+            9850,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/glarials-tombstone",
+        "name": "Glarial's tombstone",
+        "x": 2558,
+        "y": 3444,
+        "z": 0
+      },
+      "action": {
+        "use": "Glarial's pebble"
+      },
+      "note": "With any rune, weapon or armour carried or worn, the pebble fits but nothing happens.",
+      "combat": "Three moss giants (level 84) and two zombies here attack on sight, entering empties your prayer, and you carry no weapon or armour: bring 15 or more pieces of food and go straight for it.",
+      "route": [
+        {
+          "text": "Climb the ladder out of the dungeon under Tree Gnome Village.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2533,
+            "y": 9555,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2500,
+                9540,
+                2570,
+                9600,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ]
+      }
+    },
+    {
+      "id": "amulet",
+      "text": "Open the chest in the tomb, then search it for Glarial's amulet.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 2530,
+        "y": 9844,
+        "z": 0
+      },
+      "note": "Once open, the chest's option is Search.",
+      "combat": "Three moss giants (level 84) and two zombies here attack on sight, entering empties your prayer, and you carry no weapon or armour: bring 15 or more pieces of food and go straight for it.",
+      "fight": "ambient",
+      "clicks": [
+        {
+          "x": 2530,
+          "y": 9844,
+          "z": 0,
+          "option": "Open"
+        },
+        {
+          "x": 2530,
+          "y": 9844,
+          "z": 0,
+          "option": "Search"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ]
+      }
+    },
+    {
+      "id": "urn",
+      "text": "Search Glarial's tomb for her urn.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/glarials-tomb",
+        "name": "Glarial's tomb",
+        "x": 2542,
+        "y": 9811,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Three moss giants (level 84) and two zombies here attack on sight, entering empties your prayer, and you carry no weapon or armour: bring 15 or more pieces of food and go straight for it.",
+      "fight": "ambient"
+    },
+    {
+      "id": "leave-tomb",
+      "text": "Climb the ladder out of the tomb.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2520,
+          9800,
+          2565,
+          9850,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 2556,
+        "y": 9844,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ]
+      }
+    },
+    {
+      "id": "runes",
+      "text": "Withdraw 6 air, 6 water and 6 earth runes (and a rope) from the bank: the waterfall's pillars need them.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2505,
+                3460,
+                2518,
+                3466,
+                0
+              ]
+            },
+            {
+              "area": [
+                2560,
+                9850,
+                2620,
+                9930,
+                0
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Air rune",
+                  "id": 556,
+                  "count": 6
+                },
+                {
+                  "item": "Water rune",
+                  "id": 555,
+                  "count": 6
+                },
+                {
+                  "item": "Earth rune",
+                  "id": 557,
+                  "count": 6
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank booth",
+        "x": 2618,
+        "y": 3331,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 6
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 6
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 6
+        },
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-amulet",
+      "text": "Wear Glarial's amulet (its Wear option in the inventory): the waterfall lets in only its wearer.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Glarial's amulet",
+                  "id": 295
+                }
+              ]
+            },
+            {
+              "area": [
+                2555,
+                9902,
+                2575,
+                9920,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Glarial's amulet"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ]
+      }
+    },
+    {
+      "id": "falls",
+      "text": "Board the log raft behind Almera's house again, wearing Glarial's amulet and carrying the urn, a rope and the runes.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2505,
+                3472,
+                2518,
+                3490,
+                0
+              ]
+            },
+            {
+              "area": [
+                2505,
+                3466,
+                2518,
+                3471,
+                0
+              ]
+            },
+            {
+              "area": [
+                2505,
+                3460,
+                2518,
+                3465,
+                0
+              ]
+            },
+            {
+              "area": [
+                2560,
+                9850,
+                2620,
+                9930,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/log-raft",
+        "name": "Log raft",
+        "x": 2509,
+        "y": 3493,
+        "z": 0
+      },
+      "action": {
+        "option": "Board"
+      },
+      "items": [
+        {
+          "item": "Glarial's amulet",
+          "id": 295,
+          "worn": true
+        },
+        {
+          "item": "Rope",
+          "id": 954
+        },
+        {
+          "item": "Glarial's urn",
+          "id": 296
+        }
+      ],
+      "expect": {
+        "area": [
+          2505,
+          3472,
+          2518,
+          3490,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rock",
+      "text": "From the island, use the rope on the rock in the river and wade across along it.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Glarial's urn",
+            "id": 296
+          }
+        ],
+        "area": [
+          2505,
+          3472,
+          2518,
+          3490,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/rock-baxtorian-falls",
+        "name": "Rock",
+        "x": 2512,
+        "y": 3468,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "note": "Swimming or climbing the tree without the rope washes you downstream.",
+      "expect": {
+        "area": [
+          2505,
+          3466,
+          2518,
+          3471,
+          0
+        ]
+      }
+    },
+    {
+      "id": "tree",
+      "text": "Use the rope on the dead tree and lower yourself onto the ledge.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2505,
+          3466,
+          2518,
+          3471,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/dead-tree-baxtorian-falls",
+        "name": "Dead tree",
+        "x": 2512,
+        "y": 3465,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "area": [
+          2505,
+          3460,
+          2518,
+          3465,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ledge",
+      "text": "Open the ledge's door, wearing Glarial's amulet, to enter the waterfall.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2505,
+          3460,
+          2518,
+          3465,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ledge-baxtorian-falls",
+        "name": "Ledge",
+        "x": 2511,
+        "y": 3464,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Glarial's amulet",
+          "id": 295,
+          "worn": true
+        }
+      ],
+      "note": "Without the amulet worn, the cave floods and washes you downstream.",
+      "expect": {
+        "area": [
+          2560,
+          9850,
+          2620,
+          9893,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cave-key",
+      "text": "Search the crate in the waterfall dungeon for a large key.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2560,
+          9850,
+          2620,
+          9893,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "A key",
+            "id": 298
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2589,
+        "y": 9888,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Fire giants (level 86) roam this dungeon.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "A key",
+            "id": 298
+          }
+        ]
+      }
+    },
+    {
+      "id": "pillar-door",
+      "text": "Use the large key, A key (298), on the door at the north end of the cave (the first of two locked doors).",
+      "when": {
+        "stage": 30,
+        "area": [
+          2560,
+          9850,
+          2620,
+          9893,
+          0
+        ],
+        "has": [
+          {
+            "item": "A key",
+            "id": 298
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2568,
+        "y": 9893,
+        "z": 0
+      },
+      "action": {
+        "use": "A key (298)"
+      },
+      "expect": {
+        "area": [
+          2560,
+          9894,
+          2575,
+          9901,
+          0
+        ]
+      }
+    },
+    {
+      "id": "north-door",
+      "text": "Use the large key on the second door, north along the corridor, into the pillar room.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2560,
+          9894,
+          2575,
+          9901,
+          0
+        ],
+        "has": [
+          {
+            "item": "A key",
+            "id": 298
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2566,
+        "y": 9901,
+        "z": 0
+      },
+      "action": {
+        "use": "A key (298)"
+      },
+      "expect": {
+        "area": [
+          2555,
+          9902,
+          2575,
+          9920,
+          0
+        ]
+      }
+    },
+    {
+      "id": "pillars",
+      "text": "Put one Water rune, one Air rune and one Earth rune on each of the six pillars (object 2004), 18 uses in all, pillar by pillar in this order: 2562,9914; 2562,9912; 2562,9910 (west row), then 2569,9914; 2569,9912; 2569,9910 (east row). When all six have their runes, take off Glarial's amulet (Remove) for the statue.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2555,
+          9902,
+          2575,
+          9920,
+          0
+        ],
+        "any": [
+          {
+            "worn": [
+              {
+                "item": "Glarial's amulet",
+                "id": 295
+              }
+            ]
+          },
+          {
+            "not": {
+              "attribute": {
+                "waterfall:runes-placed": 262143
+              }
+            }
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Pillar 1 of 6 (object 2004 at 2562,9914): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                1,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 1 of 6 (object 2004 at 2562,9914): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                3,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 1 of 6 (object 2004 at 2562,9914): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                7,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 2 of 6 (object 2004 at 2562,9912): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                15,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 2 of 6 (object 2004 at 2562,9912): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                31,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 2 of 6 (object 2004 at 2562,9912): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                63,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 3 of 6 (object 2004 at 2562,9910): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                127,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 3 of 6 (object 2004 at 2562,9910): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                255,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 3 of 6 (object 2004 at 2562,9910): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2562,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                511,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 4 of 6 (object 2004 at 2569,9914): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                1023,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 4 of 6 (object 2004 at 2569,9914): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                2047,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 4 of 6 (object 2004 at 2569,9914): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9914,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                4095,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 5 of 6 (object 2004 at 2569,9912): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                8191,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 5 of 6 (object 2004 at 2569,9912): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                16383,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 5 of 6 (object 2004 at 2569,9912): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9912,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                32767,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 6 of 6 (object 2004 at 2569,9910): use a water rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Water rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                65535,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 6 of 6 (object 2004 at 2569,9910): use a air rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Air rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                131071,
+                262143
+              ]
+            }
+          }
+        },
+        {
+          "text": "Pillar 6 of 6 (object 2004 at 2569,9910): use a earth rune on it. It says \"You place the rune on the stand.\"",
+          "target": {
+            "loc": "loc/pillar",
+            "id": 2004,
+            "name": "Pillar",
+            "x": 2569,
+            "y": 9910,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth rune"
+          },
+          "done": {
+            "attribute": {
+              "waterfall:runes-placed": [
+                262143,
+                262143
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "option": "Remove",
+        "item": "Glarial's amulet"
+      },
+      "items": [
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 6
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 6
+        },
+        {
+          "item": "Earth rune",
+          "id": 557,
+          "count": 6
+        }
+      ],
+      "note": "Each pillar takes each rune type once: a rune of a type that pillar already has says \"Nothing interesting happens.\" and stays in your inventory, so a pillar where all three runes answer that is finished; go on to the next. use_item picks the nearest pillar, so stand on the tile beside the one you want (x 2563 for the west row, x 2568 for the east row). The amulet need not be worn to place runes. The pillars forget their runes when you log out, leave the treasure room by its door, or flood it from the chalice, and the runes placed are spent, so bring spares. Using the amulet on the statue before all 18 runes are placed drops rocks on you (20 damage).",
+      "expect": {
+        "has": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ]
+      }
+    },
+    {
+      "id": "statue",
+      "text": "With the amulet off, use Glarial's amulet on the Statue of Glarial at the north of the room; the ground rises and you are moved to the treasure room.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2555,
+          9902,
+          2575,
+          9920,
+          0
+        ],
+        "has": [
+          {
+            "item": "Glarial's amulet",
+            "id": 295
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Glarial's amulet",
+              "id": 295
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/statue-of-glarial",
+        "name": "Statue of Glarial",
+        "x": 2565,
+        "y": 9916,
+        "z": 0
+      },
+      "action": {
+        "use": "Glarial's amulet"
+      },
+      "expect": {
+        "area": [
+          2595,
+          9902,
+          2612,
+          9920,
+          0
+        ]
+      }
+    },
+    {
+      "id": "chalice",
+      "text": "Use Glarial's urn on the Chalice of Eternity to take Baxtorian's treasure (5 free inventory slots).",
+      "when": {
+        "stage": 30,
+        "area": [
+          2595,
+          9902,
+          2612,
+          9920,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/chalice-of-eternity",
+        "name": "Chalice of Eternity",
+        "x": 2603,
+        "y": 9910,
+        "z": 0
+      },
+      "action": {
+        "use": "Glarial's urn"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

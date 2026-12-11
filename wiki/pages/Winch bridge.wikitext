@@ -1,0 +1,39 @@
+{{Academy note|The winch bridge room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''winch bridge''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A bridge is drawn up on the far side of a gap; a climbing hook catches it, and a winch winds it down.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A '''Crate''' and a '''Meatcorn stash'''.
+* An '''Anvil''' and a '''Spinning wheel'''.
+* The drawn-up '''Bridge''', and a '''Winch'''.
+
+== Solving it ==
+# ''Take-from'' the crate for a '''Broken climbing hook head'''.
+# ''Take-from'' the meatcorn stash for '''Meatcorn'''.
+# ''Smith'' at the '''Anvil''' with a hammer: "You hammer the hook head back into shape." You hold a '''Climbing hook head'''.
+# ''Spin'' at the '''Spinning wheel''' with the meatcorn in your pack: "You spin the meatcorn into a rope." You hold a '''Meatcorn rope'''.
+# Use the hook head on the rope: "You tie the hook head to the rope." You hold a '''Climbing hook'''.
+# ''Grapple'' the bridge: "You throw the hook, and it catches on the bridge. Now to wind it down." The hook is used up.
+# ''Operate'' the winch: "The bridge lowers into place, and you hear a click. All the doors in the room are now unlocked."
+# Walk over the bridge.
+
+== What can go wrong ==
+* Nothing in this room hurts you, and no step can fail once you have its level.
+* "There is nothing attached to the winch.": the bridge has not been hooked yet.
+* The crate and the stash give one at a time: "You already have one."
+* "You need a climbing hook to grapple across.": the head and the rope are not yet tied together.
+
+== Skills and experience ==
+* '''Smithing''' to mend the head, '''Crafting''' to spin the rope, '''Ranged''' to throw the hook, '''Strength''' to turn the winch.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Grapple tightrope]]
+* [[Plank bridge]]
+* [[Keystone bridge]]
+* [[Statue bridge]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

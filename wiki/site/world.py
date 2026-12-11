@@ -1,0 +1,469 @@
+"""A world's dials (its world_info) and every wiki number that depends on them.
+
+The database is built once for all worlds: a number that depends on a dial is stored as a formula, ⟦name(args)⟧, and
+serve.py fills it in for the world asking (fill). Only the functions in FUNCS can be named, and only with numeric
+literals, so a page can never run anything else.
+
+    ⟦xp_multiplier()⟧                  25                     the world-wide experience rate
+    ⟦actions_to_level(1,15,17.5)⟧      2                      actions of 17.5 base xp that take level 1 to 15
+    ⟦quest_level(13750)⟧               38                     the level a quest reward of 13,750 reaches from level 1
+    ⟦alch(1,8000,200,1)⟧               4,600                  high alchemy (1; 0 is low) on value 8,000, less 200 coins
+    ⟦priced(629)⟧                      125                    a batched product's value: 629 over the world's batch of 5
+    ⟦drop_rate(1,128,1,1,1)⟧            4.7/128                a rare of weight 1 in a table of 128, boosted x4.7
+    ⟦drop_value(0,1,295,...)⟧           240                    coins a kill's drops fetch from the bots (combat_money.py)
+
+Defaults are the deployed presets (server/data/academy/presets.json via deploy/config.py; tests/test_world.py keeps them equal), for a world never reached.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import re
+import urllib.request
+from collections.abc import Callable
+from decimal import Decimal
+
+log = logging.getLogger("world")
+PROD = 6
+DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_divisor": 10.0, "skill_success_multiplier": 3.0,
+            "random_events": False, "quest_xp_multiplier": 1.0, "alch_payout_cap": 500_000,
+            # the rest of prod's preset (server/data/academy/presets.json; world_info's "dials")
+            "slayer_task_size": 0.153, "slayer_points": 40.0, "minigame_points": 5.0, "batch": 5.0, "drop_multiplier": 10.0,
+            "drop_cap": 4.0, "clue_floor": 32.0, "farming_growth": 30.0, "respawn": 2.0, "wait_scale": 1.0,
+            "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "coin_drops": 10.0, "avernic_one_in": 200.0, "potion_doses": 4.0,
+            "time_gates": 10.0, "skip_errands": True, "superior_unique_one_in": 1.0, "fog_tokens": 10.0, "bolt_effects": 2.0,
+            "dg_xp": 5.0, "dg_tokens": 10.0, "dg_floors_by_level": True,
+            # the skilling dials: a skill's own XP rate (Scaling.skillXp), instant or free resources, speeds, bones, pouches
+            "skill_xp": {"Smithing": 3.0, "Firemaking": 3.0, "Hunter": 3.0, "Mining": 3.0}, "free_construction": True,
+            "clean_all": True, "instant_resources": True, "instant_farming": True, "ultra_pouch": True, "rocks_stay": True,
+            "prayer_bones": 2.0, "charm_xp": 10.0, "pouch_capacity": 10.0, "rune_saving": 0.9, "smithing_ticks": 1.0, "mining_ticks": 1.0,
+            "ammo_retention": 0.8, "player_attack_speed": 2.0,
+            "kill_coins": True, "starting_coins": 0, "quests_complete": True, "fairy_rings_no_staff": True}
+TICK_MS = {6: 400, 7: 100}  # worldconf.TICK_MS by world id
+# where a world's preset differs from prod's Express on a dial in DEFAULTS: dev runs Research (presets.json)
+WORLD_DIALS = {7: {"skill_success_multiplier": 2.0, "slayer_points": 20.0, "farming_growth": 10.0, "skill_xp": {},
+                   "free_construction": False, "clean_all": False, "instant_resources": False, "rocks_stay": False,
+                   "instant_farming": False, "ultra_pouch": False, "prayer_bones": 1.0, "charm_xp": 1.0, "pouch_capacity": 1.0,
+                   "rune_saving": 0.0, "smithing_ticks": 0.0, "mining_ticks": 0.0,
+                   "ammo_retention": 0.0, "player_attack_speed": 1.0, "superior_unique_one_in": 0.0, "fog_tokens": 1.0, "bolt_effects": 1.0,
+                   "dg_xp": 1.0, "dg_tokens": 1.0, "dg_floors_by_level": False,
+                   "kill_coins": False, "starting_coins": 0, "quests_complete": False, "fairy_rings_no_staff": False}}
+SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching", "Fishing",
+          "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecrafting",
+          "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
+MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
+NUM = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def defaults(world_id: int = PROD) -> dict:
+    """worldconf's dials for a world: the common ones and its tick."""
+    return {**DEFAULTS, **WORLD_DIALS.get(world_id, {}), "world_id": world_id, "tick_ms": TICK_MS.get(world_id, DEFAULTS["tick_ms"])}
+
+
+def trap_certain(d: dict, req: float) -> str:
+    """The Hunter level from which a trap always catches a creature of level req (TrapSetting.isSuccess: ceil((50 x level
+    - 17 x req) / req / 3 x 4) x the success dial, against a roll of 0 to 98), else "never" and its chance at 99."""
+    chance = lambda lvl: math.ceil((lvl * 50 - req * 17) / req / 3 * 4) * d["skill_success_multiplier"]
+    lvl = next((l for l in range(int(req), 100) if chance(l) >= 98), None)
+    return str(lvl) if lvl else f"never ({round(min(99, math.floor(chance(99)) + 1) / 99 * 100)}% at 99)"
+
+
+def num(x: float) -> str:
+    """12,500 or 172.5 or 2.4, never 1e+06."""
+    s = f"{abs(x):,.2f}".rstrip("0").rstrip(".")
+    return ("−" if x < 0 else "") + s
+
+
+def xp_for_level(d: dict, level: int) -> int:
+    """The experience a level starts at (Skills.getExperienceByLevel with the world's curve divisor)."""
+    return sum(math.floor(lvl + 300.0 * 2 ** (lvl / d["xp_curve_divisor"])) for lvl in range(1, int(level))) // 4
+
+
+def level_for_xp(d: dict, xp: float) -> int:
+    """The level an amount of experience gives (Skills.getStaticLevelByExperience)."""
+    return max(lvl for lvl in range(1, 100) if xp_for_level(d, lvl) <= xp)
+
+
+def rate(d: dict, slot: float = -1) -> float:
+    """The XP rate of a skill by slot (-1: none named): the world's, times the skill's own (skill_xp; Skills.getExperienceMod)."""
+    own = (d.get("skill_xp") or {}).get(SKILLS[int(slot)], 1.0) if 0 <= slot < len(SKILLS) else 1.0
+    return d["xp_multiplier"] * own
+
+
+def actions(d: dict, lo: int, hi: int, base: float, slot: float = -1) -> int:
+    """How many actions of base xp (the engine's number, before the world's rate) take level lo to hi in a skill."""
+    return math.ceil((xp_for_level(d, hi) - xp_for_level(d, lo)) / (base * rate(d, slot))) if base > 0 else 0
+
+
+def value_here(d: dict, value: float, priced: float = 0) -> float:
+    """An item's value here. priced 0: as it is; 1 (Batching.priced) or 2 (Batching.products, made a batch at a time):
+    divided by the world's batch at startup, at least 1 (Batching.apply), so alchemy, shops and the bots pay that much less."""
+    b = int(d["batch"])
+    return max(1, int(value) // b) if priced and b > 1 else value
+
+
+def ask_here(d: dict, value: float, priced: float = 0, kind: float = 1) -> int:
+    """What the bots always sell one for (BotMarket.ask) at its starting guide, its value here (a batched product's
+    divided by the batch, BotMarket.capped): kind 1, a commodity, 1.25x; kind 2, earned gear, the world's ge_bot_premium
+    times. At least 1."""
+    v = value_here(d, value, priced)
+    return max(1, int(min(v * d["ge_bot_premium"], 2**31 - 1) if kind == 2 else v * 1.25))
+
+
+def coins(d: dict, pays: float, less: float, per: float, priced: float, inputs: float, *bought: float) -> str:
+    """A payout less coins spent, times per; the inputs of one making action are spread over a batched product's batch.
+    bought: inputs whose ask depends on the world (batched, or earned gear) as count, value, priced, kind quads, each
+    bought at the bots' ask here."""
+    inputs += sum(n * ask_here(d, v, p, k) for n, v, p, k in zip(bought[::4], bought[1::4], bought[2::4], bought[3::4]))
+    return num((pays - less - (inputs / int(d["batch"]) if priced == 2 and d["batch"] > 1 else inputs)) * per)
+
+
+def alch_value(d: dict, high: float, value: float, priced: float = 0) -> int:
+    """What alchemy or a shop pays for one (ItemDefinition.getAlchemyValue): rint(60% or 40% of value), at most the cap."""
+    return min(int(d["alch_payout_cap"]), round(value_here(d, value, priced) * (0.6 if high else 0.4)))  # round and Math.rint: half to even
+
+
+def shop_run(d: dict, high: float, value: float, n: float, priced: float = 0) -> int:
+    """Coins for n sold one after another to a shop holding its own stock of the item, or none of an item it doesn't
+    stock (Shop.getGPSell): the alchemy value, then 3% less of the value that payout came from (the payout over 60% or
+    40%, so a capped payout falls in the same shape) for each one it holds over its stock, at most ten: a general store
+    pays a quarter of low alchemy (10% of value) from the eleventh on; never under 1 coin (roundToInt: half up)."""
+    base = alch_value(d, high, value, priced)
+    v = base / (0.6 if high else 0.4)
+    return sum(max(1, math.floor(base - v * 0.03 * min(k, 10) + 0.5)) for k in range(int(n)))
+
+
+def duration(d: dict, ticks: float) -> str:
+    """Game ticks as wall-clock time on this world: "1.6 seconds", "13 minutes 20 seconds", "2 hours 47 minutes"."""
+    s = ticks * d["tick_ms"] / 1000
+    if s < 60:
+        return f"{num(s)} second{'' if s == 1 else 's'}"
+    unit = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"
+    if s < 3600:
+        m, r = divmod(round(s), 60)
+        return unit(m, "minute") + (f" {unit(r, 'second')}" if r else "")
+    h, m = divmod(round(s / 60), 60)
+    return unit(h, "hour") + (f" {unit(m, 'minute')}" if m else "")
+
+
+def drop_rate(d: dict, w: float, total: float, kind: float, *boosted: float) -> str:
+    """An entry of weight w in a drop table of total weight, as "w/total" at this world's drop dials (Drops.weights).
+    kind: 0 an entry the dials leave be, 1 one they boost (a rare, charm, the rare drop table, coins), 2 a clue scroll;
+    boosted: the table's boosted entries as weight, kind pairs. The others give up the gain in proportion."""
+    return f"{drop_weight(d, w, total, kind, boosted):g}/{total:g}"
+
+
+def rare_chance(d: dict, one_in: float) -> float:
+    """A rare rolled outside the tables, 1 in one_in, boosted by the world's drop dials (Drops.chance)."""
+    p, m = 1 / one_in, d["drop_multiplier"]
+    return p if m <= 1 else max(p, min(p * m, 1 / d["drop_cap"] if d["drop_cap"] > 0 else 1.0))
+
+
+def drop_weight(d: dict, w: float, total: float, kind: float, boosted: tuple | list) -> float:
+    """drop_rate's weight: an entry's weight at this world's drop dials."""
+    m, floor = d["drop_multiplier"], d["clue_floor"]
+    ceiling = 1 / d["drop_cap"] if d["drop_cap"] > 0 else 1.0
+    def target(bw: float, bk: float) -> float:
+        p = bw / total
+        t = max(p, min(p * m, ceiling))
+        return max(t, 1 / floor) if bk == 2 and floor > 0 else t
+    pairs = list(zip(boosted[::2], boosted[1::2]))
+    gained = sum(target(bw, bk) - bw / total for bw, bk in pairs)
+    rest = 1 - sum(bw / total for bw, _ in pairs)
+    if (m > 1 or floor > 0) and 0 < gained < rest:
+        w = total * target(w, kind) if kind else w * (rest - gained) / rest
+    return w
+
+
+def bid_here(d: dict, value: float, mode: float, priced: float) -> int:
+    """What the bots pay for one (BotMarket.bid; money.Item.bid): mode 0 nothing (a class they never trade), 1 the
+    world's share of the guide, 4 coins themselves."""
+    if mode == 4:
+        return int(value)
+    if mode == 5:  # earned gear over the guide limit: bought at the world's share, one an hour
+        return int(value * d["ge_bot_bid"])
+    return guide_bid(d, value, priced) if mode == 1 else 0
+
+
+def guide_bid(d: dict, value: float, priced: float = 0) -> int:
+    """What the bots pay for a commodity or earned gear (BotMarket.bid): the world's share of its guide (at most its
+    divided value when batched; a shop's price is the value too, so a shop item's is the same); nothing for a guide over
+    1,000,000, or on a world whose bots don't buy."""
+    return int(value_here(d, value, priced) * d["ge_bot_bid"]) if value <= 1_000_000 else 0
+
+
+def bot_cap(d: dict, value: float, priced: float = 0) -> str:
+    """How many of an item the bots buy from one account an hour (BotMarket.capPerHour), a shop's stock included: the
+    world's coin cap over its guide (a batched product's guide is its divided value), at most 5,000; one of a dearer
+    item while their bid for one is within the cap, else none; a dash where the bots don't buy it."""
+    if not d["ge_bot_bid"] or not d["ge_bot_hourly_cap"] or value > 1_000_000:
+        return "—"
+    n = min(5_000, int(d["ge_bot_hourly_cap"] // max(1, value_here(d, value, priced))))
+    if n < 1:
+        n = 1 if 1 <= guide_bid(d, value, priced) <= d["ge_bot_hourly_cap"] else 0
+    return num(n) if n else "none"
+
+
+def live(d: dict, item: float, field: int) -> int | None:
+    """An item's live Grand Exchange figure on this world (its agent layer's /api/prices?full=1; serve.Worlds puts it
+    in d["ge"] as id -> (guide, bots pay, bots sell)), or None where the world has no live prices for it."""
+    row = (d.get("ge") or {}).get(int(item))
+    return None if row is None or row[field] is None else int(row[field])
+
+
+def ge_ask(d: dict, item: float, value: float, priced: float = 0, kind: float = 1, style: float = 0) -> str:
+    """What the bots always sell one for: live where the world serves prices, else ask_here; kind 0 they don't sell it.
+    style as ge_bid's ("bots sell at 581", "bots don't sell it")."""
+    v = live(d, item, 2)
+    v = (ask_here(d, value, priced, kind) if kind else 0) if v is None else v
+    if style == 2:
+        return f"bots sell at {num(v)}" if v else "bots don't sell it"
+    return "—" if style == 1 and not v else num(v)
+
+
+def ge_bid(d: dict, item: float, mode: float, value: float, priced: float, style: float = 0) -> str:
+    """What the bots pay for one: live where the world serves prices, else bid_here. style 0 a number, 1 "—" for
+    nothing (a table cell), 2 a clause ("bots pay 104", "bots don't buy it")."""
+    v = live(d, item, 1)
+    v = bid_here(d, value, mode, priced) if v is None else v
+    if style == 2:
+        return f"bots pay {num(v)}" if v else "bots don't buy it"
+    return "—" if style == 1 and not v else num(v)
+
+
+def fetch_prices(mcp_url: str, timeout: float = 5.0) -> dict[int, tuple[int | None, int, int | None]]:
+    """A world's live exchange prices from its agent layer: id -> (guide, bots pay, bots sell); a missing guide or ask
+    is None, so the starting figure stands in."""
+    base = mcp_url.rsplit("/mcp", 1)[0]
+    with urllib.request.urlopen(f"{base}/api/prices?full=1", timeout=timeout) as r:
+        items = json.loads(r.read())["items"]
+    opt = lambda v: None if v is None else int(v)
+    return {int(i["id"]): (opt(i["guide"]), int(i["botBuy"] or 0), opt(i["botSell"])) for i in items}  # no bid: they don't buy
+
+
+def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -> float:
+    """Coins a kill's drops are worth on average, times scale: each drop's chance at this world's drop dials times its
+    count times what the bots pay (coins times the world's coin_drops), or with alch 1 high alchemy less a nature rune
+    where that pays more. tables is flat:
+    per table its total weight (0: always dropped), its boosted entries as a count then weight, kind pairs, then its
+    valued entries as a count then (weight, kind, count, value, mode, priced) each; mode as in bid_here."""
+    out, i = 0.0, 0
+    while i < len(tables):
+        total, nb = tables[i], int(tables[i + 1])
+        boosted = tables[i + 2:i + 2 + 2 * nb]
+        i += 2 + 2 * nb
+        ne = int(tables[i])
+        for k in range(ne):
+            w, kind, count, value, mode, priced = tables[i + 1 + 6 * k:i + 7 + 6 * k]
+            each = bid_here(d, value, mode, priced) * (d["coin_drops"] if mode == 4 else 1)  # Drops.coins
+            if alch and mode != 4:
+                each = max(each, alch_value(d, 1, value, priced) - nat)
+            p = drop_weight(d, w, total, kind, boosted) / total if total else 1.0
+            out += p * count * each
+        i += 1 + 6 * ne
+    return out * scale
+
+
+def crop_time(d: dict, minutes: float, stages: float = 1, early: float = 4) -> str:
+    """stages Farming waits of the real game's minutes each, on this world's clock: a wait lasts Scaling.farmMillis
+    (minutes at 600 ms ticks, counted in this world's ticks, over farming_growth) and ends at the first run of the
+    500-tick farming timer within `early` minutes of it (CropGrowth: crops 4; Compost: 0)."""
+    period = 500 * d["tick_ms"]
+    wait = minutes * 60_000 * d["tick_ms"] / 600 / d["farming_growth"]
+    return duration(d, stages * 500 * max(1, math.ceil((wait - early * 60_000) / period)))
+
+
+def respawn(d: dict, ticks: float) -> int:
+    """A respawn of ticks (an NPC, a rock, a tree) on this world (Scaling.respawn: roundToInt, half up)."""
+    return max(1, math.floor(ticks / d["respawn"] + 0.5))
+
+
+SLAYER_MASTERS = ("Turael", "Mazchna", "Vannaka", "Chaeldar", "Sumona", "Duradel")  # master_points' numbering
+TASK_POINTS = ((0, 0, 0), (2, 5, 15), (4, 20, 60), (10, 50, 150), (12, 60, 180), (15, 75, 225))  # 2009's (Master.taskPoints)
+FLAT_POINTS = ((6, 30, 90), (6, 30, 90), (8, 40, 120), (12, 60, 180), (14, 70, 210), (15, 75, 225))  # Scaling.slayerTable
+
+
+def master_points(d: dict, master: float, which: float = 0) -> int:
+    """Slayer points a task from a master (SLAYER_MASTERS' order) pays here: which 0 a task, 1 every 10th in a row, 2
+    every 50th (SlayerManager). With slayer_points above 1, the flatter ladder times the dial, from the first task;
+    else 2009's table (and nothing from Turael or for the first four tasks)."""
+    sp = d["slayer_points"]
+    if sp > 1:
+        return int(FLAT_POINTS[int(master)][int(which)] * sp)
+    return TASK_POINTS[int(master)][int(which)]
+
+
+def _tidy(price: float) -> int:
+    """Scaling.tidy: a price to two significant figures (4,575 is 4,600); under 100, to the coin (half up)."""
+    if price < 100:
+        return math.floor(price + 0.5)
+    unit = 10.0 ** (math.floor(math.log10(price)) - 1)
+    return round(math.floor(price / unit + 0.5) * unit)
+
+
+def point_price(d: dict, authentic: float) -> int:
+    """A Slayer or skilling points price paid per task (cancel 30, block 100, ring of slaying 75; Scaling.pointPrice):
+    2009's on every preset, whatever the slayer_points dial pays."""
+    return _tidy(authentic)
+
+
+def goods_price(d: dict, authentic: float) -> int:
+    """A Slayer points price for what turns into coins or XP (Slayer Dart runes, broad bolts or arrows 35, 10,000 Slayer
+    XP 400; Scaling.goodsPrice): 2009's on every preset, as point_price."""
+    return _tidy(authentic)
+
+
+def minigame_points(d: dict, points: float) -> int:
+    """Points Pest Control or the Mage Training Arena pays here for points of the real game's (Scaling.minigamePoints)."""
+    return math.floor(points * d["minigame_points"] + 0.5)
+
+
+FUNCS: dict[str, Callable[..., str]] = {
+    "world_id": lambda d: str(d["world_id"]),
+    "xp_multiplier": lambda d: num(d["xp_multiplier"]),
+    "quest_xp_multiplier": lambda d: num(d["quest_xp_multiplier"]),
+    "quest_xp_paid": lambda d: "as listed" if d["quest_xp_multiplier"] == 1 else f"{num(d['quest_xp_multiplier'])} times what they list",
+    "xp_curve_divisor": lambda d: num(d["xp_curve_divisor"]),
+    "skill_success_multiplier": lambda d: num(d["skill_success_multiplier"]),
+    "random_events": lambda d: "on" if d["random_events"] else "off",
+    "tick_ms": lambda d: num(d["tick_ms"]),
+    "seconds": lambda d, ticks: num(ticks * d["tick_ms"] / 1000),  # game ticks as seconds
+    "duration": duration,
+    "per_hour": lambda d, amount, ticks: num(round(amount * 3_600_000 / (ticks * d["tick_ms"]))),  # amount an action every `ticks`
+    "alch_payout_cap": lambda d: num(d["alch_payout_cap"]),
+    "xp_here": lambda d, base, slot=-1: num(base * rate(d, slot)),  # slot: the skill, for its own rate (skill_xp)
+    "quest_xp_here": lambda d, base: num(base * d["quest_xp_multiplier"]),
+    "quest_level": lambda d, base: str(level_for_xp(d, base * d["quest_xp_multiplier"])),
+    "quest_level_from": lambda d, start, base: str(level_for_xp(d, xp_for_level(d, start) + base * d["quest_xp_multiplier"])),
+    "xp_level_from": lambda d, start, base, slot=-1: str(level_for_xp(d, xp_for_level(d, start) + base * rate(d, slot))),
+    # how many actions of action_base xp a quest reward of base is worth here ("about 3 lobsters")
+    "quest_worth": lambda d, base, action_base, slot=-1: num(max(1, round(base * d["quest_xp_multiplier"] / (action_base * rate(d, slot))))),
+    "xp_at_level": lambda d, level: num(xp_for_level(d, level)),
+    "level_at_xp": lambda d, xp: str(level_for_xp(d, xp)),
+    "actions_to_level": lambda d, lo, hi, base, slot=-1: num(actions(d, lo, hi, base, slot)),
+    # coins: (payout, less, times, priced, inputs, *bought) so a profit is one formula; priced as in value_here, inputs the
+    # coins one making action spends on plain items, bought its batched inputs (coins)
+    "priced": lambda d, value: num(value_here(d, value, 1)),
+    # an item's Grand Exchange figures: live where the world serves them, else what the engine starts them at
+    "ge_guide": lambda d, item, value: num(v if (v := live(d, item, 0)) is not None else value),
+    # a batched product's starting ask is a formula: its value and priced in place of the ask
+    "ge_ask": ge_ask,
+    "ge_bid": ge_bid,
+    "batched": lambda d: f"value ÷{num(d['batch'])}" if d["batch"] > 1 else "",  # a batched product's mark where it is divided
+    "batch": lambda d: num(d["batch"]),  # products one making action yields (Batching): bars a smelt, potions a herb, pouches a charm
+    "alch": lambda d, high, value, less=0, per=1, priced=0, inputs=0, *bought: coins(d, alch_value(d, high, value, priced), less, per, priced, inputs, *bought),
+    "bot_bid": lambda d, value, less=0, per=1, priced=0, inputs=0, *bought:  # BotMarket.bid: a batched product's, at most its divided value
+        coins(d, guide_bid(d, value, priced), less, per, priced, inputs, *bought),
+    "bot_ask": lambda d, value, priced=1, kind=1: num(ask_here(d, value, priced, kind)),  # BotMarket.ask: a batched product's or earned gear's
+    "bot_cap": bot_cap,
+    "rare_bid": lambda d, value, less=0, per=1, priced=0, inputs=0, *bought: coins(d, int(value * d["ge_bot_bid"]), less, per, priced, inputs, *bought),  # earned gear over 1,000,000
+    "rare_cap": lambda d: "1" if d["ge_bot_bid"] and d["ge_bot_hourly_cap"] else "—",
+    "ge_bot_bid": lambda d: f"{num(round(d['ge_bot_bid'] * 100))}%",
+    "ge_bot_hourly_cap": lambda d: num(d["ge_bot_hourly_cap"]),
+    "ge_bot_premium": lambda d: num(d["ge_bot_premium"]),
+    "shop_run": lambda d, high, value, n, priced=0: num(shop_run(d, high, value, n, priced)),
+    "drop_rate": drop_rate,
+    "drop_value": lambda d, *args: num(round(drop_value(d, *args))),
+    "farming_growth": lambda d: num(d["farming_growth"]),
+    "slayer_points": lambda d: num(max(1.0, d["slayer_points"])),
+    "task_points": lambda d, base: num(int(base * d["slayer_points"]) if d["slayer_points"] > 1 else base),  # SlayerManager
+    "master_points": lambda d, master, which=0: num(master_points(d, master, which)),
+    "point_price": lambda d, authentic: num(point_price(d, authentic)),
+    "goods_price": lambda d, authentic: num(goods_price(d, authentic)),
+    "task_size": lambda d, n, least=5: num(n if d["slayer_task_size"] == 1 else max(least, math.floor(n * d["slayer_task_size"] + 0.5))),  # Scaling.count
+    "coin_drops": lambda d: num(d["coin_drops"]),
+    "rare_one_in": lambda d, one_in: num(round(1 / rare_chance(d, one_in))),
+    # a superior's heart-or-gem roll (Superiors.uniqueOdds): the superior_unique_one_in dial as set, else OSRS's 1 in one_in boosted
+    "superior_one_in": lambda d, one_in: num(d["superior_unique_one_in"]) if d["superior_unique_one_in"] else num(round(1 / rare_chance(d, one_in))),
+    "fog_tokens": lambda d, tokens=1: num(round(float(tokens) * d["fog_tokens"])),
+    # Daemonheim (Scaling.dgXp, dgTokens, dgFloorsByLevel): a floor's XP and tokens x their dials; how a floor opens
+    "dg_xp": lambda d, xp=1: num(round(float(xp) * d["dg_xp"])),
+    "dg_tokens": lambda d, tokens=1: num(round(float(tokens) * d["dg_tokens"])),
+    "dg_floor_opens": lambda d: ("A floor is open to you once your Dungeoneering level reaches twice its number less one (floor 6 at level 11), "
+                                 "whether or not you have cleared the floor before it" if d["dg_floors_by_level"] else
+                                 "A floor opens once you have cleared the floor before it and your Dungeoneering level reaches twice its number less one "
+                                 "(floor 6 at level 11)"),
+    # an enchanted bolt's chance against a monster (BoltEffect.chance): OSRS's percent, as if rolled bolt_effects times
+    "bolt_chance": lambda d, percent: f"{num(round(100 * (1 - (1 - float(percent) / 100) ** d['bolt_effects']), 1))}%",
+    "avernic_one_in": lambda d: num(round(1 / rare_chance(d, d["avernic_one_in"]))),
+    "potion_doses": lambda d: num(d["potion_doses"]),
+    "time_gates": lambda d: num(d["time_gates"]),
+    "skip_errands": lambda d: "on" if d["skip_errands"] else "off",
+    # fairy rings (FairyMagic.check): what a ring asks for beside the Godfather's permission
+    "fairy_ring_staff": lambda d: "no staff is needed" if d["fairy_rings_no_staff"] else "a dramen or lunar staff must be wielded",
+    # the skilling dials: switches, a skill's own rate by slot, speeds in ticks (0 on the dial keeps the 2009 tick given)
+    **{k: (lambda k: lambda d: "on" if d[k] else "off")(k) for k in ("free_construction", "clean_all", "instant_resources",
+                                                                      "instant_farming", "ultra_pouch", "rocks_stay")},
+    "skill_xp": lambda d, slot: num(rate(d, slot) / d["xp_multiplier"]),
+    "smithing_ticks": lambda d, authentic: num(d["smithing_ticks"] or authentic),
+    "mining_ticks": lambda d, authentic: num(d["mining_ticks"] or authentic),
+    "prayer_bones": lambda d: num(d["prayer_bones"]),
+    "bone_xp": lambda d, base: num(base * d["prayer_bones"] * rate(d, 5)),  # Bones.experience: 2009's x prayer_bones, at Prayer's rate
+    "bones_to_level": lambda d, lo, hi, base: num(actions(d, lo, hi, base * d["prayer_bones"], 5)),
+    # how many bones of base xp a quest reward is worth here
+    "quest_bones": lambda d, base, bone: num(max(1, round(base * d["quest_xp_multiplier"] / (bone * d["prayer_bones"] * rate(d, 5))))),
+    "charm_xp": lambda d: num(d["charm_xp"]),
+    "charm_xp_here": lambda d, base: num(base * d["charm_xp"] * rate(d, 23)),  # Collectors: the imp's xp x charm_xp, at Summoning's rate
+    "pouch_size": lambda d, authentic: num(authentic * max(1, int(d["pouch_capacity"]))),  # PouchManager: 2009's x the dial
+    "rune_saving": lambda d: num(round(d["rune_saving"] * 100)),  # percent of a person's casts that use no runes
+    "ammo_retention": lambda d: num(round(d["ammo_retention"] * 100)),  # percent of a person's ammo back in the quiver
+    "player_attack_speed": lambda d: num(d["player_attack_speed"]),
+    "crop_time": crop_time,
+    "farm_time": lambda d, minutes: duration(d, minutes * 100 / d["farming_growth"]),  # Scaling.farmMillis, on no timer (a seedling)
+    "respawn": lambda d, ticks: num(respawn(d, ticks)),
+    "respawn_time": lambda d, ticks: duration(d, respawn(d, ticks)),
+    # a rock, tree, stall or picked plant (Scaling.resourceRespawn): the next tick with instant_resources, else as respawn
+    "trap_certain": trap_certain,
+    "resource_respawn": lambda d, ticks: num(1 if d["instant_resources"] and ticks > 0 else respawn(d, ticks)),
+    "minigame_points": lambda d, points: num(minigame_points(d, points)),
+    "minigame_wins": lambda d, cost, points: num(math.ceil(cost / minigame_points(d, points))),  # games paying points to afford cost
+}
+
+
+def formula(name: str, *args: float) -> str:
+    """The stored form of a world-dependent number; a name not in FUNCS stops the build."""
+    if name not in FUNCS:
+        raise ValueError(f"no world function {name!r}")
+    text = f"⟦{name}({','.join(format(Decimal(repr(float(a))).normalize(), 'f') for a in args)})⟧"  # exact, never 1e+06
+    call(name, list(map(float, args)), DEFAULTS)  # wrong arity fails here, at build time
+    return text
+
+
+def call(name: str, args: list[float], d: dict) -> str:
+    if name not in FUNCS:
+        raise ValueError(f"no world function {name!r}")
+    return FUNCS[name](d, *args)
+
+
+def fill(s: str, d: dict) -> str:
+    """Every formula in s at this world's dials; one that is not a known function of numbers is left as it is."""
+    def one(m: re.Match) -> str:
+        raw = [a.strip() for a in m.group(2).split(",")] if m.group(2).strip() else []
+        if m.group(1) not in FUNCS or not all(NUM.fullmatch(a) for a in raw):
+            log.warning("not a world formula: %s", m.group(0))
+            return m.group(0)
+        try:
+            return call(m.group(1), [float(a) for a in raw], d)
+        except (TypeError, ValueError, ZeroDivisionError):
+            log.warning("bad world formula: %s", m.group(0))
+            return m.group(0)
+    return MARK.sub(one, s) if "⟦" in s else s
+
+
+def fetch(mcp_url: str, timeout: float = 3.0) -> dict:
+    """A world's world_info from its agent layer (MCP JSON-RPC tools/call), over its defaults for keys it lacks."""
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "world_info", "arguments": {}}}).encode()
+    req = urllib.request.Request(mcp_url, body, {"Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        res = json.loads(r.read())["result"]
+    info = json.loads(next(c["text"] for c in res["content"] if c["type"] == "text"))
+    return merged(info)
+
+
+def merged(info: dict) -> dict:
+    """world_info over worldconf's defaults for that world; a null value (hours_to_max) keeps nothing over a default."""
+    wid = int(info.get("world_id") or PROD)
+    dials = {k: v for k, v in (info.get("dials") or {}).items() if v is not None and k in DEFAULTS}
+    return {**defaults(wid), **dials, **{k: v for k, v in info.items() if v is not None and k != "dials"}, "world_id": wid}

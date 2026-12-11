@@ -1,0 +1,1029 @@
+{{Academy note|A step guide for this world, written from its quest code (Brother Kojo, the four cogs and their spindles, the rat cage's lever, trough and gate, the zoo tunnel's push wall) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/clock-tower",
+  "name": "Clock Tower",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account; the dev fixture gave it Attack, Strength, Defence and Hitpoints 50, a rune scimitar, a bucket of water and lobsters. Kojo, then the black cog (cooled with the water), the red cog past the ogres, the blue cog through the zoo tunnel and its push wall, the rat poison, the lever, the trough, the rats' gate and the white cog, each placed on its spindle, and Kojo's reward. The spindle for each cog was found by trying them on dev; quest_helper was followed from the blue cog on, and the merged lever-and-trough step was written after the walk. The steps' conditions on the saved cog attributes were added afterwards and checked with quest_helper at stages 1 to 4 with the attributes set by the fixture.",
+  "source": "2009scape's ClockTower, ClockTowerListeners (spindles, cogs, levers, rat gate, trough, push wall) and BrotherKojoDialogueFile (stage 0, then one stage per cog placed, 1 to 5, and 100); cog spawns from ground_spawns.json; spindle floors found on dev",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 15.1 minutes with no deaths (run 20261107-084811-copilot-qfz508kb-rs09dev-quest-clock-tower).",
+  "requirements": {
+    "recommended": [
+      {
+        "item": "Bucket of water",
+        "id": 1929,
+        "note": "or ice gloves worn: the black cog is red hot",
+        "consumed": true
+      }
+    ],
+    "notes": "No levels or quests. You can carry only one cog at a time. Level 53 ogres stand around the red cog and level 2 giant spiders near the black cog."
+  },
+  "order": [
+    "start",
+    "black",
+    "place-black",
+    "red",
+    "place-red",
+    "blue",
+    "place-blue",
+    "poison",
+    "trough",
+    "white",
+    "place-white",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Brother Kojo in the clock tower south of East Ardougne and agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brother-kojo",
+        "name": "Brother Kojo",
+        "x": 2569,
+        "y": 3250,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok old monk, what can I do?"
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "All four cogs are in place: talk to Brother Kojo for your reward.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/brother-kojo",
+        "name": "Brother Kojo",
+        "x": 2569,
+        "y": 3250,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "place-black",
+      "text": "Use the black cog on the east clock spindle in the cellar, beside the ladder down from the tower.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "has": [
+          {
+            "item": "Black cog",
+            "id": 21
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/clock-spindle",
+        "name": "Clock spindle",
+        "x": 2570,
+        "y": 9642,
+        "z": 0
+      },
+      "action": {
+        "use": "Black cog"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:clocktower-redcogplaced": false
+        }
+      }
+    },
+    {
+      "id": "place-red",
+      "text": "Use the red cog on the clock spindle on the tower's ground floor (the west one, by 2568,3243).",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "has": [
+          {
+            "item": "Red cog",
+            "id": 23
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/clock-spindle",
+        "name": "Clock spindle",
+        "x": 2568,
+        "y": 3243,
+        "z": 0
+      },
+      "action": {
+        "use": "Red cog"
+      },
+      "route": [
+        {
+          "text": "Climb up the ladder beside the spindle to the tower's ground floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 9642,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2550,
+                9600,
+                2630,
+                9700,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:clocktower-bluecogplaced": false
+        }
+      }
+    },
+    {
+      "id": "place-blue",
+      "text": "Climb the tower's staircase to the first floor and use the blue cog on the clock spindle there.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "has": [
+          {
+            "item": "Blue cog",
+            "id": 22
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/clock-spindle",
+        "name": "Clock spindle",
+        "x": 2569,
+        "y": 3240,
+        "z": 1
+      },
+      "action": {
+        "use": "Blue cog"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the cell: it comes out just south of the clock tower.",
+          "target": {
+            "name": "Ladder",
+            "x": 2572,
+            "y": 9631,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2550,
+                9600,
+                2630,
+                9700,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the tower to the first floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2572,
+            "y": 3240,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2560,
+                  3230,
+                  2580,
+                  3255,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2560,
+                  3230,
+                  2580,
+                  3255,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:clocktower-whitecogplaced": false,
+          "quest:clocktower-poisonplaced": false
+        }
+      }
+    },
+    {
+      "id": "place-white",
+      "text": "Climb to the tower's top floor and use the white cog on the clock spindle there (the west one, by 2567,3241).",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "has": [
+          {
+            "item": "White cog",
+            "id": 20
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/clock-spindle",
+        "name": "Clock spindle",
+        "x": 2567,
+        "y": 3241,
+        "z": 2
+      },
+      "action": {
+        "use": "White cog"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder beside the white cog: it comes out by the tower.",
+          "target": {
+            "name": "Ladder",
+            "x": 2570,
+            "y": 9668,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2550,
+                9600,
+                2630,
+                9700,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the tower to the first floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2572,
+            "y": 3240,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2560,
+                  3230,
+                  2580,
+                  3255,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2560,
+                  3230,
+                  2580,
+                  3255,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase again to the top floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2572,
+            "y": 3240,
+            "z": 1,
+            "loc": "loc/staircase-climb-climb-up-climb-down"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2560,
+              3230,
+              2580,
+              3255,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "black",
+      "text": "Fetch the black cog from the fire at the far east of the cellar (down the ladder in the tower's south room, then east through the large doors). Use a bucket of water on it, or wear ice gloves, before taking it.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-blackcogplaced": false
+        }
+      },
+      "target": {
+        "obj": "item/black-cog",
+        "name": "Black cog",
+        "x": 2613,
+        "y": 9639,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Bucket of water",
+          "id": 1929
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Black cog",
+            "id": 21
+          }
+        ]
+      }
+    },
+    {
+      "id": "red",
+      "text": "Fetch the red cog from the ogres' cave in the cellar's south (through the large door at 2581,9648).",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-redcogplaced": false
+        }
+      },
+      "target": {
+        "obj": "item/red-cog",
+        "name": "Red cog",
+        "x": 2583,
+        "y": 9613,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Level 53 ogres stand around the cog: grab it and go.",
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Red cog",
+            "id": 23
+          }
+        ]
+      }
+    },
+    {
+      "id": "blue",
+      "text": "Fetch the blue cog: it is in a cell reached from the other side. Climb down the ladder south of the camel pen in Ardougne Zoo, follow the long tunnel to its end and push the wall at 2576,9631; take the cog and climb the ladder in the cell, which comes out just south of the clock tower.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-bluecogplaced": false
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the camel pen in Ardougne Zoo into the tunnel.",
+          "target": {
+            "name": "Ladder",
+            "x": 2621,
+            "y": 3261,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Push the wall at the tunnel's end.",
+          "target": {
+            "loc": "loc/wall-push",
+            "name": "Wall",
+            "x": 2576,
+            "y": 9631,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              2572,
+              9627,
+              2575,
+              9635,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/blue-cog",
+        "name": "Blue cog",
+        "x": 2574,
+        "y": 9633,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Blue cog",
+            "id": 22
+          }
+        ]
+      }
+    },
+    {
+      "id": "poison",
+      "text": "For the white cog, first take the rat poison in the cellar's north-west passage.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-whitecogplaced": false,
+          "quest:clocktower-poisonplaced": false
+        },
+        "lacks": [
+          {
+            "item": "Rat poison",
+            "id": 24
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/rat-poison",
+        "name": "Rat poison",
+        "x": 2564,
+        "y": 9662,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rat poison",
+            "id": 24
+          }
+        ]
+      }
+    },
+    {
+      "id": "trough",
+      "text": "Pull the west lever north of the rat cage to open the cage's metal gate, go in and use the rat poison on the food trough: the rats eat it, batter the west gate and die.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-whitecogplaced": false,
+          "quest:clocktower-poisonplaced": false
+        },
+        "has": [
+          {
+            "item": "Rat poison",
+            "id": 24
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/food-trough",
+        "name": "Food trough",
+        "x": 2586,
+        "y": 9654,
+        "z": 0
+      },
+      "action": {
+        "use": "Rat poison"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull the west lever of the pair north of the rat cage (2591,9661): it opens the cage's metal gate. The east lever does nothing.",
+          "target": {
+            "loc": "loc/lever",
+            "name": "Lever",
+            "x": 2591,
+            "y": 9661,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "area": [
+              2580,
+              9652,
+              2594,
+              9658,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:clocktower-poisonplaced": true
+        }
+      }
+    },
+    {
+      "id": "white",
+      "text": "Go through the rats' broken west gate and take the white cog; the ladder beside it comes out by the tower.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "White cog",
+                  "id": 20
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black cog",
+                  "id": 21
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Blue cog",
+                  "id": 22
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Red cog",
+                  "id": 23
+                }
+              ]
+            }
+          ]
+        },
+        "attribute": {
+          "quest:clocktower-whitecogplaced": false,
+          "quest:clocktower-poisonplaced": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower's south room to the cellar.",
+          "target": {
+            "name": "Ladder",
+            "x": 2566,
+            "y": 3242,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2550,
+              9600,
+              2630,
+              9700,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the gate the dying rats shook loose.",
+          "target": {
+            "loc": "loc/gate-clocktower",
+            "name": "Gate",
+            "x": 2579,
+            "y": 9656,
+            "z": 0
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              2570,
+              9650,
+              2578,
+              9660,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/white-cog",
+        "name": "White cog",
+        "x": 2577,
+        "y": 9655,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "White cog",
+            "id": 20
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,337 @@
+"""Quest step guides inside wiki pages: a <questhelper>{json}</questhelper> block (LostCity's guide format, read by the
+game's quest_helper tool) rendered for people as a checklist, and checked against this world's facts at build time.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+
+from render import tile_link, url
+
+BLOCK = re.compile(r"<questhelper>\s*(\{.*?\})\s*</questhelper>", re.S)
+MARK = "QUESTHELPERBLOCKc0ffee"
+NEAR = 15  # the knowledge store's clustering radius
+
+
+def extract(wikitext: str) -> tuple[str, dict | None]:
+    """The page's wikitext with the block replaced by a marker, and the guide (None when the page has none)."""
+    m = BLOCK.search(wikitext)
+    if not m:
+        return wikitext, None
+    return wikitext[:m.start()] + MARK + wikitext[m.end():], json.loads(m.group(1))
+
+
+def targets(g: dict):
+    for s in g.get("steps", []):
+        for t in [s.get("target")] + [leg.get("target") for leg in s.get("route", [])]:
+            if t:
+                yield s["id"], t
+
+
+def at(w: dict, t: dict) -> bool:
+    """Whether a target is at a place of the store: within NEAR of the cluster's centre or one of its tiles (all of them
+    in a small cluster), or inside a big cluster's box."""
+    if w["z"] != t.get("z", 0):
+        return False
+    x0, y0, x1, y1 = w.get("box", (1, 1, 0, 0))
+    return (x0 <= t["x"] <= x1 and y0 <= t["y"] <= y1) or any(
+        max(abs(x - t["x"]), abs(y - t["y"])) <= NEAR for x, y in [(w["x"], w["y"]), *w.get("tiles", [])])
+
+
+def check(g: dict, slugs: set[str], places: dict[str, list[dict]], items: dict[str, set[int]] | None = None) -> list[str]:
+    """What would mislead an agent: a target that is not a page of the store, or not where the store places it; a
+    required item by a name the engine doesn't know, or whose id is another item's (items: lower-case name -> ids)."""
+    errors = []
+    for key in ("items", "recommended"):
+        for it in (g.get("requirements", {}).get(key) or []) if items is not None else []:
+            spec = {"item": it} if isinstance(it, str) else it
+            for name in [spec["item"]] + [a if isinstance(a, str) else a["item"] for a in spec.get("alt", [])]:
+                if name.lower() not in items:
+                    errors.append(f"requirements.{key}: no item is named {name!r} in this world")
+            if spec.get("id") and spec["item"].lower() in items and int(spec["id"]) not in items[spec["item"].lower()]:
+                errors.append(f"requirements.{key}: item {spec['id']} is not {spec['item']!r}")
+    ids = [s["id"] for s in g.get("steps", [])]
+    errors += [f"order names unknown step {o}" for o in g.get("order", []) if o not in ids]
+    for sid, t in targets(g):
+        slug = t.get("npc") or t.get("loc") or t.get("obj")
+        if t.get("spawned"):  # put there during play (a dug fissure, a cutscene's NPC): the store can't place it
+            continue
+        if slug and slug not in slugs:
+            errors.append(f"step {sid}: {slug} is not a page of the knowledge store")
+        elif slug and places.get(slug) and not any(at(w, t) for w in places[slug]):
+            errors.append(f"step {sid}: {slug} is not at {t['x']},{t['y']},{t.get('z', 0)} in this world")
+    return errors
+
+
+CONDITIONS = {"stage", "has", "lacks", "worn", "attribute", "varbit", "varp", "varpbit", "dragonslayer", "swamp_rope", "weight", "follower", "area", "near", "any", "not", "dialogue", "diary", "unarmed", "level", "loc"}
+ITEM_KEYS = {"item", "id", "count", "worn", "alt", "note", "consumed", "from", "food", "noted", "until"}
+STEP_KEYS = {"id", "text", "when", "target", "action", "dialogue", "items", "route", "note", "combat", "kind", "puzzle", "light", "optional",
+             "teleports", "expect", "fight", "judgement", "clicks", "input", "repeat"}
+LEG_KEYS = {"text", "target", "action", "dialogue", "items", "note", "done", "input"}
+TOP_KEYS = {"quest", "name", "members", "drafted", "source", "verified", "requirements", "order", "steps", "differences", "rewards", "miniquest",
+            "activity", "setup", "complete", "counter"}
+FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires"}
+REQUIRES_KEYS = {"weapon", "prayer", "safespot", "phases", "note"}
+COUNTS = ("steps", "executable", "judgement", "no action", "expect", "fight", "prose combat")
+
+
+def _range(v) -> bool:
+    return isinstance(v, int) or (isinstance(v, list) and len(v) == 2 and all(isinstance(n, int) for n in v))
+
+
+def _items(v, where: str) -> list[str]:
+    errors = []
+    for it in v if isinstance(v, list) else [v]:
+        if isinstance(it, dict) and "item" in it and set(it) <= ITEM_KEYS:
+            errors += _items(it.get("alt", []), where)
+        elif not isinstance(it, str):
+            errors.append(f"{where}: {it!r} is not an item (a name, or {{item, id, count, ...}})")
+    return errors
+
+
+def _condition(c, where: str) -> list[str]:
+    """What of a `when`, `expect` or leg `done` the game's reader (QuestHelper.holds) would ignore or choke on."""
+    if not isinstance(c, dict):
+        return [f"{where}: a condition is an object"]
+    errors = [f"{where}: the reader has no condition {k!r}" for k in c if k not in CONDITIONS]
+    if "stage" in c and not _range(c["stage"]):
+        errors.append(f"{where}: stage is a number or [low, high]")
+    for k in ("attribute", "varbit", "varp"):
+        for name, v in (c.get(k) or {}).items():
+            if not (_range(v) or (k == "attribute" and (isinstance(v, bool) or v is None))) or (k != "attribute" and not name.isdigit()):
+                errors.append(f"{where}: {k} {name!r}: {v!r} is not a value the reader compares")
+    for name, v in (c.get("level") or {}).items():  # a skill's current level (Prayer: the points left)
+        if not _range(v):
+            errors.append(f"{where}: level {name!r}: {v!r} is not a value the reader compares")
+    for k in ("has", "lacks", "worn"):
+        if k in c:
+            errors += _items(c[k], f"{where}.{k}")
+    if "area" in c and not (isinstance(c["area"], list) and len(c["area"]) in (4, 5) and all(isinstance(n, int) for n in c["area"])):
+        errors.append(f"{where}: area is [x1, y1, x2, y2] or [x1, y1, x2, y2, z]")
+    if "near" in c and not (isinstance(c["near"], dict) and "npc" in c["near"] and set(c["near"]) <= {"npc", "radius"}):
+        errors.append(f"{where}: near is {{npc, radius}}")
+    if "varpbit" in c and not all(isinstance(r, list) and len(r) == 3 for r in c["varpbit"]):
+        errors.append(f"{where}: varpbit is a list of [varp, bit, 0 or 1]")
+    if "diary" in c and not (isinstance(c["diary"], list) and len(c["diary"]) in (2, 3) and isinstance(c["diary"][0], str)):
+        errors.append(f"{where}: diary is [name, level] or [name, level, task]")
+    if "loc" in c and not (isinstance(c["loc"], dict) and {"id", "x", "y"} <= set(c["loc"]) <= {"id", "x", "y", "z"}):
+        errors.append(f"{where}: loc is {{id, x, y, z}}")
+    if "unarmed" in c and not isinstance(c["unarmed"], bool):
+        errors.append(f"{where}: unarmed is true or false")
+    if "dialogue" in c and c["dialogue"] is not True:
+        errors.append(f"{where}: dialogue is true (a dialogue is open)")
+    for sub in c.get("any", []) if isinstance(c.get("any", []), list) else [None]:
+        errors += _condition(sub, where + ".any")
+    if "not" in c:
+        errors += _condition(c["not"], where + ".not")
+    return errors
+
+
+def _action(a, s: dict, where: str) -> list[str]:
+    """The forms a script can run without reading the text (wiki/GUIDES.md): one call each."""
+    t = s.get("target") or {}
+    keys = set(a) if isinstance(a, dict) else set()
+    if keys == {"option"} or keys == {"use"}:
+        return [] if t.get("name") else [f"{where}: {a} has nothing to click on (no target; an inventory item goes in the action as item or on)"]
+    if keys in ({"use", "on"}, {"option", "item"}, {"spell"}, {"emote"}, {"familiar_special"}, {"special"}):
+        return []
+    if keys == {"bank"} and a["bank"] == "deposit":
+        return []
+    if keys == {"bank"}:
+        return [] if a["bank"] == "withdraw" and s.get("items") else [f"{where}: {{bank: withdraw}} takes the step's items out, and it lists none"]
+    if keys == {"travel"}:
+        return [] if "x" in t and "y" in t else [f"{where}: {{travel}} needs a target tile"]
+    if keys == {"wait"}:
+        return [] if s.get("expect") else [f"{where}: {{wait}} needs an expect to wait for"]
+    return [f"{where}: {a!r} is not an action form"]
+
+
+def _fight(f, where: str) -> list[str]:
+    if f == "ambient":  # the combat note warns of attackers on the way; nothing has to die
+        return []
+    if isinstance(f, dict) and "player" in f:  # another player: the one the hint arrow is on
+        ok = f.get("player") == "hint arrow" and set(f) <= {"player", "ends", "requires"} and f.get("ends")
+        return (_condition(f["ends"], where + ".ends") if f["ends"] != "death" else []) if ok else [f"{where}: a player fight is {{player: \"hint arrow\", ends, requires}}"]
+    if not isinstance(f, dict) or not set(f) <= FIGHT_KEYS or not isinstance(f.get("npc"), str) or not isinstance(f.get("id"), int):
+        return [f"{where}: fight is \"ambient\" or {{npc, id, x, y, z | appears, count, ends, requires}}"]
+    errors = []
+    if not ("x" in f and "y" in f) and not f.get("appears"):
+        errors.append(f"{where}: fight says where the NPC is (x, y, z) or how it appears")
+    if f.get("ends") != "death":
+        errors += _condition(f.get("ends"), where + ".ends") if f.get("ends") else [f"{where}: fight says what ends it (\"death\" or a condition)"]
+    if not set(f.get("requires", {})) <= REQUIRES_KEYS:
+        errors.append(f"{where}: fight.requires is {{weapon, prayer, safespot, phases, note}}")
+    return errors
+
+
+def validate(g: dict) -> tuple[list[str], dict[str, int]]:
+    """Whether a script could run the guide step by step: every condition and action is a form the reader and a runner
+    know, and each step is one executable action, a puzzle the server answers, a fight, or marked as needing a
+    person's judgement with the reason. Returns the errors and the guide's counts (COUNTS)."""
+    errors = [f"the reader has no top-level key {k!r}" for k in g if k not in TOP_KEYS]
+    req = g.get("requirements", {})
+    if not isinstance(req.get("skills", {}), dict) or not all(isinstance(q, str) for q in req.get("quests", [])):
+        errors.append("requirements: skills is {skill: level} and quests is a list of names")
+    if not isinstance(g.get("differences", ""), str):
+        errors.append("differences is one string")
+    if "complete" in g:
+        errors += _condition(g["complete"], "complete")
+    n = dict.fromkeys(COUNTS, 0)
+    for s in g.get("steps", []):
+        w = f"step {s.get('id')}"
+        n["steps"] += 1
+        errors += [f"{w}: the reader has no step key {k!r}" for k in s if k not in STEP_KEYS]
+        errors += _condition(s.get("when", {}), w + ".when")
+        if "expect" in s:
+            n["expect"] += 1
+            errors += _condition(s["expect"], w + ".expect")
+        errors += _items(s.get("items", []), w + ".items")
+        if not all(isinstance(d, str) for d in s.get("dialogue", [])):
+            errors.append(f"{w}: dialogue is a list of option texts")
+        errors += [f"{where}: input is the number or text an input box is answered with, or a list of them in turn"
+                   for where, v in [(w, s.get("input"))] + [(f"{w} leg {i + 1}", leg.get("input")) for i, leg in enumerate(s.get("route", []))]
+                   if v is not None and not all(isinstance(x, (str, int)) and not isinstance(x, bool) for x in (v if isinstance(v, list) and v else [v]))]
+        for i, leg in enumerate(s.get("route", [])):
+            lw = f"{w} leg {i + 1}"
+            errors += [f"{lw}: the reader has no leg key {k!r}" for k in leg if k not in LEG_KEYS]
+            if "done" in leg:
+                errors += _condition(leg["done"], lw + ".done")
+            if "action" in leg:
+                errors += _action(leg["action"], leg, lw)
+            if not all(isinstance(d, str) for d in leg.get("dialogue", [])):
+                errors.append(f"{lw}: dialogue is a list of option texts")
+        if "fight" in s:
+            n["fight"] += s["fight"] != "ambient"
+            errors += _fight(s["fight"], w)
+        elif s.get("combat"):
+            n["prose combat"] += 1
+            errors.append(f"{w}: combat is prose only: add fight ({{npc, id, ...}} or \"ambient\")")
+        if s.get("judgement"):
+            n["judgement"] += 1
+        elif "action" in s:
+            bad = _action(s["action"], s, w)
+            errors += bad
+            n["no action" if bad else "executable"] += 1
+        elif any(k in s for k in ("puzzle", "light", "clicks")) or isinstance(s.get("fight"), dict):
+            n["executable"] += 1
+        else:
+            n["no action"] += 1
+            errors.append(f"{w}: no executable action (give it an action with a target, or judgement with the reason)")
+    return errors, n
+
+
+def _item(spec, icon_of) -> str:
+    s = {"item": spec} if isinstance(spec, str) else spec
+    iid = s.get("id") or icon_of(s["item"])
+    img = f'<img src="/sprite/item/{iid}.png" alt="" width="24" height="24">' if iid else ""
+    n = f" ×{s['count']}" if s.get("count", 1) > 1 else ""
+    extra = []
+    if s.get("worn"):
+        extra.append("worn")
+    if s.get("consumed") is False:
+        extra.append("not used up")
+    if s.get("note"):
+        extra.append(html.escape(s["note"]))
+    alt = " or " + ", ".join(f'<a href="{url(a["item"] if isinstance(a, dict) else a)}">{html.escape(a["item"] if isinstance(a, dict) else a)}</a>' for a in s.get("alt", [])) if s.get("alt") else ""
+    return (f'<span class="item">{img}<a href="{url(s["item"])}">{html.escape(s["item"])}</a>{n}{alt}'
+            + (f' <small>({"; ".join(extra)})</small>' if extra else "") + "</span>")
+
+
+def _target(t: dict, action: dict | None, title_of) -> str:
+    slug = t.get("npc") or t.get("loc") or t.get("obj")
+    name = html.escape(t.get("name") or "")
+    page = title_of.get(slug, t.get("name") or "")
+    what = f'<a href="{url(page)}">{name}</a>' if page else name
+    act = ""
+    if action:
+        if action.get("use"):
+            act = f'Use <b>{html.escape(action["use"])}</b> on '
+        elif action.get("option"):
+            act = f'<b>{html.escape(action["option"])}</b> '
+    # a thing carried, or one that appears beside the player, has no tile
+    return f"{act}{what} {tile_link(t['x'], t['y'], t.get('z', 0)) if 'x' in t else ''}"
+
+
+def _when(c: dict | None) -> str:
+    """A step's condition in words, for the people reading along (the game evaluates the JSON)."""
+    if not c:
+        return ""
+    bits = []
+    st = c.get("stage")
+    if st is not None:
+        bits.append(f"stage {st[0]}–{st[1]}" if isinstance(st, list) else f"stage {st}")
+    for k, word in (("has", "carrying"), ("lacks", "without"), ("worn", "wearing")):
+        if c.get(k):
+            bits.append(word + " " + ", ".join(x["item"] if isinstance(x, dict) else x for x in c[k]))
+    for k in ("varp", "varbit"):
+        for var, v in (c.get(k) or {}).items():
+            bits.append(f"{k} {var} = {v}")
+    for name, v in (c.get("dragonslayer") or {}).items():
+        bits.append(f"Dragon Slayer {name}" if v else f"not Dragon Slayer {name}")
+    if "swamp_rope" in c:
+        bits.append("the Lumbridge Swamp rope tied" if c["swamp_rope"] else "no rope tied in Lumbridge Swamp")
+    if "follower" in c:
+        bits.append("a pet or familiar following you" if c["follower"] else "nothing following you")
+    if "weight" in c:
+        lo = c["weight"][0] if isinstance(c["weight"], list) else c["weight"]
+        bits.append(f"carrying {lo} kg or more")
+    for name, v in (c.get("attribute") or {}).items():
+        bits.append(f"{name}" if v is True else f"not {name}" if v is False or v is None else f"{name} = {v}")
+    if c.get("area"):
+        a = c["area"]
+        bits.append(f"in {a[0]},{a[1]}–{a[2]},{a[3]}" + (f" floor {a[4]}" if len(a) > 4 else ""))
+    if c.get("any"):
+        bits.append("one of: " + " / ".join(_when(x) for x in c["any"]))
+    if c.get("not"):
+        bits.append("not " + _when(c["not"]))
+    return "; ".join(bits)
+
+
+def render_html(g: dict, title_of: dict[str, str], icon_of) -> str:
+    req = g.get("requirements", {})
+    parts = ['<div class="questhelper">']
+    rows = []
+    if req.get("items"):
+        rows.append(("Items required", "<br>".join(_item(i, icon_of) for i in req["items"])))
+    if req.get("recommended"):
+        rows.append(("Recommended", "<br>".join(_item(i, icon_of) for i in req["recommended"])))
+    if req.get("skills"):
+        rows.append(("Skills", ", ".join(f'<a href="{url(k)}">{html.escape(k)}</a> {v}' for k, v in req["skills"].items())))
+    if req.get("quests"):
+        rows.append(("Quests", ", ".join(f'<a href="{url(q)}">{html.escape(q)}</a>' for q in req["quests"])))
+    if req.get("notes"):
+        rows.append(("Notes", html.escape(req["notes"])))
+    if rows:
+        parts.append('<table class="questdetails">' + "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in rows) + "</table>")
+    by_id = {s["id"]: s for s in g.get("steps", [])}
+    seq = [by_id[i] for i in g.get("order", []) if i in by_id] or g.get("steps", [])
+    parts.append('<h2 id="Steps">Steps</h2><ol class="qh-steps">')
+    for s in seq:
+        li = [f'<div class="qh-text">{html.escape(s["text"])}</div>']
+        legs = s.get("route", [])
+        if legs:
+            li.append('<ol class="qh-route">' + "".join(
+                f'<li>{html.escape(leg.get("text", ""))} {_target(leg["target"], leg.get("action"), title_of) if leg.get("target") else ""}</li>'
+                for leg in legs) + "</ol>")
+        if s.get("target"):
+            li.append(f'<div class="qh-target">{_target(s["target"], s.get("action"), title_of)}</div>')
+        if s.get("dialogue"):
+            li.append('<div class="qh-dialogue">Chat options: ' + " → ".join(f"<q>{html.escape(d)}</q>" for d in s["dialogue"]) + "</div>")
+        if s.get("items"):
+            li.append('<div class="qh-items">' + " ".join(_item(i, icon_of) for i in s["items"]) + "</div>")
+        for k in ("note", "combat", "teleports"):
+            if s.get(k):
+                li.append(f'<div class="qh-note">{html.escape(str(s[k]))}</div>')
+        w = _when(s.get("when"))
+        if w:
+            li.append(f'<div class="qh-when">Applies when: {html.escape(w)}</div>')
+        opt = " qh-optional" if s.get("optional") else ""
+        parts.append(f'<li class="qh-step{opt}" id="step-{html.escape(s["id"])}">{"".join(li)}</li>')
+    parts.append("</ol>")
+    if g.get("differences"):
+        parts.append(f'<h2 id="This_world_differs">This world differs</h2><p>{html.escape(g["differences"])}</p>')
+    parts.append(f'<p class="agent-note">For agents: <a href="/api/guide/{html.escape(g["quest"].split("/")[-1])}">this guide as JSON</a>; '
+                 f'the game\'s quest_helper tool reads the same steps.</p></div>')
+    return "".join(parts)

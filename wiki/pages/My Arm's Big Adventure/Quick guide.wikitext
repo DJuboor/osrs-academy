@@ -1,0 +1,759 @@
+{{Academy note|A step guide for this world, written from its quest code (Burntmeat, My Arm, the Death Plateau pot, the roof patch, Captain Barnaby, Murcaily and the two rocs) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/my-arms-big-adventure",
+  "name": "My Arm's Big Adventure",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MyArmsBigAdventure, MyArmListeners, MyArmDialogues and MyArmCutscenes (dialogue from the OSRS wiki transcript), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Two fights on the Stronghold roof: a level 75 baby roc, then a level 172 giant roc that pecks, buffets and throws rocks. Tai Bwo Wannai favour of 60% for Murcaily.",
+    "quests": [
+      "Eadgar's Ruse",
+      "The Feud",
+      "Jungle Potion"
+    ],
+    "skills": {
+      "Farming": 29,
+      "Woodcutting": 10
+    },
+    "items": [
+      {
+        "item": "Bucket",
+        "id": 1925
+      },
+      {
+        "item": "Climbing boots",
+        "id": 3105,
+        "worn": true
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Supercompost",
+        "id": 6034,
+        "count": 8
+      },
+      {
+        "item": "Rake",
+        "id": 5341
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343
+      },
+      {
+        "item": "Plant cure",
+        "id": 6036
+      },
+      {
+        "item": "Red hot sauce",
+        "id": 4610
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Burntmeat in the kitchen of the Troll Stronghold (south, one floor down from the entrance). Say Yes, sit through his story, then agree to lend My Arm a hand.",
+      "when": {
+        "stage": [
+          0,
+          4
+        ]
+      },
+      "target": {
+        "npc": "npc/burntmeat",
+        "name": "Burntmeat",
+        "x": 2845,
+        "y": 10058,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Alright, I'll lend him a hand."
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "my-arm",
+      "text": "Talk to My Arm, east of Burntmeat in the kitchen.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2855,
+        "y": 10051,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "lump",
+      "text": "Use a bucket on the cooking pot in the middle of Death Plateau with a free inventory slot (climbing boots for the rocks; a bucket lies south of the pot).",
+      "when": {
+        "stage": 12,
+        "lacks": [
+          {
+            "item": "Goutweedy lump",
+            "id": 9901
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cooking-pot",
+        "name": "Cooking pot",
+        "x": 2863,
+        "y": 3590,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        },
+        {
+          "item": "Climbing boots",
+          "id": 3105,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "give-lump",
+      "text": "Take the goutweedy lump to My Arm in the kitchen. He leads you up to the Stronghold roof.",
+      "when": {
+        "stage": [
+          12,
+          14
+        ]
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2855,
+        "y": 10051,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          16,
+          100
+        ]
+      }
+    },
+    {
+      "id": "roof",
+      "text": "Talk to My Arm on the Stronghold roof (the Troll ladder in the Troll Generals' cave on the top floor). He gives you a farming manual.",
+      "when": {
+        "stage": [
+          16,
+          18
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Farming manual",
+              "id": 9903
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the farming manual.",
+      "when": {
+        "stage": 18
+      },
+      "action": {
+        "option": "Read",
+        "item": "Farming manual"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "tell",
+      "text": "Talk to My Arm on the roof about the manual.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "dung",
+      "text": "Get three buckets of Ugthanki dung: buy red hot sauce from Ali the Kebab seller in Pollnivneach, pour it in the trough by Ali the Camel Man's camels, and use a bucket on the dung a camel leaves. Once per bottle.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "2791": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/trough",
+        "name": "Trough",
+        "x": 3339,
+        "y": 2962,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Red hot sauce"
+      }
+    },
+    {
+      "id": "treat",
+      "text": "With a spade, use 3 Ugthanki dung and 7 supercompost on My Arm's soil patch on the roof.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "loc": "loc/soil-patch",
+        "name": "Soil patch",
+        "x": 2830,
+        "y": 3695,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Supercompost"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Ugthanki dung",
+          "id": 4601,
+          "count": 3
+        },
+        {
+          "item": "Supercompost",
+          "id": 6034,
+          "count": 7
+        }
+      ],
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "treated",
+      "text": "Talk to My Arm on the roof. You both go to Ardougne dock.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "barnaby",
+      "text": "Talk to Captain Barnaby on Ardougne dock: 'That is My Arm. We'd like to go to Karamja.'",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/captain-barnaby",
+        "name": "Captain Barnaby",
+        "x": 2683,
+        "y": 3275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That is My Arm. We'd like to go to Karamja."
+      ],
+      "expect": {
+        "stage": [
+          32,
+          100
+        ]
+      }
+    },
+    {
+      "id": "village",
+      "text": "Find My Arm east of the Tai Bwo Wannai general store and talk to him.",
+      "when": {
+        "stage": [
+          32,
+          34
+        ]
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2783,
+        "y": 3119,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          36,
+          100
+        ]
+      }
+    },
+    {
+      "id": "murcaily",
+      "text": "Talk to Murcaily by the Hardwood Grove with a free inventory slot: 'A troll called My Arm wants a favour...'. He wants 60% Tai Bwo Wannai favour.",
+      "when": {
+        "stage": [
+          36,
+          38
+        ]
+      },
+      "target": {
+        "npc": "npc/murcaily",
+        "name": "Murcaily",
+        "x": 2816,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "A troll called My Arm wants a favour..."
+      ],
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "tubers-lost",
+      "text": "Lost the hardy gout tubers? Ask Murcaily again.",
+      "when": {
+        "stage": 42,
+        "lacks": [
+          {
+            "item": "Hardy gout tubers",
+            "id": 9902
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/murcaily",
+        "name": "Murcaily",
+        "x": 2816,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "after-rampage",
+      "text": "Talk to My Arm outside the village. You sail back to Ardougne.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2783,
+        "y": 3119,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 44
+      }
+    },
+    {
+      "id": "roof-again",
+      "text": "Bank for food and armour (a level 75 and a level 172 fight), bring a rake, supercompost, seed dibber, spade and plant cure, and talk to My Arm at his roof patch.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        },
+        {
+          "item": "Supercompost",
+          "id": 6034
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ],
+      "expect": {
+        "stage": 48
+      }
+    },
+    {
+      "id": "rake",
+      "text": "Use a rake on My Arm. If he breaks it, pick up the rake head, use it on the handle and give it to him again.",
+      "when": {
+        "stage": 48,
+        "varbit": {
+          "2799": [
+            2,
+            5
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "expect": {
+        "varbit": {
+          "2799": 6
+        }
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ]
+    },
+    {
+      "id": "compost",
+      "text": "Use supercompost on My Arm (without it the goutweed sickens and needs plant cure).",
+      "when": {
+        "stage": 48,
+        "varbit": {
+          "2799": 6
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Supercompost"
+      },
+      "expect": {
+        "varbit": {
+          "2794": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Supercompost",
+          "id": 6034
+        }
+      ]
+    },
+    {
+      "id": "tubers",
+      "text": "Use the hardy gout tubers on My Arm.",
+      "when": {
+        "stage": 48,
+        "varbit": {
+          "2794": 0
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Hardy gout tubers"
+      },
+      "expect": {
+        "varbit": {
+          "2799": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "dibber",
+      "text": "Use a seed dibber on My Arm.",
+      "when": {
+        "stage": 48,
+        "varbit": {
+          "2799": [
+            6,
+            7
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Seed dibber"
+      },
+      "expect": {
+        "varbit": {
+          "2799": 10
+        }
+      },
+      "items": [
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ]
+    },
+    {
+      "id": "cure",
+      "text": "Use plant cure on My Arm: the goutweed is diseased.",
+      "when": {
+        "stage": 48,
+        "varbit": {
+          "2799": 10
+        }
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "items": [
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ]
+    },
+    {
+      "id": "birds",
+      "text": "Talk to My Arm.",
+      "when": {
+        "stage": 48
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "baby",
+      "text": "Kill the baby roc (level 75). Talk to My Arm if it has gone.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/baby-roc",
+        "name": "Baby Roc",
+        "x": 2831,
+        "y": 3694,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 52
+      }
+    },
+    {
+      "id": "giant",
+      "text": "Kill the giant roc (level 172): protect from missiles; keep your back to a rock against its peck; step off the tile to dodge its rocks. Talk to My Arm if it has gone.",
+      "when": {
+        "stage": 52
+      },
+      "target": {
+        "npc": "npc/giant-roc",
+        "name": "Giant Roc",
+        "x": 2831,
+        "y": 3694,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 54
+      }
+    },
+    {
+      "id": "spade",
+      "text": "Use a spade on My Arm (the tool leprechaun on the roof has one).",
+      "when": {
+        "stage": 54
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "expect": {
+        "stage": 58
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "burntmeat",
+      "text": "Tell Burntmeat in the kitchen. Have free inventory slots for his reward.",
+      "when": {
+        "stage": 58
+      },
+      "target": {
+        "npc": "npc/burntmeat",
+        "name": "Burntmeat",
+        "x": 2845,
+        "y": 10058,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 62
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to My Arm on the roof.",
+      "when": {
+        "stage": 62
+      },
+      "target": {
+        "npc": "npc/my-arm",
+        "name": "My Arm",
+        "x": 2825,
+        "y": 3696,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

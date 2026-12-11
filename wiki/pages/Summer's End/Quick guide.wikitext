@@ -1,0 +1,546 @@
+{{Academy note|A step guide for this world, written from its quest code (Summer at the farm, the Beast's realm, the cave's three rooms) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. Everything after the start happens in the player's own copy of the Beast's realm, so the realm's steps name what to click rather than a tile.
+
+<questhelper>
+{
+  "quest": "quest/summers-end",
+  "name": "Summer's End",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SummersEnd, BeastRealm and SummersEndListeners, built from the RS wiki's quest page and transcript (the quest never reached OSRS) and the cache's own cave map, objects and varbits",
+  "requirements": {
+    "notes": "Spirit of Summer first. Every ghost needs a ghostspeak amulet worn. Armour does not help against the Beast: bring food, run energy and full prayer points. A death in the realm is safe and keeps every lit pyre, trapped core and landed backlash. Leaving the realm by its edge, the cave's exit or a death drops unlit logs on the pits.",
+    "skills": {
+      "Firemaking": 47,
+      "Hunter": 35,
+      "Mining": 45,
+      "Prayer": 55,
+      "Summoning": 23,
+      "Woodcutting": 37
+    },
+    "quests": [
+      "Spirit of Summer"
+    ],
+    "items": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true,
+        "consumed": false
+      },
+      {
+        "item": "Jennica's ring",
+        "id": 13566,
+        "consumed": false,
+        "note": "a lost one is in the rubble in the farmhouse"
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "any pickaxe; the corpse inside the cave has one"
+      },
+      {
+        "item": "Mithril axe",
+        "id": 1355,
+        "consumed": false,
+        "note": "any hatchet; the corpse has one"
+      },
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false,
+        "note": "the corpse has one"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false,
+        "note": "the corpse has one"
+      },
+      {
+        "item": "Spirit kalphite pouch",
+        "id": 12063,
+        "consumed": true,
+        "note": "or any other pouch made with a blue charm; bring several",
+        "alt": [
+          {
+            "item": "Albino rat pouch",
+            "id": 12067
+          },
+          {
+            "item": "Giant chinchompa pouch",
+            "id": 12800
+          },
+          {
+            "item": "Spirit jelly pouch",
+            "id": 12027
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "ring",
+      "text": "Get Jennica's ring back: search the rubble in the farmhouse at the ruined farm.",
+      "when": {
+        "stage": [
+          0,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Jennica's ring",
+            "id": 13566
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/rubble",
+        "name": "Rubble",
+        "x": 3226,
+        "y": 3737,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "start",
+      "text": "Wear a ghostspeak amulet and talk to Summer by the portal at the ruined farm in the Wilderness, with Jennica's ring. Accept the quest: she takes you into the veil, where the elders explain.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/summer-bonde",
+        "name": "Summer Bonde",
+        "x": 3232,
+        "y": 3734,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "veil",
+      "text": "Listen to the elders in the veil. Either answer about Saradomin will do.",
+      "when": {
+        "stage": 5
+      },
+      "action": {
+        "wait": true
+      },
+      "dialogue": [
+        "I'm sure he will be."
+      ],
+      "expect": {
+        "stage": 10
+      },
+      "note": "The elders speak by themselves two ticks after you arrive. If the talk was closed, leave the realm and go back in with Summer: it starts again."
+    },
+    {
+      "id": "collapse",
+      "text": "Leave the realm (walk to its edge and say Yes), walk north-west of the farm to the cave entrance and Collapse it with a pickaxe.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "5333": 0
+        }
+      },
+      "target": {
+        "loc": "loc/entrance",
+        "name": "Entrance",
+        "x": 3209,
+        "y": 3780,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Collapse"
+      }
+    },
+    {
+      "id": "back-in",
+      "text": "Talk to Summer at the farm and go back with her (Okay, I'll come.).",
+      "when": {
+        "stage": [
+          10,
+          30
+        ],
+        "not": {
+          "near": {
+            "npc": "npc/erik-bonde",
+            "radius": 30
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/summer-bonde",
+        "name": "Summer Bonde",
+        "x": 3232,
+        "y": 3734,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I'll come."
+      ]
+    },
+    {
+      "id": "lure",
+      "text": "In the realm, summon a familiar made with a blue charm and stand south-west of the cave mouth north of the farm, until the Beast on its anticlockwise beat turns towards your familiar ({attr:summersend:following}). Any other kind of familiar is devoured.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "5333": 1
+        },
+        "attribute": {
+          "summersend:following": false
+        }
+      },
+      "action": {
+        "option": "Summon",
+        "item": "Spirit kalphite pouch"
+      },
+      "items": [
+        {
+          "item": "Spirit kalphite pouch",
+          "id": 12063
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "summersend:following": true
+        }
+      },
+      "judgement": "A timed lure: the familiar must come within 8 tiles of the patrolling Beast to draw it, the Beast devours it at 3 tiles, and you must be within 16 tiles of the Beast at the cave mouth when you go through. Where to stand and when to move is not one action."
+    },
+    {
+      "id": "lure-enter",
+      "text": "The Beast is following: go through the cave entrance before it catches the familiar.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "5333": 1
+        },
+        "attribute": {
+          "summersend:following": true
+        }
+      },
+      "target": {
+        "loc": "loc/entrance-go-through-collapse",
+        "name": "Entrance",
+        "x": 2917,
+        "y": 4335,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      },
+      "expect": {
+        "stage": 15
+      },
+      "note": "The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "pyres-ready",
+      "text": "Talk to Meranek and say Yes, I am.",
+      "when": {
+        "stage": 15,
+        "dialogue": true
+      },
+      "target": {
+        "npc": "npc/meranek-thanatos",
+        "name": "Meranek Thanatos",
+        "x": 2889,
+        "y": 4374,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I am.",
+        "I'm ready."
+      ],
+      "expect": {
+        "not": {
+          "dialogue": true
+        }
+      },
+      "note": "He speaks by himself when you first come in. After a death or leaving, go back in through the cave entrance and talk to him again (I'm ready.): the Beast waits until you do. The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "pyres",
+      "text": "Chop the cursed roots on the walls for cursed willow logs, use five on a fire pit and light it with a tinderbox; Meranek strikes each time. Three pyres in all. Keep moving: the Beast's bolts land where you stood and split.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "loc": "loc/roots",
+        "name": "Roots",
+        "x": 2887,
+        "y": 4397,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Chop"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Cursed willow logs",
+          "id": 13756,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 20
+      },
+      "judgement": "A timed dodge: the Beast's bolt lands three ticks after it casts on the tile you stood on (45 to 105 damage) and splits onto tiles around it, every 4 to 7 ticks, while you chop, load and light. The three acts are Chop Roots, use Cursed willow logs on a Fire pit (five times) and use Tinderbox on that Fire pit; nothing saved says how many logs a pit holds. Lit pits are the attribute summersend:pyres (a bitmask).",
+      "note": "Fire pits (source map): 2893,4388; 2894,4402; 2900,4393; 2906,4403; 2911,4386. A pyre lit while Meranek is striking does not count."
+    },
+    {
+      "id": "core-passage",
+      "text": "Go through the passage in the east of the first room.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "summersend:talked": [
+            0,
+            3
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/passage",
+        "name": "Passage",
+        "x": 2918,
+        "y": 4382,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      },
+      "expect": {
+        "attribute": {
+          "summersend:talked": [
+            4,
+            31
+          ]
+        }
+      },
+      "note": "The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "core-ready",
+      "text": "Tell Jallek Yes, I know what to do.",
+      "when": {
+        "stage": 20,
+        "dialogue": true
+      },
+      "target": {
+        "npc": "npc/jallek-lenkin",
+        "name": "Jallek Lenkin",
+        "x": 2925,
+        "y": 4384,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I know what to do.",
+        "Yes, I am."
+      ],
+      "expect": {
+        "not": {
+          "dialogue": true
+        }
+      },
+      "note": "He speaks by himself when you come through the passage. After a death or leaving, return to the second room and talk to him again (Yes, I am.). The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "core",
+      "text": "Run around the Beast until the dark core comes out, then dig holes in the soft soil with a spade and stand so the core falls into one on its way to you. Three times.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Soft soil",
+        "x": 2941,
+        "y": 4366,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 25
+      },
+      "judgement": "A timed dodge and a placement: bolts land where you stood every 3 to 6 ticks; the core comes out after 4, 6, then 8 bolts and walks straight at you; a dug hole lasts 16 ticks and must lie on the core's next step, and the core hurts if it reaches you. Cores trapped so far are the attribute summersend:trapped.",
+      "note": "Soft soil (source map): 2928,4383; 2933,4371; 2933,4392; 2941,4366; 2941,4398; 2948,4398; 2949,4369; 2955,4389; 2956,4377."
+    },
+    {
+      "id": "graves-passage",
+      "text": "Go through the passage east of the second room.",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "summersend:talked": [
+            0,
+            7
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/passage",
+        "name": "Passage",
+        "x": 2971,
+        "y": 4382,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      },
+      "expect": {
+        "attribute": {
+          "summersend:talked": [
+            8,
+            31
+          ]
+        }
+      },
+      "note": "The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "graves-ready",
+      "text": "Tell the elders Yes, I am ready.",
+      "when": {
+        "stage": 25,
+        "dialogue": true
+      },
+      "target": {
+        "npc": "npc/erik-bonde",
+        "name": "Erik Bonde",
+        "x": 2977,
+        "y": 4384,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I am ready."
+      ],
+      "expect": {
+        "not": {
+          "dialogue": true
+        }
+      },
+      "note": "Erik speaks by himself when you come through the passage. After a death or leaving, return to the third room and talk to him again. The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "graves",
+      "text": "The three souls (Erik red, Jallek yellow, Meranek blue) move between the five graves. When the Beast charges a colour, Bless the grave holding that soul: now {attr:summersend:bless-now}. Each elder strikes once; stay east of the Beast (behind it) when it is not your colour. Pray at the altar in the room for prayer points.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Grave marker",
+        "x": 2994,
+        "y": 4386,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Bless"
+      },
+      "expect": {
+        "stage": 30
+      },
+      "judgement": "Timed: the right grave must be blessed inside the Beast's five-tick charge, the souls change graves between charges, and a wrong or empty grave costs life points. Which grave is right now is summersend:bless-now (a text, with the grave's source-map tile), not a fixed target; elders already struck are the attribute summersend:struck (Erik 1, Jallek 2, Meranek 4).",
+      "note": "Graves (source map): Gravestone 2987,4391; Grave markers 2994,4386; 2980,4386; 2990,4378; 2984,4378. Each blessing costs 5 prayer points."
+    },
+    {
+      "id": "salvation",
+      "text": "Talk to the elders in the grave room and go with them (Alright, I'll come with you.).",
+      "when": {
+        "stage": 30,
+        "near": {
+          "npc": "npc/erik-bonde",
+          "radius": 30
+        }
+      },
+      "dialogue": [
+        "Alright, I'll come with you."
+      ],
+      "target": {
+        "npc": "npc/erik-bonde",
+        "name": "Erik Bonde",
+        "x": 2984,
+        "y": 4385,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    },
+    {
+      "id": "gifts",
+      "text": "Outside the cave in the realm, talk to the elders with a free inventory space: Meranek's spirit shield, Summer's blessing on the ring, and the quest is done.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/erik-bonde",
+        "name": "Erik Bonde",
+        "x": 2918,
+        "y": 4332,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      },
+      "note": "The realm is an instanced copy: the tile is the source map's, so find the target by name."
+    }
+  ]
+}
+</questhelper>

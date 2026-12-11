@@ -1,0 +1,14 @@
+{{Academy note|September 2011's fellstalk, as January 2012's RuneScape Wiki gave it: the seed, herb, potion and the patch's looks come from the game's own January 2012 cache.}}
+'''Fellstalk''' is the highest herb: grown from a '''fellstalk seed''', cleaned from '''grimy fellstalk''' into '''clean fellstalk''', and mixed into a [[prayer renewal]].
+
+'''Getting one''': a [[ganodermic beast]] in the [[Polypore Dungeon]] drops a '''fellstalk seed''' now and then (uncommon); steal one from a [[Master Farmer]] (Thieving 38), or buy one on the [[Grand Exchange]] (buy limit 100). Grimy and clean fellstalk trade there too (10,000).
+
+== Growing ==
+At '''91 Farming''', plant a fellstalk seed in any herb patch (seed dibber in your pack): {{XP here|225}} xp. It grows in {{World|crop_time|20|4}} and is harvested with a spade like any herb, for {{XP here|315.6}} xp a grimy fellstalk. It catches disease like the other herbs; the Trollheim patch never does.
+
+== Cleaning and mixing ==
+* '''Clean''' grimy fellstalk at '''91 Herblore''' for {{XP here|16.8}} xp.
+* Clean fellstalk in a vial of water makes a '''fellstalk potion (unf)''' at 91.
+* A [[morchella mushroom]] in a fellstalk potion (unf) makes a [[prayer renewal]] at 94 Herblore for {{XP here|190}} xp.
+
+[[Category:Academy pages]]

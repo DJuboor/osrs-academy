@@ -1,0 +1,30 @@
+{{Academy note|The Cyclops warlords as this world's code runs them: three level-200 cyclopes in a pen off the [[Warriors' Guild]] cyclops room, and the only source of the [[Avernic defender]]. You need a [[Dragon defender]] to get in.}}
+The '''Cyclops warlords''' are larger cyclopes in dark iron armour. Three stand in the warlords' pen, walled off the east end of the cyclops room on the guild's top floor. They do not attack on sight.
+
+== Stats ==
+{| class="wikitable"
+! Combat level !! Hitpoints !! Attack / Strength / Defence !! Attack speed !! Max hit !! Respawn here
+|-
+| 200 || 250 || 160 / 160 / 110 || 6 ticks ({{World|seconds|6}} s) || 30 (crush) || {{World|respawn_time|75}}
+|}
+{| class="wikitable"
+! Defence !! Stab !! Slash !! Crush !! Magic !! Ranged
+|-
+| Bonus || +50 || +50 || +30 || +30 || +50
+|}
+Crush and Magic are their weakest defences.
+
+== How they fight ==
+* '''Melee''': slow crush hits up to 30.
+* '''Stomp''': every 4th attack is a stomp instead. Dust rises on your tile; 2 ticks later everyone still within one tile of that spot (the 3×3 around it) takes up to 30. Step two tiles away when you see the dust. The stomp is not a melee hit, so Protect from Melee does not stop it.
+* '''Enrage''': below half their hitpoints their normal hits are a fifth harder.
+
+== Getting in ==
+The pen's door is at about 2867, 3545 in the cyclops room. Only a player with a [[Dragon defender]] (or an avernic) worn or in the inventory may go through. Tokens crumble at 20 a minute in the pen, twice the room's rate; when you can't pay, Kamfreena calls you out into the cyclops room. Details on [[Warriors' Guild]].
+
+== Drops ==
+Every kill drops [[Big bones]] and one roll on a rune-tier table: coins, law and death runes, runite bars and rune weapons and armour (the full table, at this world's rates, is under In this world). Coins come {{World|coin_drops}} times the amounts the table lists.
+
+'''The avernic defender''' comes on top of that, only to a killer showing a dragon (or avernic) defender: 1 in {{World|avernic_one_in}} here. A worn [[Attack cape]] or Max cape doubles the chance before the world's drop dials.
+
+[[Category:Academy pages]] [[Category:Bosses]]

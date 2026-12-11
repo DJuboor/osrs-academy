@@ -1,0 +1,37 @@
+{{Academy note|The skeletal horde is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in April 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+The '''skeletal horde''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors. It can guard any of floors 12 to 17 and 30 to 35 of [[Dungeoneering]], which are free floors. There is no one monster to kill: skeletons pour from five tunnels while the '''Divine skinweaver''' heals you, and the fight ends when every tunnel is blocked and every skeleton is dead.
+
+== Getting there ==
+* Its room lies behind the '''boss door''', at the end of a floor. Floor 12, its first, asks Dungeoneering level 23; floor 30 asks 59.
+* A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the horde, the [[Hobgoblin Geomancer]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
+* The skeletons are four fifths of the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+
+== The fight ==
+* '''The Divine skinweaver''' stands on her platform and never moves or fights.
+* '''Skeletons''': while you are in the room one climbs out of an open tunnel every 20 ticks, 20 at most at a time. Each is a skeleton of one of three kinds, picked at random, and comes with half its life points.
+* '''Her call''': after every third skeleton killed she calls for a tunnel to be blocked: "Ride the wind and smite the tunnel.", "We have little time, tear down the tunnel." or "Churra! Bring down the tunnel while you can." The line also shows in your chat box.
+* '''Blocking''': ''Block'' any open tunnel after she calls and it is sealed. One call seals one tunnel, and she does not call again until it is used.
+* ''Block'' a tunnel before she calls and it shocks you for a fifth of your maximum life points ("The portal is fully powered and shocks you with a large burst of energy.").
+* '''Her healing''': every 4 ticks she heals the hurt player nearest her, if they are within 3 tiles. One tile away it is about 26% of your maximum life points, two tiles about 17%, three about 9%.
+* Once all five tunnels are blocked no more skeletons come.
+* '''Ending it''': with five tunnels blocked and every skeleton dead, ''Talk-to'' the skinweaver: "I see little danger in this room so move on to the next with my thanks." The ladder rises and the drop falls at her feet. Before then she says "Chat later and kill the skeletons now, brah."
+
+== Killing it ==
+* Fight within 3 tiles of the skinweaver, as near as you can: her heal costs nothing and is three times as large beside her as three tiles off.
+* Count kills in threes. Block as soon as she calls: until the call is used, further kills do not bring another.
+* Fifteen kills, each third one followed by a block, seal all five tunnels. Then clear what is left and talk to her.
+* Do not touch a tunnel early. The shock is a fifth of your life points and seals nothing.
+* The skeletons are of mixed kinds, so do not count on one protection prayer for the room. They come at half life points.
+
+== Drops ==
+* A '''full helm''' of the floor's tier, when you talk to the skinweaver at the end, at her feet, for anyone in the party to take.
+* The tier follows the level of the floor's monsters, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
+* One time in ten, the helm is of any of the eleven tiers instead, each as likely.
+* By the ladder, one time in four: the floors' '''Mysterious chronicle''', for every party member who has not kept it. The horde has no journal of its own in this world.
+* A '''ladder''' rises in the far wall when she is told ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Abandoned's other bosses: [[Hobgoblin Geomancer]], [[Bulwark beast]], [[Unholy cursebearer]], [[Shadow-Forger Ihlakhizan]], [[Bal'lak the Pummeller]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

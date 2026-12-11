@@ -1,0 +1,42 @@
+{{Academy note|The ten statue weapon room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''ten statue weapon''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. Two rows of five statues face each other; one row is armed, and the other must be armed to beat it.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* Ten '''Statues''' in two rows of five. One row, chosen by chance, holds weapons (a sword, bow or staff each, by chance); the row facing it holds none.
+* A '''Crumbling wall''' to mine.
+* A '''Chisel''' on the floor in the middle of the room.
+
+== Solving it ==
+# ''Mine'' the '''Crumbling wall''' with a pickaxe you can use, for a '''Stone block''': "You mine a stone block from the wall."
+# Take the '''Chisel''' that lies in the middle of the room (the one on your [[Toolbelt]] counts).
+# ''Carve'' the stone block. It takes the chisel and a hammer, and asks "What would you like to carve?": a stone sword, a stone bow or a stone staff.
+# For each empty-handed statue, look at the weapon of the statue facing it and carve the one that beats it:
+#* facing a '''sword''', carve a '''staff'''
+#* facing a '''bow''', carve a '''sword'''
+#* facing a '''staff''', carve a '''bow'''
+# ''Arm'' each empty-handed statue. Carrying one kind of stone weapon, it takes that one; carrying more, you are asked "Which weapon?"
+# Once all five are armed the statues battle. If every one holds the right weapon: "Every statue holds its ground, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* A failed swing at the wall: "You fail to mine the wall, and some rocks fall on you." It costs a tenth of your maximum life points.
+* A failed carving: "You have a hilarious accident with the hammer and chisel, destroying the block in the process." The block is lost, and it costs a tenth of your maximum life points.
+* After the battle: "The statues battle; those with the wrong weapons lose them." The right ones keep theirs; carve again for the ones left empty-handed. A lost weapon is gone.
+* What the empty-handed statue looks like (warrior, ranger or mage) does not matter here: only the weapon facing it does.
+* "You have no stone weapon to arm the statue with.": you carry none.
+* The room takes at least five stone blocks. Blocks and weapons carried in from another statue room count.
+
+== Skills and experience ==
+* '''Mining''' to mine the wall, '''Crafting''' to carve the blocks.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Three statue weapon]]
+* [[Sliding statues]]
+* [[Statue bridge]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

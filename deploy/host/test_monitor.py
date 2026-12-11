@@ -1,0 +1,143 @@
+"""deploy/host/monitor.py: the host's check, its levels kept between runs, and where an alert goes."""
+
+import http.server
+import importlib.util
+import json
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("monitor", ROOT / "deploy/host/monitor.py")
+monitor = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(monitor)
+T = monitor.DEFAULTS
+
+
+@pytest.fixture
+def server():
+    """A local HTTP server: GETs answer `server.body` (or 500 when it is None), POSTs are kept in `server.posts`."""
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200 if srv.body is not None else 500)
+            self.end_headers()
+            self.wfile.write(json.dumps(srv.body or {}).encode())
+
+        def do_POST(self):
+            srv.posts.append((self.headers["User-Agent"], json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+            self.send_response(204)
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    srv.body, srv.posts = {}, []
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield srv
+    srv.shutdown()
+
+
+def test_a_level_is_told_once_when_it_changes_and_once_when_it_recovers():
+    # Given a disk that fills, stays full for two more runs, then is freed
+    state, told = {}, []
+    for level in ("ok", "alert", "alert", "alert", "ok", "ok"):
+        told.append(monitor.changes([monitor.row("disk./", level, "91% used")], state, {}))
+    # Then one message when it filled and one when it recovered, none in between
+    assert [len(t) for t in told] == [0, 1, 0, 0, 1, 0]
+    assert told[1][0].startswith("ALERT") and "disk./: 91% used" in told[1][0] and told[4][0].startswith("recovered") and "was alert" in told[4][0]
+
+
+def test_a_noisy_check_must_hold_its_level_for_two_runs_and_a_silenced_one_says_nothing():
+    # Given a load that spikes for one run, then for two in a row
+    state, told = {}, []
+    for level in ("warn", "ok", "warn", "warn"):
+        told.append(monitor.changes([monitor.row("load", level, "20 on 8 cores", hold=2)], state, {}))
+    assert [len(t) for t in told] == [0, 0, 0, 1]
+    # and a silenced check changes its level without a message
+    assert monitor.changes([monitor.row("disk./", "alert", "95%")], state, {"disk": time.time() + 60}) == []
+    assert state["levels"]["disk./"]["level"] == "alert"
+
+
+def test_a_world_is_read_from_its_api_and_a_silent_one_is_an_alert_unless_it_just_started(server):
+    w, day = {"name": "express", "port": server.server_port, "tick_ms": 400}, {"people": {}, "tick": {}}
+    # Given a world that ticks, with a slow tick
+    server.body = {"tick": 10, "tickAgeMs": 120, "tickMs": 400, "tickMeanMs": 450.0, "people": 3, "bots": 20, "gameQueueOldestMs": 0}
+    state = {}
+    express, tick = monitor.world(w, T, time.time() - 3600, state, day)
+    assert express["level"] == "ok" and "3 people, 20 bots" in express["value"] and tick["level"] == "alert" and tick["hold"] == 2
+    assert day["people"]["express"] == 3
+    # When its tick does not advance between two checks of the same process
+    started = time.time() - 3600
+    monitor.world(w, T, started, state, day)
+    assert "has not advanced" in monitor.world(w, T, started, state, day)[0]["value"]
+    # When it does not answer: an alert, unless its container is young
+    server.body = None
+    assert monitor.world(w, T, time.time() - 3600, state, day)[0]["level"] == "alert"
+    assert "starting" in monitor.world(w, T, time.time() - 30, state, day)[0]["value"]
+
+
+def test_a_backup_that_failed_was_not_uploaded_or_is_old_is_an_alert(tmp_path):
+    cfg = {"worlds": [{"name": "express"}], "backup_s3": "s3://b/backups"}
+    d = tmp_path / "backups/express"
+    d.mkdir(parents=True)
+    status = lambda **kw: (d / "status").write_text("".join(f"{k}={v}\n" for k, v in {"at": int(time.time()), "ok": 1, "bytes": 140000000, "s3": "uploaded", "note": "", **kw}.items()))
+    (tmp_path / "prune.status").write_text(f"at={int(time.time())}\nexit=0\n")
+    row = lambda: {r["key"]: r for r in monitor.jobs(cfg, tmp_path, T, time.time() - 10 * 86400)}
+    status()
+    assert row()["backup.express"]["level"] == "ok" and "140 MB, in S3" in row()["backup.express"]["value"] and row()["prune"]["level"] == "ok"
+    status(ok=0, s3="failed", note="could not upload the archive to s3://b/backups/daily/express/x.tar.gz")
+    assert row()["backup.express"]["level"] == "alert" and "could not upload" in row()["backup.express"]["value"]
+    status(s3="none")
+    assert "not uploaded" in row()["backup.express"]["value"]
+    status(at=int(time.time()) - 27 * 3600)
+    assert row()["backup.express"]["level"] == "alert" and "none for 27 h" in row()["backup.express"]["value"]
+    # a prune that failed, and a host whose jobs never ran: told only once the monitor is older than a night
+    (tmp_path / "prune.status").write_text(f"at={int(time.time())}\nexit=1\n")
+    assert row()["prune"]["level"] == "alert"
+    (d / "status").unlink()
+    (tmp_path / "prune.status").unlink()
+    assert row()["backup.express"]["level"] == "alert" and row()["prune"]["level"] == "warn"
+    assert {r["level"] for r in monitor.jobs(cfg, tmp_path, T, time.time())} == {"ok"}
+
+
+def test_an_alert_reaches_the_webhook_and_one_nothing_took_is_kept_for_the_next_run(tmp_path, server, monkeypatch, capsys):
+    # Given a host with a full disk threshold of 0 (every disk is "full"), a load, memory and swap no machine reaches (the
+    # test runs on a real one: a busy Mac's load was a second alert, a Linux box's swap in use another), and a webhook
+    cfg = {"name": "example.org", "data_dir": str(tmp_path), "worlds": [],
+           "thresholds": {"disk_warn": 0, "disk_alert": 0, "load_warn": 1e9, "load_alert": 1e9, "mem_warn": -1, "mem_alert": -1, "swap_warn": 1e9, "digest_hour": -1},
+           "alerts": {"discord_webhook": f"http://127.0.0.1:{server.server_port}/hook"}}
+    (tmp_path / "monitor.json").write_text(json.dumps(cfg))
+    run = lambda *a: (monkeypatch.setattr("sys.argv", ["monitor.py", str(tmp_path / "monitor.json"), *a]), monitor.main())
+    # When the check runs twice
+    run()
+    run()
+    # Then the webhook got one message, naming the host and the check, under a User-Agent of ours
+    assert len(server.posts) == 1
+    agent, body = server.posts[0]
+    assert agent == "rs-monitor" and "example.org" in body["content"] and "ALERT" in body["content"] and "disk./" in body["content"]
+    # When the webhook is gone and the disk recovers: the message waits in the state, and goes out once a channel is back
+    cfg["thresholds"].update(disk_warn=101, disk_alert=101)
+    good = cfg["alerts"]["discord_webhook"]
+    cfg["alerts"]["discord_webhook"] = "http://127.0.0.1:9/none"
+    (tmp_path / "monitor.json").write_text(json.dumps(cfg))
+    run()
+    assert len(json.loads((tmp_path / "monitor/state.json").read_text())["unsent"]) == 1
+    cfg["alerts"]["discord_webhook"] = good
+    (tmp_path / "monitor.json").write_text(json.dumps(cfg))
+    run()
+    assert len(server.posts) == 2 and "recovered" in server.posts[1][1]["content"]
+    assert "unsent" not in json.loads((tmp_path / "monitor/state.json").read_text())
+    # and the digest is one line with the day's numbers
+    run("digest")
+    assert "people peak" in server.posts[2][1]["content"] and "backups 0/0 ok" in server.posts[2][1]["content"]
+    # the table changes nothing and sends nothing
+    before = (tmp_path / "monitor/state.json").read_text()
+    run("table")
+    assert "CHECK" in capsys.readouterr().out and (tmp_path / "monitor/state.json").read_text() == before and len(server.posts) == 3
+    # a silenced check is marked in it
+    run("silence", "disk", "2")
+    run("table")
+    assert "[silenced]" in capsys.readouterr().out

@@ -1,0 +1,452 @@
+{{Dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Sandwich lady}}
+
+==Court documents==
+===Court summons===
+{{Transcript|Court_summons_(The_Sandwich_Lady_v._The_People)}}
+
+===Case report 1===
+{{Transcript|Case_report_1_(The_Sandwich_Lady_v._The_People)}}
+
+===Circumstances and evidence===
+{{Transcript|Case_report_2_(The_Sandwich_Lady_v._The_People)}}
+
+===Character background===
+{{Transcript|Case_report_3_(The_Sandwich_Lady_v._The_People)}}
+
+==Pre-trial==
+===Starting the case===
+====Talking to the Clerk about the Court summons====
+* {{tact|gotop|Transcript:Court Cases|Case start}}
+
+====Searching the File cabinet====
+* {{tact|gotop|Transcript:Court Cases|Searching the filing cabinet}}
+* {{tact|Case reports 1, 2 and 3 are placed in your inventory}}
+
+===Talking to the Sandwich Lady===
+* '''Sandwich Lady:''' I didn't do it!
+* ''(Dialogue terminates)''
+
+===Enter the court room===
+* {{tact|gotop|Transcript:Court Cases|Entering the court room}}
+
+==Trial==
+===Commencement===
+* {{tact|gotop|Transcript:Court Cases|Trial commencement}}
+
+===Opening statement===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Members of the Jury, I am going to present you with evidence that decisively proves the Sandwich Lady attacked an innocent customer.
+** {{tact|below3|Evidences|Your Honour, I'd like to present evidence.}}
+
+* {{tcond|Only if defending:}}
+** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** {{tact|gotop|Transcript:Court Cases|Asking the judge for advice}}
+** {{topt|Your Honour, I'd like to present evidence. {{Anchor|Evidences}}}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+**** {{tselect|What evidence do you want to present?}}
+***** {{topt|Fingerprint.}}
+****** {{tact|below3|Fingerprint|Presenting evidence: Fingerprint}}
+***** {{topt|Baguette.}}
+****** {{tact|below3|Baguette|Presenting evidence: Baguette}}
+***** {{topt|Coin purse.}}
+****** {{tact|below3|Coin purse|Presenting evidence: Coin purse}}
+***** {{topt|Cake.}}
+****** {{tact|below3|Cake|Presenting evidence: Cake}}
+***** {{topt|None. I want to move on to witnesses.}}
+****** {{tact|below}}
+** {{topt|Your Honour, I'd like to call a witness. {{Anchor|Witnesses}}}}
+*** '''Player:'''  Your Honour, I would like to call a witness.
+**** {{tselect|Choose your witness:}}
+***** {{topt|Sandwich Lady.}}
+****** '''Player:''' The [Prosecution/Defence] calls the Sandwich Lady.
+****** {{qact|The Sandwich Lady is called to the stand.}}
+****** {{tact|below3|Sandwich Lady|Cross-examination: Sandwich Lady}}
+***** {{topt|Simon Sez (victim).}}
+****** '''Player:''' The [Prosecution/Defence] calls Simon Sez.
+****** {{qact|Simon Sez is called to the stand.}}
+****** {{tact|below3|Simon Sez|Cross-examination: Simon Sez}}
+***** {{topt|No one at this time. I would like to present physical evidence.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to present physical evidence.
+****** {{tact|above3|Evidences|Your Honour, I'd like to present evidence.}}
+***** {{topt|No one at this time. I would like to finish and summarise my case.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+****** {{tact|goto|Summary}}
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to finish by summarising my case to the Jury.
+*** {{tact|goto|Summary}}
+
+===Presenting evidence===
+====Fingerprint====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found on the baguette.
+** {{tact|The Prosecution presents the fingerprints as evidence.}}
+** '''Player:''' You can clearly see that this fingerprint is none other than the Sandwich Lady's. That may not seem remarkable, but you have to consider the fingerprints that are NOT on the baguette. Where are the victim's fingerprints, if he was supposedly stealing the baguette?
+** {{qact|The Jury reacts to the argument.}}
+** {{RSFont|The jury agrees with your argument.|shadow=no}}
+** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found on the baguette.
+** '''Player:''' Any self-respecting thief - and, as a lawyer, I've come across a few - uses gloves of silence, leaving no fingerprint evidence behind. The 'victim' is no different.
+** {{qact|The Jury reacts to the argument.}}
+** {{RSFont|The jury agrees with your argument.|shadow=no}}
+** {{tact|gotoa|What evidence do you want to present?}}
+====Baguette====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: A baguette.
+** {{tact|The Prosecution presents the baguette as evidence.}}
+** {{tselect|Select an option}}
+*** {{topt|It has been identified as the weapon.}}
+**** '''Player:''' The victim identified the baguette as the object used to strike him repeatedly. It's hard to imagine anyone making up that kind of story.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the baguette before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|It's a tasty sandwich.}}
+**** '''Player:''' It's a tasty sandwich. I tried a bit of it, but I'm more of a jubbly and mayonnaise person myself.
+**** {{tcond|If the Jury didn't agree with the player's argument about the baguette before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This baguette was found on the accused.}}
+**** '''Player:''' This baguette was found on the accused. Alongside the coin purse and other pastries and breads, we can deduce that she is in fact a sandwich lady! Ha! There's no getting past me.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: A baguette.
+** ''The Prosecution presents the baguette as evidence.''
+** {{tselect|Select an option}}
+*** {{topt|It's just a piece of bread, not a weapon.}}
+**** '''Player:''' The Sandwich Lady states clearly that this is just a piece of bread, not a weapon. As it is barely marked, broken or crumbling, I find it hard to believe that it has been used to hit anyone. Look - the filling's even still in there.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the baguette before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|It's a tasty baguette.}}
+**** '''Player:''' It's a tasty baguette, I will not lie to you, I tried a bit of it. The cream cheese is dreamy.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This baguette was found on the defendant.}}
+**** '''Player:''' This baguette was found on the accused: a sandwich lady. Are we meant to be surprised about this? Am I missing something?
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+====Coin purse====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #3: A coin purse.
+** ''The Prosecution presents the coin purse as evidence.''
+** {{tselect|Select an option}}
+*** {{topt|The coin purse is full of money.}}
+**** '''Player:''' This coin purse is full of money. Now, if the victim attempted to steal from the Sandwich Lady, as she said on record, why would he leave a full coin purse behind?
+**** {{tcond|If the Jury didn't disagree with the player's argument about the coin purse before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The coin purse is quite heavy. It'd make a good weapon.}}
+**** '''Player:''' The coin purse is quite heavy - far heavier than a baguette. Seems odd that she would attack someone with the sandwich.
+**** {{tcond|If the Jury didn't agree with the player's argument about the coin purse before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The money inside is a mixture of coins from all over the world.}}
+**** '''Player:''' The coin purse is full of coins from all over the world. Look, here's a coin from ScapeRune! It says 'You owe Evil Bob 5gp' around the edge.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #3: A coin purse.
+** ''The Prosecution presents the coin purse as evidence.''
+** {{tselect|Select an option}}
+*** {{topt|The coin purse is full of money.}}
+**** '''Player:''' The coin purse is full of money, which would imply that the Sandwich Lady is a shrewd businesswoman. I we can agree that this is true, then where is the profit in hitting customers with sticks of bread? It's hardly building a loyal customer-base.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the coin purse before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The coin purse is quite heavy. It'd make a good weapon.}}
+**** '''Player:''' The coin purse is quite heavy. It would have made a much better weapon than the baguette. Seems odd that she would attack someone with a sandwich. Not that she did attack anyone, of course.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The money inside is a mixture of coins from all over the world.}}
+**** '''Player:''' Can you believe some of the coins in there? There's some TokKul, some Dungeoneering tokens and an amulet of catspeak. It seems her baguettes are internationally renowned.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+====Cake====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #4: A cake.
+** ''The Prosecution presents the cake as evidence.''
+** {{tselect|Select an option}}
+*** {{topt|The cake was found on the victim.}}
+**** '''Player:''' The cake was found on the victim, and was likely going to be his dessert. Baguette and cake: the Meal of Kings.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The cake is sold in the Ardougne market.}}
+**** '''Player:''' The cake is sold in Ardougne market at the baker's stall. It's also regularly stolen from that stall, now I come to think of it, but that's beside the point.
+**** {{tcond|If the Jury didn't agree with the player's argument about the cake before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The cake is very tasty!}}
+**** '''Player:''' Mm-hmm! That's one tasty cake! You all don't mind if I tuck into this, do you?
+**** {{tcond|If the Jury didn't agree with the player's argument about the cake before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #4: A cake.
+** ''The Prosecution presents the cake as evidence.''
+** {{tselect|Select an option}}
+*** {{topt|The cake was found on the victim.}}
+**** '''Player:''' The cake was found on the victim. If we are to believe that he was on the breadline, and only browsing, then how could he afford this expensive cake? Like so many people in Ardougne market, the victim was clearly thieving and attempted to steal from the Sandwich Lady.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the cake before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The cake is sold in the Ardougne market.}}
+**** '''Player:''' The cake is sold in Ardougne marked at the baker's stall. It's also regularly stolen from that stall, so I've heard.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The cake is very tasty!}}
+**** '''Player:''' Is it professional to eat the evidence you are presenting? Bah, but it's so tasty. Maybe I'll give it a lick.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+
+===Cross-examination===
+====Sandwich lady====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The incident.}}
+**** '''Player:''' Could you please describe the incident to us?
+**** '''Sandwich Lady:''' Of course, dearie. I was in Ardougne market, making deliveries to the baker's stall and selling a few of my own wares. As I was selling a doughnut to one of the market guards, this little oik tried to steal a baguette from me, so I clipped him across the ear with it.
+**** '''Player:''' So, you did strike Simon Sez with a baguette?
+**** '''Sandwich Lady:''' Yes, but it was provoked!
+**** {{tcond|If the Jury didn't agree with the player's argument about the Sandwich Lady before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The coin purse.}}
+**** '''Player:''' In your statement, you said that Simon Sez was stealing a sandwich from you, which provoked your attack. At the time of your arrest, a hefty coin purse was found on your person. If Mr Sez was trying to steal from you, why didn't he take the coin purse?
+**** '''Sandwich Lady:''' He got the sandwichlust! I could see the tell-tale baguette shapes in his eyes.
+**** '''Player:''' It's far more likely that he wasn't really stealing!
+**** {{tcond|If the Jury didn't disagree with the player's argument about the Sandwich Lady before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The baguette.}}
+**** '''Player:''' Why did you use a baguette to attack the victim?
+**** '''Sandwich Lady:''' Oh, dearie, I was provoked and panicked. I wrested it from the lad and clipped him round the ear to teach him a lesson.
+**** '''Player:''' So, it was an attack of opportunity. You didn't agree with the sandwich he was trying to buy, so you hit him with it.
+**** '''Sandwich Lady:''' He wasn't trying to buy it, he was stealing!
+**** '''Player:''' That, madam, is what this trial will determine.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The incident.}}
+**** '''Player:''' Could you please describe the incident to us?
+**** '''Sandwich Lady:''' Of course, dearie. I was in Ardougne market, making deliveries to the baker's stall and selling a few of my own wares. As I was selling a doughnut to one of the market guards, this little oik tried to steal a baguette from me, so I clipped him across the ear with it.
+**** '''Player:''' It sounds like you were just protecting your livelihood.
+**** '''Sandwich Lady:''' That's right, dearie. You are very good at this, aren't you?
+**** {{tcond|If the Jury didn't disagree with the player's argument about the Sandwich Lady before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The coin purse.}}
+**** '''Player:''' At the time of your arrest, a hefty coin purse was found on your person. You must be doing very good business to have that much money on you.
+**** '''Sandwich Lady:''' When the apocalypse comes, dearie, and the world is a scarred wasteland, there will still be a need for cake and croissants.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The baguette.}}
+**** '''Player:''' Why do you think the alleged victim identified the baguette as the weapon used to attack him?
+**** '''Sandwich Lady:''' Because I hit him with it, dearie.
+**** '''Player:''' Err, you hit him with it?
+**** '''Sandwich Lady:''' Oh, yes, and I'd do it again if I had half a chance. He's a nasty little thief and he thoroughly deserved it.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Simon Sez====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The incident.}}
+**** '''Player:''' Could you please describe the incident for us?
+**** '''Simon Sez:''' Me and a few friends were having a laugh in Ardougne market, when the Sandwich Lady came out of nowhere. She offered me a sandwich, but, when I tried to take the baguette, she attacked me with it!
+**** '''Player:''' Why do you think she attacked you?
+**** '''Simon Sez:''' Pfft, who knows? She screamed 'Not that one', so maybe I didn't pick the food that she wanted. The rest is a blur of baguette and filling.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Simon Sez before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The cake.}}
+**** '''Player:'''  What were you doing in Ardougne market?
+**** '''Simon Sez:''' Oh, me and my friends like to hang about and browse what's on sale, you know? We don't have much in the way of cash, so it's more window shopping.
+**** '''Player:''' The cake that you had in your possession: it was bought with your last few coins, then?
+**** '''Simon Sez:''' Uh...the baker gave it to me for free. He said I looked like I was wasting away.
+**** {{tcond|If the Jury didn't agree with the player's argument about Simon Sez before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|The Sandwich Lady.}}
+**** '''Player:''' Were you acquainted with the Sandwich Lady before the incident?
+**** '''Simon Sez:''' No. I'd heard of her but never seen her. Nothing was said about her swiping people with baguettes though; I would have remembered that.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Simon Sez before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+*** {{tselect|Ask about:}}
+**** {{topt|The incident.}}
+***** '''Player:''' Could you please describe the incident for us?
+***** '''Simon Sez:''' Me and the lads were handing about Ardougne market, chatting and browsing the stuff on sale. Then, out of nowhere, the Sandwich Lady appeared. The rest you know: she offered me a sandwich but I wanted a baguette, and she ended up hitting me round the face.
+***** '''Player:''' Why do you think she attacked you after offering a free sandwich?
+***** '''Simon Sez:''' I'd hazard a guess that she wanted me to buy the sandwich, not the baguette. Crazy woman.
+***** {{tcond|If the Jury didn't disagree with the player's argument about Simon Sez before:}}
+****** {{qact|The Jury reacts to the argument.}}
+****** {{RSFont|The jury agrees with your argument.|shadow=no}}
+***** {{tact|previous}}
+**** {{topt|The cake.}}
+***** '''Player:''' What were you doing in Ardougne market?
+***** '''Simon Sez:''' Soaking up the atmosphere, chatting to my friends, browsing the way-too-expensive stuffs for sale. I'm surprised they sell anything there, the prices are hiked too high.
+***** '''Player:''' How unfortunate that you couldn't afford anything on sale. I understand that the baker's stall has exceptional cake.
+***** '''Simon Sez:''' Don't you know it! The cake blows my little mind!
+***** '''Player:''' Yet it is possibly the most expensive thing on the baker's stall. Mr. Sez, did you steal the cake?
+***** '''Simon Sez:''' Woah, woah, there! Let's back up a little. I got that cake for free. He said that I needed fattening up.
+***** 
+***** {{tcond|If the Jury didn't disagree with the player's argument about Simon Sez before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+***** {{tact|previous}}
+**** {{topt|The Sandwich Lady.}}
+***** '''Player:''' Were you acquainted with the Sandwich Lady before the incident?
+***** '''Simon Sez:''' Not at all. But you can guarantee that, when I'm out of here, I'm going to tell everyone about how vicious she is.
+***** {{tcond|If the Jury didn't agree with the player's argument about Simon Sez before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+***** {{tact|previous}}
+**** {{topt|That's all, for now.}}
+***** '''Player:''' That's all, for now. Thank you.
+***** {{tact|end}}
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending:}}
+** '''Player:''' Could you state your case for me?
+** '''Prosecutor:''' Sure. Would you like a summary or the full case?
+** {{tselect|Select an option}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_2|The prosecution's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure. Would you like a summary or the full case?
+** {{tselect|Select an option}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_3|The defence's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case_2|The defence's case: Full case}}
+
+===All evidence presented===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence:}}
+** '''Player:''' I have presented all of my physical evidence, Your Honour. I'd like to call a witness.
+** {{tact|above3|Witnesses|Your Honour, I'd like to call a witness.}}
+
+===All evidence presented and witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence and each witness:}}
+** '''Judge:''' I think that is enough. It's time for you to summarise your case to the Jury.
+** {{tact|goto|Summary}}
+
+===Summary===
+* Which member of the Jury would you like to try to appeal to?
+* {{qact|Opens Jury selection interface.}}
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, random attacks like this make Gielinor a fearful place to live. But we can make a change, and that change can start here in this courtroom. We shouldn't have to worry about being attacked when buying our daily bread. For this alone, I ask you to convict.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I can't tell the difference between a ciabatta and a panini. Does that mean that I should get hit in the face with a baguette? We shouldn't have to worry about being attacked when buying our daily bread. For this alone, I ask you to convict.
+** '''Judge:''' Very well. Now, the Defence may present their case.
+** {{tact|below3|Full case_2|The defence's case: Full case}}
+* {{tcond|If defending:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes. We cannot let Ardougne market become a free-for-all where anything on display is a target for thieves. We must protect small businesses like the Sandwich Lady's.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, if someone tried to steal my sandwich, I'd clip them round the ear too. If the Sandwich Lady goes out of business because of this, we won't have any breads or pastries any more. We'll be putting ham between slices of potato, or dunking carrots in our eggs. It'll be madness!
+** '''Judge:''' I believe we've heard enough.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+===The prosecution's case===
+* {{tcond|Only if defending:}}
+===Summary===
+* '''Prosecutor:''' My case rests on these points: The baguette had only the Sandwich Lady's fingerprints on it. The victim identified the baguette as the weapon, and the full coin purse in the Sandwich Lady's posession wasn't stolen. If the victim was stealing, wouldn't he take that over a sandwich? I called Simon Sez to the stand and he said the Sandwich Lady offered him a sandwich for free but then attacked hem when he tried to take it. I then called the Sandwich Lady. She did not have a convincing answer as to why Simon Sez would steal a sandwich and not her coin purse.
+====Full case====
+* '''Prosecutor:''' Members of the Jury, I am going to present you with evidence that decisively proves the Sandwich Lady attacked an innocent customer. First, the fingerprint. If the sandwich lady's story is to be believed, the victim's fingerprint should be on the baguette as he tried to steal it. It is not. But, if the victim's story is to be believed, the Sandwich Lady struck him with it, so only her fingerprint should be on it. Lo and behold, her fingerprint is on the baguette. Second, the baguette. The Sandwich Lady may claim it's just a piece of bread, not a weapon, but the victim identified it as the object used to strike him repeatedly.
+* {{tact|The prosecution presents the baguette as evidence.}}
+* '''Prosecutor:''' Last, but certainly not least, I present the coin purse found on the suspect's person at the time of the arrest. The coin purse is full of money. Now, if the victim were stealing from the Defendant, as noted in the Sandwich Lady's statement, why would he leave a full coin purse but try to take a baguette?
+* {{tact|The prosecution presents the coin purse as evidence.}}
+* '''Prosecutor:''' The prosecution calls Simon Sez.
+* {{qact|Simon Sez is called to the stand.}}
+* '''Prosecutor:''' Could you please describe the incident for us?
+* '''Simon Sez:''' I was enjoying myself in Ardougne market when the Sandwich Lady appeared out of nowhere. She offered me a free sandwich, but, when I tried to take the baguette, she attacked me with it!
+* '''Prosecutor:''' Why do you think she attacked you after having offered a free sandwich?
+* '''Simon Sez:''' She screeched 'Not that one!' and proceeded to hit me with it. I can only guess that I didn't pick the correct loaf according to her mad logic.
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Prosecutor:''' The prosecution calls the Sandwich Lady.
+* {{qact|Simon Sez leaves the stand. The Sandwich Lady is called to the stand.}}
+* '''Prosecutor:''' Your statement to the court was that Simon Sez was stealing a sandwich from you, which provoked you to attack. At the time of your arrest, a hefty coin purse was found on your person. If Mr. Sez was trying to steal from you, why didn't he take the coin purse?
+* '''Sandwich Lady:''' He must have had a craving for one of my tasty 'wiches and money just didn't interest him any more. It happens more than you'd know, dearie.
+* '''Prosecutor:''' It's more likely that he wasn't stealing at all!
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Prosecutor:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant attacked the victim unprovoked, and with an intent to harm. The Defence will tell you that the victim stole from the Sandwich Lady. But look at the evidence: a vicious attack, no provocation, and no evidence of theft or even an attempt at theft. I would underline it three or four times if I could: the Defendant is GUILTY.
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+====Summary====
+* '''Defender:''' My case rests on these points: It's unsurprising only the Sandwich Lady's fingerprint is on the sandwich. A thief would wear gloves. The baguette is still in one piece, unlikely if it was used as a weapon. Finally, the coin purse is full of money, so she does good business and her customers like her. I called Simon Sez to the stand and asked him what he was doing in the market. It was implicated he possibly stole a cake from the cake vendor. I then called the Sandwich Lady. She stated she was just defending herself when she noticed Simon stealing sandwiches. Something any business person would do.
+====Full case====
+* '''Defender:''' Members of the Jury, I am going to present you with evidence that decisively proves the Sandwich Lady is innocent. If I could draw your attention to Prosecution Evidence #1: the fingerprint. It's true, the Sandwich Lady's fingerprint is on the baguette. Is this really surprising? If the victim was stealing it, which I plan to prove today, then his fingerprints wouldn't appear on it if he wore gloves of silence. If I could now draw your attention to Prosecution Evidence #2: the baguette. The Sandwich Lady states clearly that this is just a piece of bread, not a weapon. Since the baguette is still in one piece, it's hard to believe it was used to hit the victim hard. Baguettes break quite easily under normal circumstances, let alone hitting some one with it. If I could draw your attention to Prosecution Evidence #3: the coin purse. The coin purse is full of money, so she clearly does very good business. Any good business woman would know that attacking customers would be counter- productive to profits. The Defence calls Simon Sez.
+* {{qact|Simon Sez is called to the stand.}}
+* '''Defender:''' What were you doing in Ardougne market?
+* '''Simon Sez:''' I enjoy browsing. I can't afford any of it, but I like the atmosphere.
+* '''Defender:''' How unfortunate that you can't afford anything there. I understand the baker's stall has exceptional cake.
+* '''Simon Sez:''' Oh yes, I love the cake there!
+* '''Defender:''' Is that why a cake was in your possession at the time of arrest - even though you couldn't afford to buy one? Mr. Sez, did you steal that cake?
+* '''Simon Sez:''' Uh, no, that's not what I meant. That cake isn't mine. I'm being framed! The cake is a lie!
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Defender:''' The Defence calls the Sandwich Lady.
+* {{qact|Simon Sez leaves the stand. The Sandwich Lady is called to the stand.}}
+* '''Defender:''' Could you please describe the incident to us?
+* '''Sandwich Lady:''' Of course, dearie. I was in Ardougne market, selling my sandwiches to hungry adventurers. While I was taking payment from a loyal customer, I noticed someone trying to steal a sandwich. I cried out 'Thief!' to get the attention of a nearby market guard and gave the thief a swipe with my baguette.
+* '''Defender:''' Then you were just defending your livelihood from a market low-life.
+* '''Sandwich Lady:''' That's right, dearie.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Judge:''' I think that's enough. It's time for you to summarise your case to the Jury.
+* '''Defender:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes. This woman provides some of the freshest, tastiest bread and pastry products in the land. To be stolen from by a petty thief is one thing, but to be brought to court for a half-hearted swipe with a soft baguette is beyond ludicrous.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

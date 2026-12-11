@@ -1,0 +1,17 @@
+{{Academy note|Korasi's sword is a 2010 weapon brought into this world. In 2010 it was the reward of The Void Stares Back, a quest this world doesn't have yet, so for now nothing in the world gives it out.}}
+'''Korasi's sword''' is the sword of Commander Korasi, a Void Knight. It is a one-handed sword that needs 78 Attack and 78 Strength to wield. It can't be traded or alchemised.
+
+'''How to get it''': nothing in this world gives it out yet. It was the reward of The Void Stares Back, a quest this world doesn't have.
+
+{| class="wikitable"
+! Stab !! Slash !! Crush !! Slash defence !! Strength !! Speed (ticks)
+|-
+| +60 || +70 || −2 || +1 || +70 || 5
+|}
+
+It fights with a longsword's styles: chop, slash, lunge and block.
+
+== Disrupt ==
+The sword's special attack, '''Disrupt''', uses 60% of the special attack bar. It is a magic hit that never misses, and protection prayers don't reduce it. It deals between half and one and a half times your maximum melee hit.
+
+In a multi-combat area, the hit jumps to two more targets, each one the nearest within three squares of the one before. The second target takes half of the first hit and the third takes a quarter. Any monster in reach can be hit, including ones that aren't fighting you.

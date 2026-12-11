@@ -1,0 +1,50 @@
+# The server's inner loops (from the repository root: `just server <recipe>`). The gate is `just test`.
+set positional-arguments
+set no-exit-message
+java_home := env("ACADEMY_JAVA_HOME", "/Library/Java/JavaVirtualMachines/openjdk-11.jdk/Contents/Home")
+
+[private]
+default:
+    @echo "The game server (server/): the engine, this world's platform and its content; the gate is just test at the"
+    @echo "repository root. From there: just server <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# (with config.yaml's host: local, in a Maven container here: the first run compiles the server, and what the
+# container's root writes under server/ is handed back to this user)
+# test classes on the worlds' host: `just server test 'FooTest,BarTest'` ('!X' excludes)
+test tests="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [ -n "$1" ] || { echo "usage: just server test '<classes>'   (just server test 'LoginKeyTest', just server test 'FooTest,BarTest'; '!X' excludes)"; exit 2; }
+    cd ..
+    # a checkout without a config of its own (a worktree) never builds here: host-test.sh says where the tests run
+    { [ -f config.yaml ] || [ -n "${RA_CONFIG:-}" ]; } && [ "$(uv run -q --script deploy/config.py get test_host)" = local ] || exec deploy/ship/host-test.sh "$1"
+    server/tools/cache/build.sh
+    deploy/ship/local-mvn.sh test -Dtest="$1" -Dsurefire.failIfNoSpecifiedTests=false
+
+# (host: local: in a Maven container here)
+# compile main and tests on the worlds' host; prints the compiler's errors
+compile:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd ..
+    { [ -f config.yaml ] || [ -n "${RA_CONFIG:-}" ]; } && [ "$(uv run -q --script deploy/config.py get host)" = local ] || exec deploy/ship/host-compile.sh
+    deploy/ship/local-mvn.sh test-compile
+
+# build data/cache from tools/cache/base with every edit, when the tool's inputs changed (`--force`: always)
+cache *args:
+    @case "$*" in ""|--force) ;; *) echo "usage: just server cache [--force]   (built when the tool's inputs changed; --force: always)"; exit 2 ;; esac
+    cd .. && server/tools/cache/build.sh "$@"
+
+# (the edits themselves go in tools/cache/src (Edits.kt) and `just server cache` builds them; bare: the usage)
+# the cache tool on data/cache: `--dry-run` an edit's before and after, `--compare=<cache>` what differs from another
+cache-edit *args:
+    @[ $# -gt 0 ] || { echo "usage: just server cache-edit --dry-run | --compare=<cache> | --colours=<obj>   (the edits: tools/cache/src; just server cache builds them)"; exit 2; }
+    @for a in "$@"; do case "$a" in --dry-run|--compare=?*|--colours=?*) ;; *) echo "cache-edit: no option '$a'$(python3 ../deploy/near.py "$a" --dry-run --compare= --colours=) (bare: the usage)"; exit 2 ;; esac; done
+    @[ -d data/cache ] || { echo "cache-edit: no data/cache here: just server cache builds it"; exit 1; }
+    JAVA_HOME={{java_home}} sh mvnw -q -B -f tools/cache/pom.xml compile exec:java -Dexec.args="$* $PWD/data/cache"
+
+# a 3D viewer page of a spec (server/README.md, The 3D viewer): exports from data/cache into <out>/export, packs <out>'s three files
+viewer spec="" out="":
+    @[ -n "$2" ] || { echo "usage: just server viewer <spec.json> <out dir>   (just server viewer tools/viewer/sets/court-cases.json /tmp/court-cases)"; exit 2; }
+    "{{justfile_directory()}}/tools/cache/build.sh" && cd "{{invocation_directory()}}" && nice -n 19 uv run -q --no-project --python 3.12 --with pillow python -I "{{justfile_directory()}}/tools/viewer/rsexport.py" "$1" "$2/export" && uv run -q --no-project python -I "{{justfile_directory()}}/tools/viewer/pack.py" "$2/export" "$2"

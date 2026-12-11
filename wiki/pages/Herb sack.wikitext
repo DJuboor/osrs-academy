@@ -1,0 +1,34 @@
+{{Academy note|A sack that holds grimy herbs in one inventory slot. Grimy herbs you pick up go straight into it. Later tiers hold 100 of each herb, add Herblore's secondary ingredients, and at the top take herbs and secondaries straight from your kills' drops. You unlock it with Slayer or skilling points.}}
+The '''herb sack''' is a container for grimy herbs, and later for secondary ingredients too.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the sack in your inventory. The sack is untradeable, and its tier belongs to your account.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Herb sack || 600 || Holds 30 of each grimy herb. Grimy herbs you pick up go into it.
+|-
+| Large herb sack || 300 || Holds 100 of each grimy herb.
+|-
+| Herbalist's sack || 400 || Also holds 100 of each secondary ingredient (eye of newt, snape grass, limpwurt root, red spiders' eggs, and the rest), and secondaries you pick up go into it.
+|-
+| Gatherer's sack || 300 || Herbs and secondaries your kills drop go straight into it, without landing on the ground.
+|}
+* '''Herbs''': the fourteen grimy Herblore herbs, guam to torstol. It does not take spirit weed or quest herbs.
+* '''Secondaries''': the second ingredient of every potion Herblore makes, other than the herbs themselves.
+
+== Options ==
+* '''Fill''' moves every grimy herb (and, from the Herbalist's sack, every secondary) in your inventory into the sack, as far as there is room.
+* '''Check''' lists what the sack holds in the chat box.
+* '''Empty''' takes everything out into your inventory, as far as there is room. If a bank is open, everything goes into the bank instead.
+* '''Use''' a grimy herb on the sack to put all of that herb in.
+* While the sack is in your inventory, any herb or secondary it takes goes into it when you pick it up, as long as there is room.
+
+== Losing it ==
+The herb sack is not one of the items always kept on death. When you die somewhere that costs you items, the herbs in a sack you are carrying drop where you died. The sack itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost sack before you can buy its next tier.
+
+== Dropping it in PvP ==
+Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Herblore]]

@@ -1,0 +1,31 @@
+{{Academy note|The monolith's room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''monolith''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. The monolith in its middle must be woken and left to charge, while shades come to drain it.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* The '''Monolith''', asleep in the middle of the room.
+* Nothing else until it is woken. '''Mysterious shades''' of the floor's level then come one at a time.
+
+== Solving it ==
+# ''Activate'' the monolith: "The monolith begins to hum as it gathers energy."
+# It gains one charge a tick and is full at 50. ''Count-charges'' tells you how far it has got ("The monolith is 40% charged.").
+# Every 8 ticks while it charges a mysterious shade appears somewhere in the room.
+# A shade that is not in a fight turns to the monolith and drains one charge a tick. A shade that is fighting drains nothing: attack each shade as it appears, and kill it or keep it busy.
+# At 50 the shades vanish: "The monolith is fully charged, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* One idle shade cancels the monolith's own charge, so it stands still; two or more run it down.
+* If the charge drops to nothing: "The drained monolith bursts with a flash of energy!" Everyone in the room is hit for a fifth of their maximum life points, the shades vanish and the monolith sleeps. ''Activate'' it and start over.
+
+== Skills and experience ==
+None beyond combat. The room asks no skill level and gives no experience of its own.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Ghosts (Dungeoneering)]]
+* [[Mercenary leader]]
+* [[Ramokee familiars]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

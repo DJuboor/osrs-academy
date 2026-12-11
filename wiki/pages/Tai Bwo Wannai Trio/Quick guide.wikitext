@@ -1,0 +1,995 @@
+{{Academy note|A step guide for this world, written from its quest code (Timfraku, Lubufu's karambwan vessel, Tiadeche's catch, Tamayu's hunt for the Shaikahan and Tinsay's three orders) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/tai-bwo-wannai-trio",
+  "name": "Tai Bwo Wannai Trio",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's TaiBwoWannaiTrio, its listeners and dialogues (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Jogres are level 53. 65 Fishing is only needed to catch karambwanji yourself: Tiadeche hands over the one the quest needs.",
+    "quests": [
+      "Jungle Potion"
+    ],
+    "skills": {
+      "Agility": 15,
+      "Cooking": 30,
+      "Fishing": 5
+    },
+    "items": [
+      {
+        "item": "Small fishing net",
+        "id": 303
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Banana",
+        "id": 1963
+      },
+      {
+        "item": "Karamjan rum",
+        "id": 431,
+        "note": "bought on Karamja"
+      },
+      {
+        "item": "Seaweed",
+        "id": 401
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Agility potion(4)",
+        "id": 3032
+      },
+      {
+        "item": "Iron spear",
+        "id": 1239,
+        "note": "or better"
+      },
+      {
+        "item": "Raw karambwanji",
+        "id": 3150,
+        "count": 23,
+        "note": "Lubufu takes 20; they do not stack, so a full pack hands over fewer and the rest go on the next visit"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Climb the ladder of the raised hut in the north of Tai Bwo Wannai and talk to Timfraku. Give any title, say \"Trufitus sent me.\", any reply, then \"Yes\".",
+      "when": {
+        "stage": [
+          0,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/timfraku",
+        "name": "Timfraku",
+        "x": 2781,
+        "y": 3088,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am a roving adventurer.",
+        "Trufitus sent me.",
+        "So far??",
+        "Yes"
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "lubufu-meet",
+      "text": "Net at least 23 raw karambwanji at the lake south of Tai Bwo Wannai (2792, 3019), then talk to Lubufu south of Brimhaven. He sends you away the first time: talk again. Choose \"Talk about him...\" then \"What do you do?\" twice; the second time \"I could help collect the bait.\" appears. Answer \"You sound like you could do with the help.\"",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:lubufu": [
+            0,
+            4
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/lubufu",
+        "name": "Lubufu",
+        "x": 2766,
+        "y": 3168,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I wasn't going anywhere...",
+        "Talk about him...",
+        "What do you do?",
+        "I could help collect the bait.",
+        "You sound like you could do with the help."
+      ],
+      "items": [
+        {
+          "item": "Small fishing net",
+          "id": 303
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:lubufu": [
+            5,
+            24
+          ]
+        }
+      }
+    },
+    {
+      "id": "lubufu-bait",
+      "text": "Give Lubufu raw karambwanji (talk to him, or use them on him): he takes what you carry, up to 20 in all.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:lubufu": [
+            5,
+            24
+          ]
+        },
+        "has": [
+          {
+            "item": "Raw karambwanji",
+            "id": 3150,
+            "count": 10
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lubufu",
+        "name": "Lubufu",
+        "x": 2766,
+        "y": 3168,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have some here."
+      ],
+      "items": [
+        {
+          "item": "Raw karambwanji",
+          "id": 3150
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:lubufu": [
+            25,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "id": "lubufu-fish",
+      "text": "Lubufu still needs more and you carry fewer than 10: net raw karambwanji at the lake south of Tai Bwo Wannai (2792,3019), then take them to him. A pack too full for all 20 at once is the usual reason.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:lubufu": [
+            5,
+            24
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Raw karambwanji",
+              "id": 3150,
+              "count": 10
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Fishing spot",
+        "x": 2792,
+        "y": 3019,
+        "z": 0
+      },
+      "action": {
+        "option": "Net"
+      },
+      "items": [
+        {
+          "item": "Small fishing net",
+          "id": 303
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Raw karambwanji",
+            "id": 3150,
+            "count": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "lubufu-apprentice",
+      "text": "Ask Lubufu three questions about Karambwan, then accept his apprenticeship with \"Yes!\". He gives a Karambwan vessel.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:lubufu": [
+            25,
+            30
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/lubufu",
+        "name": "Lubufu",
+        "x": 2766,
+        "y": 3168,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What is a Karambwan?",
+        "What do you use to catch Karambwan?",
+        "What does Karambwan taste like?",
+        "Yes!"
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:lubufu": 31
+        }
+      }
+    },
+    {
+      "id": "tiadeche",
+      "text": "Use a raw karambwanji on one Karambwan vessel to load it. Talk to Tiadeche on Karamja's east coast, then use the loaded vessel on him and accept his first catch (\"Yes\"). He asks for crafting instructions from Tinsay.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tiadeche": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tiadeche",
+        "name": "Tiadeche",
+        "x": 2914,
+        "y": 3116,
+        "z": 0
+      },
+      "action": {
+        "use": "Karambwan vessel (3159)"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Karambwan vessel",
+          "id": 3159,
+          "note": "loaded with a raw karambwanji; the empty one (3157) is loaded on the way",
+          "alt": [
+            {
+              "item": "Karambwan vessel",
+              "id": 3157
+            }
+          ]
+        },
+        {
+          "item": "Raw karambwanji",
+          "id": 3150,
+          "note": "to load the vessel; not needed once it is loaded"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tiadeche": [
+            3,
+            7
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Use a raw karambwanji on the Karambwan vessel to load it.",
+          "action": {
+            "use": "Raw karambwanji",
+            "on": "Karambwan vessel"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Karambwan vessel",
+                "id": 3159
+              }
+            ]
+          }
+        },
+        {
+          "text": "Talk to Tiadeche and ask if there is anything you can do to help.",
+          "target": {
+            "npc": "npc/tiadeche",
+            "name": "Tiadeche",
+            "x": 2914,
+            "y": 3116,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Is there anything I can do to help?"
+          ],
+          "done": {
+            "attribute": {
+              "tbwt:tiadeche": [
+                2,
+                7
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tinsay-rum",
+      "text": "Use a knife on a banana, then the sliced banana on Karamjan rum (from Zambo's bar on Musa Point; the rum cannot leave Karamja by boat). Talk to Tinsay on Cairn Isle, west of Shilo Village, and give it to him.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tinsay",
+        "name": "Tinsay",
+        "x": 2764,
+        "y": 2975,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Karamjan rum",
+          "id": 3164,
+          "note": "with sliced banana; plain rum (431) is drawn from the bank and the banana added on the way",
+          "alt": [
+            {
+              "item": "Karamjan rum",
+              "id": 431
+            }
+          ]
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Banana",
+          "id": 1963,
+          "note": "sliced with the knife",
+          "alt": [
+            {
+              "item": "Sliced banana",
+              "id": 3162
+            },
+            {
+              "item": "Karamjan rum",
+              "id": 3164
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tinsay": [
+            3,
+            8
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Slice the banana with a knife.",
+          "action": {
+            "use": "Knife",
+            "on": "Banana"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Sliced banana",
+                    "id": 3162
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Karamjan rum",
+                    "id": 3164
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Add the sliced banana to the Karamjan rum.",
+          "action": {
+            "use": "Sliced banana",
+            "on": "Karamjan rum"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Karamjan rum",
+                "id": 3164
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tamayu-meet",
+      "text": "Talk to Tamayu in the jungle north of Shilo Village. Talk again, ask \"When will you succeed?\" and follow his hunt (\"Yes\").",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tamayu": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tamayu",
+        "name": "Tamayu",
+        "x": 2848,
+        "y": 3042,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "When will you succeed?",
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tamayu": 3
+        }
+      }
+    },
+    {
+      "id": "tamayu-hunt",
+      "text": "Cook the raw karambwan (it comes out poisonous), grind it with a pestle and mortar and use the paste on an iron or better spear. Use an agility potion(4) and the spear(kp) on Tamayu, then ask \"Take me on your next hunt for the Shaikahan\".",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tamayu": 3
+        }
+      },
+      "target": {
+        "npc": "npc/tamayu",
+        "name": "Tamayu",
+        "x": 2848,
+        "y": 3042,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Take me on your next hunt for the Shaikahan"
+      ],
+      "items": [
+        {
+          "item": "Agility potion(4)",
+          "id": 3032
+        },
+        {
+          "item": "Raw karambwan",
+          "id": 3142,
+          "note": "cooked before Tiadeche's lesson it comes out poisonous",
+          "alt": [
+            {
+              "item": "Poison karambwan",
+              "id": 3146
+            },
+            {
+              "item": "Karambwan paste",
+              "id": 3153
+            },
+            {
+              "item": "Iron spear(kp)",
+              "id": 3171
+            }
+          ]
+        },
+        {
+          "item": "Pestle and mortar",
+          "id": 233,
+          "alt": [
+            {
+              "item": "Iron spear(kp)",
+              "id": 3171
+            }
+          ]
+        },
+        {
+          "item": "Iron spear",
+          "id": 1239,
+          "note": "or better; never bronze",
+          "alt": [
+            {
+              "item": "Iron spear(kp)",
+              "id": 3171
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tamayu": [
+            4,
+            5
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Cook the raw karambwan on the village fire at 2789,3048: it comes out poisonous.",
+          "target": {
+            "loc": "loc/fire",
+            "name": "Fire",
+            "x": 2789,
+            "y": 3048,
+            "z": 0
+          },
+          "action": {
+            "use": "Raw karambwan"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Poison karambwan",
+                    "id": 3146
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Karambwan paste",
+                    "id": 3153
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Iron spear(kp)",
+                    "id": 3171
+                  }
+                ]
+              },
+              {
+                "attribute": {
+                  "tbwt:spear-kp": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Grind the poison karambwan with the pestle and mortar into a paste.",
+          "action": {
+            "use": "Pestle and mortar",
+            "on": "Poison karambwan"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Karambwan paste",
+                    "id": 3153
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Iron spear(kp)",
+                    "id": 3171
+                  }
+                ]
+              },
+              {
+                "attribute": {
+                  "tbwt:spear-kp": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Smear the paste on the iron spear.",
+          "action": {
+            "use": "Karambwan paste",
+            "on": "Iron spear"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Iron spear(kp)",
+                    "id": 3171
+                  }
+                ]
+              },
+              {
+                "attribute": {
+                  "tbwt:spear-kp": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the agility potion(4) on Tamayu: four doses make him agile enough.",
+          "target": {
+            "npc": "npc/tamayu",
+            "name": "Tamayu",
+            "x": 2848,
+            "y": 3042,
+            "z": 0
+          },
+          "action": {
+            "use": "Agility potion(4)"
+          },
+          "done": {
+            "attribute": {
+              "tbwt:agility-doses": [
+                4,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "text": "Use the iron spear(kp) on Tamayu.",
+          "target": {
+            "npc": "npc/tamayu",
+            "name": "Tamayu",
+            "x": 2848,
+            "y": 3042,
+            "z": 0
+          },
+          "action": {
+            "use": "Iron spear(kp)"
+          },
+          "done": {
+            "attribute": {
+              "tbwt:spear-kp": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tinsay-sandwich",
+      "text": "Kill a monkey and take its corpse. Use the corpse on Tamayu to have it skinned, use seaweed on the monkey skin and give Tinsay the sandwich.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            3,
+            4
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tinsay",
+        "name": "Tinsay",
+        "x": 2764,
+        "y": 2975,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Seaweed sandwich",
+          "id": 3168
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "id": "tinsay-bones",
+      "text": "Kill a jogre for its bones. Light them with a tinderbox and pick up the burnt jogre bones when the fire dies. Grind a raw karambwanji, use the paste on the burnt bones, then use the pasty bones on a fire. Give Tinsay the marinated bones.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tinsay",
+        "name": "Tinsay",
+        "x": 2764,
+        "y": 2975,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Marinated j' bones",
+          "id": 3130
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tinsay": [
+            7,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "id": "tinsay-manual",
+      "text": "Talk to Tiadeche if he has not yet asked, then use the empty Karambwan vessel on Tinsay for the crafting manual.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tiadeche": [
+            3,
+            4
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/tinsay",
+        "name": "Tinsay",
+        "x": 2764,
+        "y": 2975,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Karambwan vessel",
+          "id": 3157
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "tbwt:tiadeche": 5
+        }
+      }
+    },
+    {
+      "id": "tiadeche-manual",
+      "text": "Use the crafting manual on Tiadeche.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tiadeche": 5
+        }
+      },
+      "target": {
+        "npc": "npc/tiadeche",
+        "name": "Tiadeche",
+        "x": 2914,
+        "y": 3116,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Crafting manual",
+          "id": 3161
+        }
+      ],
+      "expect": {
+        "stage": [
+          4,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Timfraku in his hut. Any answer but \"Ask about Village.\" pays 2,000 coins and completes the quest.",
+      "when": {
+        "stage": [
+          4,
+          5
+        ]
+      },
+      "target": {
+        "npc": "npc/timfraku",
+        "name": "Timfraku",
+        "x": 2781,
+        "y": 3088,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Eternal gratitude accepted."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "reward-tamayu",
+      "text": "Talk to Tamayu in the east hut of Tai Bwo Wannai (the bamboo doors open now) for 2,500 Attack and Strength XP and a rune spear(kp).",
+      "when": {
+        "stage": 100,
+        "attribute": {
+          "tbwt:tamayu": 4
+        }
+      },
+      "target": {
+        "npc": "npc/tamayu",
+        "name": "Tamayu",
+        "x": 2799,
+        "y": 3058,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "tbwt:tinsay": 7
+        }
+      }
+    },
+    {
+      "id": "reward-tinsay",
+      "text": "Talk to Tinsay in the middle hut for 5,000 Cooking XP.",
+      "when": {
+        "stage": 100,
+        "attribute": {
+          "tbwt:tinsay": 7
+        }
+      },
+      "target": {
+        "npc": "npc/tinsay",
+        "name": "Tinsay",
+        "x": 2789,
+        "y": 3055,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "tbwt:tiadeche": 6
+        }
+      }
+    },
+    {
+      "id": "reward-tiadeche",
+      "text": "Talk to Tiadeche in the west hut for 5,000 Fishing XP and the knowledge to cook karambwan properly.",
+      "when": {
+        "stage": 100,
+        "attribute": {
+          "tbwt:tiadeche": 6
+        }
+      },
+      "target": {
+        "npc": "npc/tiadeche",
+        "name": "Tiadeche",
+        "x": 2780,
+        "y": 3058,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "lubufu-meet",
+    "lubufu-bait",
+    "lubufu-fish",
+    "lubufu-apprentice",
+    "tiadeche",
+    "tinsay-rum",
+    "tamayu-meet",
+    "tamayu-hunt",
+    "tinsay-sandwich",
+    "tinsay-bones",
+    "tinsay-manual",
+    "tiadeche-manual",
+    "finish",
+    "reward-tamayu",
+    "reward-tinsay",
+    "reward-tiadeche"
+  ],
+  "differences": "Tamayu's hunt is told in dialogue, not played as a cutscene. Each son and Lubufu keeps his own progress, so the sons can be helped in any order; the order here is the shortest. The sons leave the jungle and appear in their village huts when the quest completes; Tinsay stays on Cairn Isle as well, and a second Tiadeche keeps his stall in the west hut. Burning jogre bones needs a tinderbox (any Firemaking level, as before the quest); the furnace and Superheat Item do not burn them here."
+}
+</questhelper>
+
+[[Category:Quick guides]]

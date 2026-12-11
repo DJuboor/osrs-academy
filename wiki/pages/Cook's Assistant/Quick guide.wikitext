@@ -1,0 +1,597 @@
+{{Academy note|A step guide for this world, written from its quest code (the Cook's dialogue, the mill's flour state) and checked against its map. Agents read the same steps through quest_helper.}}
+The steps below follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/cooks-assistant",
+  "name": "Cook's Assistant",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev with a fresh account from stage 0 to 100",
+  "source": "2009scape's LumbridgeCookDialogue and MillingListener (stages 0, 10-99, 100; mill flour in varp 695); places from the knowledge store; 2009-02-01 wiki walkthrough",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build 71588f427, in 3.4 minutes with no deaths (run 20261107-062650-copilot-qfyygn83-rs09dev-quest-cooks-assistant).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "alt": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931,
+        "alt": [
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      {
+        "item": "Egg",
+        "id": 1944
+      }
+    ],
+    "notes": "No levels or quests. The Cook takes each ingredient you carry whenever you talk to him, so they can be handed in one at a time."
+  },
+  "order": [
+    "start",
+    "pot",
+    "bucket",
+    "egg",
+    "milk",
+    "grain",
+    "hopper",
+    "controls",
+    "flour",
+    "deliver"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Cook in the Lumbridge Castle kitchen and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/cook",
+        "name": "Cook",
+        "x": 3209,
+        "y": 3215,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's wrong?",
+        "I'm always happy to help a cook in distress.",
+        "Actually, I know where to find this stuff."
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Bring the Cook the bucket of milk, pot of flour and egg; talking to him hands them over.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          },
+          {
+            "item": "Egg",
+            "id": 1944
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/cook",
+        "name": "Cook",
+        "x": 3209,
+        "y": 3215,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Bucket of milk",
+          "id": 1927
+        },
+        {
+          "item": "Pot of flour",
+          "id": 1933
+        },
+        {
+          "item": "Egg",
+          "id": 1944
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "flour",
+      "text": "Flour is in the mill's bin: empty it into your pot on the ground floor.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "varp": {
+          "695": 1
+        },
+        "lacks": [
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down from the top floor.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3164,
+            "y": 3307,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3160,
+                3300,
+                3172,
+                3312,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down again.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 3164,
+            "y": 3307,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3160,
+                    3300,
+                    3172,
+                    3312,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3160,
+                    3300,
+                    3172,
+                    3312,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/flour-bin",
+        "name": "Flour bin",
+        "x": 3166,
+        "y": 3306,
+        "z": 0
+      },
+      "action": {
+        "option": "Empty"
+      },
+      "items": [
+        {
+          "item": "Empty pot",
+          "id": 1931
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          },
+          {
+            "item": "Egg",
+            "id": 1944
+          }
+        ]
+      }
+    },
+    {
+      "id": "hopper",
+      "text": "Take the grain to the top floor of the mill and put it in the hopper (use the grain on the hopper).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "varp": {
+          "695": 0
+        },
+        "has": [
+          {
+            "item": "Grain",
+            "id": 1947
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Enter the mill and climb the ladder.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3164,
+            "y": 3307,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3160,
+                  3300,
+                  3172,
+                  3312,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3160,
+                  3300,
+                  3172,
+                  3312,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up again to the top floor.",
+          "target": {
+            "loc": "loc/ladder-climb-climb-up-climb-down",
+            "name": "Ladder",
+            "x": 3164,
+            "y": 3307,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3160,
+              3300,
+              3172,
+              3312,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/hopper",
+        "name": "Hopper",
+        "x": 3166,
+        "y": 3307,
+        "z": 2
+      },
+      "action": {
+        "use": "Grain"
+      },
+      "items": [
+        {
+          "item": "Grain",
+          "id": 1947
+        }
+      ],
+      "expect": {
+        "area": [
+          3160,
+          3300,
+          3172,
+          3312,
+          2
+        ]
+      }
+    },
+    {
+      "id": "controls",
+      "text": "Operate the hopper controls; the grain goes down the chute and becomes flour in the bin on the ground floor.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "varp": {
+          "695": 0
+        },
+        "area": [
+          3160,
+          3300,
+          3172,
+          3312,
+          2
+        ],
+        "lacks": [
+          {
+            "item": "Grain",
+            "id": 1947
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/hopper-controls",
+        "name": "Hopper controls",
+        "x": 3166,
+        "y": 3305,
+        "z": 2
+      },
+      "action": {
+        "option": "Operate"
+      },
+      "note": "If the message says the hopper is empty, the grain was not put in: pick wheat again.",
+      "expect": {
+        "varp": {
+          "695": 1
+        }
+      }
+    },
+    {
+      "id": "pot",
+      "text": "Take the empty pot from the kitchen table.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Empty pot",
+            "id": 1931
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/empty-pot",
+        "name": "Empty pot",
+        "x": 3209,
+        "y": 3214,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Skip this if you already gave the Cook his flour. The Lumbridge general store also sells pots."
+    },
+    {
+      "id": "bucket",
+      "text": "Buy a bucket at the Lumbridge general store, north of the castle.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/shopkeeper",
+        "name": "Shopkeeper",
+        "x": 3217,
+        "y": 3241,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      },
+      "note": "Skip this if you already gave the Cook his milk."
+    },
+    {
+      "id": "egg",
+      "text": "Pick up an egg at the chicken farm north of Lumbridge.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Egg",
+            "id": 1944
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/egg",
+        "name": "Egg",
+        "x": 3229,
+        "y": 3299,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Skip this if you already gave the Cook his egg.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "milk",
+      "text": "Milk the dairy cow in the field north-west of Lumbridge, through the gate.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/dairy-cow",
+        "name": "Dairy cow",
+        "x": 3172,
+        "y": 3317,
+        "z": 0
+      },
+      "action": {
+        "option": "Milk"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ],
+      "expect": {
+        "varp": {
+          "695": 0
+        }
+      }
+    },
+    {
+      "id": "grain",
+      "text": "Pick wheat in the field beside the mill to get grain.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "varp": {
+          "695": 0
+        },
+        "lacks": [
+          {
+            "item": "Grain",
+            "id": 1947
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/wheat",
+        "name": "Wheat",
+        "x": 3158,
+        "y": 3299,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "note": "Skip this if you already gave the Cook his flour.",
+      "expect": {
+        "has": [
+          {
+            "item": "Grain",
+            "id": 1947
+          }
+        ]
+      }
+    }
+  ],
+  "differences": "The 2009 wiki says the bucket is in the castle cellar; here the nearest sure source is the Lumbridge general store. The Cook remembers what was handed in, but this guide cannot see that, so a step for an ingredient already given can be skipped."
+}
+</questhelper>
+
+[[Category:Quick guides]]

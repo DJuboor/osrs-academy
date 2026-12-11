@@ -1,0 +1,35 @@
+{{Academy note|A melee account with 1 Defence: Attack for the weapon you want, Strength as high as possible, Prayer low. Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}; [[Dragon Slayer]]'s 18,650 Defence takes it from 1 to {{World|quest_level|18650}}, and any of the smaller Defence quests ends the 1 (see [[Pure#Quests]]). Players fight each other in the Wilderness by combat level and in the PvP minigames (see [[Player killing]]).}}
+A '''1 Defence pure''' is the classic [[Pure|pure]]: a melee fighter that never trains [[Defence]]. Its whole point is the gap between how hard it hits and the [[combat level]] it shows.
+
+== Target stats ==
+{| class="wikitable"
+! Skill !! Typical target !! Why
+|-
+| Attack || 50 or 60 || 50 for the [[Granite maul]] (with 50 Strength); 60 for the [[Dragon dagger]] and dragon longsword (with [[Lost City]] done). Each level costs a third of a combat level and adds only accuracy.
+|-
+| Strength || as high as you can || All your damage. Also a third of a combat level per level.
+|-
+| Defence || 1 || Never gains experience if you avoid the Defensive and Controlled styles and the quests below.
+|-
+| Hitpoints || whatever combat gives you || Rises with every hit; there is no avoiding it.
+|-
+| Prayer || 1, or 25 for [[Protect Item]] || Each 8 levels costs one combat level. Protection prayers need 37 to 43.
+|-
+| Ranged, Magic || below your melee score || They only count if they become your best style (see [[Combat level]]).
+|}
+With 60 Attack, 99 Strength, 1 Defence, 85 Hitpoints and 1 Prayer you are combat level 73: 0.25 × (1 + 85 + 0) = 21.5, plus 0.325 × (60 + 99) = 51.675, rounded down.
+
+== How to train here ==
+* '''Strength first, with the Aggressive style''' (all experience to Strength). Use Accurate only when you need Attack for a weapon.
+* '''Quests for Strength:''' quest rewards are paid {{World|quest_xp_paid}}, so they are a head start, not a plan. [[Haunted Mine]] gives 22,000 Strength (Strength {{World|quest_level|22000}} from level 1) and needs [[Priest in Peril]], whose 1,406 Prayer is only Prayer {{World|quest_level|1406}}. [[Scorpion Catcher]] (Strength {{World|quest_level|6625}} from 1) needs Prayer 31. [[Waterfall Quest]] gives Attack and Strength {{World|quest_level|13750}} each.
+* '''Quests for Attack:''' all six Attack quests ([[Waterfall Quest]], [[The Grand Tree]], [[Fight Arena]], [[Tree Gnome Village]], [[Vampire Slayer]], [[Death Plateau]]) together reach Attack 59, so a 60 Attack plan can do every one and train the last level. A 50 Attack plan stops before the sum passes 50 (Waterfall, Fight Arena and Vampire Slayer reach 49).
+* '''Never do''' [[Dragon Slayer]], [[The Fremennik Trials]], [[What Lies Below]] or [[Nature Spirit]] (Defence), or [[Heroes' Quest]] (needs Dragon Slayer).
+* [[Combat training]] lists monsters by level; [[Strength training]] covers the rest.
+
+== Equipment that needs no Defence ==
+From the game's item requirements: the [[Dragon dagger]] and dragon longsword (60 Attack and [[Lost City]], a quest with no experience reward; the [[Dragon scimitar]] needs [[Monkey Madness]]), [[Granite maul]] (50 Attack, 50 Strength), rune two-handed sword (40 Attack), [[Climbing boots]], leather and studded chaps, the Obsidian cape and Fire cape, an [[Amulet of glory]] or strength amulet, and warrior or berserker rings. Iron armour is wearable at 1 Defence; black needs 10, mithril 20.
+
+== Strengths and weaknesses ==
+A 1 Defence pure wins short fights against players of its own combat level, who have spread their levels into Defence. It loses long fights, and monsters hit it nearly every time, which makes training and slaying slow. On this world the combat range for player fights would be at least 49 levels (fights only at Wilderness level 49 and deeper), so it would meet stronger players often; it gains more from the low [[Bounty Hunter]] crater (combat 55 and below) and from [[Revenants]] ignoring low-level players in the shallow Wilderness.
+
+[[Category:Academy pages]]

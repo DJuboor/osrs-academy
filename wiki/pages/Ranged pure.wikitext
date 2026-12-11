@@ -1,0 +1,31 @@
+{{Academy note|An account with high Ranged and 1 Defence, Attack and Strength. Ranged counts for less in the combat level than melee does, and only at even levels, so a ranged pure shows a low combat level for its damage. Players fight each other in the Wilderness by combat level and in the PvP minigames (see [[Player killing]]).}}
+A '''ranged pure''' is a [[Pure|pure]] that fights with bows, crossbows and thrown weapons and leaves melee and Defence at 1.
+
+== Why Ranged ==
+* '''It counts less.''' The [[combat level]] formula rates Ranged at 0.325 × floor(Ranged / 2) × 3. At 99 that is 47.775, against 64.35 for 99 Attack and 99 Strength, so a maxed ranger shows about 16 fewer combat levels than a maxed meleer with the same Defence, Hitpoints and Prayer.
+* '''Odd levels are free.''' floor(Ranged / 2) is the same at 70 and 71, so every odd Ranged level adds damage and accuracy but no combat level. A ranged pure that wants to sit at a bracket edge can stop on an odd level.
+* '''Distance.''' You hit from range, and with a [[Protect from Melee]] user in front of you, you are hitting a style their prayer does not cover.
+
+== Target stats ==
+{| class="wikitable"
+! Skill !! Target !! Note
+|-
+| Ranged || as high as you can || 50 for the [[Magic shortbow]], 60 for the [[Dark bow]] and Toktz-xil-ul, 61 for the [[Rune crossbow]]
+|-
+| Defence || 1 || Long range style puts half your experience into Defence: use Accurate or Rapid only
+|-
+| Attack, Strength || 1 || Anything above 1 only counts once melee overtakes Ranged
+|-
+| Hitpoints || from combat || Every hit gives Hitpoints experience
+|-
+| Prayer || 1 || Or 25 for [[Protect Item]]
+|}
+With 99 Ranged, 85 Hitpoints and 1 in the rest you are combat level 69: 0.25 × (1 + 85 + 0) = 21.5, plus 47.775, rounded down. The same account with 98 Ranged is also 69.
+
+== Quests ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}. From level 1: [[Temple of Ikov]] 10,500 (Ranged {{World|quest_level|10500}}; needs Ranged 40 and Thieving 42), [[Horror from the Deep]] 4,662 ({{World|quest_level|4662}}; also gives Strength and Magic {{World|quest_level|4662}}, which do not count while Ranged stays higher), [[Zogre Flesh Eaters]] 2,000 ({{World|quest_level|2000}}; brutal arrows) and [[Big Chompy Bird Hunting]] 735 ({{World|quest_level|735}}; needs Ranged 30; the ogre bow and ogre arrows). [[Ava's accumulator]] comes from [[Animal Magnetism]], which needs [[Priest in Peril]] and [[The Restless Ghost]]: together Prayer {{World|quest_level|2531}} ([[Protect Item]] needs 25). Avoid every Defence quest listed on [[Pure#Quests]].
+
+== Equipment that needs no Defence ==
+Leather and green dragonhide chaps (40 Ranged) and vambraces, studded chaps (20 Ranged), a coif (20 Ranged) and Robin Hood hat (40 Ranged), all bows and crossbows by Ranged level, rune knives and throwing axes (40), [[Climbing boots]], the Obsidian cape and an [[Amulet of glory]]. Dragonhide and snakeskin bodies need 30 to 40 Defence, so a ranged pure wears leather.
+
+[[Category:Academy pages]]

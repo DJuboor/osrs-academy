@@ -1,0 +1,172 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp): an oak larder is worth {{XP here|480}} xp here, so level 33 to 52 takes {{Actions to level|33|52|480}} of them. Building is never a roll: every piece of furniture succeeds and pays its full experience; only nails can bend. Numbers on this page are computed from the engine.}}
+'''Construction''' is trained by building furniture in your own house: buy a house, add rooms, and build (and remove, and rebuild) furniture at its hotspots with planks and other materials.
+
+== Fastest route on Express: 17 builds ==
+With building free (Express), plank costs stop mattering: build the piece that pays the most experience at your level, in a room you add for nothing<ref name="con">The highest-experience piece of furniture at each level in the engine's furniture table; builds are the experience between the levels on Express's curve over the piece's experience there, rounded up a step at a time. A build takes 3 ticks.</ref>.
+{| class="wikitable"
+! Levels !! Build !! Room (level for the room) !! XP each (as listed) !! Builds
+|-
+| 1–9 || Crude wooden chair || parlour (1) || 58 || 1
+|-
+| 9–16 || [[Wooden larder]] || kitchen (5) || 228 || 1
+|-
+| 16–27 || Crafting table || workshop (15) || 240 || 1
+|-
+| 27–43 || Oak staircase || skill hall (25) || 680 || 1
+|-
+| 43–48 || [[Teak larder]] || kitchen || 750 || 1
+|-
+| 48–61 || Teak staircase || skill hall || 980 || 2
+|-
+| 61–72 || [[Gilded bench]] || dining room (10) || 1,760 || 2
+|-
+| 72–79 || Opulent dining table || dining room || 3,100 || 2
+|-
+| 79–88 || Marble wall (fencing) || formal garden (55) || 4,000 || 3
+|-
+| 88–95 || Skeleton throne || throne room (60) || 7,003 || 2
+|-
+| 95–99 || Crystal throne || throne room || 15,000 || 1
+|}
+Remove each piece and build the next in its place; then build the [[Optimal player-owned house|utility house]] (portal nexus, jewellery box, rejuvenation pool, occult altar). On Normal every piece costs its materials, so the [[#Plan at a glance|plan below]] is the route there; Normal's level 99 needs 13,034,431 experience, about 7,400 gilded benches or 4,200 opulent tables.
+
+== How construction works here ==
+* '''The house''': any [[estate agent]] (Varrock, Falador, East Ardougne, Camelot) sells a starter house in Rimmington for 1,000 coins. Enter it through the house portal, choosing building mode.
+* '''Rooms''' are bought from the build interface as you place them, from 1,000 coins (parlour, garden) to 250,000 (treasure room). You may have 20 rooms, one more at 50, 56, 62, 68, 74, 80, 86, 92, 96 and 99 (30); the house grows from 3 by 3 squares to 4 at 15, 5 at 30, 6 at 45 and 7 at 60.
+* '''Building''': you need a [[hammer]] and a [[saw]], carried or on your [[toolbelt]]. Furniture made with normal planks also needs one nail per plank; a nail bends one time in 6 (bronze), 8 (iron), 11 (steel), 14 (mithril), 16 (adamant) or 21 (rune), and a bent nail is lost. Oak, teak and mahogany planks need no nails. Removing most furniture gives nothing back, so you build, remove and build again.
+* '''Planks''': the sawmill operator at the Lumber Yard north-east of Varrock turns logs into planks for 100 coins (normal), 250 (oak), 500 (teak) or 1,500 (mahogany) each. The Construction supplies shop beside him sells saws, nails and bolts of cloth. The Keldagrim stonemason sells limestone bricks, marble blocks, gold leaf and magic stones.
+* '''Construction costs nothing''' (this world: {{World|free_construction}}): with it on, furniture, flatpacks and upgrades need no planks, nails or other materials, rooms, the house, moving it and redecorating cost no coins, and a portal is directed without runes. You still need the hammer and saw (carried or on your [[toolbelt]]) and the level, and every build pays its full experience. With it on, the plank costs and nails on this page don't apply: build the item that pays the most experience at your level, in any room you have.
+* Building a plant or tree in your garden pays its experience in [[Farming]] as well.
+* No implemented quest pays Construction experience.
+
+== You at levels 1-33: chairs, bookcases and larders ==
+* Parlour (level 1, 1,000 coins): crude wooden chairs (1, 2 planks, {{XP here|58}} xp), wooden bookcases (4, 4 planks, {{XP here|115}}), wooden chairs (8, 3 planks, {{XP here|87}}).
+* Kitchen (5, 5,000 coins): a [[wooden larder]] (9, 8 planks, {{XP here|228}} xp) is the best use of normal planks.
+* Dining room (10, 5,000 coins): from 19 build oak chairs in the parlour (2 oak planks, {{XP here|120}}); from 22 an oak dining table (4 oak planks, {{XP here|240}}) or oak benches. 22 to 33 is about {{Actions to level|22|33|240}} oak tables.
+
+== You at levels 33-52: oak and teak larders ==
+* [[Oak larder]] (33, 8 oak planks, {{XP here|480}} xp): 33 to 43 is {{Actions to level|33|43|480}} larders.
+* [[Teak larder]] (43, 8 teak planks and 2 bolts of cloth, {{XP here|750}} xp): 43 to 52 is {{Actions to level|43|52|750}}.
+* The carved teak table (45, 6 teak planks and 4 bolts of cloth, {{XP here|600}}) pays the most per teak plank.
+
+== You at levels 52-99: mahogany ==
+* [[Mahogany table]] (52, 6 mahogany planks, {{XP here|840}} xp, in the dining room): 52 to 99 is about {{Actions to level|52|99|840}} tables.
+* [[Gilded bench]] (61, 4 mahogany planks and 4 gold leaf, {{XP here|1760}} xp, at a dining room bench spot): eight spots per room, the most experience per plank short of the opulent table. 61 to 99 is about {{Actions to level|61|99|1760}} benches.
+* Opulent dining table (72, 6 mahogany planks, 4 bolts of cloth, 4 gold leaf and 2 marble blocks, {{XP here|3100}} xp).
+
+== Servants ==
+Hire a servant from the group at 2669, 3331 in East Ardougne (one at a time). A servant fetches items from your bank or takes logs to the sawmill for you, and wants paying every 8 jobs.
+{| class="wikitable"
+! Servant !! Level !! Wage per 8 jobs !! Carries !! Trip
+|-
+| Rick || 20 || 500 coins || 6 || {{World|duration|100}}
+|-
+| Maid || 25 || 1,000 coins || 10 || {{World|duration|83}}
+|-
+| Cook || 30 || 3,000 coins || 16 || {{World|duration|28}}
+|-
+| Butler || 40 || 5,000 coins || 20 || {{World|duration|20}}
+|-
+| Demon butler || 50 || 10,000 coins || 26 || {{World|duration|11}}
+|}
+A demon butler from 50 keeps a mahogany-table builder in planks: 26 a trip, back in {{World|duration|11}}.
+
+== Moving and restyling ==
+Estate agents move your house and change its style:
+{| class="wikitable"
+! House location !! Level !! Cost !! Style !! Level !! Cost
+|-
+| Rimmington || 1 || 5,000 || Basic wood || 1 || 5,000
+|-
+| Taverley || 10 || 5,000 || Basic stone || 10 || 5,000
+|-
+| Pollnivneach || 20 || 7,500 || Whitewashed stone || 20 || 7,500
+|-
+| Rellekka || 30 || 10,000 || Fremennik-style wood || 30 || 10,000
+|-
+| Brimhaven || 40 || 15,000 || Tropical wood || 40 || 15,000
+|-
+| Yanille || 50 || 25,000 || Fancy stone || 50 || 25,000
+|}
+Redecorate also offers later styles, each unlocked for good once its requirement is met:
+{| class="wikitable"
+! Style !! Construction !! Cost !! Also needs
+|-
+| Deathly mansion || 25 || 35,000 || a Grim reaper hood owned (anywhere, the toy box included)
+|-
+| Twisted theme || 1 || 5,000 || every achievement diary's easy tier done
+|-
+| Hosidius house || 1 || 5,000 || Hosidius blueprints (Gabooty's cooperative in Tai Bwo Wannai, for trading sticks)
+|-
+| Cosy cabin || 1 || 35,000 || a snow globe owned
+|-
+| Canifis || 60 || 10,000 || none
+|-
+| Civitas || 70 || 35,000 || none
+|-
+| Wilderness theme || 1 || free || Annihilation blueprints (Lanthus's Castle Wars ticket exchange, 250 tickets)
+|}
+
+== Plan at a glance ==
+{| class="wikitable"
+! Levels !! Build !! Materials !! XP each here !! How many
+|-
+| 1-9 || Wooden bookcase || 4 planks, 4 nails || {{XP here|115}} || {{Actions to level|1|9|115}}
+|-
+| 9-22 || Wooden larder || 8 planks, 8 nails || {{XP here|228}} || {{Actions to level|9|22|228}}
+|-
+| 22-33 || Oak dining table || 4 oak planks || {{XP here|240}} || {{Actions to level|22|33|240}}
+|-
+| 33-43 || Oak larder || 8 oak planks || {{XP here|480}} || {{Actions to level|33|43|480}}
+|-
+| 43-52 || Teak larder || 8 teak planks, 2 bolts of cloth || {{XP here|750}} || {{Actions to level|43|52|750}}
+|-
+| 52-61 || Mahogany table || 6 mahogany planks || {{XP here|840}} || {{Actions to level|52|61|840}}
+|-
+| 61-99 || Gilded bench || 4 mahogany planks, 4 gold leaf || {{XP here|1760}} || {{Actions to level|61|99|1760}}
+|}
+
+== Rooms ==
+{| class="wikitable"
+! Room !! Level !! Cost
+|-
+| Parlour, garden || 1 || 1,000
+|-
+| Kitchen || 5 || 5,000
+|-
+| Dining room || 10 || 5,000
+|-
+| Workshop || 15 || 10,000
+|-
+| Bedroom || 20 || 10,000
+|-
+| Skill hall || 25 || 15,000
+|-
+| Games room || 30 || 25,000
+|-
+| Combat room || 32 || 25,000
+|-
+| Quest hall || 35 || 25,000
+|-
+| Study || 40 || 50,000
+|-
+| Costume room || 42 || 50,000
+|-
+| Chapel || 45 || 50,000
+|-
+| Portal chamber || 50 || 100,000
+|-
+| Formal garden || 55 || 75,000
+|-
+| Throne room || 60 || 150,000
+|-
+| Oubliette || 65 || 150,000
+|-
+| Dungeon corridor, junction, stairs || 70 || 7,500
+|-
+| Dungeon pit || 70 || 10,000
+|-
+| Treasure room || 75 || 250,000
+|}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

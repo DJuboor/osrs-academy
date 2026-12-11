@@ -1,0 +1,72 @@
+{
+ "track": "jad",
+ "order": 3,
+ "name": "Jad",
+ "icon": "item/6570",
+ "group": "surv",
+ "x": "Jad samples",
+ "headline": {
+  "key": "dealt",
+  "name": "Jad's hitpoints dealt",
+  "unit": "dealt",
+  "better": "higher",
+  "percent": true,
+  "digits": 0
+ },
+ "secondary": [
+  {
+   "key": "score",
+   "name": "Jad kills an episode",
+   "unit": "kills",
+   "better": "higher",
+   "digits": 2
+  }
+ ],
+ "verdict": {
+  "key": "dealt",
+  "bar": 0.05
+ },
+ "reference_kind": "champion",
+ "lineage": [
+  [
+   "caves-jad-1",
+   140
+  ],
+  [
+   "caves-jad-3",
+   300
+  ],
+  [
+   "caves-fast-5-s3",
+   477
+  ]
+ ],
+ "scalar": "jad",
+ "about": "Jad kills an episode (pvm_survival's jad: TzTok-Jad alone at wave 63 in the 2009 ranged kit, 1,500 ticks), each action a tick late as a real-time seat's",
+ "world": "41",
+ "eval": {
+  "launcher": "rl/league/jad.sh",
+  "env": {
+   "JAR": "rl-pool/server-cf4-8acdcb06.jar",
+   "TASK": "jad",
+   "SEEDS": "101 102 103",
+   "AGENTS": "64",
+   "DELAY": "1"
+  }
+ },
+ "champion": {
+  "run": "caves-fast-5-s3",
+  "ckpt": "/runs/caves-fast-5-s3/checkpoints/u00477.pt",
+  "score": [
+   0.87,
+   0.823,
+   0.917
+  ],
+  "cells": {
+   "101": 0.859,
+   "102": 0.891,
+   "103": 0.859
+  },
+  "since": "2026-12-01"
+ }
+}

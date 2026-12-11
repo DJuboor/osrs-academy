@@ -1,0 +1,1544 @@
+{{Academy note|A step guide for this world, written from its quest code (Caroline and Holgart in Witchaven, the swamp paste, the fishing platform, Kent's island, Bailey's torch, the wall and the crane). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/sea-slug",
+  "name": "Sea Slug",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture gave Firemaking 30, a pot of flour, logs, a tinderbox and coins, raised Hitpoints to 50, and teleported the account Witchaven to Lumbridge and back after travel_to's walk to the swamp crossed White Wolf Mountain and the account lost its tinderbox there; the tinderbox was given again. Every quest step, boat trip, door, torch, wall and crane was done as written.",
+  "source": "2009scape's SeaSlug, SeaSlugListeners and the Caroline, Holgart (land, platform, island), Kennith, Kent and Bailey dialogue files (stages 0-11, 100; varp 159); spawns from ground_spawns.json and the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 37.0 minutes with no deaths (run 20261107-113650-copilot-qfzctbon-rs09dev-quest-sea-slug).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Swamp tar",
+        "id": 1939,
+        "alt": [
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          },
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      {
+        "item": "Pot of flour",
+        "id": 1933,
+        "alt": [
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          },
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 3,
+        "note": "for the fire that warms the paste"
+      }
+    ],
+    "skills": {
+      "Firemaking": 30
+    },
+    "notes": "No combat in the quest, but the walk from Witchaven to the Lumbridge Swamp can cross White Wolf Mountain. A torch lit before the crossing goes out on the boat; the platform's damp sticks, broken glass and Bailey's torch give the light you need there."
+  },
+  "order": [
+    "start",
+    "holgart",
+    "tar",
+    "flour",
+    "mix-paste",
+    "cook-paste",
+    "give-paste",
+    "kennith",
+    "to-island",
+    "kent",
+    "back-to-platform",
+    "bailey",
+    "sticks",
+    "glass",
+    "dry",
+    "light",
+    "climb",
+    "kennith-up",
+    "kick",
+    "kennith-gap",
+    "crane",
+    "leave",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Caroline in Witchaven, east of Ardougne: her husband and son have not come back from the fishing platform. Offer to go.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Caroline",
+        "x": 2716,
+        "y": 3303,
+        "z": 0,
+        "npc": "npc/caroline"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I suppose so, how do I get there?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "give-paste",
+      "text": "Give Holgart the swamp paste: he mends his boat with it.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "has": [
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      "target": {
+        "name": "Holgart",
+        "x": 2716,
+        "y": 3303,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Swamp paste",
+          "id": 1941
+        }
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "cook-paste",
+      "text": "Light a fire (tinderbox on logs) and use the raw swamp paste on it (a fire, not a range) to warm it into swamp paste.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "has": [
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Logs"
+      },
+      "items": [
+        {
+          "item": "Raw swamp paste",
+          "id": 1940
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Logs",
+          "id": 1511
+        }
+      ],
+      "note": "Light one with logs and a tinderbox if none is near (not in the swamp itself: the ground there will not take a fire).",
+      "expect": {
+        "has": [
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Fire",
+          "use": "Raw swamp paste"
+        }
+      ]
+    },
+    {
+      "id": "mix-paste",
+      "text": "Use the swamp tar on the pot of flour to mix raw swamp paste.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "has": [
+          {
+            "item": "Swamp tar",
+            "id": 1939
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      },
+      "action": {
+        "use": "Swamp tar",
+        "on": "Pot of flour"
+      },
+      "items": [
+        {
+          "item": "Swamp tar",
+          "id": 1939
+        },
+        {
+          "item": "Pot of flour",
+          "id": 1933
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          }
+        ]
+      }
+    },
+    {
+      "id": "tar",
+      "text": "Pick up swamp tar in the Lumbridge Swamp, south of Lumbridge.",
+      "note": "travel_to from Witchaven to Lumbridge can lead over White Wolf Mountain, where white wolves attack low-level players; a teleport is safer.",
+      "when": {
+        "stage": 2,
+        "lacks": [
+          {
+            "item": "Swamp tar",
+            "id": 1939
+          },
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          },
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      "target": {
+        "name": "Swamp tar",
+        "x": 3193,
+        "y": 3181,
+        "z": 0,
+        "obj": "item/swamp-tar"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "holgart",
+      "text": "Ask Holgart, by the Witchaven jetty, for a ride to the fishing platform: his boat needs swamp paste (swamp tar mixed with a pot of flour, warmed on a fire).",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Holgart",
+        "x": 2716,
+        "y": 3303,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll see what I can do."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "flour",
+      "text": "Bring a pot of flour for the paste (a general store sells empty pots; mill wheat at a windmill, or buy one).",
+      "when": {
+        "stage": 2,
+        "lacks": [
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          },
+          {
+            "item": "Raw swamp paste",
+            "id": 1940
+          },
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      "target": {
+        "name": "Holgart",
+        "x": 2716,
+        "y": 3303,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "kennith",
+      "text": "On the fishing platform, climb to the upper floor and talk to Kennith, hiding behind some boxes: his father went for help.",
+      "when": {
+        "stage": 3
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the platform's upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 2767,3285 into Kennith's room.",
+          "target": {
+            "name": "Door",
+            "x": 2767,
+            "y": 3285,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2760,
+              3285,
+              2770,
+              3295,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Kennith",
+        "x": 2766,
+        "y": 3288,
+        "z": 1,
+        "npc": "npc/kennith"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "travel_to answers no route to Kennith's own tile, among the boxes: from the doorway, interact with him directly (it walks there).",
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "to-island",
+      "text": "Tell Holgart (on the platform) about Kennith's father: he rows you to a small island.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "area": [
+            2790,
+            3310,
+            2810,
+            3330,
+            0
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "If you are on the platform's upper floor, climb down the ladder at 2784,3286.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2760,
+                3270,
+                2800,
+                3300,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Holgart",
+        "x": 2782,
+        "y": 3276,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "area": [
+          2790,
+          3310,
+          2810,
+          3330,
+          0
+        ]
+      }
+    },
+    {
+      "id": "kent",
+      "text": "Talk to Kent on the island: he pulls a sea slug off your back and asks you to get Kennith off the platform.",
+      "when": {
+        "stage": 4,
+        "area": [
+          2790,
+          3310,
+          2810,
+          3330,
+          0
+        ]
+      },
+      "target": {
+        "name": "Kent",
+        "x": 2793,
+        "y": 3321,
+        "z": 0,
+        "npc": "npc/kent"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "back-to-platform",
+      "text": "Ask Holgart on the island to row you back to the platform.",
+      "when": {
+        "stage": [
+          5,
+          10
+        ],
+        "area": [
+          2790,
+          3310,
+          2810,
+          3330,
+          0
+        ]
+      },
+      "target": {
+        "name": "Holgart",
+        "x": 2799,
+        "y": 3320,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "bailey",
+      "text": "Talk to Bailey in the platform's south-west hut: sea slugs fear heat, and he gives you an unlit torch.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Bailey",
+        "x": 2765,
+        "y": 3276,
+        "z": 0,
+        "npc": "npc/bailey"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "light",
+      "text": "Rub the dry sticks together (inventory Rub-together) with the unlit torch in your inventory: the torch lights. Your tinderbox is too damp out here.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Dry sticks",
+            "id": 1468
+          },
+          {
+            "item": "Unlit torch",
+            "id": 596
+          }
+        ]
+      },
+      "action": {
+        "option": "Rub-together",
+        "item": "Dry sticks"
+      },
+      "items": [
+        {
+          "item": "Dry sticks",
+          "id": 1468
+        },
+        {
+          "item": "Unlit torch",
+          "id": 596
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "text": "Use the broken glass on the damp sticks to dry them in the sun.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Damp sticks",
+            "id": 1467
+          },
+          {
+            "item": "Broken glass",
+            "id": 1469
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ]
+      },
+      "action": {
+        "use": "Damp sticks",
+        "on": "Broken glass"
+      },
+      "items": [
+        {
+          "item": "Damp sticks",
+          "id": 1467
+        },
+        {
+          "item": "Broken glass",
+          "id": 1469
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dry sticks",
+            "id": 1468
+          },
+          {
+            "item": "Unlit torch",
+            "id": 596
+          }
+        ]
+      }
+    },
+    {
+      "id": "glass",
+      "text": "Pick up the broken glass on the platform.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Broken glass",
+            "id": 1469
+          },
+          {
+            "item": "Dry sticks",
+            "id": 1468
+          },
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Broken glass",
+        "x": 2766,
+        "y": 3277,
+        "z": 0,
+        "obj": "item/broken-glass"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Damp sticks",
+            "id": 1467
+          },
+          {
+            "item": "Broken glass",
+            "id": 1469
+          }
+        ]
+      }
+    },
+    {
+      "id": "sticks",
+      "text": "Pick up the damp sticks on the platform.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Damp sticks",
+            "id": 1467
+          },
+          {
+            "item": "Dry sticks",
+            "id": 1468
+          },
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Damp sticks",
+        "x": 2784,
+        "y": 3289,
+        "z": 0,
+        "obj": "item/damp-sticks"
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "climb",
+      "text": "With the lit torch in your inventory, climb the ladder to the platform's upper floor: the fishermen keep back.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 2784,
+        "y": 3286,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "items": [
+        {
+          "item": "Lit torch",
+          "id": 594
+        }
+      ],
+      "combat": "The fishing platform's fishermen are under the sea slugs' control; climbing the ladder before you hold a lit torch gets you smacked with a fishing rod (4 damage).",
+      "fight": "ambient",
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "kennith-up",
+      "text": "Talk to Kennith upstairs: he won't pass the sea slugs.",
+      "when": {
+        "stage": 7
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the platform's upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 2767,3285 into Kennith's room.",
+          "target": {
+            "name": "Door",
+            "x": 2767,
+            "y": 3285,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2760,
+              3285,
+              2770,
+              3295,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Kennith",
+        "x": 2766,
+        "y": 3288,
+        "z": 1,
+        "npc": "npc/kennith"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "travel_to answers no route to Kennith's own tile, among the boxes: from the doorway, interact with him directly (it walks there).",
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "kick",
+      "text": "Kick the badly repaired wall behind Kennith to open a gap for him.",
+      "when": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the platform's upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 2767,3285 into Kennith's room.",
+          "target": {
+            "name": "Door",
+            "x": 2767,
+            "y": 3285,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2760,
+              3285,
+              2770,
+              3295,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Badly repaired wall",
+        "x": 2768,
+        "y": 3289,
+        "z": 1
+      },
+      "action": {
+        "option": "Kick"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "kennith-gap",
+      "text": "Tell Kennith about the opening.",
+      "when": {
+        "stage": 9
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the platform's upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 2767,3285 into Kennith's room.",
+          "target": {
+            "name": "Door",
+            "x": 2767,
+            "y": 3285,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2760,
+              3285,
+              2770,
+              3295,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Kennith",
+        "x": 2766,
+        "y": 3288,
+        "z": 1,
+        "npc": "npc/kennith"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "travel_to answers no route to Kennith's own tile, among the boxes: from the doorway, interact with him directly (it walks there).",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "crane",
+      "text": "Rotate the crane upstairs: Kennith climbs into it and is lowered to Holgart's boat.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Ask Holgart in Witchaven to take you to the fishing platform.",
+          "target": {
+            "name": "Holgart",
+            "x": 2716,
+            "y": 3303,
+            "z": 0,
+            "npc": "npc/holgart"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Will you take me there?"
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2760,
+                  3270,
+                  2800,
+                  3300,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2790,
+                  3310,
+                  2810,
+                  3330,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the platform's upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 2767,3285 into Kennith's room.",
+          "target": {
+            "name": "Door",
+            "x": 2767,
+            "y": 3285,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2760,
+              3285,
+              2770,
+              3295,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Crane",
+        "x": 2772,
+        "y": 3287,
+        "z": 1
+      },
+      "action": {
+        "option": "Rotate"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "leave",
+      "text": "Climb down and ask Holgart on the platform to take you back to Witchaven.",
+      "when": {
+        "stage": 11,
+        "any": [
+          {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              0
+            ]
+          },
+          {
+            "area": [
+              2760,
+              3270,
+              2800,
+              3300,
+              1
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Holgart",
+        "x": 2782,
+        "y": 3276,
+        "z": 0,
+        "npc": "npc/holgart"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are on the platform's upper floor, climb down the ladder at 2784,3286.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2784,
+            "y": 3286,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2760,
+                3270,
+                2800,
+                3300,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "text": "Tell Caroline that Kent and Kennith are safe.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "name": "Caroline",
+        "x": 2716,
+        "y": 3303,
+        "z": 0,
+        "npc": "npc/caroline"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

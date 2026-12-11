@@ -1,0 +1,512 @@
+{{Academy note|A step guide for this world, written from its quest code (Awusah, Ghaslor, the shrine's robes and key, the source of the Elid and its three golems, the spirits, the crevice genie and the mayor's sole) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/spirits-of-the-elid",
+  "name": "Spirits of the Elid",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SpiritsOfTheElid, SpiritsOfTheElidListeners and SpiritsOfTheElidDialogues (stages are the cache's varbit 1444 and the OSRS quest helper's, dialogue from the OSRS wiki transcript, ids and tiles from this world's cache and map)",
+  "requirements": {
+    "notes": "Magic 33, Ranged 37, Mining 37, Thieving 37 (not needed to start). Three level 75 golems, each hurt only by one melee attack type: the white golem (south room) by stab, the grey golem (east room) by slash, the black golem (north-east room) by crush. A spear or hasta has all three. The crevice is dark: without a lit light source, insects bite.",
+    "items": [
+      {
+        "item": "Needle",
+        "id": 1733
+      },
+      {
+        "item": "Thread",
+        "id": 1734,
+        "count": 2
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "note": "Telekinetic Grab"
+      },
+      {
+        "item": "Law rune",
+        "id": 563,
+        "note": "Telekinetic Grab"
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "count": 2,
+        "note": "one for the waterfall's root (kept), one tied in the crevice"
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Shortbow",
+        "id": 841,
+        "note": "any bow with arrows, equipped"
+      },
+      {
+        "item": "Bronze arrow",
+        "id": 882,
+        "count": 5
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Lit candle",
+        "id": 33,
+        "note": "any lit light source will do"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Waterskin(4)",
+        "id": 1823,
+        "count": 4
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 1000,
+        "note": "magic carpets"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Awusah the Mayor in his house in the east of Nardah. Say you are an adventurer in search of quests, ask how the curse came about, and start the quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Awusah the Mayor",
+        "x": 3443,
+        "y": 2914,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am an adventurer in search of quests.",
+        "Any idea how you got this curse?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "ghaslor",
+      "text": "Talk to Ghaslor the Elder in the north-east corner of Nardah. Ask about the curse and the river spirits: he gives you the ballad of Jareesh.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Ghaslor the Elder",
+        "x": 3441,
+        "y": 2933,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am trying to find out the cause of this town's curse.",
+        "River spirits, what are they?"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "cupboard",
+      "text": "In the shrine north of the fountain, open the cupboard in the north-west corner and search it for the torn robe top and bottoms.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          "Torn robe",
+          "Robe of elidinis"
+        ]
+      },
+      "target": {
+        "name": "Cupboard",
+        "x": 3420,
+        "y": 2930,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          "Torn robe"
+        ]
+      }
+    },
+    {
+      "id": "mend",
+      "text": "Use the needle on each torn robe (each takes one thread) to make the Robe of Elidinis top and bottom.",
+      "when": {
+        "stage": 20,
+        "has": [
+          "Torn robe"
+        ]
+      },
+      "action": {
+        "use": "Needle",
+        "on": "Torn robe"
+      },
+      "items": [
+        {
+          "item": "Needle",
+          "id": 1733
+        },
+        {
+          "item": "Thread",
+          "id": 1734,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            "Torn robe"
+          ]
+        }
+      }
+    },
+    {
+      "id": "key",
+      "text": "Cast Telekinetic Grab on the ancestral key on the table in the shrine's enclosure.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          "Ancestral key"
+        ]
+      },
+      "target": {
+        "name": "Ancestral key",
+        "x": 3432,
+        "y": 2928,
+        "z": 0
+      },
+      "action": {
+        "spell": "Telekinetic Grab"
+      },
+      "items": [
+        {
+          "item": "Air rune",
+          "id": 556
+        },
+        {
+          "item": "Law rune",
+          "id": 563
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "text": "Walk north-west along the River Elid to the waterfall at its source and use a rope on the root above it to climb down into the cave.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ],
+        "not": {
+          "area": [
+            3336,
+            9532,
+            3384,
+            9600,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Root",
+        "x": 3369,
+        "y": 3132,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ]
+    },
+    {
+      "id": "robed-doors",
+      "text": "Wear both pieces of the Robe of Elidinis and, with the ancestral key in your inventory, open the doors north of the cave's entrance.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ],
+        "area": [
+          3343,
+          9532,
+          3356,
+          9544,
+          0
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 3353,
+        "y": 9544,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Robe of elidinis",
+          "id": 6786,
+          "worn": true
+        },
+        {
+          "item": "Robe of elidinis",
+          "id": 6787,
+          "worn": true
+        },
+        {
+          "item": "Ancestral key",
+          "id": 6792
+        }
+      ],
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "white-golem",
+      "text": "Open the southern door: the white golem appears. Kill it with stab attacks, then open the door again and clear the water channel inside (Thieving 37).",
+      "when": {
+        "stage": 27,
+        "varbit": {
+          "1450": 0
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 3365,
+        "y": 9542,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "1449": 0
+        }
+      }
+    },
+    {
+      "id": "grey-golem",
+      "text": "Open the eastern door: the grey golem appears. Kill it with slash attacks, then open the door again and clear the rocks from the water channel with a pickaxe (Mining 37).",
+      "when": {
+        "stage": 27,
+        "varbit": {
+          "1449": 0
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 3374,
+        "y": 9547,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "varbit": {
+          "1451": 0
+        }
+      }
+    },
+    {
+      "id": "black-golem",
+      "text": "Open the north-eastern door: the black golem appears. Kill it with crush attacks, then open the door again and Shoot the target across the channel with an equipped bow and arrows (Ranged 37).",
+      "when": {
+        "stage": 27,
+        "varbit": {
+          "1451": 0
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 3372,
+        "y": 9556,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "spirits",
+      "text": "Go through the doors to the north and around the lake to the Spirits of the Elid. Come as an emissary from the people of Nardah and ask what they can do.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Nirrie",
+        "x": 3367,
+        "y": 9586,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I come as an emissary from the people of Nardah.",
+        "Is there anything they can do to get their fountain working again?"
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "awusah",
+      "text": "Return to Awusah the Mayor in Nardah and tell him what the spirits said.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "Awusah the Mayor",
+        "x": 3443,
+        "y": 2914,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "genie",
+      "text": "Tie a rope to the crevice west of Nardah's general store and climb down with a lit light source. Talk to the genie, ask after the statue and agree to his deal.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Genie",
+        "x": 3371,
+        "y": 9320,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm after a statue that was thrown down here.",
+        "Maybe I can make a deal for it?",
+        "Ok I agree to the deal."
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "shoes",
+      "text": "Take the mayor's shoes from beside his door, leave his house and use a knife on them to cut out the sole.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          "Sole"
+        ]
+      },
+      "target": {
+        "name": "Shoes",
+        "x": 3439,
+        "y": 2913,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "expect": {
+        "has": [
+          "Sole"
+        ]
+      }
+    },
+    {
+      "id": "trade",
+      "text": "Climb down the crevice again and give the sole to the genie for the statuette.",
+      "when": {
+        "stage": 50,
+        "has": [
+          "Sole"
+        ]
+      },
+      "target": {
+        "name": "Genie",
+        "x": 3371,
+        "y": 9320,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "plinth",
+      "text": "Use the statuette on the empty plinth in Nardah's shrine.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "name": "Statuette Plinth",
+        "x": 3426,
+        "y": 2930,
+        "z": 0
+      },
+      "action": {
+        "use": "Statuette"
+      },
+      "items": [
+        {
+          "item": "Statuette",
+          "id": 6785
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+== Rewards ==
+* 2 quest points
+* 8,000 Prayer, 1,000 Thieving and 1,000 Magic experience
+* Nardah's fountain fills vessels, and praying at the Elidinis Statuette in the shrine restores Prayer and boosts Hitpoints
+* The Robe of Elidinis

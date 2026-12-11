@@ -1,0 +1,1150 @@
+{{Academy note|Rocking Out on this world: the quest's steps for people and for the quest_helper tool.}}
+
+<questhelper>
+{
+  "quest": "quest/rocking-out",
+  "name": "Rocking Out",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's RockingOut, RockingOutListeners and RockingOutDialogues (dialogue from Transcript:Rocking Out), with the RS quick guide's step order",
+  "requirements": {
+    "notes": "60 Agility, 63 Thieving, 66 Crafting, 69 Smithing. Two level 35 Customs Officers to kill unarmed (the prison takes everything). The marks can be collected in any order.",
+    "quests": [
+      "The Great Brain Robbery"
+    ],
+    "items": [
+      {
+        "item": "Fishbowl helmet",
+        "id": 7534
+      },
+      {
+        "item": "Diving apparatus",
+        "id": 7535
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552
+      },
+      {
+        "item": "Bronze wire",
+        "id": 1794,
+        "count": 2
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Charcoal",
+        "id": 973
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 30
+      },
+      {
+        "item": "Pirate bandana",
+        "id": 7112,
+        "worn": true,
+        "note": "any three pieces of pirate clothing"
+      },
+      {
+        "item": "Stripy pirate shirt",
+        "id": 7110,
+        "worn": true
+      },
+      {
+        "item": "Pirate leggings",
+        "id": 7116,
+        "worn": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Bill Teach in the Green Ghost inn, Port Phasmatys (or The Other Inn, Mos Le'Harmless). Speak about Rocking Out and accept.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/bill-teach",
+        "name": "Bill Teach",
+        "x": 3679,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Speak about Rocking Out.",
+        "Accept"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "notice",
+      "text": "In the Customs Office in south-east Rimmington, read the notices by the door: they name your own three ships. Yours: {attr:rocko:answer}.",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "rocko:notice": false,
+          "rocko:arrest": false
+        }
+      },
+      "target": {
+        "loc": "loc/notices",
+        "name": "Notices",
+        "x": 2961,
+        "y": 3199,
+        "z": 0
+      },
+      "action": {
+        "option": "Read"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:notice": true
+        }
+      }
+    },
+    {
+      "id": "arrest",
+      "text": "Wearing three pieces of pirate clothing, wake the Customs Sergeant and claim to be a pirate. If he asks about the customs ship ({attr:rocko:answer}): 'That's one of your ships!', then 'Yes, that's right, I served on her.' if he names the ship that got away, or 'Don't try and fool me...she sank.' if he names the sunk one. If he asks about the sunk ship: 'Is this a trick? That ship was sunk!' then 'Not likely, I served on that fine pirate vessel.'. If he asks about the ship that got away: 'Heard about it? I was there!'.",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "rocko:arrest": false
+        }
+      },
+      "target": {
+        "npc": "npc/customs-sergeant",
+        "name": "Customs Sergeant",
+        "x": 2966,
+        "y": 3194,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Chat"
+      },
+      "dialogue": [
+        "I'm a mighty pirate.",
+        "Heard about it? I was there!"
+      ],
+      "note": "Wrong answers only send you back to try again; his question changes each time. A script that cannot tell which ship he names answers \"Heard about it? I was there!\" every time: right one time in three.",
+      "expect": {
+        "attribute": {
+          "rocko:arrest": true
+        }
+      },
+      "items": [
+        {
+          "item": "Pirate bandana",
+          "id": 7112,
+          "worn": true
+        },
+        {
+          "item": "Stripy pirate shirt",
+          "id": 7110,
+          "worn": true
+        },
+        {
+          "item": "Pirate leggings",
+          "id": 7116,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "text": "Store everything you carry and wear (and dismiss any familiar) in the locker on the north side of the office, then talk to the sergeant again.",
+      "when": {
+        "stage": [
+          5,
+          40
+        ],
+        "attribute": {
+          "rocko:arrest": true
+        }
+      },
+      "target": {
+        "loc": "loc/locker-rimmington",
+        "name": "Locker",
+        "x": 2965,
+        "y": 3198,
+        "z": 0
+      },
+      "action": {
+        "option": "Store"
+      },
+      "clicks": [
+        {
+          "npc": "Customs Sergeant",
+          "x": 2966,
+          "y": 3194,
+          "z": 0,
+          "option": "Chat"
+        }
+      ]
+    },
+    {
+      "id": "cell_take_cup",
+      "text": "In the cell: pick up the tin cup on the floor.",
+      "target": {
+        "obj": "item/tin-cup",
+        "name": "Tin cup",
+        "x": 3033,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tin cup",
+            "id": 13319
+          }
+        ]
+      },
+      "when": {
+        "stage": 10,
+        "not": {
+          "has": [
+            {
+              "item": "Tin cup",
+              "id": 13319
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cell_cup",
+      "text": "In the cell: use the tin cup on the cell door three times until Harry throws stew at you (your top becomes the fishy prison top).",
+      "when": {
+        "stage": 10,
+        "not": {
+          "attribute": {
+            "rocko:cups": [
+              3,
+              99
+            ]
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/cell-door",
+        "name": "Door",
+        "x": 3033,
+        "y": 2986,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Tin cup"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:cups": [
+            3,
+            99
+          ]
+        }
+      }
+    },
+    {
+      "id": "pipes",
+      "text": "Tap the pipes on the east wall of the cell until the pipe comes loose.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Pipe",
+            "id": 13321
+          },
+          {
+            "item": "Accordion",
+            "id": 13324
+          },
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          },
+          {
+            "item": "Vacuum pump and gull",
+            "id": 13326
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pipes",
+        "name": "Pipes",
+        "x": 3034,
+        "y": 2987,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Tap"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:implements": false
+        }
+      }
+    },
+    {
+      "id": "implements",
+      "text": "Shout through the cell door for a quill, ink bottle and paper.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "rocko:implements": false
+        }
+      },
+      "target": {
+        "loc": "loc/cell-door",
+        "name": "Door",
+        "x": 3033,
+        "y": 2986,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Shout-through"
+      }
+    },
+    {
+      "id": "accordion",
+      "text": "Leave by the hole in the north wall and search the rubble for an accordion.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Accordion",
+            "id": 13322
+          },
+          {
+            "item": "Accordion",
+            "id": 13323
+          },
+          {
+            "item": "Accordion",
+            "id": 13324
+          },
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          },
+          {
+            "item": "Vacuum pump and gull",
+            "id": 13326
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/rubble",
+        "name": "Rubble",
+        "x": 3032,
+        "y": 2988,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "inky-paper",
+      "text": "Use the ink bottle on the paper: inky paper and an empty bottle.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Ink bottle",
+            "id": 13312
+          },
+          {
+            "item": "Paper",
+            "id": 13309
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          },
+          {
+            "item": "Vacuum pump and gull",
+            "id": 13326
+          }
+        ]
+      },
+      "action": {
+        "use": "Ink bottle (13312)",
+        "on": "Paper"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Inky paper",
+            "id": 13313
+          }
+        ]
+      }
+    },
+    {
+      "id": "smash",
+      "text": "Use the empty ink bottle on the sharp rock east of the hole.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Ink bottle",
+            "id": 13314
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          },
+          {
+            "item": "Vacuum pump and gull",
+            "id": 13326
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/sharp-rock",
+        "name": "Sharp rock",
+        "x": 3033,
+        "y": 2989,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Ink bottle (13314)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Smashed bottle",
+            "id": 13315
+          }
+        ]
+      }
+    },
+    {
+      "id": "holey",
+      "text": "Use the smashed bottle on the accordion.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Smashed bottle",
+            "id": 13315
+          },
+          {
+            "item": "Accordion",
+            "id": 13322
+          }
+        ]
+      },
+      "action": {
+        "use": "Smashed bottle",
+        "on": "Accordion (13322)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Accordion",
+            "id": 13323
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipe-in",
+      "text": "Use the pipe on the holey accordion.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Pipe",
+            "id": 13321
+          },
+          {
+            "item": "Accordion",
+            "id": 13323
+          }
+        ]
+      },
+      "action": {
+        "use": "Pipe",
+        "on": "Accordion (13323)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Accordion",
+            "id": 13324
+          }
+        ]
+      }
+    },
+    {
+      "id": "pump",
+      "text": "Use the inky paper on the accordion with the pipe in it: a vacuum pump.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Inky paper",
+            "id": 13313
+          },
+          {
+            "item": "Accordion",
+            "id": 13324
+          }
+        ]
+      },
+      "action": {
+        "use": "Inky paper",
+        "on": "Accordion (13324)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          }
+        ]
+      }
+    },
+    {
+      "id": "perch",
+      "text": "Use the fishy prison top on the perch rock east of the hole: a seagull lands on it.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          },
+          {
+            "item": "Fishy prison uniform top",
+            "id": 13318
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/perch-rock",
+        "name": "Perch rock",
+        "x": 3036,
+        "y": 2989,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fishy prison uniform top"
+      },
+      "expect": {
+        "lacks": [
+          {
+            "item": "Fishy prison uniform top",
+            "id": 13318
+          }
+        ]
+      }
+    },
+    {
+      "id": "gull",
+      "text": "Use the vacuum pump on the seagull on the perch rock.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Vacuum pump",
+            "id": 13325
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/perch-rock",
+        "name": "Perch rock",
+        "x": 3036,
+        "y": 2989,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Vacuum pump"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vacuum pump and gull",
+            "id": 13326
+          }
+        ]
+      }
+    },
+    {
+      "id": "ralph",
+      "text": "Use the vacuum pump and gull on the barred window: Young Ralph turns round and asks for the five captains' marks.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/barred-window",
+        "name": "Barred window",
+        "x": 3034,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "use": "Vacuum pump and gull"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "swim",
+      "text": "Dive off the pier on the island's east side to swim to Karamja (the prison's things stay behind). Bank: fishbowl helmet, diving apparatus, ghostspeak amulet, 2 bronze wire, a hammer, charcoal, pirate clothing, 30 coins.",
+      "when": {
+        "stage": 20,
+        "area": [
+          3008,
+          2944,
+          3071,
+          3007
+        ]
+      },
+      "target": {
+        "loc": "loc/pier",
+        "name": "Pier",
+        "x": 3051,
+        "y": 2979,
+        "z": 0
+      },
+      "action": {
+        "option": "Dive"
+      },
+      "dialogue": [
+        "Dive"
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:bill": 0
+        }
+      }
+    },
+    {
+      "id": "bill_mark",
+      "text": "Bill Teach: Speak about Rocking Out for his errand and a letter of introduction to Brass Hand Harry.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 0
+        }
+      },
+      "target": {
+        "npc": "npc/bill-teach",
+        "name": "Bill Teach",
+        "x": 3679,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Speak about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:bill": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 2,
+          "note": "the toll at Port Phasmatys' energy barrier"
+        }
+      ]
+    },
+    {
+      "id": "mufassah",
+      "text": "Climb to the upper floor of Harpoon Joe's on Mos Le'Harmless and swear into 50 Ships Mufassah's crew.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 1
+        }
+      },
+      "target": {
+        "npc": "npc/50-ships-mufassah",
+        "name": "50 Ships Mufassah",
+        "x": 3666,
+        "y": 2992,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes! Where do I sign up?"
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:bill": 2
+        }
+      }
+    },
+    {
+      "id": "dive",
+      "text": "Wearing the fishbowl helmet, diving apparatus and ghostspeak amulet, hands empty and under 28 kg, take the ghost captain's boat from Port Phasmatys to Dragontooth Island and dive at the chain in its north-east.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/chain",
+        "name": "Chain",
+        "x": 3818,
+        "y": 3571,
+        "z": 0
+      },
+      "action": {
+        "option": "Dive"
+      }
+    },
+    {
+      "id": "wreck",
+      "text": "Underwater: catch the Karamthulhu (it carries a key), climb the wreck's stairs and open and search the chest for a crowbar, then climb down the ladder to the lower deck and dig the mess in the west until the idol shows; take it. Climb the anchor to surface.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/karamthulhu",
+        "name": "Karamthulhu",
+        "x": 3800,
+        "y": 9941,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Catch"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ]
+      }
+    },
+    {
+      "id": "idol",
+      "text": "Give Bill Teach the idol for his mark.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bill-teach",
+        "name": "Bill Teach",
+        "x": 3679,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Speak about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:harry": 0
+        }
+      }
+    },
+    {
+      "id": "harry",
+      "text": "Give Brass Hand Harry the letter of introduction: he gives five broken hands. Take each apart, then with a hammer and 2 bronze wire use one piece on another and fit the five pieces onto the silhouette (turn the brace over).",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:harry": 0
+        }
+      },
+      "target": {
+        "npc": "npc/brass-hand-harry",
+        "name": "Brass Hand Harry",
+        "x": 3668,
+        "y": 2995,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:harry": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "harry_mark",
+      "text": "Show Harry the brass hand for his ink pad and paper; use the ink pad on the hand, the inky hand on the paper, and show him the mark.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:harry": [
+            1,
+            2
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/brass-hand-harry",
+        "name": "Brass Hand Harry",
+        "x": 3668,
+        "y": 2995,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:braindeath": 0
+        }
+      }
+    },
+    {
+      "id": "braindeath",
+      "text": "Take Pirate Pete's boat to Braindeath Island and talk to Captain Braindeath about Rocking Out: five disguises.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:braindeath": 0
+        }
+      },
+      "target": {
+        "npc": "npc/captain-braindeath",
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:braindeath": [
+            1,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "barman",
+      "text": "In the Rusty Anchor, Port Sarim: ask the barman about 'rum', buy him five rounds ('I'll have a drink... and you have one too!', 4 coins each), then wear each disguise in turn and ask about 'rum'; finally ask with no disguise for his order.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:braindeath": [
+            1,
+            3
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/bartender",
+        "name": "Bartender",
+        "x": 3045,
+        "y": 3256,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about 'rum'.",
+        "I'll have a drink... and you have one too!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Order",
+            "id": 13401
+          }
+        ]
+      }
+    },
+    {
+      "id": "order",
+      "text": "Give Captain Braindeath the order for his mark.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Order",
+            "id": 13401
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/captain-braindeath",
+        "name": "Captain Braindeath",
+        "x": 2144,
+        "y": 5109,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:frank": 0
+        }
+      }
+    },
+    {
+      "id": "frank",
+      "text": "Talk to Redbeard Frank on Port Sarim's dock about Rocking Out.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:frank": 0
+        }
+      },
+      "target": {
+        "npc": "npc/redbeard-frank",
+        "name": "Redbeard Frank",
+        "x": 3053,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Speak about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:frank": 1
+        }
+      }
+    },
+    {
+      "id": "tranquility",
+      "text": "Ask Brother Tranquility (on Harmony, or by the Mos Le'Harmless docks) for a letter for Frank, and give it to Frank.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:frank": 1
+        }
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3787,
+        "y": 2824,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the letter for Frank."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:frank": 2
+        }
+      }
+    },
+    {
+      "id": "donnie",
+      "text": "Wearing three pieces of pirate clothing, ask Captain Donnie below the brewery for the orders; use charcoal on 50% Luke for a rubbing of the copy on his leg; give Frank the rubbing for his mark.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:frank": 2
+        }
+      },
+      "target": {
+        "npc": "npc/captain-donnie",
+        "name": "Captain Donnie",
+        "x": 2150,
+        "y": 5078,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:izzy": 0
+        }
+      }
+    },
+    {
+      "id": "izzy",
+      "text": "Talk to Cap'n Izzy No-Beard at the Brimhaven Agility Arena about Rocking Out.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:izzy": 0
+        }
+      },
+      "target": {
+        "npc": "npc/capn-izzy-no-beard",
+        "name": "Cap'n Izzy No-Beard",
+        "x": 2807,
+        "y": 3191,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Rocking Out."
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:izzy": 1
+        }
+      }
+    },
+    {
+      "id": "wanda",
+      "text": "Get arrested again (store everything, talk to the sergeant). In the cell, search the bed for lockpicks and use them on the door; kill a Customs Officer for the hat, shirt and trousers and wear them; climb to the top floor, open the evidence door, take Wanda the Fish's file from the northern cabinet of the second row from the west (3029,2982), and give it to the Locker Officer for the brooch. Dive off the pier and give Izzy the brooch.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:izzy": 1
+        }
+      },
+      "target": {
+        "loc": "loc/cabinet",
+        "name": "Cabinet",
+        "x": 3029,
+        "y": 2982,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "Yes. Wanda the Fish."
+      ]
+    },
+    {
+      "id": "folder",
+      "text": "With all five marks, talk to the Customs Sergeant for a folder; use a mark on it and give it back; store everything and talk to him again.",
+      "when": {
+        "stage": [
+          20,
+          40
+        ]
+      },
+      "target": {
+        "npc": "npc/customs-sergeant",
+        "name": "Customs Sergeant",
+        "x": 2966,
+        "y": 3194,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Chat"
+      },
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finale",
+      "text": "Back in the cell: lockpicks from the bed, out of the door, a customs uniform from an officer, then ask the Locker Officer on the top floor for your file. Open the cell door from outside to get back in and shout through the barred window to Ralph.",
+      "when": {
+        "stage": [
+          50,
+          60
+        ]
+      },
+      "target": {
+        "loc": "loc/barred-window",
+        "name": "Barred window",
+        "x": 3034,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "option": "Shout-through"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

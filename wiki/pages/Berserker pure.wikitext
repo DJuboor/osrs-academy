@@ -1,0 +1,28 @@
+{{Academy note|A melee account with exactly 45 Defence (for the Berserker helm) and enough Prayer for the protection prayers. On this world quest rewards are paid {{World|quest_xp_paid}}, and Dragon Slayer, the Fremennik Trials and one 2,000 Defence quest add up to exactly 45 Defence, with no Defence trained in combat. Players fight each other in the Wilderness by combat level and in the PvP minigames (see [[Player killing]]).}}
+A '''Berserker pure''' ("zerker") is a [[Pure|pure]] that trades some of the low [[combat level]] of a [[1 Defence pure]] for armour and prayers. It stops Defence at 45, the level the [[Berserker helm]] needs, and trains Prayer for [[Protect from Melee]] and [[Smite]].
+
+== Why 45 Defence ==
+45 Defence opens the 45-Defence helms (Berserker, warrior, archer and farseer), and on the way it passes 40, which opens rune armour, the rune defender (with 40 Attack) and the Fighter torso. It stops short of the 50 needed for granite legs and the 55 for the Helm of Neitiznot. Compared with a 1 Defence pure, those 44 levels cost 11 combat levels (a quarter each).
+
+== Target stats ==
+{| class="wikitable"
+! Skill !! Target !! Note
+|-
+| Defence || 45 exactly || 22,767 experience on this world's curve. The quests below can supply it all; otherwise train the Defensive style and stop.
+|-
+| Prayer || 43 to 52 || 43 for Protect from Melee; 52 for Smite. [[Priest in Peril]] gives Prayer 12; the rest comes from bones.
+|-
+| Attack || 60 to 75 || Weapons by Attack level (60 for dragon weapons, 75 for a godsword).
+|-
+| Strength || as high as you can || All your damage.
+|}
+With 75 Attack, 99 Strength, 45 Defence, 99 Hitpoints and 52 Prayer you are combat level 99: 0.25 × (45 + 99 + 26) = 42.5, plus 0.325 × (75 + 99) = 56.55, rounded down. With 60 Attack, 90 Strength, 85 Hitpoints and 43 Prayer it is 86.
+
+== Quests on this world ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}} (see [[Pure#Quests]]).
+* '''Defence by quests:''' [[Dragon Slayer]] (18,650 Defence, level {{World|quest_level|18650}} from 1, and the rune platebody) plus [[The Fremennik Trials]] (2,812) is Defence {{World|quest_level|21462}}; add one of [[What Lies Below]] or [[Nature Spirit]] (2,000 each) for 23,462 experience, Defence {{World|quest_level|23462}}, and the account never needs the Defensive style. A fourth Defence quest ([[Heroes' Quest]], 3,075, or the other 2,000) takes it to {{World|quest_level|25462}} or more.
+* '''[[The Fremennik Trials]]''' is needed anyway: the engine will not let you wear the Berserker helm (or the warrior and archer helms) without it.
+* '''[[Priest in Peril]]''' gives 1,406 Prayer, Prayer 12 from level 1, and opens [[Desert Treasure]], [[Haunted Mine]] and [[Animal Magnetism]]. Prayer 43 and 52 come from bones (see [[Prayer training]]).
+* '''Attack and Strength quests''' are all safe: [[Waterfall Quest]] ({{World|quest_level|13750}} each from level 1), [[Fight Arena]], [[Tree Gnome Village]], [[The Grand Tree]], [[Haunted Mine]] (Strength 44 from 1). See the table on [[Pure#Quests]].
+
+[[Category:Academy pages]]

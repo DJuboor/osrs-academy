@@ -1,0 +1,911 @@
+{{Academy note|A step guide for this world, written from its quest code (Veliaf's errand, Burgh de Rott's gate, cellar, store, bank and furnace, Gadderanks, Ivan's escort, Drezel's library, Ivandis's tomb and the rod) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/in-aid-of-the-myreque",
+  "name": "In Aid of the Myreque",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's InAidOfTheMyreque, InAidListeners, InAidDialogues and InAidFights (the OSRS quest helper's steps and the OSRS transcript's dialogue), with places from the knowledge store and the cache",
+  "requirements": {
+    "notes": "Fights: Gadderanks (level 35) with two level 54 vampyre juvinates, then two level 75 or four level 50 juvinates beside Ivan. Juvinates are hurt only by silver weapons. Burgh de Rott has no bank until you repair it: carry the cellar and store materials in.",
+    "quests": [
+      "In Search of the Myreque"
+    ],
+    "skills": {
+      "Crafting": 25,
+      "Mining": 15,
+      "Magic": 7
+    },
+    "items": [
+      {
+        "item": "Salmon",
+        "id": 329,
+        "note": "any food, for the chest"
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "count": 5,
+        "note": "one works, slowly"
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 11
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 44,
+        "note": "any nails"
+      },
+      {
+        "item": "Swamp paste",
+        "id": 1941
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "count": 10
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "count": 4
+      },
+      {
+        "item": "Raw mackerel",
+        "id": 353,
+        "count": 10,
+        "note": "or 10 snails: Aurel says which"
+      },
+      {
+        "item": "Steel bar",
+        "id": 2353,
+        "count": 2
+      },
+      {
+        "item": "Coal",
+        "id": 453
+      },
+      {
+        "item": "Silver sickle",
+        "id": 2961,
+        "consumed": false,
+        "worn": true,
+        "note": "or another silver weapon"
+      },
+      {
+        "item": "Soft clay",
+        "id": 1761
+      },
+      {
+        "item": "Silver bar",
+        "id": 2355
+      },
+      {
+        "item": "Mithril bar",
+        "id": 2359
+      },
+      {
+        "item": "Sapphire",
+        "id": 1607
+      },
+      {
+        "item": "Cosmic rune",
+        "id": 564
+      },
+      {
+        "item": "Water rune",
+        "id": 555
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "consumed": false
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Steel med helm",
+        "id": 1141
+      },
+      {
+        "item": "Steel chainbody",
+        "id": 1105
+      },
+      {
+        "item": "Steel platelegs",
+        "id": 1069
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Veliaf Hurtz in the Myreque hideout in the Hollows (trapdoor behind the Hair of the Dog in Canifis, then the wall south of the ladder and the cave on the tunnel's east side). Agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Go to Burgh de Rott, south of Mort'ton, and use any food on the open chest outside its gate.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "loc": "loc/open-chest-burgh-de-rott",
+        "name": "Open chest",
+        "x": 3483,
+        "y": 3246,
+        "z": 0
+      },
+      "action": {
+        "use": "Salmon"
+      },
+      "note": "Any food with an Eat option works. Opening the gate before this only gets Florin shouting.",
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "ask",
+      "text": "Open the gate, go in and ask any townsperson (Razvan stands by the inn) about 'out of the way' places. This step can be skipped.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/razvan",
+        "name": "Razvan",
+        "x": 3492,
+        "y": 3235,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are there any 'out of the way' places here?"
+      ]
+    },
+    {
+      "id": "trapdoor-rubble",
+      "text": "Use a pickaxe on the rubble in the inn, south of Razvan (climb the broken wall or use the door). Needs 15 Mining.",
+      "when": {
+        "stage": [
+          8,
+          12
+        ]
+      },
+      "target": {
+        "loc": "loc/rubble",
+        "name": "Rubble",
+        "x": 3490,
+        "y": 3232,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bronze pickaxe"
+      },
+      "expect": {
+        "stage": 16
+      },
+      "note": "The rubble lies over the trapdoor at 3490,3232."
+    },
+    {
+      "id": "trapdoor",
+      "text": "Open the trapdoor in the inn and climb down.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 3490,
+        "y": 3232,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open it, then Climb-down.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "cellar",
+      "text": "In the cellar: Mine a heap of rubble (each gives three loads), use a spade on the pile it leaves with a bucket in your pack, and repeat until fifteen loads are out. A bucket holds three loads: empty full buckets on the Rubble Pile outside the inn (3489,3227). The camera turns to a plaque when the last load is out.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "loc": "loc/rubble",
+        "name": "Rubble",
+        "x": 3492,
+        "y": 9627,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "note": "Buckets cannot be emptied in the cellar or in the town; only on the rubble pile.",
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "aurel",
+      "text": "Talk to Aurel in the general store in the north-east and offer to help fix up the town.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "npc": "npc/aurel",
+        "name": "Aurel",
+        "x": 3517,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to help fix up the town."
+      ],
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "roof",
+      "text": "Climb the ladder on the store's south wall and Search the broken roof with a hammer, 3 planks and 12 nails.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3513,
+        "y": 3238,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "note": "The Broken Roof is at 3515,3240 on the roof.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "store-wall",
+      "text": "Climb back down and Search the damaged wall just east of the ladder, with a hammer, 3 planks and 12 nails.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/damaged-wall",
+        "name": "Damaged wall",
+        "x": 3517,
+        "y": 3238,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "stock",
+      "text": "Ask Aurel what to do now: he gives a crate and asks for 10 bronze axes, 3 tinderboxes and 10 raw mackerel or 10 snails (his choice; Search the crate to see).",
+      "when": {
+        "stage": 32
+      },
+      "target": {
+        "npc": "npc/aurel",
+        "name": "Aurel",
+        "x": 3517,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 33
+      }
+    },
+    {
+      "id": "fill-crate",
+      "text": "Use 10 bronze axes, 3 tinderboxes and the 10 mackerel or snails on the crate, then talk to Aurel with it.",
+      "when": {
+        "stage": 33
+      },
+      "target": {
+        "npc": "npc/aurel",
+        "name": "Aurel",
+        "x": 3517,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Use each item on the crate and choose 'Yes, I'll fill the crate.' Unnoted items only.",
+      "expect": {
+        "stage": 34
+      }
+    },
+    {
+      "id": "booth",
+      "text": "Search the broken bank booth in the bank in the south-west, with a hammer, swamp paste, 2 planks and 8 nails.",
+      "when": {
+        "stage": 34
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank Booth",
+        "x": 3494,
+        "y": 3211,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 36
+      }
+    },
+    {
+      "id": "bank-wall",
+      "text": "Search the damaged wall on the bank's west side, with a hammer, 3 planks and 12 nails.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "loc": "loc/damaged-wall",
+        "name": "Damaged wall",
+        "x": 3491,
+        "y": 3211,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 38
+      }
+    },
+    {
+      "id": "cornelius",
+      "text": "Ask Cornelius, by the bank, what to do now: he takes the banker's job. The booth then works.",
+      "when": {
+        "stage": 38
+      },
+      "target": {
+        "npc": "npc/cornelius",
+        "name": "Cornelius",
+        "x": 3496,
+        "y": 3212,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "razvan",
+      "text": "Ask Razvan (or any townsperson) what to do now: the furnace.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/razvan",
+        "name": "Razvan",
+        "x": 3492,
+        "y": 3235,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ]
+    },
+    {
+      "id": "furnace",
+      "text": "Search the broken furnace in the south-east with a hammer and 2 steel bars.",
+      "when": {
+        "stage": [
+          40,
+          41
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3527,
+        "y": 3209,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "coal",
+      "text": "Search the repaired furnace with coal.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3527,
+        "y": 3209,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 44
+      }
+    },
+    {
+      "id": "light",
+      "text": "Search the furnace again with a tinderbox to light it. A scene at Castle Drakan follows.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3527,
+        "y": 3209,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": [
+          46,
+          100
+        ]
+      }
+    },
+    {
+      "id": "tithe",
+      "text": "Wield a silver weapon and go to the general store. Talk to Gadderanks, a Vampyre Juvinate and Wiskit: after the third, Gadderanks and two level 54 juvinates attack. Kill all three (Veliaf helps after the first juvinate), without leaving the store. Then talk to Gadderanks on the floor.",
+      "when": {
+        "stage": [
+          46,
+          55
+        ]
+      },
+      "target": {
+        "npc": "npc/gadderanks",
+        "name": "Gadderanks",
+        "x": 3514,
+        "y": 3241,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Juvinates take damage only from silver: Silverlight, Darklight, a silver sickle, Wolfbane, the blessed axe. Leaving the store resets the fight.",
+      "expect": {
+        "stage": 56
+      }
+    },
+    {
+      "id": "veliaf-store",
+      "text": "Talk to Veliaf in the general store.",
+      "when": {
+        "stage": 56
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3515,
+        "y": 3242,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 57
+      }
+    },
+    {
+      "id": "hideout",
+      "text": "Return to the hideout in the Hollows and talk to Veliaf.",
+      "when": {
+        "stage": 57
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 58
+      }
+    },
+    {
+      "id": "polmafi",
+      "text": "Tell Polmafi (or Radigad) in the hideout that it is time to leave.",
+      "when": {
+        "stage": 58
+      },
+      "target": {
+        "npc": "npc/polmafi-ferdygris",
+        "name": "Polmafi Ferdygris",
+        "x": 3513,
+        "y": 9838,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "ivan",
+      "text": "Bank any follower. Optionally use a steel med helm, steel chainbody, steel platelegs, a silver sickle and up to 15 salmon, stew, cooked snails or cooked slimy eel on Ivan. Then talk to him and pick a route: the short one has two level 75 juvinates, the long one four level 50. Kill them all while Ivan lives; if he leaves, take the Exit path and try again.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/ivan-strom",
+        "name": "Ivan Strom",
+        "x": 3512,
+        "y": 9842,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Route 1: the short route through Canifis."
+      ],
+      "expect": {
+        "stage": [
+          63,
+          100
+        ]
+      }
+    },
+    {
+      "id": "drezel",
+      "text": "Go down the trapdoor west of Paterdomus and talk to Drezel beyond the holy barrier. Press him until he gives the library key.",
+      "when": {
+        "stage": [
+          63,
+          69
+        ]
+      },
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Veliaf told me about Ivandis.",
+        "Is there somewhere that I might get more information on Ivandis?",
+        "The lives of those pitiful few left in Morytania could rest on this!"
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "keyhole",
+      "text": "Search the keyhole in the wall just east of Drezel and insert the key.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "loc": "loc/keyhole",
+        "name": "Keyhole",
+        "x": 3443,
+        "y": 9898,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 72
+      }
+    },
+    {
+      "id": "book",
+      "text": "Climb down the trapdoor that appeared (3441,9899), Search the bookcase at the library's west end for The Sleeping Seven, and Read it.",
+      "when": {
+        "stage": 72
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3407,
+        "y": 9866,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The other bookcase holds Histories of the Hallowland and Modern Day Morytania.",
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "boards",
+      "text": "In the tunnel outside the old hideout in the Hollows, use a hammer on the wooden boards.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "loc": "loc/wooden-boards",
+        "name": "Wooden boards",
+        "x": 3484,
+        "y": 9832,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Hammer"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 76
+      }
+    },
+    {
+      "id": "mould",
+      "text": "Enter the cave and use soft clay on the tomb.",
+      "when": {
+        "stage": 76
+      },
+      "target": {
+        "loc": "loc/tomb",
+        "name": "Tomb",
+        "x": 3481,
+        "y": 9808,
+        "z": 2
+      },
+      "action": {
+        "use": "Soft clay"
+      },
+      "expect": {
+        "stage": 78
+      }
+    },
+    {
+      "id": "cast",
+      "text": "At any furnace, use a silver bar on it and pick the Silvthrill rod, with the rod mould, a mithril bar and a sapphire in your pack. Needs 25 Crafting.",
+      "when": {
+        "stage": 78
+      },
+      "note": "Burgh de Rott's furnace works now.",
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 3527,
+        "y": 3209,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Silver bar"
+      },
+      "clicks": [
+        {
+          "interface": 438,
+          "component": 52
+        }
+      ],
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        },
+        {
+          "item": "Mithril bar",
+          "id": 2359
+        },
+        {
+          "item": "Sapphire",
+          "id": 1607
+        },
+        {
+          "item": "Rod clay mould",
+          "id": 7649,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "enchant",
+      "text": "Cast Lvl-1 Enchant (normal spellbook: 1 water, 1 cosmic) on the silvthrill rod.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "obj": "item/silvthrill-rod-look-at-drop",
+        "name": "Silvthrill rod",
+        "spawned": true
+      },
+      "action": {
+        "spell": "Lvl-1 Enchant"
+      },
+      "items": [
+        {
+          "item": "Silvthrill rod",
+          "id": 7637
+        },
+        {
+          "item": "Water rune",
+          "id": 555
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564
+        }
+      ],
+      "expect": {
+        "stage": 82
+      }
+    },
+    {
+      "id": "bless",
+      "text": "Use the enchanted rod on the well under Paterdomus, in the room beside Drezel, with a rope in your pack.",
+      "when": {
+        "stage": 82
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 3423,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "use": "Silvthrill rod"
+      },
+      "expect": {
+        "stage": 84
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Take the Rod of Ivandis, unwielded, to Veliaf in the cellar of Burgh de Rott's inn.",
+      "when": {
+        "stage": 84
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

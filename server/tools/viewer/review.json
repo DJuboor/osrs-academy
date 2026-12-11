@@ -1,0 +1,83 @@
+[
+ {
+  "id": "tier90-set",
+  "set": "tier90",
+  "why": "Drew blank in the Artifact frame: the first look at the tier-90 gear in 3D",
+  "commit": "a8221ffaf"
+ },
+ {
+  "id": "kalphite-king-set",
+  "set": "kalphite-king",
+  "why": "Drew blank in the Artifact frame: the King, the marauders, the Six, their effects and the portal",
+  "commit": "a05cab574"
+ },
+ {
+  "id": "soulwars-set",
+  "set": "soulwars",
+  "why": "Drew blank in the Artifact frame: Soul Wars' NPCs and objs from 575",
+  "commit": "ede9eae8b"
+ },
+ {
+  "id": "frozen-floors-set",
+  "set": "frozen-floors",
+  "why": "Drew blank in the Artifact frame: the Frozen floors' monsters, bosses and effects",
+  "commit": "2de6b8589"
+ },
+ {
+  "id": "master-cape-set",
+  "set": "master-cape",
+  "why": "Drew blank in the Artifact frame: the Dungeoneering master cape from 634",
+  "commit": "33a771318"
+ },
+ {
+  "id": "korasi-set",
+  "set": "korasi",
+  "why": "Drew blank in the Artifact frame: Korasi's sword and Disrupt from 634",
+  "commit": "0ae7cfb6a"
+ },
+ {
+  "id": "living-rock-caverns-set",
+  "set": "living-rock-caverns",
+  "why": "Drew blank in the Artifact frame: the Living Rock Caverns' NPCs, locs and items",
+  "commit": "bffba7fc6"
+ },
+ {
+  "id": "strykewyrms-set",
+  "set": "strykewyrms",
+  "why": "Drew blank in the Artifact frame: the strykewyrms and the full slayer helmet from 601",
+  "commit": "c4b0ae9a2"
+ },
+ {
+  "id": "polypore-set-32d941c95",
+  "set": "polypore",
+  "why": "The Polypore Dungeon from 699: the seven creatures beside their neem-oiled twins, the fungal, grifolic and ganodermic armour with the polypore staff's cast, and the items",
+  "commit": "32d941c95"
+ },
+ {
+  "id": "zarosian-altar-after-370733c43",
+  "set": "zarosian-altar",
+  "asset": "after",
+  "anim": "flames",
+  "why": "The chapel's Zarosian altar (#146): turned 45, larger, black-purple and silver, violet flames; 'before' beside it",
+  "commit": "370733c43"
+ },
+ {
+  "id": "warped-floors-brute_(warped)-8667769ce",
+  "set": "warped-floors",
+  "asset": "brute_(warped)",
+  "why": "Warped brute: 634's own swing, block, death and stand on its 634 skeleton (601's were on another rig, attack and block swapped)",
+  "commit": "8667769ce"
+ },
+ {
+  "id": "daemonheim-set-8667769ce",
+  "set": "daemonheim",
+  "why": "Daemonheim's shipmasters, warrior, banker and Rewards trader stand with 601's own stands (they stood in their bare pose)",
+  "commit": "8667769ce"
+ },
+ {
+  "id": "court-cases-set-91ff8a5b3",
+  "set": "court-cases",
+  "why": "Court Cases from 634: its 33 people (the judge and jury are 634's own near-empty models, as the court draws them), the crime scenes' locs and the court items; 634's frames now in 530's units, so the people stand and walk instead of splaying",
+  "commit": "91ff8a5b3"
+ }
+]

@@ -1,0 +1,1240 @@
+{{Academy note|A step guide for this world, written from its quest code (Brother Tranquility, the flooded tunnel, the prayer book, Dr Fenkenstrain's crate of wooden cats, the ship's gunpowder, the sorebones and Mi-Gor's Barrelchest) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-great-brain-robbery",
+  "name": "The Great Brain Robbery",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's GreatBrainRobbery, its listeners, scenes and dialogues (the OSRS transcript word for word), with the step order of the OSRS quest helper",
+  "requirements": {
+    "notes": "Stages here are half the quest's config value. Harmony is reached only through Brother Tranquility. Keep the diving gear on outside the windmill from the moment the gas is out.",
+    "quests": [
+      "Creature of Fenkenstrain",
+      "Cabin Fever",
+      "Recipe for Disaster"
+    ],
+    "skills": {
+      "Crafting": 16,
+      "Construction": 30,
+      "Prayer": 50
+    },
+    "items": [
+      {
+        "item": "Fishbowl helmet",
+        "id": 7534,
+        "worn": true
+      },
+      {
+        "item": "Diving apparatus",
+        "id": 7535,
+        "worn": true
+      },
+      {
+        "item": "Holy symbol",
+        "id": 1718,
+        "worn": true
+      },
+      {
+        "item": "Ring of charos",
+        "id": 4202,
+        "worn": true
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 8
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 45,
+        "note": "any nails: ten for the stairs, more as some bend"
+      },
+      {
+        "item": "Wooden cat",
+        "id": 10891,
+        "count": 10
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 10,
+        "note": "the Port Phasmatys barrier takes 2 each way through"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434
+      },
+      {
+        "item": "Ectophial",
+        "id": 4251
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Brother Tranquility by the docks of Mos Le'Harmless (charter ship, or Bill Teach from Port Phasmatys) and agree to help: he teleports you to Harmony.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3681,
+        "y": 2963,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "statue",
+      "text": "Wear your fishbowl helmet and diving apparatus and Pull the Saradomin statue in the garden north-east of the windmill. Bring a hammer, 4 planks and at least 10 nails; leave any follower in the bank.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "3401": 0
+        },
+        "area": [
+          3771,
+          2813,
+          3840,
+          2881
+        ]
+      },
+      "target": {
+        "name": "Statue",
+        "x": 3795,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "3401": 2
+        }
+      }
+    },
+    {
+      "id": "hole",
+      "text": "Climb down the hole under the statue.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "3401": 2
+        },
+        "area": [
+          3771,
+          2813,
+          3840,
+          2881
+        ],
+        "not": {
+          "area": [
+            3817,
+            2842,
+            3821,
+            2846,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 3795,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          3782,
+          9250,
+          3795,
+          9259,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dive",
+      "text": "Descend the stairs into the flooded tunnel, wearing the diving gear.",
+      "when": {
+        "stage": 5,
+        "area": [
+          3782,
+          9250,
+          3795,
+          9259,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 3788,
+        "y": 9254,
+        "z": 0
+      },
+      "action": {
+        "option": "Descend"
+      },
+      "expect": {
+        "varbit": {
+          "3385": 0
+        },
+        "area": [
+          3777,
+          9242,
+          3835,
+          9267,
+          1
+        ]
+      }
+    },
+    {
+      "id": "repair",
+      "text": "Swim east past the zombie pirates and Repair the broken stairs at the far end (hammer, 10 nails, 4 planks; some nails bend).",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "3385": 0
+        },
+        "area": [
+          3777,
+          9242,
+          3835,
+          9267,
+          1
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 3829,
+        "y": 9254,
+        "z": 1
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "expect": {
+        "varbit": {
+          "3385": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 30,
+          "note": "ten go in; some bend on the way"
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "climb_steps",
+      "text": "Climb the repaired stairs.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "3385": 1
+        },
+        "area": [
+          3777,
+          9242,
+          3835,
+          9267,
+          1
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 3829,
+        "y": 9254,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "area": [
+          3822,
+          9251,
+          3833,
+          9258,
+          0
+        ]
+      }
+    },
+    {
+      "id": "secret_ladder",
+      "text": "Climb the ladder up into the monastery's secret room.",
+      "when": {
+        "stage": 5,
+        "area": [
+          3822,
+          9251,
+          3833,
+          9258,
+          0
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3831,
+        "y": 9254,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "area": [
+          3817,
+          2842,
+          3821,
+          2846,
+          0
+        ]
+      }
+    },
+    {
+      "id": "peep",
+      "text": "Peer through the peephole in the secret room's west wall and listen to Mi-Gor.",
+      "when": {
+        "stage": 5,
+        "area": [
+          3817,
+          2842,
+          3821,
+          2846,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/peephole",
+        "name": "Peephole",
+        "x": 3817,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Peer-through"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "report",
+      "text": "Go back the way you came (ladder, water, stairs, ladder) and tell Brother Tranquility in the windmill what you heard.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3787,
+        "y": 2824,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "book",
+      "text": "Search the south-west bookcase of the Edgeville Monastery for the abbot's prayer book.",
+      "when": {
+        "stage": 15,
+        "lacks": [
+          {
+            "item": "Prayer book",
+            "id": 10890
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3049,
+        "y": 3483,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Prayer book",
+            "id": 10890
+          }
+        ],
+        "varbit": {
+          "3386": 0
+        }
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the prayer book.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Prayer book",
+            "id": 10890
+          }
+        ],
+        "varbit": {
+          "3386": 0
+        }
+      },
+      "action": {
+        "option": "Read",
+        "item": "Prayer book"
+      },
+      "note": "Read it from the inventory.",
+      "items": [
+        {
+          "item": "Prayer book",
+          "id": 10890
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3386": 1
+        }
+      }
+    },
+    {
+      "id": "back",
+      "text": "Take the book and a holy symbol to Brother Tranquility on Mos Le'Harmless; he takes you back to Harmony.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Prayer book",
+            "id": 10890
+          }
+        ],
+        "varbit": {
+          "3386": 1
+        }
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3681,
+        "y": 2963,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      },
+      "route": [
+        {
+          "text": "Go to Port Phasmatys, where Bill Teach sails to Mos Le'Harmless.",
+          "target": {
+            "name": "Port Phasmatys",
+            "x": 3703,
+            "y": 3487,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3650,
+                  3450,
+                  3720,
+                  3520,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3640,
+                  2920,
+                  3860,
+                  3080,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "recite-symbol",
+      "text": "Wear the holy symbol.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "worn": [
+            {
+              "item": "Holy symbol",
+              "id": 1718
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Holy symbol"
+      },
+      "items": [
+        {
+          "item": "Holy symbol",
+          "id": 1718
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Holy symbol",
+            "id": 1718
+          }
+        ]
+      }
+    },
+    {
+      "id": "recite",
+      "text": "Inside the windmill, with the holy symbol worn, use Recite-prayer on the prayer book. Outside the windmill the gas knocks you out unless you wear the diving gear.",
+      "when": {
+        "stage": 20
+      },
+      "action": {
+        "option": "Recite-prayer",
+        "item": "Prayer book"
+      },
+      "items": [
+        {
+          "item": "Prayer book",
+          "id": 10890
+        },
+        {
+          "item": "Holy symbol",
+          "id": 1718,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "warded",
+      "text": "Talk to Brother Tranquility again.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3787,
+        "y": 2824,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "fenk",
+      "text": "Climb to the top of Fenkenstrain's Castle (the ladder in the middle of the first floor) and talk to Dr Fenkenstrain.",
+      "when": {
+        "stage": 30,
+        "any": [
+          {
+            "varbit": {
+              "3388": 0
+            }
+          },
+          {
+            "varbit": {
+              "3388": 1
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/dr-fenkenstrain",
+        "name": "Dr Fenkenstrain",
+        "x": 3549,
+        "y": 3555,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "3388": 2
+        }
+      }
+    },
+    {
+      "id": "rufus",
+      "text": "Wear the Ring of Charos and talk to Rufus in the Canifis meat shop about the meat shipment. Have two free inventory spaces.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3388": 2
+        }
+      },
+      "target": {
+        "npc": "npc/rufus",
+        "name": "Rufus",
+        "x": 3508,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the meat shipment"
+      ],
+      "expect": {
+        "varbit": {
+          "3388": 3,
+          "3390": 1
+        }
+      }
+    },
+    {
+      "id": "cats",
+      "text": "Make 10 wooden cats on a clockmaker's bench in any player-owned house workshop (a plank and a fur each, Crafting 16), or buy them.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3388": 3,
+          "3390": 1
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Wooden cat",
+              "id": 10891,
+              "count": 10
+            }
+          ]
+        }
+      },
+      "note": "Then bring the cats, 6 crate parts, 4 planks, a hammer, about 50 nails, the wolf whistle and the Ring of Charos to Fenkenstrain's tower.",
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Wooden cat",
+          "id": 10891,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Wooden cat",
+            "id": 10891,
+            "count": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "build",
+      "text": "Build the crate next to Dr Fenkenstrain (hammer, 20 nails, the 6 crate parts).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 1
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3550,
+        "y": 3554,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Build"
+      },
+      "expect": {
+        "varbit": {
+          "3390": 2
+        }
+      }
+    },
+    {
+      "id": "bottom",
+      "text": "Add a false bottom to the crate (hammer, 8 nails, 4 planks).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 2
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3550,
+        "y": 3554,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Add-bottom"
+      },
+      "expect": {
+        "varbit": {
+          "3390": 3
+        }
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Fill the crate with the 10 wooden cats.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 3
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3550,
+        "y": 3554,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Fill"
+      },
+      "expect": {
+        "varbit": {
+          "3390": 4
+        }
+      }
+    },
+    {
+      "id": "whistle-helmet",
+      "text": "Take off the fishbowl helmet.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 4
+        },
+        "worn": [
+          {
+            "item": "Fishbowl helmet",
+            "id": 7534
+          }
+        ]
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Fishbowl helmet"
+      },
+      "expect": {
+        "not": {
+          "worn": [
+            {
+              "item": "Fishbowl helmet",
+              "id": 7534
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "whistle-ring",
+      "text": "Wear the Ring of Charos.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 4
+        },
+        "not": {
+          "worn": [
+            {
+              "item": "Ring of charos",
+              "id": 4202,
+              "alt": [
+                {
+                  "item": "Ring of charos(a)",
+                  "id": 6465
+                }
+              ]
+            }
+          ]
+        },
+        "has": [
+          {
+            "item": "Ring of charos",
+            "id": 4202
+          }
+        ]
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ring of charos"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Ring of charos",
+            "id": 4202,
+            "alt": [
+              {
+                "item": "Ring of charos(a)",
+                "id": 6465
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "whistle-ring-a",
+      "text": "Wear the Ring of Charos.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 4
+        },
+        "not": {
+          "worn": [
+            {
+              "item": "Ring of charos",
+              "id": 4202,
+              "alt": [
+                {
+                  "item": "Ring of charos(a)",
+                  "id": 6465
+                }
+              ]
+            }
+          ]
+        },
+        "has": [
+          {
+            "item": "Ring of charos(a)",
+            "id": 6465
+          }
+        ]
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ring of charos(a)"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Ring of charos",
+            "id": 4202,
+            "alt": [
+              {
+                "item": "Ring of charos(a)",
+                "id": 6465
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "whistle",
+      "text": "Blow the wolf whistle beside the crate.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 4
+        }
+      },
+      "action": {
+        "option": "Blow",
+        "item": "Wolf whistle"
+      },
+      "items": [
+        {
+          "item": "Wolf whistle",
+          "id": 10896
+        },
+        {
+          "item": "Ring of charos",
+          "id": 4202,
+          "alt": [
+            {
+              "item": "Ring of charos(a)",
+              "id": 6465
+            }
+          ],
+          "worn": true
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3390": 5
+        }
+      }
+    },
+    {
+      "id": "ship",
+      "text": "Use the shipping order on the crate.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3390": 5
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3550,
+        "y": 3554,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Shipping order"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "basement",
+      "text": "Return to Harmony (Brother Tranquility on Mos Le'Harmless) and talk to Dr Fenkenstrain in the windmill basement.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "npc": "npc/dr-fenkenstrain",
+        "name": "Dr Fenkenstrain",
+        "x": 3784,
+        "y": 9225,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "fuse",
+      "text": "Wearing the diving gear, Open and then Search the locker on the beached ship north of the windmill for a fuse.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3393": 1
+        },
+        "lacks": [
+          {
+            "item": "Fuse",
+            "id": 10884
+          }
+        ]
+      },
+      "target": {
+        "name": "Locker",
+        "x": 3791,
+        "y": 2873,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "keg",
+      "text": "Climb the ship's ladder and take the keg and the tinderbox on the upper deck.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3393": 1
+        },
+        "lacks": [
+          {
+            "item": "Keg",
+            "id": 10898
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/keg",
+        "name": "Keg",
+        "x": 3806,
+        "y": 2874,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "place_keg",
+      "text": "Use the keg on the monastery's barred front door.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3393": 1
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3805,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "use": "Keg"
+      },
+      "expect": {
+        "varbit": {
+          "3393": 2
+        }
+      }
+    },
+    {
+      "id": "place_fuse",
+      "text": "Standing outside the door, use the fuse on the keg.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3393": 2
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3805,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "use": "Fuse"
+      },
+      "expect": {
+        "varbit": {
+          "3393": 3
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Use the tinderbox on the fuse.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "3393": 3
+        }
+      },
+      "target": {
+        "loc": "loc/fuse",
+        "name": "Fuse",
+        "x": 3803,
+        "y": 2844,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "sorebones",
+      "text": "Go in through the hole and kill sorebones (level 57, safespot behind the benches) until you have the cranial clamp, brain tongs, 3 bell jars and 30 skull staples; each kill drops what is still missing.",
+      "when": {
+        "stage": 45,
+        "not": {
+          "has": [
+            {
+              "item": "Skull staple",
+              "id": 10904
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/sorebones",
+        "name": "Sorebones",
+        "x": 3812,
+        "y": 2846,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "tools",
+      "text": "Take the tools and a hammer down to Dr Fenkenstrain in the windmill basement.",
+      "when": {
+        "stage": [
+          40,
+          45
+        ]
+      },
+      "target": {
+        "npc": "npc/dr-fenkenstrain",
+        "name": "Dr Fenkenstrain",
+        "x": 3784,
+        "y": 9225,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "ow",
+      "text": "Talk to Brother Tranquility. The cured monks bless you (full prayer) if you talk to them.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3787,
+        "y": 2824,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "confront",
+      "text": "Wearing the diving gear and ready for a fight, open the monastery door and Confront Mi-Gor. Kill the Barrelchest (level 170, melee only; it slams the ground for up to 25 if it cannot reach you, and drains Prayer and Defence). Leaving and re-entering finds it idle: range it from the door. A death here is safe.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3805,
+        "y": 2844,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "migor",
+      "text": "Confront Mi-Gor.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/mi-gor",
+        "name": "Mi-Gor",
+        "x": 3815,
+        "y": 2844,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Confront"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Pick up the broken anchor and tell Brother Tranquility. Pray over the blessed lamp for 5,000 XP in a skill of level 30 or more; Smith on Mos Le'Harmless repairs the anchor for 230,000 coins.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/brother-tranquility",
+        "name": "Brother Tranquility",
+        "x": 3787,
+        "y": 2824,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "hole"
+  ]
+}
+</questhelper>

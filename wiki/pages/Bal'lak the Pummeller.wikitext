@@ -1,0 +1,40 @@
+{{Academy note|Bal'lak the Pummeller is a boss of Dungeoneering, later content brought into this world: he reached RuneScape in April 2010, after this world's 2009 snapshot. His fight is the 2010-11 one; the numbers are this world's.}}
+'''Bal'lak the Pummeller''' is one of the six bosses of [[Daemonheim]]'s Abandoned floors, and the last of them to appear. He can guard any of floors 33 to 35 of [[Dungeoneering]], which are free floors. The longer he fights, the less your hits do, until he is led onto the pools his own smash leaves.
+
+== Getting there ==
+* His room lies behind the '''boss door''', at the end of a floor. Floor 33, his first, asks Dungeoneering level 65.
+* A floor's boss is chosen when the floor is made, from those the floor may have. On floors 33 to 35 that is any of Abandoned's six.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+
+== The fight ==
+* He swings his hammers in '''melee''' and casts '''magic'''. The matching protection prayer stops a swing whole.
+* '''Defence''': a measure from 0% to 100% that starts at 0. Every hit on him is cut by that share: at 40% a hit of 50 does 30. Each time it crosses a quarter the room is told ("Bal'lak's defence: 25%.").
+** It rises 1 every 2 ticks while he fights, and falls 1 every 2 ticks when he does not.
+** While he stands on a pool it falls 2 every 2 ticks for each pool he stands on, and does not rise.
+* '''Smash''' ("Rrrraargh!"): he splits the floor into 3 '''pools''' of fumes on open tiles about the room. Each pool covers its tile and the eight round it and lasts 30 ticks.
+** Every 2 ticks a player on a pool takes 1 to a quarter of the life points they have left, through prayer, and loses 1 Defence level.
+* '''Double blow''': two blows on the player he is fighting, if they stand beside him, each for up to his usual melee hit, through prayer. It also turns their protection prayers off ("You are injured and currently cannot use protection prayers.").
+* Every 8 to 14 ticks he fights he uses one of the two. With no pools out it is the smash or the double blow, as likely each; while pools are out it is the double blow.
+* '''Standing under him''': every tick anyone stands under him he smashes at once. Those under him take up to his usual melee hit, through prayer, and 3 more pools open.
+
+== Killing it ==
+* His defence reaches 50% after 100 ticks of fighting and 100% after 200. At 100% nothing hurts him. Short of leaving him unfought, the pools are the only way to bring it down.
+* After a smash, walk so that he follows you across a pool, and stop where he stands on it and you do not: two tiles from the pool's middle is clear of the fumes.
+* A pool lasts 30 ticks, so one pool takes at most 30 off his defence. Standing him on two at once takes it twice as fast.
+* The fumes take a share of the life points you have left, so they hurt most at full health.
+* Never stand under him.
+* The double blow goes through prayer and switches your protection prayers off. Turn them back on for his plain swings.
+* The Daemonheim Task '''Hoof Rot''' asks for him to walk onto a pool in a dungeon you entered alone.
+
+== Drops ==
+* A '''warhammer''' of his tier, every kill, where he died, for anyone in the party to take.
+* The tier follows his combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
+* One kill in ten, the warhammer is of any of the eleven tiers instead, each as likely.
+* By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Kal'gerion notes (part 3)''', for every party member who has not kept them.
+* A '''ladder''' rises in the far wall when he dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Abandoned's other bosses: [[Skeletal horde]], [[Hobgoblin Geomancer]], [[Bulwark beast]], [[Unholy cursebearer]], [[Shadow-Forger Ihlakhizan]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

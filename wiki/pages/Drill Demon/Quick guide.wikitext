@@ -1,0 +1,252 @@
+{{Academy note|A step guide for the Drill Demon random event, written from the event's code (DrillDemonUtils, DrillDemonListeners and Sergeant Damien's dialogue).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "activity/drill-demon",
+  "name": "Drill Demon",
+  "activity": "random-event",
+  "members": false,
+  "drafted": "2026-11-17, written from the event's code; no account has walked it yet.",
+  "source": "This world's content.global.ame.events.drilldemon (DrillDemonUtils, DrillDemonListeners, SeargentDamienDialogue, SergeantDamienNPC) and KidnapHelper, with places from the knowledge store",
+  "setup": {
+    "randomEvent": "drill demon"
+  },
+  "requirements": {
+    "notes": "Nothing. The event starts wherever you stand and returns you there.",
+    "quests": []
+  },
+  "complete": {
+    "not": {
+      "area": [
+        3158,
+        4817,
+        3168,
+        4823
+      ]
+    },
+    "has": [
+      {
+        "item": "Camo helmet",
+        "id": 6656
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "taken",
+      "text": "Sergeant Damien appears and takes you to his parade ground.",
+      "when": {
+        "not": {
+          "area": [
+            3158,
+            4817,
+            3168,
+            4823
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ]
+      }
+    },
+    {
+      "id": "dismissed",
+      "text": "Four exercises are done: talk to Sergeant Damien to be sent back with your reward.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ],
+        "attribute": {
+          "drilldemon:numcorrect": [
+            4,
+            99
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/sergeant-damien",
+        "name": "Sergeant Damien",
+        "x": 3163,
+        "y": 4822,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            3158,
+            4817,
+            3168,
+            4823
+          ]
+        }
+      },
+      "note": "His dialogue opens by itself after the fourth exercise; this step is for when it was closed."
+    },
+    {
+      "id": "mat-1335",
+      "text": "Use the first exercise mat from the west: its sign shows the exercise Sergeant Damien called.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ],
+        "attribute": {
+          "drilldemon:offset": 1335
+        }
+      },
+      "target": {
+        "loc": "loc/exercise-mat",
+        "name": "Exercise mat",
+        "x": 3160,
+        "y": 4819,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "drilldemon:offset": 1336
+        }
+      }
+    },
+    {
+      "id": "mat-1336",
+      "text": "Use the second exercise mat from the west: its sign shows the exercise Sergeant Damien called.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ],
+        "attribute": {
+          "drilldemon:offset": 1336
+        }
+      },
+      "target": {
+        "loc": "loc/exercise-mat",
+        "name": "Exercise mat",
+        "x": 3162,
+        "y": 4819,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "drilldemon:offset": 1337
+        }
+      }
+    },
+    {
+      "id": "mat-1337",
+      "text": "Use the third exercise mat from the west: its sign shows the exercise Sergeant Damien called.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ],
+        "attribute": {
+          "drilldemon:offset": 1337
+        }
+      },
+      "target": {
+        "loc": "loc/exercise-mat",
+        "name": "Exercise mat",
+        "x": 3164,
+        "y": 4819,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "drilldemon:offset": 1338
+        }
+      }
+    },
+    {
+      "id": "mat-1338",
+      "text": "Use the fourth exercise mat from the west: its sign shows the exercise Sergeant Damien called.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ],
+        "attribute": {
+          "drilldemon:offset": 1338
+        }
+      },
+      "target": {
+        "loc": "loc/exercise-mat",
+        "name": "Exercise mat",
+        "x": 3166,
+        "y": 4819,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      }
+    },
+    {
+      "id": "orders",
+      "text": "Talk to Sergeant Damien to hear the exercise.",
+      "when": {
+        "area": [
+          3158,
+          4817,
+          3168,
+          4823
+        ]
+      },
+      "target": {
+        "npc": "npc/sergeant-damien",
+        "name": "Sergeant Damien",
+        "x": 3163,
+        "y": 4822,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    }
+  ],
+  "rewards": "A piece of camouflage clothing you do not own yet (helmet, then top, then bottoms), or 500 coins once you own all three.",
+  "differences": "The mat to use is read from the event's own saved state (the varbit of the mat that shows the called exercise), so the signs need not be seen. A wrong mat only costs a new exercise.",
+  "order": [
+    "taken",
+    "dismissed",
+    "mat-1335",
+    "mat-1336",
+    "mat-1337",
+    "mat-1338",
+    "orders"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

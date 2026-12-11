@@ -1,0 +1,932 @@
+{{Academy note|A step guide for this world, written from its quest code (Charlie the Tramp, Reldo, Baraek, Straven, Katrine, Jonny the Beard, the gang hideouts, the curator's certificates and King Roald) and its map. Agents read the same steps through quest_helper. One player can finish it in either gang.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/shield-of-arrav",
+  "name": "Shield of Arrav",
+  "members": false,
+  "drafted": "2026-11-07, walked alone on dev with fresh accounts following quest_helper. Black Arm Gang from stage 0 to 100: Charlie's start, Katrine, the stash door, the ladder, the Weaponsmaster killed twice with a crossbow taken after each kill (a take with him up got \"Stop! Thief!\"), Katrine, the cupboard, the curator, Katrine's half-certificate trade, joining the halves and King Roald. The dev fixture set Attack, Strength, Defence and Hitpoints to 40 for the Weaponsmaster; a level-1 fight was not tried. Phoenix Gang from stage 0 to 100 with no fixtures: Charlie's start, Straven, Jonny the Beard and his report, Straven's key, the chest, the curator, Straven's half-certificate trade, joining the halves and King Roald; after the steps split by gang, another fresh Phoenix account was shown the Jonny and chest steps. The Reldo, book and Baraek start and the two-player swap were not walked.",
+  "source": "2009scape's CharlieTheTrampDialogue, ReldoDialogue, ShieldofArravBook, BaraekDialogue, StravenDialogue and KatrineDialogue (with this world's half-certificate trade, ShieldofArrav.canTradeHalf), JohnnyBeardNPC, ShieldArravPlugin, CuratorHaigHalenSOADialogue, CertificatePlugin and KingRoaldArravDialogue: stages 0, 10, 20, 30, 40, 50, 60, 70, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 8.5 minutes with no deaths (run 20261107-082843-copilot-qfz43s4r-rs09dev-quest-shield-of-arrav).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 20,
+        "note": "only on the Reldo and Baraek route"
+      }
+    ],
+    "notes": "Free to play, and one player can finish it in either gang. You join one gang for good (the Phoenix Gang through Straven, or the Black Arm Gang through Katrine; joining one locks you out of the other). Each gang's hideout holds only its own half of the shield, and the curator turns a half into two half-certificates of that gang. The whole certificate King Roald pays out on needs one half-certificate of each gang: your gang leader trades one of yours for the other gang's. The fight: Jonny the Beard (level 2) for the Phoenix Gang, the Weaponsmaster (level 23) twice for the Black Arm Gang."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Ask Charlie the Tramp, at the alley by the Blue Moon Inn in south Varrock, what is down the alley: he points you to the Black Arm Gang and starts the quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/charlie-the-tramp",
+        "name": "Charlie the Tramp",
+        "x": 3207,
+        "y": 3392,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything down this alleyway?",
+        "Do you think they would let me join?"
+      ],
+      "note": "The longer start (Reldo in the palace library, his book, then Baraek for 20 coins) also works; this guide follows it if you are already on it.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "book",
+      "text": "Search the bookcases in the palace library for the book on the Shield of Arrav, then read it.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3211,
+        "y": 3493,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "reldo",
+      "text": "Ask Reldo in the palace library where to find the Phoenix Gang.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/reldo",
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "baraek",
+      "text": "Pay Baraek, the fur trader in Varrock Square, 20 coins to tell you where the Phoenix Gang hides.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/baraek",
+        "name": "Baraek",
+        "x": 3217,
+        "y": 3435,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you tell me where I can find the Phoenix Gang?",
+        "Okay. Have 20 gold coins."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "charlie",
+      "text": "Ask Charlie the Tramp what is down his alley.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/charlie-the-tramp",
+        "name": "Charlie the Tramp",
+        "x": 3207,
+        "y": 3392,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything down this alleyway?",
+        "Do you think they would let me join?"
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "join",
+      "text": "Pick your gang; either can finish alone. Phoenix Gang: talk to Straven in the hideout under south-east Varrock and offer your services (its task is the easy fight). Black Arm Gang: talk to Katrine in the house down Charlie's alley.",
+      "when": {
+        "stage": 50
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the south-east of Varrock into the Phoenix Gang's hideout.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3244,
+            "y": 3383,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3230,
+              9760,
+              3260,
+              9790,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/straven",
+        "name": "Straven",
+        "x": 3247,
+        "y": 9781,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I know who you are!",
+        "I'd like to offer you my services."
+      ],
+      "note": "Black Arm instead: Katrine (3185,3385): \"I've heard you're the Black Arm Gang.\", \"I'd rather not reveal my sources.\", \"I want to become a member of your gang.\", \"Well, you can give me a try can't you?\", \"Ok, no problem.\"",
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "give-report",
+      "text": "Give Jonny the Beard's intelligence report to Straven: he makes you a Phoenix and gives you the key to the weapon store.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Intel report",
+            "id": 761
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the south-east of Varrock into the Phoenix Gang's hideout.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3244,
+            "y": 3383,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3230,
+              9760,
+              3260,
+              9790,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/straven",
+        "name": "Straven",
+        "x": 3247,
+        "y": 9781,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Intel report",
+          "id": 761
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "give-xbows",
+      "text": "Give the two Phoenix crossbows to Katrine: she makes you a Black Arm.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Phoenix crossbow",
+            "id": 767,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/katrine",
+        "name": "Katrine",
+        "x": 3185,
+        "y": 3385,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Phoenix crossbow",
+          "id": 767,
+          "count": 2
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder in the weapon stash.",
+          "target": {
+            "name": "Ladder",
+            "x": 3252,
+            "y": 3384,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3240,
+                3378,
+                3256,
+                3390,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Phoenix crossbow",
+            "id": 767
+          }
+        ],
+        "attribute": {
+          "blackarm-mission": true
+        }
+      }
+    },
+    {
+      "id": "crossbow-second",
+      "text": "Kill the Weaponsmaster again and take the second Phoenix crossbow.",
+      "when": {
+        "stage": 60,
+        "attribute": {
+          "blackarm-mission": true
+        },
+        "has": [
+          {
+            "item": "Phoenix crossbow",
+            "id": 767
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the door of the Phoenix weapon stash on the south side of the road: on Katrine's mission you force its lock.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 3251,
+            "y": 3386,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3248,
+              3380,
+              3256,
+              3385,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder inside the stash.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3252,
+            "y": 3384,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3240,
+              3378,
+              3256,
+              3390,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/weaponsmaster",
+        "name": "Weaponsmaster",
+        "x": 3246,
+        "y": 3383,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The Weaponsmaster is level 23 with 42 hitpoints, and much harder than Jonny the Beard for a new player: bring food.",
+      "note": "He stops any take while he is up (\"Stop! Thief!\") and respawns fast: take a crossbow right after the kill, one per kill. They lie at 3245,3385 and 3243,3383 on this floor.",
+      "fight": {
+        "npc": "Weaponsmaster",
+        "id": 643,
+        "x": 3246,
+        "y": 3383,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Phoenix crossbow",
+              "id": 767,
+              "count": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "crossbow-first",
+      "text": "Get into the Phoenix weapon stash, go upstairs, kill the Weaponsmaster and take a Phoenix crossbow.",
+      "when": {
+        "stage": 60,
+        "attribute": {
+          "blackarm-mission": true
+        }
+      },
+      "route": [
+        {
+          "text": "Open the door of the Phoenix weapon stash on the south side of the road: on Katrine's mission you force its lock.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 3251,
+            "y": 3386,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3248,
+              3380,
+              3256,
+              3385,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder inside the stash.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3252,
+            "y": 3384,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3240,
+              3378,
+              3256,
+              3390,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/weaponsmaster",
+        "name": "Weaponsmaster",
+        "x": 3246,
+        "y": 3383,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The Weaponsmaster is level 23 with 42 hitpoints, and much harder than Jonny the Beard for a new player: bring food.",
+      "note": "He stops any take while he is up (\"Stop! Thief!\") and respawns fast: take a crossbow right after the kill, one per kill. They lie at 3245,3385 and 3243,3383 on this floor. A friend in the Phoenix Gang can instead take the crossbows and trade them to you.",
+      "fight": {
+        "npc": "Weaponsmaster",
+        "id": 643,
+        "x": 3246,
+        "y": 3383,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Phoenix crossbow",
+              "id": 767
+            }
+          ]
+        }
+      },
+      "expect": {
+        "attribute": {
+          "phoenix-mission": true
+        }
+      }
+    },
+    {
+      "id": "jonny",
+      "text": "Kill Jonny the Beard in the Blue Moon Inn and pick up his intel report straight away: it does not lie on the ground for long.",
+      "when": {
+        "stage": 60,
+        "attribute": {
+          "phoenix-mission": true
+        }
+      },
+      "target": {
+        "npc": "npc/jonny-the-beard",
+        "name": "Jonny the Beard",
+        "x": 3223,
+        "y": 3401,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of the Phoenix Gang's hideout.",
+          "target": {
+            "name": "Ladder",
+            "x": 3244,
+            "y": 9783,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3230,
+                9760,
+                3260,
+                9790,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Intel report",
+            "id": 761
+          }
+        ]
+      }
+    },
+    {
+      "id": "king",
+      "text": "Take the whole certificate to King Roald in Varrock Palace for your reward.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Certificate",
+            "id": 769
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-roald",
+        "name": "King Roald",
+        "x": 3220,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Shield of Arrav"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Half certificate",
+            "id": 11173,
+            "note": "Phoenix half"
+          },
+          {
+            "item": "Half certificate",
+            "id": 11174,
+            "note": "Black Arm half"
+          }
+        ]
+      }
+    },
+    {
+      "id": "join-certs",
+      "text": "Use one half-certificate on the other to make the whole certificate.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Half certificate",
+            "id": 11173,
+            "note": "Phoenix half"
+          },
+          {
+            "item": "Half certificate",
+            "id": 11174,
+            "note": "Black Arm half"
+          }
+        ]
+      },
+      "action": {
+        "use": "Half certificate",
+        "on": "Half certificate"
+      }
+    },
+    {
+      "id": "trade-phoenix",
+      "text": "Ask Straven to trade one of your Phoenix half-certificates for the Black Arm Gang's half.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Half certificate",
+            "id": 11173,
+            "note": "Phoenix half"
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Half certificate",
+            "id": 11174,
+            "note": "Black Arm half"
+          },
+          {
+            "item": "Certificate",
+            "id": 769
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the south-east of Varrock into the Phoenix Gang's hideout.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3244,
+            "y": 3383,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3230,
+              9760,
+              3260,
+              9790,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/straven",
+        "name": "Straven",
+        "x": 3247,
+        "y": 9781,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you get me the Black Arm Gang's half-certificate?"
+      ],
+      "note": "He offers it only while you carry the weapon store key (or bank it); if you lost it he hands you a spare first, then talk to him again. With a friend in the other gang you can instead swap one half-certificate each by trade. Agents trade with player_option \"Trade with\" (both players), press_button interface 336 component 0 with the item's inventory slot to offer one, then press_button 335/16 and 334/20 (both players) to accept.",
+      "expect": {
+        "has": [
+          {
+            "item": "Half certificate",
+            "id": 11174,
+            "note": "Black Arm half"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trade-black-arm",
+      "text": "Ask Katrine to trade one of your Black Arm half-certificates for the Phoenix Gang's half.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Half certificate",
+            "id": 11174,
+            "note": "Black Arm half"
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Half certificate",
+            "id": 11173,
+            "note": "Phoenix half"
+          },
+          {
+            "item": "Certificate",
+            "id": 769
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/katrine",
+        "name": "Katrine",
+        "x": 3185,
+        "y": 3385,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you get me the Phoenix Gang's half-certificate?"
+      ],
+      "note": "With a friend in the other gang you can instead swap one half-certificate each by trade. Agents trade with player_option \"Trade with\" (both players), press_button interface 336 component 0 with the item's inventory slot to offer one, then press_button 335/16 and 334/20 (both players) to accept."
+    },
+    {
+      "id": "curator",
+      "text": "Show your half of the shield to Curator Haig Halen in Varrock Museum: he keeps it and writes you two half-certificates.",
+      "when": {
+        "stage": 70,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Broken shield",
+                "id": 763,
+                "note": "Phoenix half"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Broken shield",
+                "id": 765,
+                "note": "Black Arm half"
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/curator-haig-halen",
+        "name": "Curator Haig Halen",
+        "x": 3257,
+        "y": 3447,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have the Shield of Arrav"
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder out of the Phoenix Gang's hideout.",
+          "target": {
+            "name": "Ladder",
+            "x": 3244,
+            "y": 9783,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3230,
+                9760,
+                3260,
+                9790,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in Katrine's house.",
+          "target": {
+            "name": "Staircase",
+            "x": 3188,
+            "y": 3390,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3180,
+                3380,
+                3195,
+                3395,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "phoenix-gang": true
+        }
+      }
+    },
+    {
+      "id": "shield-phoenix",
+      "text": "Find the Phoenix half of the shield: open the chest in the hideout's back room, then search it.",
+      "when": {
+        "stage": 70,
+        "attribute": {
+          "phoenix-gang": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the south-east of Varrock into the Phoenix Gang's hideout.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3244,
+            "y": 3383,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3230,
+              9760,
+              3260,
+              9790,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 3235,
+        "y": 9761,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "It is the chest at 3235,9761, not the closed chest near Straven.",
+      "expect": {
+        "attribute": {
+          "black-arm-gang": true
+        }
+      }
+    },
+    {
+      "id": "shield-black-arm",
+      "text": "Find the Black Arm half of the shield: open the cupboard upstairs in Katrine's house, then search it.",
+      "when": {
+        "stage": 70,
+        "attribute": {
+          "black-arm-gang": true
+        }
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 3189,
+        "y": 3385,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in Katrine's house to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3188,
+            "y": 3389,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3180,
+              3380,
+              3195,
+              3395,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "book",
+    "reldo",
+    "baraek",
+    "charlie",
+    "join",
+    "give-report",
+    "give-xbows",
+    "crossbow-second",
+    "crossbow-first",
+    "jonny",
+    "king",
+    "join-certs",
+    "trade-phoenix",
+    "trade-black-arm",
+    "curator",
+    "shield-phoenix",
+    "shield-black-arm"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,1087 @@
+{{Academy note|A step guide for this world, written from its quest code (the boat ride, Commander Veldaban, Blasidar and Riki, Vermundi's spinning machine, Dromund's boots, Santiri's axe and Thurgo, the Consortium's companies) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-giant-dwarf",
+  "name": "The Giant Dwarf",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's TheGiantDwarf, TheGiantDwarfListeners and TheGiantDwarfDialogues, with the step order and option labels of the OSRS quest helper, ids, varbits and tiles from this cache and the task rules from the 2009 wiki",
+  "requirements": {
+    "notes": "No combat. Trips: the Keldagrim mines east of Rellekka, Keldagrim, Thurgo south of Port Sarim. Keldagrim has a bank. Ores and bars for the companies can be mined, smelted or bought as you go.",
+    "quests": [],
+    "skills": {
+      "Crafting": 12,
+      "Firemaking": 16,
+      "Magic": 33,
+      "Thieving": 14
+    },
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 200
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "note": "any log but arctic pine"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      },
+      {
+        "item": "Coal",
+        "id": 453
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351
+      },
+      {
+        "item": "Law rune",
+        "id": 563
+      },
+      {
+        "item": "Air rune",
+        "id": 556
+      },
+      {
+        "item": "Sapphire",
+        "id": 1607,
+        "count": 3
+      },
+      {
+        "item": "Redberry pie",
+        "id": 2325,
+        "note": "not needed after The Knight's Sword"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Clay",
+        "id": 434,
+        "count": 25,
+        "note": "five secretary orders of two to five, drawn at random"
+      },
+      {
+        "item": "Copper ore",
+        "id": 436,
+        "count": 25
+      },
+      {
+        "item": "Tin ore",
+        "id": 438,
+        "count": 25
+      },
+      {
+        "item": "Iron ore",
+        "id": 440,
+        "count": 25
+      },
+      {
+        "item": "Silver ore",
+        "id": 442,
+        "count": 25
+      },
+      {
+        "item": "Coal",
+        "id": 453,
+        "count": 25
+      },
+      {
+        "item": "Gold ore",
+        "id": 444,
+        "count": 25
+      },
+      {
+        "item": "Mithril ore",
+        "id": 447,
+        "count": 25
+      },
+      {
+        "item": "Bronze bar",
+        "id": 2349,
+        "count": 10,
+        "note": "two director orders of two to five, drawn at random"
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351,
+        "count": 10
+      },
+      {
+        "item": "Silver bar",
+        "id": 2355,
+        "count": 10
+      },
+      {
+        "item": "Steel bar",
+        "id": 2353,
+        "count": 10
+      },
+      {
+        "item": "Gold bar",
+        "id": 2357,
+        "count": 10
+      },
+      {
+        "item": "Mithril bar",
+        "id": 2359,
+        "count": 10
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Dwarven Boatman in the mines east of Rellekka (through the tunnel past the dwarven statues) and ride to Keldagrim. A cutscene follows the ship down the Kelda: click through its dialogue. The ship breaks the statue and the Black Guard takes you to their commander.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Dwarven Boatman",
+        "x": 2842,
+        "y": 10129,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That's a deal!",
+        "Yes, I'm ready and don't mind it taking a few minutes.",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "veldaban",
+      "text": "Talk to Commander Veldaban in the Black Guard headquarters in Keldagrim-West and agree to rebuild the statue.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Commander Veldaban",
+        "x": 2827,
+        "y": 10214,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I will do this."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "blasidar",
+      "text": "Talk to Blasidar the sculptor in Keldagrim-East, south of the kebab shop.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Blasidar the sculptor",
+        "x": 2906,
+        "y": 10204,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I will do this."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "dressed",
+      "text": "Riki has all three. Talk to Blasidar the sculptor.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "576": 7
+        }
+      },
+      "target": {
+        "name": "Blasidar the sculptor",
+        "x": 2906,
+        "y": 10204,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "riki",
+      "text": "Give Riki, the sculptor's model, whatever of the clothes, boots and axe you carry.",
+      "when": {
+        "stage": 20,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Exquisite clothes",
+                "id": 5067
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Exquisite boots",
+                "id": 5064
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Dwarven battleaxe",
+                "id": 5059
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Riki the sculptor's model",
+        "x": 2904,
+        "y": 10206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 0
+        }
+      }
+    },
+    {
+      "id": "vermundi",
+      "text": "Ask Vermundi at the clothes stall in the marketplace about special clothes.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 0
+        },
+        "lacks": [
+          {
+            "item": "Exquisite clothes",
+            "id": 5067
+          }
+        ],
+        "varpbit": [
+          [
+            482,
+            11,
+            0
+          ]
+        ]
+      },
+      "target": {
+        "name": "Vermundi",
+        "x": 2886,
+        "y": 10187,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm looking for some special clothes."
+      ],
+      "note": "Applies while Riki has no clothes; if he has them already, skip to the boots.",
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 1
+        }
+      }
+    },
+    {
+      "id": "librarian",
+      "text": "Ask the Librarian in the library of Keldagrim-West about King Alvis' clothes.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 1
+        }
+      },
+      "target": {
+        "name": "Librarian",
+        "x": 2861,
+        "y": 10226,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know anything about King Alvis' clothes?"
+      ],
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 2
+        }
+      }
+    },
+    {
+      "id": "bookcase",
+      "text": "Climb a bookcase in the library for the book on costumes. You must carry 30 kg or less: bank at the Keldagrim bank just south-west.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 2
+        },
+        "lacks": [
+          {
+            "item": "Book on costumes",
+            "id": 5065
+          }
+        ]
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2859,
+        "y": 10228,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "book",
+      "text": "Take the book on costumes to Vermundi.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 2
+        }
+      },
+      "target": {
+        "name": "Vermundi",
+        "x": 2886,
+        "y": 10187,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, about those special clothes again..."
+      ],
+      "items": [
+        {
+          "item": "Book on costumes",
+          "id": 5065
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 3
+        }
+      }
+    },
+    {
+      "id": "load",
+      "text": "Use coal on the spinning machine beside Vermundi's stall, with a log in your pack: both go into the firebox.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 3
+        }
+      },
+      "target": {
+        "name": "Spinning Machine",
+        "x": 2885,
+        "y": 10188,
+        "z": 0
+      },
+      "action": {
+        "use": "Coal"
+      },
+      "items": [
+        {
+          "item": "Coal",
+          "id": 453
+        },
+        {
+          "item": "Logs",
+          "id": 1511,
+          "note": "any log but arctic pine"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 4
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Use a tinderbox on the spinning machine (16 Firemaking).",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 4
+        }
+      },
+      "target": {
+        "name": "Spinning Machine",
+        "x": 2885,
+        "y": 10188,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "giantdwarf:clothes": 5
+        }
+      }
+    },
+    {
+      "id": "pay",
+      "text": "Talk to Vermundi and pay 200 coins for the exquisite clothes.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:clothes": 5
+        },
+        "lacks": [
+          {
+            "item": "Exquisite clothes",
+            "id": 5067
+          }
+        ],
+        "varpbit": [
+          [
+            482,
+            11,
+            0
+          ]
+        ]
+      },
+      "target": {
+        "name": "Vermundi",
+        "x": 2886,
+        "y": 10187,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, about those special clothes again...",
+        "I'll pay."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 200
+        }
+      ],
+      "note": "Then give the clothes to Riki.",
+      "expect": {
+        "attribute": {
+          "giantdwarf:boots": 0
+        }
+      }
+    },
+    {
+      "id": "saro",
+      "text": "Ask Saro at the armour shop in Keldagrim-West about special boots.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:boots": 0
+        },
+        "lacks": [
+          {
+            "item": "Exquisite boots",
+            "id": 5064
+          },
+          {
+            "item": "Left boot",
+            "id": 5062
+          }
+        ],
+        "varpbit": [
+          [
+            482,
+            12,
+            0
+          ]
+        ]
+      },
+      "target": {
+        "name": "Saro",
+        "x": 2826,
+        "y": 10197,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm looking for a pair of special boots."
+      ],
+      "expect": {
+        "attribute": {
+          "giantdwarf:boots": 1
+        }
+      }
+    },
+    {
+      "id": "dromund",
+      "text": "Talk to Dromund in his house north of the bank. He refuses.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:boots": 1
+        }
+      },
+      "target": {
+        "name": "Dromund",
+        "x": 2836,
+        "y": 10222,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "giantdwarf:boots": 2
+        }
+      }
+    },
+    {
+      "id": "left-boot",
+      "text": "Take the left boot from the table by Dromund's door (south side) while he is on the north side of the house. He walks a square round the table in the middle.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:boots": 2
+        },
+        "lacks": [
+          {
+            "item": "Exquisite boots",
+            "id": 5064
+          },
+          {
+            "item": "Left boot",
+            "id": 5062
+          }
+        ],
+        "varpbit": [
+          [
+            482,
+            12,
+            0
+          ]
+        ]
+      },
+      "target": {
+        "name": "Left boot",
+        "x": 2838,
+        "y": 10220,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Left boot",
+            "id": 5062
+          }
+        ]
+      }
+    },
+    {
+      "id": "right-boot",
+      "text": "Go outside and round to the north window of Dromund's house. Standing just north of the window (2836,10227), cast Telekinetic Grab on the right boot while Dromund is on the south side of his round. The two boots become the exquisite boots.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Left boot",
+            "id": 5062
+          }
+        ]
+      },
+      "target": {
+        "name": "Right boot",
+        "x": 2836,
+        "y": 10226,
+        "z": 0
+      },
+      "action": {
+        "spell": "Telekinetic Grab"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ],
+      "note": "Then give the boots to Riki.",
+      "expect": {
+        "has": [
+          {
+            "item": "Exquisite boots",
+            "id": 5064
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Stand just north of the window of Dromund's house.",
+          "target": {
+            "name": "Window",
+            "x": 2836,
+            "y": 10227,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2836,
+              10227,
+              2836,
+              10227,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "santiri",
+      "text": "Ask Santiri at the weapon shop in the north-west of Keldagrim-West for the king's battleaxe.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "giantdwarf:axe": 0
+        }
+      },
+      "target": {
+        "name": "Santiri",
+        "x": 2827,
+        "y": 10231,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm looking for a particular battleaxe.",
+        "Blasidar the sculptor needs it for his statue.",
+        "Perhaps I can repair the axe?"
+      ]
+    },
+    {
+      "id": "sapphires",
+      "text": "Use a cut sapphire on the dwarven battleaxe with three in your pack (12 Crafting).",
+      "when": {
+        "stage": 20,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Dwarven battleaxe",
+                "id": 5056
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Dwarven battleaxe",
+                "id": 5057
+              }
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Sapphire",
+          "id": 1607,
+          "count": 3
+        }
+      ],
+      "note": "Rusty or already sharpened: the sapphires go in either way.",
+      "action": {
+        "use": "Sapphire",
+        "on": "Dwarven battleaxe"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Dwarven battleaxe",
+            "id": 5058
+          }
+        ]
+      }
+    },
+    {
+      "id": "thurgo",
+      "text": "Take the axe, an iron bar and a redberry pie to Thurgo south of Port Sarim (the pie is not needed if The Knight's Sword already made him a friend). Ask him to repair the axe, then let him send you back.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Dwarven battleaxe",
+            "id": 5058
+          }
+        ]
+      },
+      "target": {
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Something else.",
+        "Would you like a redberry pie?",
+        "Can you help me with this ancient axe?",
+        "Can you repair that axe now?",
+        "Return to Keldagrim immediately."
+      ],
+      "items": [
+        {
+          "item": "Iron bar",
+          "id": 2351
+        },
+        {
+          "item": "Redberry pie",
+          "id": 2325
+        }
+      ],
+      "note": "Reldo in Varrock Palace's library and the Keldagrim Librarian both say where the Imcando live, if asked. Keldagrim's mine carts (south-east of the city) run to Ice Mountain and the Grand Exchange from this point in the quest. Then give the axe to Riki.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "secretary",
+      "text": "Upstairs in the marketplace palace, pick one company and fill five ore orders for its secretary (clay, copper, tin, iron, silver, coal, gold or mithril ore, two to five at a time, about 15 minutes each). Talk again for a different order.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "578": 9
+        },
+        "attribute": {
+          "giantdwarf:sec-tasks": [
+            0,
+            4
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb the stairs to the upper floor of the marketplace palace.",
+          "target": {
+            "name": "Stairs",
+            "x": 2894,
+            "y": 10209,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2861,
+              10186,
+              2897,
+              10212,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Blue Opal Secretary",
+        "x": 2869,
+        "y": 10205,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything I can help you with?",
+        "I'll take it.",
+        "Do you have another task for me?"
+      ],
+      "note": "Any of the seven companies will do; the Yellow Fortune takes only women and the Brown Engine only men, and the Red Axe takes nobody. Changing company starts again. The Trade Referee on the same floor tells you where you stand. quest_helper names the order in hand as the step's items.",
+      "expect": {
+        "attribute": {
+          "giantdwarf:sec-tasks": 5,
+          "giantdwarf:dir-tasks": [
+            0,
+            1
+          ]
+        }
+      },
+      "puzzle": "giantdwarf-order"
+    },
+    {
+      "id": "director",
+      "text": "Fill two bar orders for the same company's director (bronze, iron, silver, steel, gold or mithril bars).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "578": 9
+        },
+        "attribute": {
+          "giantdwarf:sec-tasks": 5,
+          "giantdwarf:dir-tasks": [
+            0,
+            1
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb the stairs to the upper floor of the marketplace palace.",
+          "target": {
+            "name": "Stairs",
+            "x": 2894,
+            "y": 10209,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2861,
+              10186,
+              2897,
+              10212,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Blue Opal Director",
+        "x": 2868,
+        "y": 10202,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any more tasks for me?",
+        "I'll take it."
+      ],
+      "note": "Turning him down three times costs one more secretary order. quest_helper names the order in hand as the step's items.",
+      "expect": {
+        "attribute": {
+          "giantdwarf:dir-tasks": 2
+        }
+      },
+      "puzzle": "giantdwarf-order"
+    },
+    {
+      "id": "join",
+      "text": "Ask the director to join the company.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "578": 9
+        },
+        "attribute": {
+          "giantdwarf:dir-tasks": 2
+        }
+      },
+      "route": [
+        {
+          "text": "Climb the stairs to the upper floor of the marketplace palace.",
+          "target": {
+            "name": "Stairs",
+            "x": 2894,
+            "y": 10209,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2861,
+              10186,
+              2897,
+              10212,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Blue Opal Director",
+        "x": 2868,
+        "y": 10202,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to officially join your company."
+      ],
+      "expect": {
+        "varbit": {
+          "578": [
+            1,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "support",
+      "text": "Tell your director Blasidar sent you and promise your support.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "578": [
+            1,
+            7
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb the stairs to the upper floor of the marketplace palace.",
+          "target": {
+            "name": "Stairs",
+            "x": 2894,
+            "y": 10209,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2861,
+              10186,
+              2897,
+              10212,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Blue Opal Director",
+        "x": 2868,
+        "y": 10202,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Blasidar the sculptor has sent me.",
+        "I would support you.",
+        "Yes! Long live the Blue Opal!"
+      ],
+      "note": "The target is your own company's director; the last option names your company.",
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Commander Veldaban in Keldagrim-West to go to the Consortium's meeting. The meeting is a cutscene: click through its dialogue.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Commander Veldaban",
+        "x": 2827,
+        "y": 10214,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm ready."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "veldaban",
+    "blasidar",
+    "dressed",
+    "riki",
+    "vermundi",
+    "librarian",
+    "bookcase",
+    "book",
+    "load",
+    "light",
+    "pay",
+    "saro",
+    "dromund",
+    "left-boot",
+    "right-boot",
+    "santiri",
+    "sapphires",
+    "thurgo",
+    "secretary",
+    "director",
+    "join",
+    "support",
+    "finish"
+  ],
+  "differences": "The boat ride cuts between the ship's four moorings on the Kelda rather than showing it under way. Dialogue is written from the 2009 walkthrough, not a transcript. Company orders pay as the 2009 wiki's minitasks do (several hundred coins or 500 to 1,000 Mining or Smithing experience) and go on after the quest."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

@@ -1,0 +1,48 @@
+package rt4;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Queue;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.After;
+import org.junit.Test;
+
+public class AcademyDriverTest {
+	private static final int ID = 9999, VARP = 3990;
+
+	@After
+	public void reset() {
+		VarbitTypeList.clear();
+	}
+
+	/**
+	 * `varbits` reads the varbit cache on the client thread: read from the driver's socket thread it raced the game's
+	 * own reads of the cache and crashed the test client once.
+	 */
+	@Test
+	public void varbitsReadsTheCacheOnTheClientThread() throws Exception {
+		VarbitType t = new VarbitType();
+		t.baseVar = VARP;
+		t.startBit = 2;
+		t.endBit = 5;
+		VarbitTypeList.types.put(t, ID);
+		AtomicReference<Object> out = new AtomicReference<>();
+		Thread driver = new Thread(() -> {
+			try {
+				out.set(AcademyDriver.run("varbits " + VARP + " " + VARP));
+			} catch (Exception e) {
+				out.set(e);
+			}
+		});
+		driver.start();
+		driver.join(300);
+		assertTrue("waits for the client thread", driver.isAlive());
+		java.lang.reflect.Field f = AcademyRuneLite.class.getDeclaredField("clientThread");
+		f.setAccessible(true);
+		Runnable r = ((Queue<Runnable>) f.get(null)).poll();
+		r.run(); // the game thread's frame
+		driver.join(2000);
+		assertEquals(ID + ":" + VARP + "[2..5]", out.get());
+	}
+}

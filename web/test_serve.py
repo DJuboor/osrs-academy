@@ -1,0 +1,814 @@
+"""The website's server: what it asks of the worlds, what it keeps, and what it refuses."""
+
+import json
+import re
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+import serve
+
+CONFIG = {
+    "worlds": [{"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "url": "http://normal"},
+               {"id": 6, "number": 2, "name": "Express", "about": "Faster", "url": "http://express", "home": True}],
+    "signup": "http://express",
+    "links": {"wiki": "https://wiki.example", "mcp": "https://wiki.example/w/Bring_your_own_AI", "testflight": "https://testflight.example/join/abc"},
+    "reels": {"player": "", "research": ""},
+}
+
+
+class World:
+    """A stand-in for the worlds: answers by URL prefix and records every request."""
+
+    def __init__(self, answers: dict):
+        self.answers, self.calls = answers, []
+
+    def __call__(self, url, headers=None, body=None):
+        self.calls.append((url, headers or {}, json.loads(body) if body else None))
+        for prefix, answer in self.answers.items():
+            if url.startswith(prefix):
+                if isinstance(answer, Exception):
+                    raise answer
+                return answer
+        raise OSError("no route to " + url)
+
+
+def test_the_world_list_counts_who_plays_by_kind_and_lists_a_silent_world_as_offline():
+    # Given Express answering with who plays it by kind, and Normal down
+    actors = {"people": 10, "copilots": 2, "residents": 9, "own": 3, "rl": 170, "bots": 400}
+    world = World({"http://express/api/world": (200, {"players": 594, "people": 12, "bots": 570, "actors": actors})})
+    site = serve.Site(CONFIG, fetch=world)
+    # When the list is asked for twice
+    first, second = site.world_list(), site.world_list()
+    # Then Express shows people, AI (residents, players' own and co-pilots together), RL agents and bots; Normal is
+    # offline with none; each world was asked once
+    ranked, none = ["skills", "wealth"], {"people": 0, "ai": 0, "rl": 0, "bots": 0}
+    assert first == second == [
+        {"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "boards": ranked, "online": False, "players": 0, "kinds": none,
+         "aiParts": {"residents": 0, "own": 0, "copilots": 0}},
+        {"id": 6, "number": 2, "name": "Express", "about": "Faster", "boards": ranked, "online": True, "players": 12,
+         "kinds": {"people": 10, "ai": 14, "rl": 170, "bots": 400}, "aiParts": {"residents": 9, "own": 3, "copilots": 2}}]
+    assert len(world.calls) == 2
+    # And a world from before the counts by kind still says its people and bots
+    old = serve.Site(CONFIG, fetch=World({"http://express/api/world": (200, {"people": 4, "bots": 30})})).world_list()
+    assert old[1]["kinds"] == {"people": 4, "ai": 0, "rl": 0, "bots": 30}
+
+
+def test_a_ranking_is_asked_of_its_world_once_and_only_with_known_parameters():
+    # Given a world with a table
+    world = World({"http://normal/api/hiscores/table": (200, {"rows": [], "page": 1})})
+    site = serve.Site(CONFIG, fetch=world)
+    # When the same page is asked for by two visitors, one with a stray parameter
+    q = {"world": "5", "skill": "Attack", "page": "2", "size": "100000", "junk": "x"}
+    assert site.hiscores(q) == site.hiscores(dict(q)) == (200, {"rows": [], "page": 1, "world": 5})
+    # Then the world was asked once, without the page size or the stray parameter
+    assert [c[0] for c in world.calls] == ["http://normal/api/hiscores/table?skill=Attack&page=2"]
+    # And a world that is not listed is never asked
+    assert site.hiscores({"world": "7"})[0] == 404
+
+
+def test_a_world_without_rankings_is_listed_but_never_asked_for_one():
+    # Given Beta, a test world the config lists without boards
+    world = World({"http://beta/api/hiscores/table": (200, {"rows": []})})
+    site = serve.Site({**CONFIG, "worlds": CONFIG["worlds"] + [{"id": 9, "name": "Beta", "url": "http://beta", "boards": []}]}, fetch=world)
+    # Then the list says it keeps none, and its hiscores are not there
+    assert [w["boards"] for w in site.world_list() if w["id"] == 9] == [[]]
+    assert site.hiscores({"world": "9"})[0] == 404 and not [c for c in world.calls if "hiscores" in c[0]]
+
+
+def test_speedruns_are_the_questing_worlds_boards_without_the_kits():
+    # Given the Questing world with a record and a quest's board
+    run = {"rank": 1, "account": "anna", "source": "player", "ticks": 250, "finished": 1765000000000, "multi": 0, "kit": {"inventory": []}, "splits": []}
+    world = World({"http://quest/api/questing/records": (200, {"tickMs": 400, "records": [{"quest": "Cook's Assistant", **run}]}),
+                   "http://quest/api/questing/board?quest=Cook": (200, {"quest": "Cook's Assistant", "tickMs": 400, "runs": [run]}),
+                   "http://quest/api/questing/board": (400, {"error": "no quest"})})
+    site = serve.Site({**CONFIG, "worlds": CONFIG["worlds"] + [{"id": 8, "name": "Questing", "url": "http://quest", "boards": ["speedruns"]}]}, fetch=world)
+    # When the records and one quest's board are asked for
+    status, records = site.speedruns({})
+    _, board = site.speedruns({"quest": "Cook's Assistant"})
+    # Then each run is its runner, time and day at the world's tick, and nothing of what it carried
+    said = {"rank": 1, "account": "anna", "source": "player", "ticks": 250, "finished": 1765000000000, "multi": 0}
+    assert status == 200 and records == {"world": 8, "quest": None, "tickMs": 400, "rows": [{**said, "quest": "Cook's Assistant"}]}
+    assert board == {"world": 8, "quest": "Cook's Assistant", "tickMs": 400, "rows": [said]}
+    # And a quest the world does not know is not found; a site with no such world has no boards; it keeps no skill ranking
+    assert site.speedruns({"quest": "Nope"})[0] == 404
+    assert serve.Site(CONFIG, fetch=world).speedruns({})[0] == 404
+    assert site.hiscores({"world": "8"})[0] == 404
+
+
+def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
+    site = serve.Site(CONFIG, fetch=World({}))
+    status, body = site.hiscores({})
+    assert status == 502 and "unavailable" in body["error"]
+
+
+def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():
+    # Given Express answered a page of its table, and then went down (a restart, a ship)
+    world = World({"http://express/api/hiscores/table": (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1})})
+    site = serve.Site(CONFIG, fetch=world)
+    site.ranks = serve.Cache(0)  # every ask reaches the world
+    assert site.hiscores({}) == (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1, "world": 6})
+    world.answers.clear()
+    # When the same page is asked for, Then the last answer stands, said to be old; a page it never answered is unavailable
+    assert site.hiscores({}) == (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1, "stale": True, "world": 6})
+    assert site.hiscores({"skill": "Attack"})[0] == 502
+
+
+def test_a_players_page_is_asked_of_its_world_by_a_name_the_game_takes():
+    # Given Express knowing bramble's page
+    page = {"name": "bramble", "skills": [], "wealth": {"value": 5}, "kills": [], "log": {"have": 0}, "speedruns": []}
+    world = World({"http://express/api/hiscores/player?name=Bramble": (200, page), "http://express/api/hiscores/player": (404, {"error": "not ranked"})})
+    site = serve.Site(CONFIG, fetch=world)
+    # Then the page is the world's, with its world; someone unranked is not found, and a name the game refuses is never asked
+    assert site.player({"name": "Bramble"}) == (200, {**page, "world": 6})
+    assert site.player({"name": "nobody"}) == (404, {"error": "No such player", "world": 6})
+    assert site.player({"name": "<script>"})[0] == 404 and site.player({"name": "a" * 13})[0] == 404
+    assert [c[0] for c in world.calls] == ["http://express/api/hiscores/player?name=Bramble", "http://express/api/hiscores/player?name=nobody"]
+    # And a world that keeps no rankings has no player pages
+    assert site.player({"world": "7", "name": "Bramble"})[0] == 404
+
+
+def test_a_players_page_has_the_ais_share_of_each_skill_boss_and_log(base):
+    # Given a world's page saying what an AI did: XP per skill, kills per boss and log items, each counted since a day
+    page = {"name": "bramble", "ai": 14, "aiXp": 10_200_000, "aiSince": 1_796_000_000_000, "aiKillsSince": 1_796_100_000_000,
+            "skills": [{"skill": "Attack", "xp": 100, "ai": 25, "aiXp": 25}], "kills": [{"boss": "Zulrah", "count": 4, "ai": 1}],
+            "log": {"have": 1, "of": 9, "ai": 1, "aiSince": 1_796_100_000_000, "categories": []}, "speedruns": []}
+    site = serve.Site(CONFIG, fetch=World({"http://express/api/hiscores/player": (200, page)}))
+    # Then the website passes it on whole, and the page has a column for each share
+    assert site.player({"name": "bramble"}) == (200, {**page, "world": 6})
+    html = ask(base + "/player")[2].decode()
+    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th>% AI</th>' in html
+    assert '<th>Boss</th><th>Kills</th><th>With an AI</th>' in html
+
+
+SHIPPED = {"http://express/api/client/version": (200, {"build": "abc1234", "shipped": "2026-12-07T10:00:00+00:00",
+                                                         "downloads": {"windows": {"file": "w.zip", "size": 70_000_000, "sha256": "ab" * 32}}})}
+
+
+def test_downloads_are_what_the_ship_placed_where_the_proxy_serves_them_and_the_configured_testflight_link():
+    # Given a world whose last ship placed the Windows zip only, behind a proxy that serves the build's files from its disk
+    d = serve.Site({**CONFIG, "downloads": "/client/{build}/{file}"}, fetch=World(SHIPPED)).downloads()
+    # Then the page offers that zip, at the proxy's file, with the build and its sha256, and the phone's link from the config; no Mac button
+    assert d["build"] == "abc1234" and d["shipped"].startswith("2026-12-07")
+    assert [(p["key"], p["url"], p["size"], p["sha256"]) for p in d["platforms"]] == [
+        ("windows", "/client/abc1234/w.zip", 70_000_000, "ab" * 32), ("ios", "https://testflight.example/join/abc", None, None)]
+    # And without a proxy the zip is the world's own, by the system's name
+    world = serve.Site({**CONFIG, "downloads": "http://10.0.0.2:7796/api/client/download/{key}"}, fetch=World(SHIPPED)).downloads()
+    assert world["platforms"][0]["url"] == "http://10.0.0.2:7796/api/client/download/windows"
+    # And with no TestFlight link and no build, or nowhere a zip is served from, nothing is offered
+    assert serve.Site({**CONFIG, "links": {}}, fetch=World({})).downloads()["platforms"] == []
+    assert serve.Site({**CONFIG, "links": {}}, fetch=World(SHIPPED)).downloads()["platforms"] == []
+
+
+def test_no_download_passes_through_the_website(base):
+    # Given a shipped Windows zip that the proxy serves
+    world = World(SHIPPED)
+    was, serve.Handler.site = serve.Handler.site, serve.Site({**CONFIG, "downloads": "/client/{build}/{file}"}, fetch=world)
+    opener = urllib.request.build_opener(type("Stay", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
+    try:
+        # When a visitor follows an old link to it, Then they are sent to the file; the world is asked what shipped, never for the zip
+        with pytest.raises(urllib.error.HTTPError) as sent:
+            opener.open(base + "/download/windows", timeout=5)
+        assert (sent.value.code, sent.value.headers["Location"], sent.value.read()) == (302, "/client/abc1234/w.zip", b"")
+        assert [c[0] for c in world.calls] == ["http://express/api/client/version"]
+        # And a system no ship placed, a name that is no system, and the proxy's own paths are not here
+        for path in ("/download/mac", "/download/linux", "/download/client.jar", "/client/version.json", "/client/abc1234/w.zip", "/client/abc1234/client.jar"):
+            assert ask(base + path)[0] == 404, path
+    finally:
+        serve.Handler.site = was
+
+
+def test_the_download_page_offers_four_ways_in_with_first_run_steps_hidden_until_offered():
+    page = (serve.HERE / "pages/download.html").read_text()
+    for key in [*serve.DOWNLOADS, "ios", "server"]:
+        assert f'<div class="panel dl-card" data-os="{key}">' in page, key
+    for key in [*serve.DOWNLOADS, "ios"]:
+        assert f'<details class="how" data-os="{key}" hidden>' in page
+    assert "Run anyway" in page and "Open Anyway" in page and 'href="/iphone"' in page
+    assert "just up" in page and "just aws up" in page and 'href="{{link.repo}}" data-needs' in page
+
+
+def test_a_signup_goes_to_the_account_home_with_the_token_and_the_visitors_address():
+    world = World({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    assert site.signup("Bramble", "hunter22", "203.0.113.9") == (201, {"ok": True, "name": "bramble"})
+    url, headers, body = world.calls[0]
+    assert url == "http://express/api/signup" and headers["X-Signup-Token"] == "s3cret"
+    assert body == {"name": "Bramble", "password": "hunter22", "address": "203.0.113.9"}
+
+
+def test_an_optional_email_is_passed_on_only_when_it_looks_like_one():
+    world = World({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    # When a signup gives an address, Then the world is told it; one that is no address is refused before the world is asked
+    assert site.signup("bramble", "hunter22", "203.0.113.9", " z@example.org ")[0] == 201
+    assert world.calls[0][2]["email"] == "z@example.org"
+    assert site.signup("bramble", "hunter22", "203.0.113.9", "not an address") == (400, {"error": "email"})
+    assert len(world.calls) == 1
+
+
+def test_signup_is_closed_without_a_token_and_when_the_world_refuses_it():
+    # Given a server with no token, Then no signup or name question reaches a world
+    world = World({"http://express/api/signup": (403, {"error": "forbidden"})})
+    assert serve.Site(CONFIG, fetch=world).signup("bramble", "hunter22", "203.0.113.9") == (503, {"error": "closed"})
+    assert serve.Site(CONFIG, fetch=world).name("bramble", "203.0.113.9") == (503, {"error": "closed"})
+    assert world.calls == []
+    # Given a token the world does not take, Then the visitor is told signup is closed, not that they are forbidden
+    assert serve.Site(CONFIG, token="old", fetch=world).signup("bramble", "hunter22", "203.0.113.9") == (503, {"error": "closed"})
+
+
+def test_one_address_is_limited_before_the_world_is_asked():
+    world = World({"http://express/api/signup": (409, {"error": "taken"})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    # When one address posts eleven signups, Then the eleventh is refused here and another address still gets through
+    answers = [site.signup(f"name{i}", "hunter22", "203.0.113.9")[0] for i in range(11)]
+    assert answers == [409] * 10 + [429] and len(world.calls) == 10
+    assert site.signup("other", "hunter22", "203.0.113.10")[0] == 409
+    # And name questions have their own count
+    assert [site.name("bramble", "203.0.113.11")[0] for _ in range(31)][-1] == 429
+
+
+class Outbox:
+    """A stand-in for the mail sender: keeps what it is asked to send."""
+
+    on = True
+
+    def __init__(self):
+        self.sent = []
+
+    def send(self, to, subject, text):
+        self.sent.append((to, subject, text))
+
+
+def mailing(answers: dict, mail=None) -> tuple["serve.Site", World, Outbox]:
+    world, out = World(answers), mail or Outbox()
+    return serve.Site({**CONFIG, "site": "https://example.org/"}, token="s3cret", fetch=world, mail=out), world, out
+
+
+def test_a_reset_request_is_answered_the_same_whether_or_not_a_link_is_mailed():
+    # Given the world answering a reset request with a link to mail, and then with none
+    link = {"to": "z@example.org", "kind": "reset", "name": "bramble_2", "token": "T0ken-_"}
+    site, world, out = mailing({"http://express/api/account/forgot": (200, {"ok": True, "mail": [link]})})
+    with_mail = site.account("forgot", {"account": "Bramble 2", "junk": "x"}, "203.0.113.9")
+    none, _, silent = mailing({"http://express/api/account/forgot": (200, {"ok": True, "mail": []})})
+    # Then the visitor gets the same answer, without the link or the address
+    assert with_mail == none.account("forgot", {"account": "nobody"}, "203.0.113.9") == (200, {"ok": True})
+    # And the world was asked with the token, the visitor's address and the known field only
+    url, headers, body = world.calls[0]
+    assert url == "http://express/api/account/forgot" and headers["X-Signup-Token"] == "s3cret" and body == {"account": "Bramble 2", "address": "203.0.113.9"}
+    # And the mail went to the account's address: plain text, the link on this site, the account by its shown name
+    site.deliver(None)
+    for t in [t for t in threading.enumerate() if t.daemon and t is not threading.current_thread()]:
+        t.join(2)
+    (to, subject, text), = out.sent
+    assert to == "z@example.org" and "Reset" in subject and "https://example.org/reset?token=T0ken-_" in text and "Bramble 2" in text
+    assert silent.sent == []
+
+
+def test_what_the_world_wants_mailed_never_reaches_the_visitor():
+    # Given the world's answers to a signup with an email, an email change and a password change
+    confirm = {"to": "new@example.org", "kind": "confirm", "name": "bramble", "token": "c0nfirm"}
+    told = {"to": "old@example.org", "kind": "changed", "name": "bramble"}
+    site, world, out = mailing({
+        "http://express/api/signup": (201, {"ok": True, "name": "bramble", "mail": [confirm]}),
+        "http://express/api/account/email": (200, {"ok": True, "name": "bramble", "email": "new@example.org", "verified": False, "mail": [confirm, told, {"to": "x@example.org", "kind": "unknown"}, {"to": "not an address", "kind": "reset"}]}),
+        "http://express/api/account/password": (200, {"ok": True, "name": "bramble", "mail": [{"to": "new@example.org", "kind": "password", "name": "bramble"}]})})
+    # Then each answer goes on without the list
+    assert site.signup("bramble", "hunter22", "203.0.113.9", "new@example.org") == (201, {"ok": True, "name": "bramble"})
+    threads = [site.deliver([confirm])]
+    assert site.account("email", {"name": "bramble", "password": "hunter22", "email": "new@example.org"}, "203.0.113.9") == (200, {"ok": True, "name": "bramble", "email": "new@example.org", "verified": False})
+    assert site.account("password", {"name": "bramble", "password": "hunter22", "new_password": "newpass99"}, "203.0.113.9") == (200, {"ok": True, "name": "bramble"})
+    assert world.calls[2][2] == {"name": "bramble", "password": "hunter22", "new_password": "newpass99", "address": "203.0.113.9"}
+    for t in threads + [t for t in threading.enumerate() if t.daemon and t is not threading.current_thread()]:
+        t.join(2)
+    # And the mails are the known kinds to real addresses only: the new address confirms, the old one is told
+    sent = sorted((to, subject.split()[0]) for to, subject, _ in out.sent)
+    assert sent == [("new@example.org", "Confirm")] * 3 + [("new@example.org", "Your"), ("old@example.org", "Your")]
+    assert all("https://example.org/confirm?token=c0nfirm" in text for to, subject, text in out.sent if subject.startswith("Confirm"))
+
+
+def test_one_address_and_the_whole_site_are_mailed_a_capped_number_a_day():
+    # Given a world that would have the site mail one address again and again
+    reset = {"to": "Victim@example.org", "kind": "reset", "name": "bramble", "token": "t"}
+    site, _, out = mailing({})
+    # When it asks for more than the address's daily cap, Then only that many go, whatever case the address is in
+    for _ in range(serve.MAILS_PER_ADDRESS + 2):
+        t = site.deliver([reset, {**reset, "to": "victim@example.org"}])
+        if t:
+            t.join(2)
+    assert len(out.sent) == serve.MAILS_PER_ADDRESS
+    # And once the site's daily total is spent, no address is mailed
+    site.outgoing = serve.Limit(1, 86400)
+    site.deliver([{**reset, "to": "other@example.org"}]).join(2)
+    assert site.deliver([{**reset, "to": "third@example.org"}]) is None and [to for to, _, _ in out.sent][-1] == "other@example.org"
+
+
+def test_confirmations_spend_their_own_share_so_resets_still_go():
+    # Given a site whose confirmations for the day, to one address and in all, are spent
+    confirm = {"to": "victim@example.org", "kind": "confirm", "name": "bramble", "token": "c"}
+    site, _, out = mailing({})
+    for i in range(serve.CONFIRMS_PER_DAY + 1):
+        t = site.deliver([{**confirm, "to": "victim@example.org" if i <= serve.CONFIRMS_PER_ADDRESS else f"x{i}@example.org"}])
+        if t:
+            t.join(2)
+    assert len(out.sent) == serve.CONFIRMS_PER_DAY
+    assert site.deliver([{**confirm, "to": "fresh@example.org"}]) is None
+    # Then that address's reset, and a password notice elsewhere, are still mailed
+    for m in ({"to": "victim@example.org", "kind": "reset", "name": "bramble", "token": "t"}, {"to": "z@example.org", "kind": "password", "name": "zed"}):
+        site.deliver([m]).join(2)
+    assert [to for to, _, _ in out.sent[-2:]] == ["victim@example.org", "z@example.org"]
+
+
+def test_an_address_is_one_plain_recipient_or_none():
+    # A list, a name with brackets or a quoted part is not one address: refused at signup, never mailed
+    world = World({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    for bad in ("x,victim@example.org", "Me <victim@example.org>", '"a b"@example.org', "a@b@example.org"):
+        assert site.signup("bramble", "hunter22", "203.0.113.9", bad) == (400, {"error": "email"}), bad
+        assert serve.recipient(bad) == "", bad
+    assert world.calls == []
+    # And the cap counts the one address the mail server reads, in lower case
+    assert serve.recipient("First.Last+rs@Example.ORG") == "first.last+rs@example.org"
+    site, _, out = mailing({})
+    assert site.deliver([{"to": "x,victim@example.org", "kind": "reset", "name": "bramble", "token": "t"}]) is None and out.sent == []
+
+
+def test_the_recovery_email_takes_the_password_not_the_sign_in(base):
+    # Given a signed-in visitor
+    world = World({"http://express/api/account/email": (401, {"error": "login"})})
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=world, mail=serve.Mail({"backend": "log"}))
+    # When the email is changed with the sign-in cookie, Then the world is not handed the session for it
+    ask(base + "/api/account/email", b'{"name":"bramble","password":"","email":"me@example.org"}', headers={"Cookie": f"ra_session={'a' * 64}"})
+    assert "session" not in world.calls[-1][2] and "email" not in serve.SESSION_ACTIONS
+    # And the Account page asks for the password beside the email
+    page = ask(base + "/account")[2].decode()
+    assert 'id="email-password"' in page and 'autocomplete="current-password"' in page
+
+
+def test_recovery_is_closed_until_mail_is_configured_and_the_account_page_still_works():
+    # Given a website with no mail sender
+    world = World({"http://express/api/account/": (200, {"ok": True, "name": "bramble", "email": "", "verified": False})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    assert not site.mail.on
+    # Then asking for a link, or using one, is refused before the world is asked
+    for action in ("forgot", "link", "reset"):
+        assert site.account(action, {"account": "bramble", "token": "t"}, "203.0.113.9") == (503, {"error": "closed"})
+    assert world.calls == []
+    # And logging in to change a password still works; without the signup token nothing does
+    assert site.account("login", {"name": "bramble", "password": "hunter22"}, "203.0.113.9")[0] == 200
+    assert serve.Site(CONFIG, fetch=world).account("login", {"name": "bramble", "password": "hunter22"}, "203.0.113.9") == (503, {"error": "closed"})
+
+
+def test_account_actions_are_limited_by_address_and_pass_the_worlds_refusals_on():
+    site, world, _ = mailing({"http://express/api/account/login": (401, {"error": "login"}), "http://express/api/account/forgot": (429, {"error": "limit"}),
+                              "http://express/api/account/link": (403, {"error": "forbidden"})})
+    # When the world refuses (a wrong password, its own limit), Then the visitor is told that
+    assert site.account("forgot", {"account": "bramble"}, "203.0.113.8") == (429, {"error": "limit"})
+    assert site.account("link", {"token": "t"}, "203.0.113.8") == (503, {"error": "closed"})
+    # And one address gets thirty tries in ten minutes before the world is asked at all
+    answers = [site.account("login", {"name": "bramble", "password": f"guess{i}"}, "203.0.113.9")[0] for i in range(31)]
+    assert answers == [401] * 30 + [429] and len(world.calls) == 32
+
+
+def test_the_sender_speaks_smtp_with_starttls_or_writes_to_the_log(caplog):
+    # Given the SES backend as deploy/config.py renders it, and the host's SMTP credentials
+    class Smtp:
+        calls = []
+
+        def __init__(self, host, port, timeout):
+            self.calls.append(("connect", host, port))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            self.calls.append(("quit",))
+
+        def starttls(self, context):
+            self.calls.append(("starttls",))
+
+        def login(self, user, password):
+            self.calls.append(("login", user, password))
+
+        def send_message(self, m):
+            self.calls.append(("send", m["From"], m["To"], m["Subject"], m.get_content_type(), m.get_content()))
+    mail = serve.Mail({"backend": "ses", "host": "email-smtp.us-east-1.amazonaws.com", "port": 587, "starttls": True, "from": "no-reply@example.org"}, "AKIAUSER", "s3cret", smtp=Smtp)
+    # When a mail is sent, Then it is encrypted before the login and is plain text from no-reply@<domain>
+    assert mail.on
+    mail.send("z@example.org", "Reset your OSRS Academy password", "the link\n")
+    assert Smtp.calls == [("connect", "email-smtp.us-east-1.amazonaws.com", 587), ("starttls",), ("login", "AKIAUSER", "s3cret"),
+                          ("send", "OSRS Academy <no-reply@example.org>", "z@example.org", "Reset your OSRS Academy password", "text/plain", "the link\n"), ("quit",)]
+    # And the log backend writes it to the server's log instead; no backend, or a sender with no host, is off
+    with caplog.at_level("INFO", logger="web"):
+        log = serve.Mail({"backend": "log"})
+        log.send("z@example.org", "Subject", "the text")
+    assert log.on and "mail to z@example.org: Subject" in caplog.text and "the text" in caplog.text
+    assert not serve.Mail().on and not serve.Mail({"backend": "smtp", "from": "a@example.org"}).on
+
+
+def test_a_limit_forgets_events_older_than_its_window():
+    now = [0.0]
+    limit = serve.Limit(2, 60, now=lambda: now[0])
+    assert [limit.allow("a"), limit.allow("a"), limit.allow("a")] == [True, True, False]
+    now[0] = 61
+    assert limit.allow("a")
+
+
+def test_only_a_proxy_on_a_private_network_names_the_visitor():
+    # a visitor connecting directly cannot claim another address
+    assert serve.client_address("203.0.113.9", "198.51.100.1") == "203.0.113.9"
+    # Caddy on the home network names the visitor as its last hop, whatever the visitor put before it
+    assert serve.client_address("10.0.0.1", "1.2.3.4, 203.0.113.9") == "203.0.113.9"
+    assert serve.client_address("10.0.0.1", None) == "10.0.0.1"
+    assert serve.client_address("127.0.0.1", "not an address") == "127.0.0.1"
+
+
+def test_an_ipv6_visitor_is_counted_by_its_64():
+    # Every address of one /64 is one visitor to the limits, whether it connects directly or through the proxy
+    assert serve.client_address("2001:db8:1:2::1", None) == serve.client_address("10.0.0.1", "2001:db8:1:2:ffff:ffff:ffff:ffff") == "2001:db8:1:2::/64"
+    assert serve.client_address("2001:db8:1:3::1", None) == "2001:db8:1:3::/64"
+    assert serve.client_address("10.0.0.1", "::ffff:203.0.113.9") == "203.0.113.9"
+    # And so one /64 makes one address's signups
+    site = serve.Site(CONFIG, token="s3cret", fetch=World({"http://express/api/signup": (409, {"error": "taken"})}))
+    answers = [site.signup(f"n{i}", "hunter22", serve.client_address(f"2001:db8:1:2::{i + 1:x}", None))[0] for i in range(11)]
+    assert answers == [409] * 10 + [429]
+
+
+@pytest.fixture
+def base(tmp_path: Path):
+    """The server on a free port, with a sprite and no worlds behind it."""
+    (tmp_path / "ui").mkdir()
+    (tmp_path / "ui" / "1.png").write_bytes(b"png")
+    (tmp_path / "item").mkdir()
+    (tmp_path / "item" / "995.png").write_bytes(b"coins")
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=World({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})}))
+    serve.Handler.sprites = serve.Handler.fonts = tmp_path
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_port}"
+    httpd.shutdown()
+
+
+def ask(url: str, body: bytes | None = None, ctype: str = "application/json", headers: dict | None = None) -> tuple[int, dict, bytes]:
+    req = urllib.request.Request(url, body, {**({"Content-Type": ctype} if body is not None else {}), **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, dict(r.headers), r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers), e.read()
+
+
+def test_every_page_is_served_with_its_links_and_the_security_headers(base):
+    for path in serve.PAGES:
+        status, headers, body = ask(base + path)
+        assert status == 200 and b"</html>" in body and b"{{" not in body, path
+        assert "frame-ancestors 'none'" in headers["Content-Security-Policy"] and headers["X-Content-Type-Options"] == "nosniff"
+    # the config's links are in the page, and a reel the config does not name is the site's own film
+    home = ask(base + "/")[2].decode()
+    assert 'href="/ai"' in home and 'src="/static/reel/player.mp4"' in home
+    assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/ai")[2].decode()
+    assert 'src="/static/reel/research.mp4"' in ask(base + "/research")[2].decode()
+    assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
+
+
+def test_a_large_file_is_sent_from_disk_in_pieces_never_read_whole(base, monkeypatch):
+    # Given the reel, and a server that may not read a large file whole (a whole read per ranged request filled the host)
+    film_path = Path(serve.__file__).parent / "static/reel/player.mp4"
+    film, size = film_path.read_bytes(), film_path.stat().st_size
+    assert size > serve.WHOLE_MOST
+    real = Path.read_bytes
+
+    def whole(p: Path) -> bytes:
+        assert p.stat().st_size <= serve.WHOLE_MOST, f"{p} read whole"
+        return real(p)
+    monkeypatch.setattr(Path, "read_bytes", whole)
+    # When it is asked for whole, in a range and by HEAD, then the bytes are the file's
+    status, headers, body = ask(base + "/static/reel/player.mp4")
+    assert (status, int(headers["Content-Length"]), body == film) == (200, size, True)
+    assert ask(base + "/static/reel/player.mp4", headers={"Range": "bytes=0-0"})[2] == film[:1]
+    with urllib.request.urlopen(urllib.request.Request(base + "/static/reel/player.mp4", method="HEAD"), timeout=5) as r:
+        assert (r.status, r.headers["Content-Length"], r.read()) == (200, str(size), b"")
+
+
+def test_a_reel_is_served_in_ranges_so_it_seeks(base):
+    size = (Path(serve.__file__).parent / "static/reel/player.mp4").stat().st_size
+    for name in ("player", "research"):
+        assert ask(base + f"/static/reel/{name}.mp4")[1]["Accept-Ranges"] == "bytes"
+        assert ask(base + f"/static/reel/{name}-poster.jpg")[1]["Content-Type"] == "image/jpeg"
+    status, headers, body = ask(base + "/static/reel/player.mp4", headers={"Range": "bytes=100-199"})
+    assert (status, len(body), headers["Content-Range"]) == (206, 100, f"bytes 100-199/{size}")
+    status, headers, body = ask(base + "/static/reel/player.mp4", headers={"Range": "bytes=-50"})
+    assert (status, len(body), headers["Content-Range"]) == (206, 50, f"bytes {size - 50}-{size - 1}/{size}")
+    status, headers, body = ask(base + "/static/reel/player.mp4", headers={"Range": f"bytes={size - 10}-"})
+    assert (status, len(body)) == (206, 10)
+    assert ask(base + "/static/reel/player.mp4", headers={"Range": f"bytes={size}-"})[0] == 416
+
+
+def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_to_serve(base, tmp_path):
+    # Given no release directory, then an empty one: the page offers nothing
+    block, at = "Download the model", base + "/research/files/"
+    assert block not in ask(base + "/research")[2].decode() and ask(at + "index.json")[0] == 404
+    root = tmp_path / "research"
+    (root / "models").mkdir(parents=True)
+    (tmp_path / "secret.txt").write_text("outside")
+    serve.Handler.research = root
+    try:
+        page = ask(base + "/research")[2].decode()
+        assert block not in page and "/w/Duel_Arena" in page and "not hosted" in page
+        # When a release is placed there (research/rl/rs_rl/release.py's layout)
+        name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
+        entry = {"name": name, "file": f"models/{name}.pt", "bytes": len(weights), "sha256": "ab" * 32, "commit": "abc1234", "tasks": ["jad"],
+                 "licence": "CC-BY-4.0", "card": f"models/{name}.md", "benchmark": f"benchmark/{name}.json"}
+        (root / "index.json").write_text(json.dumps({"models": [entry]}))
+        (root / entry["file"]).write_bytes(weights)
+        (root / entry["card"]).write_text(f"# {name}\n`{name}.pt`: one **network**.\n\n| Task | Score |\n|---|---|\n| Jad | 0.956 |\n\n```bash\nuv run x\n```\n")
+        (root / "benchmark").mkdir()
+        (root / entry["benchmark"]).write_text(json.dumps({"model": name, "source": "research/rl/experiments.jsonl r39-v4-result", "date": "2026-12-04", "interval": "95%",
+                                                           "method": "read", "scores": {"jad": {"value": 0.956, "low": 0.923, "high": 0.975}, "zilyana": {"value": 0.69}}}))
+        (root / "SHA256SUMS").write_text("ab  index.json\n")
+        # Then the page names it with its size, sum, licence and card, and the quick start's lines are the README's own
+        page = ask(base + "/research")[2].decode()
+        for part in (block, name, "0.0 MB", f'data-copy="{"ab" * 32}"', "abababababab...ababab", "CC-BY-4.0", f'href="/research/files/models/{name}.pt"', f'href="/research/view/models/{name}.md"',
+                     f'href="/research/view/benchmark/{name}.json"', 'href="/research/view/SHA256SUMS"'):
+            assert part in page, part
+        # and the card, the scores and the sums are pages in the site's frame, each with its raw file
+        card = ask(base + f"/research/view/models/{name}.md")[2].decode()
+        for part in (f"<title>{name} - OSRS Academy", "<b>network</b>", "<th>Task</th>", "<td>0.956</td>", "<pre>uv run x</pre>", f'href="/research/files/models/{name}.md" download>raw'):
+            assert part in card, part
+        scores = ask(base + f"/research/view/benchmark/{name}.json")[2].decode()
+        assert '<td>Jad</td><td class="n">0.956</td><td class="n">[0.923, 0.975]</td>' in scores and '<td>Commander Zilyana</td><td class="n">0.69</td><td class="n"></td>' in scores
+        assert "<td><code>index.json</code></td><td><code>ab</code></td>" in ask(base + "/research/view/SHA256SUMS")[2].decode()
+        for path in ("index.json", "../secret.txt", "models/nothing.md"):
+            assert ask(base + "/research/view/" + path)[0] == 404, path
+        readme = (Path(serve.__file__).parent.parent / "research/rl/README.md").read_text()
+        for line in serve.QUICKSTART:
+            assert line.format(file=name + ".pt") in readme and line.format(file=name + ".pt") in page, line
+        # and the files themselves are not sent from here (the proxy serves /research/files/ from its disk), nor anything beside them
+        for path in ("index.json", f"models/{name}.md", f"models/{name}.pt", "SHA256SUMS", "../secret.txt", "%2e%2e/secret.txt", "models/../../secret.txt", "", "models"):
+            assert ask(at + path)[0] == 404, path
+    finally:
+        serve.Handler.research = None
+
+
+def test_files_stay_inside_their_folders_and_an_unknown_path_is_a_404(base):
+    assert ask(base + "/sprite/ui/1.png")[2] == b"png"
+    assert ask(base + "/sprite/item/995.png")[2] == b"coins"
+    assert ask(base + "/static/site.css")[0] == 200
+    assert ask(base + "/static/../serve.py")[0] == 404
+    assert ask(base + "/static/%2e%2e/serve.py")[0] == 404
+    assert ask(base + "/nothing")[0] == 404
+
+
+def test_the_signup_route_takes_small_json_only(base):
+    assert ask(base + "/api/signup", b'{"name":"Bramble","password":"hunter22"}')[0] == 201
+    assert ask(base + "/api/signup", b"name=bramble&password=hunter22", "application/x-www-form-urlencoded")[0] == 400
+    assert ask(base + "/api/signup", b'{"name":"bramble"}')[0] == 400
+    assert ask(base + "/api/signup", b'{"name":"' + b"a" * 5000 + b'","password":"hunter22"}')[0] == 400
+    assert ask(base + "/api/other", b"{}")[0] == 404
+    assert ask(base + "/api/account/other", b"{}")[0] == 404
+
+
+def test_the_account_page_names_the_account_and_how_its_characters_log_in(base):
+    # Given the Account page, Then it says which login owns the characters and that its password plays any of them
+    page = ask(base + "/account")[2].decode()
+    assert 'Signed in as <b id="who">' in page and "data-signout" in page
+    assert "Log in with this account's name and password to play any of these characters." in page
+    assert "Uses this account's password; no new password needed." in page
+    assert "Add a character you already have" in page
+
+
+def test_the_account_page_folds_its_sections_and_opens_only_the_characters(base):
+    # Given the Account page
+    page = ask(base + "/account")[2].decode()
+    # Then its sections are one accordion (details of one name): the characters alone open, the account's delete last
+    sections = re.findall(r'<details class="sec" id="sec-(\w+)" name="account"( open)?>', page)
+    assert sections == [("characters", " open"), ("agents", ""), ("email", ""), ("password", ""), ("delete", "")]
+    # And every form waits in a fold of its own that is shut, under a summary that names it
+    for form, summary in (("create", "New character"), ("attach", "Add a character you already have"), ("email", "Recovery email"),
+                          ("password", "Change password"), ("delete", "Delete account")):
+        fold = page[:page.index(f'id="account-{form}"')].rsplit("<details", 1)[1]
+        assert " open" not in fold.split(">", 1)[0] and summary in fold and "</details>" not in fold, form
+    # And a world's delete keeps its typed confirmation, hidden until its Delete is pressed
+    assert re.search(r'<form id="account-delchar"[^>]* hidden>', page) and 'id="delchar-confirm"' in page and 'id="delete-confirm"' in page
+    # And a character is one row whose button unfolds its worlds: no chip for each world
+    js = (Path(serve.__file__).parent / "static/site.js").read_text()
+    assert 'class="fold"' in js and "aria-expanded" in js and 'class="chip' not in js
+
+
+def test_a_worlds_refusal_with_a_reason_reaches_the_visitor_and_only_its_token_refusal_closes():
+    # Given a world that refuses an attach with a reason, and one that refuses this server's token
+    site, _, _ = mailing({"http://express/api/account/attach": (403, {"error": "refused", "why": "lumbyfisher belongs to account bramble"})})
+    shut, _, _ = mailing({"http://express/api/account/attach": (403, {"error": "forbidden"})})
+    b = {"name": "Greenthumb", "password": "hunter22", "character": "lumbyfisher", "character_password": "x"}
+    # Then the reason is the visitor's to read, and only the token refusal says the page is closed
+    assert site.account("attach", b, "203.0.113.9") == (403, {"error": "refused", "why": "lumbyfisher belongs to account bramble"})
+    assert shut.account("attach", b, "203.0.113.9") == (503, {"error": "closed"})
+
+
+def test_the_characters_actions_go_to_the_account_home_with_their_fields_only():
+    # Given a world that deletes a character when asked
+    site, world, _ = mailing({"http://express/api/account/delete_character": (200, {"ok": True, "deleted": "bramble@normal"})})
+    # When the Account page deletes one, with a field the action does not take
+    got = site.account("delete_character", {"name": "Bramble", "password": "hunter22", "character": "bramble@normal", "confirm": "Bramble", "junk": "x"}, "203.0.113.9")
+    # Then the world was asked with the password, the character and its name typed again, and its answer passed on
+    url, _, body = world.calls[0]
+    assert got == (200, {"ok": True, "deleted": "bramble@normal"})
+    assert body == {"name": "Bramble", "password": "hunter22", "character": "bramble@normal", "confirm": "Bramble", "address": "203.0.113.9"}
+    assert {"characters", "create", "attach", "delete_character", "delete"} <= set(serve.ACTIONS)
+
+
+def cookies_of(url: str, body: bytes, headers: dict | None = None) -> tuple[int, list[str]]:
+    req = urllib.request.Request(url, body, {"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, r.headers.get_all("Set-Cookie") or []
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get_all("Set-Cookie") or []
+
+
+def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_account(base):
+    # Given a world that signs Greenthumb in with a session, on a site served over https
+    world = World({"http://express/api/account/login": (200, {"ok": True, "name": "greenthumb", "email": "", "verified": False, "session": "a" * 64}),
+                   "http://express/api/account/characters": (200, {"ok": True, "characters": []}),
+                   "http://express/api/account/logout": (200, {"ok": True})})
+    serve.Handler.site = serve.Site({**CONFIG, "site": "https://example.org"}, token="s3cret", fetch=world)
+    # When it signs in, Then the session is an HttpOnly, Secure, SameSite=Lax cookie for a few hours, never in the page
+    status, set = cookies_of(base + "/api/account/login", b'{"name":"Greenthumb","password":"hunter22"}')
+    session = next(c for c in set if c.startswith("ra_session="))
+    assert status == 200 and session.startswith("ra_session=" + "a" * 64)
+    assert all(f in session for f in ("HttpOnly", "Secure", "SameSite=Lax", f"Max-Age={4 * 3600}", "Path=/"))
+    assert any(c.startswith("ra_name=greenthumb;") and "HttpOnly" not in c for c in set)
+    # And the header says Sign in when signed out, and the account's menu when signed in
+    out = ask(base + "/hiscores")[2].decode()
+    assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
+    signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
+    assert "Greenthumb ▾" in signed and 'href="/account">Your characters</a>' in signed and 'href="/ai">Your AI</a>' in signed and "data-signout" in signed
+    # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
+    cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
+    assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""
+    status, set = cookies_of(base + "/api/account/logout", b"{}", {"Cookie": f"ra_session={'a' * 64}"})
+    assert status == 200 and all("Max-Age=0" in c for c in set) and len(set) == 2
+
+
+def test_the_account_pages_are_served_and_their_actions_routed(base):
+    # Given a world that knows the account, and no mail sender
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=World({"http://express/api/account/login": (200, {"ok": True, "name": "bramble", "email": "", "verified": False})}))
+    # Then the Account page logs in through the route, and a body that is no object is no login
+    status, _, body = ask(base + "/api/account/login", b'{"name":"Bramble","password":"hunter22"}')
+    assert status == 200 and json.loads(body)["name"] == "bramble"
+    assert ask(base + "/api/account/login", b'[1]')[0] == 400
+    # And the pages say whether recovery is on: the Forgot page's form is closed without a sender, the email field is on sign-up
+    forgot = ask(base + "/forgot")[2].decode()
+    assert 'data-mail=""' in forgot and "not available yet" in forgot
+    signup = ask(base + "/signup")[2].decode()
+    assert 'id="email"' in signup and "email-row\" hidden" not in signup
+    assert 'href="/account"' in ask(base + "/privacy")[2].decode() and 'href="/forgot"' in ask(base + "/account")[2].decode()
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=World({}), mail=serve.Mail({"backend": "log"}))
+    assert 'data-mail="on"' in ask(base + "/forgot")[2].decode()
+
+
+def test_the_pages_say_the_worlds_password_rule_in_the_games_words(base):
+    # Given the world's and the client's longest password
+    root = Path(serve.__file__).parent.parent
+    world = (root / "server/src/main/core/net/registry/AccountRegister.java").read_text()
+    client = (root / "client/src/main/java/rt4/AcademyLogin.java").read_text()
+    assert f"PASSWORD_MAX = {serve.PASSWORD_MAX};" in world and f"PASSWORD_MAX = {serve.PASSWORD_MAX};" in client
+    # Then every page that takes a new password caps it there and says the rule under the field
+    for path in ("/signup", "/account", "/reset"):
+        page = ask(base + path)[2].decode()
+        assert f'maxlength="{serve.PASSWORD_MAX}"' in page and "letters, numbers, symbols and spaces" in page, path
+    # And the site's refusals are the client's own sentences
+    js = (root / "web/static/site.js").read_text()
+    for said in ("Passwords may use letters, numbers, symbols and\\nspaces, but not start or end with a space.", "Your password can't be your username.", "Passwords must be 5 to "):
+        assert said in client and said.replace("\\n", " ") in js, said
+
+
+def test_a_long_password_reaches_the_world_whole():
+    # Given a password at the world's longest, symbols and spaces in it
+    world = World({"http://express/api/signup": (201, {"ok": True, "name": "bramble"})})
+    password = "Dapper-Quiz7 flank! ~{|}" + "x" * 26
+    # When it is signed up with, Then the world is sent all of it
+    serve.Site(CONFIG, token="s3cret", fetch=world).signup("Bramble", password, "203.0.113.9")
+    assert world.calls[0][2]["password"] == password
+
+
+AI_CONFIG = {**CONFIG, "worlds": [{**CONFIG["worlds"][0], "mcp": ""}, {**CONFIG["worlds"][1], "mcp": "https://w6.play.example.org/mcp"}]}
+TOOLS = [{"name": "observe", "about": "Where the player is and what it has.", "looks": True},
+         {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False, "extra": "dropped"}]
+
+
+def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais(base):
+    # Given Express taking players' AIs and listing its tools, Normal not taking them
+    serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
+    page = ask(base + "/ai")[2].decode()
+    # Then the page says how many tools, lists each with its sentence, split into looking and playing
+    assert "an MCP server with 2 tools" in page and "<code>observe</code><span>Where the player is and what it has.</span>" in page
+    assert page.index("Look and advise") < page.index("observe") < page.index("Play <") < page.index("walk_to")
+    # And gives one address, Express's (the account home), with its Connect page, and no choice of world
+    assert '<code id="ai-url">https://w6.play.example.org/mcp</code>' in page and 'href="https://w6.play.example.org/connect"' in page
+    assert 'name="world"' not in page
+    # And the home page's card names the same count; the list was asked for once
+    assert "an MCP server with 2 tools" in ask(base + "/")[2].decode()
+    assert [c[0] for c in serve.Handler.site.fetch.calls] == ["http://express/mcp/tools"]
+    assert serve.Handler.site.tools()[1] == {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False}
+
+
+def test_the_ai_page_shows_how_to_write_a_bot_folded(base):
+    serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
+    page = ask(base + "/ai")[2].decode()
+    fold = page[page.index('<details class="how ai-bot">'):page.index("</details>", page.index("ai-bot"))]
+    assert "<summary>Write a bot</summary>" in fold and "import requests" in fold and "structuredContent" in fold
+    assert '"paused"' in fold and fold.count("<li>") == 3
+
+
+def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
+    # Given worlds that answer the staff routes
+    world = World({"http://express/api/staff/me": (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}),
+                   "http://normal/api/staff/preset": (200, {"ok": True}), "http://express/api/staff/mute": (400, {"error": "refused", "why": "boss is staff"})})
+    site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    # When a signed-in visitor asks who they are, Then the account home answers with the worlds the portal can pick
+    status, me = site.staff("me", {}, "203.0.113.9", "a" * 64)
+    assert status == 200 and [w["name"] for w in me["worlds"]] == ["Normal", "Express"] and me["worlds"][1]["home"]
+    url, headers, body = world.calls[-1]
+    assert headers["X-Signup-Token"] == "s3cret" and body == {"session": "a" * 64, "address": "203.0.113.9"}
+    # And a preset goes to the world it names with its dial table, and a field the action does not take never goes
+    site.staff("preset", {"world": 5, "preset": "classic", "overrides": {"xp_multiplier": 12.0, "bad": {"x": 1}}, "restart": False, "junk": "x"}, "203.0.113.9", "a" * 64)
+    url, _, body = world.calls[-1]
+    assert url == "http://normal/api/staff/preset" and body == {"preset": "classic", "overrides": {"xp_multiplier": 12.0}, "restart": False, "session": "a" * 64, "address": "203.0.113.9"}
+    # And the world's refusal and its reason reach the page; without a session or a token nothing is asked
+    assert site.staff("mute", {"target": "admin", "duration": "1h"}, "203.0.113.9", "a" * 64) == (400, {"error": "refused", "why": "boss is staff"})
+    calls = len(world.calls)
+    assert site.staff("me", {}, "203.0.113.9", "")[0] == 401 and serve.Site(CONFIG, fetch=world).staff("me", {}, "203.0.113.9", "a" * 64)[0] == 503
+    assert len(world.calls) == calls
+
+
+def test_the_staff_page_is_served_and_its_actions_carry_the_sign_in_cookie(base):
+    world = World({"http://express/api/staff/": (200, {"ok": True})})
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=world)
+    assert b'id="staff-in"' in ask(base + "/admin")[2]
+    status, _, _ = ask(base + "/api/admin/log", json.dumps({"target": "bramble", "pad": "x" * 8000}).encode(), headers={"Cookie": f"ra_session={'b' * 64}"})
+    assert status == 200 and world.calls[-1][2] == {"target": "bramble", "session": "b" * 64, "address": "127.0.0.1"}
+    assert ask(base + "/api/admin/nothing", b"{}")[0] == 404
+
+
+def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
+    # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, a player's
+    asked = []
+
+    def home(url, headers=None, body=None):
+        asked.append(url)
+        answers = {"a" * 64: (200, {"ok": True, "name": "boss", "role": "owner", "may": ["me"]}), "c" * 64: (401, {"error": "code"})}
+        return answers.get(json.loads(body)["session"], (403, {"error": "staff", "role": "player"}))
+    serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=home)
+    link, line = b'<a href="/admin" data-nav="admin">Admin</a>', b'class="staff-link"'
+
+    def pages(session: str, name: str) -> tuple[bytes, bytes]:
+        cookie = {"Cookie": f"ra_session={session}; ra_name={name}"} if session else {}
+        return ask(base + "/worlds", headers=cookie)[2], ask(base + "/account", headers=cookie)[2]
+    # When each opens a page and the Account page, Then staff get the header's Admin entry and the Account page's link
+    for session, name in (("a" * 64, "boss"), ("c" * 64, "moddy")):
+        home_page, account = pages(session, name)
+        assert link in home_page and link in account and line in account and line not in home_page
+    # And the world was asked once a sign-in, not once a page
+    assert asked == ["http://express/api/staff/me"] * 2
+    # And a player sees neither, nor does a signed-out visitor, for whom the world is not asked
+    for session, name in (("b" * 64, "pleb"), ("", "")):
+        home_page, account = pages(session, name)
+        assert b'href="/admin"' not in home_page and b'href="/admin"' not in account.replace(b'/account?next=/admin', b'')
+    assert len(asked) == 3
+
+
+def test_a_staff_reset_link_is_mailed_from_here_and_account_actions_go_to_the_account_home():
+    # Given the account home answering an administrator's reset with the link to mail
+    link = {"to": "z@example.org", "kind": "reset", "name": "bramble", "token": "T0ken-_"}
+    site, world, out = mailing({"http://express/api/staff/reset": (200, {"ok": True, "message": "A reset link was mailed.", "mail": [link]}),
+                                "http://express/api/staff/": (200, {"ok": True})})
+    # When it is asked with another world picked, Then the account home is asked, and the page gets no link and no address
+    assert site.staff("reset", {"world": 5, "target": "bramble", "reason": "asked", "junk": "x"}, "203.0.113.9", "a" * 64) == (200, {"ok": True, "message": "A reset link was mailed."})
+    url, _, body = world.calls[-1]
+    assert url == "http://express/api/staff/reset" and body == {"target": "bramble", "reason": "asked", "session": "a" * 64, "address": "203.0.113.9"}
+    for t in [t for t in threading.enumerate() if t.daemon and t is not threading.current_thread()]:
+        t.join(2)
+    (to, _, text), = out.sent
+    assert to == "z@example.org" and "https://example.org/reset?token=T0ken-_" in text
+    # And the account's other actions and two-factor's go to the account home too, with their own fields only
+    for action, sent in (("account", {"target": "bramble"}), ("delete", {"target": "bramble", "confirm": "bramble", "reason": "asked"}), ("verify", {"code": "123456"}),
+                         ("totp_begin", {}), ("totp_confirm", {"code": "123456"})):
+        site.staff(action, {"world": 5, **sent, "password": "x"}, "203.0.113.9", "a" * 64)
+        url, _, body = world.calls[-1]
+        assert url == f"http://express/api/staff/{action}" and body == {**sent, "session": "a" * 64, "address": "203.0.113.9"}
+    # And a site without a mail sender says so and asks nothing
+    calls = len(world.calls)
+    status, d = serve.Site(CONFIG, token="s3cret", fetch=world).staff("reset", {"target": "bramble"}, "203.0.113.9", "a" * 64)
+    assert status == 400 and "mail" in d["why"] and len(world.calls) == calls
+
+
+def test_the_privacy_page_lists_what_a_bug_report_carries():
+    # the client's report panel says the same (BugReportPanel.CARRIES)
+    line = next(l for l in (serve.HERE / "pages/privacy.html").read_text().splitlines() if "Bug reports you send" in l)
+    for part in ("screenshot", "recent public chat", "never private messages", "log", "settings with passwords", "system", "IP address"):
+        assert part in line, part

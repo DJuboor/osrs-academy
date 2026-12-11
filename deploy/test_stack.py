@@ -1,0 +1,264 @@
+"""deploy/stack.sh's builds: run for real from a made-up checkout, with `ssh`, `rsync`, `git` and `uv` stood in for, so
+every command a host would be given is in a log."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SHA = "abc1234"
+REGISTRY = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
+SSH = """#!/bin/sh
+# `ssh <host> <command>`: the command is noted. A host has this commit's build once $STUB/built lists it (a build lists
+# it), the registry an image once $STUB/registry does (a push lists it), and a host a published image $STUB/images does.
+while [ "$1" = -o ]; do shift 2; done   # ssh's options (stack.sh's connect retries)
+echo "$1: $2" >> "$STUB/ssh.log"
+case "$2" in
+  "test -f "*/.built) grep -qx "$1" "$STUB/built" ;;
+  "test -s "*) exit 1 ;;   # no file of rl-runs is there yet
+  *"&& touch .built") echo "$1" >> "$STUB/built" ;;
+  "docker pull "*) set -- $2; grep -qx "$4" "$STUB/registry" ;;
+  "docker image inspect -f"*) echo sha256:0123456789abcdef ;;
+  "docker image inspect "*) set -- $2; grep -qx "$4" "$STUB/images" ;;
+  *"docker push "*) echo "$2" | sed -n 's/.*docker push -q \\([^ ]*\\).*/\\1/p' >> "$STUB/registry" ;;
+  "uname -m"*) case "$1" in box2) echo aarch64 1000 1000 ;; *) echo x86_64 1000 1000 ;; esac ;;
+  *"config --format json") echo '{"services": {}}' ;;
+  "cat > "*) cat > /dev/null ;;
+esac
+"""
+STUBS = {
+    "ssh": SSH,
+    "rsync": '#!/bin/sh\necho "$@" >> "$STUB/rsync.log"\n',
+    "git": f'#!/bin/sh\ncase "$1" in rev-parse) echo {SHA} ;; esac\n',  # a clean tree at this commit
+    "uv": '#!/bin/sh\nshift 3\nexec "$PYTHON" "$@"\n',  # `uv run -q --script deploy/config.py ...`
+}
+
+
+@pytest.fixture
+def stack(tmp_path):
+    """`stack(config, *args, built=(), registry=(), images=(), ok=True)` runs stack.sh with that config.yaml and returns
+    what each host was told to do: {host: [commands]}, the rsync destinations under "rsync", and its output under "out"."""
+    tree, stub = tmp_path / "tree", tmp_path / "stub"
+    (tree / "deploy").mkdir(parents=True)
+    (tree / "deploy/stack.sh").write_text((ROOT / "deploy/stack.sh").read_text())
+    (tree / "deploy/config.py").symlink_to(ROOT / "deploy/config.py")
+    (tree / "server/tools/cache").mkdir(parents=True)
+    stub.mkdir()
+    for path, text in [(tree / "server/tools/cache/build.sh", "#!/bin/sh\n"), *((stub / n, t) for n, t in STUBS.items())]:
+        path.write_text(text)
+        path.chmod(0o755)
+
+    def run(config: str, *args: str, built: tuple = (), registry: tuple = (), images: tuple = (), ok: bool = True) -> dict:
+        (tmp_path / "config.yaml").write_text(config)
+        (stub / "built").write_text("".join(f"{h}\n" for h in built))
+        (stub / "registry").write_text("".join(f"{r}\n" for r in registry))
+        (stub / "images").write_text("".join(f"{i}\n" for i in images))
+        env = {**os.environ, "PATH": f"{stub}:{os.environ['PATH']}", "STUB": str(stub), "PYTHON": sys.executable,
+               "RA_CONFIG": str(tmp_path / "config.yaml")}
+        r = subprocess.run(["bash", str(tree / "deploy/stack.sh"), *args], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        assert (r.returncode == 0) == ok, r.stdout + r.stderr
+        rsynced = stub / "rsync.log"
+        told: dict = {"rsync": [l.split()[-1] for l in (rsynced.read_text() if rsynced.exists() else "").splitlines()], "out": r.stdout}
+        for line in (stub / "ssh.log").read_text().splitlines():
+            if ": " in line and " " not in line.split(": ")[0]:
+                told.setdefault(line.split(": ")[0], []).append(line.split(": ", 1)[1])
+        return told
+
+    return run
+
+
+HOME = "host: box\ndata_dir: ~/rs\nworlds:\n  express: {id: 6}\n"
+PUBLIC = HOME + f"registry: {REGISTRY}\nbuild_host: builder\n"
+BUILD = (f"set -o pipefail; cd ~/rs/builds/{SHA} && f=deploy/docker/Dockerfile; [ ! -f $f.legacy ] || f=$f.legacy; docker build -f $f --target server "
+         f"{{orb}}--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t academy:{SHA} . >build.log 2>&1 && touch .built")
+COMPOSE = f"cd ~/rs/builds/{SHA} && docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
+
+
+def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
+    # Given a config that names no registry, and a host without this commit's build that has the pinned orb's image
+    told = stack(HOME + "images: {orb: 'academy-orb:o1'}\n", "up", "services", images=("academy-orb:o1",))
+    # Then the tree goes to the host and the server image, with that orb, and every service's are built there
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and set(told) == {"rsync", "box", "out"}
+    assert "docker tag academy-orb:o1 academy-orb" in told["box"] and BUILD.format(orb="--build-arg ORB_IMAGE=academy-orb ") in told["box"]
+    assert [c for c in told["box"] if " build -q " in c] == [f"{COMPOSE} build -q {s} >/dev/null" for s in ("wiki", "viewer", "web")]
+    assert f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
+    assert not any(w in c for c in told["box"] for w in ("docker pull", "docker login", "docker push", "aws ecr"))
+
+
+def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pulls(stack):
+    # Given a registry that lacks this commit's images, and no build of it anywhere
+    told = stack(PUBLIC, "up", "services")
+    # Then both machines get the tree; the build host builds each image, the wiki with this config's addresses, and pushes it
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
+    bh, box = " | ".join(told["builder"]), " | ".join(told["box"])
+    wiki = next(c.split("docker push -q ")[1].split()[0] for c in told["builder"] if "docker push" in c and "academy-wiki" in c)
+    # (no orb is pinned: the server image has no /live, and says so)
+    assert BUILD.format(orb="") in told["builder"] and f"docker tag academy:{SHA} {REGISTRY}/academy:{SHA}" in bh
+    assert "up: no academy-orb on builder (just research publish orb)" in told["out"]
+    assert f"--target wiki --build-arg ORB_URL=http://127.0.0.1:7796 --build-arg DOWNLOADS_URL=http://127.0.0.1:7796/api/client/download/ -t {wiki} ." in bh
+    assert f"--target viewer --build-arg BUILD={SHA} -t {REGISTRY}/academy-viewer:{SHA} ." in bh  # the commit as an argument, not a file
+    assert f"--target web  -t {REGISTRY}/academy-web:{SHA} ." in bh
+    assert bh.count("docker push -q ") == 4 and "ECR_" in bh and "docker login --username AWS --password-stdin " + REGISTRY in bh
+    # and the host builds nothing: each image is pulled and given the name the compose files run
+    assert "docker build" not in box and " build -q " not in box and "docker push" not in box
+    for ref, name in ((f"{REGISTRY}/academy:{SHA}", f"academy:{SHA}"), (wiki, "academy-wiki"), (f"{REGISTRY}/academy-viewer:{SHA}", "academy-viewer"),
+                      (f"{REGISTRY}/academy-web:{SHA}", "academy-web")):
+        assert f"docker pull -q {ref} >/dev/null" in told["box"] and f"docker tag {ref} {name} && docker rmi {ref} >/dev/null" in told["box"]
+    assert f"touch ~/rs/builds/{SHA}/.built" in told["box"] and f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
+
+
+def test_an_image_the_registry_has_is_pulled_and_the_build_host_is_left_alone(stack):
+    # Given a registry that holds this commit's server image (another ship pushed it)
+    told = stack(PUBLIC, "build", registry=(f"{REGISTRY}/academy:{SHA}",))
+    # Then the host takes the tree and the image, and nothing is asked of the build host
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and "builder" not in told
+    assert f"docker tag {REGISTRY}/academy:{SHA} academy:{SHA} && docker rmi {REGISTRY}/academy:{SHA} >/dev/null" in told["box"]
+    assert not any("docker build" in c for c in told["box"])
+
+
+def test_a_build_host_of_another_architecture_builds_for_the_hosts_platform(stack):
+    # Given an arm64 build host (box2) for an x86 host, and a registry without this commit's images
+    told = stack(HOME + f"registry: {REGISTRY}\nbuild_host: box2\n", "build")
+    built = " | ".join(told["box2"])
+    # Then it takes only the tree, no build of its own, and builds the server image for linux/amd64 as the host's user
+    assert f"box2:rs/builds/{SHA}/" in told["rsync"] and BUILD.format(orb="") not in told["box2"]
+    assert (f"docker build --platform linux/amd64 -f $(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target server "
+            f"--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t {REGISTRY}/academy:{SHA} .") in built
+    assert f"docker push -q {REGISTRY}/academy:{SHA}" in built and "docker tag academy:" not in built
+
+
+def test_rl_true_fetches_the_released_model_and_runs_the_pinned_rl_image(stack):
+    # Given a walk-up config with the RL services on, and a host with the pinned rl image
+    told = stack(HOME + "rl: true\nimages: {rl: 'academy-rl:r1'}\n", "up", "services", images=("academy-rl:r1",))
+    box = " | ".join(told["box"])
+    # Then the host fetches the one model's checkpoint from the release, checked against the sum fight.json pins (not the
+    # SHA256SUMS on the same host), and writes its manifest; no wall.json is asked of a release
+    t = json.loads((ROOT / "research/rl/league/fight.json").read_text())
+    run, unit = t["model"].split("/")
+    assert f"curl -fsSL -o {run}-{unit}.pt.part https://osrs-academy.org/research/files/models/{run}-{unit}.pt" in box
+    assert f"set -e; sum={t['model_sha256']}; " in box
+    assert '"union": "released"' in box and not any("wall.json" in c for c in told["box"] if not c.startswith("test -s"))
+    # and the rl image is the published one, built nowhere here; a fight server started by hand before is taken out, then
+    # the services come up and the image they ran is marked
+    assert "--target rl" not in box and "docker tag academy-rl:r1 academy-rl" in box
+    assert box.index("docker rm -f rlfight") < box.index(f"{COMPOSE} up -d --remove-orphans")
+    assert "echo sha256:0123456789abcdef > ~/rs/services.rl.id" in box
+
+
+def test_rl_true_without_a_registry_or_the_pinned_image_builds_it_from_this_tree(stack):
+    # Given the RL services on, no registry, and a host without the pinned commit's rl image (a clone of the public
+    # repository: its pins name commits it never had; a host's older academy-rl is not taken instead)
+    told = stack(HOME + "rl: true\n", "up", "services", images=("academy-rl",))
+    box = " | ".join(told["box"])
+    # Then this tree's research/rl goes to the host and is built there under its content's tag, and runs as academy-rl
+    tag = f"academy-rl:tree-{SHA[:12]}"
+    assert "box:rs/research-build/rl/" in told["rsync"] and f"docker build -q -f $f -t {tag} . >/dev/null" in box
+    assert f"docker tag {tag} academy-rl" in box and f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
+
+
+def test_with_a_registry_a_research_image_it_lacks_stops_and_says_how_to_publish_it(stack):
+    # Given the RL services on and a registry without the pinned rl image
+    told = stack(PUBLIC + "rl: true\n", "up", "services", registry=(f"{REGISTRY}/academy:{SHA}",), ok=False)
+    # Then nothing is built on the host or started, and the way to publish it is named
+    assert "just research publish rl" in told["out"] and not any(" up -d " in c or "--target rl" in c for c in told["box"])
+
+
+def test_a_pinned_research_image_is_pulled_from_the_registry_by_its_commit(stack):
+    # Given a registry that holds the rl image of the commit the deploy pins (its tags are immutable: never :latest)
+    ref = f"{REGISTRY}/academy-rl:r1"
+    told = stack(PUBLIC + f"rl: true\nimages: {{rl: '{ref}'}}\n", "up", "services", registry=(f"{REGISTRY}/academy:{SHA}", ref))
+    # Then the host pulls that tag and runs it under the name the compose files use
+    assert f"docker pull -q {ref} >/dev/null 2>&1" in told["box"] and f"docker tag {ref} academy-rl" in told["box"]
+    assert not any(":latest" in c for h in ("box", "builder") for c in told.get(h, []))
+
+
+def test_a_world_reaches_its_database_as_its_own_user_made_before_the_server_starts(stack, tmp_path):
+    # Given a world of the express world's account group, built on the host already
+    (tmp_path / "stub/rsync.log").touch()   # nothing is copied to a host that has the build
+    told = stack(HOME + "  clone: {id: 9, group: express, preset: express}\n", "up", "clone", built=("box",))
+    box = " | ".join(told["box"])
+    # Then the host makes the worlds' user in the group's database (the home's) after this world's database is up and
+    # before its server starts, with the password of the host's secrets
+    db = box.index("docker compose -p academy-clone up -d db")
+    user = box.index(f"bash ~/rs/builds/{SHA}/deploy/host/db-user.sh academy-express-db-1 ~/rs/secrets.env")
+    assert db < user < box.index("docker compose -p academy-clone up -d --remove-orphans")
+    assert "grep '^DB_APP_PASSWORD=' ~/rs/secrets.env" in box
+
+
+def test_the_worlds_database_user_may_touch_rows_and_tables_of_global_only(tmp_path):
+    # Given a host's secrets and a database container that notes what it is told
+    (tmp_path / "secrets.env").write_text("DB_PASSWORD=rootpw\nDB_APP_PASSWORD=0123456789abcdef0123\n")
+    (tmp_path / "docker").write_text('#!/bin/sh\necho "$@" > "$STUB/argv"; cat > "$STUB/sql"\n')
+    (tmp_path / "docker").chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "STUB": str(tmp_path)}
+    r = subprocess.run(["bash", str(ROOT / "deploy/host/db-user.sh"), "academy-express-db-1", str(tmp_path / "secrets.env")],
+                       env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    # Then the user `game` gets the app password and only row and table rights on `global`: no DROP, no GRANT, no other schema
+    sql = (tmp_path / "sql").read_text()
+    assert "CREATE USER IF NOT EXISTS 'game'@'%' IDENTIFIED BY '0123456789abcdef0123'" in sql
+    assert [l for l in sql.splitlines() if l.startswith("GRANT")] == ["GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER ON `global`.* TO 'game'@'%';"]
+    # and the password goes in on stdin, never on a command line
+    assert "0123456789abcdef0123" not in (tmp_path / "argv").read_text() and "rootpw" not in sql
+
+
+def test_every_base_image_is_pinned_by_digest() -> None:
+    """A tag names whatever its publisher pushed last; a digest names what was checked: the
+    server half's and the research half's Dockerfiles, what they copy from, and the services' outside images."""
+    import re
+    files = [ROOT / "deploy/docker/Dockerfile", *sorted((ROOT / "research").glob("*/Dockerfile"))]
+    copied = [m for f in files for m in re.findall(r"^COPY --from=(\S+)", f.read_text(), re.M) if "/" in m or ":" in m]
+    # an image of the services with a registry or a tag is someone else's; academy-* and rlpool-train are built here
+    outside = [m for m in re.findall(r"^\s*image:\s*(\S+)", (ROOT / "deploy/docker/services.yml").read_text(), re.M) if "/" in m or ":" in m]
+    assert outside and [i for i in copied + outside if "@sha256:" not in i] == []
+    for f in files:
+        assert_from_pinned(f.read_text())
+
+
+def assert_from_pinned(text: str) -> None:
+    # a FROM naming an ARG (the orb's) is its default: a stage of the file, or a published image the deploy passes
+    for arg, default in (line.split()[1].split("=", 1) for line in text.splitlines() if line.startswith("ARG ") and "=" in line):
+        text = text.replace("${" + arg + "}", default)
+    lines = [[w for w in line.split() if not w.startswith("--platform=")] for line in text.splitlines() if line.startswith("FROM ")]
+    stages = {words[-1] for words in lines if "AS" in words}
+    floating = [words[1] for words in lines if words[1] not in stages | {"scratch"} and "@sha256:" not in words[1]]
+    assert lines and not floating, floating
+
+
+def test_the_web_image_holds_every_sprite_folder_its_pages_ask_for() -> None:
+    """The site asked for /sprite/item/ while its image copied sprites/ui alone: every item icon was a 404."""
+    import re
+    asked = {m for f in (ROOT / "web").glob("[sp]*/*.*") for m in re.findall(r"/sprite/([a-z]+)/", f.read_text(errors="ignore"))}
+    web = (ROOT / "deploy/docker/Dockerfile").read_text().split(" AS web\n", 1)[1].split("\nFROM ", 1)[0]
+    copied = set(re.findall(r"^COPY server/data/academy/sprites/([a-z]+) /sprites/", web, re.M))
+    assert asked >= {"ui", "item"} and asked <= copied, asked - copied
+
+
+def test_no_secret_a_tree_can_hold_reaches_the_images_build_context() -> None:
+    """The build context is a build's whole tree, which holds .env.services (every secret of the host) and can hold a
+    local run's tokens and login key under server/: the build stage copies server/ whole."""
+    import re
+    patterns = [l.strip().lstrip("/") for l in (ROOT / "deploy/docker/Dockerfile.dockerignore").read_text().splitlines()
+                if l.strip() and not l.startswith("#")]
+    # Docker's matching: ** any folders, * and ? within one; a folder's pattern takes all under it
+    rx = [re.compile(re.escape(p).replace(r"\*\*/", "(.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", "[^/]") + "(/.*)?")
+          for p in patterns]
+    ignored = lambda path: any(r.fullmatch(path) for r in rx)
+    for secret in (".env.services", "services.env", ".env.secrets", "config.yaml", "config.aws.yaml", "residents.yaml",
+                   "server/data/academy/operator.token", "server/data/academy/update.token", "server/data/academy/login-rsa.pem"):
+        assert ignored(secret), secret
+    for needed in ("server/pom.xml", "server/src/main/core/Server.kt", "wiki/pages/Bank.wikitext", "web/serve.py",
+                   "server/data/academy/presets.json", "server/data/configs/item_configs.json"):
+        assert not ignored(needed), needed
+
+
+def test_the_services_secrets_file_is_made_private_as_it_is_written(stack):
+    # When the services start
+    told = stack(HOME, "up", "services")
+    # Then .env.services (services.env and the host's secrets.env) is written under umask 077, never opened to others first
+    (write,) = [c for c in told["box"] if "> .env.services" in c]
+    assert "umask 077" in write.split("> .env.services")[0] and "chmod" not in write

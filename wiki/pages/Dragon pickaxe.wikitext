@@ -1,0 +1,22 @@
+{{Academy note|The dragon pickaxe is the best pickaxe in this world: Mining 61 to use, Attack 60 to wield, a little faster than a rune pickaxe. It comes only from the [[Kalphite Queen]], about 1 in {{World|rare_one_in|400}} kills here, and can be traded on the [[Grand Exchange]].}}
+The '''dragon pickaxe''' is a pickaxe that mines from level 61 [[Mining]]. It is OSRS's dragon pickaxe, with OSRS's stats, weight and examine ("If rocks could feel fear, they'd fear this.").
+
+== Getting one ==
+* The [[Kalphite Queen]] drops it on her tertiary table, rolled every kill beside her other drops: 1 in 400 in the game's table, boosted by this world's drop dials to about 1 in {{World|rare_one_in|400}}.
+* It is tradeable and found by the Grand Exchange search; its value is {{Price|value|Dragon pickaxe}} coins.
+
+== Mining with it ==
+* Needs Mining 61. The game uses the best pickaxe you have, so it takes over from a rune pickaxe in your backpack, worn, or on your [[toolbelt]].
+* It has a rune pickaxe's success chance and swings at the same pace, but now and then a swing comes a tick early, so it mines about 18/17 as fast as rune (about 6% faster). On essence the same holds against rune's 2-tick pace.
+* It has its own mining animation.
+
+== Wielding it ==
+Needs Attack 60. It fights as a rune pickaxe does (same attack speed and styles).
+{| class="wikitable"
+! Stab !! Slash !! Crush !! Magic !! Ranged !! Slash defence !! Strength !! Weight
+|-
+| +38 || −2 || +32 || 0 || 0 || +1 || +42 || 2.4 kg
+|}
+All other bonuses are 0.
+
+[[Category:Academy pages]]

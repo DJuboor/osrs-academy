@@ -1,0 +1,447 @@
+package platform.agent
+
+import content.data.BossKillCounter
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.system.config.ServerConfigParser
+import core.game.world.repository.Repository
+import org.json.simple.JSONObject
+import org.json.simple.JSONValue
+import core.game.world.GameWorld
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * A player's AI hands a fight off (everything it is trained on, discoverable, with how good
+ * it is at each; and ordinary monsters such as cows). A fight is a session, one a character, running
+ * until its stop condition (until stopped, N kills, out of food, a level), its progress on the AI's every tool result
+ * (PlayerMcp). Two ways to play it:
+ * - a boss the hosted fight service seats ([BOSSES]: rs_rl.fight, the `rlfight` container, which plays the released one
+ *   model, [MODEL]): trip after trip of its /fight (content.system.groupfinder.RlMembers.request), each walked in and
+ *   stepped once a tick by the policy until a death or the trip's budget. The service runs on CPU, so a world runs at
+ *   most [max] such sessions at once (world.rl_fight_max) and answers busy past it;
+ * - a Duel Arena duel, or a game of Stealing Creation, Fist of Guthix, Castle Wars, the Fight Pit, Bounty Hunter or a
+ *   Wilderness fight ([GAMES]): seated each tick through the seat server as the game's RL bots are
+ *   (platform.rl.Seats.seatPerson, playPerson: rs_rl.seats, the same model, each game in its own space through its Live),
+ *   from its start to its end; the AI sets the game up (the challenge and rules, the lobby, the way in). A game is handed
+ *   over only where the world's seat server serves its space (Seats.serves);
+ * - any other NPC (cows): not one of the model's tasks, so not the policy: the session attacks the next one of that name
+ *   in range once the last is dead, eats below half its hitpoints, and ends when none is left in range or it is low with
+ *   no food. Looting and banking stay the AI's.
+ * [TASKS] is every task the model was trained on with its measured score, the weak ones said so (`fight_tasks`).
+ * The account's own record per boss, by policy and by hand, is `fight_stats`.
+ */
+object Fights {
+    const val MODEL = "r39-v4p-s2-u01114"
+    const val SOURCE = "research/rl/experiments.jsonl r39-v4-result (95% intervals) unless a task names another read"
+
+    /** A task the model plays: what it is, its score and measure, the sample, how a player's AI hands it off here. */
+    class Task(val id: String, val what: String, val score: String, val measure: String, val sample: String, val handOff: String, val weak: Boolean = false) {
+        fun view() = mapOf("task" to id, "what" to what, "score" to score, "measure" to measure, "sample" to sample, "hand_off" to handOff) + (if (weak) mapOf("weak" to true) else emptyMap())
+    }
+
+    private const val HERE = "fight {target} where it stands"
+    private const val NOT_HERE = "not handed off from a player's AI on this world yet"
+    /** A minigame's live seat (platform.rl's Live over its space): what the hand-off says of it. Its score is the
+     *  kernel's: no live game of a person's character has been measured. */
+    private const val SEATED = "the seat server's policy plays every act in your own gear, where this world's seat server serves the game (else fight says so). Live play of a person's character: unmeasured"
+    private const val DUEL = "fight {target: \"duel\"} before or during a Duel Arena duel you set up (player_option Challenge, then the rules and stake screens): the seat server's policy fights it"
+    val TASKS = listOf(
+        Task("boss_seat", "bosses in your own kit: General Graardor, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen", "8.72 [8.37, 9.04] kills a trip, 3 deaths in 96 trips",
+            "General Graardor on the engine, a fixed account, attack speed 2", "96 trips", "$HERE: in the boss's chamber (or at its door)"),
+        Task("zilyana", "Commander Zilyana", "0.69 kills an hour", "her hour in her kit in the kernel", "32 rows, no interval", "$HERE: in her chamber", weak = true),
+        Task("boss_seat_hour", "the hour bosses: Dagannoth Kings, King Black Dragon, Giant Mole, Chaos Elemental", "no score of their own in the release", "-", "-", "$HERE: in the boss's lair"),
+        Task("corp", "Corporeal Beast", "0.938 [0.900, 0.969] kills a trip in a party of five; alone no kills", "a party of five seats in the kernel", "-", "$HERE: best in a full Group Finder party", weak = true),
+        Task("caves", "the Fight Cave from wave 1", "0.935 [0.919, 0.950] of runs kill TzTok-Jad", "Jad killed from wave 1 in the kernel", "1,000 runs", "fight {target: \"Fight Cave\"} at its entrance"),
+        Task("jad", "TzTok-Jad from wave 55 on short supplies", "0.956 [0.923, 0.975] of those reaching him kill him", "the kernel", "-", "part of a Fight Cave session"),
+        Task("kalphite_king", "the Kalphite King, a team fight", "0 of 8 teams of four kill him (the King left 89%)", "zero-shot, research/rl/experiments.jsonl r42-zero", "8 teams, 32 seats", "$HERE: inside your group's lair", weak = true),
+        Task("rise_of_the_six", "Rise of the Six, a team fight", "0 of 8 teams of four win (70% of the six's hitpoints left)", "zero-shot, research/rl/experiments.jsonl r42-zero", "8 teams, 32 seats", "$HERE: inside your group's arena", weak = true),
+        Task("zuk", "TzKal-Zuk", "0 kills", "research/rl/experiments.jsonl r39-v5z-s1-stop, zuk-spec3/4-result", "0 of 256 in every read", NOT_HERE, weak = true),
+        Task("duel_macro_mixed", "duels in mixed kits (pure, tribrid, NH, main)", "0.894 [0.877, 0.910] against a frozen pool of earlier duel checkpoints; live against the game's scripted duel bots 0.324 of 1,249",
+            "the engine; live: research/rl/experiments.jsonl r39-serve-result (at the champions' click budget, a person's seat's, 0.223 of 318 against the elite bots)", "1,249 live duels", DUEL),
+        Task("free", "duels with no forced engagement", "0.856 [0.822, 0.885]", "unengaged duels against a maxed main", "-", "$DUEL (a Duel Arena duel is unengaged)"),
+        Task("gear", "any gear (held-out kits)", "0.503 [0.459, 0.544]; against bots in held-out gear 0.500 [0.456, 0.542]", "the league's held-out-gear column", "-", "what every boss session plays in: your own kit", weak = true),
+        Task("wild", "Wilderness fights", "0.917 [0.870, 0.948] kills over kills and deaths", "against a scripted plan in the kernel, on one stretch at levels 11-41; live: unmeasured", "-",
+            "fight {target: \"Wilderness\"} in the Wilderness, against whoever attacks you or you attacked: $SEATED. It never logs out, and what you carry is at risk as in any Wilderness fight"),
+        Task("bounty", "Bounty Hunter", "0.978 [0.939, 0.993] kills over kills and deaths", "against a scripted plan in the kernel, one opponent in the crater; live: unmeasured", "-",
+            "fight {target: \"Bounty Hunter\"} inside a crater, against whoever attacks you, else your target: $SEATED. What you carry is at risk as in any crater"),
+        Task("fog", "Fist of Guthix", "1,168 [1,057, 1,290] charges a match", "the kernel; live: unmeasured", "-",
+            "fight {target: \"Fist of Guthix\"} in its waiting room or match: $SEATED"),
+        Task("pit", "the Fight Pit", "0.270 [0.215, 0.324] of rounds won of four seats (0.25 is even)", "the kernel; live: unmeasured", "-",
+            "fight {target: \"Fight Pit\"} in the pit's lobby or round: $SEATED", weak = true),
+        Task("castlewars", "Castle Wars", "0 wins, 0 captures", "against a scripted plan in the kernel; live: unmeasured", "256 games",
+            "fight {target: \"Castle Wars\"} in a waiting room or the game, in the role nearest your kit: $SEATED", weak = true),
+        Task("stealingcreation", "Stealing Creation", "0.930 [0.883, 0.969] of games won against a team acting at random; live 3 of 3 games won, at about a quarter of the older specialist's score",
+            "the kernel; live: research/rl/experiments.jsonl r39-serve-result", "3 live games", "fight {target: \"Stealing Creation\"} in its lobby or game: the seat server's policy plays every act of the game, in the role of your best gathering skill"),
+        Task("npc", "any other monster (cows, goblins, guards)", "not trained: the session attacks, waits for the kill and eats; no prayer, no kiting", "-", "-", "fight {target: the NPC's name} near them"),
+    )
+
+    /** The bosses the fight service seats a player at, by the names it takes, with their kill counter where the game keeps one. */
+    val BOSSES: Map<String, BossKillCounter?> = linkedMapOf(
+        "General Graardor" to BossKillCounter.BANDOS, "Commander Zilyana" to BossKillCounter.SARADOMIN, "Kree'arra" to BossKillCounter.ARMADYL,
+        "K'ril Tsutsaroth" to BossKillCounter.ZAMORAK, "Kalphite Queen" to BossKillCounter.KALPHITE_QUEEN, "Dagannoth Kings" to null,
+        "King Black Dragon" to BossKillCounter.KING_BLACK_DRAGON, "Giant Mole" to BossKillCounter.GIANT_MOLE, "Chaos Elemental" to BossKillCounter.CHAOS_ELEMENTAL,
+        "Corporeal Beast" to BossKillCounter.CORPOREAL_BEAST, "Kalphite King" to null, "Rise of the Six" to null, "Fight Cave" to BossKillCounter.JAD,
+    )
+    fun boss(target: String): String? = BOSSES.keys.firstOrNull { it.equals(target.trim(), true) || it.replace("'", "").equals(target.trim().replace("'", ""), true) }
+        ?: if (target.trim().equals("TzTok-Jad", true) || target.trim().equals("Jad", true)) "Fight Cave" else null
+
+    const val MAX_DEFAULT = 40
+    /** Policy sessions at once on this world (world.rl_fight_max): tests set it. */
+    @Volatile var max: () -> Int = { ServerConfigParser.tomlData?.getLong("world.rl_fight_max", MAX_DEFAULT.toLong())?.toInt() ?: MAX_DEFAULT }
+    /** The fight service's answer to one /fight trip, waited for with no thread held (tests set it). */
+    @Volatile var service: (String, String) -> CompletableFuture<Map<String, Any?>> = { player, target -> content.system.groupfinder.RlMembers.requestAsync(player, target, 3000) }
+    private val policies = AtomicInteger()
+    fun running(): Int = policies.get()
+
+    /** When a session ends. */
+    class Until(val kills: Int?, val skill: Int?, val level: Int?, val food: Boolean) {
+        fun view() = listOfNotNull(kills?.let { "$it kills" }, skill?.let { "${Skills.SKILL_NAME[it]} $level" }, if (food) "out of food" else null).ifEmpty { listOf("stopped") }.joinToString(" or ")
+    }
+
+    class Session(val account: String, val target: String, val boss: String?, val until: Until, val game: String? = null) {
+        @Volatile var kills = 0; @Volatile var trips = 0; @Volatile var deaths = 0; @Volatile var ticks = 0
+        @Volatile var dealt = 0; @Volatile var taken = 0; @Volatile var food = 0; @Volatile var doses = 0
+        /** a game's: won or lost, the foe or the teams' scores, the ticks the policy's act was played */
+        @Volatile var result: String? = null; @Volatile var foe: String? = null; @Volatile var score: Map<String, Int>? = null; @Volatile var stepped = 0
+        val policy: Boolean get() = boss != null || game != null
+        @Volatile var ended: String? = null
+        @Volatile var stop = false
+        @Volatile var told = false // its end was shown on a tool result
+        var ending = false
+        val started = System.currentTimeMillis()
+        /** Done once it has ended and its record is written. */
+        val done = CompletableFuture<Unit>()
+        fun view(): Map<String, Any?> = if (game != null) linkedMapOf("target" to target, "by" to "the policy $MODEL through the seat server",
+            "state" to (if (ended == null) (if (ticks > 0) "playing" else "waiting for the game to start") else "ended"), "ended" to ended, "result" to result,
+            "foe" to foe, "score" to score, "seconds" to (System.currentTimeMillis() - started) / 1000, "ticks" to ticks, "policy_ticks" to stepped)
+        else linkedMapOf("target" to target, "by" to (if (boss != null) "the policy $MODEL" else "the session's attack loop (not the policy)"),
+            "state" to (if (ended == null) "running" else "ended"), "ended" to ended, "until" to until.view(), "kills" to kills, "deaths" to deaths,
+            "seconds" to (System.currentTimeMillis() - started) / 1000, "damage_dealt" to dealt, "damage_taken" to taken,
+            "supplies_used" to mapOf("food" to food, "potion_doses" to doses)) + (if (boss != null) mapOf("trips" to trips, "ticks" to ticks) else emptyMap()) +
+            // while seated: the teleport the policy's leave would take, or none (it fights on)
+            (if (boss != null && ended == null) platform.rl.Env.episode(account)?.takeIf { it.seat }?.let { platform.rl.Boss.wayOut(it) }?.let { mapOf("way_out" to it) } ?: emptyMap() else emptyMap())
+        /** Waits up to [ms] for it to be [done]. */
+        fun join(ms: Long) { try { done.get(ms, TimeUnit.MILLISECONDS) } catch (_: Exception) {} }
+    }
+
+    /** Each character's running or last session. */
+    val sessions = ConcurrentHashMap<String, Session>()
+
+    /**
+     * Starts [account]'s session at [target] until [until] (its earlier one stopped first). The character is in the world.
+     * No session holds a thread: a policy's trips are the fight service's answers, waited for by the HTTP client; the
+     * attack loop is a step on the game thread once a tick (Waits).
+     */
+    /** Whether [account]'s character is in a fight session now: the fight service walks it in at a boss door. */
+    fun running(account: String): Boolean = sessions[account]?.let { it.ended == null } == true
+
+    // one session a character: two fight calls at once (PlayerMcp allows two a character) start one, not an orphan
+    @Synchronized fun start(account: String, target: String, until: Until): Session {
+        val boss = boss(target)
+        val game = if (boss == null) game(target) else null
+        if (game != null && game != "duel" && !platform.rl.Seats.serves(game)) throw ToolError("this world's seat server does not play ${GAMES.getValue(game)}: play it by hand", "not_here")
+        sessions[account]?.takeIf { it.ended == null }?.let { stop(account); it.join(15_000); if (it.ended == null) throw ToolError("your last fight is still ending; try again in a few seconds", "busy") }
+        if ((boss != null || game != null) && policies.incrementAndGet() > max()) { policies.decrementAndGet(); throw ToolError("the fight service is busy with ${max()} policy fights on this world; try again in a minute, or fight by hand", "busy") }
+        val s = Session(account, boss ?: game?.let { GAMES.getValue(it) } ?: target.trim(), boss, until, game)
+        sessions[account] = s
+        if (boss != null) trip(s) else if (game != null) seated(s) else attacks(s)
+        return s
+    }
+
+    /** The games a person's character is seated in through the seat server (rs_rl.seats: the duel's `--policy default=model`,
+     *  a minigame's `--game <space>=model`), by the key a session keeps (a minigame's: its space), with the name it shows. */
+    val GAMES = linkedMapOf("duel" to "Duel Arena", "stealingcreation" to "Stealing Creation", "fog" to "Fist of Guthix", "castlewars" to "Castle Wars",
+        "pit" to "Fight Pit", "bounty" to "Bounty Hunter", "wild" to "Wilderness")
+    fun game(target: String): String? = when (target.trim().lowercase().replace(Regex("[^a-z]"), "")) {
+        "duel", "duelarena", "duels" -> "duel"
+        "stealingcreation", "sc" -> "stealingcreation"
+        "fistofguthix", "fog" -> "fog"
+        "castlewars", "cw" -> "castlewars"
+        "fightpit", "fightpits", "thefightpit", "tzhaarfightpit", "pit" -> "pit"
+        "bountyhunter", "bh" -> "bounty"
+        "wilderness", "thewilderness", "wild" -> "wild"
+        else -> null
+    }
+
+    /** [s] ends ([why] unless it has a reason already): its policy seat freed, its record written on the game thread. */
+    private fun end(s: Session, why: String) {
+        synchronized(s) { if (s.ending) return; s.ending = true; if (s.ended == null) s.ended = why }
+        if (s.policy) policies.decrementAndGet()
+        Waits.game { Repository.getPlayerByName(s.account)?.let { record(it, s) }; Unit }.whenComplete { _, _ -> s.done.complete(Unit) }
+    }
+
+    /** Stops [account]'s session: the loop ends at its next step, a policy's seat at once. */
+    fun stop(account: String): Session? {
+        val s = sessions[account]?.takeIf { it.ended == null } ?: return null
+        s.stop = true
+        if (s.boss != null) try { Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to account, "end" to true)) } catch (_: Exception) {}
+        return s
+    }
+
+    /** Why [s] ends now by its own condition, or null. On the game thread. */
+    private fun reached(p: Player, s: Session): String? {
+        s.until.kills?.let { if (s.kills >= it) return "$it kills" }
+        s.until.skill?.let { if (p.skills.getStaticLevel(it) >= (s.until.level ?: 99)) return "${Skills.SKILL_NAME[it]} ${s.until.level}" }
+        if (s.until.food && food(p) == null) return "out of food"
+        return null
+    }
+
+    private fun food(p: Player, skip: Set<Int> = emptySet()): Int? = (0 until p.inventory.capacity()).firstOrNull { i ->
+        p.inventory[i]?.takeIf { it.id !in skip }?.interaction?.options?.any { it != null && it.name.equals("Eat", true) } == true }
+
+    /** One trip of the fight service's /fight, then the next, until the session ends. */
+    private fun trip(s: Session) {
+        if (s.stop) return end(s, "stopped")
+        service(s.account, s.boss!!).whenComplete { got, e ->
+            val r = got ?: mapOf("result" to "error: ${(e?.cause ?: e)?.message}")
+            val res = r["result"]?.toString() ?: "error: no answer"
+            if (res.startsWith("error")) return@whenComplete end(s, "the fight service: ${res.removePrefix("error: ")}")
+            s.trips++; s.kills += n(r["kills"]); s.ticks += n(r["ticks"]); s.dealt += n(r["damage_dealt"]); s.taken += n(r["damage_taken"])
+            s.food += n(r["food_used"]); s.doses += n(r["doses_used"])
+            if (res == "died") { s.deaths++; return@whenComplete end(s, "you died") }
+            // the policy's leave: its own teleport took the character out (to restock), so the session ends there
+            r["ended"]?.toString()?.takeIf { it.startsWith("left") }?.let { return@whenComplete end(s, "the policy $it") }
+            if (s.stop) return@whenComplete end(s, "stopped")
+            Waits.game { Repository.getPlayerByName(s.account)?.let { p -> reached(p, s) ?: "" } ?: "logged out" }.whenComplete { why, _ ->
+                when {
+                    why == null -> end(s, "stopped")
+                    why != "" -> end(s, why.toString())
+                    n(r["kills"]) == 0 -> end(s, "a trip with no kill (${r["ended"] ?: res}): the policy stops here")
+                    else -> trip(s)
+                }
+            }
+        }
+    }
+
+    /** Attack the next [Session.target] in range once the last is dead, eat below half hitpoints: a step once a tick on
+     *  the game thread, as a person clicks (Tools.click's Attack, the pack's Eat). */
+    private fun attacks(s: Session) {
+        val a = Agents.get(s.account) ?: return end(s, "your character is not in the world")
+        val since = a.log.last
+        var missed = 0
+        var idle = 0
+        var waitUntil = 0 // the tick before which nothing new is clicked: an attack or a bite under way
+        var attacked = false
+        var before = 0
+        // food that healed nothing (a rock cake) is never eaten again this session, and every bite counts toward the
+        // fifteen-try bound, so the loop can't spin on it
+        val inedible = HashSet<Int>()
+        var ate: Int? = null
+        var hpBefore = 0
+        Waits.park(Long.MAX_VALUE) { _ ->
+            val p = Repository.getPlayerByName(s.account)
+            val why = when {
+                s.stop -> "stopped"
+                p == null || !p.isActive -> "logged out"
+                Tools.pausedNow(a) -> "paused by your player"
+                else -> null
+            }
+            if (why != null) return@park why
+            p!!
+            s.kills = a.log.since(since, setOf("kill")).count { it.data["npc"].toString().equals(s.target, true) }
+            if (p.skills.lifepoints <= 0) { s.deaths++; return@park "you died" }
+            reached(p, s)?.let { return@park it }
+            val now = GameWorld.ticks
+            if (now < waitUntil) return@park null
+            val eaten = ate
+            if (eaten != null) {
+                ate = null
+                if (p.skills.lifepoints > hpBefore) s.food++
+                else {
+                    inedible += eaten
+                    if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
+                }
+            }
+            if (p.skills.lifepoints * 2 < p.skills.maximumLifepoints) {
+                val slot = food(p, inedible) ?: return@park "low on hitpoints with no food"
+                val it = p.inventory[slot]!!
+                a.send(core.net.packet.`in`.Packet.ItemAction(p, it.interaction.options.indexOfFirst { o -> o != null && o.name.equals("Eat", true) }, it.id, slot, 149, 0))
+                ate = it.id; hpBefore = p.skills.lifepoints; waitUntil = now + 3
+                return@park null
+            }
+            // an attack's end: two ticks idle, then whether it killed (fifteen without a kill end the session, not spin)
+            if (attacked) {
+                idle = if (Tools.busy(p).isEmpty()) idle + 1 else 0
+                if (idle < 2) return@park null
+                attacked = false; idle = 0
+                if (s.kills > before) missed = 0 else if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
+            }
+            before = s.kills
+            try { Tools.closeTalk(a, p); Tools.click(a, p, s.target, "Attack", null, null, 15); attacked = true }
+            catch (e: ToolError) { waitUntil = now + 2; if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack" }
+            null
+        }.future.whenComplete { why, e -> end(s, why?.toString() ?: "error: ${(e?.cause ?: e)?.message?.take(200)}") }
+    }
+
+    /** Ticks a game's session waits for its game to start (the duel's fight, a Stealing Creation game) before it ends;
+     *  ticks in a game's own waiting room (Fist of Guthix's, Castle Wars', the Fight Pit's) are not counted. */
+    const val GAME_WAIT_TICKS = 1500
+    @Volatile var gameWait = GAME_WAIT_TICKS // tests set it
+    /** Seated ticks with every row answered by nothing before a game's session ends: the server has no policy for it. */
+    const val UNPLAYED_TICKS = 20
+
+    /**
+     * A game's session: once a tick on the game thread, while its game is on, the character is seated through the
+     * seat server as the game's RL bots are (platform.rl.Seats.seatPerson: a Duel Arena duel in duel_macro's space, its
+     * rules closing what they forbid; playPerson with the game's Live: Stealing Creation in the role of the character's
+     * best gathering skill, a Fist of Guthix match, a Castle Wars game in the role nearest its kit, a Fight Pit round
+     * from "FIGHT!", a Bounty Hunter crater and the Wilderness while it is in them, each in its own space). The AI sets
+     * the game up itself (the challenge, rules and stake screens; the lobby or the way in); the session ends with the
+     * game (won or lost; in a crater or the Wilderness, a death or the way out), a stop, the player's click, a server
+     * that plays no policy for the game, or no game begun in time.
+     */
+    private fun seated(s: Session) {
+        val a = Agents.get(s.account) ?: return end(s, "your character is not in the world")
+        var waited = 0
+        var over = 0 // ticks since the duel's fight ended, looking for its victory screen
+        var match: content.minigame.fistofguthix.FogMatch? = null
+        var died = false // its hitpoints reached 0 while it was seated
+        Waits.park(Long.MAX_VALUE) { _ ->
+            val p = Repository.getPlayerByName(s.account)
+            val why = when {
+                s.stop -> "stopped"
+                p == null || !p.isActive -> "logged out"
+                Tools.pausedNow(a) -> "paused by your player"
+                else -> null
+            }
+            if (why != null) return@park why
+            p!!
+            fun on() { s.ticks++; if (platform.rl.Seats.did(p).let { it == "policy" || it == "start" }) s.stepped++; if (p.skills.lifepoints <= 0) died = true }
+            val down = "the seat server is not set up on this world, or is down: play it by hand"
+            // a server that answers every row with nothing has no policy for this game (its model cleared): the seat would stand idle
+            if (s.ticks >= UNPLAYED_TICKS && s.stepped == 0 && platform.rl.Seats.did(p) == "null") return@park "the seat server plays no policy for ${s.target} on this world: play it by hand"
+            if (s.game == "duel") {
+                val d = p.getExtension<content.minigame.duel.DuelSession>(content.minigame.duel.DuelSession::class.java)
+                val foe = d?.getOpposite(p)
+                if (d != null && foe != null && d.fightState == 1) {
+                    if (!platform.rl.Seats.seatPerson(p, foe, "duel", d.rules.filterNotNull())) return@park down
+                    s.foe = foe.username; on(); return@park null
+                }
+                if (s.ticks > 0) {
+                    // the fight is over: the victory screen says it was won
+                    if (p.interfaceManager.opened?.id.let { it == 633 || it == 634 }) { s.result = "won"; return@park "the duel is over: won" }
+                    if (++over > 5) { s.result = "lost"; return@park "the duel is over: lost" }
+                    return@park null
+                }
+            } else if (s.game == "fog") {
+                val m = content.minigame.fistofguthix.FogMatch.of(p)
+                if (m != null && m.phase != content.minigame.fistofguthix.FogMatch.Phase.OVER) {
+                    if (!platform.rl.Seats.playPerson(p, "fog") { platform.rl.Fog.Live(p, m) }) return@park down
+                    match = m; s.foe = m.opponent(p).username
+                    s.score = mapOf("yours" to m.charges(p), "theirs" to m.charges(m.opponent(p)))
+                    on(); return@park null
+                }
+                match?.let { was ->
+                    s.score = mapOf("yours" to was.charges(p), "theirs" to was.charges(was.opponent(p)))
+                    s.result = was.result?.let { if (it.winner === p) "won" else if (it.winner == null) "tied" else "lost" } ?: "lost"
+                    return@park "the match is over: ${s.result}"
+                }
+            } else if (s.game == "castlewars") {
+                val team = content.minigame.castlewars.CastleWarsGame.teamOf(p)
+                if (content.minigame.castlewars.CastleWarsGame.running && team != null) {
+                    if (!platform.rl.Seats.playPerson(p, "castlewars") { platform.rl.Castle.Live(p) }) return@park down
+                    s.score = mapOf("your_team" to content.minigame.castlewars.CastleWarsGame.score.getValue(team), "other_team" to content.minigame.castlewars.CastleWarsGame.score.getValue(team.other))
+                    on(); return@park null
+                }
+                if (s.ticks > 0) {
+                    val mine = s.score?.get("your_team") ?: 0; val theirs = s.score?.get("other_team") ?: 0
+                    s.result = if (mine > theirs) "won" else if (mine < theirs) "lost" else "drawn"
+                    return@park "the game is over: ${s.result}"
+                }
+            } else if (s.game == "pit") {
+                if (platform.rl.Pit.inRound(p) && content.area.tzhaar.TzhaarFightPitsPlugin.fighting()) {
+                    if (!platform.rl.Seats.playPerson(p, "pit") { platform.rl.Pit.Live(p) }) return@park down
+                    s.score = mapOf("others_left" to content.area.tzhaar.TzhaarFightPitsPlugin.battle().size - 1)
+                    on(); return@park null
+                }
+                if (s.ticks > 0) {
+                    // the last one standing is still in the pit, its champion; anyone else is out of it
+                    s.result = if (platform.rl.Pit.inRound(p)) "won" else "lost"
+                    if (s.result == "lost") s.deaths++
+                    return@park "the round is over: ${s.result}"
+                }
+            } else if (s.game == "bounty" || s.game == "wild") {
+                val bounty = s.game == "bounty"
+                val there = if (bounty) p.getExtension<content.minigame.bountyhunter.BountyHunterActivity>(content.minigame.bountyhunter.BountyHunterActivity::class.java)?.entry(p) != null
+                    else platform.rl.Wild.inWild(p)
+                if (there) {
+                    if (!platform.rl.Seats.playPerson(p, if (bounty) "bounty" else "wild") { if (bounty) platform.rl.Bounty.Live(p) else platform.rl.Wild.Live(p) }) return@park down
+                    when (val play = platform.rl.Seats.playOf(p)) {
+                        is platform.rl.Bounty.Live -> { s.foe = play.foe?.username ?: s.foe; s.kills = play.kills }
+                        is platform.rl.Wild.Live -> { s.foe = play.foe?.username ?: s.foe; s.kills = play.kills }
+                    }
+                    s.score = mapOf("kills" to s.kills)
+                    on(); return@park null
+                }
+                if (s.ticks > 0) {
+                    if (died) { s.deaths++; s.result = "lost"; return@park "you died" }
+                    return@park if (bounty) "you left the crater" else "you are out of the Wilderness"
+                }
+            } else {
+                val g = content.minigame.stealingcreation.StealingCreationGame.of(p)
+                val team = g?.teamOf(p)
+                if (g != null && team != null) {
+                    val role = platform.rl.Sc.ROLES.index(listOf("miner", "woodcutter", "fisher", "hunter")[GATHER.indices.maxByOrNull { p.skills.getStaticLevel(GATHER[it]) }!!])
+                    if (!platform.rl.Seats.playPerson(p, "stealingcreation") { platform.rl.Sc.Live(p, g, role) }) return@park down
+                    val other = if (team == content.minigame.stealingcreation.StealingCreationGame.Team.BLUE) content.minigame.stealingcreation.StealingCreationGame.Team.RED
+                        else content.minigame.stealingcreation.StealingCreationGame.Team.BLUE
+                    s.score = mapOf("yours" to g.score(p), "your_team" to g.teamScore(team), "other_team" to g.teamScore(other))
+                    on(); return@park null
+                }
+                if (s.ticks > 0) {
+                    s.result = if ((s.score?.get("your_team") ?: 0) > (s.score?.get("other_team") ?: 0)) "won" else "lost"
+                    return@park "the game is over: ${s.result}"
+                }
+            }
+            // in the game's own waiting room its clock brings the game (Castle Wars' next can be a whole game away): no limit there
+            val queued = when (s.game) {
+                "fog" -> p in content.minigame.fistofguthix.FogLobby.waiting
+                "castlewars" -> content.minigame.castlewars.CastleWarsGame.waitingTeamOf(p) != null
+                "pit" -> content.area.tzhaar.TzhaarFightPitsPlugin.waiting(p)
+                else -> false
+            }
+            if (!queued && ++waited > gameWait) "no ${s.target} game began within ${gameWait * Tools.tickMs() / 60_000} minutes" else null
+        }.future.whenComplete { why, e -> end(s, why?.toString() ?: "error: ${(e?.cause ?: e)?.message?.take(200)}") }
+    }
+
+    private val GATHER = intArrayOf(Skills.MINING, Skills.WOODCUTTING, Skills.FISHING, Skills.HUNTER)
+
+    private fun n(v: Any?): Int = (v as? Number)?.toInt() ?: v?.toString()?.toIntOrNull() ?: 0
+
+    // ---- the account's record ----
+
+    private const val RECORD = "/save:academy:fight-record"
+
+    /** The character's record: target to {trips, kills, deaths, ticks, seconds}, each session added. */
+    @Suppress("UNCHECKED_CAST")
+    fun record(p: Player): MutableMap<String, MutableMap<String, Long>> =
+        ((JSONValue.parse(p.getAttribute(RECORD, "{}")) as? Map<String, Map<String, Number>>) ?: emptyMap())
+            .mapValues { (_, v) -> v.mapValues { it.value.toLong() }.toMutableMap() }.toMutableMap()
+
+    private fun record(p: Player, s: Session) {
+        val all = record(p)
+        val r = all.getOrPut(s.target) { mutableMapOf() }
+        fun add(k: String, v: Number) { r[k] = (r[k] ?: 0L) + v.toLong() }
+        add("sessions", 1); add("seconds", (System.currentTimeMillis() - s.started) / 1000)
+        if (s.game != null) { s.result?.let { add(it, 1) }; add("ticks", s.ticks) } else { add("kills", s.kills); add("deaths", s.deaths) }
+        if (s.boss != null) { add("trips", s.trips); add("ticks", s.ticks) }
+        p.setAttribute(RECORD, JSONObject.toJSONString(all))
+    }
+
+    /** `fight_stats`: per target, the sessions' record, and at a boss the game counts, the kills by hand (its count less the policy's). */
+    fun stats(p: Player): List<Map<String, Any?>> {
+        val rec = record(p)
+        val names = (rec.keys + BOSSES.filterValues { it != null && p.savedData.globalData.bossCounters[it.ordinal] > 0 }.keys).distinct()
+        return names.map { t ->
+            val r = rec[t] ?: emptyMap<String, Long>()
+            val counter = BOSSES[t]
+            val mode = if (t in BOSSES || t in GAMES.values) "policy" else "session"
+            val hours = (r["seconds"] ?: 0L) / 3600.0
+            linkedMapOf<String, Any?>("target" to t, mode to (r + (if (hours > 0 && t !in GAMES.values) mapOf("kills_an_hour" to Math.round((r["kills"] ?: 0L) / hours * 10) / 10.0) else emptyMap())))
+                .also { m -> counter?.let { m["by_hand_kills"] = maxOf(0L, p.savedData.globalData.bossCounters[it.ordinal].toLong() - (r["kills"] ?: 0L)) } }
+        }
+    }
+}

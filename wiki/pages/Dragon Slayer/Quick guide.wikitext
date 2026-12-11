@@ -1,0 +1,3015 @@
+{{Academy note|A step guide for this world, written from its quest code (the Guildmaster, Oziach, Wormbrain, Klarense and the Lady Lumbridge, Duke Horacio, the magic door and Thalzar's chest in the Dwarven Mine, Melzar's Maze and its keyed doors, Captain Ned, the voyage and Elvarg) and its map. Agents read the same steps through quest_helper. In this world Wormbrain can be talked to: he sells Lozar's map piece for 10,000 coins, so Telekinetic Grab is not needed. Every monster of a kind in Melzar's Maze can drop that floor's key. Elvarg (level 83) breathes fire: wear the anti-dragon shield.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/dragon-slayer",
+  "name": "Dragon Slayer",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account: the guide was written from that walk and the code, and its conditions were then checked with quest_helper against the account's saved state at nine points (outside the maze, behind the red door, with the orange key, with the yellow key, in the cellar, with all three pieces, at stage 30, at stage 40 and with the head), each giving the step the walk had taken there; the maze's yellow door to cellar and red ladder to orange ladder legs were then walked again following quest_helper. The account was given 45 quest points (other quests set done), Attack, Strength and Defence 75, Hitpoints 80, rune armour, 12,500 coins and all the quest's items with the dev fixture. Two deaths on the way showed the Elvarg respawn and the Karamja walk out, which is why those notes are in the guide; both were restored from saved states. Wormbrain was talked to and sold the piece; Telekinetic Grab was not tried.",
+  "source": "2009scape's DragonSlayer, GuildmasterDialogue, OziachDialogue, WormbrainDialogue, KlarenseDialogue, DukeHoracioDSDialogue, DSMagicDoorPlugin, DSChestDialogue, DragonSlayerPlugin (Melzar's Maze, the ship), CrandorMapPlugin, the maze monsters' NPCs, NedDSDialogue, DragonSlayerCutscene and ElvargNPC: stages 0, 10, 15, 20, 30, 40, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 3
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 90
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Lobster pot",
+        "id": 301
+      },
+      {
+        "item": "Unfired bowl",
+        "id": 1791
+      },
+      {
+        "item": "Silk",
+        "id": 950
+      },
+      {
+        "item": "Wizard's mind bomb",
+        "id": 1907
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 12000,
+        "note": "2,000 for the ship, 10,000 for Wormbrain's map piece"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 20,
+        "note": "or any food"
+      },
+      {
+        "item": "Antifire potion(4)",
+        "id": 2452,
+        "note": "members only; with the Anti-dragon shield worn it lowers Elvarg's fire breath from 6 to 3"
+      }
+    ],
+    "notes": "32 quest points to start. Combat: zombie rats, ghosts (19), skeletons (22), zombies (24), Melzar the Mad and a lesser demon (82) in Melzar's Maze, and Elvarg (83) on Crandor. Map pieces, the shield and the maze key already held are not fetched again.",
+    "questPoints": 32
+  },
+  "steps": [
+    {
+      "id": "maze-exit",
+      "text": "Leave Melzar's Maze by the Exit door at 2938,3252: it opens only for someone standing on its tile (2938,3252), so walk onto 2938,3252 first, then Open it.",
+      "when": {
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Map part",
+                "id": 1535
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Crandor map",
+                "id": 1538
+              }
+            ]
+          }
+        ],
+        "area": [
+          2936,
+          3252,
+          2940,
+          3258,
+          0
+        ]
+      },
+      "kind": "recovery",
+      "target": {
+        "name": "Exit door",
+        "x": 2938,
+        "y": 3252,
+        "z": 0,
+        "loc": "loc/exit-door"
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "start",
+      "text": "Ask the Guildmaster in the Champions' Guild, south of Varrock, for a quest (he talks only to players with 32 quest points).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Guildmaster",
+        "x": 3190,
+        "y": 3358,
+        "z": 0,
+        "npc": "npc/guildmaster"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I have a quest?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "oziach",
+      "text": "Talk to Oziach in his hut on the cliffs west of Edgeville; the conversation about a rune platebody leads to the quest.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Oziach",
+        "x": 3069,
+        "y": 3516,
+        "z": 0,
+        "npc": "npc/oziach"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "A dragon, that sounds like fun."
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "guildmaster",
+      "text": "Go back to the Guildmaster and tell him what Oziach said.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Guildmaster",
+        "x": 3190,
+        "y": 3358,
+        "z": 0,
+        "npc": "npc/guildmaster"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I talked to Oziach..."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "shield",
+      "text": "Before anything else on the quest, ask Duke Horacio, upstairs in Lumbridge Castle, for the Anti-dragon shield: Elvarg's fire breath is survivable only with it worn.",
+      "when": {
+        "stage": [
+          20,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Anti-dragon shield",
+            "id": 1540
+          }
+        ]
+      },
+      "target": {
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1,
+        "npc": "npc/duke-horacio"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Dragon Slayer"
+      ],
+      "note": "With no other quest open with the Duke, the talk goes straight to the shield and he hands it over; with The Lost Tribe also started, choose \"Talk about Dragon Slayer\". Keep it: it is worn for the voyage and the fight."
+    },
+    {
+      "id": "maze-chest",
+      "text": "Open the chest, then search it for Melzar's map piece.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2933,
+          9656,
+          2941,
+          9660,
+          0
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 2935,
+        "y": 9657,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Once open its option is Search. The ladder out is at 2939,9657."
+    },
+    {
+      "id": "green-door",
+      "text": "Open the green door.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          9652,
+          2940,
+          9655,
+          0
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1548,
+            "note": "the green key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Green door",
+        "x": 2936,
+        "y": 9655,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2933,
+          9656,
+          2941,
+          9660,
+          0
+        ]
+      }
+    },
+    {
+      "id": "demon",
+      "text": "Kill the lesser demon for the green key and pick it up (Key (1548)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          9652,
+          2940,
+          9655,
+          0
+        ]
+      },
+      "target": {
+        "name": "Lesser demon",
+        "x": 2936,
+        "y": 9652,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Lesser demon, level 82.",
+      "note": "The demon always drops it. The green key is named just Key in the game (item 1548), like every key in the maze: take \"Key (1548)\".",
+      "fight": {
+        "npc": "Lesser demon",
+        "id": 82,
+        "x": 2936,
+        "y": 9652,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Key",
+              "id": 1548
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1548,
+            "note": "the green key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magenta-door",
+      "text": "Open the magenta door.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          9644,
+          2935,
+          9651,
+          0
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1547,
+            "note": "the purple key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Magenta door",
+        "x": 2929,
+        "y": 9652,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2920,
+          9652,
+          2940,
+          9655,
+          0
+        ]
+      }
+    },
+    {
+      "id": "melzar",
+      "text": "Kill Melzar the Mad for the magenta key and pick it up (Key (1547)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          9644,
+          2935,
+          9651,
+          0
+        ]
+      },
+      "target": {
+        "name": "Melzar the Mad",
+        "x": 2929,
+        "y": 9649,
+        "z": 0,
+        "npc": "npc/melzar-the-mad"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Melzar casts spells and throws cabbages.",
+      "note": "Melzar always drops it. The magenta key is named just Key in the game (item 1547), like every key in the maze: take \"Key (1547)\".",
+      "fight": {
+        "npc": "Melzar the Mad",
+        "id": 753,
+        "x": 2929,
+        "y": 9649,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Key",
+              "id": 1547
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1547,
+            "note": "the purple key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blue-door",
+      "text": "Open the blue door.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2930,
+          9636,
+          2941,
+          9643,
+          0
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1546,
+            "note": "the blue key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Blue door",
+        "x": 2931,
+        "y": 9644,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2920,
+          9644,
+          2935,
+          9651,
+          0
+        ]
+      }
+    },
+    {
+      "id": "zombies",
+      "text": "Kill zombies in the cellar until one drops a blue key, and pick it up (Key (1546)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2930,
+          9636,
+          2941,
+          9643,
+          0
+        ]
+      },
+      "target": {
+        "name": "Zombie",
+        "x": 2931,
+        "y": 9641,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Any zombie here can drop it (1 in 4) when you are near 2933,9641. The blue key is named just Key in the game (item 1546), like every key in the maze: take \"Key (1546)\".",
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1546,
+            "note": "the blue key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "down0",
+      "text": "Climb down the ladder at 2932,3240 to the maze's cellar.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2933,
+          3239,
+          2940,
+          3241,
+          0
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2932,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          2930,
+          9636,
+          2941,
+          9643,
+          0
+        ]
+      }
+    },
+    {
+      "id": "down1",
+      "text": "Climb down the ladder at 2937,3240.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2937,
+          3238,
+          2941,
+          3241,
+          1
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2937,
+        "y": 3240,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          2933,
+          3239,
+          2940,
+          3241,
+          0
+        ]
+      }
+    },
+    {
+      "id": "l-room",
+      "text": "Walk the L-shaped room east to its end and climb down the ladder at 2940,3240.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2921,
+          3239,
+          2941,
+          3249,
+          2
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2940,
+        "y": 3240,
+        "z": 2
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "note": "The walk is long: the first Climb-down can stop half way along the room; click it again.",
+      "expect": {
+        "area": [
+          2937,
+          3238,
+          2941,
+          3241,
+          1
+        ]
+      }
+    },
+    {
+      "id": "yellow-door",
+      "text": "Open the yellow door at 2924,3249, the westernmost on the south side.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          2
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1545,
+            "note": "the yellow key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Yellow door",
+        "x": 2924,
+        "y": 3249,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2921,
+          3239,
+          2941,
+          3249,
+          2
+        ]
+      }
+    },
+    {
+      "id": "skeletons",
+      "text": "Kill skeletons on the top floor until one drops a yellow key, and pick it up (Key (1545)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          2
+        ]
+      },
+      "target": {
+        "name": "Skeleton",
+        "x": 2926,
+        "y": 3255,
+        "z": 2
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Any skeleton here can drop it (1 in 6) when you are near the middle of the floor (2927,3253). The yellow key is named just Key in the game (item 1545), like every key in the maze: take \"Key (1545)\".",
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1545,
+            "note": "the yellow key"
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "orange-ladder",
+      "text": "Climb the ladder behind the orange door.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2931,
+          3252,
+          2936,
+          3255,
+          1
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2934,
+        "y": 3254,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          2
+        ]
+      }
+    },
+    {
+      "id": "orange-door",
+      "text": "Open the orange door at 2931,3253, second from the north on the east side.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          1
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1544,
+            "note": "the orange key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Orange door",
+        "x": 2931,
+        "y": 3253,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2931,
+          3252,
+          2936,
+          3255,
+          1
+        ]
+      }
+    },
+    {
+      "id": "ghosts",
+      "text": "Kill ghosts on the first floor until one drops an orange key, and pick it up (Key (1544)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          1
+        ]
+      },
+      "target": {
+        "name": "Ghost",
+        "x": 2928,
+        "y": 3251,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Any ghost here can drop it (1 in 5) when you are near the middle of the floor (2926,3253). The orange key is named just Key in the game (item 1544), like every key in the maze: take \"Key (1544)\".",
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1544,
+            "note": "the orange key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "red-ladder",
+      "text": "Climb the ladder behind the red door (2928,3256).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2923,
+              3253,
+              2925,
+              3258,
+              0
+            ]
+          },
+          {
+            "area": [
+              2926,
+              3254,
+              2928,
+              3258,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2928,
+        "y": 3256,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "area": [
+          2920,
+          3238,
+          2945,
+          3260,
+          1
+        ]
+      }
+    },
+    {
+      "id": "red-door",
+      "text": "Open the red door at 2926,3253, the north-west one.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2923,
+          3240,
+          2940,
+          3260,
+          0
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 1543,
+            "note": "the red key"
+          }
+        ]
+      },
+      "target": {
+        "name": "Red door",
+        "x": 2926,
+        "y": 3253,
+        "z": 0,
+        "loc": "loc/red-door"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Only this red door leads on: the one at 2926,3248 leads to a ladder into a closed room."
+    },
+    {
+      "id": "rats",
+      "text": "Kill zombie rats on the ground floor until one drops a red key, and pick it up (Key (1543)).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          2923,
+          3240,
+          2940,
+          3260,
+          0
+        ]
+      },
+      "target": {
+        "name": "Zombie rat",
+        "x": 2932,
+        "y": 3249,
+        "z": 0,
+        "npc": "npc/zombie-rat"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Any zombie rat can drop it (1 in 5); every kill also leaves bones. The red key is named just Key in the game (item 1543), like every key in the maze: take \"Key (1543)\".",
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 1543,
+            "note": "the red key"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maze-lost",
+      "text": "In Melzar's Maze without the key you need: go back to the floor's monsters for its key, or leave by the ladder you came up.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2923,
+              3240,
+              2940,
+              3260,
+              0
+            ]
+          },
+          {
+            "area": [
+              2920,
+              3238,
+              2945,
+              3260,
+              1
+            ]
+          },
+          {
+            "area": [
+              2920,
+              3238,
+              2945,
+              3260,
+              2
+            ]
+          },
+          {
+            "area": [
+              2920,
+              9630,
+              2945,
+              9660,
+              0
+            ]
+          }
+        ]
+      },
+      "judgement": "a choice between going back for the floor's key and leaving the maze: which key is missing is not in the player's state"
+    },
+    {
+      "id": "magic-chest",
+      "text": "Open the chest behind the magic door for Thalzar's map piece.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1537
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "area": [
+          3050,
+          9836,
+          3060,
+          9845,
+          0
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 3057,
+        "y": 9841,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "magic-leave",
+      "kind": "recovery",
+      "text": "Leave Thalzar's room: Open the Magic door at 3050,9839 from inside (interact Magic door, Open). It is the room's only way out.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ],
+        "area": [
+          3050,
+          9836,
+          3060,
+          9845,
+          0
+        ],
+        "not": {
+          "lacks": [
+            {
+              "item": "Map part",
+              "id": 1537
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Magic door",
+        "x": 3050,
+        "y": 9839,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "wormbrain",
+      "text": "Buy Lozar's map piece from Wormbrain, the goblin in Port Sarim jail, for 10,000 coins (talk through the bars).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1536
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              3009,
+              3179,
+              3020,
+              3196,
+              0
+            ]
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "lacks": [
+                    {
+                      "item": "Map part",
+                      "id": 1535
+                    },
+                    {
+                      "item": "Crandor map",
+                      "id": 1538
+                    }
+                  ],
+                  "any": [
+                    {
+                      "has": [
+                        {
+                          "item": "Maze key",
+                          "id": 1542
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1543,
+                          "note": "the red key"
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1544,
+                          "note": "the orange key"
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1545,
+                          "note": "the yellow key"
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1546,
+                          "note": "the blue key"
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1547,
+                          "note": "the purple key"
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Key",
+                          "id": 1548,
+                          "note": "the green key"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Map part",
+                      "id": 1537
+                    },
+                    {
+                      "item": "Crandor map",
+                      "id": 1538
+                    }
+                  ],
+                  "area": [
+                    3044,
+                    9835,
+                    3049,
+                    9845,
+                    0
+                  ]
+                }
+              ]
+            },
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Coins",
+                    "id": 995,
+                    "count": 10000
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "lacks": [
+                    {
+                      "item": "Map part",
+                      "id": 1537
+                    },
+                    {
+                      "item": "Crandor map",
+                      "id": 1538
+                    }
+                  ],
+                  "any": [
+                    {
+                      "area": [
+                        3044,
+                        9835,
+                        3049,
+                        9845,
+                        0
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Lobster pot",
+                          "id": 301
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Unfired bowl",
+                          "id": 1791
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Silk",
+                          "id": 950
+                        }
+                      ]
+                    },
+                    {
+                      "has": [
+                        {
+                          "item": "Wizard's mind bomb",
+                          "id": 1907
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Wormbrain",
+        "x": 3013,
+        "y": 3189,
+        "z": 0,
+        "npc": "npc/wormbrain"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Alright then, 10,000 it is."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10000
+        }
+      ],
+      "note": "He can also be killed through the bars with ranged or magic and the dropped piece taken with Telekinetic Grab, but the piece he drops lies behind the bars, where only Telekinetic Grab reaches it; buying is the way. The three map pieces can be got in any order: the step shown is the piece already under way (inside Melzar's Maze or Thalzar's room, at the magic door or in Port Sarim jail; else holding a maze key, then 10,000 coins, then a magic door item), and Wormbrain first when none is."
+    },
+    {
+      "id": "ship-leave",
+      "kind": "recovery",
+      "text": "The Lady Lumbridge is repaired: get off her. From the hold climb the ladder at 3049,9640, then cross the gangplank at 3047,3206 back to the dock.",
+      "when": {
+        "stage": 20,
+        "varp": {
+          "177": 1967876
+        },
+        "any": [
+          {
+            "area": [
+              3038,
+              3198,
+              3052,
+              3212,
+              1
+            ]
+          },
+          {
+            "area": [
+              3040,
+              9630,
+              3055,
+              9645,
+              1
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb up the ladder at 3049,9640 from the hold.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3049,
+            "y": 9640,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3040,
+                9630,
+                3055,
+                9645,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/gangplank",
+        "name": "Gangplank",
+        "x": 3047,
+        "y": 3206,
+        "z": 1
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "buy-ship",
+      "text": "Buy the Lady Lumbridge from Klarense on the Port Sarim docks for 2,000 coins.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "any": [
+            {
+              "varp": {
+                "177": 1967876
+              }
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1535
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Maze key",
+                      "id": 1542
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1543,
+                      "note": "the red key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1544,
+                      "note": "the orange key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1545,
+                      "note": "the yellow key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1546,
+                      "note": "the blue key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1547,
+                      "note": "the purple key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1548,
+                      "note": "the green key"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1537
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "area": [
+                    3044,
+                    9835,
+                    3049,
+                    9845,
+                    0
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Lobster pot",
+                      "id": 301
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Unfired bowl",
+                      "id": 1791
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Silk",
+                      "id": 950
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Wizard's mind bomb",
+                      "id": 1907
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "dragonslayer": {
+          "ship": false
+        }
+      },
+      "target": {
+        "npc": "npc/klarense",
+        "name": "Klarense",
+        "x": 3047,
+        "y": 3204,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to buy her.",
+        "Yep, sounds good."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 2000
+        }
+      ],
+      "expect": {
+        "dragonslayer": {
+          "ship": true
+        }
+      }
+    },
+    {
+      "id": "ship",
+      "text": "Buy the Lady Lumbridge from Klarense on the Port Sarim docks (2,000 coins; skip this if you already own her: he calls you captain), then board her, climb down to the hold and Repair the hole three times (a plank and 30 steel nails each, with a hammer).",
+      "when": {
+        "stage": 20,
+        "not": {
+          "any": [
+            {
+              "varp": {
+                "177": 1967876
+              }
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1535
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Maze key",
+                      "id": 1542
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1543,
+                      "note": "the red key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1544,
+                      "note": "the orange key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1545,
+                      "note": "the yellow key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1546,
+                      "note": "the blue key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1547,
+                      "note": "the purple key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1548,
+                      "note": "the green key"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1537
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "area": [
+                    3044,
+                    9835,
+                    3049,
+                    9845,
+                    0
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Lobster pot",
+                      "id": 301
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Unfired bowl",
+                      "id": 1791
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Silk",
+                      "id": 950
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Wizard's mind bomb",
+                      "id": 1907
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/hole-port-sarim",
+        "name": "Hole",
+        "x": 3047,
+        "y": 9639,
+        "z": 1
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "dialogue": [
+        "I'd like to buy her.",
+        "Yep, sounds good."
+      ],
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 90
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "note": "If you already own her, skip Klarense. Board by the gangplank at 3047,3205 (Cross); the ladder down is at 3049,3208 and the hole at 3047,9639 (Repair, three times, 30 nails and a plank each).",
+      "route": [
+        {
+          "text": "Cross the gangplank at 3047,3205 onto the Lady Lumbridge (if Klarense says to stay off his ship, buy her from him first: Talk-to Klarense, \"I'd like to buy her.\", \"Yep, sounds good.\").",
+          "target": {
+            "loc": "loc/gangplank",
+            "name": "Gangplank",
+            "x": 3047,
+            "y": 3205,
+            "z": 0
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3038,
+                  3198,
+                  3052,
+                  3212,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3040,
+                  9630,
+                  3055,
+                  9645,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder at 3049,3208 to the hold.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3049,
+            "y": 3208,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3040,
+              9630,
+              3055,
+              9645,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "magic-door-open",
+      "text": "All four things are in the magic door: open it and walk through.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1537
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Map part",
+                "id": 1537
+              },
+              {
+                "item": "Crandor map",
+                "id": 1538
+              }
+            ],
+            "area": [
+              3044,
+              9835,
+              3049,
+              9845,
+              0
+            ]
+          },
+          {
+            "not": {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1535
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Maze key",
+                      "id": 1542
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1543,
+                      "note": "the red key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1544,
+                      "note": "the orange key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1545,
+                      "note": "the yellow key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1546,
+                      "note": "the blue key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1547,
+                      "note": "the purple key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1548,
+                      "note": "the green key"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "dragonslayer": {
+          "lobster": true,
+          "bowl": true,
+          "silk": true,
+          "wizard": true
+        }
+      },
+      "target": {
+        "name": "Magic door",
+        "x": 3049,
+        "y": 9840,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          3050,
+          9836,
+          3060,
+          9845,
+          0
+        ]
+      }
+    },
+    {
+      "id": "magic-door",
+      "text": "In the Dwarven Mine, use a lobster pot, an unfired bowl, silk and a wizard's mind bomb on the magic door; it opens once all four are in.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1537
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ],
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Map part",
+                "id": 1537
+              },
+              {
+                "item": "Crandor map",
+                "id": 1538
+              }
+            ],
+            "area": [
+              3044,
+              9835,
+              3049,
+              9845,
+              0
+            ]
+          },
+          {
+            "not": {
+              "lacks": [
+                {
+                  "item": "Map part",
+                  "id": 1535
+                },
+                {
+                  "item": "Crandor map",
+                  "id": 1538
+                }
+              ],
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Maze key",
+                      "id": 1542
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1543,
+                      "note": "the red key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1544,
+                      "note": "the orange key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1545,
+                      "note": "the yellow key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1546,
+                      "note": "the blue key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1547,
+                      "note": "the purple key"
+                    }
+                  ]
+                },
+                {
+                  "has": [
+                    {
+                      "item": "Key",
+                      "id": 1548,
+                      "note": "the green key"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Magic door",
+        "x": 3049,
+        "y": 9840,
+        "z": 0
+      },
+      "action": {
+        "use": "Lobster pot"
+      },
+      "items": [
+        {
+          "item": "Lobster pot",
+          "id": 301
+        },
+        {
+          "item": "Unfired bowl",
+          "id": 1791
+        },
+        {
+          "item": "Silk",
+          "id": 950
+        },
+        {
+          "item": "Wizard's mind bomb",
+          "id": 1907
+        }
+      ],
+      "note": "Stand west of the door (3049,9840) and use each of the four items on it; with the last one in, it opens and walks you through, and from then on its Open option works. The Oracle on Ice Mountain gives the riddle but is not needed.",
+      "expect": {
+        "area": [
+          3050,
+          9836,
+          3060,
+          9845,
+          0
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Magic door",
+          "x": 3049,
+          "y": 9840,
+          "z": 0,
+          "use": "Unfired bowl"
+        },
+        {
+          "object": "Magic door",
+          "x": 3049,
+          "y": 9840,
+          "z": 0,
+          "use": "Silk"
+        },
+        {
+          "object": "Magic door",
+          "x": 3049,
+          "y": 9840,
+          "z": 0,
+          "use": "Wizard's mind bomb"
+        }
+      ]
+    },
+    {
+      "id": "maze-key",
+      "text": "Ask the Guildmaster for a key to Melzar's Maze (ask how to find the route to Crandor, then where Melzar's piece is).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          },
+          {
+            "item": "Maze key",
+            "id": 1542
+          }
+        ]
+      },
+      "target": {
+        "name": "Guildmaster",
+        "x": 3190,
+        "y": 3358,
+        "z": 0,
+        "npc": "npc/guildmaster"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can I find the route to Crandor?",
+        "Where is Melzar's map piece?"
+      ]
+    },
+    {
+      "id": "maze-enter",
+      "text": "Unlock the door of Melzar's Maze, north of Rimmington, with the maze key.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Map part",
+            "id": 1535
+          },
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2941,
+        "y": 3248,
+        "z": 0,
+        "loc": "loc/door"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Maze key",
+          "id": 1542
+        }
+      ],
+      "note": "Open it from the south, standing on 2941,3247.",
+      "expect": {
+        "area": [
+          2923,
+          3240,
+          2940,
+          3260,
+          0
+        ]
+      }
+    },
+    {
+      "id": "combine",
+      "text": "With all three map pieces in your inventory, use one on another (Map part (1535) on Map part (1536)) to join them into the map of Crandor.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Crandor map",
+            "id": 1538
+          }
+        ]
+      },
+      "action": {
+        "use": "Map part (1535)",
+        "on": "Map part (1536)"
+      }
+    },
+    {
+      "id": "ned",
+      "text": "Talk to Ned in Draynor Village about Dragon Slayer: he agrees to captain the Lady Lumbridge and takes the map.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Ned",
+        "x": 3098,
+        "y": 3257,
+        "z": 0,
+        "npc": "npc/ned-market"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to talk about Dragon Slayer."
+      ],
+      "items": [
+        {
+          "item": "Crandor map",
+          "id": 1538
+        },
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540,
+          "worn": true,
+          "note": "worn now: the voyage leaves no way back to a bank"
+        }
+      ],
+      "note": "The first time, his dialogue sticks on \"Ah, you only live once! I'll do it!\": close it and talk to him again; the second chat takes the map.",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "board",
+      "text": "Board the Lady Lumbridge in Port Sarim, talk to Ned on deck and set sail; the ship is wrecked on Crandor.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/ned-port-sarim",
+        "name": "Ned",
+        "x": 3048,
+        "y": 3209,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, let's go!"
+      ],
+      "items": [
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540,
+          "worn": true
+        }
+      ],
+      "note": "Once aboard, Ned (3048,3209, upper deck) asks if you are ready. Click through the voyage's dialogue.",
+      "expect": {
+        "stage": 40
+      },
+      "route": [
+        {
+          "text": "Cross the gangplank at 3047,3205 onto the Lady Lumbridge.",
+          "target": {
+            "name": "Gangplank",
+            "x": 3047,
+            "y": 3205,
+            "z": 0,
+            "loc": "loc/gangplank"
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "area": [
+              3038,
+              3198,
+              3052,
+              3212,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unlock-wall",
+      "text": "Before fighting Elvarg, open the secret wall at 2836,9600 from the Crandor side: it is the only way back to Crandor after a death, and from the Karamja side it stays locked until it has been opened once from Crandor. Opening it walks you through to the Karamja side; Open it again from there (2836,9599) to come back.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Elvarg's head",
+            "id": 11279
+          }
+        ],
+        "dragonslayer": {
+          "memorized": false
+        },
+        "any": [
+          {
+            "area": [
+              2810,
+              3215,
+              2880,
+              3312
+            ]
+          },
+          {
+            "area": [
+              2815,
+              9600,
+              2880,
+              9680
+            ]
+          }
+        ],
+        "not": {
+          "area": [
+            2847,
+            9625,
+            2875,
+            9650
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wall-open",
+        "name": "Wall",
+        "x": 2836,
+        "y": 9600,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "The Crandor dungeon around the wall has lesser demons (level 82).",
+      "route": [
+        {
+          "text": "From the wreck, Climb-down the hole at 2832,3254: you land at 2833,9658 in Crandor's volcano.",
+          "target": {
+            "loc": "loc/hole-enter",
+            "name": "Hole",
+            "x": 2832,
+            "y": 3254,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2815,
+              9600,
+              2880,
+              9680
+            ]
+          }
+        },
+        {
+          "text": "travel_to 2836,9600, the north side of the secret wall, south-west of the climbing rope.",
+          "target": {
+            "name": "Tile",
+            "x": 2836,
+            "y": 9600,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2834,
+              9600,
+              2838,
+              9602,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-wall",
+      "kind": "recovery",
+      "text": "Back to Crandor through the Karamja volcano: Climb-down the rocks at 2856,3168 on the volcano's summit (north Karamja, west of Musa Point), walk north-west through the dungeon to the secret wall at 2836,9599 and Open it from the south, then go on to Elvarg.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Elvarg's head",
+            "id": 11279
+          }
+        ],
+        "dragonslayer": {
+          "memorized": true
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                2810,
+                3215,
+                2880,
+                3312
+              ]
+            },
+            {
+              "area": [
+                2815,
+                9600,
+                2880,
+                9680
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wall-open",
+        "name": "Wall",
+        "x": 2836,
+        "y": 9600,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540
+        }
+      ],
+      "combat": "Lesser demons (level 82) roam both sides of the wall.",
+      "note": "Karamja is reached by the Port Sarim boat to Musa Point (30 coins, Talk-to the seamen on the Port Sarim docks).",
+      "route": [
+        {
+          "text": "Climb-down the rocks at 2856,3168 on the Karamja volcano: you land at 2856,9568.",
+          "target": {
+            "name": "Rocks",
+            "x": 2856,
+            "y": 3168,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              9540,
+              2880,
+              9599
+            ]
+          }
+        },
+        {
+          "text": "travel_to 2836,9599, the south side of the secret wall.",
+          "target": {
+            "name": "Tile",
+            "x": 2836,
+            "y": 9599,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2834,
+              9597,
+              2838,
+              9599,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": "ambient"
+    },
+    {
+      "id": "return-ship",
+      "kind": "recovery",
+      "text": "Back to Crandor without the secret wall: in this world the Karamja side of the wall stays locked until it has been opened from Crandor, so the way back is the Lady Lumbridge again. Patch her hull a second time (three planks, 30 steel nails each, with a hammer), then talk to Ned on deck and set sail; she is wrecked on Crandor as before.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Elvarg's head",
+            "id": 11279
+          }
+        ],
+        "dragonslayer": {
+          "memorized": false
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                2810,
+                3215,
+                2880,
+                3312
+              ]
+            },
+            {
+              "area": [
+                2815,
+                9600,
+                2880,
+                9680
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/ned-port-sarim",
+        "name": "Ned",
+        "x": 3048,
+        "y": 3209,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, let's go!"
+      ],
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 90
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540,
+          "worn": true
+        }
+      ],
+      "note": "This time on Crandor, open the secret wall at 2836,9600 from the Crandor side before fighting Elvarg.",
+      "route": [
+        {
+          "text": "Cross the gangplank at 3047,3205 onto the Lady Lumbridge.",
+          "target": {
+            "loc": "loc/gangplank",
+            "name": "Gangplank",
+            "x": 3047,
+            "y": 3205,
+            "z": 0
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3038,
+                  3198,
+                  3052,
+                  3212,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3040,
+                  9630,
+                  3055,
+                  9645,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder at 3049,3208 to the hold.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3049,
+            "y": 3208,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3040,
+                  9630,
+                  3055,
+                  9645,
+                  1
+                ]
+              },
+              {
+                "varp": {
+                  "177": 1967876
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Repair the hole at 3047,9639 three times (a plank and 30 steel nails each, with a hammer).",
+          "target": {
+            "loc": "loc/hole-port-sarim",
+            "name": "Hole",
+            "x": 3047,
+            "y": 9639,
+            "z": 1
+          },
+          "action": {
+            "option": "Repair"
+          },
+          "done": {
+            "varp": {
+              "177": 1967876
+            }
+          }
+        },
+        {
+          "text": "Climb up the ladder at 3049,9640 to the deck.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3049,
+            "y": 9640,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3040,
+                9630,
+                3055,
+                9645,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "elvarg-shield",
+      "text": "Wear the Anti-dragon shield before going into Elvarg's lair: without it her fire breath hits up to 60.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Elvarg's head",
+            "id": 11279
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Anti-dragon shield",
+              "id": 1540
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Anti-dragon shield"
+      },
+      "items": [
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540
+        }
+      ],
+      "note": "If the shield is in the bank, withdraw it by name first; if it is gone, the Duke in Lumbridge Castle gives another.",
+      "expect": {
+        "worn": [
+          {
+            "item": "Anti-dragon shield",
+            "id": 1540
+          }
+        ]
+      }
+    },
+    {
+      "id": "elvarg",
+      "text": "On Crandor, enter the hole at 2832,3254 (south-west of the wreck) into the volcano's dungeon, walk south to the wall at 2846,9636 and Climb-over it into Elvarg's lair, then kill Elvarg (level 83) with the anti-dragon shield worn.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Elvarg's head",
+            "id": 11279
+          }
+        ]
+      },
+      "target": {
+        "name": "Elvarg",
+        "x": 2854,
+        "y": 9636,
+        "z": 0,
+        "npc": "npc/elvarg"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Anti-dragon shield",
+          "id": 1540,
+          "worn": true
+        }
+      ],
+      "combat": "Elvarg, level 83, 80 hitpoints. Her fire breath hits up to 60 with no protection; the worn Anti-dragon shield cuts it to 6, and an antifire potion drunk on top of the shield cuts it to 3. Protect from Magic alone cuts it to 24 but adds nothing to the shield or the potion. Next to her she also bites. Bring food (lobsters or better) and eat below half hitpoints.",
+      "note": "If you are in the Karamja side of the dungeon (around y 9590-9600, south of the locked secret door at 2836,9600), you came in the wrong way: that door only opens once used from the Crandor side. Go back up and take the hole on Crandor instead.",
+      "route": [
+        {
+          "text": "From the wreck, Climb-down the hole at 2832,3254: you land at 2833,9658 in Crandor's volcano.",
+          "target": {
+            "loc": "loc/hole-enter",
+            "name": "Hole",
+            "x": 2832,
+            "y": 3254,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2815,
+                  9600,
+                  2880,
+                  9680
+                ]
+              },
+              {
+                "area": [
+                  2847,
+                  9625,
+                  2875,
+                  9650
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "travel_to 2845,9636, beside the wall into Elvarg's lair.",
+          "target": {
+            "name": "Tile",
+            "x": 2845,
+            "y": 9636,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2843,
+                  9634,
+                  2846,
+                  9638,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2847,
+                  9625,
+                  2875,
+                  9650
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb-over the Wall (2846,9636): Elvarg attacks.",
+          "target": {
+            "loc": "loc/wall-agility-arena",
+            "name": "Wall",
+            "x": 2846,
+            "y": 9636,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              2847,
+              9625,
+              2875,
+              9650
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Elvarg",
+        "id": 742,
+        "x": 2854,
+        "y": 9636,
+        "z": 0,
+        "requires": {
+          "note": "Wear the Anti-dragon shield: her fire breath hits up to 60 without it."
+        },
+        "ends": {
+          "has": [
+            {
+              "item": "Elvarg's head",
+              "id": 11279
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Take Elvarg's head to Oziach: climb back over the wall out of Elvarg's lair first. A teleport out of Crandor saves the walk, which goes through the Karamja volcano's lesser demons.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Oziach",
+        "x": 3069,
+        "y": 3516,
+        "z": 0,
+        "npc": "npc/oziach"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Elvarg's head",
+          "id": 11279
+        }
+      ],
+      "expect": {
+        "stage": 100
+      },
+      "route": [
+        {
+          "text": "From Elvarg's lair, Climb-over the wall (2846,9636) back into Crandor's volcano.",
+          "target": {
+            "loc": "loc/wall-agility-arena",
+            "name": "Wall",
+            "x": 2846,
+            "y": 9636,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2847,
+                9625,
+                2875,
+                9650
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "order": [
+    "maze-exit",
+    "start",
+    "oziach",
+    "guildmaster",
+    "wormbrain",
+    "buy-ship",
+    "ship",
+    "shield",
+    "magic-door-open",
+    "magic-door",
+    "magic-chest",
+    "maze-key",
+    "maze-enter",
+    "rats",
+    "red-door",
+    "red-ladder",
+    "ghosts",
+    "orange-door",
+    "orange-ladder",
+    "skeletons",
+    "yellow-door",
+    "l-room",
+    "down1",
+    "down0",
+    "zombies",
+    "blue-door",
+    "melzar",
+    "magenta-door",
+    "demon",
+    "green-door",
+    "maze-chest",
+    "maze-lost",
+    "combine",
+    "ned",
+    "board",
+    "unlock-wall",
+    "return-wall",
+    "return-ship",
+    "elvarg",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

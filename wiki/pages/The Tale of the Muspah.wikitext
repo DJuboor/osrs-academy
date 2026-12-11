@@ -1,0 +1,32 @@
+{{Academy note|The Tale of the Muspah is later content brought into this world: it reached RuneScape on 21 April 2009, after this world's February 2009 snapshot. Its dialogue, steps and puzzles are 2009's.}}
+'''The Tale of the Muspah''' is the first of this world's four Mahjarrat quests. Erjolf, a Fremennik youth after a trophy for his Trials, has found something frozen in the ice of a cave north-east of [[Rellekka]]. Melting it out, naming it and waking it leads to Jhallan, a Mahjarrat who only wants somewhere quiet to sleep.
+
+== Starting it ==
+Talk to '''Erjolf''' at the cave mouth on the mountain path north-east of Rellekka (about 2734, 3727) and keep his secret. The path climbs north-east from the town.
+
+== Requirements ==
+* [[Firemaking]] 6, [[Mining]] 8, [[Magic]] 10 and [[Woodcutting]] 10.
+* No quests, and no fighting.
+
+== Items ==
+* A spade, a knife, any axe and a tinderbox. Erjolf gives you a knife and a tinderbox if you lack them.
+* 4 sapphires, 4 water runes and 4 cosmic runes. You get four sapphires back at the end.
+
+== Rewards ==
+* 1 Quest Point
+* {{Quest XP here|1000}} Magic, {{Quest XP here|800}} Mining, {{Quest XP here|800}} Woodcutting and {{Quest XP here|500}} Firemaking experience
+* 4 sapphires
+* Access to the Muspah's cave, and through it to the [[Ice strykewyrm]]s
+* An '''antique lamp''' from the natural historian in the Trollweiss hunter area, when you talk to him after the quest: {{Quest XP here|200}} experience in a skill of level 10 or more, once
+* It is needed for [[The Curse of Arrav]].
+
+== Guide ==
+[[The Tale of the Muspah/Quick guide]] has every step: Erjolf's cave and the fire rafts, the natural historian, the statue and Ali the Wise, the sapphires, Jhallan and the caverns under the ritual site. On a world where quests are done for you ([[Worlds|Express]]) the quest is already complete.
+
+== The Mahjarrat quests ==
+# '''The Tale of the Muspah'''
+# [[Missing My Mummy]]
+# [[The Curse of Arrav]] (needs both of the above)
+# [[The Temple at Senntisten]], which gives the [[Ancient Curses]]
+
+[[Category:Academy pages]] [[Category:Quests]]

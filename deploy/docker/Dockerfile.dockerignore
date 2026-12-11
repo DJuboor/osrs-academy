@@ -1,0 +1,44 @@
+# The build context is the whole tree (this is deploy/docker/Dockerfile's own ignore file); the images need server/, wiki/ and web/ only
+# (research/ builds its own images: research/README.md).
+# server/data goes into the image (the knowledge stage's dump reads the cache); a running world mounts its own copy
+# over it (deploy/docker/world.yml).
+.git
+.gitattributes
+.gitignore
+# the host's secrets and configs, wherever a build's tree has them: never in a context (the build stage copies server/
+# whole: a local run's operator.token or login-rsa.pem would sit in its layers)
+.env
+.env.*
+/*.env
+services.env
+config.yaml
+config.aws.yaml
+residents.yaml
+**/*.token
+**/*.pem
+/data
+/config
+/db
+client
+research
+# the kernel's golden files (87 MB): the server's tests read them, its images do not
+server/src/test/kernel-golden
+server/tools/cache/osrs
+server/tools/cache/models
+server/tools/cache/target
+server/tools/cache/base
+server/data/cache.build
+server/builddir
+logs
+*.log
+server/target
+server/data/players
+server/data/logs
+wiki/out
+wiki/.venv
+web/.venv
+.worktrees
+.claude
+# the commit stamp stack.sh writes before each build: kept out of the context so it doesn't bust the compile's
+# layer on every commit (a world reads it from its copied data folder; the viewer gets it as --build-arg BUILD)
+server/data/academy/build.txt

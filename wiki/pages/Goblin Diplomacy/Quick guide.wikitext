@@ -1,0 +1,765 @@
+{{Academy note|A step guide for this world, written from its quest code (the generals' dialogue and scene, the goblin crates and dyeing, Aggie's dyes and Wyson's woad) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/goblin-diplomacy",
+  "name": "Goblin Diplomacy",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, every trip by travel_to and every chat option as listed: crates, onions, redberries, Aggie's red and yellow dyes, orange mixed and applied, woad from Wyson, blue dye, plain mail. The starter's 25 coins fall 10 short of the 35 the dyes and woad cost; the dev fixture added the difference before Wyson (and replaced the starter inventory with the mail and coins). The step order was changed after the walk so onions and redberries both come before the first visit to Aggie.",
+  "source": "2009scape's GoblinDiplomacy, GDiplomacyCutscene (the generals' dialogue), GoblinDiplomacyPlugin (the crates and dyeing), AggieDialogue and WysonTheGardenerDialogue; stages 0, 10, 20, 30, 100; places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 23.6 minutes with no deaths (run 20261107-074424-copilot-qfz21v25-rs09dev-quest-goblin-diplomacy).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Orange goblin mail",
+        "id": 286
+      },
+      {
+        "item": "Blue goblin mail",
+        "id": 287
+      },
+      {
+        "item": "Goblin mail",
+        "id": 288
+      }
+    ],
+    "notes": "No levels or quests. About 35 coins: 5 for each of Aggie's three dyes and 20 for the woad leaves (a fresh account has 25 in its bank). The generals want one armour at a time: orange, then blue, then plain (brown)."
+  },
+  "order": [
+    "start",
+    "mail-orange",
+    "onions",
+    "redberries",
+    "red-dye",
+    "yellow-dye",
+    "mix-orange",
+    "dye-orange",
+    "give-orange",
+    "mail-blue",
+    "woad",
+    "blue-dye",
+    "dye-blue",
+    "give-blue",
+    "mail-brown",
+    "give-brown"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Generals Wartface and Bentnoze in the middle of Goblin Village and offer to pick their armour colour.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you want me to pick an armour colour for you?"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "give-orange",
+      "text": "Show the generals the orange goblin mail.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Orange goblin mail",
+          "id": 286
+        }
+      ],
+      "dialogue": [
+        "I have some orange armour here."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "give-blue",
+      "text": "Show the generals the blue goblin mail.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Blue goblin mail",
+          "id": 287
+        }
+      ],
+      "dialogue": [
+        "I have some blue armour here."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "give-brown",
+      "text": "Show the generals plain goblin mail: they call it brown.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/general-wartface",
+        "name": "General Wartface",
+        "x": 2957,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "dialogue": [
+        "I have some brown armour here."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "mail-orange",
+      "text": "Search the crates in Goblin Village for goblin mail.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Goblin mail",
+            "id": 288
+          },
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2951,
+        "y": 3508,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Two crates hold goblin mail, at 2951,3508 and 2959,3514 (each refills a while after you search it). Search them from outside the generals' hut: from inside, the crate cannot be reached.",
+      "route": [
+        {
+          "text": "Stand outside the generals' hut, by the crate: travel to 2952,3508 exactly.",
+          "target": {
+            "name": "By the crate",
+            "x": 2952,
+            "y": 3508,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2950,
+              3506,
+              2953,
+              3510,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mail-blue",
+      "text": "Search the crates in Goblin Village for goblin mail.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Goblin mail",
+            "id": 288
+          },
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2951,
+        "y": 3508,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Two crates hold goblin mail, at 2951,3508 and 2959,3514 (each refills a while after you search it). Search them from outside the generals' hut: from inside, the crate cannot be reached.",
+      "route": [
+        {
+          "text": "Stand outside the generals' hut, by the crate: travel to 2952,3508 exactly.",
+          "target": {
+            "name": "By the crate",
+            "x": 2952,
+            "y": 3508,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2950,
+              3506,
+              2953,
+              3510,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mail-brown",
+      "text": "Search the crates in Goblin Village for goblin mail.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2951,
+        "y": 3508,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Two crates hold goblin mail, at 2951,3508 and 2959,3514 (each refills a while after you search it). Search them from outside the generals' hut: from inside, the crate cannot be reached.",
+      "route": [
+        {
+          "text": "Stand outside the generals' hut, by the crate: travel to 2952,3508 exactly.",
+          "target": {
+            "name": "By the crate",
+            "x": 2952,
+            "y": 3508,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2950,
+              3506,
+              2953,
+              3510,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye-orange",
+      "text": "Use the orange dye on the goblin mail.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Orange dye",
+            "id": 1769
+          },
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      },
+      "action": {
+        "use": "Orange dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Orange dye",
+          "id": 1769
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-orange",
+      "text": "Mix the red and yellow dyes into orange dye (use one on the other).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Red dye",
+            "id": 1763
+          },
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          }
+        ]
+      },
+      "action": {
+        "use": "Red dye",
+        "on": "Yellow dye"
+      },
+      "items": [
+        {
+          "item": "Red dye",
+          "id": 1763
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Orange dye",
+            "id": 1769
+          },
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      }
+    },
+    {
+      "id": "onions",
+      "text": "Pick 2 onions in the field north of Rimmington.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          },
+          {
+            "item": "Orange dye",
+            "id": 1769
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Onion",
+              "id": 1957,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/onion-pick",
+        "name": "Onion",
+        "x": 2950,
+        "y": 3251,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      }
+    },
+    {
+      "id": "redberries",
+      "text": "Pick 3 redberries from the bushes south-east of Varrock, by the path to the south-east mine.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Red dye",
+            "id": 1763
+          },
+          {
+            "item": "Orange dye",
+            "id": 1769
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Redberries",
+              "id": 1951,
+              "count": 3
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/redberry-bush-kingdom-of-misthalin",
+        "name": "Redberry bush",
+        "x": 3272,
+        "y": 3375,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-from"
+      },
+      "note": "A bush is bare after a few picks and grows back; try the other one.",
+      "expect": {
+        "has": [
+          {
+            "item": "Redberries",
+            "id": 1951,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "red-dye",
+      "text": "Ask Aggie in Draynor Village for red dye: she takes 3 redberries and 5 coins.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Redberries",
+            "id": 1951,
+            "count": 3
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Red dye",
+            "id": 1763
+          },
+          {
+            "item": "Orange dye",
+            "id": 1769
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you make dyes for me please?",
+        "What do you need to make a red dye?"
+      ],
+      "items": [
+        {
+          "item": "Redberries",
+          "id": 1951,
+          "count": 3
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Onion",
+            "id": 1957,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "yellow-dye",
+      "text": "Ask Aggie for yellow dye: she takes 2 onions and 5 coins.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Onion",
+            "id": 1957,
+            "count": 2
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          },
+          {
+            "item": "Orange dye",
+            "id": 1769
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you make dyes for me please?",
+        "What do you need to make yellow dye?"
+      ],
+      "items": [
+        {
+          "item": "Onion",
+          "id": 1957,
+          "count": 2
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Red dye",
+            "id": 1763
+          },
+          {
+            "item": "Yellow dye",
+            "id": 1765
+          }
+        ]
+      }
+    },
+    {
+      "id": "dye-blue",
+      "text": "Use the blue dye on the goblin mail.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Blue dye",
+            "id": 1767
+          },
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      },
+      "action": {
+        "use": "Blue dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Blue dye",
+          "id": 1767
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      }
+    },
+    {
+      "id": "blue-dye",
+      "text": "Ask Aggie for blue dye: she takes 2 woad leaves and 5 coins.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Woad leaf",
+            "id": 1793,
+            "count": 2
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Blue dye",
+            "id": 1767
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you make dyes for me please?",
+        "What do you need to make blue dye?"
+      ],
+      "items": [
+        {
+          "item": "Woad leaf",
+          "id": 1793,
+          "count": 2
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blue dye",
+            "id": 1767
+          },
+          {
+            "item": "Goblin mail",
+            "id": 288
+          }
+        ]
+      }
+    },
+    {
+      "id": "woad",
+      "text": "Buy 2 woad leaves from Wyson the gardener in Falador park for 20 coins.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Blue dye",
+            "id": 1767
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Woad leaf",
+              "id": 1793,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/wyson-the-gardener",
+        "name": "Wyson the gardener",
+        "x": 3020,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes please, I need woad leaves.",
+        "How about 20 coins?"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 20
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Woad leaf",
+            "id": 1793,
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

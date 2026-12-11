@@ -1,0 +1,394 @@
+// academy: players drawn as the game draws them. A look from the feed (gender, the 12 body parts as kits or worn
+// items, the 5 colours, the render animation) becomes the 530 client's body model (rt4 PlayerAppearance:
+// kit and worn-item models merged, recoloured from the client's palettes, lit like the client), baked once per
+// look with every frame of the stand and walk sequences into its own vertex buffer, and drawn with the viewer's
+// NPC shader on the heightmap of the map square the player stands in. NPCs from the feed come the same way, their look
+// the NPC's type ({npc: id}): its model and stand and walk sequences from the cache (the viewer's NpcModelLoader).
+import { vec2 } from "gl-matrix";
+import PicoGL, { DrawCall, Texture, VertexArray } from "picogl";
+
+import { MapViewer } from "../mapviewer/MapViewer";
+import { AnimationFrames } from "../mapviewer/webgl/AnimationFrames";
+import { DrawRange, NULL_DRAW_RANGE } from "../mapviewer/webgl/DrawRange";
+import { SceneBuffer } from "../mapviewer/webgl/buffer/SceneBuffer";
+import { ConfigType } from "../rs/cache/ConfigType";
+import { IndexType } from "../rs/cache/IndexType";
+import { ArchiveTypeLoader, IndexTypeLoader } from "../rs/config/TypeLoader";
+import { IdkType } from "../rs/config/idktype/IdkType";
+import { SeqType } from "../rs/config/seqtype/SeqType";
+import { SpotAnimType } from "../rs/config/spotanimtype/SpotAnimType";
+import { Model } from "../rs/model/Model";
+import { ModelData } from "../rs/model/ModelData";
+import { IndexModelLoader } from "../rs/model/ModelLoader";
+import { NpcModelLoader } from "../rs/config/npctype/NpcModelLoader";
+
+/** gender, the body parts (0 none, 256 + kit id, 0x8000 + item id), the colours, the render animation (BAS); or an
+ *  NPC's type (an NPC, or a player turned into one); or a spot effect's type at a height (a spell's graphic). */
+export type Look = { female?: boolean; parts?: number[]; colors?: number[]; bas?: number; npc?: number; spot?: number; h?: number };
+
+// rt4 PlayerAppearance, game 0 (RuneScape)
+const SRC_BODY = [6798, 8741, 25238, 4626, 4550];
+const DST_BODY = [
+    [6798, 107, 10283, 16, 4797, 7744, 5799, 4634, -31839, 22433, 2983, -11343, 8, 5281, 10438, 3650, -27322, -21845, 200, 571, 908, 21830, 28946, -15701, -14010],
+    [8741, 12, -1506, -22374, 7735, 8404, 1701, -27106, 24094, 10153, -8915, 4783, 1341, 16578, -30533, 25239, 8, 5281, 10438, 3650, -27322, -21845, 200, 571, 908, 21830, 28946, -15701, -14010],
+    [25238, 8742, 12, -1506, -22374, 7735, 8404, 1701, -27106, 24094, 10153, -8915, 4783, 1341, 16578, -30533, 8, 5281, 10438, 3650, -27322, -21845, 200, 571, 908, 21830, 28946, -15701, -14010],
+    [4626, 11146, 6439, 12, 4758, 10270],
+    [4550, 4537, 5681, 5673, 5790, 6806, 8076, 4574],
+];
+const SRC_SKIN = [-10304, 9104, -1, -1, -1];
+const DST_SKIN = [
+    [6554, 115, 10304, 28, 5702, 7756, 5681, 4510, -31835, 22437, 2859, -11339, 16, 5157, 10446, 3658, -27314, -21965, 472, 580, 784, 21966, 28950, -15697, -14002],
+    [9104, 10275, 7595, 3610, 7975, 8526, 918, -26734, 24466, 10145, -6882, 5027, 1457, 16565, -30545, 25486, 24, 5392, 10429, 3673, -27335, -21957, 192, 687, 412, 21821, 28835, -15460, -14019],
+    [],
+    [],
+    [],
+];
+// the client's default kits when a look carries none: the first selectable kit of each feature
+const BASE_PART_MAP = [8, 11, 4, 6, 9, 7, 10, 0];
+const MALE_FEATURES = [0, 1, 2, 3, 4, 5, 6, 14];
+const FEMALE_FEATURES = [7, 8, 9, 10, 11, 12, 13, 15];
+const DEFAULT_BAS = 1426;
+const CLIENT_TICK_MS = 20;
+const SLOTS = 1024; // players and NPCs drawn at once
+
+type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; size: number };
+
+/** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
+export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; anim?: { seq: number; t0: number; hold?: boolean } };
+
+export class Players {
+    private idk: ArchiveTypeLoader<IdkType>;
+    private models: IndexModelLoader;
+    private baked = new Map<string, Baked>();
+    private failed = new Set<string>();
+    private textureIdIndexMap = new Map<number, number>();
+    private dataTexture?: Texture;
+    private data = new Uint16Array(SLOTS * 4);
+    private calls = new Map<number, DrawCall>(); // a draw call per map square's heightmap, reused across frames
+    private draws: PlayerDraw[] = [];
+    private npcs: NpcModelLoader;
+    private spots: IndexTypeLoader<SpotAnimType>;
+    private bodies = new Map<string, Model>();
+    /** A look playing one sequence (an attack, a skill, eating): baked when first seen, the oldest dropped past a limit. */
+    private seqs = new Map<string, { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void } | null>();
+    private static readonly SEQS_KEPT = 200;
+
+    constructor(private mv: MapViewer) {
+        const cs = mv.cacheSystem;
+        this.idk = new ArchiveTypeLoader(IdkType, mv.loadedCache.info, cs.getIndex(IndexType.DAT2.configs).getArchive(ConfigType.DAT2.identkits));
+        this.models = new IndexModelLoader(cs.getIndex(IndexType.DAT2.models));
+        this.spots = new IndexTypeLoader(SpotAnimType, mv.loadedCache.info, cs.getIndex(IndexType.RS2.spotAnims));
+        const lf = (mv as any).loaderFactory;
+        this.npcs = new NpcModelLoader(mv.npcTypeLoader, this.models, mv.textureLoader, mv.seqTypeLoader, mv.seqFrameLoader, lf?.getSkeletalSeqLoader?.(), mv.varManager);
+    }
+
+    /** The players to draw this frame (set by AcademyRenderer before each render). */
+    set(draws: PlayerDraw[]): void {
+        this.draws = draws;
+    }
+
+    private defaults(female: boolean): number[] {
+        const parts = new Array(12).fill(0);
+        for (let i = 0; i < 8; i++) {
+            const want = (female ? FEMALE_FEATURES : MALE_FEATURES)[i];
+            for (let id = 0; id < this.idk.getCount(); id++) {
+                const t = this.idk.load(id);
+                if (!t.nonSelectable && t.bodyPartyId === want) {
+                    parts[BASE_PART_MAP[i]] = 256 + id;
+                    break;
+                }
+            }
+        }
+        return parts;
+    }
+
+    /** A spot effect's sequence and how long it plays (ms), for the renderer to start and end it. */
+    spotPlay(id: number): { seq: number; ms: number } {
+        const seqId = this.spots.load(id).sequenceId;
+        const seq = seqId >= 0 ? this.mv.seqTypeLoader.load(seqId) : undefined;
+        if (!seq?.frameIds?.length) return { seq: -1, ms: 600 };
+        let ms = 0;
+        for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
+        return { seq: seqId, ms };
+    }
+
+    /** A spot effect's model at its height, lit as the client lights them. */
+    private spot(look: Look): Model | undefined {
+        const type = this.spots.load(look.spot!);
+        const data = type.modelId != null ? this.models.getModel(type.modelId) : undefined;
+        if (!data) return undefined;
+        const m = ModelData.merge([data], 1);
+        if (type.recolorFrom) for (let i = 0; i < type.recolorFrom.length; i++) m.recolor(type.recolorFrom[i], type.recolorTo[i]);
+        if (type.retextureFrom) for (let i = 0; i < type.retextureFrom.length; i++) m.retexture(type.retextureFrom[i], type.retextureTo[i]);
+        const model = m.light(this.mv.textureLoader, type.ambient + 64, type.contrast + 850, -30, -50, -30);
+        if (type.widthScale !== 128 || type.heightScale !== 128) model.scale(type.widthScale, type.heightScale, type.widthScale);
+        if (look.h) model.translate(0, -look.h, 0);
+        return model;
+    }
+
+    /** The look's body model, lit (rt4 PlayerAppearance.getBodyModel without slot animations). */
+    private body(look: Look): Model | undefined {
+        if (look.spot != null) return this.spot(look);
+        const female = !!look.female;
+        const parts = look.parts && look.parts.some((p) => p) ? look.parts : this.defaults(female);
+        const pieces: ModelData[] = [];
+        for (let i = 0; i < 12; i++) {
+            const p = parts[i] ?? 0;
+            if (p >= 0x8000) {
+                const obj = this.mv.objTypeLoader.load(p - 0x8000);
+                const ids = female ? [obj.femaleModel, obj.femaleModel1, obj.femaleModel2] : [obj.maleModel, obj.maleModel1, obj.maleModel2];
+                if (ids[0] === -1) continue;
+                const ms = ids.filter((id) => id !== -1).map((id) => this.models.getModel(id)).filter((m): m is ModelData => !!m);
+                if (!ms.length) continue;
+                const m = ms.length === 1 ? ms[0] : ModelData.merge(ms, ms.length);
+                const off = female ? obj.womanWearOff : obj.manWearOff;
+                if (off && (off[0] || off[1] || off[2])) m.translate(off[0], off[1], off[2]);
+                if (obj.recolorFrom) for (let j = 0; j < obj.recolorFrom.length; j++) m.recolor(obj.recolorFrom[j], obj.recolorTo[j]);
+                if (obj.retextureFrom) for (let j = 0; j < obj.retextureFrom.length; j++) m.retexture(obj.retextureFrom[j], obj.retextureTo[j]);
+                pieces.push(m);
+            } else if (p >= 256) {
+                const kit = this.idk.load(p - 256);
+                if (!kit.modelIds) continue;
+                const ms = kit.modelIds.map((id) => this.models.getModel(id)).filter((m): m is ModelData => !!m);
+                if (!ms.length) continue;
+                const m = ms.length === 1 ? ms[0] : ModelData.merge(ms, ms.length);
+                if (kit.recolorFrom) for (let j = 0; j < kit.recolorFrom.length; j++) m.recolor(kit.recolorFrom[j], kit.recolorTo[j]);
+                if (kit.retextureFrom) for (let j = 0; j < kit.retextureFrom.length; j++) m.retexture(kit.retextureFrom[j], kit.retextureTo[j]);
+                pieces.push(m);
+            }
+        }
+        if (!pieces.length) return undefined;
+        const merged = ModelData.merge(pieces, pieces.length);
+        const colors = look.colors ?? [0, 0, 0, 0, 0];
+        for (let i = 0; i < 5; i++) {
+            const c = colors[i] ?? 0;
+            if (DST_BODY[i].length > c) merged.recolor(SRC_BODY[i], DST_BODY[i][c]);
+            if (DST_SKIN[i].length > c) merged.recolor(SRC_SKIN[i], DST_SKIN[i][c]);
+        }
+        return merged.light(this.mv.textureLoader, 64, 850, -30, -50, -30);
+    }
+
+    private animate(model: Model, seq: SeqType, frame: number): Model {
+        const f = this.mv.seqFrameLoader.load(seq.frameIds[frame]);
+        if (!f) return Model.copyAnimated(model, true, true);
+        const m = Model.copyAnimated(model, !f.hasAlphaTransform, !f.hasColorTransform);
+        m.animate(f, undefined, seq.op14);
+        return m;
+    }
+
+    private frames(buf: SceneBuffer, model: Model, seq: SeqType | undefined): AnimationFrames | undefined {
+        if (!seq || !seq.frameIds || !seq.frameIds.length) return undefined;
+        const frames: DrawRange[] = [], alpha: DrawRange[] = [];
+        let anyAlpha = false;
+        for (let i = 0; i < seq.frameIds.length; i++) {
+            const m = this.animate(model, seq, i);
+            frames.push(buf.addModelAnimFrame(m, false));
+            const a = buf.addModelAnimFrame(m, true);
+            alpha.push(a);
+            if (a[1] > 0) anyAlpha = true;
+        }
+        return { frames, framesAlpha: anyAlpha ? alpha : undefined };
+    }
+
+    private bake(look: Look): Baked | undefined {
+        const key = JSON.stringify(look);
+        const have = this.baked.get(key);
+        if (have || this.failed.has(key)) return have;
+        const r = this.mv.renderer as any;
+        if (!this.textureIdIndexMap.size && r.textureIds?.length) (r.textureIds as number[]).forEach((id, i) => this.textureIdIndexMap.set(id, i));
+        try {
+            if (look.npc != null) {
+                const b = this.bakeNpc(look.npc, r);
+                this.baked.set(key, b);
+                return b;
+            }
+            const model = this.body(look);
+            if (!model) throw new Error("no body parts");
+            const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS); // a spot effect stands still until played
+            const idleSeq = bas && bas.idleSeqId >= 0 ? this.mv.seqTypeLoader.load(bas.idleSeqId) : undefined;
+            const walkSeq = bas && bas.walkSeqId >= 0 ? this.mv.seqTypeLoader.load(bas.walkSeqId) : undefined;
+            const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
+            let idle = this.frames(buf, model, idleSeq);
+            const walk = this.frames(buf, model, walkSeq);
+            if (!idle) {
+                const still = { frames: [buf.addModelAnimFrame(model, false)], framesAlpha: undefined };
+                idle = still;
+            }
+            const app = r.app;
+            const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
+            const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
+            const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
+            const b: Baked = { vao, idle, walk, idleSeq, walkSeq, size: 1, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+            this.baked.set(key, b);
+            return b;
+        } catch (e) {
+            console.warn("academy: player look failed", look, e);
+            this.failed.add(key);
+            return undefined;
+        }
+    }
+
+    /** An NPC type's model with every frame of its stand and walk sequences, as the viewer's NPC loader builds them. */
+    private bakeNpc(id: number, r: any): Baked {
+        const type = this.mv.npcTypeLoader.load(id);
+        const idleSeq = type.idleSeqId >= 0 ? this.mv.seqTypeLoader.load(type.idleSeqId) : undefined;
+        const walkSeq = type.walkSeqId >= 0 ? this.mv.seqTypeLoader.load(type.walkSeqId) : undefined;
+        const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
+        const frames = (seq: SeqType | undefined): AnimationFrames | undefined => {
+            const n = seq ? (seq.isSkeletalSeq() ? seq.getSkeletalDuration() : seq.frameIds?.length ?? 0) : 0;
+            if (!seq || !n) return undefined;
+            const fs: DrawRange[] = [], alpha: DrawRange[] = [];
+            let anyAlpha = false;
+            for (let i = 0; i < n; i++) {
+                const m = this.npcs.getModel(type, seq.id, i);
+                if (!m) return undefined;
+                fs.push(buf.addModelAnimFrame(m, false));
+                const a = buf.addModelAnimFrame(m, true);
+                alpha.push(a);
+                if (a[1] > 0) anyAlpha = true;
+            }
+            return { frames: fs, framesAlpha: anyAlpha ? alpha : undefined };
+        };
+        let idle = frames(idleSeq);
+        const walk = frames(walkSeq);
+        if (!idle) {
+            const m = this.npcs.getModel(type, -1, -1);
+            if (!m) throw new Error(`no model for npc ${id}`);
+            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined };
+        }
+        const app = r.app;
+        const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
+        const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
+        const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
+        return { vao, idle, walk, idleSeq, walkSeq, size: type.size || 1, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+    }
+
+    /** The look with every frame of one sequence (the feed's animation), or null when it cannot be built. */
+    private bakeSeq(look: Look, seqId: number) {
+        const key = JSON.stringify(look) + "|" + seqId;
+        if (this.seqs.has(key)) return this.seqs.get(key)!;
+        let out = null;
+        try {
+            const r = this.mv.renderer as any;
+            const seq = this.mv.seqTypeLoader.load(seqId);
+            if (seq && seq.frameIds?.length) {
+                const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
+                let frames: AnimationFrames | undefined;
+                if (look.npc != null) {
+                    const type = this.mv.npcTypeLoader.load(look.npc);
+                    const fs: DrawRange[] = [], alpha: DrawRange[] = [];
+                    let anyAlpha = false;
+                    for (let i = 0; i < seq.frameIds.length; i++) {
+                        const m = this.npcs.getModel(type, seqId, i);
+                        if (!m) throw new Error("no frame");
+                        fs.push(buf.addModelAnimFrame(m, false));
+                        const a = buf.addModelAnimFrame(m, true);
+                        alpha.push(a);
+                        if (a[1] > 0) anyAlpha = true;
+                    }
+                    frames = { frames: fs, framesAlpha: anyAlpha ? alpha : undefined };
+                } else {
+                    const lk = JSON.stringify(look);
+                    let body = this.bodies.get(lk);
+                    if (!body) { body = this.body(look); if (body) this.bodies.set(lk, body); }
+                    if (body) frames = this.frames(buf, body, seq);
+                }
+                if (frames) {
+                    let ms = 0;
+                    for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
+                    const app = r.app;
+                    const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
+                    const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
+                    const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
+                    out = { vao, frames, seq, ms, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+                }
+            }
+        } catch (e) {
+            out = null;
+        }
+        this.seqs.set(key, out);
+        if (this.seqs.size > Players.SEQS_KEPT) {
+            const [oldest, v] = this.seqs.entries().next().value as [string, any];
+            v?.free();
+            this.seqs.delete(oldest);
+        }
+        return out;
+    }
+
+    /** The frame of a sequence at a time, by the sequence's own frame lengths (client ticks). */
+    private frameAt(seq: SeqType | undefined, count: number, time: number, loop = true): number {
+        if (!seq || count <= 1) return 0;
+        let total = 0;
+        for (let i = 0; i < count; i++) total += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i));
+        let t = Math.floor(time / CLIENT_TICK_MS);
+        t = loop ? t % total : Math.min(t, total - 1);
+        for (let i = 0; i < count; i++) {
+            t -= Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i));
+            if (t < 0) return i;
+        }
+        return 0;
+    }
+
+    /** Draws every player into the current frame: opaque faces, or the transparent ones. Called by the viewer's
+     *  renderer right after its own NPC passes, with the same program and scene uniforms. */
+    render(transparent: boolean): void {
+        const r = this.mv.renderer as any;
+        if (!this.draws.length || !r.npcProgram || !r.textureArray || !r.textureMaterials || !r.sceneUniformBuffer) return;
+        const app = r.app;
+        const time = performance.now();
+        if (!transparent) {
+            // the per-player data the shader reads: local position in the square (1/128 tile), facing and plane
+            for (let i = 0; i < Math.min(this.draws.length, SLOTS); i++) {
+                const d = this.draws[i];
+                const half = ((this.bake(d.look)?.size ?? 1) * 128) / 2; // an NPC of n tiles stands centred on its n x n
+                const lx = Math.round((d.x - (Math.floor(d.x / 64) * 64)) * 128 + half);
+                const lz = Math.round((d.z - (Math.floor(d.z / 64) * 64)) * 128 + half);
+                this.data[i * 4] = lx;
+                this.data[i * 4 + 1] = lz;
+                this.data[i * 4 + 2] = ((d.rotation & 2047) << 2) | (d.level & 3);
+                this.data[i * 4 + 3] = 0;
+            }
+            if (!this.dataTexture) this.dataTexture = app.createTexture2D(this.data, 16, SLOTS / 16, { internalFormat: PicoGL.RGBA16UI, minFilter: PicoGL.NEAREST, magFilter: PicoGL.NEAREST });
+            else this.dataTexture.data(this.data);
+        }
+        if (!this.dataTexture) return;
+        for (let i = 0; i < Math.min(this.draws.length, SLOTS); i++) {
+            const d = this.draws[i];
+            const mapX = Math.floor(d.x / 64), mapY = Math.floor(d.z / 64);
+            const square = r.mapManager.getMap(mapX, mapY);
+            if (!square) continue;
+            const b = this.bake(d.look);
+            if (!b) continue;
+            // the feed's animation plays once from when it started, then the stand or walk again
+            const played = d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
+            const playing = played && d.anim && (d.anim.hold || time - d.anim.t0 < played.ms); // a held one stays on its last frame
+            const anim = playing ? played!.frames : d.moving && b.walk ? b.walk : b.idle!;
+            const seq = playing ? played!.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
+            let f = playing ? this.frameAt(seq, anim.frames.length, time - d.anim!.t0, false) : this.frameAt(seq, anim.frames.length, time);
+            // a held animation (a death) stops on its last whole frame: the game's own ends with the body shrunk to nothing
+            if (playing && d.anim!.hold) while (f > 0 && anim.frames[f][1] < anim.frames[0][1] / 2) f--;
+            const vao = playing ? played!.vao : b.vao;
+            const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
+            if (!range || range[1] === 0) continue;
+            const call: DrawCall = app
+                .createDrawCall(r.npcProgram, vao)
+                .uniformBlock("SceneUniforms", r.sceneUniformBuffer)
+                .uniform("u_timeLoaded", -1000)
+                .uniform("u_mapPos", vec2.fromValues(mapX, mapY))
+                .uniform("u_npcDataOffset", i)
+                .uniform("u_drawId", 0)
+                .texture("u_textures", r.textureArray)
+                .texture("u_textureMaterials", r.textureMaterials)
+                .texture("u_heightMap", square.heightMapTexture)
+                .texture("u_npcDataTexture", this.dataTexture)
+                .drawRanges(range);
+            call.draw();
+        }
+    }
+
+    /** Drops the baked looks (their GPU buffers) no tracked player wears any more. */
+    prune(keep: Look[]): void {
+        const keys = new Set(keep.map((l) => JSON.stringify(l)));
+        for (const [k, b] of this.baked) if (!keys.has(k)) { b.free(); this.baked.delete(k); }
+    }
+}

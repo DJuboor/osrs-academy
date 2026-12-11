@@ -1,0 +1,53 @@
+{
+ "outfits": [
+  {
+   "name": "master",
+   "label": "Dungeoneering master cape (634's 19709, ours 20300)",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20300
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "cape99",
+   "label": "Dungeoneering cape (99), for comparison",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19908,
+    19910
+   ],
+   "bas": 1,
+   "anims": []
+  }
+ ],
+ "items": [
+  20300,
+  19908
+ ],
+ "extra": {
+  "title": "Dungeoneering master cape: ported from build 634",
+  "outfitSources": {
+   "master": [
+    "src/master_cape_2012.png"
+   ]
+  }
+ }
+}

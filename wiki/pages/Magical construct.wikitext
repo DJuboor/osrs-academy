@@ -1,0 +1,37 @@
+{{Academy note|The magical construct's room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''magical construct''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A damaged construct is missing a limb or its head; mended and charged, it clears the rune-covered doors.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A '''Damaged construct''' lacking an arm, a leg or its head (which is chance).
+* A '''Crate of magic rocks''', with a '''Chisel''' on the floor beside it.
+* '''Rune-covered doors''' across the ways on.
+
+== Solving it ==
+# ''Repair'' the construct with nothing in hand to learn what it lacks: "The construct is missing its leg; you need an imbued one to fit."
+# ''Take'' a '''Lump of stone''' from the crate.
+# With the chisel (the one on your [[Toolbelt]] counts), ''Carve'' the lump. "What would you like to carve?": an arm, a leg or a head. You get a '''Spare construct arm (u)''', leg or head.
+# ''Imbue'' the part: it becomes a '''Spare construct arm''', leg or head.
+# ''Repair'' the damaged construct with it. It becomes a '''Dormant construct'''.
+# ''Charge'' the dormant construct. It wakes and clears the rune-covered doors: "The construct clears the way, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* A failed imbuing: "The magic backfires on you." It costs a tenth of your maximum life points and lowers your Magic by a tenth of its present level. You keep the part: try again.
+* Lowered Magic can leave you under the level the charging asks. Let a teammate charge it, or restore your Magic.
+* The wrong part will not fit, and is not used up. Lumps are free: take another and carve the right one.
+* The carving never fails.
+
+== Skills and experience ==
+* '''Crafting''' to carve, '''Runecrafting''' to imbue, '''Magic''' to charge.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* Only the imbuing can fail. A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Crystal puzzle]]
+* [[Three statue weapon]]
+* [[Flip tiles]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

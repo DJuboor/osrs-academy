@@ -1,0 +1,33 @@
+{{Academy note|The coloured bookcases room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''coloured bookcases''' room is one of the puzzle rooms of [[Dungeoneering]]. Only Occult floors (36 to 47) have it, in the place Frozen floors give the [[Icy pressure pad]].
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Four '''bookcases that turn''' stand in a column down the room. Each faces one way or the other along the column.
+* A '''coloured bookcase''' stands on the wall in each one's row: blue, red, green or yellow.
+* Four '''books''', one of each colour, start one to a turning bookcase, none of them in the bookcase of its own colour.
+
+== Solving it ==
+Get each book into the turning bookcase of its own colour: "The last book settles into place. All the doors in the room are now unlocked."
+# ''Examine'' each coloured bookcase on the wall. It names the book its row wants: "The bookcase in this row should hold the blue book."
+# ''Rotate'' a turning bookcase to turn it about. The message says which way it now faces and what it holds: "You turn the bookcase to face north. It holds the red book."
+# Every 4 ticks, each book that isn't home and sits in a bookcase facing a neighbour that faces it back flies across to that neighbour. Left alone, such a book flies to and fro between the two.
+# To '''keep''' a book where it has landed, turn that bookcase away. To '''pass it on''', turn the bookcase to face the next one along and turn that one to face it.
+# A book that lands in its own colour's bookcase stays there for good, whichever way the bookcase is turned afterwards.
+* A bookcase can hold more than one book, and all of them that aren't home fly together.
+* Work a book at a time toward its row; a book already home is never disturbed by the others passing through.
+* After the room is solved the bookcases no longer turn: "The books are all where they belong."
+
+== What can go wrong ==
+Nothing in the room hurts you, and no move is final: a book sent the wrong way can always be sent back.
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Seeker sentinel]], [[Sleeping guards]], [[Icy pressure pad]], [[Portal maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

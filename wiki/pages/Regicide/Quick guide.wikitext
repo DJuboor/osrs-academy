@@ -1,0 +1,3013 @@
+{{Academy note|A step guide for this world, written from its quest code and its map: Lord Iorwerth, the Tyras camp, the coal tar and the barrel bomb. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/regicide",
+  "name": "Regicide",
+  "members": true,
+  "drafted": "2026-11-08, from the quest's code on regicide at 2df841b9c (Regicide, RegicideAreas, RegicideBehaviors, RegicideDialogues, RegicideListeners, the Underground Pass listeners it changes, IsafdarZone, RovingElvesObstacles, the NPC and ground spawns and data/academy/crossings.json), with loc tiles from the knowledge store's map.",
+  "source": "2009scape academy: Regicide (stages 0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 100 and the saved attributes reg:stew, reg:ambush, reg:guard-fed), RegicideAreas, RegicideBehaviors, RegicideDialogues, RegicideListeners, UndergroundPassListeners, IbansLairListeners, IsafdarZone, RovingElvesObstacles; travel over data/academy/crossings.json",
+  "requirements": {
+    "items": [
+      {
+        "item": "Willow shortbow",
+        "id": 849,
+        "alt": [
+          {
+            "item": "Shortbow",
+            "id": 841
+          },
+          {
+            "item": "Oak shortbow",
+            "id": 843
+          },
+          {
+            "item": "Maple shortbow",
+            "id": 853
+          }
+        ],
+        "note": "any bow but a crossbow; worn to fire a lit arrow at the guide rope each time you come through the Underground Pass"
+      },
+      {
+        "item": "Iron arrow",
+        "id": 884,
+        "count": 6,
+        "note": "one per shot at the guide rope; you come through the pass at least twice"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "note": "lights the bomb's fuse at the catapult"
+      },
+      {
+        "item": "Cooked rabbit",
+        "id": 3228,
+        "note": "for the catapult's guard; Isafdar's rabbits drop raw ones"
+      },
+      {
+        "item": "Barrel",
+        "id": 3216,
+        "note": "for the poisoned lake's coal-tar; two lie in Tyras's camp (2190,3143 and 2181,3146)"
+      },
+      {
+        "item": "Coal",
+        "id": 453,
+        "count": 5,
+        "note": "fuel for the Rimmington still"
+      },
+      {
+        "item": "Limestone",
+        "id": 3211,
+        "note": "heated in a furnace into quicklime; mined at Paterdomus (3371,3499) with Mining 10"
+      },
+      {
+        "item": "Leather gloves",
+        "id": 1059,
+        "note": "any gloves: worn while heating the limestone"
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233,
+        "note": "grinds the sulphur and the quicklime"
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931,
+        "note": "holds the ground quicklime; comes back when the quicklime goes into the barrel"
+      },
+      {
+        "item": "Strip of cloth",
+        "id": 3224,
+        "note": "the fuse; woven from 4 balls of wool at a loom (Crafting 10)"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 10,
+        "note": "or any food: a level 110 Tyras guard ambushes you at the camp"
+      },
+      {
+        "item": "Ardougne teleport",
+        "id": 8011,
+        "count": 2,
+        "note": "or any teleport: once to take the coal-tar to Rimmington, once to take the letter home"
+      }
+    ],
+    "skills": {
+      "Crafting": 10,
+      "Agility": 56
+    },
+    "quests": [
+      "Plague City",
+      "Underground Pass",
+      "Biohazard"
+    ],
+    "notes": "Members. Until Lord Iorwerth opens the gate of Arandar at the end, the only way into Tirannwn is back through the Underground Pass and Iban's lair (Iban's old temple doors now open on the Well of Voyage), and the coal-tar has to come out to the Rimmington still and the finished bomb go back in, so you come through the pass at least twice. Dense forest stays shut until the elf tracker explains it and needs Agility 56; the log balances need Agility 45. Keep free inventory slots: Koftik's stew, the pendant, the book and the letter are each given only with a free slot."
+  },
+  "order": [
+    "start",
+    "koftik-stew",
+    "well-of-voyage",
+    "cave-exit",
+    "elves-again",
+    "cave-mouth",
+    "iorwerth-first",
+    "tracker-refuses",
+    "pendant",
+    "tracker-pendant",
+    "tracks",
+    "tracker-tracks",
+    "hining",
+    "book",
+    "camp-barrel",
+    "tar",
+    "sulphur",
+    "still",
+    "grind-sulphur",
+    "wear-gloves",
+    "furnace",
+    "grind-quicklime",
+    "mix-quicklime",
+    "mix-sulphur-last",
+    "fuse",
+    "enter-pass",
+    "get-cloth",
+    "wrap-arrow",
+    "light-arrow",
+    "wield-bow",
+    "wield-arrow",
+    "fire-rope",
+    "to-grid",
+    "grid",
+    "grid-east",
+    "great-doors",
+    "lair",
+    "finished-bomb",
+    "kill-rabbit",
+    "cook-rabbit",
+    "feed-guard",
+    "fire-catapult",
+    "letter",
+    "lathas-letter"
+  ],
+  "steps": [
+    {
+      "id": "pit-1",
+      "kind": "recovery",
+      "text": "You fell through a leaf trap into a pit under the forest. Climb the protruding rocks (2313,9656): they lead back up beside the leaves (2209,3201).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2309,
+          9652,
+          2318,
+          9661,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/protruding-rocks",
+        "name": "Protruding rocks",
+        "x": 2313,
+        "y": 9656,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "pit-2",
+      "kind": "recovery",
+      "text": "You fell through a leaf trap into a pit under the forest. Climb the protruding rocks (2336,9656): they lead back up beside the leaves (2274,3172).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2332,
+          9652,
+          2341,
+          9661,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/protruding-rocks",
+        "name": "Protruding rocks",
+        "x": 2336,
+        "y": 9656,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "pit-3",
+      "kind": "recovery",
+      "text": "You fell through a leaf trap into a pit under the forest. Climb the protruding rocks (2354,9644): they lead back up beside the leaves (2274,3261).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2350,
+          9639,
+          2359,
+          9648,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/protruding-rocks",
+        "name": "Protruding rocks",
+        "x": 2354,
+        "y": 9644,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "pit-4",
+      "kind": "recovery",
+      "text": "You fell through a leaf trap into a pit under the forest. Climb the protruding rocks (2354,9656): they lead back up beside the leaves (2267,3201).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2350,
+          9652,
+          2359,
+          9661,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/protruding-rocks",
+        "name": "Protruding rocks",
+        "x": 2354,
+        "y": 9656,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "lair-floor",
+      "kind": "recovery",
+      "text": "You fell from Iban's walkways to the cavern floor. Stay put: after 12 game ticks down here you find a crack in the rock and squeeze through into the dwarves' cavern, by its stairs (2336,9796).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2112,
+          4544,
+          2175,
+          4740,
+          0
+        ]
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "not": {
+          "area": [
+            2112,
+            4544,
+            2175,
+            4740,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "dwarf-cavern",
+      "kind": "recovery",
+      "text": "Ascend the cave stairs at the south of the dwarves' cavern (2336,9793) back up to the walkways of Iban's lair (2150,4546).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2304,
+          9792,
+          2367,
+          9919,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/cave-stairs-eagles-peak",
+        "name": "Cave stairs",
+        "x": 2336,
+        "y": 9793,
+        "z": 0
+      },
+      "action": {
+        "option": "Ascend"
+      }
+    },
+    {
+      "id": "wrong-cell",
+      "kind": "recovery",
+      "text": "This cell's door only leads into the cell across the corridor, and neither has a way on: teleport out and come back in through the cave west of West Ardougne.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "any": [
+          {
+            "area": [
+              2379,
+              9650,
+              2391,
+              9654,
+              0
+            ]
+          },
+          {
+            "area": [
+              2379,
+              9657,
+              2391,
+              9661,
+              0
+            ]
+          }
+        ]
+      },
+      "judgement": "no way on by foot: it needs a teleport out, and which one the account carries is not in the guide"
+    },
+    {
+      "id": "start",
+      "text": "Talk to King Lathas on the first floor of East Ardougne castle: his magi have reopened the Well of Voyage, and he sends you west to kill his brother Tyras.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "He gives the commission once Underground Pass is done and you have Crafting 10.",
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "koftik-stew",
+      "optional": true,
+      "text": "Talk to Koftik beside the Well of Voyage: the first time, he gives you a bowl of stew (keep a free inventory slot).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          1998,
+          4700,
+          2018,
+          4722,
+          1
+        ],
+        "attribute": {
+          "reg:stew": false
+        }
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2011,
+        "y": 4710,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "well-of-voyage",
+      "text": "Climb-down the Well of Voyage (2008,4711): it takes you to a cavern far to the west, under the forest of Isafdar (2340,9622).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          1998,
+          4700,
+          2018,
+          4722,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/well-climb-down",
+        "name": "Well",
+        "x": 2008,
+        "y": 4711,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "note": "The well up from the cavern below (2341,9622) brings you back here; the doors (2015,4712) lead back to Iban's lair.",
+      "expect": {
+        "area": [
+          2300,
+          9600,
+          2360,
+          9665,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cave-exit",
+      "text": "Exit the cavern by the cave exit at its west end (2312,9623): you come out in Isafdar, by the cave mouth (2312,3217).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2300,
+          9600,
+          2360,
+          9665,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/cave-exit-3758",
+        "name": "Cave exit",
+        "x": 2312,
+        "y": 9623,
+        "z": 0
+      },
+      "action": {
+        "option": "Exit"
+      }
+    },
+    {
+      "id": "lair",
+      "text": "Cross Iban's walkways to his old temple and Open its doors (2143,4647) from the platform east of them (2145,4647): with Iban dead, they now open on the room of the Well of Voyage.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2112,
+          4544,
+          2175,
+          4740,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2143,
+        "y": 4647,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Cross the walkways to the platform east of the temple doors.",
+          "target": {
+            "x": 2145,
+            "y": 4647,
+            "z": 1
+          },
+          "done": {
+            "area": [
+              2144,
+              4640,
+              2150,
+              4654,
+              1
+            ]
+          }
+        }
+      ],
+      "note": "A missed jump over a walkway gap drops you to the cavern floor. The disciples of Iban (level 13) on the platform attack anyone not wearing both Zamorak robes."
+    },
+    {
+      "id": "fire-rope",
+      "text": "Go into the little room north of Koftik's fire (x 2444-2452, y 9721-9725; walk in by 2447,9721) and, standing there with the bow and the lit arrow worn, Fire-at the guide rope across the river. A hit drops the bridge and carries you over to the west bank (2441,9716); a miss costs the arrow.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          },
+          {
+            "item": "Willow shortbow",
+            "id": 849,
+            "alt": [
+              {
+                "item": "Shortbow",
+                "id": 841
+              },
+              {
+                "item": "Oak shortbow",
+                "id": 843
+              },
+              {
+                "item": "Maple shortbow",
+                "id": 853
+              }
+            ]
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/guide-rope",
+        "name": "Guide rope",
+        "x": 2443,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire-at"
+      },
+      "note": "Fire-at shoots from where you stand: be inside the room first. The chance to hit is 60% plus half your Ranged level."
+    },
+    {
+      "id": "wield-bow",
+      "text": "Wield your bow.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Willow shortbow",
+              "id": 849,
+              "alt": [
+                {
+                  "item": "Shortbow",
+                  "id": 841
+                },
+                {
+                  "item": "Oak shortbow",
+                  "id": 843
+                },
+                {
+                  "item": "Maple shortbow",
+                  "id": 853
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Willow shortbow"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Willow shortbow",
+            "id": 849,
+            "alt": [
+              {
+                "item": "Shortbow",
+                "id": 841
+              },
+              {
+                "item": "Oak shortbow",
+                "id": 843
+              },
+              {
+                "item": "Maple shortbow",
+                "id": 853
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wield-arrow",
+      "text": "Wield your bow and the lit iron fire arrow (2533): the arrow goes in the ammunition slot.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Iron fire arrows",
+              "id": 2533
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Iron fire arrows"
+      },
+      "items": [
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        },
+        {
+          "item": "Iron fire arrows",
+          "id": 2533
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-arrow",
+      "text": "Light the cloth-wrapped arrow: use the Iron fire arrows (2532) on Koftik's fire.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2532
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/fire",
+        "name": "Fire",
+        "x": 2451,
+        "y": 9715,
+        "z": 0
+      },
+      "action": {
+        "use": "Iron fire arrows (2532)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-arrow",
+      "text": "Use the damp cloth on an iron arrow to wrap it.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Damp cloth",
+            "id": 1485
+          },
+          {
+            "item": "Iron arrow",
+            "id": 884
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Damp cloth",
+        "on": "Iron arrow"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2532
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-cloth",
+      "text": "Talk to Koftik by the fire past the pass's entrance: whenever you have no damp cloth he hands you another (keep a free inventory slot). The bridge over the river has to be brought down with a lit arrow every time you come through.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2455,
+        "y": 9716,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Not to worry, probably just litter."
+      ],
+      "items": [
+        {
+          "item": "Iron arrow",
+          "id": 884
+        },
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Damp cloth",
+            "id": 1485
+          },
+          {
+            "item": "Iron arrow",
+            "id": 884
+          }
+        ]
+      }
+    },
+    {
+      "id": "to-grid",
+      "text": "Go to the east side of the grid of stones (2478,9678): over the rope swing and the two rockslides beyond it.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "any": [
+          {
+            "area": [
+              2430,
+              9701,
+              2443,
+              9726,
+              0
+            ]
+          },
+          {
+            "area": [
+              2430,
+              9689,
+              2462,
+              9701,
+              0
+            ]
+          },
+          {
+            "area": [
+              2430,
+              9686,
+              2442,
+              9688,
+              0
+            ]
+          },
+          {
+            "area": [
+              2464,
+              9690,
+              2481,
+              9707,
+              0
+            ]
+          },
+          {
+            "area": [
+              2482,
+              9670,
+              2493,
+              9707,
+              0
+            ]
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "East side of the grid",
+        "x": 2478,
+        "y": 9678,
+        "z": 0
+      },
+      "note": "A slip on the rope swing lands you back where you swung from.",
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2466,
+          9673,
+          2481,
+          9682,
+          0
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "text": "travel_to the west side of the grid of stones (2466,9673): travel walks your own safe path across its traps. Then, from 2466,9673, Pull the lever at 2466,9672 to open the portcullis to its west side.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2466,
+          9673,
+          2481,
+          9682,
+          0
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2466,
+        "y": 9672,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "Every tile of the east column (x 2476) is safe. From there one hidden path of safe stones runs west to the west edge (x 2467), mostly westwards with some steps north or south; any other stone drops you onto spikes and you climb back out at 2478,9678. The path is your own and the same on every visit. Step one tile at a time (a walk of several tiles crosses stones off the path): from the east column try a step west on each row until one holds, then from each safe stone try west first, then north and south. Once on x 2467, step west onto x 2466 (off the grid) and walk to the lever.",
+      "route": [
+        {
+          "text": "travel_to the west side of the grid of stones (2466,9673): it walks your own safe path across.",
+          "target": {
+            "name": "West side of the grid",
+            "x": 2466,
+            "y": 9673,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2466,
+              9673,
+              2467,
+              9682,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel of coal-tar",
+            "id": 3220
+          }
+        ]
+      }
+    },
+    {
+      "id": "grid-east",
+      "text": "Carrying the coal-tar, travel_to the east edge of the grid of stones (2478,9678): travel walks your own safe path back across. Then go on east out of the pass.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2466,
+          9673,
+          2481,
+          9682,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel of coal-tar",
+            "id": 3220
+          }
+        ]
+      },
+      "target": {
+        "name": "East edge of the grid",
+        "x": 2478,
+        "y": 9678,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2368,
+          9600,
+          2500,
+          9727,
+          0
+        ]
+      }
+    },
+    {
+      "id": "great-doors",
+      "text": "Open the great doors of Iban's lair (2368,9717): west past the wall traps, down the Well of Iban (2416,9674), west along the corridor between the cells to its end (2372,9659), Pass-through the tunnel there (2371,9665) and north to the doors.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2368,
+          9600,
+          2500,
+          9727,
+          0
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2368,
+        "y": 9717,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "West of the portcullis, blades shoot out of the wall at the odd markings (2443,9677, 2440,9677, 2435,9675, 2432,9675, 2430,9675) as you pass; Search a marking first to disarm it for 100 ticks. Sir Jerro, Sir Carl and Sir Harry by the paladins' camp (2414-2417, 9721-9723) attack you when you come within 3 tiles of them now that Iban is dead.",
+      "expect": {
+        "area": [
+          2112,
+          4544,
+          2175,
+          4740,
+          1
+        ]
+      }
+    },
+    {
+      "id": "elves-again",
+      "text": "The elves meet you as you come out of the cave into this clearing. Enter the cave (2313,3215) and Exit it again (2312,9623): stepping back out brings them.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2306,
+          3214,
+          2313,
+          3219,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/cave-entrance-2804",
+        "name": "Cave entrance",
+        "x": 2313,
+        "y": 3215,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cave-mouth",
+      "text": "Walk into the clearing at the cave mouth (2312,3217): an elf stops you, and Lord Iorwerth's archers stop her.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ]
+      },
+      "target": {
+        "name": "Cave mouth",
+        "x": 2312,
+        "y": 3217,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "not": {
+          "stage": 10
+        }
+      }
+    },
+    {
+      "id": "finished-bomb",
+      "optional": true,
+      "text": "Tell Lord Iorwerth you have finished the bomb: he says to fire it from one of Tyras's own catapults, with a tinderbox for the fuse.",
+      "when": {
+        "stage": [
+          55,
+          59
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have finished the bomb."
+      ]
+    },
+    {
+      "id": "fire-catapult",
+      "text": "Use the fused barrel bomb on the catapult north of Tyras's camp (2185,3183) with a tinderbox in your inventory: you light the fuse, pull the release and the barrel lands on the king's pavilion 13 game ticks later.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": true
+        }
+      },
+      "target": {
+        "loc": "loc/catapult-29436",
+        "name": "Catapult",
+        "x": 2185,
+        "y": 3183,
+        "z": 0
+      },
+      "action": {
+        "use": "Barrel bomb (3219)"
+      },
+      "items": [
+        {
+          "item": "Barrel bomb",
+          "id": 3219
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "tinderbox",
+      "kind": "recovery",
+      "text": "The bomb's fuse needs a tinderbox. Fetch one from your bank (a teleport out, then back in through the Underground Pass).",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": true
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Tinderbox",
+              "id": 590
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      }
+    },
+    {
+      "id": "feed-guard",
+      "text": "Use a cooked rabbit on the hungry Tyras guard at the catapult (2187,3184): he takes five to eat it and stops watching the catapult.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          },
+          {
+            "item": "Cooked rabbit",
+            "id": 3228
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": false
+        }
+      },
+      "target": {
+        "npc": "npc/tyras-guard",
+        "name": "Tyras guard",
+        "x": 2187,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "use": "Cooked rabbit"
+      },
+      "items": [
+        {
+          "item": "Cooked rabbit",
+          "id": 3228
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": true
+        }
+      }
+    },
+    {
+      "id": "cook-rabbit",
+      "text": "Cook the raw rabbit: light a fire (use a tinderbox on logs) and use the raw rabbit on it.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          },
+          {
+            "item": "Raw rabbit",
+            "id": 3226
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": false
+        }
+      },
+      "action": {
+        "use": "Raw rabbit"
+      },
+      "items": [
+        {
+          "item": "Raw rabbit",
+          "id": 3226
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Logs",
+          "id": 1511
+        }
+      ],
+      "target": {
+        "name": "Fire",
+        "spawned": true
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cooked rabbit",
+            "id": 3228
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Light a fire: use the tinderbox on the logs.",
+          "action": {
+            "use": "Tinderbox",
+            "on": "Logs"
+          },
+          "done": {
+            "not": {
+              "has": [
+                {
+                  "item": "Logs",
+                  "id": 1511
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kill-rabbit",
+      "text": "The catapult's guard wants a cooked rabbit. Kill one of the rabbits of Isafdar (2239,3164, or 2297,3176): each drops a raw rabbit.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3219
+          }
+        ],
+        "attribute": {
+          "reg:guard-fed": false
+        }
+      },
+      "target": {
+        "npc": "npc/rabbit",
+        "name": "Rabbit",
+        "x": 2239,
+        "y": 3164,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Raw rabbit",
+            "id": 3226
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuse-elf-loom",
+      "text": "Weave a strip of cloth for the fuse at the loom in Lord Iorwerth's camp (2198,3249): Weave, then pick the strip of cloth. It takes 4 balls of wool and Crafting 10.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3218
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Strip of cloth",
+            "id": 3224
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/loom",
+        "name": "Loom",
+        "x": 2198,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Weave"
+      },
+      "items": [
+        {
+          "item": "Ball of wool",
+          "id": 1759,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "tar",
+      "text": "Use the barrel on the tar on the north shore of the poisoned lake (2262-2264, 3127): you fill it with coal-tar.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 3216
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220,
+              "alt": [
+                {
+                  "item": "Barrel of naphtha",
+                  "id": 3221
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3222
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3223
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tar",
+        "name": "Tar",
+        "x": 2263,
+        "y": 3127,
+        "z": 0
+      },
+      "action": {
+        "use": "Barrel"
+      },
+      "note": "The tar pools lie in the water: use the barrel on the Tar from the shore, within 3 tiles."
+    },
+    {
+      "id": "camp-barrel",
+      "text": "Take an empty barrel lying in Tyras's camp (2190,3143; another at 2181,3146): the tar of the poisoned lake needs one to carry it.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Barrel of coal-tar",
+              "id": 3220,
+              "alt": [
+                {
+                  "item": "Barrel of naphtha",
+                  "id": 3221
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3222
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3223
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/barrel",
+        "name": "Barrel",
+        "x": 2190,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 3216
+          }
+        ]
+      }
+    },
+    {
+      "id": "sulphur",
+      "text": "Take a piece of sulphur from the yellow crystals on the shore of the poisoned lake (2261,3130). Keep a free inventory slot.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Sulphur",
+              "id": 3209,
+              "alt": [
+                {
+                  "item": "Ground sulphur",
+                  "id": 3215
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3222
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sulphur",
+        "name": "Sulphur",
+        "x": 2261,
+        "y": 3130,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel of coal-tar",
+            "id": 3220
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuse",
+      "text": "Use the strip of cloth on the barrel bomb: it goes in the bung as a fuse.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Strip of cloth",
+            "id": 3224
+          },
+          {
+            "item": "Barrel bomb",
+            "id": 3218
+          }
+        ]
+      },
+      "action": {
+        "use": "Strip of cloth",
+        "on": "Barrel bomb (3218)"
+      }
+    },
+    {
+      "id": "strip-bank",
+      "kind": "recovery",
+      "text": "Take your strip of cloth out of the bank: the barrel bomb needs it for a fuse.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3218
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Strip of cloth",
+                  "id": 3224
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Strip of cloth",
+                  "id": 3224
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Strip of cloth",
+          "id": 3224
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Strip of cloth",
+            "id": 3224
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuse-loom",
+      "text": "Weave a strip of cloth for the fuse at the loom in Port Sarim (3039,3287): Weave, then pick the strip of cloth. It takes 4 balls of wool and Crafting 10.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel bomb",
+            "id": 3218
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Strip of cloth",
+            "id": 3224
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/loom",
+        "name": "Loom",
+        "x": 3039,
+        "y": 3287,
+        "z": 0
+      },
+      "action": {
+        "option": "Weave"
+      },
+      "items": [
+        {
+          "item": "Ball of wool",
+          "id": 1759,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "mix-sulphur-last",
+      "text": "Use the ground sulphur on the naphtha mix: the barrel bomb is made.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Naphtha mix",
+            "id": 3223
+          },
+          {
+            "item": "Ground sulphur",
+            "id": 3215
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground sulphur",
+        "on": "Naphtha mix (3223)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Strip of cloth",
+            "id": 3224
+          },
+          {
+            "item": "Barrel bomb",
+            "id": 3218
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-quicklime-last",
+      "text": "Use the pot of quicklime on the naphtha mix: the barrel bomb is made, and the pot comes back empty.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Naphtha mix",
+            "id": 3222
+          },
+          {
+            "item": "Pot of quicklime",
+            "id": 3214
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of quicklime",
+        "on": "Naphtha mix (3222)"
+      }
+    },
+    {
+      "id": "mix-quicklime",
+      "text": "Use the pot of quicklime on the barrel of naphtha (the pot comes back empty).",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          },
+          {
+            "item": "Pot of quicklime",
+            "id": 3214
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of quicklime",
+        "on": "Barrel of naphtha"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Naphtha mix",
+            "id": 3223
+          },
+          {
+            "item": "Ground sulphur",
+            "id": 3215
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix-sulphur",
+      "text": "Use the ground sulphur on the barrel of naphtha.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          },
+          {
+            "item": "Ground sulphur",
+            "id": 3215
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground sulphur",
+        "on": "Barrel of naphtha"
+      }
+    },
+    {
+      "id": "grind-sulphur",
+      "text": "Use the pestle and mortar on the sulphur to grind it.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Sulphur",
+            "id": 3209
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Ground sulphur",
+              "id": 3215,
+              "alt": [
+                {
+                  "item": "Naphtha mix",
+                  "id": 3222
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Sulphur"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Limestone",
+            "id": 3211
+          },
+          {
+            "item": "Leather gloves",
+            "id": 1059
+          }
+        ]
+      }
+    },
+    {
+      "id": "grind-quicklime",
+      "text": "Use the pestle and mortar on the quicklime, with an empty pot in your inventory: it is ground into the pot.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Quicklime",
+            "id": 3213
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Pot of quicklime",
+              "id": 3214,
+              "alt": [
+                {
+                  "item": "Naphtha mix",
+                  "id": 3223
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Quicklime"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Empty pot",
+          "id": 1931
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          },
+          {
+            "item": "Pot of quicklime",
+            "id": 3214
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-gloves",
+      "text": "Wear gloves before heating the limestone: bare hands get burnt and the limestone is lost.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Limestone",
+            "id": 3211
+          },
+          {
+            "item": "Leather gloves",
+            "id": 1059
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Quicklime",
+                  "id": 3213,
+                  "alt": [
+                    {
+                      "item": "Pot of quicklime",
+                      "id": 3214
+                    },
+                    {
+                      "item": "Naphtha mix",
+                      "id": 3223
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3218
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3219
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Leather gloves",
+                  "id": 1059
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Leather gloves"
+      },
+      "items": [
+        {
+          "item": "Leather gloves",
+          "id": 1059
+        }
+      ]
+    },
+    {
+      "id": "furnace",
+      "text": "Wearing gloves, use the limestone on a furnace (Falador's, 2976,3368, or any other): it comes out as quicklime.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Limestone",
+            "id": 3211
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Quicklime",
+              "id": 3213,
+              "alt": [
+                {
+                  "item": "Pot of quicklime",
+                  "id": 3214
+                },
+                {
+                  "item": "Naphtha mix",
+                  "id": 3223
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3218
+                },
+                {
+                  "item": "Barrel bomb",
+                  "id": 3219
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 2976,
+        "y": 3368,
+        "z": 0
+      },
+      "action": {
+        "use": "Limestone"
+      },
+      "items": [
+        {
+          "item": "Limestone",
+          "id": 3211
+        },
+        {
+          "item": "Leather gloves",
+          "id": 1059
+        }
+      ],
+      "note": "Any gloves will do. Without gloves on, the limestone burns your hands and is lost.",
+      "expect": {
+        "has": [
+          {
+            "item": "Quicklime",
+            "id": 3213
+          }
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "text": "Take the barrel of coal-tar out of Tirannwn (any teleport) to the old still by the Rimmington chemist (2927,3212) and use it on the still with at least 5 coal in your inventory: the still eats the coal and gives you a barrel of naphtha after 8 game ticks.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of coal-tar",
+            "id": 3220
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fractionalizing-still",
+        "name": "Fractionalizing still",
+        "x": 2927,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "use": "Barrel of coal-tar"
+      },
+      "items": [
+        {
+          "item": "Barrel of coal-tar",
+          "id": 3220
+        },
+        {
+          "item": "Coal",
+          "id": 453,
+          "count": 5
+        }
+      ],
+      "note": "Before leaving Tirannwn, take the sulphur from the poisoned lake's shore (2261,3130): it is found nowhere else.",
+      "expect": {
+        "has": [
+          {
+            "item": "Sulphur",
+            "id": 3209
+          }
+        ]
+      }
+    },
+    {
+      "id": "limestone-bank",
+      "kind": "recovery",
+      "text": "Take your limestone (or quicklime) out of the bank: the naphtha still needs quicklime.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221,
+            "alt": [
+              {
+                "item": "Naphtha mix",
+                "id": 3222
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Limestone",
+                  "id": 3211,
+                  "alt": [
+                    {
+                      "item": "Quicklime",
+                      "id": 3213
+                    },
+                    {
+                      "item": "Pot of quicklime",
+                      "id": 3214
+                    },
+                    {
+                      "item": "Naphtha mix",
+                      "id": 3223
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3218
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3219
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Limestone",
+                  "id": 3211,
+                  "alt": [
+                    {
+                      "item": "Quicklime",
+                      "id": 3213
+                    },
+                    {
+                      "item": "Pot of quicklime",
+                      "id": 3214
+                    },
+                    {
+                      "item": "Naphtha mix",
+                      "id": 3223
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3218
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3219
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Limestone",
+          "id": 3211
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Limestone",
+            "id": 3211
+          }
+        ]
+      }
+    },
+    {
+      "id": "limestone-mine",
+      "kind": "recovery",
+      "text": "The bomb still needs quicklime. Mine limestone from the rocks at Paterdomus (3371,3499; Mining 10), then heat it in a furnace wearing gloves.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221,
+            "alt": [
+              {
+                "item": "Naphtha mix",
+                "id": 3222
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Limestone",
+            "id": 3211,
+            "alt": [
+              {
+                "item": "Quicklime",
+                "id": 3213
+              },
+              {
+                "item": "Pot of quicklime",
+                "id": 3214
+              },
+              {
+                "item": "Naphtha mix",
+                "id": 3223
+              },
+              {
+                "item": "Barrel bomb",
+                "id": 3218
+              },
+              {
+                "item": "Barrel bomb",
+                "id": 3219
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pile-of-rock",
+        "name": "Pile of rock",
+        "x": 3371,
+        "y": 3499,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      }
+    },
+    {
+      "id": "sulphur-bank",
+      "kind": "recovery",
+      "text": "Take your sulphur out of the bank: the naphtha still needs it.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ],
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221,
+            "alt": [
+              {
+                "item": "Naphtha mix",
+                "id": 3223
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Sulphur",
+                  "id": 3209,
+                  "alt": [
+                    {
+                      "item": "Ground sulphur",
+                      "id": 3215
+                    },
+                    {
+                      "item": "Naphtha mix",
+                      "id": 3222
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3218
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3219
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Sulphur",
+                  "id": 3209,
+                  "alt": [
+                    {
+                      "item": "Ground sulphur",
+                      "id": 3215
+                    },
+                    {
+                      "item": "Naphtha mix",
+                      "id": 3222
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3218
+                    },
+                    {
+                      "item": "Barrel bomb",
+                      "id": 3219
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Sulphur",
+          "id": 3209
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sulphur",
+            "id": 3209
+          }
+        ]
+      }
+    },
+    {
+      "id": "letter-lost",
+      "kind": "recovery",
+      "text": "You have no letter for King Lathas. Talk to Lord Iorwerth in his camp: he gives you another copy (keep a free inventory slot). The Huge gate of Arandar (2384,3334) is open to you now.",
+      "when": {
+        "stage": [
+          80,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Iorwerths message",
+            "id": 3207
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "enter-pass",
+      "text": "Go into the Underground Pass by the cave west of West Ardougne (2433,3313): Tirannwn lies through the pass, Iban's lair and the Well of Voyage.",
+      "when": {
+        "stage": [
+          10,
+          79
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2140,
+                3100,
+                2370,
+                3330,
+                0
+              ]
+            },
+            {
+              "area": [
+                2300,
+                9600,
+                2360,
+                9665,
+                0
+              ]
+            },
+            {
+              "area": [
+                1998,
+                4700,
+                2018,
+                4722,
+                1
+              ]
+            },
+            {
+              "area": [
+                2112,
+                4544,
+                2175,
+                4740,
+                1
+              ]
+            },
+            {
+              "area": [
+                2112,
+                4544,
+                2175,
+                4740,
+                0
+              ]
+            },
+            {
+              "area": [
+                2304,
+                9792,
+                2367,
+                9919,
+                0
+              ]
+            },
+            {
+              "area": [
+                2368,
+                9600,
+                2500,
+                9727,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/cave-entrance-2804",
+        "name": "Cave entrance",
+        "x": 2433,
+        "y": 3313,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "items": [
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        },
+        {
+          "item": "Iron arrow",
+          "id": 884
+        }
+      ],
+      "note": "No Port Tyras charter sails until Regicide is done, so until Lord Iorwerth opens the gate of Arandar the only way into Tirannwn is back through the Underground Pass, Iban's lair and the Well of Voyage; any teleport takes you out."
+    },
+    {
+      "id": "iorwerth-first",
+      "text": "Talk to Lord Iorwerth at his camp in the north west of the forest (2204,3254): he sends you to his tracker at Tyras's old camp.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          2140,
+          3100,
+          2370,
+          3330,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Dense forest stays shut until the tracker has shown you how to find a way through.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "tracker-refuses",
+      "text": "Talk to the elf tracker: he wants proof that Lord Iorwerth sent you. The tracker beside Iorwerth's camp (2194,3255) and the one at Tyras's old camp (2262,3151) are the same man.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/elf-tracker",
+        "name": "Elf tracker",
+        "x": 2194,
+        "y": 3255,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "pendant",
+      "text": "Talk to Lord Iorwerth: he gives you his crystal pendant to show the tracker (keep a free inventory slot).",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "pendant-lost",
+      "kind": "recovery",
+      "text": "You have no crystal pendant. Talk to Lord Iorwerth: he gives you another (keep a free inventory slot).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Crystal pendant",
+            "id": 3208
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "tracker-pendant",
+      "text": "Talk to the elf tracker with the crystal pendant in your inventory: he sends you to search the west end of Tyras's old camp.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/elf-tracker",
+        "name": "Elf tracker",
+        "x": 2194,
+        "y": 3255,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Crystal pendant",
+          "id": 3208
+        }
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "tracks",
+      "text": "Follow the tracks at the west end of Tyras's old camp (2240,3150): they lead into impassable woodland.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "loc": "loc/tracks",
+        "name": "Tracks",
+        "x": 2240,
+        "y": 3150,
+        "z": 0
+      },
+      "action": {
+        "option": "Follow"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "tracker-tracks",
+      "text": "Tell the elf tracker at the old camp (2262,3151) about the tracks: he shows you how to find a way through dense forest.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/elf-tracker",
+        "name": "Elf tracker",
+        "x": 2262,
+        "y": 3151,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          45,
+          100
+        ]
+      }
+    },
+    {
+      "id": "ambush",
+      "text": "A Tyras guard ambushed you at the camp's edge. Kill him: once he is dead nobody ambushes you here again.",
+      "when": {
+        "stage": [
+          45,
+          49
+        ],
+        "attribute": {
+          "reg:ambush-live": true,
+          "reg:ambush": false
+        }
+      },
+      "target": {
+        "npc": "npc/tyras-guard",
+        "name": "Tyras guard",
+        "x": 2190,
+        "y": 3161,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The guard is level 110. Unfought, he leaves after 200 game ticks.",
+      "fight": {
+        "npc": "Tyras guard",
+        "id": 1203,
+        "x": 2190,
+        "y": 3161,
+        "z": 0,
+        "ends": {
+          "attribute": {
+            "reg:ambush": true
+          }
+        }
+      }
+    },
+    {
+      "id": "hining",
+      "text": "Go through the dense forest west of the tracks to Tyras's camp and talk to General Hining (2189,3148): the king sees no one, and the camp is found.",
+      "when": {
+        "stage": [
+          45,
+          49
+        ]
+      },
+      "target": {
+        "npc": "npc/general-hining",
+        "name": "General Hining",
+        "x": 2189,
+        "y": 3148,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Dense forest needs Agility 56. A Tyras guard (level 110) attacks you as you first come into the camp.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "book",
+      "text": "Tell Lord Iorwerth you found Tyras's camp: he gives you the Big book of bangs (keep a free inventory slot).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "The book's bomb: coal-tar from the poisoned lake distilled into naphtha at the Rimmington still (5 coal), sulphur from the lake's shore ground with a pestle and mortar, limestone heated in a furnace (gloves on) and ground into an empty pot, all in the barrel, and a strip of cloth for a fuse.",
+      "expect": {
+        "stage": [
+          55,
+          100
+        ]
+      }
+    },
+    {
+      "id": "bomb-help",
+      "kind": "recovery",
+      "text": "Lord Iorwerth's camp (2204,3254): ask him about the bomb's quicklime, sulphur, naphtha, barrel or fuse, or for another copy of the Big book of bangs.",
+      "when": {
+        "stage": [
+          55,
+          69
+        ]
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "letter",
+      "text": "Tell Lord Iorwerth the deed is done: he gives you a letter for King Lathas (keep a free inventory slot) and opens the pass of Arandar to you.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/lord-iorwerth",
+        "name": "Lord Iorwerth",
+        "x": 2204,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          80,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lathas-letter",
+      "text": "Take Lord Iorwerth's letter to King Lathas on the first floor of East Ardougne castle. An elf, Arianwyn, stops you on the way and reads it; then give it to the king.",
+      "when": {
+        "stage": [
+          80,
+          99
+        ]
+      },
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Iorwerths message",
+          "id": 3207
+        }
+      ],
+      "note": "Any teleport takes you out of Tirannwn; the Huge gate of Arandar (2384,3334) also lets you through the mountains now. Arianwyn finds you as you reach the castle's first floor, or when you talk to the king.",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

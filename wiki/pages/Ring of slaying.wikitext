@@ -1,0 +1,7 @@
+{{Academy note|The ring of slaying in this world, beyond the 2009 article below:
+* '''Options''': worn, it lists Check and its four places directly: Sumona, Slayer Tower, Fremennik Dungeon (the Rellekka Slayer caves) and Tarn's Lair (needs [[Haunted Mine]]). In the backpack it has Wear, Rub, '''Teleport >''' with the same four, and Check. Check names your task, kills left and master. Rub still opens the old conversation. Each teleport uses one of its 8 charges, and it works up to Wilderness level 30.
+* '''Getting one''': 75 Slayer points each on the Buy tab of the [[Slayer rewards]] window, or craft one (Crafting 75) after the Ring bling unlock (300 points).
+* '''In a slayer helmet''': use it on a plain [[Slayer helmet]] to make the [[Slayer helmet (ring)]]. The helmet keeps its charges and takes more rings, up to 100 charges.}}
+{{2009 article|Slayer ring}}
+
+[[Category:Academy pages]] [[Category:Slayer]]

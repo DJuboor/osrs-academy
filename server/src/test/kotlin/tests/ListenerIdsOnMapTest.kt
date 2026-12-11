@@ -1,0 +1,214 @@
+package tests
+
+import TestUtils
+import core.ServerConstants
+import core.cache.def.impl.SceneryDefinition
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
+import core.game.interaction.PluginInteractionManager
+import core.game.interaction.UseWithHandler
+import core.game.system.config.DoorConfigLoader
+import core.plugin.ClassScanner
+import content.skill.construction.BuildHotspot
+import content.skill.construction.Decoration
+import content.stubs.GenericContainers
+import org.json.simple.JSONArray
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import java.io.File
+
+/**
+ * A scenery listener answers only a click on the id it is registered on (or on the map's parent of what the player is
+ * shown: PacketProcessor tries both). This scans every scenery id content listens on against the ids that can be
+ * clicked: placed by the map, added by object_overrides.json, or named in a spawn or replace call in the source
+ * (SceneryBuilder, addScenery, replaceScenery, transform, a Scenery constructed from an id), then, to a fixed point, the
+ * multiloc children of those (the varbit or varp form shown), a door's open or closed twin (door_configs), and the open or
+ * shut model of a container (GenericContainers) or of drawers, a wardrobe or a cupboard (DoorManagingPlugin). Two more
+ * groups are counted apart: POH furniture and hotspots (BuildHotspot, Decoration), and the states of a reachable object
+ * (the same name and the same handler, swapped in through a variable). The rest is written to
+ * target/listener-ids-on-map.txt with its owner, the line that names it, and the map's same-named ids nearby; squares the
+ * decoder could not read (no XTEA key) are listed, as ids there are unknown. Quest content may not add to the list.
+ */
+class ListenerIdsOnMapTest {
+    private val sceneryType = IntType.SCENERY.ordinal
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> field(owner: Any, cls: Class<*>, name: String): T = cls.getDeclaredField(name).apply { isAccessible = true }.get(owner) as T
+    private fun owner(handler: Any?): String = handler?.javaClass?.name?.substringBefore('$') ?: "?"
+
+    /** Scenery id -> "option by owner" for every listener, use-with and legacy plugin on scenery. */
+    private fun listened(): Map<Int, MutableSet<String>> {
+        val out = HashMap<Int, MutableSet<String>>()
+        fun put(id: Int, what: String) { out.getOrPut(id) { sortedSetOf() }.add(what) }
+        val il = InteractionListeners
+        for ((k, v) in field<Map<String, Any?>>(il, il.javaClass, "listeners")) {
+            val p = k.split(':')
+            if (p.size == 3 && p[1].toInt() == sceneryType) put(p[0].toInt(), "${p[2]} by ${owner(v)}")
+        }
+        for ((k, v) in field<Map<String, Any?>>(il, il.javaClass, "useWithListeners")) {
+            val p = k.split(':')
+            if (p[2].toInt() == sceneryType) put(p[1].toInt(), "use ${p[0]} by ${owner(v)}")
+        }
+        for ((k, v) in field<Map<String, Any?>>(il, il.javaClass, "useAnyWithListeners")) {
+            val p = k.split(':')
+            if (p[1].toInt() == sceneryType) put(p[0].toInt(), "use any by ${owner(v)}")
+        }
+        for ((id, d) in SceneryDefinition.getDefinitions()) for ((k, v) in d.handlers) if (k.startsWith("option:")) put(id, "${k.removePrefix("option:")} by ${owner(v)} (plugin)")
+        for ((key, handlers) in field<Map<Int, List<UseWithHandler>>>(UseWithHandler::class.java, UseWithHandler::class.java, "HANDLERS"))
+            if (key shr 16 == UseWithHandler.OBJECT_TYPE) for (h in handlers) put(key and 0xFFFF, "use by ${owner(h)} (plugin)")
+        for ((id, v) in field<Map<Int, Any?>>(PluginInteractionManager::class.java, PluginInteractionManager::class.java, "objectInteractions")) put(id, "interaction by ${owner(v)} (plugin)")
+        return out
+    }
+
+    private val constant = Regex("""\b(?:Scenery|SceneryObj|Objects|ObjectID|SceneryIds)\.[A-Z0-9_]*?_(\d+)\b""")
+    private val literal = Regex("""\b(?:Scenery|transform|addScenery|Constructed)\(\s*(\d+)\b""")
+    private val replaceArgs = Regex("""\breplaceScenery\(([^;]*)""")
+    private val number = Regex("""(?<![\w.])(\d{2,5})(?![\w.])""")
+    private val spawning = Regex("""SceneryBuilder|addScenery|replaceScenery|\.transform\(|\bScenery\(|Constructed\(""")
+    private val named = Regex("""\b(?:val|int|int\[])\s+([A-Z][A-Z0-9_]*)\s*(?::\s*\w+)?\s*=\s*(?:intArrayOf\(|new int\[]\s*\{)?([\w.,\s]+)""")
+    private val upper = Regex("""\b(?:([A-Z]\w*)\.)?([A-Z][A-Z0-9_]+)\b""")
+
+    /** Ids named on a line of src/main that spawns or replaces scenery: a scenery constant, the id literal a call starts
+     * with, any number among replaceScenery's arguments, or an UPPER_CASE constant (a number or an int array) set in the
+     * same file, or in the file its qualifier names (`DttdListeners.DOORS`). Loose on purpose (any such id on the line
+     * counts), so an id here may still be unreachable; an id reached only through a variable is missed and shows below. */
+    private fun spawnedInSource(): Set<Int> {
+        val out = HashSet<Int>()
+        val files = File("src/main").walkTopDown().filter { it.isFile && (it.name.endsWith(".kt") || it.name.endsWith(".java")) }.toList()
+        val consts = HashMap<String, HashMap<String, List<Int>>>() // file stem -> constant -> ids
+        for (f in files) for (line in f.readLines()) named.findAll(line).forEach { m ->
+            val v = m.groupValues[2]
+            consts.getOrPut(f.nameWithoutExtension) { HashMap() }[m.groupValues[1]] = (number.findAll(v) + constant.findAll(v)).map { it.groupValues[1].toInt() }.toList()
+        }
+        for (f in files) for (line in f.readLines()) {
+            if (!spawning.containsMatchIn(line)) continue
+            constant.findAll(line).forEach { out.add(it.groupValues[1].toInt()) }
+            literal.findAll(line).forEach { out.add(it.groupValues[1].toInt()) }
+            replaceArgs.findAll(line).forEach { m -> number.findAll(m.groupValues[1]).forEach { out.add(it.groupValues[1].toInt()) } }
+            upper.findAll(line).forEach { m -> consts[m.groupValues[1].ifEmpty { f.nameWithoutExtension }]?.get(m.groupValues[2])?.let { out.addAll(it) } }
+        }
+        return out
+    }
+
+    private fun overrides(): Set<Int> = (JSONParser().parse(File(ServerConstants.CONFIG_PATH + "object_overrides.json").readText()) as JSONArray)
+        .map { it as JSONObject }.filter { it["mode"] == "add" }.map { it["id"].toString().toInt() }.toSet()
+
+    /** The line of the owner's source that names [id] (its constant's suffix or the bare number). */
+    private fun where(id: Int, owners: Set<String>): String {
+        val pattern = Regex("""(_$id\b|(?<![\w.])$id(?![\w.]))""")
+        for (cls in owners) {
+            val base = "src/main/" + cls.replace('.', '/')
+            val files = listOf(File("$base.kt"), File("$base.java")).filter { it.isFile }.ifEmpty { File(base).parentFile?.listFiles()?.filter { it.isFile }?.toList() ?: emptyList() }
+            for (f in files) f.readLines().forEachIndexed { i, l -> if (pattern.containsMatchIn(l)) return "${f.path.removePrefix("src/main/")}:${i + 1}" }
+        }
+        return "?"
+    }
+
+    @Test
+    fun everySceneryListenerIdCanBeClicked() {
+        TestUtils.preTestSetup()
+        ClassScanner.scanClasspath()
+        ClassScanner.loadPureInterfaces()
+        ClassScanner.loadSideEffectfulPlugins()
+        val defs = SceneryDefinition.getDefinitions()
+        val listened = listened()
+
+        val squares = MapSquares.all()
+        val placed = HashSet<Int>()
+        val unreadPlaced = HashSet<Int>()
+        for (s in squares) for (i in s.objects.indices step 4) (if (s.clean) placed else unreadPlaced).add(s.objects[i])
+        val unread = squares.count { !it.clean }
+
+        val overrides = overrides()
+        val spawned = spawnedInSource()
+        fun children(id: Int) = defs[id]?.childrenIds?.filter { it >= 0 } ?: emptyList()
+        // what can be on the map: placed or added, then their shown forms and door twins, to a fixed point
+        val reach = HashSet<Int>().apply { addAll(placed); addAll(overrides); addAll(spawned) }
+        var frontier: Collection<Int> = reach.toList()
+        while (frontier.isNotEmpty()) {
+            val next = ArrayList<Int>()
+            for (id in frontier) {
+                for (c in children(id)) if (reach.add(c)) next.add(c)
+                DoorConfigLoader.forId(id)?.replaceId?.let { if (reach.add(it)) next.add(it) }
+                // a chest, cupboard or wardrobe's open or shut model (GenericContainers.swap's pair rule)
+                for (o in listOf("open", "shut")) GenericContainers.swap(id, o).let { if (it >= 0 && reach.add(it)) next.add(it) }
+                // drawers, wardrobes and cupboards open to the next id and shut to the one before (DoorManagingPlugin)
+                val n = defs[id]?.name?.lowercase() ?: ""
+                if ("drawers" in n || "wardrobe" in n || "cupboard" in n) {
+                    if (defs[id]!!.hasAction("open") && reach.add(id + 1)) next.add(id + 1)
+                    if ((defs[id]!!.hasAction("shut") || defs[id]!!.hasAction("close")) && reach.add(id - 1)) next.add(id - 1)
+                }
+            }
+            frontier = next
+        }
+        val anyChild = defs.values.flatMap { d -> d.childrenIds?.filter { it >= 0 } ?: emptyList() }.toSet()
+
+        // POH furniture and hotspots: built by BuildingUtils from these tables, into the house's own instance
+        val poh = HashSet<Int>()
+        for (e in BuildHotspot.values()) poh.addAll(field<IntArray?>(e, BuildHotspot::class.java, "objectIds")?.toList() ?: emptyList())
+        for (e in Decoration.values()) {
+            poh.add(field<Int>(e, Decoration::class.java, "objectId"))
+            poh.addAll(field<IntArray?>(e, Decoration::class.java, "objectIds")?.toList() ?: emptyList())
+        }
+        fun name(id: Int) = defs[id]?.name
+        // a state of an object that is there: the same name and the same handler as a reachable id (crane, cog or
+        // cupboard states swapped in by a replace whose id is a variable)
+        fun stateOf(id: Int) = reach.any { r -> name(r) == name(id) && listened[r]?.any { it in listened.getValue(id) } == true }
+
+        val unreachable = listened.keys.filter { it !in reach }
+        val inPoh = unreachable.filter { it in poh }
+        val states = unreachable.filter { it !in poh && stateOf(it) }
+        val missing = unreachable.filter { it !in poh && it !in states }.sorted()
+        val report = StringBuilder()
+        report.append("scenery ids listened on: ${listened.size}; placed by the map: ${listened.keys.count { it in placed }}; ")
+        report.append("reachable otherwise: ${listened.keys.count { it in reach && it !in placed }}; POH furniture: ${inPoh.size}; ")
+        report.append("states of a reachable object: ${states.size}; unreachable: ${missing.size}\n")
+        report.append("squares the decoder could not read ($unread, their ids unknown): ${squares.filter { !it.clean }.joinToString(" ") { "${(it.rx shl 8) or it.ry}" }}\n")
+        for (id in missing) {
+            val d = defs[id]
+            val tag = when {
+                d == null || d.name == null -> "not in cache"
+                id in unreadPlaced -> "only in an unread square"
+                id in anyChild -> "child of an unplaced multiloc"
+                else -> "nowhere"
+            }
+            val owners = listened.getValue(id).map { it.substringAfter(" by ").substringBefore(" (") }.toSet()
+            // the map's own ids of this name with the listened option and nothing listening on it: the likely id meant
+            val options = listened.getValue(id).map { it.substringBefore(" by ") }.filter { !it.startsWith("use") }.toSet()
+            val meant = if (d?.name == null || d.name == "null") emptyList() else placed.filter { p ->
+                defs[p]?.name == d.name && options.any { o -> defs[p]!!.options?.any { it?.lowercase() == o } == true && listened[p]?.none { it.startsWith("$o by") } != false }
+            }.sortedBy { Math.abs(it - id) }.take(3)
+            var hint = if (meant.isEmpty()) "" else " map has unhandled ${meant.joinToString(",")}"
+            // its neighbours of the same name, as the map has them: + placed, ~ reachable, - neither
+            val near = (id - 3..id + 3).filter { it != id && defs[it]?.name == d?.name && d?.name != null }
+            if (near.isNotEmpty()) hint += " near " + near.joinToString(",") { "$it${if (it in placed) "+" else if (it in reach) "~" else "-"}" }
+            report.append("MISSING $id '${d?.name}' [$tag]$hint ${where(id, owners)} :: ${listened.getValue(id).joinToString("; ")}\n")
+        }
+        println(report)
+        File("target/listener-ids-on-map.txt").writeText(report.toString())
+
+        val quest = missing.filter { id -> listened.getValue(id).any { " by content.quest." in it } && id !in QUEST_LOOKED_AT }
+        assertEquals(emptyList<String>(), quest.map { "$it '${defs[it]?.name}' ${listened.getValue(it).first()}" },
+            "quest listeners on ids no click can reach (the full list is in target/listener-ids-on-map.txt)")
+    }
+
+    /** Quest ids the scan cannot follow, each read by hand: reached through a variable, in an instance, or harmless. */
+    private val QUEST_LOOKED_AT = setOf(
+        18636,                  // Elemental Workshop II: a crane state, swapped in from craneStates by index
+        2349,                   // Family Crest: the perfect gold bar's furnace list carries a brick; the furnaces are there
+        1550,                   // Fishing Contest: the garlic's item id in the pipe interaction's mixed id list
+        15061,                  // The Restless Ghost: an unnamed id in the coffin list; the coffin itself is placed
+        3343,                   // Underground Pass: one of the climb-over rock ids, the others are placed
+        29741,                  // Kennith's Concerns: the vents added in the mine instance from a when (29741 or 29742)
+        40947, 41055, 41056, 41057, 41058, 41160, 41161, 41162, 41163, 41447, // While Guthix Sleeps: its instances
+        38829, 38830, 38831, 38832, 38833, // Summer's End: graves swapped in by BeastRealm.replace from GRAVES_BLESS
+    ) + (30470..30485) + // Legacy of Seergaze: pyre states, replaceScenery(pyre, logs.loaded + 8)
+        setOf(39364, 39365, 39368, 39369, 39371, 39373, 39374, 39376, 39377, 39379, 39380, 39382, 39383, 39385, 39387, 39388) + // Swept Away: addScenery(id) from PATTERN
+        setOf(59600) + // The Curse of Arrav: the cave entrance, added on Trollweiss at startup by ArravListeners.place(id, at)
+        setOf(60010) + // The Tale of the Muspah: the ice block's bore form, added in the cave's instance from a when on the stage
+        setOf(60094, 60095, 60096, 60105, 60106, 60107, 60111, 60113) + // Missing My Mummy: sarcophagus, shelf and statue states, MummyTomb.swap in the tomb's instance
+        setOf(60115, 60117, 60118, 60119, 60120) + // Missing My Mummy: the restored statues, swapped in from BROKEN_STATUES' values
+        (61181..61190) // The Temple at Senntisten: Ghorrock's radiant pedestals and the pipe with its globe, replaceScenery(there, want)
+}

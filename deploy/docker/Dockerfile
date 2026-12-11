@@ -1,0 +1,133 @@
+# syntax=docker/dockerfile:1
+# Every base image is pinned by digest (the multi-platform index's), so a build pulls what was checked, not
+# whatever the tag names that day. To bump one: `docker buildx imagetools inspect <image:tag>` and take its Digest line,
+# then build and test as for any change.
+# The server half's images, built with the repository root as the context (`docker build -f deploy/docker/Dockerfile .`).
+# `just build` makes the server (`--target server`, on the worlds' host); `docker compose build` (just up) makes the
+# server and the wiki. Nothing here builds from research/: the RL servers, the residents and the orb are images that
+# `just research publish <rl|agents|orb>` makes (research/README.md), which the deploy pulls by name.
+#   build      the 2009scape server compiled with Maven (a JDK)
+#   server     the world: that jar on a JRE as the host's user, with the orb (the spectator page and its renderer's build)
+#              beside it when ORB_IMAGE names a published one (deploy/stack.sh passes it where the host has it)
+#   dump       the engine's facts, dumped by one of the server's tests
+#   knowledge  the knowledge store: those facts with prose from the 2009 wiki snapshot
+#   wiki       the wiki, its database built from the snapshot, the academy's pages and the knowledge store
+#   viewer     the 3D viewer's committed sets, exported from the cache (server/tools/viewer)
+#   web        the public website (web/): its pages and server, with the UI and item sprites and the fonts they are drawn with
+# Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the orb's files, build,
+# dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
+# on every architecture); only the images' own stages run the target's binaries, under QEMU (the build host's binfmt,
+# deploy/README.md): the viewer's export took over 12 minutes there.
+
+# the orb's files at /app/orb (research/orb/Dockerfile: web/ and renderer/build/; files only, so the build machine's
+# own), or none: /live is then a 404
+ARG ORB_IMAGE=no-orb
+FROM --platform=$BUILDPLATFORM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS no-orb
+RUN mkdir -p /app/orb
+FROM --platform=$BUILDPLATFORM ${ORB_IMAGE} AS orb
+
+FROM --platform=$BUILDPLATFORM maven:3-openjdk-11-slim@sha256:2cb7c73ba2fd0f7ae64cfabd99180030ec85841a1197b4ae821d21836cb0aa3b AS build
+# the Kotlin compile runs inside Maven's JVM and needs more than a JVM's default heap (a quarter of the machine's
+# memory) gives on a 16 GB machine: it ran out there at 3.9 GB
+ENV MAVEN_OPTS=-Xmx6g
+WORKDIR /app/server
+# only what the server builds from and reads: a change to the wiki or the client does not recompile it
+# (deploy/docker/Dockerfile.dockerignore keeps the cache tool's models out of the context)
+COPY server /app/server
+# compile at image build, not at container start; the Maven repository is a build cache mount, so rebuilds are
+# incremental. -DskipTests compiles the tests without running them: the knowledge stage runs one of them.
+RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B -DskipTests package \
+    && mkdir -p builddir && cp target/server-1.0.0-jar-with-dependencies.jar builddir/server.jar
+
+# the world: a JRE, the jar and what the server reads beside its mounted data (the bot scripts' sources, for the
+# residents' script search; the orb page and renderer, when published). It runs as UID:GID, the host's user (deploy/stack.sh passes
+# its `id -u` and `id -g`), so the world's bind-mounted data stays the host user's and writable by the world.
+FROM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS server
+ARG UID=1000
+ARG GID=1000
+# (a uid the image already has, root's on a cloud VM, is used as it is)
+RUN (getent group $GID || groupadd -g $GID rs) && (getent passwd $UID || useradd -u $UID -g $GID -m rs)
+WORKDIR /app/server
+COPY --from=build /app/server/builddir/server.jar builddir/server.jar
+COPY server/src/main/content/bots src/main/content/bots
+COPY --from=orb /app/orb /app/orb
+RUN chown $UID:$GID /app/server
+USER $UID:$GID
+CMD ["java", "-Dnashorn.args=--no-deprecation-warning", "-jar", "builddir/server.jar"]
+
+FROM build AS dump
+RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mkdir -p target/knowledge \
+    && (mvn -q -B surefire:test -Dtest=KnowledgeDumpTest -Dknowledge.out=/app/server/target/knowledge/dump.json > target/knowledge/dump.log 2>&1 \
+        || (tail -40 target/knowledge/dump.log; exit 1))
+
+# the builder reads the dump, the data tables and the content sources (wiki/knowledge/build.py); plain Python
+FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS knowledge
+WORKDIR /app
+COPY server/data/configs server/data/configs
+COPY server/data/dungeoneering server/data/dungeoneering
+COPY server/src/main/content server/src/main/content
+COPY wiki/knowledge wiki/knowledge
+COPY wiki/data/snapshot-2009-02-01.jsonl.gz wiki/data/
+COPY --from=dump /app/server/target/knowledge/dump.json /dump.json
+RUN python3 wiki/knowledge/build.py /dump.json wiki/knowledge/out --wiki wiki/data/snapshot-2009-02-01.jsonl.gz \
+    && python3 wiki/knowledge/check.py wiki/knowledge/out/knowledge.json
+
+FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wikidb
+RUN pip install --no-cache-dir mwparserfromhell==0.6.6
+WORKDIR /app
+COPY wiki/site ./site
+COPY wiki/data ./data
+COPY wiki/verified-guides.txt ./
+COPY wiki/static ./static
+COPY wiki/pages ./pages
+COPY server/data/academy/sprites/item /sprites/item
+COPY server/data/academy/presets.json wiki/progress.jsonl /data/
+COPY --from=knowledge /app/wiki/knowledge/out/knowledge.json /data/knowledge.json
+# map links are written into the pages when the database is built
+ARG ORB_URL=http://localhost:7796
+ARG DOWNLOADS_URL=
+RUN ORB_URL=$ORB_URL DOWNLOADS_URL=$DOWNLOADS_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+
+# the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
+RUN pip install --no-cache-dir mwparserfromhell==0.6.6
+COPY --from=wikidb /app /app
+COPY --from=wikidb /data /data
+COPY --from=wikidb /sprites /sprites
+WORKDIR /app
+EXPOSE 7810
+USER nobody
+CMD ["python", "site/serve.py", "--db", "/data/wiki.db", "--sprites", "/sprites", "--progress", "/data/progress.jsonl", "--worlds", "/worlds.json", "--port", "7810"]
+
+# The viewer (server/tools/viewer): every committed set exported from this tree's cache, served with the review marks
+# and the report button's endpoint; the commit comes as --build-arg BUILD (deploy/stack.sh)
+FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS viewersite
+RUN pip install --no-cache-dir pillow==12.1.1
+WORKDIR /app
+COPY server/data/cache server/data/cache
+COPY server/data/configs/item_configs.json server/data/configs/
+COPY server/tools/viewer server/tools/viewer
+ARG BUILD=unknown
+RUN python server/tools/viewer/build.py server/tools/viewer/sets /site "$BUILD"
+
+# its server: the standard library only
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS viewer
+WORKDIR /app
+COPY server/tools/viewer server/tools/viewer
+COPY --from=viewersite /site /site
+EXPOSE 7820
+CMD ["python", "server/tools/viewer/serve.py", "/site", "/data", "7820"]
+
+# the public website (web/): Python's standard library only, so it builds in seconds and a change to a page never
+# rebuilds the wiki; the worlds, links and reels are mounted at /web.json (deploy/config.py web-config)
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS web
+WORKDIR /app
+COPY server/data/academy/sprites/ui /sprites/ui
+COPY server/data/academy/sprites/item /sprites/item
+COPY server/data/academy/fonts /fonts
+COPY web/serve.py ./
+COPY web/pages ./pages
+COPY web/static ./static
+EXPOSE 7850
+USER nobody
+CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--port", "7850"]

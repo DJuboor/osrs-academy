@@ -1,0 +1,7 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+The '''polypore staff''' is a one-handed staff grown from [[polypore spore]]s on a [[polypore stick]], with its own spell.
+* '''Making''': use 3,000 polypore spores on a polypore stick, with 15,000 [[fire rune]]s in your pack and 80 [[Farming]] ({{XP here|300|Farming}} Farming experience). A used staff is recharged the same way: a spore and five fire runes for each charge spent.
+* '''Wielding''' needs 80 [[Magic]]. With no spell chosen it casts its own: its max hit is (5 x Magic level - 180) / 10, and 13% more. The spell takes no runes, reaches 6 tiles, is cast every 5 ticks and pays Magic and Hitpoints experience for the damage it does. A spell you choose yourself is cast as from any staff and uses no charge.
+* It has 3,000 charges, one a cast. It looks worn from its first cast, more so at half, and at its last charge is a polypore stick again. '''Check''' shows the charges left; '''Clean''' strips all but one charge and gives back half of them as spores.
+* '''Bonuses''': +20 Magic attack, +20 Magic defence, +3 Strength, +5 Prayer.
+* '''Getting it''': grow it yourself, or buy it: an unused staff is tradeable on the [[Grand Exchange]], buy limit 10. Once it has cast, it can't be traded.

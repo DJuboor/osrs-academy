@@ -1,0 +1,308 @@
+package platform.live
+
+import com.sun.net.httpserver.HttpExchange
+import core.ServerConstants
+import core.api.LoginListener
+import core.api.LogoutListener
+import core.api.log
+import core.api.setVarp
+import core.game.node.entity.player.Player
+import core.game.system.config.ServerConfigParser
+import core.tools.Log
+import java.io.File
+import java.net.URLDecoder
+import java.security.MessageDigest
+import java.security.SecureRandom
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Wrong guesses at a secret a person chose (a world owner's password): at most [perAddress] from one address and
+ * [inAll] from everyone (no cap unless given: one let a few addresses close a page for all) within [windowMs]. Past
+ * either, [blocked] is true and the caller refuses without checking the
+ * secret, until old guesses age out (rule M5). The operator token and the session keys are long random values,
+ * so they are only compared: a limit on those would let anyone on the network lock the residents out.
+ */
+class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_VALUE, private val windowMs: Long = 60_000, private val now: () -> Long = System::currentTimeMillis) {
+    private val wrong = HashMap<String, ArrayDeque<Long>>()
+
+    @Synchronized fun blocked(address: String): Boolean {
+        prune()
+        return (wrong[address]?.size ?: 0) >= perAddress || wrong.values.sumOf { it.size } >= inAll
+    }
+
+    @Synchronized fun wrong(address: String) {
+        prune()
+        wrong.getOrPut(address) { ArrayDeque() }.addLast(now())
+    }
+
+    private fun prune() {
+        val cut = now() - windowMs
+        wrong.values.forEach { q -> while (q.isNotEmpty() && q.first() < cut) q.removeFirst() }
+        wrong.values.removeIf { it.isEmpty() }
+    }
+}
+
+/**
+ * Who is asking, and with what: the checks every route of the layer's HTTP makes (rule M1). A route is one of
+ * - public: no per-player data (prices, item stats, the world's settings, the hiscores without banks, the page's files);
+ * - a player's own (the quest helper, the co-pilot panel, /api/player/...): the session key the world made at that
+ *   player's login and sent to their client over the game connection (two varps), in the X-Academy-Key header;
+ * - the operator's (/mcp, every write, the live feed, positions, chat, anyone's data): the operator token, in the
+ *   X-Academy-Token header (the agents, scripts) or the academy_token cookie (the orb page, which asks for it once).
+ *
+ * The token is a file on the host, data/academy/operator.token, beside the update token. **A world enforces unless its
+ * config says otherwise**: where the file is missing the world makes it (a random value only the host's owner can
+ * read) and logs where it is. The one way to run open is `agent_http_open = true` under [world] in the world's config,
+ * for development on one's own machine: then every route answers anyone who can reach the port, and the layer says so
+ * in one warning line at startup. The file is looked at again every few seconds, so a changed token needs no restart
+ * (server/src/main/platform/agent/README.md).
+ */
+object Access {
+    const val TOKEN_HEADER = "X-Academy-Token"
+    const val TOKEN_COOKIE = "academy_token"
+    const val KEY_HEADER = "X-Academy-Key"
+    /**
+     * The session key's two halves, as the client reads them (the client's AcademySession). Not 3441 and 3442, the rune pouch's
+     * second and third (content.skill.slayer.RunePouchVarps): the key's resend wiped the pouch, and a pouch change the key
+     * (no spells lit from the pouch, and bug reports answered 401).
+     */
+    const val VARP_KEY_HI = 3996
+    const val VARP_KEY_LO = 3997
+    /** 1 for a world owner (WorldPreset.ownerName), sent with the key: the client asks /api/world/staff only then. */
+    const val VARP_OWNER = 3998
+    private const val KEY_ATTR = "academy:session-key"
+    private const val RECHECK_MS = 5000L
+    /** A refused request re-sends a player's key at most this often ([resend]). */
+    const val RESEND_MS = 5000L
+    private val resent = ConcurrentHashMap<String, Long>()
+
+    val guesses = Guesses()
+    private val keys = ConcurrentHashMap<String, String>()
+    /** Each online player's login secret (IoSession.loginSecret), by the same name as [keys]; none for a client that sent none. */
+    private val secrets = ConcurrentHashMap<String, String>()
+    private val random = SecureRandom()
+
+    /** The token's file on the host (a test puts its own here). */
+    @Volatile var file: () -> File = { File(ServerConstants.DATA_PATH ?: "data", "academy/operator.token") }
+        set(value) { field = value; checkedAt = 0 }
+    /** Whether the world's config opens the port to anyone (a test puts its own answer here). */
+    @Volatile var open: () -> Boolean = { ServerConfigParser.tomlData?.getBoolean("world.agent_http_open") == true }
+        set(value) { field = value; checkedAt = 0 }
+    @Volatile private var token: String? = null
+    @Volatile private var checkedAt = 0L
+
+    private fun hex(bytes: Int) = ByteArray(bytes).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
+
+    /** The token in the host's file; a world without one makes it, readable by the file's owner only. */
+    private fun read(): String {
+        val f = file()
+        f.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        val made = hex(24)
+        f.parentFile?.mkdirs()
+        f.createNewFile()
+        f.setReadable(false, false); f.setReadable(true, true)
+        f.writeText(made + "\n")
+        log(this::class.java, Log.WARN, "operator token created at ${f.absolutePath}: the agent layer's HTTP asks for it ($TOKEN_HEADER)")
+        return made
+    }
+
+    /** The operator token, or null on a world whose config runs it open (nothing is enforced). */
+    @Synchronized fun token(): String? {
+        val now = System.currentTimeMillis()
+        if (now - checkedAt > RECHECK_MS) {
+            val was = token
+            token = if (open()) null else try { read() } catch (e: Exception) {
+                // a file that can't be read or made never opens the port: the last token stands, or one nobody has
+                was ?: hex(24).also { log(this::class.java, Log.ERR, "operator token: ${file().absolutePath} can't be read or made ($e), so the agent layer's HTTP refuses everyone until it can") }
+            }
+            checkedAt = now
+        }
+        return token
+    }
+
+    val enforced: Boolean get() = token() != null
+
+    private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
+
+    private fun cookie(ex: HttpExchange, name: String): String? =
+        ex.requestHeaders["Cookie"].orEmpty().flatMap { it.split(';') }.map { it.trim() }.firstOrNull { it.startsWith("$name=") }
+            ?.substring(name.length + 1)?.let { try { URLDecoder.decode(it, "UTF-8") } catch (e: Exception) { it } }
+
+    /**
+     * A request header by its name, else by its old name (X-Lab-Key for X-Academy-Key; the
+     * academy_token cookie's was lab_token): clients not yet updated, published agent images and an operator's browser
+     * still send those. Its value, trimmed; null when neither is there or it is empty.
+     */
+    fun header(ex: HttpExchange, name: String): String? =
+        (ex.requestHeaders.getFirst(name) ?: ex.requestHeaders.getFirst(name.replace("X-Academy-", "X-Lab-")))?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Whether the request is the operator's: it carries the token, or the world runs open. */
+    fun operator(ex: HttpExchange): Boolean {
+        val want = token() ?: return true
+        val got = header(ex, TOKEN_HEADER) ?: cookie(ex, TOKEN_COOKIE) ?: cookie(ex, "lab_token") ?: return false
+        return same(got, want)
+    }
+
+    /** For an operator route: true to go on; otherwise the request has been answered 401. */
+    fun requireOperator(ex: HttpExchange): Boolean {
+        if (operator(ex)) return true
+        Http.json(ex, mapOf("error" to "the operator token is needed ($TOKEN_HEADER)"), 401)
+        return false
+    }
+
+    /** Whether the request may read [player]'s own data: the operator, or that player's client with its session key. */
+    fun player(ex: HttpExchange, player: String): Boolean {
+        if (operator(ex)) return true
+        val want = keys[Live.key(player)] ?: return false
+        val got = header(ex, KEY_HEADER)
+        if (got != null && same(got, want)) return true
+        resend(player, want)
+        return false
+    }
+
+    /**
+     * A refused request for a player who is online: their client is sent its current key again, so its retry signs
+     * with it. The login's varps can be lost, and a client kept signing with a key its world no longer held (a
+     * bug report through the world's restart was answered 401). The key goes only to that player's client.
+     */
+    internal fun resend(player: String, key: String, now: Long = System.currentTimeMillis()): Boolean {
+        // once in RESEND_MS a player: every refusal queued work for the game thread, so a flood of keyless requests
+        // naming someone re-sent their varps every tick and grew the game thread's queue without bound
+        var due = false
+        resent.compute(key) { _, last -> if (last == null || now - last >= RESEND_MS) { due = true; now } else last }
+        if (!due) return false
+        if (resent.size > 10_000) resent.entries.removeIf { now - it.value >= RESEND_MS }
+        platform.agent.Agents.onGame {
+            val p = core.game.world.repository.Repository.getPlayerByName(Live.key(player))
+            if (p != null && p.isActive && p.getAttribute<String?>(KEY_ATTR, null) == key) send(p, key)
+        }
+        return true
+    }
+
+    private fun send(p: Player, key: String) {
+        setVarp(p, VARP_KEY_HI, key.substring(0, 8).toLong(16).toInt())
+        setVarp(p, VARP_KEY_LO, key.substring(8).toLong(16).toInt())
+        setVarp(p, VARP_OWNER, if (WorldPreset.ownerName(p.username)) 1 else 0)
+    }
+
+    const val LOGIN_HEADER = "X-Academy-Login"
+
+    /**
+     * For a route that hands out something that outlives the session (a login token): [player]'s session key and their
+     * login secret in [LOGIN_HEADER]. The key travels as varps on the plain game connection, so an eavesdropper can read
+     * it; the secret went only inside the login's RSA block. True to go on; otherwise answered 401.
+     */
+    fun requireLogin(ex: HttpExchange, player: String): Boolean {
+        if (!requirePlayer(ex, player)) return false
+        if (hasLogin(ex, player)) return true
+        Http.json(ex, mapOf("error" to "this login's secret is needed ($LOGIN_HEADER): an older client updates first"), 401)
+        return false
+    }
+
+    /** Whether the request carries [player]'s login secret in [LOGIN_HEADER] (answers nothing). */
+    fun hasLogin(ex: HttpExchange, player: String): Boolean {
+        val want = secrets[Live.key(player)]
+        val got = header(ex, LOGIN_HEADER)
+        return want != null && got != null && same(got, want)
+    }
+
+    /** For a player's own route: true to go on; otherwise the request has been answered 401. */
+    fun requirePlayer(ex: HttpExchange, player: String): Boolean {
+        if (player(ex, player)) return true
+        Http.json(ex, mapOf("error" to "this player's session key is needed ($KEY_HEADER)"), 401)
+        return false
+    }
+
+    /** A new session key for [p], sent to its client as two varps. On the game thread, at login. */
+    fun issue(p: Player): String {
+        fun half(): Int { while (true) { val v = random.nextInt(); if (v != 0) return v } }
+        val hi = half(); val lo = half()
+        val key = "%08x%08x".format(hi, lo)
+        keys[Live.key(p)] = key
+        val secret = p.session?.loginSecret
+        if (secret.isNullOrEmpty()) secrets.remove(Live.key(p)) else secrets[Live.key(p)] = secret
+        p.setAttribute(KEY_ATTR, key)
+        setVarp(p, VARP_KEY_HI, hi)
+        setVarp(p, VARP_KEY_LO, lo)
+        setVarp(p, VARP_OWNER, if (WorldPreset.ownerName(p.username)) 1 else 0)
+        // sent again once the client is in the game: the varps sent during the login never reached it (the test client
+        // read 0 in both, so its bug reports and co-pilot panel went without a key and were answered 401)
+        core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(3, p) {
+            override fun pulse(): Boolean {
+                if (p.isActive && p.getAttribute<String?>(KEY_ATTR, null) == key) send(p, key)
+                return true
+            }
+        })
+        return key
+    }
+
+    /** At logout the key goes, unless a newer login of the same name has already replaced it. */
+    fun revoke(p: Player) {
+        p.getAttribute<String?>(KEY_ATTR, null)?.let { if (keys.remove(Live.key(p), it)) secrets.remove(Live.key(p)) }
+    }
+
+    /** Whether the request carries the operator token or the session key of someone online. */
+    fun signed(ex: HttpExchange): Boolean {
+        if (operator(ex)) return true
+        val got = header(ex, KEY_HEADER) ?: return false
+        return keys.values.any { same(it, got) }
+    }
+
+    private val uploads = java.util.concurrent.Semaphore(8)
+    private val unsigned = java.util.concurrent.Semaphore(2)
+
+    /**
+     * A large request body (a bug report with its screenshots), read and handled inside [block] by at most eight requests
+     * at once, two of them unsigned ones (a client whose key was lost is told to sign again only once its body names its
+     * player). A route that read megabytes from anyone before asking who they were let 256 requests at once fill the
+     * world's heap. One address holds at most [UPLOADS_PER_ADDRESS] of the places at once: a player's key signs, so one
+     * account's slow uploads from one machine held all eight. Past either limit the answer is 503 and nothing is read.
+     */
+    fun upload(ex: HttpExchange, block: () -> Unit) {
+        if (!gated(signed(ex), address(ex), block)) Http.json(ex, mapOf("error" to "busy: try again in a moment"), 503)
+    }
+
+    const val UPLOADS_PER_ADDRESS = 2
+    private val uploading = ConcurrentHashMap<String, Int>()
+
+    /** Runs [block] in one of the upload places ([signed]: eight; else two; [UPLOADS_PER_ADDRESS] for one [address]);
+     *  false, with nothing run, when they are taken. */
+    fun gated(signed: Boolean, address: String, block: () -> Unit): Boolean {
+        var mine = false
+        uploading.compute(address) { _, n -> if ((n ?: 0) < UPLOADS_PER_ADDRESS) { mine = true; (n ?: 0) + 1 } else n }
+        if (!mine) return false
+        try {
+            val gate = if (signed) uploads else unsigned
+            if (!gate.tryAcquire()) return false
+            try { block() } finally { gate.release() }
+            return true
+        } finally { uploading.compute(address) { _, n -> if (n == null || n <= 1) null else n - 1 } }
+    }
+
+    /** The caller's address, which the wrong-guess limits count by ([address] below). */
+    fun address(ex: HttpExchange): String = address(ex.remoteAddress.address, ex.requestHeaders.getFirst("X-Forwarded-For"))
+
+    /**
+     * The visitor behind [peer]: the peer itself, unless the peer is a proxy on this machine or a private network, which
+     * names the visitor as the last hop of X-Forwarded-For. A visitor who connects directly names nobody: the header is
+     * theirs to write, and with its first hop counted (as it was) each request came from a new address of its choosing,
+     * past every per-address limit.
+     */
+    fun address(peer: java.net.InetAddress, forwarded: String?): String {
+        val told = forwarded?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() && it.length <= 64 }
+        return if (told != null && (peer.isLoopbackAddress || peer.isSiteLocalAddress || peer.isLinkLocalAddress)) told else peer.hostAddress
+    }
+
+    /** Too many wrong guesses lately: answers 429 and returns true. */
+    fun throttled(ex: HttpExchange): Boolean {
+        if (!guesses.blocked(address(ex))) return false
+        Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+        return true
+    }
+}
+
+/** Each login gets its session key; a logout takes it back. */
+class SessionKeys : LoginListener, LogoutListener {
+    override fun login(player: Player) { Access.issue(player) }
+    override fun logout(player: Player) = Access.revoke(player)
+}

@@ -1,0 +1,85 @@
+{
+  "chop-willow-bank": {
+    "args": {
+      "count": "number of willow logs to bank (default 10)"
+    },
+    "author": "qwen3.6-35b-nvfp4",
+    "by_runner": {
+      "sb121b0": {
+        "runs": 2,
+        "verified": 2
+      }
+    },
+    "created": "2026-11-21T03:05:40",
+    "description": "Chop willow trees and bank the logs at the nearest bank, until a given number of willow logs are banked.",
+    "history": [
+      {
+        "gate": true,
+        "runner": "sb121b0",
+        "t": "2026-11-21T03:05:40",
+        "verified": true,
+        "xp_per_min": 2175.9
+      },
+      {
+        "gate": true,
+        "runner": "sb121b0",
+        "t": "2026-11-21T03:05:40",
+        "verified": true,
+        "xp_per_min": 0.0
+      }
+    ],
+    "last_error": null,
+    "last_note": "Stopped after banked 0 logs due to time.",
+    "last_run": "2026-11-21T03:05:40",
+    "preconditions": "Must have a axe in inventory or equipped. Must have at least one willow tree reachable. Must have a bank nearby or reachable.",
+    "runs": 2,
+    "tags": [
+      "woodcutting",
+      "banking",
+      "willow"
+    ],
+    "verified": 2
+  },
+  "net-shrimp-bank": {
+    "args": {
+      "target_count": "number of raw shrimps to bank (default 10)"
+    },
+    "author": "qwen3.6-35b-nvfp4",
+    "by_runner": {
+      "sb121b1": {
+        "runs": 2,
+        "verified": 2
+      }
+    },
+    "created": "2026-11-21T03:07:28",
+    "description": "Net shrimps at the nearest fishing spot and bank the raw shrimps at the nearest bank, until a given number are banked.",
+    "history": [
+      {
+        "gate": true,
+        "runner": "sb121b1",
+        "t": "2026-11-21T03:07:28",
+        "verified": true,
+        "xp_per_min": 1728.9
+      },
+      {
+        "gate": true,
+        "runner": "sb121b1",
+        "t": "2026-11-21T03:07:28",
+        "verified": true,
+        "xp_per_min": 330.5
+      }
+    ],
+    "last_error": null,
+    "last_note": "Banked 0 raw shrimps.",
+    "last_run": "2026-11-21T03:07:28",
+    "preconditions": "Must have a small fishing net in inventory. Must be able to reach a fishing spot and a bank.",
+    "runs": 2,
+    "tags": [
+      "fishing",
+      "banking",
+      "shrimp",
+      "net"
+    ],
+    "verified": 2
+  }
+}

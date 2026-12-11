@@ -1,0 +1,15 @@
+[package]
+name = "rs_kernel"
+version = "0.1.0"
+edition = "2021"
+description = "The fights of platform.rl ported for RL: N fights stepped a call, beside the network"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# a panic (a bounds check, an assert on the caller's arrays) aborts the process: it never unwinds into Python's C frames
+panic = "abort"

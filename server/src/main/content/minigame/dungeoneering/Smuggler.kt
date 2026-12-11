@@ -1,0 +1,176 @@
+package content.minigame.dungeoneering
+
+import core.api.*
+import core.game.dialogue.DialogueFile
+import core.game.dialogue.FacialExpression
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.shops.Shop
+import core.game.shops.ShopItem
+import core.tools.END_DIALOGUE
+
+/**
+ * The Smuggler, "our contact on the inside", in every floor's start room; he trades in rusty coins and is the only
+ * trader who buys what can't be traded (wiki, Smuggler 2010-04-17; complexity page 2011-08: no shop at complexity 1,
+ * minimal stock at 2, full at 5 and 6). His stock at each complexity is 601's own (enums 2989-2994, and 2987-2988 from
+ * complexity 5); each item's price is its rusty_coin_price (item_configs.json: 601's value times its obj param 1046);
+ * he pays 30% of an item's value (the wiki's "Smuggler value" on the forgotten warrior and mage pages). Ours: where he
+ * stands (a fan server's: start-room tile 8, 8), his talk (the fan server's) and 100 of each item in stock, which with
+ * the academy's shops never runs out.
+ */
+object Smuggler {
+    const val NPC_ID = 11226
+    val COINS = Dg.obj(18201)
+
+    /** 601's stock by complexity, in 601's obj ids: goods then tools, as 601's enums list them. */
+    private val STOCK: Map<Int, List<Int>> = mapOf(
+        2 to listOf(17797, 17682) + listOf(16361, 17678, 17794, 17796, 17566),
+        3 to listOf(17630, 17632, 17634, 17797, 17799, 17801, 17682, 17684, 17686, 17776, 16867, 16317, 16977, 16935, 17341, 16427) +
+            listOf(16295, 16361, 17883, 17678, 17794, 17754, 17752, 17796, 17566),
+        4 to listOf(17630, 17632, 17634, 17448, 17450, 17452, 17424, 17426, 17428, 17797, 17799, 17801, 17682, 17684, 17686, 17776, 16427) +
+            listOf(16867, 16317, 16977, 16935, 17341, 16295, 16361, 17883, 17678, 17794, 17754, 17752, 17446, 17447, 17796, 17566),
+        5 to (17630..17648 step 2) + (17448..17466 step 2) + (17424..17442 step 2) + (17797..17815 step 2) + (17682..17700 step 2) +
+            listOf(17823, 17824, 17825, 17776) + (16427..16447 step 5) + listOf(18015, 18016, 17530, 17536, 17534, 17532) +
+            listOf(16867, 16317, 16977, 16935, 17341, 16295, 16297, 16299, 16361, 16363, 16365, 17883, 17678, 17794, 17754, 17752,
+                17446, 17447, 17490, 17796, 17566),
+    )
+
+    /** What he sells at [complexity], our obj ids; nothing at complexity 1. */
+    fun stock(complexity: Int): List<Int> = STOCK[complexity.coerceAtMost(5)].orEmpty().map { Dg.obj(it) }
+
+    /** 601's tools enum at complexity 5 and 6 (2987-2988), the second of his two lists there. */
+    private val TOOLS = setOf(16867, 16317, 16977, 16935, 17341, 16295, 16297, 16299, 16361, 16363, 16365, 17883, 17678, 17794, 17754,
+        17752, 17446, 17447, 17490, 17796, 17566).map { Dg.obj(it) }.toSet()
+
+    /** 601's raw materials at complexity 5 and 6: ores, herbs, hides and branches, one tab's 40. */
+    private val RESOURCES = ((17630..17648 step 2) + (17448..17466 step 2) + (17424..17442 step 2) + (17682..17700 step 2)).map { Dg.obj(it) }.toSet()
+
+    /**
+     * A floor's stock as the tabs of his one trade window (Shop.TAB_NAMES: Resources, Supplies, Tools), each a shop of its
+     * own within the window's 40 slots and only those the complexity has stock for: 86 items at complexity 5 and 6, where
+     * one grid of 40 cut every tool, the feathers and the fly fishing rod, and a chat menu of three windows was
+     * not what he is. None at 1.
+     */
+    fun shops(complexity: Int): List<Shop> {
+        val ids = stock(complexity)
+        val tabs = listOf(ids.filter { it in RESOURCES }, ids.filter { it !in RESOURCES && it !in TOOLS }, ids.filter { it in TOOLS }).map { of ->
+            if (of.isEmpty()) null else Shop("Smuggler", of.map { ShopItem(it, 100) }.toTypedArray(), general = true, currency = COINS, forceShared = true)
+        }
+        tabs.forEach { it?.tabs = tabs }
+        return tabs.filterNotNull()
+    }
+
+    /**
+     * What he pays for one of [id], or -1 for what he won't take: keys, the ring, a gatestone, bound items and his own
+     * coins (the fan server's list); nothing worth less than a coin.
+     */
+    fun pays(id: Int): Int {
+        val def = itemDefinition(id)
+        val name = def.name.lowercase()
+        if (id == COINS || "key" in name || "(b)" in name || "of kinship" in name || "gatestone" in name) return -1
+        return (def.value * 3 / 10).takeIf { it >= 1 } ?: -1
+    }
+
+    /**
+     * The items the Smuggler pages (2011-10, 2014-11) name as ones he has "never seen anything like": ashes, journals,
+     * bananas, power crystals, blastboxes, arrowtips, the orb of oculus, potatoes but the plain baked one, and 634's
+     * puzzle items (meatcorn, the climbing hook, the coloured vials, planks, the antique ring).
+     */
+    private val NEVER_SEEN = listOf("ashes", "journal", "banana", "power crystal", "blastbox", "arrowtips", "orb of oculus", "meatcorn",
+        "climbing hook", "plank", "antique ring")
+
+    /**
+     * An item used on him: "he will offer an explanation as to its usage" (2010-04), or for those above "Never seen anything
+     * like it before. I've no idea, sorry." No capture holds an explanation: ours tells its examine and what he pays.
+     */
+    fun explain(p: Player, id: Int) {
+        val def = itemDefinition(id)
+        val name = def.name.lowercase()
+        val npc = Dg.npc(NPC_ID)
+        if (NEVER_SEEN.any { it in name } || name.endsWith(" vial") || ("potato" in name && name != "baked potato")) {
+            sendNPCDialogue(p, npc, "Never seen anything like it before. I've no idea, sorry."); return
+        }
+        val pay = pays(id)
+        sendNPCDialogue(p, npc, "That? ${def.examine.orEmpty()}" + if (pay > 0) " I'd give you $pay coins for one." else "")
+    }
+
+    /**
+     * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
+     * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's as the page reports it (Plane-freezer
+     * Lakhrahnaz, 2011-10); no capture holds the others'.
+     */
+    fun advice(d: Dungeon): String? {
+        if (d.layout.boss !in d.map.opened) return null
+        return when (d.boss) {
+            Boss.ICY_BONES -> "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
+            Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."
+            else -> null
+        }
+    }
+
+    /** Stands him in [d]'s start room. */
+    fun spawn(d: Dungeon): NPC = NPC(Dg.npc(NPC_ID), d.map.tile(d.layout.start, 8, 8)).also { it.isWalks = false; it.init() }
+
+    fun trade(p: Player, d: Dungeon) {
+        d.smuggler.firstOrNull()?.openFor(p) ?: sendNPCDialogue(p, Dg.npc(NPC_ID), "Sorry, but I don't have anything to sell.")
+    }
+}
+
+class SmugglerListeners : InteractionListener {
+    override fun defineListeners() {
+        if (Dg.locs.isEmpty()) return
+        on(Dg.npc(Smuggler.NPC_ID), IntType.NPC, "trade") { player, _ ->
+            Dungeon.of(player)?.let { Smuggler.trade(player, it) }
+            return@on true
+        }
+        on(Dg.npc(Smuggler.NPC_ID), IntType.NPC, "bind") { player, _ ->
+            if (Dungeon.of(player) != null) BindSetup.open(player)
+            return@on true
+        }
+        onUseWithWildcard(IntType.NPC, { _, with -> with == Dg.npc(Smuggler.NPC_ID) }) { player, used, _ ->
+            if (Dungeon.of(player) != null) Smuggler.explain(player, used.id)
+            true
+        }
+        on(Dg.npc(Smuggler.NPC_ID), IntType.NPC, "talk-to") { player, _ ->
+            val d = Dungeon.of(player) ?: return@on true
+            openDialogue(player, SmugglerTalk(d))
+            return@on true
+        }
+    }
+}
+
+/** His talk (a fan server's): who he is, and trade; his advice on the boss once its room is open ([Smuggler.advice]). */
+private class SmugglerTalk(val d: Dungeon) : DialogueFile() {
+    override fun handle(componentID: Int, buttonID: Int) {
+        val npc = Dg.npc(Smuggler.NPC_ID)
+        val p = player!!
+        when (stage) {
+            0 -> npcl(npc, FacialExpression.NEUTRAL, "Hail, ${p.name}. Need something?").also { stage++ }
+            1 -> options(*choices(p).toTypedArray()).also { stage++ }
+            2 -> when (choices(p).getOrNull(buttonID - 1)) {
+                WHO -> playerl(FacialExpression.NEUTRAL, WHO).also { stage = 10 }
+                RUNES -> { DaemonheimTasks.collectRunes(p); npcl(npc, FacialExpression.NEUTRAL, "Forty law and forty cosmic, as agreed. Don't spend them all at once.").also { stage = END_DIALOGUE } }
+                BOSS -> npcl(npc, FacialExpression.NEUTRAL, Smuggler.advice(d)!!).also { stage = END_DIALOGUE }
+                else -> { end(); Smuggler.trade(p, d) }
+            }
+            10 -> npcl(npc, FacialExpression.NEUTRAL, "A friend.").also { stage++ }
+            11 -> playerl(FacialExpression.NEUTRAL, "Okay, what are you doing here, friend?").also { stage++ }
+            12 -> npcl(npc, FacialExpression.NEUTRAL, "I'm here to help out.").also { stage++ }
+            13 -> playerl(FacialExpression.NEUTRAL, "With what?").also { stage++ }
+            14 -> npcl(npc, FacialExpression.NEUTRAL, "Well, let's say you find yourself in need of an adventuring kit, and you've a heavy pile of rusty coins weighing you down. I can help you with both those problems. Savvy?").also { stage++ }
+            15 -> playerl(FacialExpression.NEUTRAL, "Ah, so you're a trader?").also { stage++ }
+            16 -> npcl(npc, FacialExpression.NEUTRAL, "Keep it down, you fool! Yes, I'm a trader. But I'm not supposed to be trading here. If you want my goods, you'll learn not to talk about me.").also { stage++ }
+            17 -> playerl(FacialExpression.NEUTRAL, "Right, got you.").also { stage = END_DIALOGUE }
+            else -> end()
+        }
+    }
+
+    private fun choices(p: Player) = listOfNotNull(WHO, TRADE, RUNES.takeIf { DaemonheimTasks.canCollectRunes(p) }, BOSS.takeIf { Smuggler.advice(d) != null })
+
+    companion object {
+        const val WHO = "Who are you?"; const val TRADE = "I'm here to trade."; const val RUNES = "I've come for my runes."
+        const val BOSS = "What do you know of the boss?"
+    }
+}

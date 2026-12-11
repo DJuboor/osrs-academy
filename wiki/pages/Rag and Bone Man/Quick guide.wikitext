@@ -1,0 +1,3621 @@
+{{Academy note|A step guide for this world, written from its quest code (the Odd Old Man, the bone drops, the vinegar and pots, and the pot-boiler next to him). Agents read the same steps through quest_helper. Every bone is a 1 in 4 drop from its monster while the quest runs; each is soaked in a pot of vinegar and boiled in the pot-boiler before the Odd Old Man takes it.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/rag-and-bone-man",
+  "name": "Rag and Bone Man",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture gave Attack, Strength and Defence 40, Hitpoints 40, a rune scimitar, coins, a tinderbox, a lit candle lantern, eight logs and lobsters, then a rope at the swamp caves' dark hole and, at the end, the last two jugs of vinegar (the first six were bought from Fortunato as written). All eight bones were farmed from the monsters named, each pot-boiler cycle was run from the helper's varbit steps, and the hand-in finished the quest.",
+  "source": "2009scape's RagAndBoneMan, OddOldManDialogueFile, RagAndBoneManListeners (vinegar, pot boiler, varbit 2046), BoneBoilerEnum and the monster behaviours (each bone a 1 in 4 extra drop while the quest runs); spawns from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Jug of vinegar",
+        "id": 7810,
+        "count": 8,
+        "alt": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          }
+        ]
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931,
+        "alt": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          }
+        ]
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 8
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Candle lantern",
+        "id": 4531,
+        "note": "lit, for the Lumbridge Swamp caves",
+        "alt": [
+          {
+            "item": "Candle lantern",
+            "id": 4529,
+            "note": "unlit; light it with the tinderbox"
+          }
+        ]
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "for the swamp caves' dark hole"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 100,
+        "note": "the boats to and from Karamja"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 6,
+        "food": true
+      }
+    ],
+    "notes": "No skills or quests. Wall beasts in the Lumbridge Swamp caves hit 14-18 unless you wear a spiny helmet. The monsters range up to the big frog (level 24) and giant bat (level 27), and the swamp caves and Karamja Volcano dungeon are dark. The Odd Old Man takes every polished bone you carry each time you talk to him, and remembers the ones he has."
+  },
+  "order": [
+    "start",
+    "bone-giant-rat",
+    "bone-goblin",
+    "bone-black-bear",
+    "bone-unicorn",
+    "bone-ram",
+    "light-lantern",
+    "swamp-rope",
+    "bone-big-frog",
+    "bone-monkey",
+    "bone-giant-bat",
+    "vinegar",
+    "pots",
+    "pour",
+    "soak-goblin-skull",
+    "soak-ram-skull",
+    "soak-giant-rat-bone",
+    "soak-big-frog-leg",
+    "soak-bear-ribs",
+    "soak-unicorn-bone",
+    "soak-monkey-paw",
+    "soak-giant-bat-wing",
+    "logs",
+    "pot-on",
+    "light",
+    "boiling",
+    "take-bone",
+    "hand-in"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Odd Old Man west of the Limestone Mine, east of Varrock, and agree to help him collect bones.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Odd Old Man",
+        "x": 3361,
+        "y": 3505,
+        "z": 0,
+        "npc": "npc/odd-old-man"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Anything I can do to help?",
+        "Yes",
+        "Yes. I'll give you a hand."
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "hand-in",
+      "text": "Give the Odd Old Man the polished bones he still needs: talk to him and he takes every one you carry.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:ragandboneman-goblinbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Goblin skull",
+                    "id": 7814,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-rambonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Ram skull",
+                    "id": 7820,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-giantratbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Giant rat bone",
+                    "id": 7826,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-bigfrogbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Big frog leg",
+                    "id": 7910,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-bearbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Bear ribs",
+                    "id": 7817,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-unicornbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Unicorn bone",
+                    "id": 7823,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-monkeybonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Monkey paw",
+                    "id": 7856,
+                    "note": "polished"
+                  }
+                ]
+              }
+            },
+            {
+              "attribute": {
+                "quest:ragandboneman-giantbatbonesubmit": false
+              },
+              "not": {
+                "has": [
+                  {
+                    "item": "Giant bat wing",
+                    "id": 7829,
+                    "note": "polished"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Odd Old Man",
+        "x": 3361,
+        "y": 3505,
+        "z": 0,
+        "npc": "npc/odd-old-man"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Goblin skull",
+          "id": 7814,
+          "note": "polished"
+        },
+        {
+          "item": "Ram skull",
+          "id": 7820,
+          "note": "polished"
+        },
+        {
+          "item": "Giant rat bone",
+          "id": 7826,
+          "note": "polished"
+        },
+        {
+          "item": "Big frog leg",
+          "id": 7910,
+          "note": "polished"
+        },
+        {
+          "item": "Bear ribs",
+          "id": 7817,
+          "note": "polished"
+        },
+        {
+          "item": "Unicorn bone",
+          "id": 7823,
+          "note": "polished"
+        },
+        {
+          "item": "Monkey paw",
+          "id": 7856,
+          "note": "polished"
+        },
+        {
+          "item": "Giant bat wing",
+          "id": 7829,
+          "note": "polished"
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2820,
+                9545,
+                2880,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "take-bone",
+      "text": "Take the polished bone out of the pot-boiler next to the Odd Old Man (Remove-bone); the empty pot comes back too.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "varbit": {
+          "2046": 4
+        }
+      },
+      "target": {
+        "name": "Pot-boiler",
+        "x": 3360,
+        "y": 3505,
+        "z": 0,
+        "loc": "loc/pot-boiler-remove-bone"
+      },
+      "action": {
+        "option": "Remove-bone"
+      }
+    },
+    {
+      "id": "boiling",
+      "text": "The pot is boiling: wait about 20 ticks (wait_event maxTicks 25), then take the polished bone out (Remove-bone).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "varbit": {
+          "2046": 3
+        }
+      },
+      "target": {
+        "name": "Pot-boiler",
+        "x": 3360,
+        "y": 3505,
+        "z": 0,
+        "loc": "loc/pot-boiler-remove-bone"
+      },
+      "action": {
+        "option": "Remove-bone"
+      },
+      "expect": {
+        "varbit": {
+          "2046": 4
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Use the tinderbox on the pot-boiler to light the logs under the pot.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "varbit": {
+          "2046": 2
+        }
+      },
+      "target": {
+        "name": "Pot-boiler",
+        "x": 3360,
+        "y": 3505,
+        "z": 0,
+        "loc": "loc/pot-boiler"
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2046": 3
+        }
+      }
+    },
+    {
+      "id": "pot-on",
+      "text": "Use a bone in vinegar on the pot-boiler to set the pot over the logs.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "varbit": {
+          "2046": 1
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7813,
+                "note": "goblin skull"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7819,
+                "note": "ram skull"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7825,
+                "note": "giant rat bone"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7909,
+                "note": "big frog leg"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7816,
+                "note": "bear ribs"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7822,
+                "note": "unicorn bone"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7855,
+                "note": "monkey paw"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7828,
+                "note": "giant bat wing"
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Pot-boiler",
+        "x": 3360,
+        "y": 3505,
+        "z": 0,
+        "loc": "loc/pot-boiler"
+      },
+      "action": {
+        "use": "Bone in vinegar"
+      },
+      "expect": {
+        "varbit": {
+          "2046": 2
+        }
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Use logs on the pot-boiler next to the Odd Old Man to lay a fire under it.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "varbit": {
+          "2046": 0
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7813,
+                "note": "goblin skull"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7819,
+                "note": "ram skull"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7825,
+                "note": "giant rat bone"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7909,
+                "note": "big frog leg"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7816,
+                "note": "bear ribs"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7822,
+                "note": "unicorn bone"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7855,
+                "note": "monkey paw"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bone in vinegar",
+                "id": 7828,
+                "note": "giant bat wing"
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Pot-boiler",
+        "x": 3360,
+        "y": 3505,
+        "z": 0,
+        "loc": "loc/pot-boiler"
+      },
+      "action": {
+        "use": "Logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ]
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2820,
+                9545,
+                2880,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2046": 1
+        }
+      }
+    },
+    {
+      "id": "soak-goblin-skull",
+      "text": "Use the pot of vinegar on the goblin skull: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Goblin skull",
+            "id": 7812
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Goblin skull (7812)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ram skull",
+            "id": 7818
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-ram-skull",
+      "text": "Use the pot of vinegar on the ram skull: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Ram skull",
+            "id": 7818
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Ram skull (7818)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Giant rat bone",
+            "id": 7824
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-giant-rat-bone",
+      "text": "Use the pot of vinegar on the giant rat bone: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Giant rat bone",
+            "id": 7824
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Giant rat bone (7824)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-big-frog-leg",
+      "text": "Use the pot of vinegar on the big frog leg: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Big frog leg (7908)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bear ribs",
+            "id": 7815
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-bear-ribs",
+      "text": "Use the pot of vinegar on the bear ribs: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Bear ribs",
+            "id": 7815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Bear ribs (7815)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Unicorn bone",
+            "id": 7821
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-unicorn-bone",
+      "text": "Use the pot of vinegar on the unicorn bone: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Unicorn bone",
+            "id": 7821
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Unicorn bone (7821)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Monkey paw",
+            "id": 7854
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-monkey-paw",
+      "text": "Use the pot of vinegar on the monkey paw: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Monkey paw",
+            "id": 7854
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Monkey paw (7854)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Giant bat wing",
+            "id": 7827
+          }
+        ]
+      }
+    },
+    {
+      "id": "soak-giant-bat-wing",
+      "text": "Use the pot of vinegar on the giant bat wing: the bone goes into the pot. It is an inventory action and works anywhere; this step points at the pot-boiler beside the Odd Old Man (3360,3505), where the bone in vinegar is boiled next (logs on the pot-boiler, then the bone in vinegar, then a tinderbox).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          },
+          {
+            "item": "Giant bat wing",
+            "id": 7827
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of vinegar",
+        "on": "Giant bat wing (7827)"
+      },
+      "items": [
+        {
+          "item": "Pot of vinegar",
+          "id": 7811,
+          "from": {
+            "how": "pour a jug of vinegar into an empty pot; buy the jugs from Fortunato (Trade)",
+            "name": "Fortunato's Fine Wine, Draynor Village market",
+            "x": 3085,
+            "y": 3251,
+            "z": 0
+          }
+        }
+      ],
+      "note": "Use the pot of vinegar on the bone, not on the pot-boiler (use_item Pot of vinegar, the bone is named with its id: polished and unpolished bones share their names). Vinegar comes from Fortunato in Draynor Village market (3085,3251; Trade, jugs of vinegar); a jug poured into an empty pot makes a pot of vinegar. One pot is enough for every bone: it comes back empty from the pot-boiler.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2046": 0
+        }
+      }
+    },
+    {
+      "id": "pour",
+      "text": "Use a jug of vinegar on an empty pot to make a pot of vinegar.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Jug of vinegar",
+            "id": 7810
+          },
+          {
+            "item": "Empty pot",
+            "id": 1931
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Goblin skull",
+                "id": 7812
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Ram skull",
+                "id": 7818
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Giant rat bone",
+                "id": 7824
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Big frog leg",
+                "id": 7908
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bear ribs",
+                "id": 7815
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Unicorn bone",
+                "id": 7821
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Monkey paw",
+                "id": 7854
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Giant bat wing",
+                "id": 7827
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "use": "Jug of vinegar",
+        "on": "Empty pot"
+      },
+      "items": [
+        {
+          "item": "Jug of vinegar",
+          "id": 7810
+        },
+        {
+          "item": "Empty pot",
+          "id": 1931
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-giant-rat",
+      "text": "Kill the giant rats south-east of Varrock, north of the south-east mine, until one drops a giant rat bone, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Giant rat bone",
+            "id": 7824
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7825
+          },
+          {
+            "item": "Giant rat bone",
+            "id": 7826
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-giantratbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Giant rat",
+        "x": 3291,
+        "y": 3388,
+        "z": 0,
+        "npc": "npc/giant-rat"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. Two giant rats live here (3291,3388 and a level 6 one at 3293,3382); Lumbridge Swamp, on the way to the big frogs, has about twenty more around 3202,3189.",
+      "expect": {
+        "has": [
+          {
+            "item": "Giant rat bone",
+            "id": 7824
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-goblin",
+      "text": "Kill the goblin east of the Varrock south-east mine, west of the Digsite, until one drops a goblin skull, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Goblin skull",
+            "id": 7812
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7813
+          },
+          {
+            "item": "Goblin skull",
+            "id": 7814
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-goblinbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Goblin",
+        "x": 3311,
+        "y": 3375,
+        "z": 0,
+        "npc": "npc/goblin-101"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. One goblin lives here and another at 3259,3338 by the rams; many more are east of the River Lum by Lumbridge (3247,3245).",
+      "expect": {
+        "has": [
+          {
+            "item": "Goblin skull",
+            "id": 7812
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-black-bear",
+      "text": "Kill the black bear south-east of Varrock, among the unicorns by the south-east mine, until it drops bear ribs, and pick them up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Bear ribs",
+            "id": 7815
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7816
+          },
+          {
+            "item": "Bear ribs",
+            "id": 7817
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-bearbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Black bear",
+        "x": 3289,
+        "y": 3353,
+        "z": 0,
+        "npc": "npc/black-bear"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. There is one black bear here (level 19); kill the unicorns beside it while it respawns.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bear ribs",
+            "id": 7815
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-unicorn",
+      "text": "Kill the unicorns south-east of Varrock, by the south-east mine, until one drops a unicorn bone, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Unicorn bone",
+            "id": 7821
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7822
+          },
+          {
+            "item": "Unicorn bone",
+            "id": 7823
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-unicornbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Unicorn",
+        "x": 3289,
+        "y": 3349,
+        "z": 0,
+        "npc": "npc/unicorn"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. Three unicorns graze here (3289,3349, 3286,3345, 3294,3344).",
+      "expect": {
+        "has": [
+          {
+            "item": "Unicorn bone",
+            "id": 7821
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-ram",
+      "text": "Kill the rams south of Varrock, east of the Champions' Guild, until one drops a ram skull, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Ram skull",
+            "id": 7818
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7819
+          },
+          {
+            "item": "Ram skull",
+            "id": 7820
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-rambonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Ram",
+        "x": 3248,
+        "y": 3351,
+        "z": 0,
+        "npc": "npc/ram"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. Three rams graze here (3234,3345 to 3260,3349); four more are in the sheep pen north-west of Lumbridge (3199,3270).",
+      "expect": {
+        "has": [
+          {
+            "item": "Ram skull",
+            "id": 7818
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-lantern",
+      "text": "Light the candle lantern (use a tinderbox on it): the swamp caves are dark, and only a lantern is safe from the swamp gas.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:ragandboneman-bigfrogbonesubmit": false
+        },
+        "lacks": [
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7909
+          },
+          {
+            "item": "Big frog leg",
+            "id": 7910
+          }
+        ],
+        "has": [
+          {
+            "item": "Candle lantern",
+            "id": 4529
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Candle lantern",
+              "id": 4531
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Candle lantern"
+      },
+      "items": [
+        {
+          "item": "Candle lantern",
+          "id": 4529
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "swamp-rope",
+      "text": "Tie the rope to the dark hole in Lumbridge Swamp (use it on the hole) so you can climb down into the caves.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7909
+          },
+          {
+            "item": "Big frog leg",
+            "id": 7910
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-bigfrogbonesubmit": false
+        },
+        "has": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      },
+      "target": {
+        "name": "Dark hole",
+        "x": 3169,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "lacks": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-big-frog",
+      "text": "Kill big frogs in the Lumbridge Swamp caves (use a rope on the dark hole east of the Lumbridge Swamp candle seller, 3169,3173, the first time, then Climb-down; carry a lit lantern, not a naked flame, because of the swamp gas) until one drops a big frog leg, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7909
+          },
+          {
+            "item": "Big frog leg",
+            "id": 7910
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-bigfrogbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Big frog",
+        "x": 3219,
+        "y": 9558,
+        "z": 0,
+        "npc": "npc/big-frog"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up.",
+      "route": [
+        {
+          "text": "If no rope hangs in the dark hole east of the Lumbridge Swamp candle seller yet, use a rope on it (once: it stays tied).",
+          "target": {
+            "loc": "loc/dark-hole-lumbridge-swamp",
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "any": [
+              {
+                "swamp_rope": true
+              },
+              {
+                "area": [
+                  3140,
+                  9530,
+                  3260,
+                  9600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go down the dark hole east of the Lumbridge Swamp candle seller: use a rope on it the first time, then Climb-down. Carry a lit lantern, not a naked flame.",
+          "target": {
+            "loc": "loc/dark-hole-lumbridge-swamp",
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3140,
+              9530,
+              3260,
+              9600,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Big frog leg",
+            "id": 7908
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-monkey",
+      "text": "Kill monkeys on Karamja, west of Musa Point (Talk-to Captain Tobias in Port Sarim for the 30-coin boat), until one drops a monkey paw, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Monkey paw",
+            "id": 7854
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7855
+          },
+          {
+            "item": "Monkey paw",
+            "id": 7856
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-monkeybonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Monkey",
+        "x": 2883,
+        "y": 3147,
+        "z": 0,
+        "npc": "npc/monkey"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up. Two more monkeys are just west, at 2867,3163 and 2856,3144, on the way to the volcano.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3140,
+                    9530,
+                    3260,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take the boat to Karamja: Talk-to Captain Tobias on the Port Sarim docks (Seaman Lorris and Seaman Thresnor beside him sail too) and answer \"Yes, please.\"; the trip costs 30 coins. Their Pay-fare option works only after Pirate's Treasure.",
+          "target": {
+            "npc": "npc/captain-tobias",
+            "name": "Captain Tobias",
+            "x": 3027,
+            "y": 3217,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes, please."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2740,
+                  2880,
+                  2970,
+                  3185,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3185,
+                  2910,
+                  3215,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3215,
+                  2805,
+                  3240,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2950,
+                  3136,
+                  2966,
+                  3146,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "The boat leaves you on its deck at Musa Point: cross the gangplank to the shore.",
+          "target": {
+            "loc": "loc/gangplank",
+            "name": "Gangplank",
+            "x": 2956,
+            "y": 3144,
+            "z": 1
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2740,
+                  2880,
+                  2970,
+                  3185,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3185,
+                  2910,
+                  3215,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3215,
+                  2805,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Monkey paw",
+            "id": 7854
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone-giant-bat",
+      "text": "Kill giant bats in the Karamja Volcano dungeon, just below the volcano's rope at Musa Point (skeletons there attack too) until one drops a giant bat wing, and pick it up.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Giant bat wing",
+            "id": 7827
+          },
+          {
+            "item": "Bone in vinegar",
+            "id": 7828
+          },
+          {
+            "item": "Giant bat wing",
+            "id": 7829
+          }
+        ],
+        "attribute": {
+          "quest:ragandboneman-giantbatbonesubmit": false
+        }
+      },
+      "target": {
+        "name": "Giant bat",
+        "x": 2862,
+        "y": 9569,
+        "z": 0,
+        "npc": "npc/giant-bat"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Each kill has a 1 in 4 chance to drop it while the quest is running; it falls to the ground with the other drops, so pick it up.",
+      "route": [
+        {
+          "text": "Climb the rope out of the Lumbridge Swamp caves.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 3169,
+            "y": 9572,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3140,
+                9530,
+                3260,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take the boat to Karamja: Talk-to Captain Tobias on the Port Sarim docks (Seaman Lorris and Seaman Thresnor beside him sail too) and answer \"Yes, please.\"; the trip costs 30 coins. Their Pay-fare option works only after Pirate's Treasure.",
+          "target": {
+            "npc": "npc/captain-tobias",
+            "name": "Captain Tobias",
+            "x": 3027,
+            "y": 3217,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes, please."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2740,
+                  2880,
+                  2970,
+                  3185,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3185,
+                  2910,
+                  3215,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3215,
+                  2805,
+                  3240,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2950,
+                  3136,
+                  2966,
+                  3146,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "The boat leaves you on its deck at Musa Point: cross the gangplank to the shore.",
+          "target": {
+            "loc": "loc/gangplank",
+            "name": "Gangplank",
+            "x": 2956,
+            "y": 3144,
+            "z": 1
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2740,
+                  2880,
+                  2970,
+                  3185,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3185,
+                  2910,
+                  3215,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  3215,
+                  2805,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the rocks in the Karamja Volcano at Musa Point into the dungeon.",
+          "target": {
+            "loc": "loc/rocks-climb-down",
+            "name": "Rocks",
+            "x": 2856,
+            "y": 3168,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2820,
+              9545,
+              2880,
+              9600,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Giant bat wing",
+            "id": 7827
+          }
+        ]
+      }
+    },
+    {
+      "id": "vinegar",
+      "text": "Buy jugs of vinegar from Fortunato in Draynor Village market (Trade, 1 coin each; one per bone still to clean). Drop each empty jug after pouring: the inventory is tight with eight bones and logs.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Jug of vinegar",
+            "id": 7810
+          },
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          }
+        ]
+      },
+      "target": {
+        "name": "Fortunato",
+        "x": 3085,
+        "y": 3251,
+        "z": 0,
+        "npc": "npc/fortunato"
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2820,
+                9545,
+                2880,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pots",
+      "text": "Buy an empty pot from the Varrock general store (Trade). One is enough: it comes back after each boil.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Empty pot",
+            "id": 1931
+          },
+          {
+            "item": "Pot of vinegar",
+            "id": 7811
+          }
+        ]
+      },
+      "target": {
+        "name": "Shopkeeper",
+        "x": 3216,
+        "y": 3414,
+        "z": 0,
+        "npc": "npc/shopkeeper"
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "route": [
+        {
+          "text": "Climb the rope out of the Karamja Volcano dungeon.",
+          "target": {
+            "loc": "loc/climbing-rope",
+            "name": "Climbing rope",
+            "x": 2856,
+            "y": 9569,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2820,
+                9545,
+                2880,
+                9600,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on Karamja, take the boat back to Port Sarim: Talk-to the customs officer on the Musa Point jetty and answer \"Can I journey on this ship?\", \"Search away, I have nothing to hide.\" and \"Ok.\"; 30 coins.",
+          "target": {
+            "npc": "npc/customs-officer",
+            "name": "Customs officer",
+            "x": 2953,
+            "y": 3149,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can I journey on this ship?",
+            "Search away, I have nothing to hide.",
+            "Ok."
+          ],
+          "items": [
+            {
+              "item": "Coins",
+              "id": 995,
+              "count": 30
+            }
+          ],
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2820,
+                    9545,
+                    2880,
+                    9600,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    2880,
+                    2970,
+                    3185,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3185,
+                    2910,
+                    3215,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2740,
+                    3215,
+                    2805,
+                    3240,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2950,
+                    3136,
+                    2966,
+                    3146,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Jug of vinegar",
+            "id": 7810
+          },
+          {
+            "item": "Empty pot",
+            "id": 1931
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

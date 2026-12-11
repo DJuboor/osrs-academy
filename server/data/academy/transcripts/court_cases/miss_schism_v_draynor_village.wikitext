@@ -1,0 +1,508 @@
+{{Dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Miss Schism|Morgan|Bank guard}}
+
+==Court Documents==
+===Court summons===
+{{Transcript|Court summons (Miss Schism v. Draynor Village)}}
+
+===Case report 1===
+{{Transcript|Case report 1 (Miss Schism v. Draynor Village)}}
+
+===Case report 2===
+{{Transcript|Case report 2 (Miss Schism v. Draynor Village)}}
+
+===Case report 3===
+{{Transcript|Case report 3 (Miss Schism v. Draynor Village)}}
+
+==Pre-Trial==
+===Starting the case===
+* {{tact|gotop|Transcript:Court Cases|Case start}}
+
+====Searching the File cabinet====
+* {{tact|gotop|Transcript:Court Cases|Searching the filing cabinet}}
+* {{tact|Case reports 1, 2, and 3 are placed in your inventory}}
+
+===Talking to Miss Schism===
+* {{tcond|If prosecuting:}}
+** '''Player:''' I'm investigating you on charges of slander. It looks like your gossiping days are nearing an end!
+** '''Miss Schism:''' How dare you! I'll have you know that I just like collecting information on other people. That's all.
+* {{tcond|If defending:}}
+** '''Player:''' Sorry to bother you, but I've got some bad news. I'm investigating you on charges of slander and I need to ask some questions.
+** '''Miss Schism:''' Well, it's all preposterous, but I have nothing to hide. Ask away, my dear.
+*** {{tselect|Ask about:}}
+**** {{topt|What have you said that could be considered slanderous?}}
+***** '''Player:''' What have you said that could be considered slanderous?
+***** '''Miss Schism:''' Nothing at all! I would never say a bad word against anyone who didn't deserve it. I enjoy talking to others and bringing everyone up-to-date with local events.
+***** {{tact|previous}}
+**** {{topt|What do you know about the bank robbery?}}
+***** '''Player:''' What do you know about the bank robbery?
+***** '''Miss Schism:''' My dear, the things I could tell you! First, did you know that the Wise Old Man did it? I couldn't believe it at first. Honestly, I don't understand why I'm in jail for telling the truth and he's not! I didn't rob a bank!
+***** '''Player:''' You're in jail because you interfered with an ongoing investigation by spreading gossip and being nosy. What if they can't convict him because of your interfering?
+***** '''Miss Schism:''' Well, if they'd done their job properly, I wouldn't have had to investigate at all. I mean, really, it's a clear-cut case.
+***** '''Player:''' So you admit to 'investigating' the case on your own? What did you do?
+***** '''Miss Schism:''' I watched the security recording. A guard was happy to show it to me, after I gave him some stew. Then, when the old man was out of his house, I decided to have a look around. He has so many expensive things now, but he was poor before the bank robbery!
+***** '''Player:''' You went in his house? That's breaking and entering!
+***** '''Miss Schism:''' It was for the good of the community! We don't need riff-raff like him living there.
+***** {{tact|previous}}
+**** {{topt|Why do you sit outside all day?}}
+***** '''Player:''' Why do you sit outside on a stool all day?
+***** '''Miss Schism:''' It's not because it's comfortable, I can tell you that, my dear. The farmer's market brings so many thieves and pickpockets to the village, so I like to keep an eye out. It also gives me the chance to gather donations for a fund I have been working on; we plan to restore Draynor Manor to former glories, don't you know?
+***** '''Player:''' So, you care very deeply for your community's safety and the upkeep of historic monuments.
+***** '''Miss Schism:''' Well of course, dear. We can't let Draynor go to rack-and-ruin like Rimmington, can we dear?
+***** {{tact|previous}}
+**** {{topt|I don't have any more questions.}}
+***** '''Player:''' I don't have any more questions.
+***** {{Tact|end}}
+
+===Talking to bank guard===
+* '''Bank guard:''' Yes?
+** {{tselect|What would you like to say?}}
+*** {{topt|I need to speak to you about Miss Schism's court case.}}
+**** '''Player:''' Hello. I'm investigating charges against Miss Schism for slander. Could I ask you a few questions?
+**** '''Bank guard:''' That nosey-parker? She doesn't just spread lies, she interfered with ongoing investigations.
+***** {{tselect|Ask about:}}
+****** {{topt|How has she interfered with your investigation?}}
+******* '''Player:''' How has she interfered with your investigation?
+******* '''Bank guard:''' She went snooping around the old man's house, for starters. We had the joint staked out for months, waiting for his next move, and she strolls in and tampers with the evidence! That's not all, either: she's been telling everyone that the old man robbed the bank, and has been slandering our abilities as policemen and women. You can't perform an undercover investigation if the town gossip is telling everyone about it.
+******* {{tact|previous}}
+****** {{topt|What slanderous things has Miss Schism said?}}
+******* '''Player:''' What slanderous things has Miss Schism said?
+******* '''Bank guard:''' What hasn't she said, and who hasn't she annoyed? She's taken a pop at the farmers of the town - the same farmers who bring so much tourism and trade to the village - and she's been chinwagging about the Wise Old Man, a suspect in a recent bank robbery. We can't be covert in investigating him if she's forever telling people that he's the focus of our investigation!
+******* {{tact|previous}}
+****** {{topt|What do you know about Miss Schism?}}
+******* '''Player:''' What do you know about Miss Schism?
+******* '''Bank guard:''' You know what? She's only become a nuisance very recently. She genuinely cares about the village, working for the Draynor Manor Restoration Fund, and she's just started a community watch program. For all of her irritating quirks, she really wants Draynor to be the best place to live.
+******* {{tact|previous}}
+****** {{topt|I don't have any more questions.}}
+******* '''Player:''' I don't have any more questions.
+******* {{Tact|end}}
+*** {{topt|The robber in the recording looked familiar.}}
+**** ''(Non-relevant dialogue)''
+*** {{topt|Can I see that recording again, please?}}
+**** ''(Non-relevant dialogue)''
+*** {{topt|Sorry, I don't want anything.}}
+**** ''(Non-relevant dialogue)''
+
+===Talking to Morgan===
+* '''Player:''' Hi, I'm investigating allegation against Miss Schism for saying slanderous things against several individuals. I'd like to ask you a few questions.
+* '''Morgan:''' I don't like speaking badly of any one, but I will try to answer as best as I can.
+** {{tselect|Ask about:}}
+*** {{topt|What slanderous things has Miss Schism said?}}
+**** '''Player:''' What slanderous things has Miss Schism said?
+**** '''Morgan:''' I hardly ever hear from her directly; I get the feeling that she's taken a dislike to me and my wife. When we first moved here, she was the first in line to greet us, and brought a casserole over for us to eat. But you could see her eyes glancing at our possessions, and she was already making snap judgments. Lo and behold, the next day, we heard gossip that some poor, untidy folk had moved into Draynor and they were full of foreign ideas.
+**** '''Player:''' Foreign ideas?
+**** '''Morgan:''' I mentioned to Miss Schism that someone should get a vampyre slayer to kill Count Draynor, but she branded the idea as 'outlandish'. Still, it worked, and we're vampyre-free!
+**** {{tact|previous}}
+*** {{topt|What do you know about Miss Schism?}}
+**** '''Player:''' What do you know about Miss Schism?
+**** '''Morgan:''' Not very much. Ever since we moved here, she's kept her distance because we're not 'local'. Happily, she's the exception, as the rest of the village is very friendly.
+**** {{tact|previous}}
+*** {{topt|What do you know about the bank robbery?}}
+**** '''Player:''' What do you know about the bank robbery?
+**** '''Morgan:''' Not very much, as it happened before we moved here. It sounds like a tragedy: some people were killed and their bodies were robbed. I hear rumours that the Wise Old Man did it, but I don't believe them: he's been nothing but kind to us since we moved here, and the gossip has the whiff of Miss Schism about it.
+**** {{tact|previous}}
+*** {{topt|I don't have any more questions.}}
+**** '''Player:''' I don't have any more questions.
+**** {{Tact|end}}
+
+===Enter the court room===
+* {{tact|gotop|Transcript:Court Cases|Entering the court room}}
+
+==Trial==
+===Commencement===
+* {{tact|gotop|Transcript:Court Cases|Trial commencement}}
+
+===Opening statement===
+* {{tcond|If prosecuting:}}
+** '''Player:''' Members of the Jury, I am going to present you with evidence that decisively proves that Miss Schism spread slanderous rumours and interfered with an ongoing investigation.
+** {{tact|below3|Evidences|Your Honour, I'd like to present evidence.}}
+
+* {{tcond|If defending:}}
+** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** {{tact|gotop|Transcript:Court Cases|Asking the judge for advice}}
+** {{topt|Your Honour, I'd like to present evidence. {{Anchor|Evidences}}}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+**** {{tselect|What evidence do you want to present?}}
+***** {{topt|Fingerprint.}}
+****** {{tact|below3|Fingerprint|Presenting evidence: Fingerprint}}
+***** {{topt|Leaflet.}}
+****** {{tact|below3|Leaflet|Presenting evidence: Leaflet}}
+***** {{topt|None. I want to move on to witnesses.}}
+****** {{tact|below}}
+** {{topt|Your Honour, I'd like to call a witness. {{Anchor|Witnesses}}}}
+*** '''Player:''' Your Honour, I'd like to call a witness.
+*** {{tcond|If the player did not interview anyone prior to the trial:}}
+**** '''Judge:''' You haven't interviewed anyone. That's going to make it hard for you to ask them pertinent questions, don't you think?
+*** {{tcond|Otherwise:}}
+**** {{tselect|Choose your witness:}}
+***** {{topt|Miss Schism.}}
+****** '''Player:''' The [Prosecution/Defence] calls Miss Schism.
+****** {{qact|Miss Schism is called to the stand}}
+****** {{tact|below3|Miss Schism|Cross-examination: Miss Schism}}
+***** {{topt|Bank guard.}}
+****** '''Player:''' The [Prosecution/Defence] calls the bank guard.
+****** {{qact|The bank guard is called to the stand}}
+****** {{tact|below3|Bank guard|Cross-examination: Bank guard}}
+***** {{topt|Morgan.}}
+****** '''Player:''' The [Prosecution/Defence] calls Morgan.
+****** {{qact|Morgan is called to the stand}}
+****** {{tact|below3|Morgan|Cross-examination: Morgan}}
+***** {{topt|No one at this time. I would like to return to evidence.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to present physical evidence.
+****** {{tact|above3|Evidences|Your Honour, I'd like to present evidence.}}
+***** {{topt|No one at this time. I would like to finish and summarise my case.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+****** {{tact|goto|Summary}}
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to finish by summarising my case to the Jury.
+*** {{tact|goto|Summary}}
+
+===Presenting evidence===
+====Fingerprint====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found in the Wise Old Man's house.
+** {{tcond|If the player didn't find the matching fingerprint:}}
+*** '''Player:''' You'll, uh, see a fingerprint. It could be a maze for fleas.
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+** {{tcond|If the player found the matching fingerprint:}}
+*** '''Player:''' This fingerprint was found in the Wise Old Man's house, a location involved in an ongoing investigation. Miss Schism's fingerprint had no reason to be there, beyond her decision to investigate the scene for herself, thus contaminating it!
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury agrees with your argument.|shadow=no}}
+** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found in the Wise Old Man's house.
+** {{tcond|If the player didn't find the matching fingerprint:}}
+*** '''Player:''' You'll, uh, see a fingerprint. It could also be a maze for fleas.
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+** {{tact|gotoa|What evidence do you want to present?}}
+** {{tcond|If the player found the matching fingerprint:}}
+*** '''Player:''' The fingerprint may well have been found in the Wise Old Man's house, but I could list off a number of reasons for why it's in there. For one, she's an active member of the community, and could have been in his house to iscuss one.
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury agrees with your argument.|shadow=no}}
+** {{tact|gotoa|What evidence do you want to present?}}
+====Leaflet====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: A leaflet.
+** {{tact|The Prosecution presents the leaflet as evidence.}}
+** {{tselect|Select an option}}
+*** {{topt|It's a really boring leaflet.}}
+**** '''Player:''' This leaflet was found on Miss Schism when she was arrested. It's incredibly boring, and about saving some old house that virtually no one cares about.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This leaflet is in support of a pointless cause.}}
+**** '''Player:''' This leaflet was found on Miss Schism when she was arrested. It's yet another busy-body cause, making hard-working citizens feel guilty that they aren't doing enough for their community.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the leaflet before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This leaflet is for a worthwhile charity.}}
+**** '''Player:''' This leaflet was found on Miss Schism when she was arrested. It's for a worthwhile charity that she runs, but the people of Draynor Village surely can't afford to contribute to it.
+**** {{tcond|If the Jury didn't agree with the player's argument about the leaflet before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #2: A leaflet.
+** {{tselect|Select an option}}
+*** {{topt|It's a well-written leaflet.}}
+**** '''Player:''' This leaflet is really professional and well-written. It's convinced me to give as much as I can to the charity.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This leaflet is in support of a pointless cause.}}
+**** '''Player:''' Unfortunately, this is yet another of Miss Schism's leaflets. The leaflets may seem worthless and a nuisance, but we need people like her to champion causes that we wouldn't otherwise hear about.
+**** {{tcond|If the Jury didn't agree with the player's argument about the leaflet before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This leaflet is for a worthwhile charity.}}
+**** '''Player:''' This leaflet was found on Miss Schism when she was arrested. It's for a worthwhile charity that she is involved in heavily: trying to save Draynor Manor for future generations. You cannot dispute that she has the community's best interests at heart.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the leaflet before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+
+===Cross-examination===
+====Miss Schism====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|Have you said anything that could be considered slanderous?}}
+**** '''Player:'''  Have you said anything that could be considered slanderous?
+**** '''Miss Schism:''' I most certainly have not, my dear! I'd never say a bad word against anyone, unless they deserved it. I enjoy talking to others, giving them local news and making everyone feel that they are part of one big, happy, well-behaved family!
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about the bank robbery?}}
+**** '''Player:''' What do you know about the bank robbery?
+**** '''Miss Schism:''' I know absolutely everything my dear, because I had the dedication to search the crime scene properly and o a better job than the guards have. To thing I am in here when the bank robber, the Wise Old Man, is still out there.
+**** '''Player:''' You're in jail because you interfered with the investigation by being nosey and spreading gossip. What if they can't convict him because you interfered?
+**** '''Miss Schism:''' They'd be a long way from convicting the suspect if I didn't get involved, trust me. They were a shambles.
+**** '''Player:''' So, do you admit to 'investigating' the case on your own? What did you do?
+**** '''Miss Schism:''' The guard was happy to show the recording of the robbery to me, after I gave him some stew. Then, when the old man was out of this house, I had a look about. He's rolling in money now, but he was poor before.
+**** '''Player:''' You went in his house? That's Breaking and Entering!
+**** '''Miss Schism:''' You mean, that's Being a Good Citizen! Draynor Village would be riddled with crime without me.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Miss Schism before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why do you sit outside all day?}}
+**** '''Player:''' Why do you sit outside on a stool all day?
+**** '''Miss Schism:''' The farmer's market has brought so many thieves to Draynor, and I'm the only one taking notes and bringing people to the police's attention. Not that they do much about it. I've even started a neighbourhood watch program, though I'm the only member at the moment. It's an opportunity to ask passers-by if they'd like to donate to the Draynor Manor Restoration Fund. I'm one of its leaders and I do what I can to get donations.
+**** '''Player:''' So, you blackmail people into giving you cash for your 'projects'?
+**** '''Miss Schism:''' Of course not, dear. Everyone should contribute to their community, but I certainly can't force them.
+**** {{tcond|If the Jury didn't agree with the player's argument about Miss Schism before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|Have you said anything that could be considered slanderous?}}
+**** '''Player:''' Have you said anything that could be considered slanderous?
+**** '''Miss Schism:''' Nothing at all! I make sure that everything I say is truthful and the opinions of the common man. I don't think it's a crime to enjoy telling people local village news; in fact, I think it make me better at it.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about the bank robbery?}}
+**** '''Player:''' What do you know about the bank robbery?
+**** '''Miss Schism:''' I know just about everything, my dear. My investigations led me to the truth: that the old man is the bank robber. Why we can't get him behind bars is beyond me.
+**** '''Player:''' You believe you helped with the case?
+**** '''Miss Schism:''' Of course, my dear! My investigations led to dozens of new leads and the uncovering of some important evidence.
+**** '''Player:''' You admit to 'investigating' the case on your own. What did you do?
+**** '''Miss Schism:''' I watched the security recording, as a guard was happy to exchange a look for some stew. Then, when the old man was out of the house, I has a look around. He has a few things that he couldn't afford before the robbery!
+**** '''Player:''' You went in his house? I'm not sure you can do that, Miss Schism.
+**** '''Miss Schism:''' How else could I prove that he was the bank robber?
+**** {{tcond|If the Jury didn't agree with the player's argument about Miss Schism before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why do you sit outside all day?}}
+**** '''Player:''' Why do you sit outside on a stool all day?
+**** '''Miss Schism:''' Somebody has to! Everyone else turns a blind eye to the thieving and pickpocketing, as if Draynor should be the home for bandits and highwaymen. I'm not going to let Draynor Village become Ardougne Market.
+**** '''Player:''' So, you care very deeply for your community's safety.
+**** '''Miss Schism:''' Of course, my dear.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Miss Schism before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+
+====Bank guard====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|How has Miss Schism interfered with your investigation?}}
+**** '''Player:''' How has Miss Schism interfered with your investigation?
+**** '''Bank guard:''' She's broken every basic rule of policing. She's contaminated a crime scene, revealed the identity of a suspect and committted crimes in the pursuit of justice. Honestly, she's done more damage than good.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What slanderous things has Miss Schism said?}}
+**** '''Player:''' What slanderous things has Miss Schism said?
+**** '''Bank Guard:''' Away from the case, Miss Schism has been pretty vocal about the farmers' market. She believes it attracts thieves, and that farmers should keep their valuables in their homes, not their pockets. You know about her and the Wise Old Man: she's forever telling everyone that he's the focus of our investigation, which isn't my definition of 'covert'.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about Miss Schism?}}
+**** '''Player:''' What do you know about Miss Schism?
+**** '''Bank Guard:''' She's been here as long as I remember, so she's part of the furniture. I'll admit that, if you ignore the comments, the contempt of court and all that, she has the community's best interests at heart.
+**** {{tcond|If the Jury didn't agree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|How has Miss Schism interfered with your investigation?}}
+**** '''Player:''' How has Miss Schism interfered with your investigation?
+**** '''Bank guard:''' She's been snooping around the old man's house, which is impressive as we've had the place staked-out for months, and nobody noticed her walking in! Then she tells everyone about her opinion on the case and what she's found out. How can you run a covert investigation if someone is shouting about it from the rooftops?
+**** {{tcond|If the Jury didn't agree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What slanderous things has Miss Schism said?}}
+**** '''Player:''' What slanderous things has Miss Schism said?
+**** '''Bank guard:''' The farmers attract thieves, foreigners are bringing their strange ideas to Draynor, the guard aren't doing their job properly, the Wise Old Man is a criminal: everything she says borders on slander.
+**** {{tcond|If the Jury didn't agree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about Miss Schism?}}
+**** '''Player:''' What do you know about Miss Schism?
+**** '''Bank guard:''' She's been here all her life, as far as I can tell. If you ignore the slander and the interference, she's a good-natured lady who is determined to make Draynor Village safe and civilised. She's set up a neighbourhood watch and she collects for several charities. Not bad, that.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the bank guard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+
+====Morgan====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|What slanderous things has Miss Schism said?}}
+**** '''Player:''' What slanderous things has Miss Schism said?
+**** '''Morgan:''' That's the problem with Miss Schism: you tend to hear her slanderous comments from other people. She's spread gossip about us being 'Rimmington riff-raff' and having 'foreign ideas', all after she came over to our house with a hot casserole. She must have nosed about our house.
+**** '''Player:''' She said you had foreign ideas?
+**** '''Morgan:''' It's because of Count Draynor. I found it remarkable that Draynor Village hadn't staked him, and I recommended that we got an adventurer to do it for us. She called it an 'outlandish' idea, and that was about the last time we talked to her. Still, it worked! I haven had a chance to say 'I told you so', though.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Morgan before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about Miss Schism?}}
+**** '''Player:'''  What do you know about Miss Schism?
+**** '''Morgan:''' Not very much. Ever since we moved here, she's kept her distance from us, because we're not from around here originally. The rest of the village is very friendly.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about the bank robbery?}}
+**** '''Player:''' What do you know about the bank robbery?
+**** '''Morgan:''' It happened before we got here, so I only know what other people are saying: some people were killed and then their bodies were robbed. There were rumours that the Wise Old Man did it, but I didn't believe that. He's been nothing but kind to us since we moved here, lending me books numerous times.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|What slanderous things has Miss Schism said?}}
+**** '''Player:''' What slanderous things has Miss Schism said?
+**** '''Morgan:''' Considering Miss Schism has only ever been to our house once before, she has still made up her mind that we are 'Rimmington riff-raff' with 'foreign ideas'. It's hard to figure where she has got those ideas from: we're from Varrock and we've barely said two sentences to her.
+**** '''Player:''' She said that you had foreign ideas?
+**** '''Morgan:''' We wanted to hire a vampyre slayer to get rid of Count Draynor, but Miss Schism didn't like the idea because it was 'outlandish'. Last time I looked, there was no vampyre about. I'd say we were right.
+**** {{tcond|If the Jury didn't agree with the player's argument about Morgan before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about Miss Schism?}}
+**** '''Player:''' What do you know about Miss Schism?
+**** '''Morgan:''' You probably know more than I do. She's a bit of a busybody, isn't she? She set up the neighbourhood watch and is often asking for money for neighbourhood watch schemes.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you know about the bank robbery?}}
+**** '''Player:''' What do you know about the bank robbery?
+**** '''Morgan:''' Not much at all, and it's hard to unravel the truth from what might be lies. Someone killed a few people in there, didn't they? Then they took cash from their bodies. There's a rumour circulating that it might have been the Wise Old Man, but I take that with a pinch of garlic. He's lent us books and a cup of sugar, and seems a very nice man.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think of your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{Tact|end}}
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending:}}
+** '''Player:''' Could you state your case for me?
+** '''Prosecutor:''' Sure. Would you like a summary or the full case?
+** {{tselect|Select an option}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_2|The defence's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case|The defence's case: Full case}}
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure. Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_3|The defence's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case_2|The defence's case: Full case}}
+
+===All evidence presented===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence:}}
+** '''Player:''' I have presented all my physical evidence, Your Honour.
+** {{tact|above3|Witnesses|Your Honour, I'd like to call a witness.}}
+
+===All evidence presented and witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence and each witness:}}
+** '''Judge:''' I think that is enough. It's time for you to summarise your case to the Jury.
+** {{tact|goto|Summary}}
+
+===Summary===
+* Which member of the Jury would you like to try to appeal to?
+* {{qact|Opens Jury selection interface.}}
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player made enough correct choices in their argumentation:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant spread vicious rumours and interfered with an investigation. She is blinded by the belief that no-one can do a job better than she can, which has caused inestimable damage to an ongoing case. What if, next time, she decides your house needs 'investigating'? We need to put her in her place, and law dictates that the place is jail!
+** {{tcond|If the player did not make enough correct choices in their argumentation:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, Miss Schism puts people off their thieving while watching from her stool. She must be stopped! Normal people aren't likely to be bothered by her, but she really is quite annoying. Putting her in jail would teach her a lesson.
+** '''Judge:''' Very well. Now, the Defence may present their case.
+** {{tact|below3|Full case_2|The defence's case: Full case}}
+* {{tcond|If defending:}}
+** {{tcond|If the player made enough correct choices in their argumentation:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes. She is a concerned citizen looking out for her community and local traders. She should be applauded for her efforts, not thrown in jail!
+** {{tcond|If the player did not make enough correct choices in their argumentation:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have tried very hard to demonstrate the Defendant is innocent. Miss Schism means well. She's annoying, but it's not something to be sent to jail for.
+** {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+===The prosecution's case===
+* {{tcond|Only if defending:}}
+====Summary====
+* '''Prosecutor:''' My case rests on these points: Miss Schism's fingerprint was found in the Wise Old Man's house, proving she was snooping. I called Miss Schism to the stand and she admitted to illegally entering a crime scene, claiming it was for the good of the community. I then called the bank guard. He stated that Miss Schism is a blabbermouth and revealed to anyone passing that the Wise Old Man was being investigated, compromising the investigation.
+====Full case====
+* '''Prosecutor:''' Members of the Jury, I am going to present evidence that decisively proves that Miss Schism spread slanderous rumours and interfered with a criminal investigation. First, I would like to present a fingerprint found at the crime scene in Draynor Village. They belong to the suspect, Miss Schism, and it is believed that she went into the Wise Old Man's house to investigate herself, thus contaminating any further investigations. The Prosecution calls Miss Schism.
+* {{qact|Miss Schism is called to the stand.}}
+* '''Prosecutor:''' What were you doing in the Wise Old Man's house?
+* '''Miss Schism:''' It seemed to me that it was a clear-cut case, my dear, but they were taking so long to investigate it! I thought I'd go in and help. I've got an eye for detail, and might see something they missed.
+* '''Prosecutor:''' So, you admit to 'investigating' the case on your own? What did you do?
+* '''Miss Schism:''' Well, I watched the security recording. A bank guard was happy to show it to me, after I made him some stew. Then, when the old man was out of the house, I decided to have a look around. He has so many expensive things now, but he was poor before the bank robbery!
+* '''Prosecutor:''' So you freely admit that you illegally entered a crime scene?
+* '''Miss Schism:''' It was for the good of the community! We don't need riff-raff like him living here.
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Prosecutor''' The Prosecution calls the bank guard.
+* {{qact|Miss Schism leaves the stand. The bank guard is called to the stand.}}
+* '''Prosecutor:''' What slanderous things has Miss Schism said?
+* '''Bank guard:''' What hasn't she said? She's accused the farmers of attracting thieves and murdered. She's moaned about new people moving into town, and how they aren't invested in the community. Her favourite subject, though, is the Wise Old Man. How can we covertly investigate him if she's telling everyone that he's the focus of our investigation?
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Prosecutor:''' Ladies and gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant compromised an investigation by contaminating a crime scene and spreading rumours about the suspect.
+* {{tact|The bank guard leaves the stand.}}
+* '''Prosecutor:''' While this woman roams freely, doing whatever she wants, we run the risk of letting criminals go free, and persecuting people that she feels are criminals.
+* {{tact|end}}
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+====Summary====
+* '''Defender:''' My case rests on these points: The fingerprint found in the Wise Old Man's house, belonging to my client, could have been there for several perfectly legal reasons. Like handing out the leaflet, found on her at the time of arrest, asking for money to restore Draynor Manor to it's former glory. She's a caring citizen. I called Miss Schism to the stand and asked why she sits outside on a stool all day. She responded that she likes to keep an eye on things and started a neighbourhood watch program. She takes good care of her community. I then called the bank guard. He stated that Miss Schism has been very kind to them by bringing them stew or cookies to help them pass the time.
+====Full case====
+* '''Defender:''' Members of the Jury, I am going to present you with evidence that decisively proves Miss Schism is innocent. The Prosecution has kindly pointed out that the fingerprint was found in the Wise Old Man's house; what they don't prove is why they were there. I can think of any number of reasons - popping over for a cup of tea, asking for contributions to her charities - and almost none of them are illegal or suspicious. I would like to direct your attention to the leaflet found on Miss Schism when arrested. It is for a charity that is trying to restore Draynor Manor to its former glory. Miss Schism is a member of the board, and works tirelessly to promote this good cause. This leaflet is a testimony to her good character. The Defence calls Miss Schism.
+* {{qact|Miss Schism is called to the stand.}}
+* '''Defender:''' Why do you sit outside on a stool all day?
+* '''Miss Schism:''' Well my dear, it started when they opened the farmers' market. Thieves and murderers started coming to our lovely village, pilfering from the farmers pockets and stalls. I decided to take a stand and keep an eye on things. I've started an neighborhood watch program, although I'm the only member at the moment. It's also a good opportunity to ask passers-by if they'd like to donate to the Dray nor Manor Restoration Fund. I'm, one of the leaders of the fund, and do all I can to get donations.
+* '''Defender:''' So, you care very deeply for your community's safety and the upkeep of historic monuments.
+* '''Miss Schism:''' Well, of course, my dear. You don't think I sit on a stool all day because it's comfortable, do you?
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Defender:''' The Defence calls the bank guard.
+* {{qact|Miss Schism leaves the stand. The bank guard is called to the stand.}}
+* '''Defender:''' What do you know about Miss Schism?
+* '''Bank Guard:''' I don't know much about her past, but Miss Schism's lived in Draynor Village all her life. She means well, with all her noseying around, and often brings the guards stew or cookies, as she knows how hard we work. There's the neighbourhood watch program too, which she's set up herself.
+* '''Defender:''' She's a good-natured woman with the well-being of Draynor Village at heart.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Defender:''' Ladies and Gentlemen of the Jury. Miss Schism is a good, upstanding citizen.
+* {{tact|The bank guard leaves the stand.}}
+* '''Defender:''' She takes an active role in her community; and should be applauded for her efforts to help, not be thrown in jail!
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

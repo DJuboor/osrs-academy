@@ -1,0 +1,78 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game's tables list. Slayer tasks are shorter than in 2009 (scaled by the world's task size dial), and tasks pay points scaled by the world's points dial (x{{World|slayer_points}} here); above x1 every finished task pays, from the very first. The points buy the [[Slayer rewards]], which save time across every other skill: the containers, the toolbelt and the superior monsters. So Slayer here is worth doing for its points as much as for its levels. The numbers on this page come from the engine's tables.}}
+'''Slayer''' is trained by killing the monsters a Slayer master assigns you. Each kill on your task pays Slayer experience equal to the monster's hitpoints (at this world's rate), on top of your combat experience. Finishing the task pays [[Slayer points]].
+
+== How Slayer works here ==
+* '''Getting a task''': right-click a master and choose '''Assignment''', or ask in conversation. A master gives you a task only if you meet their combat level (and Slayer level, for Sumona and Duradel). Each task is chosen from that master's list among the monsters your combat and Slayer levels allow, leaving out blocked tasks and the ones that need an unlock.
+* '''Task size''': the master's 2009 range, scaled by this world's task size dial, never under 5 kills.
+* '''Anywhere''': an [[Enchanted gem]], a [[Slayer helmet]] or a hood holding one has '''Check''' (task, kills left, master) and '''Get new task''' (a new task from the same master, wherever you are). If you still have a task, Get new task offers to cancel it for {{World|point_price|30}} points.
+* '''Back to your master''': '''Teleport > Task master''' on a slayer helmet or a hood holding one takes you to the master who gave your task, once every 10 minutes. The [[Eternal gem]] has the same teleport, and setting one into your helmet removes the cooldown.
+* '''Points''': with the points dial above x1, every finished task pays points, Turael's too; at x1 they follow 2009's rules (see [[Slayer points]]). Every 10th and 50th task in a row pays more. Cancelling or blocking a task doesn't reset your streak. You can hold at most 64,000.
+
+{| class="wikitable"
+! Master !! Where !! Needs !! Kills on this world !! Points per task here !! 10th / 50th
+|-
+| [[Turael]] || Burthorpe || combat 3 || {{World|task_size|15}}-{{World|task_size|50}} || {{World|master_points|0}} || {{World|master_points|0|1}} / {{World|master_points|0|2}}
+|-
+| [[Mazchna]] || Canifis || combat 20 || {{World|task_size|40}}-{{World|task_size|70}} || {{World|master_points|1}} || {{World|master_points|1|1}} / {{World|master_points|1|2}}
+|-
+| [[Vannaka]] || Edgeville Dungeon || combat 40 || {{World|task_size|60}}-{{World|task_size|120}} || {{World|master_points|2}} || {{World|master_points|2|1}} / {{World|master_points|2|2}}
+|-
+| [[Chaeldar]] || Zanaris ([[Lost City]]) || combat 70 || {{World|task_size|110}}-{{World|task_size|170}} || {{World|master_points|3}} || {{World|master_points|3|1}} / {{World|master_points|3|2}}
+|-
+| [[Sumona]] || Pollnivneach || combat 85, Slayer 35 || {{World|task_size|120}}-{{World|task_size|185}} || {{World|master_points|4}} || {{World|master_points|4|1}} / {{World|master_points|4|2}}
+|-
+| [[Duradel]] || Shilo Village, upstairs || combat 100, Slayer 50 || {{World|task_size|130}}-{{World|task_size|200}} || {{World|master_points|5}} || {{World|master_points|5|1}} / {{World|master_points|5|2}}
+|}
+Some tasks have their own kill range. Always take tasks from the highest master you can use: the points per task grow much faster than the task length.
+
+== Fastest route ==
+A kill on task pays Slayer experience equal to the monster's hitpoints at the world's rate, so 99 is a fixed amount of task monsters' hitpoints: 39,938 on Express, 13,034,431 on Normal<ref>Experience from 1 to 99 on each world's curve over the world's rate (25 on Express, 1 on Normal). Points per task are this world's: Turael 6 and Duradel 15 times the points dial (40 on Express); task sizes 2009's times the size dial (0.153 on Express), never under 5.</ref>.
+* '''Points on Express: Turael.''' Turael pays 240 points for a task of 5 to 8 kills, about 30 to 48 points a kill; Duradel pays 600 for 20 to 31, about 19 to 30 a kill. For the containers, the Toolbelt and Bigger and badder, spam Turael's tasks (every 10th in a row pays 1,200) and cancel a slow one for 30 points.
+* '''Experience: the strongest master you can use.''' Duradel's monsters have the most hitpoints a kill, and a [[Superior slayer monster|superior]] pays ten times its hitpoints; on Express, once you have Bigger and badder, every task whose monster has a superior brings at least one.
+* '''Normal''': points follow 2009's table (Turael and your first four tasks pay none), so start with Mazchna or Vannaka as soon as your combat allows.
+
+== Quests that unlock things for this skill ==
+* [[Lost City]]: Zanaris, and with it Chaeldar.
+* [[Haunted Mine]]: the Tarn's Lair teleport on the [[Ring of slaying]] and the [[Slayer helmet (ring)]].
+* [[Wolf Whistle]]: needed for the [[Charm collector]].
+* Wearing a [[Slayer helmet]] needs [[Smoking Kills]]. This world doesn't have the quest, so it counts as done once you meet its own requirements: [[The Restless Ghost]], [[Gertrude's Cat]], Crafting 25 and Slayer 35.
+
+== What to buy first ==
+Prices are in the [[Slayer rewards]] window. Unlocks cost the same on every world; cancel, block and the ring follow the points dial. Here a Duradel task pays {{World|master_points|5}} points.
+# '''Bigger and badder''' (150) as soon as you are on tasks that have a superior (crawling hands, cave crawlers, banshees and up; see [[Superior slayer monster]]). Each superior pays a task's worth of points and ten times its hitpoints in experience, and it is the only source of the [[Imbued heart]] and the [[Eternal gem]].
+# '''The container you'll use most''': the [[Bonecrusher]] (600) if you train Prayer, the [[Herb sack]] (600) for Herblore drops, the [[Rune pouch]] (600) if you fight with Magic. Upgrades cost 200-500 each. The [[Toolbelt]] (400) and the Slayer belt (300) take tools off your backpack.
+# '''Malevolent masquerade''' (400) once you have Crafting 55 and the parts: the [[Slayer helmet]] is the black mask's bonus and all the protective gear in one slot. Then set a [[Ring of slaying]] in it ({{World|point_price|75}} points a ring) for the [[Slayer helmet (ring)]].
+# '''Blocks''' ({{World|point_price|100}} each) for the tasks you dislike, as your quest points open block slots. Use '''Cancel''' ({{World|point_price|30}}) for one-off bad tasks.
+# The task unlocks (Seeing red 50, Basilocked 80, Actual vampyre slayer 80, Warped reality 60) only if you want those monsters: each adds a task to the masters' lists.
+
+== You at levels 1-20: Turael and Mazchna ==
+Start with [[Turael]] in Burthorpe, and switch to [[Mazchna]] in Canifis at combat 20 (Mazchna gives harder monsters, and at x1 pays points where Turael pays none). The Slayer monsters here are [[Crawling hand]]s (5) and [[Cave crawler]]s (10), then [[Banshee]]s (15, earmuffs) and [[Rock slug|rockslugs]] (20, finish them with a bag of salt). The Slayer Tower and the Fremennik Slayer Dungeon, which the ring of slaying teleports to, hold most of them.
+
+== You at levels 20-50: Vannaka ==
+From combat 40, take tasks from [[Vannaka]] in Edgeville Dungeon. New monsters: [[Cockatrice]] (25, a mirror shield), [[Pyrefiend]]s (30), [[Basilisk]]s (40, a mirror shield; only after Basilocked) and [[Infernal Mage|infernal mages]] (45). Buy Bigger and badder now: these tasks all have superiors.
+
+== You at levels 50-75: Chaeldar ==
+From combat 70, take tasks from [[Chaeldar]] in Zanaris. New monsters: [[Bloodveld]]s (50), [[Jelly|jellies]] (52), [[Turoth]] (55) and [[Kurask]]s (70) (both need a leaf-bladed weapon or broad ammunition), [[Cave horror]]s (58, a witchwood icon), [[Aberrant spectre]]s (60, a nose peg) and [[Dust devil]]s (65, a face mask). A [[Slayer helmet]] replaces the nose peg, face mask and earmuffs.
+
+== You at levels 75-99: Sumona and Duradel ==
+[[Sumona]] (combat 85, Slayer 35) pays a little less than Duradel. [[Duradel]] (combat 100, Slayer 50) pays the most points per task in the game. New monsters: [[Gargoyle]]s (75, a rock hammer; the Gargoyle smasher unlock swings it for you), [[Strykewyrms|Jungle strykewyrms]] (73) and desert strykewyrms (77), [[Nechryael]] (80), [[Abyssal demon]]s (85), [[Dark beast]]s (90) and ice strykewyrms (93, Duradel only, after [[The Tale of the Muspah]] and with a fire cape or the unlock). Jungle wyrms drop the [[hexcrest]] and desert wyrms the [[focus sight]], which join a slayer helmet into the [[full slayer helmet]]. Their superiors have the best chance at an imbued heart or eternal gem. Duradel also sends you into the [[Polypore Dungeon]] for [[grifolaroo]]s (82), [[grifolapine]]s (88) and ganodermic creatures ([[ganodermic runt]]s and [[ganodermic beast]]s, 95), and Chaeldar and Sumona for [[fungal mage|fungal magi]] (no level, 50 Magic); [[neem oil]] weakens them all.
+
+== Plan at a glance ==
+{| class="wikitable"
+! Levels !! Master !! Buy
+|-
+| 1-20 || Turael, then Mazchna at combat 20 || nothing yet; save
+|-
+| 20-50 || Vannaka (combat 40) || Bigger and badder; your first container
+|-
+| 50-75 || Chaeldar (combat 70) || Malevolent masquerade; container upgrades
+|-
+| 75-99 || Duradel (combat 100), Sumona until then || blocks, the toolbelt, the rest of the tiers
+|}
+
+== See also ==
+* [[Slayer rewards]], [[Slayer points]], [[Superior slayer monster]]
+* [[Combat training]]: the combat levels the masters ask for
+* [[Skilling master]]: the same rewards for gathering tasks
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

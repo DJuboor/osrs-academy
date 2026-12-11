@@ -1,0 +1,44 @@
+{{Academy note|A box that holds your seeds in one inventory slot. Seeds you pick up go straight into it, and you can plant from it at a patch. At higher tiers it holds more, adds a one-click Plant option to empty patches, and at the top collects seeds from kills and pickpocketing and turns tree seeds into saplings. You unlock it with Slayer or skilling points.}}
+The '''seed box''' is a container for Farming seeds. It works like the Farming Guild's seed vault in Old School, but you carry it.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the box in your inventory. The box is untradeable, and its tier belongs to your account.
+
+{| class="wikitable"
+! Tier !! Points !! Cheap seeds, each !! Herb-class seeds, each !! Tree seeds, each !! What else it adds
+|-
+| Seed box || 600 || 100 || 5 || 1 || Seeds you pick up go into it. You can plant from it with a seed dibber.
+|-
+| Large seed box || 300 || 1,000 || 25 || 5 ||
+|-
+| Grand seed box || 400 || 5,000 || 100 || 20 || Empty, weeded patches get a '''Plant''' option.
+|-
+| Master's seed box || 300 || 5,000 || 100 || 20 || Seeds your kills drop and seeds you pickpocket go straight into it. Tree seeds in it become saplings.
+|}
+* '''Cheap seeds''': allotment, hops, flower, bush and evil turnip seeds.
+* '''Herb-class seeds''': herb seeds and the other special-patch seeds (cactus, belladonna, mushroom spores).
+* '''Tree seeds''': seeds for tree, fruit tree, spirit tree and calquat patches, the seeds that go in plant pots, and the saplings the Master's box grows.
+
+== Options ==
+* '''Fill''' moves every seed in your inventory that fits into the box. With a bank open, it fills from the bank instead. Using the box on a bank booth also fills it from the bank.
+* '''Check''' opens the seed vault window. It lists the box's seeds under their categories (Allotment, Flowers, Herbs, Hops, Bushes, Trees, Fruit Trees, Exotic) and has a search box. The 1 / 5 / 10 / X / All buttons set what a left click moves. A seed in the box can be withdrawn, and a seed in your inventory beside it can be deposited. '''Deposit All from Inventory''' puts in every seed that fits. You can resize the window by dragging its bottom-right corner. When it opens, it tells you the box's capacities.
+* '''Empty''' takes everything out into your inventory, as far as there is room. If a bank is open, everything goes into the bank instead.
+* '''Use''' a seed on the box to put that whole stack in.
+* While the box is in your inventory, any seed you pick up goes into it, as long as the box has room for it.
+
+== Planting from the box ==
+* Use a [[seed dibber]] on a farming patch, or use the box on the patch, while the box is in your inventory. You are asked which seed to plant. The list shows only the box's seeds that fit that patch and that the box has enough of: 3 for an allotment, 4 for hops (3 for jute), 1 for anything else. If only one seed fits, it is planted straight away. The seeds come out of the box and are planted as usual.
+* The patch has to be empty and weeded. You also need the normal tool for the seed: a seed dibber, or a spade for trees. A tool on your [[Toolbelt]] counts as carried.
+* From the '''Grand seed box''' up, empty, weeded patches have a '''Plant''' option. It plants the seed you last planted from the box in that kind of patch, if the box still has enough of it. Otherwise it asks which seed to plant.
+
+== The Master's seed box ==
+* '''Auto-collect.''' Seeds from your kills' drops and from pickpocketing (Master Farmers included) go straight into the carried box without being picked up, as long as it has room.
+* '''Saplings.''' Every tree seed that goes into the box becomes its sapling. This covers any seed that grows in a plant pot. You need no plant pot, trowel or watering and no waiting. The tree seeds already in the box become saplings when you unlock this tier.
+
+== Losing it ==
+The seed box is not one of the items always kept on death. When you die somewhere that costs you items, the seeds in a box you are carrying drop where you died. The box itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost box before you can buy its next tier.
+
+== Dropping it in PvP ==
+Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Farming]]

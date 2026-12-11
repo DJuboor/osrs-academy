@@ -1,0 +1,19 @@
+{
+  "ip_address": "play.osrs-academy.org",
+  "ip_management": "play.osrs-academy.org",
+  "server_port": 43594,
+  "wl_port": 43600,
+  "js5_port": 43600,
+  "world": 6,
+  "world_number": 2,
+  "world_name": "Express",
+  "tick_ms": 400,
+  "xp_curve_divisor": 10,
+  "copilot_url": "https://w6.play.osrs-academy.org",
+  "orb_url": "https://w6.play.osrs-academy.org",
+  "wiki_url": "https://wiki.osrs-academy.org",
+  "mouseWheelZoom": true,
+  "pluginsFolder": "plugins",
+  "site_url": "https://osrs-academy.org",
+  "login_modulus": "9B2EB53F6D26C079636E0E6842AA9B63877EA671D9E1EB68FB0EB371B7350E3AFC132D23F641E60E4EA67BFDA2F46160211B6AE0561470B77F9B1B4A6B9636B122859B754EDFBAE9FB4A4C0F0C27D6F80AE7A5E5B88CA2E97B33ED9DB9ED27CB498D224FBE62155C1B296A0A6A9970E1F527E979DE1EB9D0872DD19479D03467"
+}

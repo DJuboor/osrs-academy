@@ -1,0 +1,27 @@
+{{Academy note|June 2010's Distraction and Diversion, as January 2012's RuneScape Wiki gave it: the effigies and lamps come from the game's own December 2010 cache.}}
+'''Ancient effigies''' are relics that crave knowledge. Each one is fed four times, with the experience of one of two skills, and then crumbles into a [[dragonkin lamp]].
+
+'''Getting one''': a '''starved ancient effigy''' is a rare drop from the [[Polypore Dungeon]]'s [[grifolapine]]s, [[grifolaroo]]s, [[infested axe]]s and [[ganodermic beast]]s and from all three [[strykewyrms]], and a very rare one from [[fungal mage]]s and [[ganodermic runt]]s. Effigies can't be traded and don't stack in the bank.
+
+== Investigating ==
+'''Investigate''' an effigy and choose one of the two skills it craves. With that skill's level at the stage's need (boosts count), the effigy takes the memories, pays its experience and moves on a stage; the skills it craves next are drawn afresh. Below the level the images fade and nothing changes.
+{| class="wikitable"
+! Effigy !! Level !! Experience !! Becomes
+|-
+| Starved ancient effigy || 91 || 15,000 || Nourished ancient effigy
+|-
+| Nourished ancient effigy || 93 || 20,000 || Sated ancient effigy
+|-
+| Sated ancient effigy || 95 || 25,000 || Gorged ancient effigy
+|-
+| Gorged ancient effigy || 97 || 30,000 || a [[dragonkin lamp]]
+|}
+The eight pairs: [[Construction]] or [[Thieving]]; [[Crafting]] or [[Agility]]; [[Firemaking]] or [[Cooking]]; [[Fishing]] or [[Farming]]; [[Fletching]] or [[Woodcutting]]; [[Hunter]] or [[Herblore]]; [[Runecrafting]] or [[Summoning]]; [[Smithing]] or [[Mining]].
+
+Another player can feed it through the [[Assist System]] in the skills it assists: their level counts and the experience is theirs, up to the system's 30,000 a day.
+
+== Dragonkin lamp ==
+'''Rub''' the '''dragonkin lamp''' and pick any skill: it gives (level³ − 2 × level² + 100 × level) / 20 experience at that skill's level, 10,740 at level 60, 48,029 at 99. It can't be banked or traded.
+
+== Historian Minas ==
+Without the levels, give any effigy to [[Historian Minas]] on the first floor of the [[Varrock Museum]] (talk to him, or use it on him): he takes the first effigy in your pack and gives an '''antique lamp''' worth 5,000 experience in a skill at level 50 or more.

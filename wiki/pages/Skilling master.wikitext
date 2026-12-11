@@ -1,0 +1,140 @@
+{{Academy note|The Skilling master gives Slayer-style tasks for the gathering skills (and, with an unlock, Agility, Firemaking, Cooking and Smithing): mine, chop, fish, hunt, harvest, steal or craft a set number of one resource, and get skilling points when it's done. You spend the points in his rewards window on the same containers and toolbelt that Slayer points buy (one tier either way), plus the [[Gatherer's outfit]], the [[Skilling master's satchel]], the [[Skilling master's cape]] and [[Rich pickings]]. It is the way to earn those rewards without fighting.}}
+The '''Skilling master''' stands at the tree west of the pond in [[Falador Park]] (2996, 3368), chopping it. His options are Talk-to, Assignment and Rewards.
+
+== Getting a task ==
+Ask for one with Assignment, or Talk-to and "I need another assignment.". He picks a target you have the level for, weighted towards your level: a target at your level is 21 times as likely as one 20 or more levels below it. Targets behind a quest need it done. If you still have a task he tells you what is left; if everything you could get is blocked, he asks you to unblock something first.
+
+"How am I getting on with my task?" (Talk-to), the [[Skilling master's satchel]]'s Check and the [[enchanted gem]]'s Check all show what is left.
+
+=== Task sizes ===
+The count is twice what a [[Slayer master]] gives at the same level, with your level in the task's skill standing in for combat level:
+{| class="wikitable"
+! Your level in the skill !! Count before scaling !! Count on this world
+|-
+| 1-19 || 30 to 100 || {{World|task_size|30}} to {{World|task_size|100}}
+|-
+| 20-39 || 80 to 140 || {{World|task_size|80}} to {{World|task_size|140}}
+|-
+| 40-69 || 120 to 240 || {{World|task_size|120}} to {{World|task_size|240}}
+|-
+| 70-84 || 220 to 340 || {{World|task_size|220}} to {{World|task_size|340}}
+|-
+| 85-99 || 240 to 370 || {{World|task_size|240}} to {{World|task_size|370}}
+|}
+Slow targets have their count cut (the share in brackets below), and then the world's Slayer task size dial scales every count, as it does Slayer's (never below 5).
+
+=== What counts ===
+Only a success counts: an ore, log or fish landed, a creature taken from a trap, a crop picked (each one in the harvest), a pickpocket or stall theft that works, and for runes each essence bound (an essence at the [[Ourania altar]] counts when it becomes the task's rune).
+
+{| class="wikitable"
+! Skill !! Targets (level; share of the count)
+|-
+| [[Mining]] || copper ore 1, tin ore 1, iron ore 15, silver ore 20, pure essence 30 ([[Rune Mysteries]]), coal 30, gold ore 40, mithril ore 55 (¾), adamantite ore 70 (½), runite ore 85 (⅕)
+|-
+| [[Woodcutting]] || logs 1, oak 15, willow 30, teak 35, maple 45, mahogany 50, yew 60 (0.6), magic 75 (0.4)
+|-
+| [[Fishing]] || raw shrimps 1, sardines 5, herring 10, anchovies 15, trout 20, pike 25, salmon 30, tuna 35, lobsters 40, bass 46, swordfish 50, sharks 76 (0.6)
+|-
+| [[Hunter]] (all ½) || crimson swifts 1, golden warblers 5, copper longtails 9, cerulean twitches 11, tropical wagtails 19, wild kebbits 23, ferrets 27, swamp lizards 29, barb-tailed kebbits 33, prickly kebbits 37, orange salamanders 47, sabre-toothed kebbits 51, chinchompas 53, red salamanders 59, carnivorous chinchompas 63, black salamanders 67
+|-
+| [[Farming]] || potatoes 1, onions 5, cabbages 7, tomatoes 12, sweetcorn 20, strawberries 31, watermelons 47 (all ¼); grimy guam 9, marrentill 14, tarromin 19, harralander 26, ranarr 32, toadflax 38, irit 44, avantoe 50, kwuarm 56, snapdragon 62, cadantine 67, lantadyme 73, dwarf weed 79, torstol 85 (all 0.1)
+|-
+| [[Thieving]] (pickpocket) || men or women 1, farmers 10, H.A.M. members 15, warriors 25, rogues 32, master farmers 38, guards 40, Knights of Ardougne 55, Yanille watchmen 65, paladins 70, gnomes 75, heroes 80 (0.6)
+|-
+| [[Thieving]] (stalls) || baker's 5, tea 5, silk 20, fur 35, fish 42, silver 50, spice 65 (0.6), gem 75 (0.6)
+|-
+| [[Runecrafting]] (all ×2, after [[Rune Mysteries]]) || air 1, mind 2, water 5, earth 9, fire 14, body 20, cosmic 27 ([[Lost City]]), chaos 35, nature 44, law 54
+|-
+| [[Agility]] (with Broader horizons; one per lap) || the Gnome Stronghold course 1, the Agility Pyramid 30, the Barbarian Outpost course 35, the Ape Atoll course 48 ([[Monkey Madness]]), the Wilderness course 52
+|-
+| [[Firemaking]] (with Broader horizons; logs burned) || logs 1, oak 15, willow 30, teak 35, maple 45, mahogany 50, yew 60 (0.6), magic 75 (0.4)
+|-
+| [[Cooking]] (with Broader horizons; cooked, not burnt) || shrimps 1, sardines 1, herring 5, trout 15, pike 20, salmon 25, tuna 30, lobsters 40, bass 43, swordfish 45, sharks 80 (0.6)
+|-
+| [[Smithing]] (with Broader horizons; bars smelted or items smithed, by metal) || bronze 1, iron 15, silver bars 20, steel 30, gold bars 40, mithril 50 (¾), adamant 70 (½), rune 85 (0.3)
+|}
+Runite ore, magic logs, and raw sharks and monkfish are only assigned once you have unlocked Rich veins, Ancient groves and Deep waters (below). Monkfish, astral rune and death rune tasks are given once [[Swan Song]], [[Lunar Diplomacy]] and [[Mourning's End Part II]] are done.
+
+== Points ==
+A finished task pays {{World|task_points|10}} skilling points. Every 10th task in a row pays {{World|task_points|50}} instead, every 50th {{World|task_points|150}}, every 100th {{World|task_points|250}} and every 1,000th {{World|task_points|500}}. Cancelling or blocking a task doesn't break your run. You can hold at most 64,000 points.
+
+When a task is done the chat shows, in orange:
+* "Skilling task done: ''N'' in a row, +''P'' points (''T'' total)."
+* "''N'' skilling tasks done. Return to the Skilling master."
+
+A spent [[Rich pickings]] node or bumper haul also pays {{World|task_points|10}} points.
+
+== The rewards window ==
+Rewards (or "I'd like to see your rewards.") opens the same window as a Slayer master's rewards, in its skilling mode: it shows and spends skilling points.
+
+=== Cancel and block (Tasks tab) ===
+Both cost what Slayer's do: 2009's 30 and 100 points times the world's points dial (x{{World|slayer_points}} here).
+* '''Cancel''' your task for {{World|point_price|30}} points; you may get it again.
+* '''Block''' it for {{World|point_price|100}} points; you won't get it again while it is blocked. Unblock a row for free. Block slots open with quest points, as Slayer's do: up to eight, the first four at 50, 100, 150 and 200 quest points (less on a world with fewer quests), the last with every quest done. Skilling and Slayer tasks are blocked separately.
+* Neither breaks your run of tasks in a row.
+The satchel's (or cape's) Get new task offers the same cancel, for {{World|point_price|30}} points, when you still have a task.
+
+=== Unlock tab ===
+The containers and belts are shared with the Slayer masters: each has one tier, whichever points bought it. The prices are the same in skilling points.
+{| class="wikitable"
+! Reward !! Tiers (points each)
+|-
+| [[Rune pouch]] || Rune pouch 600, Divine rune pouch 300, Rune collector 300
+|-
+| [[Herb sack]] || Herb sack 600, Large herb sack 300, Herbalist's sack 400, Gatherer's sack 300
+|-
+| [[Seed box]] || Seed box 600, Large seed box 300, Grand seed box 400, Master's seed box 300
+|-
+| [[Mining bag]] || Coal bag 600, Gem bag 300, Prospector's bag 300
+|-
+| [[Bonecrusher]] || Bonecrusher 600, Ash sanctifier 300, Bonecrusher necklace 400
+|-
+| [[Charm collector]] (needs [[Wolf Whistle]]) || Charm collector 400, Charm magnet 200, Large charm collector 300, Charm converter 400
+|-
+| [[Looting bag]] || Looting bag 200, Large looting bag 200, Scavenger's bag 300
+|-
+| [[Toolbelt]] || Toolbelt 400, Gardener's toolbelt 300, Master gardener's toolbelt 500
+|-
+| [[Slayer belt]] || Slayer belt 300, Stocked Slayer belt 300
+|-
+| [[Rich pickings]] || 150, once
+|-
+| Bird's eye || 100, once: a bird's nest from chopping on a Woodcutting task goes into your inventory instead of onto the ground, and a seed nest's seed goes into a carried [[Seed box]] with room for it (the empty nest to the inventory)
+|-
+| Green thumb || 120, once: a patch planted while on a Farming task can't become diseased until it is cleared (harvested or dug up)
+|-
+| Gold accumulator || 150, once: the coins your kills drop go straight into your inventory when it has room for them. It is the [[Slayer rewards|Slayer masters']] unlock of the same name; buy it from either
+|-
+| Broader horizons || 250, once: the master may also give Agility, Firemaking, Cooking and Smithing tasks (table above). The satchel and Rich pickings don't apply to them
+|-
+| Rich veins / Ancient groves / Deep waters || 80 each: runite ore / magic logs / raw sharks and raw monkfish tasks
+|}
+=== Extend tab ===
+"I'd like more ''skill''", 100 points each, for Mining, Woodcutting, Fishing, Hunter, Farming, Thieving, Runecrafting, Agility, Firemaking, Cooking and Smithing: that skill's tasks are 1.5 times as long and pay 1.5 times the points.
+
+=== Choosing the skill ===
+"I'd like a task in..." in his dialogue lists the skills you can get a task in; choosing one costs 25 points and gives a task in that skill. He refuses while you still have a task.
+
+A container you have lost can be reclaimed, empty, from its cell for free.
+
+The [[Tool Leprechaun]]s don't sell this gear for coins; their Rewards option sends you to the Skilling master or a Slayer master.
+
+=== Buy tab ===
+{| class="wikitable"
+! Item !! Points !! What it does
+|-
+| [[Skilling master's cape]] || 500 || Cosmetic; the trimmed cape once you have done 100 tasks
+|-
+| [[Gatherer's outfit|Gatherer's hat]] || 150 || +0.4% Mining, Woodcutting, Fishing and Hunter XP
+|-
+| [[Gatherer's outfit|Gatherer's top]] || 250 || +0.8%
+|-
+| [[Gatherer's outfit|Gatherer's legs]] || 200 || +0.6%
+|-
+| [[Gatherer's outfit|Gatherer's boots]] || 100 || +0.2%; the whole outfit gives 2.5%
+|-
+| [[Skilling master's satchel]] || 300 || Sends your task's resources to the bank as you gather, with a chance of a bonus one
+|}
+Value shows the price; Buy-1, Buy-5, Buy-10 and Buy-50 buy that many while you have the points and the space. None of these can be traded, and all are kept on death.
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

@@ -1,0 +1,86 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || [[What Lies Below]] completed. Without it the portal to Bork does nothing.
+|-
+| Levels || None to enter. Bork is combat level 267 with 300 hitpoints.
+|-
+| Items to enter || None.
+|-
+| How often || Once a day: the portal remembers you the moment you go through it, whether or not you win.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| Your best melee or Magic gear || Bork is immune to poison, attacks only in melee and fights you alone in his own copy of the cave.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Protect from Melee stops Bork's and the orks' attacks entirely; only the wizard's Magic gets through it.
+|-
+| [[Ring of wealth]] || Worn on the kill it swaps his fixed drop for a better one (see below).
+|}
+
+== Route ==
+From [[Edgeville]] bank into the Chaos Tunnels. The tunnels are full of aggressive monsters; keep moving.
+# Bank at Edgeville bank (3094, 3491).
+# Walk to the Wilderness Ditch at 3082, 3520 and '''Cross''' it.
+# Walk to 3060, 3547 (level 4 Wilderness, north-west of Edgeville).
+# Rift (object 28891) at 3059, 3550: option '''Enter'''. It refuses you if you have been in combat recently. You land on 3182, 5471.
+# Portal at 3171, 5478: option '''Use''' (to 3167, 5478).
+# Walk to 3142, 5480. Portal at 3141, 5480: '''Use''' (to 3142, 5489).
+# Walk to 3157, 5500. Portal at 3159, 5501: '''Use''' (to 3169, 5510).
+# Walk to 3165, 5516. Portal at 3165, 5515: '''Use''' (to 3173, 5530).
+# Walk to 3156, 5524. Portal at 3156, 5523: '''Use''' (to 3152, 5520).
+# Portal at 3143, 5535: '''Use''' (to 3147, 5541).
+# Portal at 3142, 5545: '''Use'''. You are taken to Bork's own copy of the cave, and the fight starts after a short scene.
+
+'''In the Chaos Tunnels''' a portal can be stained with dark magic (it refuses you for a while) and any trip has a small chance of dropping you at a random portal instead. Walk back and try again.
+
+== What kills you ==
+{| class="wikitable"
+! Who !! Style !! Max hit !! Blocked by
+|-
+| Bork (every 6 ticks) || Melee || Over 50 || Protect from Melee
+|-
+| Dagon'hai Elite (every 25 ticks) || Magic || 26 || Protect from Magic
+|-
+| Ork legion, three of them || Melee || 8 || Protect from Melee
+|}
+
+When Bork drops below half his hitpoints he calls three Ork legion (level 70, 100 hitpoints) from the ground; you are held in place while they arrive, and then all three attack you. The Dagon'hai Elite cannot be attacked or damaged; it attacks you for the whole fight and vanishes when Bork dies.
+
+== Drops worth having ==
+Every kill drops a fixed set, plus a 1 in 5 chance of a roll on his ordinary table (which includes the rare drop table and hard clue scrolls).
+
+{| class="wikitable"
+! Item !! Without Ring of wealth !! With Ring of wealth
+|-
+| Coins || 2,000–10,000 || 2,000–10,000
+|-
+| [[Big bones]] || 1 || 1
+|-
+| [[Blue charm]] || 5 || 5
+|-
+| [[Crimson charm]] || 7 || 10
+|-
+| [[Green charm]] || 2 || 3
+|-
+| [[Uncut diamond]] || – || 1
+|-
+| [[Uncut ruby]] || 1 || 2
+|-
+| [[Uncut emerald]] || 1 || 3
+|-
+| [[Uncut sapphire]] || 1 || –
+|}
+
+Each kill also gives 1,500 Slayer experience before this world's multiplier.
+
+== Strategy ==
+Turn Protect from Melee on before the fight starts and keep it on: it covers Bork and all three orks, so the wizard's Magic (up to 26 every 25 ticks) is the only damage left. Without the prayer, Bork alone can take half your hitpoints in one hit.
+
+[[Category:Academy pages]] [[Category:Bosses]]

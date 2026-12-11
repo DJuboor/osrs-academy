@@ -1,0 +1,47 @@
+{{Academy note|Your first coins on each world, from the engine's drop, jobs and market code. Express and Normal are different economies: on Express every kill drops coins and the exchange's bots buy what you bring; on Normal neither, so the methods differ. Exchange prices here are the asking world's live figures.}}
+Once you have levels, the [[Money making guide]] ranks every method by tier.
+
+== On Express ==
+Every monster you kill drops coins by its combat level<ref>From the engine's kill coins: an average of 3,000 + 425 a combat level up to 40 (20,000), each kill 50% to 150% of that, never under 2,000.</ref> on top of its drops. So the first money is fighting, from your first minute:
+# '''Ducks, rats and chickens''' (level 1): 3,437 coins a kill on average, and a duck or a rat dies to one hit. [[Falador]]'s park has ducks and the [[Skilling master]]; [[Lumbridge]] has 13 rats and its farms have chickens.
+# '''The Gold accumulator''' (150 skilling or Slayer points): your kills' coins go straight into your backpack. One task from the Skilling master in Falador Park (5 to 15 items at level 1, 400 points) pays for it and most of the [[Toolbelt]]; see [[Slayer rewards]].
+# '''Guards''' as your combat grows: the level 21 guards around Varrock and Falador (18 hitpoints, 11,925 coins a kill, 17 tiles from Varrock's west bank), then the level 37 guards in [[Burthorpe]] and the [[Ranging Guild]] (10 hitpoints, 18,725 a kill). None attack first.
+# '''From there''', the [[Money making guide#Express|ranked list]]: undead ones by Shilo Village's bank, then demons, dragons and bosses at 55,000 a kill.
+Every point of damage also pays 100 experience in your style's skill, so the same fights take your combat skills up as they pay.
+
+=== Selling on Express ===
+* '''The [[Grand Exchange]]''' in north-west Varrock: the bots pay {{World|ge_bot_bid}} of the guide price, up to {{World|ge_bot_hourly_cap}} coins' worth of each item from you an hour. Offer at or under what they pay (the sell screen's guide shows it) and you get their price; a player paying more fills first. Withdraw a stack as notes to sell it in one slot.
+* '''Drops worth keeping''': hides, bones and runes from your kills sell to the bots; the [[Bonecrusher]] turns bones into Prayer experience instead.
+* What the bots pay for a backpack of the commonest goods:
+{| class="wikitable"
+! Item !! Needs !! Bots pay !! A trip of 28 !! Alch less a rune
+|-
+| [[Cowhide]] || kill a cow || {{Price|bot buys|Cowhide}} || {{Price|bot trip|Cowhide}} || {{Price|alch profit|Cowhide}}
+|-
+| [[Wool]] || shears, a sheep || {{Price|bot buys|Wool}} || {{Price|bot trip|Wool}} || {{Price|alch profit|Wool}}
+|-
+| [[Coal]] || Mining 30 || {{Price|bot buys|Coal}} || {{Price|bot trip|Coal}} || {{Price|alch profit|Coal}}
+|-
+| [[Yew logs]] || Woodcutting 60 || {{Price|bot buys|Yew logs}} || {{Price|bot trip|Yew logs}} || {{Price|alch profit|Yew logs}}
+|-
+| [[Raw lobster]] || Fishing 40 || {{Price|bot buys|Raw lobster}} || {{Price|bot trip|Raw lobster}} || {{Price|alch profit|Raw lobster}}
+|-
+| [[Big bones]] || kill a giant || {{Price|bot buys|Big bones}} || {{Price|bot trip|Big bones}} || {{Price|alch profit|Big bones}}
+|}
+A trip of 28 is under one duck kill for most of these: gather for the experience or your own use, and fight for coins.
+
+== On Normal ==
+Normal has no starting coins and no kill coins, and the bots buy nothing, so early money is jobs, pickpocketing and what shops and players pay.
+# '''[[Jobs]]''' first each day: the Lumbridge tutors, [[Hans]], [[Gillie Groats]] and [[Aggie]] give a job of 20 to 28 items or kills, paying 250 coins each: 5,000 to 7,000 a job, three jobs a day. Pick ones you can finish in minutes (goblins for the Melee Tutor, logs for the Woodcutting Tutor).
+# '''Pickpocket''' between jobs: [[Man|men]] (Thieving 1) pay 3 coins and [[Farmer|farmers]] (Thieving 10) 9, and coins stack, so there are no bank trips. A success locks you for 2 ticks; a failure stuns you.
+# '''The Lumbridge Beginner diary''' ([[Lumbridge Diary (Beginner)/Quick guide|step guide]]): the [[Explorer's ring]] casts 30 Low Level Alchemy a day for free (Magic 21).
+# '''Sell what you gather''' to players, or to a shop that stocks it: a specialist shop pays 40% of value (60% at the few high-alchemy shops), then 3% of value less for each one it holds over its stock, so sell a few at a time. A general store buys anything at low alchemy for the first and less for each after.
+# '''From Magic 55''', High Level Alchemy turns what you make from your own logs and ore into 60% of its value, less a nature rune; see the [[Money making guide#Normal|money making guide]].
+
+== Things to avoid ==
+* '''Refining downhill.''' A ball of wool ({{Price|bot buys|Ball of wool}}) is worth less than its wool, and a gold bar ({{Price|bot buys|Gold bar}}) less than its ore, at the bots: check both prices first.
+* '''Buying to resell.''' Shops charge the item's value and the bots 1.25 times its guide; neither pays that back.
+* '''Selling a stack to a general store''': each one pays less than the last.
+* '''Carrying your money.''' Coins in your backpack are lost on death like anything else; keep them in the [[Bank]].
+
+[[Category:Academy pages]] [[Category:Guides]]

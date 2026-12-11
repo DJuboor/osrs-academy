@@ -1,0 +1,80 @@
+# The Inferno and TzKal-Zuk
+
+OSRS's Inferno (Mor Ul Rek, wave 69's TzKal-Zuk, the infernal cape), its mechanics written from the OSRS wiki's pages
+(The Inferno, TzKal-Zuk and each Jal monster's), its models, animations and textures ported from OSRS's cache by
+`server/tools/cache`. `Inferno.kt` is the arena, entry and the run; `InfernoWaves.kt` the wiki's wave table; `Jal.kt`
+and `JalSwing.kt` the monsters; `Zuk.kt` the last wave.
+
+- **Multicombat.** Every player's copy of the arena is a multicombat area, as OSRS's is ("The Inferno is a multicombat
+  area", https://oldschool.runescape.wiki/w/The_Inferno): a wave's monsters all attack the player at once, and the
+  player can hit any of them while others are on him (at Zuk, a Jal-Zek on the glyph while a Jal-Xil is on the player).
+- **Difficulty is OSRS's, not its raw numbers.** This world's best gear and prayers roll 88-94% of
+  OSRS's Inferno kits' attack, so OSRS's stats would make every monster harder to hit here. Instead each monster's
+  bonuses in `npc_configs.json` (9000-9017) are set so that this engine's rolls give OSRS's hit chances, both ways;
+  levels and max hits stay OSRS's. Method:
+  1. Four kits, OSRS's from its wiki's Inferno/Strategies first-cape gear and ours as near as this world has it (both
+     listed in `InfernoHitChanceTest`): ZCB (zaryte crossbow, ruby dragon bolts (e), longrange, Rigour; ours Morrigan's,
+     fury, Ava's, zaryte vambraces, ranger boots, archers' ring, elysian), blowpipe (the same on rapid, no shield),
+     melee (whip on accurate slash, Piety, Bandos, defender) and magic (trident, Augury, Ancestral). 99s, with 112
+     Ranged and 118 Attack from potions.
+  2. OSRS's chance from its own formulas (wiki: Damage per second/Ranged, /Melee, /Magic; Defence for magic defence's
+     70% Magic, 30% Defence) on its wiki's monster infoboxes and item bonuses.
+  3. Each defence bonus scaled by one factor per style, so that `(def+9)(bonus+64)` keeps the same ratio to our attack
+     roll as OSRS's has to its own: x0.924 ranged (fitted to the ZCB and blowpipe together), x0.891 melee, x0.884 magic.
+     Each attack bonus a monster uses is scaled the same way against the ZCB kit's defence rolls (stab 0.975, slash
+     0.978, crush 0.993, ranged 0.986, magic 0.928). Zuk's attacks are typeless (the glyph or nothing) and keep OSRS's.
+     Yt-HurKot's Magic and Ranged levels are OSRS's 150.
+  4. Monsters attack with the bonus of the style they use (`JalSwing.aim`), not as the engine's default does, which
+     reads an NPC's ranged attack with its best melee bonus, against the player's melee defence.
+
+  OSRS's chance (%) to hit each monster, ours in brackets (`InfernoHitChanceTest` holds ours within 2 points):
+
+  | Monster | ZCB | Blowpipe | Melee | Magic | Its attacks on the ZCB kit |
+  |---|---|---|---|---|---|
+  | Jal-Nib | 98.8 (98.8) | 98.4 (98.3) | 98.4 (98.4) | 98.3 (98.3) | crush 0.8 (0.8) |
+  | Jal-MejRah | 92.0 (92.1) | 89.3 (89.2) | 91.0 (91.0) | 91.0 (90.9) | range 16.3 (16.3) |
+  | Jal-Ak | 89.5 (89.6) | 85.8 (85.7) | 86.2 (86.2) | 76.1 (76.0) | crush 13.5 (13.5), magic 31.9 (31.8), range 24.7 (24.6) |
+  | Jal-AkRek-Mej | 92.4 (92.5) | 89.8 (89.7) | 90.0 (90.0) | 81.7 (81.6) | magic 19.9 (20.0) |
+  | Jal-AkRek-Xil | 89.5 (89.6) | 85.8 (85.7) | 90.0 (90.0) | 99.0 (99.0) | range 15.4 (15.5) |
+  | Jal-AkRek-Ket | 92.4 (92.5) | 89.8 (89.7) | 86.2 (86.2) | 99.0 (99.0) | crush 10.3 (10.3) |
+  | Jal-ImKot | 83.2 (83.6) | 77.4 (77.3) | 75.1 (75.1) | 80.7 (80.7) | slash 19.4 (19.6) |
+  | Jal-Xil | 95.0 (95.1) | 93.2 (93.2) | 93.4 (93.4) | 89.9 (89.8) | crush 11.9 (11.9), range 36.2 (36.3) |
+  | Jal-Zek | 80.4 (80.7) | 73.5 (73.4) | 74.3 (74.3) | 68.5 (68.3) | magic 67.6 (67.6), stab 32.7 (32.5) |
+  | JalTok-Jad | 64.3 (65.0) | 51.9 (51.6) | 53.2 (53.2) | 47.3 (46.9) | magic 83.0 (83.0), range 87.4 (87.4), stab 61.8 (61.6) |
+  | Yt-HurKot | 75.9 (76.3) | 67.5 (67.3) | 89.6 (89.6) | 50.9 (51.0) | crush 13.9 (13.9) |
+  | TzKal-Zuk | 49.7 (50.4) | 36.9 (36.5) | 74.3 (74.3) | 23.9 (23.9) | - |
+  | Jal-MejJak | 92.0 (92.2) | 89.3 (89.2) | 89.6 (89.6) | 99.0 (99.0) | - |
+
+  Not matched: the monsters' chance to hit the melee and magic kits, whose defence is this world's weaker one (Jal-Ak's
+  magic on the magic kit 36.6% against OSRS's 44.8%, Jad's 85.2% against 87.9%; ranged attacks on either kit 1-10
+  points under OSRS's). A player's max hits are this world's gear's, not OSRS's.
+- **The zaryte crossbow reaches 8 tiles, 10 on longrange** (OSRS wiki, Inferno/Strategies), a tile past other
+  crossbows: the west-corner safespot needs 10 to reach Jad.
+- **Where Zuk's monsters come** (OSRS wiki, Inferno/Strategies "Attack ranges", and its Zuk safespot tile markers):
+  the set's mager 6 tiles from the west corner safespot (2260,5358), its ranger 5 from the east one (2282,5358), Jad
+  10 from the west and 8 from the east (`ZukFight.ZEK_AT`, `XIL_AT`, `JAD_AT`). Jad's healers
+  come along his north edge ("always spawn north of it"); the four Jal-MejJak stand on the lava beside the rocks in
+  front of Zuk, not on them (the rocks block projectiles, so the player could not hit them).
+- **The set timer at 600 stands still until Jad** (OSRS wiki, TzKal-Zuk): it gains 175 ticks at 600 and runs again
+  only once Jad comes.
+- **The scripted fight** (`InfernoTest`, ZCB kit with a toxic blowpipe for the ranger and the healers) plays OSRS's
+  guide: behind the glyph for every blast, out of its cover only for a tag that fits between two blasts; tag whatever
+  is on the glyph first; healers that are healing before the set; the set's mager kept tagged on Protect from Magic
+  and killed only before Jad (480) or the healers (240); Zuk not pushed under 240 while a set is up, nor across 600
+  unless Jad then has 330 ticks before the next set. It won 60 of 72 fights; a player who stands and
+  shoots Zuk never wins. Its losses are the glyph worn out over three or four sets: each set costs it 100-250, most
+  in the ticks before both minions are tagged and from the mager's magic still in flight after. With OSRS's magic
+  delay (below) it won 30 of 36.
+- **Magic lands as OSRS's does** (wiki, Hit delay): 1 + (1 + distance) / 3 ticks after the cast, the distance edge to
+  edge in tiles (`JalSwing.swing`). Ranged keeps its own delay.
+
+## Open notes
+
+- **A Zuk fight does not replay exactly from its seed in a JVM's first fights.** `InfernoTest` seeds each
+  fight (`platform.rl.Seed`), yet over six runs of the whole class, with no code change between two of them, fights
+  1-6 changed outcome from run to run (23 of 36 won) while 7-12 replayed tick for tick (36 of 36). The run alone (one
+  test method) did replay. Likely a draw from a shared generator outside the seed early in a JVM (another thread, or a
+  class's first use), the case `Seed`'s init already guards twice. It matters for RL replay; the Zuk test's bar (half
+  of 12 fights won) leaves room for it. On a player's own rolls (`platform.rl.Rolls`: the arena's monsters through
+  `Rolls.area`, the run's pulse, lava and digs through `Rolls.with`) a fight does replay, in a JVM's first fight too and
+  from one JVM to the next: `KernelInfernoGoldenTest` plays three twice and holds them against the kernel's `zuk.txt`.

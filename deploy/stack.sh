@@ -1,0 +1,372 @@
+#!/usr/bin/env bash
+# The worlds and services of config.yaml on its host (local, or an ssh host): `stack.sh <command> [target]`.
+#   up [all|<world>|services]   build this commit if the host lacks it, then start every world and the services, or one
+#   build                       this commit's image on the host, nothing started
+#   down <all|<world>|services> stop them (their state stays)
+#   status [silence <check> [hours]|unsilence <check>|test]   what runs, its ports and build, and the host's check (monitor.py)
+#   logs <world|wiki|viewer|residents|copilot|model>   follow a log
+#   secret <NAME>               print one of the host's secrets (the harness's operator token)
+#   login-key                   make the worlds' own login key on the host if it has none (<data_dir>/login-rsa.pem) and
+#                               print its public half, which goes into config.yaml as login_modulus
+# A world runs this commit's build: the image academy:<sha>, built on the host from <data_dir>/builds/<sha> if missing; with
+# config.yaml's `registry` no host builds: `build_host` builds each image once and pushes it, and the hosts pull it.
+# Secrets are made once on the host in <data_dir>/secrets.env (0600) and never leave it except as this script reads
+# the DB password to render a world's config. A world's state (players, the exchange, stats, logs, the owner's preset)
+# stays in <data_dir>/<world>/ across builds. A world whose config names its own host (config.py host <world>) is built,
+# started, watched and backed up there, with that host's own secrets.env; the services stay on config's host.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cfg() { uv run -q --script deploy/config.py "$@"; }
+cmd=${1:?up, build, down, status or logs}; target=${2:-all}
+host=$(cfg get host); data=$(cfg get data_dir); worlds=$(cfg get worlds)
+# on, put and sync act on $host: `at <host> <command...>` runs one of them, or a function using them, on another host
+at() { local host=$1; shift; "$@"; }
+on() { if [ "$host" = local ]; then bash -c "$1"; else ssh -o ConnectTimeout=15 -o ConnectionAttempts=6 "$host" "$1"; fi; }  # a command on the host: a dropped connect is retried (a timeout after the update timer left Express on its old build)
+put() { if [ "$host" = local ]; then cat > "${1/#\~/$HOME}"; else ssh "$host" "cat > $1"; fi; }  # stdin to a file there
+sync() { local dst=${@: -1}; if [ "$host" = local ]; then rsync "${@:1:$#-1}" "${dst/#\~/$HOME}"; else rsync "${@:1:$#-1}" "$host:${dst#\~/}"; fi; }  # last arg: a path on the host
+# a name the command does not know: `unknown <what was asked> <the usage> <the names it knows...>`, the nearest of them said
+unknown() { local asked=$1 usage=$2; shift 2; echo "$cmd: no '$asked' here$(python3 deploy/near.py "$asked" "$@")"; echo "$usage"; exit 2; }
+
+case "$cmd" in
+  down) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just down all|services|<world>   (worlds: $worlds)" all services $worlds
+        for w in $worlds services; do [ "$target" = all ] || [ "$target" = "$w" ] || continue
+          if [ "$w" = services ]; then on "cd $data 2>/dev/null && ls -d builds/*/ >/dev/null 2>&1 && docker compose -p academy-services down" || true
+          else at "$(cfg host "$w")" on "[ ! -d $data/$w ] || (cd $data/$w && COMPOSE_FILE=world.yml docker compose -p academy-$w down)"; fi; done; exit 0 ;;
+  # the containers, then the host's check as a table (deploy/host/monitor.py, this tree's, run there; it changes nothing).
+  # `status silence <check> [hours]` and `status unsilence <check>` keep a check's alerts quiet (24 hours unless said);
+  # `status test` sends a test message through the alert channels the host was last given (just up)
+  status) case "$target" in all|test|silence|unsilence) ;; *) unknown "$target" "usage: just status [test | silence <check> [hours] | unsilence <check>]" test silence unsilence ;; esac
+          hs=$(cfg get hosts); for h in $hs; do [ "$hs" = "$h" ] || echo "== $h"
+          case "$target" in
+            test) at "$h" on "python3 - $data/monitor.json test" < deploy/host/monitor.py ;;
+            silence|unsilence) at "$h" on "MONITOR_CONFIG=$(cfg monitor "$h" --table | base64 | tr -d '\n') python3 - - $target $(printf '%q ' "${@:3}")" < deploy/host/monitor.py ;;
+            *) at "$h" on "docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}' | grep -E '^academy-' || echo 'nothing runs'" < /dev/null
+               at "$h" on "MONITOR_CONFIG=$(cfg monitor "$h" --table | base64 | tr -d '\n') python3 - - table" < deploy/host/monitor.py ;;
+          esac; done; exit 0 ;;
+  logs) case "$target" in all) target=$(echo $worlds | cut -d' ' -f1) ;; esac
+        services=$(awk '/^services:/{s=1;next} /^[a-z]/{s=0} s && /^  [a-z0-9]+:/{sub(":.*","");print $1}' deploy/docker/services.yml | tr '\n' ' ')
+        [[ " $worlds $services " == *" $target "* ]] || unknown "$target" "usage: just logs <world>|<service>   (worlds: $worlds; services: $services)" $worlds $services
+        if [[ " $worlds " == *" $target "* ]]; then at "$(cfg host "$target")" on "docker logs -f --tail 100 academy-$target-server-1"
+        else on "docker logs -f --tail 100 academy-services-$target-1"; fi; exit 0 ;;
+  secret) on "grep '^$target=' $data/secrets.env | cut -d= -f2-"; exit 0 ;;
+  # The key a login's password is encrypted to (platform.accounts.LoginKey): 1024 bits, the size 530's login block has
+  # room for. Made once on config's host and copied to any other machine that runs worlds, so a client hops between
+  # them on one key; its private half never leaves the hosts.
+  login-key) on "umask 077; mkdir -p $data; [ -s $data/login-rsa.pem ] || openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:1024 -out $data/login-rsa.pem 2>/dev/null"
+    for h in $(cfg get hosts); do [ "$h" = "$host" ] || at "$h" on "test -s $data/login-rsa.pem" || on "cat $data/login-rsa.pem" | at "$h" on "umask 077; mkdir -p $data; cat > $data/login-rsa.pem"; done
+    echo "login_modulus: \"$(on "openssl rsa -in $data/login-rsa.pem -noout -modulus" | cut -d= -f2)\"   # into config.yaml, then: just ship \"...\" (a client ship: older clients are told to restart)"
+    exit 0 ;;
+  up|build) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just up [all|services|<world>]   (worlds of config.yaml: $worlds)" all services $worlds ;;
+  *) echo "stack.sh: no command '$cmd' (up, build, down, status, logs, secret, login-key)"; exit 1 ;;
+esac
+
+# a clone made in the home directory has data_dir's default name: the builds would be copied into the tree they come from
+[ "$host" != local ] || [ "$(cd "${data/#\~/$HOME}" 2>/dev/null && pwd -P)" != "$(pwd -P)" ] || { echo "up: data_dir ($data) is this checkout: name another directory in config.yaml (data_dir: ~/rs-data)"; exit 1; }
+git diff --quiet HEAD -- server deploy wiki web ||{ echo "up: commit first (a build is named by its commit)"; exit 1; }
+# worlds other machines reach have the host's own login key, never 2009scape's published one (the world refuses that too)
+[ "$cmd" != up ] || cfg login-key-check || exit 1
+sha=${SHA:-$(git rev-parse --short HEAD)}
+b=$data/builds/$sha
+
+# this commit's tree on one host, under builds/<sha>: what its images are built from, and what a world's data and the
+# services' compose files are taken from
+tree_here() {
+  server/tools/cache/build.sh   # the game cache goes with the tree: built here from its base when this tree's is stale
+  on "mkdir -p $b"
+  sync -a --delete --exclude .git --exclude .worktrees --exclude .claude --exclude /client --exclude /docs \
+    --exclude /research --exclude /server/src/test/kernel-golden --exclude node_modules --exclude 'server/data/players' \
+    --exclude 'server/target' --exclude /config.yaml --exclude server/tools/cache/base \
+    --exclude server/data/cache.build ./ "$b/"
+  on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
+}
+# that tree and its server image, built there for that host's own architecture, with the orb (/live) where the host
+# has the research half's published one
+make_here() {
+  local orb; orb=$(orb_arg)
+  [ -n "$orb" ] || echo "up: no academy-orb on $host (just research publish orb): the world runs without /live, the spectator page"
+  echo "up: building academy:$sha on $host (the first build compiles the whole server; its log there: $b/build.log)"
+  tree_here
+  # a host without BuildKit (Ubuntu's docker.io lacks the docker-buildx package) builds with the legacy
+  # builder from the Dockerfile without its cache mounts: correct, but every build fetches Maven's repository again
+  on "docker buildx version >/dev/null 2>&1 || { echo 'up: no docker buildx on $host: the legacy builder, without build caches (apt install docker-buildx)'; \
+      sed -E 's/--mount=type=cache,target=[^ ]+ //; s/--platform=\\\$BUILDPLATFORM //' $b/deploy/docker/Dockerfile > $b/deploy/docker/Dockerfile.legacy; }"
+  on "set -o pipefail; cd $b && f=deploy/docker/Dockerfile; [ ! -f \$f.legacy ] || f=\$f.legacy; docker build -f \$f --target server $orb--build-arg UID=\$(id -u) --build-arg GID=\$(id -g) -t academy:$sha . >build.log 2>&1 && touch .built" \
+    || { on "grep -E 'ERROR|error:' $b/build.log | head -20"; echo "up: the build failed (the whole log: $b/build.log on $host)"; exit 1; }
+}
+
+# config.yaml's registry (Amazon ECR): a host builds nothing. The build host (build_host) makes each of a commit's images
+# once, from the commit's tree under its own builds/<sha> (after a home ship of that commit the tree and the server image
+# are there already), and pushes it; a host pulls it and gives it the name it would have built it under, so the compose
+# files, the .built mark and prune.sh know of no registry (the registry's own name for the image is dropped again on
+# both machines). Each signs in for twelve hours with the ECR_AWS_ACCESS_KEY_ID and ECR_AWS_SECRET_ACCESS_KEY of its
+# secrets.env (the build host's key, which may only push) or, having none, the machine's own AWS credentials (an EC2
+# host's role, which may only pull): deploy/aws/aws-setup.sh --registry makes both.
+registry=$(cfg get registry); bhost=$(cfg get build_host)
+pulls() { [ -n "$registry" ] && [ "$host" != "$bhost" ]; }   # this host takes its images from the registry
+signin="export PATH=\$PATH:/snap/bin; k() { grep \"^ECR_\$1=\" $data/secrets.env 2>/dev/null | cut -d= -f2-; }; \
+  AWS_ACCESS_KEY_ID=\$(k AWS_ACCESS_KEY_ID) AWS_SECRET_ACCESS_KEY=\$(k AWS_SECRET_ACCESS_KEY) aws ecr get-login-password --region $(echo "$registry" | cut -d. -f4) \
+  | docker login --username AWS --password-stdin $registry >/dev/null 2>&1"
+# published <rl|agents|orb>: the research half's image at the commit deploy/published.json pins (config.py published) on
+# $host as academy-<name>: the host's own build of it, else pulled from the registry; false, saying why, when neither
+published() {
+  local ref; ref=$(cfg published "$1")
+  [ -n "$ref" ] || { echo "up: no academy-$1 is pinned in deploy/published.json (just research publish $1)" >&2; return 1; }
+  if on "docker image inspect $ref >/dev/null 2>&1" || { [ -n "$registry" ] && on "$signin" && on "docker pull -q $ref >/dev/null 2>&1"; }; then
+    on "docker tag $ref academy-$1"; return 0
+  fi
+  # no registry and not the pinned commit's (a clone of the public repository, whose pins name commits it never had):
+  # this tree's research/<name>, built on $host once for each content it has (the rl and agents images; the orb only
+  # when asked, by publishing it, so a first build waits on no node build)
+  if [ -z "$registry" ] && [ "$1" != orb ]; then research_here "$1"; return; fi
+  echo "up: $host has no $ref and cannot pull it (just research publish $1)" >&2; return 1
+}
+research_here() {
+  # the tag: the folder's tree hash at a fixed length (--short grows with the repository, which named one content twice)
+  local name=$1 tag; tag=academy-$name:tree-$(git rev-parse "HEAD:research/$name" | cut -c1-12)
+  if ! on "docker image inspect $tag >/dev/null 2>&1"; then
+    [ -z "$(git status --porcelain -- "research/$name")" ] || { echo "up: research/$name has uncommitted changes: commit them first" >&2; return 1; }
+    echo "up: no registry and not deploy/published.json's academy-$name on $host: building $tag from this tree's research/$name"
+    on "mkdir -p $data/research-build/$name"
+    sync -a --delete --exclude .venv --exclude __pycache__ --exclude /kernel/target --exclude /models --exclude /runs "research/$name/" "$data/research-build/$name/"
+    # a host without BuildKit builds without the Dockerfile's cache mounts (as deploy/publish.sh does)
+    on "set -o pipefail; cd $data/research-build/$name && if docker buildx version >/dev/null 2>&1; then f=Dockerfile; else f=-; fi; \
+        sed -E 's/--mount=type=cache,target=[^ ]+ //' Dockerfile | docker build -q -f \$f -t $tag . >/dev/null" \
+      || { echo "up: building $tag on $host failed" >&2; return 1; }
+  fi
+  on "docker tag $tag academy-$name"
+}
+# the server build's argument for the orb on $host, or nothing where it has none
+orb_arg() { if published orb 2>/dev/null; then echo "--build-arg ORB_IMAGE=academy-orb "; fi; }
+# the image id academy-<name> has on $host, or nothing
+image_id() { on "docker image inspect -f '{{.Id}}' academy-$1 2>/dev/null" || true; }
+# fetch <the Dockerfile's target> <name>: this commit's image of it on $host, under the name it runs by
+fetch() {
+  local target=$1 name=$2 ref make
+  ref=$(cfg image "$target" "$sha")
+  on "$signin" || { echo "up: $host cannot sign in to $registry (deploy/aws/aws-setup.sh --registry: its role, or the key in its secrets.env)"; exit 1; }
+  if ! on "docker pull -q $ref >/dev/null 2>&1"; then
+    echo "up: $ref is not in the registry: $bhost builds and pushes it"
+    # the image is the host user's (the Dockerfile's UID and GID) and the host's architecture's: a build host of another
+    # (an arm64 one for an x86 public host) builds it for the host's platform, its compile stages natively (the
+    # Dockerfile's $BUILDPLATFORM) and the image's own under QEMU, and needs only the tree; one of the same tags its own
+    local mine theirs plat=""
+    mine=$(on 'uname -m; id -u; id -g' | tr '\n' ' '); theirs=$(at "$bhost" on 'uname -m; id -u; id -g' | tr '\n' ' ')
+    [ "${mine#* }" = "${theirs#* }" ] || { echo "up: $bhost cannot build for $host: another user id"; exit 1; }
+    [ "${mine%% *}" = "${theirs%% *}" ] || plat=linux/$(echo "${mine%% *}" | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+    if [ -n "$plat" ]; then at "$bhost" on "test -f $b/.built" || at "$bhost" tree_here
+    else at "$bhost" on "test -f $b/.built" || at "$bhost" make_here; fi
+    local args=""; case "$target" in server) args="$(at "$bhost" orb_arg)"'--build-arg UID=$(id -u) --build-arg GID=$(id -g)' ;; wiki) args=$(cfg wiki-args) ;; viewer) args="--build-arg BUILD=$sha" ;; esac
+    if [ "$target" = server ] && [ -z "$plat" ]; then make="docker tag academy:$sha $ref"
+    else make="docker build ${plat:+--platform $plat }-f \$(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target $target $args -t $ref . >build-$target.log 2>&1"; fi
+    at "$bhost" on "cd $b && $make" \
+      || { at "$bhost" on "grep -E 'ERROR|error:' $b/build-$target.log | head -20"; echo "up: the build failed (the whole log: $b/build-$target.log on $bhost)"; exit 1; }
+    at "$bhost" on "$signin && docker push -q $ref >/dev/null && docker rmi $ref >/dev/null" \
+      || { echo "up: $bhost could not push $ref (deploy/aws/aws-setup.sh --registry puts its key in its secrets.env)"; exit 1; }
+    on "docker pull -q $ref >/dev/null"
+  fi
+  on "docker tag $ref $name && docker rmi $ref >/dev/null"
+}
+
+# the build on one host: this commit's tree there and its server image, built there or, with a registry, pulled; and that
+# host's secrets, made once
+build_here() {
+  if ! on "test -f $b/.built"; then
+    if pulls; then echo "up: academy:$sha on $host from $registry"; tree_here; fetch server "academy:$sha"; on "touch $b/.built"
+    else make_here; fi
+  fi
+  on "umask 077; mkdir -p $data; f=$data/secrets.env; touch \$f; for k in DB_PASSWORD DB_APP_PASSWORD OPERATOR_TOKEN UPDATE_TOKEN SIGNUP_TOKEN OSRS_PLAYER_PASSWORD; do \
+    grep -q \"^\$k=\" \$f || echo \"\$k=\$(openssl rand -hex 24)\" >> \$f; done"
+}
+secret() { on "grep '^$1=' $data/secrets.env | cut -d= -f2-"; }
+shost=$host   # config's host, the services': up_world's own `host` is its world's
+
+up_world() {
+  local w=$1 d=$data/$1 home envs host run
+  host=$(cfg host "$w")   # every on, put and sync below acts on the world's own host
+  on "mkdir -p $d/config $d/data/players $d/data/eco $d/data/logs $d/data/academy $d/db"
+  # the server runs as this user (deploy/docker/Dockerfile): files an older, root-run image wrote are handed back once, with
+  # that server stopped (it would write more) and by a throwaway root container, since the user cannot chown them
+  on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
+    docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
+  # the build's data, keeping the world's own state
+  on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs \
+    --exclude academy/world-preset.json --exclude academy/update.token --exclude academy/operator.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
+  on "umask 077; grep '^OPERATOR_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/operator.token; \
+    grep '^UPDATE_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/update.token"
+  # the website's signup token (platform.live.Signup) is the services' host's, where the website runs and reads it: a
+  # world on another machine gets that one, not its own host's
+  at "$shost" on "umask 077; f=$data/secrets.env; touch \$f; grep -q '^SIGNUP_TOKEN=' \$f || echo \"SIGNUP_TOKEN=\$(openssl rand -hex 24)\" >> \$f"
+  at "$shost" secret SIGNUP_TOKEN | on "umask 077; cat > $d/data/academy/signup.token"
+  # the worlds' own login key, where the host has one (stack.sh login-key): the clients' builds carry its public half
+  # (config.yaml's login_modulus), so a host whose key is not that one would refuse every login
+  local have; have=$(on "[ ! -s $data/login-rsa.pem ] || openssl rsa -in $data/login-rsa.pem -noout -modulus | cut -d= -f2")
+  [ "$(echo "$have" | tr a-f A-F)" = "$(cfg get login_modulus | tr a-f A-F)" ] \
+    || { echo "up: config.yaml's login_modulus is not $host's login key (deploy/stack.sh login-key prints it)"; exit 1; }
+  on "umask 077; [ ! -s $data/login-rsa.pem ] || cp $data/login-rsa.pem $d/data/academy/login-rsa.pem"
+  # the agents' wiki tool reads the knowledge store at data/wiki/knowledge.json (platform.agent.Knowledge); it went to
+  # data/academy/, so every resident's wiki call failed with "no knowledge store"
+  on "[ ! -f $b/wiki/knowledge/out/knowledge.json ] || { mkdir -p $d/data/wiki && cp $b/wiki/knowledge/out/knowledge.json $d/data/wiki/knowledge.json; }"
+  on "umask 077; touch $d/config/default.conf; chmod 600 $d/config/default.conf"   # it carries the database's password
+  # the server reaches its group's database as the worlds' own user (deploy/host/db-user.sh), never as root
+  cfg conf "$w" --db-user game --db-password "$(secret DB_APP_PASSWORD)" | put "$d/config/default.conf"
+  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
+  envs="$(cfg env "$w" | tr '\n' ' ') IMAGE=academy:$sha WIKI_URL=$(cfg get wiki_url) COMPOSE_FILE=world.yml"
+  home=$(cfg home "$w"); [ "$home" = "$w" ] || envs="$envs:world.group.yml"
+  echo "up: $w on academy:$sha"
+  # rl-runs is the world's read-only; the wall run's match requests and stops its own writable mounts (world.yml), made
+  # here as this user before Docker would make them as root
+  run=$(cfg env "$w" | sed -n 's/^WALL_RUN=//p')
+  on "mkdir -p $data/rl-runs/$run/matches/queue $data/rl-runs/$run/matches/stop"
+  # the database first, and the worlds' user made (or its password set) in the group's one, before the server starts on it
+  on "cd $d && env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d db >/dev/null"
+  on "bash $b/deploy/host/db-user.sh academy-$home-db-1 $data/secrets.env"
+  on "cd $d && env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null && docker compose -p academy-$w restart server >/dev/null"
+  # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
+  on "for s in rlfight rlseats rlarena; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
+  if [ "$host" != local ]; then   # a host that runs the worlds for good: the nightly backup and the five-minute health check
+    copy=$(cfg get backup_copy_to)   # config.yaml's backup_copy_to: each archive also copied off the host
+    # and the nightly prune, one line a host: every ship leaves a build, its image and build cache
+    s3=$(cfg get backup_s3)          # config.yaml's backup_s3: and uploaded to the bucket (the machine's own AWS credentials)
+    rs3=$(cfg get reports_s3)        # config.yaml's reports_s3: the bug reports moved there every five minutes
+    # the host's check, one line a host (deploy/host/monitor.py: what it looks at and where its alerts go is monitor.json,
+    # the host user's only: it may hold a webhook's address)
+    on "umask 077; touch $data/monitor.json; chmod 600 $data/monitor.json"
+    cfg monitor "$host" | put "$data/monitor.json"
+    on "( crontab -l 2>/dev/null | grep -v 'backup.sh $w' | grep -v 'health.sh $w' | grep -v 'bugs.py runner $w' | grep -v 'reports.sh $w' | grep -v '/prune.sh --yes' | grep -v '/monitor.py '; \
+      ${rs3:+echo '*/5 * * * * ACADEMY_REMOTE=$data ACADEMY_REPORTS_S3=$rs3 $data/current-$w/deploy/host/reports.sh $w >> $data/reports.log 2>&1';} \
+      echo '30 4 * * * ACADEMY_REMOTE=$data${copy:+ ACADEMY_BACKUP_COPY_TO=$copy}${s3:+ ACADEMY_BACKUP_S3=$s3} $data/current-$w/deploy/host/backup.sh $w >> $data/backup.log 2>&1'; \
+      echo '*/5 * * * * ACADEMY_REMOTE=$data $data/current-$w/deploy/host/health.sh $w'; \
+      echo '0 5 * * * ACADEMY_REMOTE=$data bash $data/current-$w/deploy/host/prune.sh --yes >> $data/prune.log 2>&1'; \
+      echo '2-59/5 * * * * python3 $data/current-$w/deploy/host/monitor.py $data/monitor.json >> $data/monitor.log 2>&1' ) | crontab -"
+  fi
+  # the repro runner runs on the developer's machine (`just bugs promote` replays a report, `just tests push` tries new
+  # Checks' setups), never on a host with a GitHub login, so an old cron line for it goes
+  local sh; sh=$(cfg host dev 2>/dev/null || echo local)
+  [ "$sh" = local ] || at "$sh" on "crontab -l 2>/dev/null | grep -v 'bugs.py runner ' | crontab -"
+}
+
+# rl_image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
+# a release's URL (the default, the released model: models/<run>-<update>.pt checked against its SHA256SUMS, a manifest
+# saying it is the one model, no wall.json) or <ssh host>:<its rl-runs> (the RL host's), a file at a time through here
+rl_runs() {
+  local f from src dir name
+  from=$(cfg get rl_runs_from); src=${from%%:*}; dir=${from#*:}
+  for f in $(cfg rl-files); do
+    on "test -s $data/rl-runs/$f" && continue
+    case "$from" in
+      https://*) case "$f" in
+          */manifest.json) on "mkdir -p \$(dirname $data/rl-runs/$f) && echo '{\"union\": \"released\", \"from\": \"$from\"}' > $data/rl-runs/$f" ;;
+          # checked against the sum fight.json pins (config.py rl-sha256), else the release's SHA256SUMS beside it
+          */checkpoints/*.pt) name=$(echo "$f" | sed -E 's#^([^/]+)/checkpoints/([^/]+)\.pt$#\1-\2#'); pin=$(cfg rl-sha256 "$f"); echo "up: rl-runs/$f from $from/models/$name.pt"
+            on "set -e; sum=$pin; mkdir -p \$(dirname $data/rl-runs/$f); cd \$(dirname $data/rl-runs/$f); curl -fsSL -o $name.pt.part $from/models/$name.pt
+                [ -n \"\$sum\" ] || sum=\$(curl -fsSL $from/SHA256SUMS | awk '\$2 ~ /models\\/$name.pt\$/ {print \$1}'); [ \"\$(sha256sum $name.pt.part | cut -c1-64)\" = \"\$sum\" ] \
+                || { rm -f $name.pt.part; echo 'up: $name.pt does not match its sha256 (the sum fight.json pins, else the release SHA256SUMS)'; exit 1; }; mv $name.pt.part \$(basename $f)" ;;
+        esac ;;   # a release hands no stretch of the wall to another run: no wall.json
+      ?*:*) echo "up: rl-runs/$f from $from"
+        at "$src" on "cat $dir/$f" | on "mkdir -p \$(dirname $data/rl-runs/$f) && cat > $data/rl-runs/$f.part && mv $data/rl-runs/$f.part $data/rl-runs/$f" ;;
+      *) echo "up: $host has no rl-runs/$f and config.yaml's rl_runs_from ($from) is neither https:// nor <ssh host>:<dir>"; exit 1 ;;
+    esac
+  done
+  # the wall's (rl_wall) matches folder, which its arena writes as the image's user (nobody) and the world's page queues into
+  local run; run=$(cfg services-env | sed -n 's/^WALL_RUN=//p')
+  [ -z "$run" ] || on "mkdir -p $data/rl-runs/$run/matches/queue $data/rl-runs/$run/matches/stop && find $data/rl-runs/$run/matches -user \$(id -u) -exec chmod a+rwX {} +"   # the RL containers write their match files as root: leave those be
+}
+
+up_services() {
+  # An image is rebuilt only when something it is made from moved since the services last went up. The wiki's: its own
+  # files, the presets and sprites it copies, and the server's data tables and cache (drops, shops, spawns, items: most
+  # of its knowledge store). A change to the server's code alone does not rebuild it: the store is dumped from a
+  # running server, so code can move it, but most code changes do not, the dump is not repeatable (roaming spawns and
+  # random quest details differ every run, so no sum of it tells), and the rebuild is 20 to 30 minutes, most of it the
+  # wiki's own database (no rebuild it does not need). The ship says when
+  # code moved and the wiki stayed; WIKI=1 rebuilds it anyway. The viewer's: its tool (server/tools/viewer, the sets with
+  # it), the cache and the item table it exports from. The website's (web/): its pages and server, the UI and item sprites
+  # and fonts it copies; seconds to build. The research half's images are built nowhere here: rl_image's (academy-rl, the
+  # seat, fight and wall servers) and the residents' (academy-agents) are pulled as published (deploy/publish.sh), and
+  # their services restart when the image they run by changed.
+  local envsum last lasta lastv lastw lastr lastenv wiki=first agents="" viewer=first web=first rl="" code="" conf="" s id
+  envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
+  lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
+  if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
+    web=$(git diff --name-only "$lastw" "$sha" -- web server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/fonts | sed -n 1p || true)
+  fi
+  # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
+  last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
+  lastv=$(on "cat $data/services.viewer.sha 2>/dev/null" || true)
+  if [ -n "$lastv" ] && git cat-file -e "$lastv^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-viewer-1"; then
+    viewer=$(git diff --name-only "$lastv" "$sha" -- server/tools/viewer server/tools/cache server/data/configs/item_configs.json \
+      deploy/docker/services.yml | sed -n 1p || true)
+  fi
+  if [ -n "$(cfg get rl_image)" ]; then
+    published rl || { echo "up: rl_image needs academy-rl on $host: just research publish rl"; exit 1; }
+    id=$(image_id rl); lastr=$(on "cat $data/services.rl.id 2>/dev/null" || true)
+    [ "$id" = "$lastr" ] || rl="academy-rl ${id:7:12}"
+    rl_runs   # the checkpoints those servers load, wherever this host lacks one
+  fi
+  if cfg services-env | grep -qE '^COMPOSE_PROFILES=.*(residents|copilot)'; then
+    published agents || { echo "up: the residents and the co-pilot need academy-agents on $host: just research publish agents"; exit 1; }
+    id=$(image_id agents); lasta=$(on "cat $data/services.agents.id 2>/dev/null" || true)
+    [ "$id" = "$lasta" ] || agents="academy-agents ${id:7:12}"
+  fi
+  # a change to the services' configuration (a profile turned on, a world's address) restarts them and builds nothing
+  [ "$envsum" = "$lastenv" ] || conf="the configuration"
+  # a dev config (config.py dev) runs no wiki, website or viewer: nothing of theirs is built
+  local dev; dev=$(cfg get dev)
+  [ -z "$dev" ] || { wiki=""; viewer=""; web=""; }
+  if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null \
+     && { [ -n "$dev" ] || on "docker ps --format '{{.Names}}' | grep -qx academy-services-wiki-1"; }; then
+    [ -n "$dev" ] || wiki=$(git diff --name-only "$last" "$sha" -- wiki deploy/docker/services.yml deploy/docker/Dockerfile server/data/academy/presets.json \
+      server/data/academy/sprites/item server/data/configs server/tools/cache | sed -n 1p || true)
+    [ -z "${WIKI:-}" ] || [ -n "$dev" ] || wiki="asked for (WIKI=1)"
+    code=$(git diff --name-only "$last" "$sha" -- server/src/main | grep -vE '^server/src/main/platform/(rl|live)/' | sed -n 1p || true)
+    [ -n "$wiki" ] || [ -z "$code" ] || [ -n "$dev" ] || echo "up: the wiki stays as built from $last: only the server's code moved since (WIKI=1 deploy/stack.sh up services rebuilds its knowledge store)"
+    if [ -z "$wiki" ] && [ -z "$agents" ] && [ -z "$viewer" ] && [ -z "$web" ] && [ -z "$rl" ] && [ -z "$conf" ]; then echo "up: services as they are (nothing they are made from changed)"; return; fi
+  fi
+  echo "up: services on academy:$sha (moved:${wiki:+ the wiki ($wiki)}${agents:+ the agents ($agents)}${viewer:+ the viewer ($viewer)}${web:+ the website ($web)}${rl:+ the RL servers ($rl)}${conf:+ $conf})"
+  if cfg services-env | grep -q '^COMPOSE_PROFILES=.*residents'; then uv run -q --script deploy/residents.py sync; fi
+  { cfg services-env; echo "DATA_DIR=$data"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
+  cfg wiki-worlds | put "$b/wiki-worlds.json"
+  cfg web-config | put "$b/web-config.json"
+  cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
+  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), made here as the
+  # ssh user's: Docker would make a missing one root's, and no ship could write to it
+  on "mkdir -p $data/web/client 2>/dev/null || true"
+  local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
+  on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
+  # each image that moved: built here, or with a registry pulled under the same name
+  for s in wiki viewer web; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $s >/dev/null"; fi; }; done
+  # a fight server started by hand before it was a service (research/rl's launch/fight.sh on the RL host) holds the name rlfight: it goes
+  on "[ -n \"\$(docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}' rlfight 2>/dev/null)\" ] || docker rm -f rlfight >/dev/null 2>&1 || true"
+  on "cd $b && $dc up -d --remove-orphans >/dev/null"  # no --build: only an image that is missing is built here (a published one changed: recreated)
+  # the wiki and the website ask the worlds on this host by container name (config.py inside_url): on each one's network
+  for w in $(cfg services-worlds); do for s in wiki web; do
+    on "docker network connect academy-${w}_default academy-services-$s-1 2>/dev/null || true"   # already joined, or no such world yet
+  done; for s in rlseats rlfight rlarena; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall, which asks its world
+    on "docker network connect academy-${w}_default $s 2>/dev/null || true"
+  done; done
+  on "docker restart academy-services-tls-1 >/dev/null 2>&1 || true"   # the TLS proxy reads its sites only as it starts
+  # an image not rebuilt keeps its mark, so what moved since is still seen next time
+  [ -z "$wiki" ] || on "echo $sha > $data/services.sha"
+  [ -z "$agents" ] || on "echo $(image_id agents) > $data/services.agents.id"
+  [ -z "$viewer" ] || on "echo $sha > $data/services.viewer.sha"
+  [ -z "$web" ] || on "echo $sha > $data/services.web.sha"
+  [ -z "$rl" ] || on "echo $(image_id rl) > $data/services.rl.id"
+  on "echo $envsum > $data/services.envsum"
+}
+
+# the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
+case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
+for h in $hosts; do at "$h" build_here; done
+[ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
+case "$target" in
+  all) for w in $worlds; do up_world "$w"; done; up_services ;;
+  services) up_services ;;
+  *) up_world "$target" ;;
+esac
+# each host's crontab without the backup, health, reports and repro-runner lines of worlds that are gone (the line's script went
+# with its build, or the world has no server container): a retired world's backup line failed every night unread
+cron_clean='while IFS= read -r l; do
+  if [[ $l =~ ([^ ]+/deploy/([a-z]+/)?(backup\.sh|health\.sh|reports\.sh|bugs\.py))(\ runner)?\ ([A-Za-z0-9_-]+) ]]; then
+    s=${BASH_REMATCH[1]/#\~/$HOME}; [ -f "$s" ] && docker inspect "academy-${BASH_REMATCH[5]}-server-1" >/dev/null 2>&1 || { echo "cron: dropped $l" >&2; continue; }
+  fi; printf "%s\n" "$l"; done'
+for h in $hosts; do [ "$h" = local ] || printf '%s' "$cron_clean" | at "$h" on 'f=$(mktemp); t=$(mktemp); cat > $f; crontab -l 2>/dev/null | bash $f > $t && crontab $t; rm -f $f $t'; done

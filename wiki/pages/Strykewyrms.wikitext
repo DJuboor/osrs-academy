@@ -1,0 +1,42 @@
+{{Academy note|February 2010's strykewyrms, as the wiki gave them by March that year: their models, animations, effects and the ice wyrms' cave come from the game's April 2010 cache.}}
+'''Strykewyrms''' are huge wyrms that lie under the ground. Only a player with them as a [[Slayer]] task can bring one up or fight it.
+
+== Finding them ==
+{| class="wikitable"
+! Wyrm !! Slayer !! Where !! Masters
+|-
+| Desert strykewyrm || 77 || The desert east of [[Al Kharid]]: climb the stile in the fence east of the palace ||[[Sumona]] (90-110), [[Duradel]] (90-140)
+|-
+| Jungle strykewyrm || 73 || North of [[Mobilising Armies]], by the fishing spots on the coast || [[Chaeldar]] (80-110), [[Sumona]] (90-120), [[Duradel]] (90-140)
+|-
+| Ice strykewyrm || 93 || A cave off the Muspah's caves, east of [[Rellekka]] || [[Duradel]] (90-140)
+|}
+* A wyrm lies under a '''mound''' that drifts about. '''Investigate''' the mound: you stomp on it, and if strykewyrms are your task the wyrm bursts out and attacks you a moment later. If they aren't, you stomp, think about it, and nothing happens.
+* A wyrm nobody fights for about ten seconds burrows back into its mound, healed.
+* '''Ice strykewyrms''' need [[The Tale of the Muspah]] done, and Duradel gives them only to a player who owns a [[fire cape]] (worn, carried or banked) or has bought '''Ice strykewyrms''' for 2,000 points on the Slayer rewards' Unlock tab.
+* Their cave: go into the Muspah's caves on the mountain east of Rellekka. Past the quest a cave mouth stands at the east end of the first cave, by the waterfall, but water pours over it: dam the stream east of the frozen pool with a [[spade]] (Block-stream), then '''Enter''' the cave. The archway at the cave's south end leads back.
+
+== Fighting them ==
+{| class="wikitable"
+! Wyrm !! Level !! Life points !! Attacks !! Max hit !! Weak to !! Slayer XP here
+|-
+| Desert strykewyrm || 130 || 120 || melee; ranged from further off || 12, 30 from below || slash || {{XP here|120|Slayer}}
+|-
+| Jungle strykewyrm || 110 || 110 || melee; magic from further off || 9, 30 from below || stab, ranged || {{XP here|110|Slayer}}
+|-
+| Ice strykewyrm || 210 || 300 || melee; magic from further off || 17, 30 from below || fire || {{XP here|300|Slayer}}
+|}
+* '''Tunnelling''': now and then a wyrm burrows, tunnels to the spot you were standing on and bursts up under it for 30. Run to the side as soon as it goes down. It can't tunnel at you if anything (a rock, a tree, a wall) is next to you.
+* The desert wyrm's sand bursts a second time a moment later, so stay off it.
+* The jungle wyrm's bite poisons one time in five, its spell one in three and its tunnelling every time: bring antipoison. It can't be poisoned itself.
+* The ice wyrm's spell freezes you one time in five, for three seconds, and stops your attack: click it again.
+* Fire hurts ice wyrms: a worn fire cape adds 4 to every hit, and fire spells hit for half as much again, or double with the cape. The Ancient Magicks' ice spells heal them.
+* None starts a fight on its own.
+
+== Drops ==
+* Desert strykewyrms drop the [[focus sight]], jungle strykewyrms the [[hexcrest]]: with a [[slayer helmet]] they make the [[full slayer helmet]].
+* Ice strykewyrms are the only source of the [[staff of light]], about one kill in 512.
+* All drop runes, talismans, noted herbs, seeds, uncut gems, rune javelins and spears, now and then a dragon spear, key halves and hard clue scrolls. The desert wyrm adds waterskins, potato cacti, yew logs and the shield left half; the jungle wyrm papayas, teak logs, lobsters and the shield left half; the ice wyrm sharks, noted magic logs, crushed nests and rune bars, rune armour and a dragon med helm.
+* All three now and then (rare) drop a [[starved ancient effigy]]. The desert wyrm rarely, and the jungle and ice wyrms very rarely, drop a [[court summons]] for [[Court Cases]]. 2010's elite clue scrolls aren't in this world yet, so they don't drop them.
+
+[[Category:Academy pages]] [[Category:Slayer]] [[Category:Bestiary]]

@@ -1,0 +1,79 @@
+/*
+ * Copyright (c) 2018, Kruithne <kruithne@gmail.com>
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package net.runelite.client.plugins.skillcalculator;
+
+import java.awt.image.BufferedImage;
+import javax.inject.Inject;
+import javax.inject.Provider;
+import net.runelite.client.plugins.Plugin;
+import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
+import net.runelite.client.util.ImageUtil;
+
+/**
+ * academy: RuneLite's Skill Calculator panel, with this world's actions and XP rate (SkillCalculator). Academy worlds
+ * are all members, so RuneLite's reload on a members/F2P world change has nothing to do.
+ */
+@PluginDescriptor(
+	name = "Skill Calculator",
+	description = "Enable the Skill Calculator panel",
+	tags = {"panel", "skilling"}
+)
+public class SkillCalculatorPlugin extends Plugin
+{
+	@Inject
+	private ClientToolbar clientToolbar;
+
+	@Inject
+	private net.runelite.api.Client client;
+
+	@Inject
+	private Provider<SkillCalculatorPanel> uiPanel;
+
+	private NavigationButton uiNavigationButton;
+
+	@Override
+	protected void startUp() throws Exception
+	{
+		final BufferedImage icon = ImageUtil.loadImageResource(getClass(), "calc.png");
+
+		uiNavigationButton = NavigationButton.builder()
+			.tooltip("Skill Calculator")
+			.icon(icon)
+			.priority(6)
+			.panel(uiPanel.get())
+			.build();
+
+		clientToolbar.addNavigation(uiNavigationButton);
+		rt4.AcademyPhonePlugins.panel(this, new SkillCalculatorPhone(client)); // the phone has no sidebar: the panel as rows of its plugin sheet
+	}
+
+	@Override
+	protected void shutDown() throws Exception
+	{
+		clientToolbar.removeNavigation(uiNavigationButton);
+	}
+}

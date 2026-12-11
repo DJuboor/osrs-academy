@@ -1,0 +1,721 @@
+{{Academy note|A step guide for this world, written from its quest code (Redbeard Frank, Luthas and his banana crate, the customs officer, Wydin's back room, the Blue Moon Inn chest and the dig in Falador park) and its map. Agents read the same steps through quest_helper. The customs officer confiscates rum, so it travels hidden in Luthas's banana crate.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/pirates-treasure",
+  "name": "Pirate's Treasure",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev with a fresh account from stage 0 to 100 following quest_helper, travel_to for every trip (both boats, answering their questions by hand); the dev fixture gave 200 coins, a spade and a bronze sword. The Blue Moon Inn's upstairs staircase would not go down, so the walk left it by Home Teleport. The fill and karamja steps were reworded after the walk and not walked again in their final form.",
+  "source": "2009scape's RedbeardFrankDialogue, LuthasDialogue, KaramjaBananaCrateListener, CustomsOfficerDialogue, WydinDoorPlugin, PortSarimPlugin (Wydin's crate), PiratesTreasurePlugin and GardenerNPC: stages 0, 10, 20, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 19.3 minutes with no deaths (run 20261107-131706-copilot-qfzhge3l-rs09dev-quest-pirates-treasure).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 90,
+        "note": "30 each way by boat and 30 for the rum"
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      }
+    ],
+    "notes": "Free to play, no levels. The customs officer takes any rum you carry off Karamja, so it is smuggled: hidden in Luthas's banana crate, which ships to Wydin's food store in Port Sarim. Wydin's back room lets in only a player wearing a white apron. Digging for the treasure brings out a gardener (level 4) who must be killed before you dig again."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Redbeard Frank on the Port Sarim docks and agree to bring him rum for his treasure.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/redbeard-frank",
+        "name": "Redbeard Frank",
+        "x": 3053,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm in search of treasure.",
+        "Ok, I will bring you some rum."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "give-rum",
+      "text": "Give the Karamjan rum to Redbeard Frank: he gives you the key to his old chest.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ],
+        "not": {
+          "area": [
+            2880,
+            3130,
+            2990,
+            3200
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/redbeard-frank",
+        "name": "Redbeard Frank",
+        "x": 3053,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Karamjan rum",
+          "id": 431
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "sail",
+      "text": "Sail to Karamja: talk to Captain Tobias on the Port Sarim docks and pay 30 coins.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ],
+        "attribute": {
+          "stashed-rum": false,
+          "wydin-rum": false
+        },
+        "not": {
+          "area": [
+            2880,
+            3130,
+            2990,
+            3200
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/captain-tobias",
+        "name": "Captain Tobias",
+        "x": 3027,
+        "y": 3217,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, please."
+      ],
+      "expect": {
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ]
+      }
+    },
+    {
+      "id": "buy-rum",
+      "text": "Buy a Karamjan rum (30 coins) from Zambo in the bar by the docks.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ],
+        "attribute": {
+          "stashed-rum": false,
+          "wydin-rum": false
+        },
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ]
+      },
+      "target": {
+        "npc": "npc/zambo",
+        "name": "Zambo",
+        "x": 2925,
+        "y": 3143,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "items": [
+        {
+          "item": "Karamjan rum",
+          "id": 431
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ]
+      }
+    },
+    {
+      "id": "stash",
+      "text": "Ask Luthas at the banana plantation for work, then use the rum on his banana crate to hide it.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ],
+        "attribute": {
+          "stashed-rum": false,
+          "wydin-rum": false
+        },
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ]
+      },
+      "target": {
+        "npc": "npc/luthas",
+        "name": "Luthas",
+        "x": 2939,
+        "y": 3156,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Could you offer me employment on your plantation?"
+      ],
+      "clicks": [
+        {
+          "object": "Crate",
+          "x": 2943,
+          "y": 3151,
+          "z": 0,
+          "use": "Karamjan rum"
+        }
+      ],
+      "note": "Until Luthas has given you the job the crate says \"I don't know what goes in there.\" Several crates stand near him: this one is at 2943,3151.",
+      "expect": {
+        "attribute": {
+          "stashed-rum": true
+        }
+      }
+    },
+    {
+      "id": "bananas",
+      "text": "Pick bananas from the plantation's trees west of the crate until you hold 10.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "stashed-rum": true
+        },
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Banana",
+              "id": 1963,
+              "count": 10
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/banana-tree-musa-point",
+        "name": "Banana tree",
+        "x": 2918,
+        "y": 3161,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "note": "One banana each pick; a tree holds five.",
+      "expect": {
+        "has": [
+          {
+            "item": "Banana",
+            "id": 1963,
+            "count": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Fill Luthas's crate with the 10 bananas (its Fill option), then talk to Luthas: he pays you 30 coins and the crate, with your rum, ships to Wydin's store in Port Sarim.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "stashed-rum": true
+        },
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ],
+        "has": [
+          {
+            "item": "Banana",
+            "id": 1963,
+            "count": 10
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate-search-fill",
+        "name": "Crate",
+        "x": 2943,
+        "y": 3151,
+        "z": 0
+      },
+      "action": {
+        "option": "Fill"
+      },
+      "clicks": [
+        {
+          "npc": "Luthas",
+          "x": 2939,
+          "y": 3156,
+          "z": 0,
+          "option": "Talk-to"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "wydin-rum": true
+        }
+      }
+    },
+    {
+      "id": "sail-back",
+      "text": "Sail back to Port Sarim: talk to the customs officer on the Karamja docks, let her search you and pay 30 coins.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "wydin-rum": true
+        },
+        "area": [
+          2880,
+          3130,
+          2990,
+          3200
+        ]
+      },
+      "target": {
+        "npc": "npc/customs-officer",
+        "name": "Customs officer",
+        "x": 2953,
+        "y": 3149,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I journey on this ship?",
+        "Search away, I have nothing to hide.",
+        "Ok."
+      ],
+      "expect": {
+        "not": {
+          "area": [
+            2880,
+            3130,
+            2990,
+            3200
+          ]
+        }
+      }
+    },
+    {
+      "id": "apron",
+      "text": "Pick up the white apron in Gerrant's fishing shop in Port Sarim, north of Wydin's: you will need it on to search Wydin's back room.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "wydin-rum": true
+        },
+        "lacks": [
+          {
+            "item": "White apron",
+            "id": 1005
+          }
+        ],
+        "not": {
+          "area": [
+            2880,
+            3130,
+            2990,
+            3200
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/white-apron",
+        "name": "White apron",
+        "x": 3014,
+        "y": 3227,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "White apron",
+            "id": 1005
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear",
+      "text": "Put the white apron on: Wydin lets only his staff into the back room.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "wydin-rum": true
+        },
+        "has": [
+          {
+            "item": "White apron",
+            "id": 1005
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "White apron",
+                  "id": 1005
+                }
+              ]
+            },
+            {
+              "area": [
+                2880,
+                3130,
+                2990,
+                3200
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "White apron"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "White apron",
+            "id": 1005
+          }
+        ]
+      }
+    },
+    {
+      "id": "wydin",
+      "text": "Wearing the white apron, go into the back room of Wydin's food store in Port Sarim and search the crate there for your rum.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "wydin-rum": true
+        },
+        "worn": [
+          {
+            "item": "White apron",
+            "id": 1005
+          }
+        ],
+        "not": {
+          "area": [
+            2880,
+            3130,
+            2990,
+            3200
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3009,
+        "y": 3207,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Wydin stops anyone without the apron on at the back door. The crate is reached from inside the back room: travel_to 3010,3207 (exact) first, or the walk ends outside the wall (\"I can't reach that\"). The rum is only there after Luthas has paid you for the full crate.",
+      "route": [
+        {
+          "text": "Walk through the back door of the food store to the tile beside the crate.",
+          "target": {
+            "name": "Back room",
+            "x": 3010,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              3009,
+              3204,
+              3011,
+              3210,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Karamjan rum",
+            "id": 431
+          }
+        ]
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Go upstairs in the Blue Moon Inn in Varrock and use the chest key on the chest there.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Chest key",
+            "id": 432
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 3219,
+        "y": 3396,
+        "z": 1
+      },
+      "action": {
+        "use": "Chest key"
+      },
+      "items": [
+        {
+          "item": "Chest key",
+          "id": 432
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb up the staircase in the Blue Moon Inn.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3227,
+            "y": 3393,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3220,
+              3388,
+              3235,
+              3405,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Pirate message",
+            "id": 433
+          }
+        ]
+      }
+    },
+    {
+      "id": "lost-key",
+      "kind": "recovery",
+      "text": "Lost the chest key? Redbeard Frank has a spare.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Chest key",
+            "id": 432
+          },
+          {
+            "item": "Pirate message",
+            "id": 433
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/redbeard-frank",
+        "name": "Redbeard Frank",
+        "x": 3053,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "read",
+      "optional": true,
+      "text": "Read the pirate message: Saradomin points to the X in the park of Falador.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Pirate message",
+            "id": 433
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Pirate message"
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Dig with a spade beside the statue of Saradomin in Falador park. The gardener attacks the first time: kill him, then dig again for the treasure.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Pirate message",
+            "id": 433
+          }
+        ]
+      },
+      "target": {
+        "name": "Statue of Saradomin",
+        "x": 2999,
+        "y": 3383,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig",
+        "item": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "combat": "The gardener is level 4 and only attacks you, but he took 6 of 10 hitpoints from a fresh level-3 account: bring food or a weapon. If he wanders off before you kill him, digging does nothing until you log out and in again.",
+      "route": [
+        {
+          "text": "Climb down the staircase in the Blue Moon Inn.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3228,
+            "y": 3393,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3220,
+                3388,
+                3235,
+                3405,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Gardener",
+        "id": 1217,
+        "appears": "the first dig beside the statue: he appears one tile north of you",
+        "requires": {
+          "note": "Only his death at your hand lets the second dig find the treasure; he leaves if you go more than 16 tiles from him."
+        },
+        "ends": "death"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "sail",
+    "buy-rum",
+    "stash",
+    "bananas",
+    "fill",
+    "sail-back",
+    "apron",
+    "wear",
+    "wydin",
+    "give-rum",
+    "chest",
+    "lost-key",
+    "read",
+    "dig"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

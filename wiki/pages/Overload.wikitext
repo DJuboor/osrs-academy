@@ -1,0 +1,25 @@
+{{Academy note|The overload as this world's code runs it: one potion that boosts Attack, Strength, Defence, Ranged and Magic together, by more than the super potions, and keeps them topped up for 5 minutes. Herblore 96 mixes it from the five combat potions.}}
+'''Overload''' comes in 4, 3, 2 and 1 doses. It can be traded.
+
+== Making it ==
+* '''Needs''' Herblore 96 and [[Druidic Ritual]].
+* '''Recipe''': a [[Torstol potion (unf)]] and one each of [[Super attack]], [[Super strength]], [[Super defence]], [[Ranging potion]] and [[Magic potion]], '''all of the same dose'''. Use any of the five on the unfinished potion. You get an overload of that dose: five (4)s make an Overload(4), five (3)s an Overload(3).
+* '''XP''': {{XP here|450}} per overload, one every 3 game ticks ({{World|duration|3}} on this world). With more than one set in your inventory a Make-X menu asks how many.
+* Herblore here makes potions with {{World|potion_doses}} doses, so the five ingredients come out at that dose; mix them before drinking any.
+* On a world with the batch dial above 1, each mix also gives the rest of a batch of overloads, noted, as Herblore's other potions do.
+* A [[Herblore cape]] (or Max cape), worn or carried, gives one of the five potions back 10% of the time; see [[Skillcape]].
+* Empty turns an overload back into a vial.
+
+== Drinking it ==
+* '''The cost''': 5 hits of 10 hitpoints, one every 1.2 seconds. They never take you below 1.
+* '''The boost''': Attack, Strength, Defence, Ranged and Magic each go to 5 + 15% above your level (a 99 goes to 118). A skill already boosted higher is left alone.
+* '''Duration''': the boost is put back every 15 seconds for 5 minutes. These are real seconds, the same on any world's tick.
+* '''The end''': after 5 minutes the hitpoints the hits took are given back, with "The effects of overload have worn off."
+
+== Restrictions ==
+* Not in the [[Wilderness]] or any other player-versus-player zone (Castle Wars included): you can't drink one there, and walking in with one active ends it at once (the hitpoints come back).
+* Not with 50 hitpoints or less: "You need more than 50 hitpoints to survive the power of overload."
+* One at a time: you can't drink another while one is active.
+* Logging out ends it and gives the hitpoints back. Dying ends it.
+
+[[Category:Academy pages]] [[Category:Herblore]]

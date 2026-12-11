@@ -1,0 +1,8 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Fungal mage''' is a fungal creature in a mage's skull, casting from afar.
+
+* '''Finding them''': the [[Polypore Dungeon]]'s top three floors.
+* '''Level''' 120, '''120''' life points; it casts (max hit 11).
+* '''Slayer''': no Slayer level needed. [[Chaeldar]] (87-99) and [[Sumona]] (120-150) give fungal magi to a player with 50 [[Magic]]; each kill pays {{XP here|120|Slayer}} Slayer experience.
+* '''Drops''': always [[accursed ashes]]; [[fungal flake]]s and [[polypore spore]]s in their tens to hundreds, many herb and fruit seeds, potato cacti, snape grass, [[Gorajian mushroom]]s, chaos runes, pure essence and a bittercap [[mushroom spore]]. Now and then (very rare) a [[starved ancient effigy]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
+* [[Neem oil]] weakens it for 20 seconds: it still casts, but more slowly.

@@ -1,0 +1,4373 @@
+{{Academy note|A step guide for this world, written from its quest code (the archaeologist, Terry Balando, the Bandit Camp's bartender and Eblis, the four diamonds: Malak, Ruantun, the High Priest and Dessous for Blood; the smoky dungeon's torches, chest and Fareed for Smoke; the troll child, Kamil and the frozen trolls for Ice; Rasolo, the secure chest and Damis for Shadow; then the obelisks, the pyramid and Azzanadra) and its map. Agents read the same steps through quest_helper. Each diamond's progress is kept apart, so the four can be won in any order; the steps take them Blood, Smoke, Ice, Shadow.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/desert-treasure",
+  "name": "Desert Treasure",
+  "members": true,
+  "drafted": "2026-11-07, drafted on dev with one account (dt_walker) following quest_helper, all skills 99 and the six required quests set done by the dev fixture, which also handed over the items. Walked as written: the start to Eblis's spell (stages 0-9), the Shantay passes, Blood (Malak, Ruantun, the pot's blood, spice and garlic, Entrana's blessing, the tomb route east of Canifis, Dessous, Malak), Smoke (the well, all four torches in one go, the chest, Fareed under Protect from Melee), the ice ledge, gate and both ice blocks with the trolls' talk and the diamond, Shadow (Rasolo, the lockpicked chest, the cross, the ring, the hidden ladder, Damis twice, the diamond brought back at the west passage), the four obelisks (diamond to obelisk checked one by one), the pyramid's four ladders and Azzanadra (stage 100). Fixtures: the walker was moved past the troll child (it was not in the world, so ice sub-stage 2 was set), was put by the ice ledge (no walking route to it was found), was refitted after deaths to Fareed (3), Kamil (2, so Kamil was never beaten and ice sub-stage 3 was set) and Damis (1), was stripped for Entrana by the fixture instead of a bank, was moved to Seers' Village or Burthorpe three times when travel_to looped on the Shantay arrest or the Troll Stronghold, and was put inside Azzanadra's chamber once before its doorway was found. Not yet: a resident's run following quest_helper alone.",
+  "source": "2009scape's DesertTreasure, ArchaeologistDialogue, ArchaeologicalExpertDialogue, BartenderDialogue, EblisDialogue (with its ingredient listeners), EblisMirrorsDialogue, MalakDialogue, RuantunDialogue, HighPriestEntranaDialogue, DiamondOfBloodListeners, DessousBehavior, DiamondOfSmokeListeners, SmokeDungeon, FareedBehavior, DiamondOfIceListeners, TrollChildDialogue, KamilBehavior, FatherAndMotherTroll*, RasoloDialogue, DiamondOfShadowListeners, DamisBehavior, DesertTreasureListeners, PyramidArea and AzzanadraDialogue: stages 0-10 and 100, the four diamonds' sub-stages kept as player attributes (quest:deserttreasure-bloodstage, -smokestage, -icestage, -shadowstage: 100 when the diamond is won); places from the knowledge store and the world",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 1000,
+        "note": "650 for the bandits' beer, the rest for Shantay passes and Al Kharid's toll gate"
+      },
+      {
+        "item": "Shantay pass",
+        "id": 1854,
+        "count": 6,
+        "note": "the gate guard takes one each time you go south into the desert"
+      },
+      {
+        "item": "Magic logs",
+        "id": 1513,
+        "count": 12,
+        "note": "noted is fine"
+      },
+      {
+        "item": "Steel bar",
+        "id": 2353,
+        "count": 6,
+        "note": "noted is fine"
+      },
+      {
+        "item": "Molten glass",
+        "id": 1775,
+        "count": 6,
+        "note": "noted is fine"
+      },
+      {
+        "item": "Bones",
+        "id": 526
+      },
+      {
+        "item": "Ashes",
+        "id": 592
+      },
+      {
+        "item": "Charcoal",
+        "id": 973
+      },
+      {
+        "item": "Blood rune",
+        "id": 565
+      },
+      {
+        "item": "Silver bar",
+        "id": 2355
+      },
+      {
+        "item": "Spice",
+        "id": 2007
+      },
+      {
+        "item": "Garlic powder",
+        "id": 4668,
+        "alt": [
+          {
+            "item": "Garlic",
+            "id": 1550
+          }
+        ],
+        "note": "or garlic and a pestle and mortar to crush it"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Chocolate cake",
+        "id": 1897
+      },
+      {
+        "item": "Spiked boots",
+        "id": 3107
+      },
+      {
+        "item": "Lockpick",
+        "id": 1523,
+        "note": "bring a few: a failed pick snaps one"
+      },
+      {
+        "item": "Face mask",
+        "id": 4164,
+        "note": "worn in the smoky dungeon"
+      },
+      {
+        "item": "Ice gloves",
+        "id": 1580,
+        "note": "worn against Fareed"
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 15,
+        "food": true
+      },
+      {
+        "item": "Waterskin(4)",
+        "id": 1823,
+        "count": 3,
+        "note": "against the desert heat",
+        "alt": [
+          {
+            "item": "Waterskin(3)",
+            "id": 1825
+          },
+          {
+            "item": "Waterskin(2)",
+            "id": 1827
+          },
+          {
+            "item": "Waterskin(1)",
+            "id": 1829
+          }
+        ]
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "count": 4,
+        "alt": [
+          {
+            "item": "Prayer potion(3)",
+            "id": 139
+          },
+          {
+            "item": "Prayer potion(2)",
+            "id": 141
+          },
+          {
+            "item": "Prayer potion(1)",
+            "id": 143
+          }
+        ]
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446
+      },
+      {
+        "item": "Super attack(4)",
+        "id": 2436
+      },
+      {
+        "item": "Super strength(4)",
+        "id": 2440
+      },
+      {
+        "item": "Super defence(4)",
+        "id": 2442
+      },
+      {
+        "item": "Bandos chestplate",
+        "id": 11724,
+        "note": "or the best armour you can wear: Kamil and Damis hit hard"
+      }
+    ],
+    "skills": {
+      "Slayer": 10,
+      "Firemaking": 50,
+      "Magic": 51,
+      "Thieving": 53
+    },
+    "quests": [
+      "The Dig Site",
+      "The Tourist Trap",
+      "Temple of Ikov",
+      "Priest in Peril",
+      "Waterfall Quest",
+      "Troll Stronghold"
+    ],
+    "notes": "The archaeologist only offers the quest once you have the levels and quests above (Magic 50 to start; the obelisks take a diamond only above Magic 50). Four bosses, one per diamond: Dessous (139), Kamil (154), Fareed (106) and Damis (103, then 174); each attacks only you and goes back if you run far. Entrana takes no weapons or armour. The diamonds can be won in any order; this guide takes Blood, Smoke, Ice, Shadow."
+  },
+  "order": [
+    "leave-morytania",
+    "leave-outpost",
+    "pass",
+    "start",
+    "terry",
+    "translation",
+    "lost-translation",
+    "return",
+    "partner",
+    "beer",
+    "diamonds",
+    "eblis",
+    "give-magiclogs",
+    "give-steelbars",
+    "give-moltenglass",
+    "give-bones",
+    "give-ashes",
+    "give-charocal",
+    "give-bloodrune",
+    "bank-ingredients",
+    "ingredients",
+    "eblis-done",
+    "mirrors",
+    "blood-malak",
+    "blood-silver",
+    "blood-bank",
+    "blood-withdraw-silver",
+    "blood-pot",
+    "blood-blood",
+    "blood-withdraw-garlic",
+    "blood-withdraw-pestle",
+    "blood-crush",
+    "blood-withdraw-garlic-powder",
+    "blood-garlic",
+    "blood-withdraw-spice",
+    "blood-spice",
+    "blood-spices",
+    "blood-bless",
+    "blood-tomb",
+    "blood-diamond",
+    "blood-lost",
+    "smoke-key",
+    "smoke-chest",
+    "smoke-fareed",
+    "smoke-lost",
+    "ice-cake",
+    "ice-child",
+    "ice-kamil",
+    "ice-parents",
+    "ice-diamond",
+    "ice-lost",
+    "shadow-rasolo",
+    "shadow-pick",
+    "shadow-cross",
+    "shadow-ring",
+    "shadow-damis",
+    "shadow-lost",
+    "obelisk-blood",
+    "obelisk-smoke",
+    "obelisk-ice",
+    "obelisk-shadow",
+    "azzanadra"
+  ],
+  "steps": [
+    {
+      "id": "leave-morytania",
+      "text": "Leave Morytania: open the trapdoor by the river Salve just east of the Paterdomus temple; it drops you into the crypt west of the holy barrier, and the mausoleum's ladder leads out east of Varrock.",
+      "when": {
+        "area": [
+          3423,
+          3150,
+          3900,
+          3600,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": [
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": 3
+              }
+            },
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": 2
+              },
+              "has": [
+                {
+                  "item": "Silver pot",
+                  "id": 4658,
+                  "alt": [
+                    {
+                      "item": "Blessed pot",
+                      "id": 4659
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": 2
+              },
+              "has": [
+                {
+                  "item": "Blessed pot",
+                  "id": 4667
+                }
+              ]
+            },
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": 2
+              },
+              "area": [
+                3550,
+                3385,
+                3590,
+                3420,
+                0
+              ]
+            },
+            {
+              "stage": 9,
+              "attribute": {
+                "quest:deserttreasure-bloodstage": 100
+              },
+              "lacks": [
+                {
+                  "item": "Blood diamond",
+                  "id": 4670
+                }
+              ],
+              "not": {
+                "attribute": {
+                  "quest:deserttreasure-blooddiamondinserted": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 3422,
+        "y": 3484,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "leave-outpost",
+      "kind": "recovery",
+      "text": "You are on the Void Knights' outpost, which no part of this quest uses: choose Leave on the Squire at the jetty and he sails you back to Port Sarim.",
+      "when": {
+        "area": [
+          2624,
+          2624,
+          2687,
+          2687,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/squire-void-knights-outpost",
+        "name": "Squire",
+        "x": 2659,
+        "y": 2675,
+        "z": 0
+      },
+      "action": {
+        "option": "Leave"
+      },
+      "note": "Port Sarim has two passenger ships close together: the Squire's ship at the south jetty (3041,3203) goes to this outpost; the Monks of Entrana on the jetty to the north (3047,3234) sail to Entrana."
+    },
+    {
+      "id": "pass",
+      "text": "Buy Shantay passes from Shantay at the Shantay Pass (Trade; 5 coins each): the guard takes one each time you go through into the desert (a warning comes up: go through).",
+      "when": {
+        "lacks": [
+          {
+            "item": "Shantay pass",
+            "id": 1854
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2750,
+                2700,
+                3530,
+                3116,
+                0
+              ]
+            },
+            {
+              "area": [
+                3196,
+                9270,
+                3344,
+                9407,
+                0
+              ]
+            },
+            {
+              "area": [
+                2700,
+                4900,
+                2950,
+                5000
+              ]
+            }
+          ]
+        },
+        "any": [
+          {
+            "stage": [
+              3,
+              8
+            ]
+          },
+          {
+            "stage": 10
+          },
+          {
+            "stage": 9,
+            "attribute": {
+              "quest:deserttreasure-bloodstage": 100,
+              "quest:deserttreasure-smokestage": [
+                0,
+                99
+              ]
+            }
+          },
+          {
+            "stage": 9,
+            "attribute": {
+              "quest:deserttreasure-bloodstage": 100,
+              "quest:deserttreasure-smokestage": 100,
+              "quest:deserttreasure-icestage": 100,
+              "quest:deserttreasure-shadowstage": [
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "stage": 9,
+            "attribute": {
+              "quest:deserttreasure-bloodstage": 100,
+              "quest:deserttreasure-smokestage": 100,
+              "quest:deserttreasure-icestage": 100,
+              "quest:deserttreasure-shadowstage": 100
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/shantay",
+        "name": "Shantay",
+        "x": 3304,
+        "y": 3124,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "note": "The desert's heat drains you without water: carry a few full waterskins. Talking to Shantay also offers \"I want to buy a Shantay pass for 5 gold coins.\" On the way, travel_to may take you through Al Kharid's toll gate: pay the 10 coins (\"Okay, I'll pay.\").",
+      "expect": {
+        "has": [
+          {
+            "item": "Shantay pass",
+            "id": 1854
+          }
+        ]
+      }
+    },
+    {
+      "id": "azzanadra",
+      "text": "Enter the pyramid south-east of the Bandit Camp and climb down its four levels to the bottom, where Azzanadra waits; talk to him for the Ancient Magicks.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Open the pyramid's entrance on its north side and walk in.",
+          "target": {
+            "loc": "loc/pyramid-entrance",
+            "name": "Pyramid entrance",
+            "x": 3233,
+            "y": 2899,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  2860,
+                  3260,
+                  2898,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2700,
+                  4900,
+                  2950,
+                  5000
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9270,
+                  3270,
+                  9340,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder in the middle of the pyramid's ground floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 3233,
+            "y": 2897,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2880,
+                  4930,
+                  2950,
+                  4990,
+                  3
+                ]
+              },
+              {
+                "area": [
+                  2700,
+                  4900,
+                  2880,
+                  5000
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9270,
+                  3270,
+                  9340,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On the first level down, climb down the next ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 2909,
+            "y": 4963,
+            "z": 3
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2820,
+                  4930,
+                  2880,
+                  4990,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2740,
+                  4920,
+                  2820,
+                  4990,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9270,
+                  3270,
+                  9340,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On the second level down, climb down the next ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 2845,
+            "y": 4973,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2740,
+                  4920,
+                  2820,
+                  4990,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9270,
+                  3270,
+                  9340,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On the third level down, climb down the last ladder to the tomb.",
+          "target": {
+            "name": "Ladder",
+            "x": 2783,
+            "y": 4941,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3200,
+              9270,
+              3270,
+              9340,
+              0
+            ]
+          }
+        },
+        {
+          "text": "At the bottom, Azzanadra's chamber opens only on its north side: walk west along the corridor to 3215,9310.",
+          "target": {
+            "name": "Corridor",
+            "x": 3215,
+            "y": 9310,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3200,
+                  9305,
+                  3226,
+                  9340,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3215,
+                  9325,
+                  3250,
+                  9340,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3226,
+                  9309,
+                  3240,
+                  9323,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk (walk_to) north and round to the east, to 3233,9326 in front of the chamber's doorway.",
+          "target": {
+            "name": "Corridor",
+            "x": 3233,
+            "y": 9326,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3226,
+                  9325,
+                  3250,
+                  9340,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3226,
+                  9309,
+                  3240,
+                  9323,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the doorway into Azzanadra's chamber.",
+          "target": {
+            "name": "Doorway",
+            "x": 3233,
+            "y": 9324,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3226,
+              9309,
+              3240,
+              9323,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/azzanadra",
+        "name": "Azzanadra",
+        "x": 3233,
+        "y": 9317,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "Mummies climb out of the sarcophagi and scarabs out of the floor as you walk; kill them or walk on. Low Agility and Thieving also trigger trapdoors that drop you outside the pyramid: start again from the entrance.",
+      "note": "Azzanadra gives you the Ancient Magicks; the altar in his room switches between them and your old spells. Afterwards the tunnel by the pyramid's north-west takes you straight to him.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "start",
+      "text": "Ask the archaeologist at the Bedabin Camp in the desert for a quest and agree to take his etchings to the Digsite.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/archaeologist",
+        "name": "Archaeologist",
+        "x": 3180,
+        "y": 3043,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any quests?",
+        "Yes, I'll help you."
+      ],
+      "note": "He only talks about it if you have 10 Slayer, 50 Firemaking, 50 Magic, 53 Thieving and The Dig Site, The Tourist Trap, Temple of Ikov, Priest in Peril, Waterfall Quest and Troll Stronghold done.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "terry",
+      "text": "Give the etchings to Terry Balando, the archaeological expert in the Exam Centre at the Digsite.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/archaeological-expert",
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "translation",
+      "text": "Talk to Terry Balando again: he writes out a translation.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/archaeological-expert",
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "lost-translation",
+      "text": "You lost the translation: Terry Balando writes another.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Translation",
+            "id": 4655
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/archaeological-expert",
+        "name": "Archaeological expert",
+        "x": 3355,
+        "y": 3333,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "return",
+      "text": "Take the translation back to the archaeologist at the Bedabin Camp.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/archaeologist",
+        "name": "Archaeologist",
+        "x": 3180,
+        "y": 3043,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Don't read book"
+      ],
+      "items": [
+        {
+          "item": "Translation",
+          "id": 4655
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "partner",
+      "text": "Talk to the archaeologist again and agree to split the treasure with him.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/archaeologist",
+        "name": "Archaeologist",
+        "x": 3180,
+        "y": 3043,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Help him"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "beer",
+      "text": "Buy a beer from the bartender in the Bandit Camp, south of the Bedabin Camp (650 coins).",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "quest:deserttreasure-boughtbeer": false
+        }
+      },
+      "target": {
+        "npc": "npc/bartender-bandit-camp",
+        "name": "Bartender",
+        "x": 3159,
+        "y": 2980,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Buy a drink",
+        "Buy a beer"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 650
+        }
+      ]
+    },
+    {
+      "id": "diamonds",
+      "text": "Talk to the bartender again and ask him about the four diamonds.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/bartender-bandit-camp",
+        "name": "Bartender",
+        "x": 3159,
+        "y": 2980,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I heard about four diamonds..."
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "eblis",
+      "text": "Ask Eblis, the old man in the Bandit Camp, about the four diamonds of Azzanadra and agree to fetch what he needs.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tell me of the four diamonds of Azzanadra.",
+        "Yes",
+        "Yes, I will go get those for you."
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "give-magiclogs",
+      "text": "Use the magic logs on Eblis in the Bandit Camp (12 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countmagiclogs": [
+            0,
+            11
+          ]
+        },
+        "has": [
+          {
+            "item": "Magic logs",
+            "id": 1513
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic logs"
+      },
+      "items": [
+        {
+          "item": "Magic logs",
+          "id": 1513
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Steel bar",
+            "id": 2353
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countsteelbars": [
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-steelbars",
+      "text": "Use the steel bar on Eblis in the Bandit Camp (6 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countsteelbars": [
+            0,
+            5
+          ]
+        },
+        "has": [
+          {
+            "item": "Steel bar",
+            "id": 2353
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Steel bar"
+      },
+      "items": [
+        {
+          "item": "Steel bar",
+          "id": 2353
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Molten glass",
+            "id": 1775
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countmoltenglass": [
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-moltenglass",
+      "text": "Use the molten glass on Eblis in the Bandit Camp (6 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countmoltenglass": [
+            0,
+            5
+          ]
+        },
+        "has": [
+          {
+            "item": "Molten glass",
+            "id": 1775
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Molten glass"
+      },
+      "items": [
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countbones": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-bones",
+      "text": "Use the bones on Eblis in the Bandit Camp (1 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countbones": [
+            0,
+            0
+          ]
+        },
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Bones"
+      },
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Ashes",
+            "id": 592
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countashes": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-ashes",
+      "text": "Use the ashes on Eblis in the Bandit Camp (1 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countashes": [
+            0,
+            0
+          ]
+        },
+        "has": [
+          {
+            "item": "Ashes",
+            "id": 592
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Ashes"
+      },
+      "items": [
+        {
+          "item": "Ashes",
+          "id": 592
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countcharocal": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-charocal",
+      "text": "Use the charcoal on Eblis in the Bandit Camp (1 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countcharocal": [
+            0,
+            0
+          ]
+        },
+        "has": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Charcoal"
+      },
+      "items": [
+        {
+          "item": "Charcoal",
+          "id": 973
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips.",
+      "expect": {
+        "has": [
+          {
+            "item": "Blood rune",
+            "id": 565
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-countbloodrune": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "give-bloodrune",
+      "text": "Use the blood rune on Eblis in the Bandit Camp (1 in all; noted ones count). If they are in your bank, take them from there: there is nothing to make.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "quest:deserttreasure-countbloodrune": [
+            0,
+            0
+          ]
+        },
+        "has": [
+          {
+            "item": "Blood rune",
+            "id": 565
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "use": "Blood rune"
+      },
+      "items": [
+        {
+          "item": "Blood rune",
+          "id": 565
+        }
+      ],
+      "note": "Carry Eblis's things in two trips, keeping one inventory slot free each time for the Shantay pass the gate takes: trip 1 the 12 magic logs, 6 steel bars, bones, ashes, charcoal and blood rune; trip 2 the 6 molten glass. Use each on Eblis; he counts what you have given across trips."
+    },
+    {
+      "id": "bank-ingredients",
+      "text": "Withdraw from the bank what Eblis still needs and you left there (magic logs, steel bars and molten glass as notes; bones, ashes, charcoal, a blood rune) and a Shantay pass, then take them to Eblis in the Bandit Camp.",
+      "when": {
+        "stage": 7,
+        "any": [
+          {
+            "attribute": {
+              "quest:deserttreasure-countmagiclogs": [
+                0,
+                11
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Magic logs",
+                      "id": 1513
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Magic logs",
+                      "id": 1513
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countsteelbars": [
+                0,
+                5
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Steel bar",
+                      "id": 2353
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Steel bar",
+                      "id": 2353
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countmoltenglass": [
+                0,
+                5
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Molten glass",
+                      "id": 1775
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Molten glass",
+                      "id": 1775
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countbones": [
+                0,
+                0
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Bones",
+                      "id": 526
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countashes": [
+                0,
+                0
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Ashes",
+                      "id": 592
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Ashes",
+                      "id": 592
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countcharocal": [
+                0,
+                0
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Charcoal",
+                      "id": 973
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Charcoal",
+                      "id": 973
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countbloodrune": [
+                0,
+                0
+              ]
+            },
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Blood rune",
+                      "id": 565
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Blood rune",
+                      "id": 565
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "has": [
+                    {
+                      "item": "Shantay pass",
+                      "id": 1854
+                    }
+                  ]
+                },
+                {
+                  "lacks": [
+                    {
+                      "item": "Shantay pass",
+                      "id": 1854
+                    }
+                  ]
+                },
+                {
+                  "area": [
+                    2750,
+                    2700,
+                    3530,
+                    3116,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3196,
+                    9270,
+                    3344,
+                    9407,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2700,
+                    4900,
+                    2950,
+                    5000
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank booth",
+        "x": 3268,
+        "y": 3167,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Magic logs",
+          "id": 1513,
+          "note": "12 in all, less what Eblis has; noted is fine",
+          "count": 12
+        },
+        {
+          "item": "Steel bar",
+          "id": 2353,
+          "note": "6 in all, less what Eblis has; noted is fine",
+          "count": 6
+        },
+        {
+          "item": "Molten glass",
+          "id": 1775,
+          "note": "6 in all, less what Eblis has; noted is fine",
+          "count": 6
+        },
+        {
+          "item": "Bones",
+          "id": 526
+        },
+        {
+          "item": "Ashes",
+          "id": 592
+        },
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Blood rune",
+          "id": 565
+        },
+        {
+          "item": "Shantay pass",
+          "id": 1854
+        }
+      ],
+      "note": "Any bank will do; this one is Al Kharid's, on the way to the Shantay Pass. Withdraw each by its name (bank_withdraw Magic logs, noted). Keep one inventory slot free for the pass the gate takes."
+    },
+    {
+      "id": "ingredients",
+      "text": "Eblis still needs ingredients: 12 magic logs, 6 steel bars, 6 molten glass, bones, ashes, charcoal and a blood rune. Bring what is left (noted logs, bars and glass are fine) and use each on him.",
+      "when": {
+        "stage": 7,
+        "any": [
+          {
+            "attribute": {
+              "quest:deserttreasure-countmagiclogs": [
+                0,
+                11
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countsteelbars": [
+                0,
+                5
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countmoltenglass": [
+                0,
+                5
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countbones": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countashes": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countcharocal": [
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "attribute": {
+              "quest:deserttreasure-countbloodrune": [
+                0,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Magic logs",
+          "id": 1513,
+          "note": "12 in all, less what Eblis has; noted is fine"
+        },
+        {
+          "item": "Steel bar",
+          "id": 2353,
+          "note": "6 in all, less what Eblis has; noted is fine"
+        },
+        {
+          "item": "Molten glass",
+          "id": 1775,
+          "note": "6 in all, less what Eblis has; noted is fine"
+        },
+        {
+          "item": "Bones",
+          "id": 526
+        },
+        {
+          "item": "Ashes",
+          "id": 592
+        },
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Blood rune",
+          "id": 565
+        }
+      ],
+      "note": "Talking to him lists what he still needs."
+    },
+    {
+      "id": "eblis-done",
+      "text": "Talk to Eblis: with every ingredient handed over he goes east to set up the scrying glasses.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3185,
+        "y": 2983,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "mirrors",
+      "text": "Meet Eblis among the mirrors east of the Bandit Camp and talk to him: he casts the spell on the glasses.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/eblis",
+        "name": "Eblis",
+        "x": 3213,
+        "y": 2956,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Looking into each mirror (Look-into) shows where a diamond is: optional.",
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "blood-malak",
+      "text": "Diamond of Blood: talk to Malak in the Canifis inn and ask about the special diamond; agree to kill Dessous for him.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": [
+            0,
+            1
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Into Morytania: open the trapdoor in the mausoleum north of the Paterdomus temple (east of Varrock); it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3390,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3423,
+                  3150,
+                  3900,
+                  3600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the crypt and pass through the holy barrier into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3423,
+              3150,
+              3900,
+              3600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/malak",
+        "name": "Malak",
+        "x": 3497,
+        "y": 3478,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I am looking for a special Diamond...",
+        "Yes",
+        "Actually, I don't need to know anything."
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        }
+      }
+    },
+    {
+      "id": "blood-diamond",
+      "text": "Talk to Malak in the Canifis inn: Dessous is dead and Malak hands over the Diamond of Blood.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 3
+        }
+      },
+      "route": [
+        {
+          "text": "Into Morytania: open the trapdoor in the mausoleum north of the Paterdomus temple (east of Varrock); it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3390,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3423,
+                  3150,
+                  3900,
+                  3600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the crypt and pass through the holy barrier into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3423,
+              3150,
+              3900,
+              3600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/malak",
+        "name": "Malak",
+        "x": 3497,
+        "y": 3478,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100
+        }
+      }
+    },
+    {
+      "id": "blood-lost",
+      "text": "You lost the Diamond of Blood: Malak in the Canifis inn gives it back.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100
+        },
+        "lacks": [
+          {
+            "item": "Blood diamond",
+            "id": 4670
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:deserttreasure-blooddiamondinserted": true
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Into Morytania: open the trapdoor in the mausoleum north of the Paterdomus temple (east of Varrock); it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3390,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3423,
+                  3150,
+                  3900,
+                  3600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the crypt and pass through the holy barrier into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3423,
+              3150,
+              3900,
+              3600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/malak",
+        "name": "Malak",
+        "x": 3497,
+        "y": 3478,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-smokestage": 0
+        }
+      }
+    },
+    {
+      "id": "blood-tomb",
+      "text": "Use the blessed pot of blood, garlic and spice on the vampire tomb in the graveyard south-east of Canifis: Dessous rises. Kill him.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Blessed pot",
+                "id": 4667
+              }
+            ]
+          },
+          {
+            "area": [
+              3550,
+              3385,
+              3590,
+              3420,
+              0
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave Entrana: choose Take-boat on a Monk of Entrana at the jetty on the island's south shore; he sails you back to Port Sarim.",
+          "target": {
+            "npc": "npc/monk-of-entrana",
+            "name": "Monk of Entrana",
+            "x": 2835,
+            "y": 3335,
+            "z": 0
+          },
+          "action": {
+            "option": "Take-boat"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2800,
+                3320,
+                2880,
+                3400
+              ]
+            }
+          }
+        },
+        {
+          "text": "Into Morytania: open the trapdoor in the mausoleum north of the Paterdomus temple (east of Varrock); it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3390,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3423,
+                  3150,
+                  3900,
+                  3600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the crypt and pass through the holy barrier into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3423,
+              3150,
+              3900,
+              3600,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk out of Canifis to the east, then south to the graveyard.",
+          "target": {
+            "name": "Graveyard path",
+            "x": 3540,
+            "y": 3470,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3510,
+              3370,
+              3620,
+              3480,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/vampire-tomb",
+        "name": "Vampire tomb",
+        "x": 3568,
+        "y": 3401,
+        "z": 0
+      },
+      "action": {
+        "use": "Blessed pot"
+      },
+      "items": [
+        {
+          "item": "Blessed pot",
+          "id": 4667
+        },
+        {
+          "item": "Rune full helm",
+          "worn": true,
+          "note": "any weapon and armour: what Entrana's monks made you bank"
+        },
+        {
+          "item": "Rune chainbody",
+          "worn": true,
+          "note": "any weapon and armour: what Entrana's monks made you bank"
+        },
+        {
+          "item": "Rune platelegs",
+          "worn": true,
+          "note": "any weapon and armour: what Entrana's monks made you bank"
+        },
+        {
+          "item": "Rune kiteshield",
+          "worn": true,
+          "note": "any weapon and armour: what Entrana's monks made you bank"
+        },
+        {
+          "item": "Rune scimitar",
+          "worn": true,
+          "note": "any weapon and armour: what Entrana's monks made you bank"
+        }
+      ],
+      "note": "Take your weapon and armour back out of the bank after Entrana. Pouring the pot uses it up: if Dessous gets away (he goes back into his grave if you run too far), a new pot is needed.",
+      "combat": "Dessous (level 139) hits up to 19 in quick melee and hisses for magic and ranged; turning on a protection prayer flips his attack to the other style. A 99-combat player in rune went from 99 to 12 hitpoints killing him without eating: eat early.",
+      "fight": {
+        "npc": "Dessous",
+        "id": 1914,
+        "appears": "using the blessed pot on the vampire tomb",
+        "requires": {
+          "note": "With Protect from Melee on he becomes npc 1915 (magic and ranged); with Protect from Magic or Missiles on he turns back to 1914 (melee). He leaves if led away from the tomb."
+        },
+        "ends": {
+          "attribute": {
+            "quest:deserttreasure-bloodstage": 3
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 3
+        }
+      }
+    },
+    {
+      "id": "blood-bless",
+      "text": "Take the pot to Entrana and ask the High Priest in the church to bless it. Entrana's monks at Port Sarim will not take you with weapons or armour.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4666
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 2851,
+        "y": 3348,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Silver pot",
+          "id": 4666
+        }
+      ]
+    },
+    {
+      "id": "blood-withdraw-spice",
+      "text": "Withdraw Spice from the bank.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Spice",
+                  "id": 2007
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Spice",
+                  "id": 2007
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Spice",
+          "id": 2007
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Spice",
+            "id": 2007
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-spice",
+      "text": "Use the spice on the pot of blood.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              }
+            ]
+          },
+          {
+            "item": "Spice",
+            "id": 2007
+          }
+        ]
+      },
+      "action": {
+        "use": "Spice",
+        "on": "Silver pot"
+      },
+      "items": [
+        {
+          "item": "Spice",
+          "id": 2007
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are. If the pot is already blessed it is called Blessed pot.",
+      "expect": {
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-withdraw-garlic-powder",
+      "text": "Withdraw Garlic powder from the bank.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Garlic powder",
+                  "id": 4668
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Garlic powder",
+                  "id": 4668
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Garlic powder",
+          "id": 4668
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-garlic",
+      "text": "Use the garlic powder on the pot of blood.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          },
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ]
+      },
+      "action": {
+        "use": "Garlic powder",
+        "on": "Silver pot"
+      },
+      "items": [
+        {
+          "item": "Garlic powder",
+          "id": 4668
+        }
+      ],
+      "note": "Inventory items only. Crush garlic with a pestle and mortar to make the powder.",
+      "expect": {
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-withdraw-garlic",
+      "text": "Withdraw Garlic from the bank.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Garlic",
+                  "id": 1550
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Garlic",
+                  "id": 1550
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Garlic",
+          "id": 1550
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Garlic",
+            "id": 1550
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-withdraw-pestle",
+      "text": "Withdraw Pestle and mortar from the bank.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Pestle and mortar",
+                  "id": 233
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Pestle and mortar",
+                  "id": 233
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-crush",
+      "text": "Crush the garlic with the pestle and mortar.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          },
+          {
+            "item": "Garlic",
+            "id": 1550
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Garlic"
+      },
+      "items": [
+        {
+          "item": "Garlic",
+          "id": 1550
+        },
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ]
+    },
+    {
+      "id": "blood-spices",
+      "text": "The pot of blood needs spice and garlic powder: bring them.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ]
+      },
+      "note": "Garlic powder is garlic crushed with a pestle and mortar; spice is sold on the Grand Exchange.",
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Spice",
+          "id": 2007
+        },
+        {
+          "item": "Garlic powder",
+          "id": 4668
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Spice",
+            "id": 2007
+          },
+          {
+            "item": "Garlic powder",
+            "id": 4668
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-blood",
+      "text": "Talk to Malak in the Canifis inn with the pot: he cuts you and fills it with your blood.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              }
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Into Morytania: open the trapdoor in the mausoleum north of the Paterdomus temple (east of Varrock); it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3390,
+                  9870,
+                  3450,
+                  9915,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3423,
+                  3150,
+                  3900,
+                  3600,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Walk east through the crypt and pass through the holy barrier into Morytania.",
+          "target": {
+            "loc": "loc/holy-barrier",
+            "name": "Holy barrier",
+            "x": 3440,
+            "y": 9886,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "area": [
+              3423,
+              3150,
+              3900,
+              3600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/malak",
+        "name": "Malak",
+        "x": 3497,
+        "y": 3478,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4660,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-withdraw-silver",
+      "text": "Withdraw Silver bar from the bank.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "lacks": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              },
+              {
+                "item": "Silver pot",
+                "id": 4660
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              },
+              {
+                "item": "Silver pot",
+                "id": 4666
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4667
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Silver bar",
+                  "id": 2355
+                }
+              ]
+            },
+            {
+              "lacks": [
+                {
+                  "item": "Silver bar",
+                  "id": 2355
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-pot",
+      "text": "Give a silver bar to Ruantun, Count Draynor's old servant in the sewers under Draynor Village: he makes a silver pot.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "has": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              },
+              {
+                "item": "Silver pot",
+                "id": 4660
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              },
+              {
+                "item": "Silver pot",
+                "id": 4666
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4667
+              }
+            ]
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the trapdoor by Draynor Village's jail into the sewers.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3118,
+            "y": 3244,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3080,
+              9620,
+              3160,
+              9720,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/ruantun",
+        "name": "Ruantun",
+        "x": 3112,
+        "y": 9690,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "blood-silver",
+      "text": "Buy a Silver bar (2355) on the Grand Exchange in Varrock: Exchange with a Grand Exchange clerk, place a buy offer for one Silver bar and collect it, then take it to Ruantun.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        },
+        "lacks": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              },
+              {
+                "item": "Silver pot",
+                "id": 4660
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              },
+              {
+                "item": "Silver pot",
+                "id": 4666
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4667
+              }
+            ]
+          },
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/grand-exchange-clerk",
+        "name": "Grand Exchange clerk",
+        "x": 3164,
+        "y": 3488,
+        "z": 0
+      },
+      "action": {
+        "option": "Exchange"
+      },
+      "route": [
+        {
+          "text": "Go to the Grand Exchange in north-west Varrock: walk, or cast Varrock Teleport and walk north-west from the square.",
+          "target": {
+            "name": "Grand Exchange",
+            "x": 3164,
+            "y": 3480,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3140,
+              3465,
+              3190,
+              3515,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "If no offer fills, mine silver ore (Mining 20) at the rocks south of Falador (2984,3237) and smelt it (Smithing 20) at Falador's furnace (2976,3368)."
+    },
+    {
+      "id": "blood-bank",
+      "text": "Your silver pot is in the bank: withdraw it (whichever form you have: plain, with blood, with garlic powder or spice, or blessed) and carry it on from where you left off.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 2
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Silver pot",
+          "id": 4658,
+          "alt": [
+            {
+              "item": "Blessed pot",
+              "id": 4659
+            },
+            {
+              "item": "Silver pot",
+              "id": 4660
+            },
+            {
+              "item": "Blessed pot",
+              "id": 4661
+            },
+            {
+              "item": "Silver pot",
+              "id": 4662
+            },
+            {
+              "item": "Blessed pot",
+              "id": 4663
+            },
+            {
+              "item": "Silver pot",
+              "id": 4664
+            },
+            {
+              "item": "Blessed pot",
+              "id": 4665
+            },
+            {
+              "item": "Silver pot",
+              "id": 4666
+            },
+            {
+              "item": "Blessed pot",
+              "id": 4667
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silver pot",
+            "id": 4658,
+            "alt": [
+              {
+                "item": "Blessed pot",
+                "id": 4659
+              },
+              {
+                "item": "Silver pot",
+                "id": 4660
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4661
+              },
+              {
+                "item": "Silver pot",
+                "id": 4662
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4663
+              },
+              {
+                "item": "Silver pot",
+                "id": 4664
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4665
+              },
+              {
+                "item": "Silver pot",
+                "id": 4666
+              },
+              {
+                "item": "Blessed pot",
+                "id": 4667
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "smoke-key",
+      "text": "Diamond of Smoke: in the smoky dungeon under Pollnivneach's well, light all four standing torches with a tinderbox, then open the burnt chest for a warm key. Each torch burns out after a while, so light them in one go and open the chest before they do.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-smokestage": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the smokey well in Pollnivneach.",
+          "target": {
+            "loc": "loc/smokey-well",
+            "name": "Smokey well",
+            "x": 3310,
+            "y": 2962,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3196,
+              9337,
+              3344,
+              9407,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the tinderbox on the NW standing torch.",
+          "target": {
+            "loc": "loc/standing-torch",
+            "name": "Standing torch",
+            "x": 3207,
+            "y": 9395,
+            "z": 0
+          },
+          "action": {
+            "use": "Tinderbox"
+          },
+          "done": {
+            "varbit": {
+              "363": 1
+            }
+          }
+        },
+        {
+          "text": "Use the tinderbox on the SW standing torch.",
+          "target": {
+            "loc": "loc/standing-torch",
+            "name": "Standing torch",
+            "x": 3204,
+            "y": 9350,
+            "z": 0
+          },
+          "action": {
+            "use": "Tinderbox"
+          },
+          "done": {
+            "varbit": {
+              "363": 1,
+              "362": 1
+            }
+          }
+        },
+        {
+          "text": "Use the tinderbox on the SE standing torch.",
+          "target": {
+            "loc": "loc/standing-torch",
+            "name": "Standing torch",
+            "x": 3321,
+            "y": 9355,
+            "z": 0
+          },
+          "action": {
+            "use": "Tinderbox"
+          },
+          "done": {
+            "varbit": {
+              "363": 1,
+              "362": 1,
+              "361": 1
+            }
+          }
+        },
+        {
+          "text": "Use the tinderbox on the NE standing torch.",
+          "target": {
+            "loc": "loc/standing-torch",
+            "name": "Standing torch",
+            "x": 3323,
+            "y": 9398,
+            "z": 0
+          },
+          "action": {
+            "use": "Tinderbox"
+          },
+          "done": {
+            "varbit": {
+              "363": 1,
+              "362": 1,
+              "361": 1,
+              "360": 1
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/burnt-chest",
+        "name": "Burnt chest",
+        "x": 3248,
+        "y": 9364,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "note": "The smoke hurts every few game ticks unless you wear a face mask or a slayer helmet.",
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-smokestage": 1,
+          "quest:deserttreasure-unlockedgate": false
+        }
+      }
+    },
+    {
+      "id": "smoke-chest",
+      "text": "Open the burnt chest again for the warm key.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-smokestage": 1,
+          "quest:deserttreasure-unlockedgate": false
+        },
+        "lacks": [
+          {
+            "item": "Warm key",
+            "id": 4656
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/burnt-chest",
+        "name": "Burnt chest",
+        "x": 3248,
+        "y": 9364,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Climb down the smokey well in Pollnivneach.",
+          "target": {
+            "loc": "loc/smokey-well",
+            "name": "Smokey well",
+            "x": 3310,
+            "y": 2962,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3196,
+              9337,
+              3344,
+              9407,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "smoke-fareed",
+      "text": "Turn on Protect from Melee, then open the locked gate in the dungeon's east with the warm key: Fareed attacks. Kill him; the Diamond of Smoke goes straight into your inventory.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-smokestage": 1
+        }
+      },
+      "target": {
+        "loc": "loc/gate",
+        "name": "Gate",
+        "x": 3305,
+        "y": 9375,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Walking onto the gate's tile opens it too, so be ready before you get there.",
+      "combat": "Fareed hits very hard in melee: without a protection prayer he kills a 99-combat player in rune within a few game ticks, even one eating sharks; with Protect from Melee on (press_button interface 271, component 41) he does almost nothing. He knocks your weapon off unless you wear ice gloves, and magic other than water spells does nothing to him.",
+      "route": [
+        {
+          "text": "Climb down the smokey well in Pollnivneach.",
+          "target": {
+            "loc": "loc/smokey-well",
+            "name": "Smokey well",
+            "x": 3310,
+            "y": 2962,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3196,
+              9337,
+              3344,
+              9407,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Fareed",
+        "id": 1977,
+        "x": 3315,
+        "y": 9376,
+        "z": 0,
+        "appears": "opening the gate with the warm key",
+        "ends": {
+          "attribute": {
+            "quest:deserttreasure-smokestage": 100
+          }
+        },
+        "requires": {
+          "prayer": "Protect from Melee",
+          "note": "Wear ice gloves or each of his hits unequips your weapon; of magic, only water spells hurt him."
+        }
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-smokestage": 100
+        }
+      }
+    },
+    {
+      "id": "smoke-lost",
+      "text": "You lost the Diamond of Smoke: open Fareed's gate again and take it from the floor.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-smokestage": 100
+        },
+        "lacks": [
+          {
+            "item": "Smoke diamond",
+            "id": 4672
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:deserttreasure-smokediamondinserted": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/gate",
+        "name": "Gate",
+        "x": 3305,
+        "y": 9375,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Climb down the smokey well in Pollnivneach.",
+          "target": {
+            "loc": "loc/smokey-well",
+            "name": "Smokey well",
+            "x": 3310,
+            "y": 2962,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3196,
+              9337,
+              3344,
+              9407,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": 0
+        }
+      }
+    },
+    {
+      "id": "ice-cake",
+      "text": "Diamond of Ice: use a chocolate cake on the crying troll child by the ice gate north of Trollheim (from Burthorpe, through Trollheim).",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": 0
+        }
+      },
+      "target": {
+        "npc": "npc/troll-child",
+        "name": "Troll child",
+        "x": 2836,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "use": "Chocolate cake"
+      },
+      "items": [
+        {
+          "item": "Chocolate cake",
+          "id": 1897
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": 1
+        }
+      }
+    },
+    {
+      "id": "ice-child",
+      "text": "Talk to the troll child and agree to rescue his parents.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": 1
+        }
+      },
+      "target": {
+        "npc": "npc/troll-child",
+        "name": "Troll child",
+        "x": 2836,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": 2
+        }
+      }
+    },
+    {
+      "id": "ice-kamil",
+      "text": "Walk north from the Trollheim plateau, past the cave exit by the troll valley (2874,3722), into the icy valley above it: Kamil appears and attacks. Kill him where he appears.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": 2
+        }
+      },
+      "target": {
+        "name": "Kamil",
+        "x": 2860,
+        "y": 3758,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "The valley is not reached through the ice gate by the troll child: travel there from Trollheim. Aggressive ice wolves roam the plateau north of the cave exit.",
+      "combat": "Kamil (level 154) hits hard in melee and every few hits freezes you with an ice attack of two 5s that melee protection does not stop. He killed a 99-combat player in rune twice, once with Protect from Melee on; bring your best armour and plenty of food. If you move far from where he appeared he vanishes and comes back when you return.",
+      "fight": {
+        "npc": "Kamil",
+        "id": 1913,
+        "x": 2857,
+        "y": 3754,
+        "z": 0,
+        "appears": "walking into the icy valley north of the troll cave exit",
+        "ends": {
+          "attribute": {
+            "quest:deserttreasure-icestage": 3
+          }
+        },
+        "requires": {
+          "note": "He vanishes if drawn far from where he appeared and comes back when you return."
+        }
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": 3
+        }
+      }
+    },
+    {
+      "id": "ice-parents",
+      "text": "Wear spiked boots, climb the ice ledge north of Kamil's valley and go through the gate at its top, then smash both ice blocks holding the troll parents (Smash-ice, again until each breaks).",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": 3
+        },
+        "not": {
+          "varbit": {
+            "380": 1,
+            "381": 1
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Wear your spiked boots, stand just south of the ice ledge (2838,3803) and use it.",
+          "target": {
+            "loc": "loc/ice-ledge",
+            "name": "Ice ledge",
+            "x": 2838,
+            "y": 3804,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2815,
+                  3775,
+                  2880,
+                  3839,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2815,
+                  3775,
+                  2880,
+                  3839,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the ice gate at the top of the ledge.",
+          "target": {
+            "loc": "loc/ice-gate",
+            "name": "Ice gate",
+            "x": 2853,
+            "y": 3808,
+            "z": 1
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              2815,
+              3775,
+              2880,
+              3839,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Smash the first ice block (the troll father).",
+          "target": {
+            "npc": "npc/ice-block",
+            "name": "Ice block",
+            "x": 2825,
+            "y": 3807,
+            "z": 2
+          },
+          "action": {
+            "option": "Smash-ice"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "380": 1
+                }
+              },
+              {
+                "varbit": {
+                  "381": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/ice-block",
+        "name": "Ice block",
+        "x": 2825,
+        "y": 3811,
+        "z": 2
+      },
+      "action": {
+        "option": "Smash-ice"
+      },
+      "items": [
+        {
+          "item": "Spiked boots",
+          "id": 3107
+        }
+      ],
+      "note": "When both are free the trolls talk, then everyone is taken down to the troll child and he hands over the Diamond of Ice. Ice wolves on the path up interrupt that talk: if it closes early, talk to the troll father (next step).",
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": [
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "ice-diamond",
+      "text": "Talk to the troll father by the broken ice blocks: the family's talk finishes and the child hands over the Diamond of Ice.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": [
+            3,
+            4
+          ]
+        }
+      },
+      "target": {
+        "name": "Troll father",
+        "x": 2825,
+        "y": 3807,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-icestage": 100
+        }
+      }
+    },
+    {
+      "id": "ice-lost",
+      "text": "You lost the Diamond of Ice: the troll child gives it back.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-icestage": 100
+        },
+        "lacks": [
+          {
+            "item": "Ice diamond",
+            "id": 4671
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:deserttreasure-icediamondinserted": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/troll-child",
+        "name": "Troll child",
+        "x": 2836,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 0
+        }
+      }
+    },
+    {
+      "id": "shadow-rasolo",
+      "text": "Diamond of Shadow: talk to Rasolo, the travelling merchant south of Baxtorian Falls, and ask about the Diamonds of Azzanadra.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 0
+        }
+      },
+      "target": {
+        "npc": "npc/rasolo",
+        "name": "Rasolo",
+        "x": 2536,
+        "y": 3426,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Diamonds of Azzanadra",
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 1
+        }
+      }
+    },
+    {
+      "id": "shadow-pick",
+      "text": "Use a lockpick on the secure chest in the Bandit Camp: three locks to pick. A failed pick snaps the lockpick and poisons you; bring spares.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 1
+        }
+      },
+      "target": {
+        "loc": "loc/secure-chest",
+        "name": "Secure chest",
+        "x": 3169,
+        "y": 2967,
+        "z": 0
+      },
+      "action": {
+        "use": "Lockpick"
+      },
+      "items": [
+        {
+          "item": "Lockpick",
+          "id": 1523
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 2
+        }
+      }
+    },
+    {
+      "id": "shadow-cross",
+      "text": "Open the secure chest in the Bandit Camp and take the gilded cross.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 2
+        },
+        "lacks": [
+          {
+            "item": "Gilded cross",
+            "id": 4674
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/secure-chest",
+        "name": "Secure chest",
+        "x": 3169,
+        "y": 2967,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "shadow-ring",
+      "text": "Give the gilded cross to Rasolo: he gives you the ring of visibility.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 2
+        }
+      },
+      "target": {
+        "npc": "npc/rasolo",
+        "name": "Rasolo",
+        "x": 2536,
+        "y": 3426,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Gilded cross",
+          "id": 4674
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 3
+        }
+      }
+    },
+    {
+      "id": "shadow-damis",
+      "text": "Wear the ring of visibility, climb down the ladder that appears by Rasolo and walk east through the shadow dungeon: Damis attacks. Kill him twice (he rises again stronger) and take the Diamond of Shadow from the floor.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 3
+        }
+      },
+      "route": [
+        {
+          "text": "Wear the ring of visibility and climb down the hidden ladder near Rasolo.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2547,
+            "y": 3421,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2600,
+              5050,
+              2780,
+              5120,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Damis",
+        "x": 2739,
+        "y": 5088,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Ring of visibility",
+          "id": 4657
+        }
+      ],
+      "combat": "Damis (level 103, then 174) hits in melee; his second form attacks fast and drains your prayer with each hit. He killed a 99-combat player in rune; one in Bandos armour with a dragonfire shield, super attack, strength and defence potions and Protect from Melee beat him. Prayer runs out quickly: bring prayer potions.",
+      "fight": {
+        "npc": "Damis",
+        "id": 1974,
+        "x": 2739,
+        "y": 5088,
+        "z": 0,
+        "appears": "walking east through the shadow dungeon with the ring of visibility worn",
+        "ends": {
+          "attribute": {
+            "quest:deserttreasure-shadowstage": 100
+          }
+        },
+        "requires": {
+          "phases": 2,
+          "note": "At no hitpoints the first form (1974) becomes the second (1975) at full health; the second drains 5 prayer points with each attack. The diamond falls where he dies."
+        }
+      },
+      "expect": {
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 100
+        }
+      }
+    },
+    {
+      "id": "shadow-lost",
+      "text": "Take the Diamond of Shadow from the floor where Damis fell. If it is not there (it can vanish before you pick it up), walk back west to the dungeon's narrow passage at 2727,5072: the diamond reappears at 2739,5088.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "quest:deserttreasure-shadowstage": 100
+        },
+        "lacks": [
+          {
+            "item": "Shadow diamond",
+            "id": 4673
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:deserttreasure-shadowdiamondinserted": true
+          }
+        }
+      },
+      "target": {
+        "name": "Shadow diamond",
+        "x": 2739,
+        "y": 5088,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Wear the ring of visibility and climb down the hidden ladder near Rasolo.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2547,
+            "y": 3421,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2600,
+              5050,
+              2780,
+              5120,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blood diamond",
+            "id": 4670
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100,
+          "quest:deserttreasure-smokestage": 100,
+          "quest:deserttreasure-icestage": 100
+        }
+      }
+    },
+    {
+      "id": "obelisk-blood",
+      "text": "Use the blood diamond on its obelisk at the pyramid south-east of the Bandit Camp (each obelisk takes only its own diamond; you need Magic above 50).",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Blood diamond",
+            "id": 4670
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100,
+          "quest:deserttreasure-smokestage": 100,
+          "quest:deserttreasure-icestage": 100,
+          "quest:deserttreasure-shadowstage": 100
+        }
+      },
+      "target": {
+        "loc": "loc/obelisk-pyramid",
+        "name": "Obelisk",
+        "x": 3220,
+        "y": 2909,
+        "z": 0
+      },
+      "action": {
+        "use": "Blood diamond"
+      },
+      "items": [
+        {
+          "item": "Blood diamond",
+          "id": 4670
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Smoke diamond",
+            "id": 4672
+          }
+        ]
+      }
+    },
+    {
+      "id": "obelisk-smoke",
+      "text": "Use the smoke diamond on its obelisk at the pyramid south-east of the Bandit Camp (each obelisk takes only its own diamond; you need Magic above 50).",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Smoke diamond",
+            "id": 4672
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100,
+          "quest:deserttreasure-smokestage": 100,
+          "quest:deserttreasure-icestage": 100,
+          "quest:deserttreasure-shadowstage": 100
+        }
+      },
+      "target": {
+        "loc": "loc/obelisk-pyramid",
+        "name": "Obelisk",
+        "x": 3244,
+        "y": 2909,
+        "z": 0
+      },
+      "action": {
+        "use": "Smoke diamond"
+      },
+      "items": [
+        {
+          "item": "Smoke diamond",
+          "id": 4672
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ice diamond",
+            "id": 4671
+          }
+        ]
+      }
+    },
+    {
+      "id": "obelisk-ice",
+      "text": "Use the ice diamond on its obelisk at the pyramid south-east of the Bandit Camp (each obelisk takes only its own diamond; you need Magic above 50).",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Ice diamond",
+            "id": 4671
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100,
+          "quest:deserttreasure-smokestage": 100,
+          "quest:deserttreasure-icestage": 100,
+          "quest:deserttreasure-shadowstage": 100
+        }
+      },
+      "target": {
+        "loc": "loc/obelisk-pyramid",
+        "name": "Obelisk",
+        "x": 3244,
+        "y": 2885,
+        "z": 0
+      },
+      "action": {
+        "use": "Ice diamond"
+      },
+      "items": [
+        {
+          "item": "Ice diamond",
+          "id": 4671
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Shadow diamond",
+            "id": 4673
+          }
+        ]
+      }
+    },
+    {
+      "id": "obelisk-shadow",
+      "text": "Use the shadow diamond on its obelisk at the pyramid south-east of the Bandit Camp (each obelisk takes only its own diamond; you need Magic above 50).",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Shadow diamond",
+            "id": 4673
+          }
+        ],
+        "attribute": {
+          "quest:deserttreasure-bloodstage": 100,
+          "quest:deserttreasure-smokestage": 100,
+          "quest:deserttreasure-icestage": 100,
+          "quest:deserttreasure-shadowstage": 100
+        }
+      },
+      "target": {
+        "loc": "loc/obelisk-pyramid",
+        "name": "Obelisk",
+        "x": 3220,
+        "y": 2885,
+        "z": 0
+      },
+      "action": {
+        "use": "Shadow diamond"
+      },
+      "items": [
+        {
+          "item": "Shadow diamond",
+          "id": 4673
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

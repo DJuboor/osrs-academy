@@ -1,0 +1,287 @@
+{
+ "outfits": [
+  {
+   "name": "protector",
+   "label": "Living rock protector",
+   "kits": [],
+   "items": [],
+   "models": [
+    69007
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11800
+    },
+    {
+     "name": "walk",
+     "seq": 11801
+    },
+    {
+     "name": "attack",
+     "seq": 11830
+    },
+    {
+     "name": "block",
+     "seq": 11831
+    },
+    {
+     "name": "death",
+     "seq": 11832
+    }
+   ]
+  },
+  {
+   "name": "striker",
+   "label": "Living rock striker",
+   "kits": [],
+   "items": [],
+   "models": [
+    69008
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11802
+    },
+    {
+     "name": "walk",
+     "seq": 11803
+    },
+    {
+     "name": "melee",
+     "seq": 11833
+    },
+    {
+     "name": "throw",
+     "seq": 11834,
+     "spot": {
+      "model": 69008,
+      "seq": 11812,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "block",
+     "seq": 11835
+    },
+    {
+     "name": "death",
+     "seq": 11836
+    }
+   ]
+  },
+  {
+   "name": "patriarch",
+   "label": "Living rock patriarch",
+   "kits": [],
+   "items": [],
+   "models": [
+    69009
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11804
+    },
+    {
+     "name": "walk",
+     "seq": 11805
+    },
+    {
+     "name": "attack",
+     "seq": 11837
+    },
+    {
+     "name": "block",
+     "seq": 11831
+    },
+    {
+     "name": "death",
+     "seq": 11832
+    }
+   ]
+  },
+  {
+   "name": "remains",
+   "label": "Living rock remains (a protector's)",
+   "kits": [],
+   "items": [],
+   "models": [
+    69007
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11808
+    }
+   ]
+  },
+  {
+   "name": "critter",
+   "label": "Rock critter",
+   "kits": [],
+   "items": [],
+   "models": [
+    69010
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11809
+    },
+    {
+     "name": "walk",
+     "seq": 11810
+    }
+   ]
+  },
+  {
+   "name": "cavefish-shoal",
+   "label": "Cavefish shoal",
+   "kits": [],
+   "items": [],
+   "models": [
+    69011
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11811
+    }
+   ]
+  },
+  {
+   "name": "rocktail-shoal",
+   "label": "Rocktail shoal",
+   "kits": [],
+   "items": [],
+   "models": [
+    69011
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11811
+    }
+   ]
+  },
+  {
+   "name": "coal-deposit",
+   "label": "Concentrated coal deposit",
+   "kits": [],
+   "items": [],
+   "models": [
+    69012
+   ],
+   "recol": {
+    "9147": 21635,
+    "9178": 12
+   },
+   "anims": []
+  },
+  {
+   "name": "collapsed-deposit",
+   "label": "Collapsed mineral deposit",
+   "kits": [],
+   "items": [],
+   "models": [
+    69014
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "pulley-lift",
+   "label": "Pulley lift",
+   "kits": [],
+   "items": [],
+   "models": [
+    69017
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "farli",
+   "label": "Farli (a loc, as 575 has him)",
+   "kits": [],
+   "items": [],
+   "models": [
+    69018,
+    69019
+   ],
+   "recol": {},
+   "anims": []
+  }
+ ],
+ "items": [
+  16524,
+  16525,
+  16526,
+  16527,
+  16528,
+  16529,
+  16530
+ ],
+ "extra": {
+  "title": "Living Rock Caverns (575, December 2009)",
+  "sources": {
+   "16524": {
+    "inv": "src/living_minerals.png"
+   },
+   "16525": {
+    "inv": "src/raw_cavefish.png"
+   },
+   "16526": {
+    "inv": "src/cavefish.png"
+   },
+   "16527": {
+    "inv": "src/burnt_cavefish.png"
+   },
+   "16528": {
+    "inv": "src/raw_rocktail.png"
+   },
+   "16529": {
+    "inv": "src/rocktail.png"
+   },
+   "16530": {
+    "inv": "src/burnt_rocktail.png"
+   }
+  },
+  "outfitSources": {
+   "protector": [
+    "src/living_rock_protector.png"
+   ],
+   "striker": [
+    "src/living_rock_striker.png"
+   ],
+   "patriarch": [
+    "src/living_rock_patriarch.png"
+   ],
+   "remains": [
+    "src/living_rock_protector.png"
+   ],
+   "critter": [
+    "src/rock_critter.png"
+   ],
+   "coal-deposit": [
+    "src/concentrated_coal_deposit.png"
+   ],
+   "pulley-lift": [
+    "src/pulley_lift.png"
+   ],
+   "farli": [
+    "src/farli.png"
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{{Academy note|The collapsing room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''collapsing room''' is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Four passages lead from the room's four sides to a chamber in the middle.
+* A pile of fallen '''rocks''' blocks each passage: '''large rocks''' on the outside and '''small rocks''' at the chamber's edge.
+* A '''collapsing strut''' stands on each side of every pile.
+
+== Solving it ==
+The room is solved when every passage that leads to a doorway, the one you came in by included, is clear of rocks at the same moment: "The way through is clear, and you hear a click. All the doors in the room are now unlocked." A passage toward a wall with no door can be left blocked.
+# Mine the rocks in your way (Mining, with a pickaxe you can use). A rock is gone as you swing, and the swing keeps you busy for 3 ticks.
+# A '''large rock''' never comes back.
+# A '''small rock''' falls back 25 ticks after it is mined, unless both struts of its passage have been mended by then.
+# Mend the struts (Construction, with a hammer): "You mend the strut." Each takes 3 ticks. With both struts of a passage mended, its small rocks stay away for good.
+* The sure way: mend both struts of a passage, then mine it clear, one passage after another.
+* The quick way: skip the struts and mine everything within 25 ticks of the first small rock. It suits a party, one player to a passage.
+* A hammer on your [[Toolbelt]] counts, and so does its pickaxe.
+* Rocks that fall after the room is solved don't lock the doors again.
+
+== What can go wrong ==
+* Stand where a small rock was when it falls back and "The rocks above you collapse!": you lose a quarter of your maximum life points.
+* Nothing else in the room hurts you.
+
+== Skills and experience ==
+* '''Mining''' for the rocks ("You need a mining level of ... to mine these rocks.") and '''Construction''' for the struts. A boosted level counts.
+* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* Each skill pays for its first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Return the flow]], [[Statue bridge]], [[Keystone bridge]], [[Unhappy ghost]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

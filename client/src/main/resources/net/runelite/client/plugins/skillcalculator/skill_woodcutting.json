@@ -1,0 +1,116 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  },
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Achey tree logs",
+   "level": 1,
+   "xp": 25.0,
+   "icon": 2862
+  },
+  {
+   "name": "Logs (25 xp)",
+   "level": 1,
+   "xp": 25.0,
+   "icon": 1511
+  },
+  {
+   "name": "Logs (100 xp)",
+   "level": 1,
+   "xp": 100.0,
+   "icon": 1511
+  },
+  {
+   "name": "Oak logs",
+   "level": 15,
+   "xp": 37.5,
+   "icon": 1521
+  },
+  {
+   "name": "Willow logs",
+   "level": 30,
+   "xp": 67.8,
+   "icon": 1519
+  },
+  {
+   "name": "Teak logs",
+   "level": 35,
+   "xp": 85.0,
+   "icon": 6333
+  },
+  {
+   "name": "Dramen branch",
+   "level": 36,
+   "xp": 25.0,
+   "icon": 771
+  },
+  {
+   "name": "Branch",
+   "level": 40,
+   "xp": 1.0,
+   "icon": 3692
+  },
+  {
+   "name": "Bark",
+   "level": 45,
+   "xp": 82.5,
+   "icon": 3239
+  },
+  {
+   "name": "Maple logs",
+   "level": 45,
+   "xp": 100.0,
+   "icon": 1517
+  },
+  {
+   "name": "Mahogany logs",
+   "level": 50,
+   "xp": 125.0,
+   "icon": 6332
+  },
+  {
+   "name": "Arctic pine logs",
+   "level": 54,
+   "xp": 40.0,
+   "icon": 10810
+  },
+  {
+   "name": "Eucalyptus logs",
+   "level": 58,
+   "xp": 165.0,
+   "icon": 12581
+  },
+  {
+   "name": "Yew logs",
+   "level": 60,
+   "xp": 175.0,
+   "icon": 1515
+  },
+  {
+   "name": "Magic logs",
+   "level": 75,
+   "xp": 250.0,
+   "icon": 1513
+  },
+  {
+   "name": "Magic logs",
+   "level": 82,
+   "xp": 275.0,
+   "icon": 1513
+  }
+ ]
+}

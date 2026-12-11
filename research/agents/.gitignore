@@ -1,0 +1,15 @@
+runs/
+.worktrees/
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+# a player's own characters, skills and libraries live in ~/.config/osrs-academy/agents (examples/ has samples);
+# these are where the resident daemon reads them when it runs from this folder
+/characters/
+/skills/
+/libraries/
+.playwright-mcp/
+reports/
+research_notes/
+.env

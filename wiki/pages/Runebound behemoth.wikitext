@@ -1,0 +1,31 @@
+{{Academy note|The runebound behemoth is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''The runebound behemoth''' is one of the six bosses of [[Daemonheim]]'s Occult floors. It can guard any of floors 36 to 47 of [[Dungeoneering]]; floor 36 asks Dungeoneering level 71. The Occult floors are for members.
+
+== Getting there ==
+* It waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* Its combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+It fights in melee, magic and ranged, and it prays against all three: a hit in a style does nothing while its prayer against that style is up. Its look shows which prayers it has.
+* '''The crystals''': three stand in the room, a warrior's, a ranger's and a mage's. ''Deactivate'' one and the behemoth's prayer against that style goes down for 25 ticks ("The Melee artifact has been deactivated!", or Range, or Magic).
+* A deactivated crystal is spent ("The crystal has no power left.") until it recharges, 50 ticks after it was used ("The Melee artifact has been re-charged!"). So each style is open for 25 ticks, then shut for at least 25.
+* '''Trample''': every fifth tick, anyone standing under it takes up to its usual melee hit, through prayer ("The beast tramples you.").
+* '''Acid rain''': every 25 to 40 ticks it fights, it stops and roars "Raaaaaaaaaaaaaaaaaaaaaaaaaawr!" and flashes three times. On the third flash, five ticks after the roar, acid flies at four tiles within two tiles of each player. Three ticks later it lands: anyone standing on one of those tiles takes 60% to 100% of its usual magic hit, through prayer.
+* When the rain lands, every prayer of the behemoth's that was down comes back up at once, and the crystals that took them down recharge 25 ticks later.
+
+== Killing it ==
+* Deactivate the crystal of the style you fight in, then attack for its 25 ticks. A party with more than one style can open the next style as the first shuts, since each crystal has its own clock.
+* Alone with one style, you can hurt it for 25 ticks in every 50 at best, and less when a roar puts the prayer back early.
+* When it roars, move: the acid picks its tiles on the third flash, round where you stand then, and lands three ticks on.
+* Don't stand under it.
+
+== Drops ==
+* One '''robe bottom''' every kill, left where it died (or at the feet of whoever killed it, if that tile can't be walked to) for anyone in the party to take. Its tier follows the behemoth's combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
+* One kill in ten, the robe bottom is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Celestial robe bottom.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Occult's other bosses: [[Skeletal trio]], [[Gravecreeper]], [[Necrolord]], [[Flesh-Spoiler Haasghenahk]], [[Yk'Lagor the Thunderous]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

@@ -1,0 +1,29 @@
+{{Academy note|The Necrolord is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''The Necrolord''' is one of the six bosses of [[Daemonheim]]'s Occult floors. He can guard any of floors 39 to 47 of [[Dungeoneering]]; floor 39 asks Dungeoneering level 77. The Occult floors are for members.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He stands where he is and never walks, and he casts magic at the player he fights. Every 10 to 16 ticks he fights he adds one of three things, each as likely:
+* '''The bind''': a spell at the tile where his target stands. Two ticks later it lands, and everyone within one tile of that tile is held for 8 ticks. It does no damage, and it doesn't hold someone who is already held.
+* '''The weary blast''': aimed the same way, landing two ticks later on the same three by three. Everyone there loses half the run energy they have ("You feel weary.") and takes from 1 up to his usual magic hit, through prayer.
+* '''Skeletal minions''': he raises one '''skeletal minion''' for each player of the party, to one side of the room or the other. They rise two ticks later, at the level of the floor's monsters, and go for the player he fights.
+* The minions crumble if he has been out of combat for 50 ticks, and when he dies.
+
+== Killing it ==
+* Both of his aimed spells land on where you stood two ticks before: step two tiles away when he casts and neither reaches you.
+* The weary blast's damage goes through prayer, and each one halves the run energy you have left.
+* Minions come about once every three specials and stay until killed, so they pile up in a long fight. Leaving him alone for 50 ticks clears them.
+
+== Drops ==
+* One pair of '''chaps''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Their tier follows his combat level: Protoleather below level 26, then one tier for every 13 levels (Subleather, Paraleather, Archleather, Dromoleather, Spinoleather, Gallileather, Stegoleather, Megaleather, Tyrannoleather), and Sagittarian from level 143.
+* One kill in ten, the chaps are of any of the eleven tiers instead, each as likely, so every kill has a chance at the Sagittarian chaps.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Occult's other bosses: [[Skeletal trio]], [[Runebound behemoth]], [[Gravecreeper]], [[Flesh-Spoiler Haasghenahk]], [[Yk'Lagor the Thunderous]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

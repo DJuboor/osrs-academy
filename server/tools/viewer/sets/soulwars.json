@@ -1,0 +1,348 @@
+{
+ "outfits": [
+  {
+   "name": "npc9100",
+   "label": "Nomad (9100)",
+   "kind": "npc",
+   "models": [
+    80008,
+    43670
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 10869
+    },
+    {
+     "name": "walk",
+     "seq": 12004
+    }
+   ]
+  },
+  {
+   "name": "npc9101",
+   "label": "Zimberfizz (9101)",
+   "kind": "npc",
+   "models": [
+    26394
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12005
+    },
+    {
+     "name": "walk",
+     "seq": 12006
+    }
+   ]
+  },
+  {
+   "name": "npc9102",
+   "label": "Avatar of Destruction (9102)",
+   "kind": "npc",
+   "models": [
+    80009
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12007
+    },
+    {
+     "name": "walk",
+     "seq": 12008
+    },
+    {
+     "name": "attack",
+     "seq": 12190
+    },
+    {
+     "name": "block",
+     "seq": 12191
+    },
+    {
+     "name": "death",
+     "seq": 12192
+    }
+   ]
+  },
+  {
+   "name": "npc9103",
+   "label": "Avatar of Creation (9103)",
+   "kind": "npc",
+   "models": [
+    80010
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12009
+    },
+    {
+     "name": "walk",
+     "seq": 12010
+    },
+    {
+     "name": "attack",
+     "seq": 12193
+    },
+    {
+     "name": "block",
+     "seq": 12194
+    },
+    {
+     "name": "death",
+     "seq": 12195
+    }
+   ]
+  },
+  {
+   "name": "npc9104",
+   "label": "Pyrefiend (9104)",
+   "kind": "npc",
+   "models": [
+    34385
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12011
+    },
+    {
+     "name": "walk",
+     "seq": 11505
+    },
+    {
+     "name": "attack",
+     "seq": 8080
+    },
+    {
+     "name": "block",
+     "seq": 8084
+    },
+    {
+     "name": "death",
+     "seq": 8078
+    }
+   ]
+  },
+  {
+   "name": "npc9105",
+   "label": "Jelly (9105)",
+   "kind": "npc",
+   "models": [
+    34593
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12012
+    },
+    {
+     "name": "walk",
+     "seq": 12013
+    },
+    {
+     "name": "attack",
+     "seq": 8569
+    },
+    {
+     "name": "block",
+     "seq": 8571
+    },
+    {
+     "name": "death",
+     "seq": 8570
+    }
+   ]
+  },
+  {
+   "name": "npc9106",
+   "label": "Barricade (9106)",
+   "kind": "npc",
+   "models": [
+    38205
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 9654
+    },
+    {
+     "name": "death",
+     "seq": 9658
+    }
+   ]
+  },
+  {
+   "name": "npc9107",
+   "label": "Barricade (9107)",
+   "kind": "npc",
+   "models": [
+    38205
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 9654
+    },
+    {
+     "name": "death",
+     "seq": 9658
+    }
+   ]
+  },
+  {
+   "name": "npc9108",
+   "label": "Ghost (9108)",
+   "kind": "npc",
+   "models": [
+    80011
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 5530
+    },
+    {
+     "name": "walk",
+     "seq": 5531
+    }
+   ]
+  },
+  {
+   "name": "npc9109",
+   "label": "Creeping hand (9109)",
+   "kind": "npc",
+   "models": [
+    33723
+   ],
+   "recol": {
+    "2258": 13374,
+    "2254": 13366,
+    "675": 13345,
+    "2138": 13353
+   },
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 9128
+    },
+    {
+     "name": "walk",
+     "seq": 9129
+    }
+   ],
+   "scaleXZ": 80,
+   "scaleY": 80
+  },
+  {
+   "name": "npc9110",
+   "label": "Minitrice (9110)",
+   "kind": "npc",
+   "models": [
+    80013
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12014
+    },
+    {
+     "name": "walk",
+     "seq": 12015
+    }
+   ]
+  },
+  {
+   "name": "npc9111",
+   "label": "Baby basilisk (9111)",
+   "kind": "npc",
+   "models": [
+    80015
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12016
+    },
+    {
+     "name": "walk",
+     "seq": 12017
+    }
+   ]
+  },
+  {
+   "name": "npc9112",
+   "label": "Baby kurask (9112)",
+   "kind": "npc",
+   "models": [
+    80017
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 12018
+    },
+    {
+     "name": "walk",
+     "seq": 12019
+    }
+   ]
+  },
+  {
+   "name": "npc9113",
+   "label": "Abyssal minion (9113)",
+   "kind": "npc",
+   "models": [
+    80019
+   ],
+   "recol": {
+    "4015": 528
+   },
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 1536
+    },
+    {
+     "name": "walk",
+     "seq": 1534
+    }
+   ],
+   "scaleXZ": 100,
+   "scaleY": 100
+  }
+ ],
+ "items": [
+  16700,
+  16701,
+  16702,
+  16703,
+  16704,
+  16705,
+  16706,
+  16707,
+  16708,
+  16709,
+  16710,
+  16711,
+  16712
+ ],
+ "extra": {
+  "title": "Soul Wars: the NPCs and objs ported from 575"
+ }
+}

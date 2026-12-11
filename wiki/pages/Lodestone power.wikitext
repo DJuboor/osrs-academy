@@ -1,0 +1,37 @@
+{{Academy note|The lodestone power room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''lodestone power''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A pit of stepping stones lies between the way in and a dead lodestone, and a guardian sphere hunts whoever crosses it.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A '''Power crystal''' on the floor by the way in.
+* A pit of platforms with '''Gaps''' between them.
+* The '''Lodestone''' on the far side.
+* The '''Guardian sphere''', which is not there until somebody jumps.
+
+== Solving it ==
+# Take the power crystal.
+# Stand squarely beside a gap (not at a corner of it) and ''Jump-over'' it: you land on the tile beyond.
+# The first landing brings the guardian sphere, up to four tiles ahead of where you landed, toward the far side of the pit. After every later jump, by anyone, it moves one tile toward the jumper, straight or diagonally.
+# Pick a way over the stones that keeps you off the tile the sphere will step to, and reach the far side.
+# ''Unlock'' the lodestone with the crystal: "The lodestone hums with power, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* A failed jump: "You slip as you jump, and scramble back." You stay where you stood and lose a tenth of your maximum life points. The sphere does not move.
+* The sphere steps onto your tile: "The guardian sphere blasts you back across the pit!" It costs three tenths of your maximum life points and puts you back where the crystal lay. You keep the crystal.
+* "You need to stand beside the gap to jump it." and "There is nowhere to land.": try the gap from another side.
+* "The lodestone needs a power crystal to unlock it.": it was left behind.
+
+== Skills and experience ==
+* '''Agility''' for every jump.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Agility maze]]
+* [[Plank bridge]]
+* [[Crystal puzzle]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

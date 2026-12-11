@@ -1,0 +1,1087 @@
+{{Academy note|A step guide for this world, written from its quest code (Vanstrom Klause, Cyreg Paddlehorn and his boat, the rope bridge in the Hollows, Curpile Fyod's questions, the Myreque's hideout, the Skeleton Hellhound and the way out to Canifis) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/in-search-of-the-myreque",
+  "name": "In Search of the Myreque",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's InSearchOfTheMyreque, MyrequeListeners, MyrequeDialogues and VanstromCutscene (dialogue from the RuneScape wiki's transcript, which keeps the 2005 text), with the step order and stage numbers of the OSRS quest helper (config 387; varbits 176-178 for the bridge's rungs, 2496 for the introductions, 396 for the stranger) and places from the knowledge store",
+  "requirements": {
+    "notes": "One level 97 Skeleton Hellhound to kill (melee; 55 hitpoints). Two trips: Canifis to start and finish, Mort'ton for the boat. Ghasts on the walk through Mort Myre drain the druid pouch, so carry spare fungi to refill it at Mort'ton.",
+    "quests": [
+      "Nature Spirit"
+    ],
+    "skills": {
+      "Agility": 25
+    },
+    "items": [
+      {
+        "item": "Steel longsword",
+        "id": 1295
+      },
+      {
+        "item": "Steel sword",
+        "id": 1281,
+        "count": 2
+      },
+      {
+        "item": "Steel dagger",
+        "id": 1207
+      },
+      {
+        "item": "Steel mace",
+        "id": 1424
+      },
+      {
+        "item": "Steel warhammer",
+        "id": 1339
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 225
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 6
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Druid pouch",
+        "id": 2958,
+        "note": "charged: one per charge (a fill of three fungi adds three); ghasts eat charges in Mort Myre",
+        "count": 30
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "note": "the boat fare; a Ring of Charos (a) rides free",
+        "count": 10
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Silver sickle(b)",
+        "id": 2963,
+        "note": "to refill the druid pouch"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Vanstrom Klause, sitting in the north-east corner of the Hair of the Dog tavern in Canifis. Ask why his friends need help, offer to help, and agree.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/vanstrom-klause",
+        "name": "Vanstrom Klause",
+        "x": 3503,
+        "y": 3477,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why do they need help? Are they in trouble?",
+        "Perhaps I could help you out here.",
+        "Yes, I'll do it!"
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "cyreg",
+      "text": "Talk to Cyreg Paddlehorn by his boat on the east edge of Mort'ton, with all six steel weapons in your inventory. Shame him into helping with these four answers, in order.",
+      "when": {
+        "stage": [
+          5,
+          10
+        ]
+      },
+      "target": {
+        "npc": "npc/cyreg-paddlehorn",
+        "name": "Cyreg Paddlehorn",
+        "x": 3521,
+        "y": 3284,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Well, I guess they'll just die without weapons.",
+        "Resourceful enough to get their own steel weapons?",
+        "If you don't tell me, their deaths are on your head!",
+        "What kind of a man are you to say that you don't care?",
+        "Give wooden planks to Cyreg."
+      ],
+      "items": [
+        {
+          "item": "Steel longsword",
+          "id": 1295
+        },
+        {
+          "item": "Steel sword",
+          "id": 1281,
+          "count": 2
+        },
+        {
+          "item": "Steel dagger",
+          "id": 1207
+        },
+        {
+          "item": "Steel mace",
+          "id": 1424
+        },
+        {
+          "item": "Steel warhammer",
+          "id": 1339
+        },
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 6
+        }
+      ],
+      "note": "He checks for the weapons before he will talk about the Myreque, wants to see a charged druid pouch, and takes three planks for his boat.",
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "planks",
+      "text": "Talk to Cyreg again with a charged druid pouch and three planks, and give him the planks.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/cyreg-paddlehorn",
+        "name": "Cyreg Paddlehorn",
+        "x": 3521,
+        "y": 3284,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Give wooden planks to Cyreg."
+      ],
+      "items": [
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "boat",
+      "text": "Board Cyreg's boat. He lets you go only with three more planks and at least 75 steel nails for the bridge (bring 225 and a hammer: each of the three rungs takes a plank and 75 nails). The ride is 10 coins, free with a Ring of Charos (a).",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "loc": "loc/swamp-boaty-mortton",
+        "name": "Swamp Boaty",
+        "x": 3523,
+        "y": 3284,
+        "z": 0
+      },
+      "action": {
+        "option": "Board"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Steel longsword",
+          "id": 1295
+        },
+        {
+          "item": "Steel sword",
+          "id": 1281,
+          "count": 2
+        },
+        {
+          "item": "Steel dagger",
+          "id": 1207
+        },
+        {
+          "item": "Steel mace",
+          "id": 1424
+        },
+        {
+          "item": "Steel warhammer",
+          "id": 1339
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 225
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "stage": [
+          25,
+          100
+        ]
+      }
+    },
+    {
+      "id": "climb",
+      "text": "From the landing in the Hollows go north to the tree with the rope bridge and climb up it.",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3480,
+          3370,
+          3530,
+          3426,
+          0
+        ],
+        "not": {
+          "area": [
+            3502,
+            3427,
+            3502,
+            3430,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tree-climb-up-climb-down",
+        "name": "Tree",
+        "x": 3502,
+        "y": 3426,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb up"
+      },
+      "note": "Ghasts in the swamp take charges from the druid pouch and rot food.",
+      "expect": {
+        "varbit": {
+          "176": 0
+        },
+        "area": [
+          3502,
+          3427,
+          3502,
+          3430,
+          0
+        ]
+      }
+    },
+    {
+      "id": "repair1",
+      "text": "Repair the first broken rung of the rope bridge: stand on the board before it and choose Repair (a hammer, one plank and 75 steel nails).",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3502,
+          3427,
+          3502,
+          3430,
+          0
+        ],
+        "varbit": {
+          "176": 0
+        }
+      },
+      "target": {
+        "loc": "loc/rope-bridge-walk-here-repair",
+        "name": "Rope bridge",
+        "x": 3502,
+        "y": 3428,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 1
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 75
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "177": 0
+        }
+      }
+    },
+    {
+      "id": "repair2",
+      "text": "Repair the second broken rung of the rope bridge: stand on the board before it and choose Repair (a hammer, one plank and 75 steel nails).",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3502,
+          3427,
+          3502,
+          3430,
+          0
+        ],
+        "varbit": {
+          "177": 0
+        }
+      },
+      "target": {
+        "loc": "loc/rope-bridge-walk-here-repair",
+        "name": "Rope bridge",
+        "x": 3502,
+        "y": 3429,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 1
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 75
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "178": 0
+        }
+      }
+    },
+    {
+      "id": "repair3",
+      "text": "Repair the third broken rung of the rope bridge: stand on the board before it and choose Repair (a hammer, one plank and 75 steel nails).",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3502,
+          3427,
+          3502,
+          3430,
+          0
+        ],
+        "varbit": {
+          "178": 0
+        }
+      },
+      "target": {
+        "loc": "loc/rope-bridge-walk-here-repair",
+        "name": "Rope bridge",
+        "x": 3502,
+        "y": 3430,
+        "z": 0
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 1
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 75
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "176": 1,
+          "177": 1,
+          "178": 1
+        }
+      }
+    },
+    {
+      "id": "cross",
+      "text": "Walk to the north end of the bridge and climb down the far tree.",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3502,
+          3427,
+          3502,
+          3430,
+          0
+        ],
+        "varbit": {
+          "176": 1,
+          "177": 1,
+          "178": 1
+        }
+      },
+      "target": {
+        "loc": "loc/tree-climb-up-climb-down",
+        "name": "Tree",
+        "x": 3502,
+        "y": 3431,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb down"
+      },
+      "note": "Walk-here on the last board first: the tree can only be climbed down from the board beside it.",
+      "expect": {
+        "area": [
+          3480,
+          3431,
+          3530,
+          3464,
+          0
+        ]
+      }
+    },
+    {
+      "id": "curpile",
+      "text": "Talk to Curpile Fyod in front of the hollow tree to the north. Say you have brought weapons, then answer three of his six questions: Sani Piliu (the only female), Drakan (the ruling family), Cyreg Paddlehorn (the boatman), Polmafi Ferdygris (the scholar), Veliaf Hurtz (the leader), Ivan Strom (the youngest).",
+      "when": {
+        "stage": [
+          25,
+          52
+        ],
+        "area": [
+          3480,
+          3431,
+          3530,
+          3464,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/curpile-fyod",
+        "name": "Curpile Fyod",
+        "x": 3507,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've come to help the Myreque. I've brought weapons.",
+        "Sani Piliu.",
+        "Drakan.",
+        "Cyreg Paddlehorn.",
+        "Polmafi Ferdygris.",
+        "Veliaf Hurtz.",
+        "Ivan Strom."
+      ],
+      "items": [
+        {
+          "item": "Steel longsword",
+          "id": 1295
+        },
+        {
+          "item": "Steel sword",
+          "id": 1281,
+          "count": 2
+        },
+        {
+          "item": "Steel dagger",
+          "id": 1207
+        },
+        {
+          "item": "Steel mace",
+          "id": 1424
+        },
+        {
+          "item": "Steel warhammer",
+          "id": 1339
+        }
+      ],
+      "note": "One wrong answer and he knocks you out: you wake at Cyreg's boat in Mort'ton. The bridge stays mended.",
+      "expect": {
+        "stage": [
+          55,
+          100
+        ]
+      }
+    },
+    {
+      "id": "doors",
+      "text": "Go round to the north side of Curpile's tree and open the wooden doors.",
+      "when": {
+        "stage": [
+          55,
+          97
+        ],
+        "area": [
+          3480,
+          3426,
+          3530,
+          3464,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/wooden-doors",
+        "name": "Wooden doors",
+        "x": 3508,
+        "y": 3446,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "hideout",
+      "text": "Follow the tunnel north-west; halfway up, an alcove on the east side has a stalagmite in its south-east corner. Squeeze past it into the Myreque's cave.",
+      "when": {
+        "stage": [
+          55,
+          60
+        ],
+        "area": [
+          3450,
+          9792,
+          3520,
+          9850,
+          0
+        ],
+        "not": {
+          "area": [
+            3502,
+            9829,
+            3515,
+            9846,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/stalagmite-the-hollows",
+        "name": "Stalagmite",
+        "x": 3492,
+        "y": 9824,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-past"
+      },
+      "expect": {
+        "area": [
+          3502,
+          9829,
+          3515,
+          9846,
+          2
+        ]
+      }
+    },
+    {
+      "id": "veliaf",
+      "text": "Talk to Veliaf Hurtz.",
+      "when": {
+        "stage": [
+          55,
+          60
+        ],
+        "area": [
+          3502,
+          9829,
+          3515,
+          9846,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "meet-sani",
+      "text": "Introduce yourself to Sani Piliu.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "myreque:met-0": false
+        }
+      },
+      "target": {
+        "npc": "npc/sani-piliu",
+        "name": "Sani Piliu",
+        "x": 3508,
+        "y": 9837,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "note": "All five must be spoken to; the order does not matter. Veliaf lists who is left.",
+      "expect": {
+        "attribute": {
+          "myreque:met-1": false
+        }
+      }
+    },
+    {
+      "id": "meet-harold",
+      "text": "Introduce yourself to Harold Evans.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "myreque:met-1": false
+        }
+      },
+      "target": {
+        "npc": "npc/harold-evans",
+        "name": "Harold Evans",
+        "x": 3504,
+        "y": 9837,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "note": "All five must be spoken to; the order does not matter. Veliaf lists who is left.",
+      "expect": {
+        "attribute": {
+          "myreque:met-2": false
+        }
+      }
+    },
+    {
+      "id": "meet-radigad",
+      "text": "Introduce yourself to Radigad Ponfit.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "myreque:met-2": false
+        }
+      },
+      "target": {
+        "npc": "npc/radigad-ponfit",
+        "name": "Radigad Ponfit",
+        "x": 3512,
+        "y": 9834,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "note": "All five must be spoken to; the order does not matter. Veliaf lists who is left.",
+      "expect": {
+        "attribute": {
+          "myreque:met-3": false
+        }
+      }
+    },
+    {
+      "id": "meet-polmafi",
+      "text": "Introduce yourself to Polmafi Ferdygris.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "myreque:met-3": false
+        }
+      },
+      "target": {
+        "npc": "npc/polmafi-ferdygris",
+        "name": "Polmafi Ferdygris",
+        "x": 3513,
+        "y": 9838,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "note": "All five must be spoken to; the order does not matter. Veliaf lists who is left.",
+      "expect": {
+        "attribute": {
+          "myreque:met-4": false
+        }
+      }
+    },
+    {
+      "id": "meet-ivan",
+      "text": "Introduce yourself to Ivan Strom.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "myreque:met-4": false
+        }
+      },
+      "target": {
+        "npc": "npc/ivan-strom",
+        "name": "Ivan Strom",
+        "x": 3512,
+        "y": 9842,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, thanks."
+      ],
+      "note": "All five must be spoken to; the order does not matter. Veliaf lists who is left.",
+      "expect": {
+        "stage": 67
+      }
+    },
+    {
+      "id": "weapons",
+      "text": "Talk to Veliaf again with the six steel weapons in your inventory (not wielded). He takes them, and Vanstrom follows you in. Be ready to fight.",
+      "when": {
+        "stage": 67
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Steel longsword",
+          "id": 1295
+        },
+        {
+          "item": "Steel sword",
+          "id": 1281,
+          "count": 2
+        },
+        {
+          "item": "Steel dagger",
+          "id": 1207
+        },
+        {
+          "item": "Steel mace",
+          "id": 1424
+        },
+        {
+          "item": "Steel warhammer",
+          "id": 1339
+        }
+      ],
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "hound-return",
+      "text": "Go back into the Myreque's cave: the Skeleton Hellhound is waiting there.",
+      "when": {
+        "stage": 75,
+        "not": {
+          "area": [
+            3502,
+            9829,
+            3515,
+            9846,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/stalagmite-the-hollows",
+        "name": "Stalagmite",
+        "x": 3492,
+        "y": 9824,
+        "z": 0
+      },
+      "action": {
+        "option": "Squeeze-past"
+      },
+      "expect": {
+        "area": [
+          3502,
+          9829,
+          3515,
+          9846,
+          0
+        ]
+      }
+    },
+    {
+      "id": "hound",
+      "text": "Kill the Skeleton Hellhound (level 97, melee only, 55 hitpoints). Protect from Melee stops it; it is undead, so Crumble Undead works.",
+      "when": {
+        "stage": 75,
+        "area": [
+          3502,
+          9829,
+          3515,
+          9846,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/skeleton-hellhound",
+        "name": "Skeleton Hellhound",
+        "x": 3505,
+        "y": 9834,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "It drops four big bones and two uncut rubies. If you leave or die it is there again when you come back.",
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "veliaf-out",
+      "text": "Talk to Veliaf and ask how to get out.",
+      "when": {
+        "stage": 85
+      },
+      "target": {
+        "npc": "npc/veliaf-hurtz",
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How do I get out of here?"
+      ],
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "leave",
+      "text": "Leave the cave by its entrance in the south wall.",
+      "when": {
+        "stage": 90,
+        "area": [
+          3502,
+          9829,
+          3515,
+          9846,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/cave-entrance-2804",
+        "name": "Cave entrance",
+        "x": 3505,
+        "y": 9831,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      }
+    },
+    {
+      "id": "wall",
+      "text": "Follow the main tunnel north-west to its end and search the wall there.",
+      "when": {
+        "stage": 90,
+        "not": {
+          "area": [
+            3502,
+            9829,
+            3515,
+            9846,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wall-search",
+        "name": "Wall",
+        "x": 3480,
+        "y": 9837,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "ladder",
+      "text": "Climb the ladder in the tavern's basement.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3477,
+        "y": 9846,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "note": "The quest only ends for someone who has come out by this ladder.",
+      "expect": {
+        "stage": 97
+      }
+    },
+    {
+      "id": "stranger",
+      "text": "Go into the Hair of the Dog and talk to the stranger sitting where Vanstrom was.",
+      "when": {
+        "stage": 97
+      },
+      "target": {
+        "npc": "npc/stranger",
+        "name": "Stranger",
+        "x": 3503,
+        "y": 3477,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "cyreg",
+    "planks",
+    "boat",
+    "climb",
+    "repair1",
+    "repair2",
+    "repair3",
+    "cross",
+    "curpile",
+    "doors",
+    "hideout",
+    "veliaf",
+    "meet-sani",
+    "meet-harold",
+    "meet-radigad",
+    "meet-polmafi",
+    "meet-ivan",
+    "weapons",
+    "hound-return",
+    "hound",
+    "veliaf-out",
+    "leave",
+    "wall",
+    "ladder",
+    "stranger"
+  ],
+  "differences": "Dialogue is the 2005 text, not Old School's 2020 rewrite, so Vanstrom is persuaded through 'Why do they need help?' and Curpile's questions are worded as they were. The bridge shows no broken boards: the cache's bridge has one look, so a broken rung is a message and a stop."
+}
+</questhelper>
+
+[[Category:Quick guides]]

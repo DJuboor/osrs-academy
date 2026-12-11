@@ -1,0 +1,47 @@
+{{Academy note|Generated from this world's item data: the ten weapons a player can get with the most of one bonus, best first, then the same for free-to-play. Copies with identical bonuses (poisoned, Barrows weapons at each charge) are listed once; items the knowledge store finds no source for are left out. Speed is ticks between attacks (lower is faster) and Hands says whether a shield can be worn with it. Armour is on [[Armour/Highest bonuses]]; what each bonus does is on [[Equipment bonuses]].}}
+The highest bonus is not the best weapon. Melee damage over time is max hit divided by speed, so a fast weapon with less Strength often out-damages a slow one with more (see [[Melee weapons]]). A bow's Ranged strength is 0 because its arrows carry it: the ''Ranged strength'' table shows thrown weapons and the crystal bow, and arrows and bolts are under Ammunition on [[Armour/Highest bonuses]]. Spell damage is set by the spell, so Magic attack only makes spells land (see [[Magic equipment]]).
+
+== Melee ==
+=== Stab attack ===
+{{Highest bonuses|Weapon|stab attack}}
+
+=== Stab attack, free-to-play ===
+{{Highest bonuses|Weapon|stab attack|f2p}}
+
+=== Slash attack ===
+{{Highest bonuses|Weapon|slash attack}}
+
+=== Slash attack, free-to-play ===
+{{Highest bonuses|Weapon|slash attack|f2p}}
+
+=== Crush attack ===
+{{Highest bonuses|Weapon|crush attack}}
+
+=== Crush attack, free-to-play ===
+{{Highest bonuses|Weapon|crush attack|f2p}}
+
+=== Strength ===
+{{Highest bonuses|Weapon|strength}}
+
+=== Strength, free-to-play ===
+{{Highest bonuses|Weapon|strength|f2p}}
+
+== Ranged ==
+Morrigan's javelin and throwing axe top these tables because the code names them (their special attacks), but no drop, shop or spawn in this world gives them. No free-to-play weapon carries Ranged strength (metal thrown weapons are members-only here), so free-to-play Ranged strength comes from arrows alone.
+=== Ranged attack ===
+{{Highest bonuses|Weapon|ranged attack}}
+
+=== Ranged attack, free-to-play ===
+{{Highest bonuses|Weapon|ranged attack|f2p}}
+
+=== Ranged strength ===
+{{Highest bonuses|Weapon|ranged strength}}
+
+== Magic ==
+=== Magic attack ===
+{{Highest bonuses|Weapon|magic attack}}
+
+=== Magic attack, free-to-play ===
+{{Highest bonuses|Weapon|magic attack|f2p}}
+
+[[Category:Academy pages]] [[Category:Equipment]]

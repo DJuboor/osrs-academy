@@ -1,0 +1,276 @@
+package rt4;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+public class AcademyBankTest {
+	private Component[][] saved;
+
+	@Before
+	public void noBankLoaded() {
+		saved = InterfaceList.components;
+		InterfaceList.components = new Component[1000][];
+	}
+
+	@After
+	public void restore() {
+		InterfaceList.components = saved;
+	}
+
+	private static Component drawnAt(int index, int x, int y) {
+		Component c = new Component();
+		c.id = AcademyBank.BANK << 16 | index;
+		c.width = 30;
+		c.height = 30;
+		AcademyBank.drawn(c, x, y);
+		return c;
+	}
+
+	@Test
+	public void theNewTabMarkHoldsWhileLogicLoopsOutrunFrames() {
+		int marked = VarpDomain.varp[3403];
+		try {
+			VarpDomain.varp[3403] = 1; // tab 1
+			AcademyOsrsUi.tick(); // a frame
+			drawnAt(39, 100, 60); // tab 1's component (41 - 2)
+			client.loop += 5; // the frame rate dropped: several logic loops before the next frame
+			assertTrue(AcademyBank.newTabShown());
+			AcademyOsrsUi.tick();
+			AcademyOsrsUi.tick(); // two frames the tab wasn't drawn in
+			assertFalse(AcademyBank.newTabShown());
+		} finally {
+			VarpDomain.varp[3403] = marked;
+		}
+	}
+
+	@Test
+	public void anAltPressOnTheBanksDragBandsIsNoClick() {
+		int top = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.topLevelInterface = 746; // resizable
+			AcademyOsrsUi.tick();
+			drawnAt(0, 100, 100); // the background (at 0,0 here): the root at 100,100
+			Mouse.clickX = 300;
+			Mouse.clickY = 100 + 300; // the bottom band, over the bar's buttons
+			Mouse.clickButton = 1;
+			AcademyBank.consumeDragClick();
+			assertEquals("a plain click on a button stays a click", 1, Mouse.clickButton);
+			Keyboard.pressedKeys[Keyboard.KEY_ALT] = true;
+			AcademyBank.consumeDragClick();
+			assertEquals("Alt on the bottom band starts the resize, not the button", 0, Mouse.clickButton);
+			Mouse.clickButton = 1;
+			Mouse.clickY = 100 + 30; // the title band
+			AcademyBank.consumeDragClick();
+			assertEquals(0, Mouse.clickButton);
+			Mouse.clickButton = 1;
+			Mouse.clickY = 100 + 150; // the items
+			AcademyBank.consumeDragClick();
+			assertEquals("Alt elsewhere in the bank clicks", 1, Mouse.clickButton);
+			Mouse.clickY = 100 + 300;
+			AcademyOsrsUi.tick();
+			AcademyOsrsUi.tick(); // the bank closed: no longer drawn
+			AcademyBank.consumeDragClick();
+			assertEquals("where the bank was is no band", 1, Mouse.clickButton);
+		} finally {
+			InterfaceList.topLevelInterface = top;
+			Keyboard.pressedKeys[Keyboard.KEY_ALT] = false;
+			Mouse.clickButton = 0;
+		}
+	}
+
+	/** An item dragged up to a tab crossed the title band and the bank went with it. */
+	@Test
+	public void onlyAPressOnABandArmsAMoveOrAResize() {
+		int top = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.topLevelInterface = 746;
+			AcademyOsrsUi.tick();
+			drawnAt(0, 100, 100);
+			Keyboard.pressedKeys[Keyboard.KEY_ALT] = true;
+			AcademyBank.armed = 0;
+			Mouse.clickButton = 1;
+			Mouse.clickX = 300;
+			Mouse.clickY = 100 + 150; // the press lands on an item
+			AcademyBank.consumeDragClick();
+			assertEquals("a press on the items arms nothing, wherever the held button goes next", 0, AcademyBank.armed);
+			assertEquals("the title band is there to be crossed", AcademyBank.TITLE, AcademyBank.band(300, 100 + 40));
+			Mouse.clickY = 100 + 40;
+			AcademyBank.consumeDragClick();
+			assertEquals(AcademyBank.TITLE, AcademyBank.armed);
+			Mouse.clickButton = 1;
+			Mouse.clickY = 100 + 300;
+			AcademyBank.consumeDragClick();
+			assertEquals(AcademyBank.BOTTOM, AcademyBank.armed);
+		} finally {
+			InterfaceList.topLevelInterface = top;
+			Keyboard.pressedKeys[Keyboard.KEY_ALT] = false;
+			Mouse.clickButton = 0;
+			AcademyBank.armed = 0;
+		}
+	}
+
+	/** A taller bank kept the scrollbar laid out for the old height. */
+	@Test
+	public void theGridsScriptRunsAgainWhenTheScrollbarsPiecesDoNotFitItsHeight() {
+		int due = VarcDomain.varcs[193];
+		try {
+			Component grid = new Component();
+			grid.onInvTransmit = new Object[] {1451};
+			Component bar = new Component();
+			bar.height = 200;
+			bar.createdComponents = new Component[6];
+			Component down = bar.createdComponents[5] = new Component();
+			down.y = 184;
+			down.height = 16;
+			InterfaceList.lowPriorityRequests.clear();
+			VarcDomain.varcs[193] = client.loop - 1;
+			AcademyBank.relayScrollbar(grid, bar);
+			assertEquals("laid out for this height: nothing to do", null, InterfaceList.lowPriorityRequests.head());
+			bar.height = 426; // the bank made taller
+			VarcDomain.varcs[193] = client.loop + 5; // within the script's debounce
+			AcademyBank.relayScrollbar(grid, bar);
+			assertEquals(null, InterfaceList.lowPriorityRequests.head());
+			VarcDomain.varcs[193] = client.loop - 1;
+			AcademyBank.relayScrollbar(grid, bar);
+			HookRequest request = (HookRequest) InterfaceList.lowPriorityRequests.removeHead();
+			assertEquals(grid, request.source);
+			assertEquals(grid.onInvTransmit, request.arguments);
+			AcademyBank.relayScrollbar(grid, bar);
+			assertEquals("once for a height", null, InterfaceList.lowPriorityRequests.head());
+			down.y = 410; // the script ran: the down arrow at the bar's end
+			AcademyBank.relayScrollbar(grid, bar);
+			bar.height = 200; // and shorter again
+			AcademyBank.relayScrollbar(grid, bar);
+			assertEquals(grid, ((HookRequest) InterfaceList.lowPriorityRequests.removeHead()).source);
+		} finally {
+			VarcDomain.varcs[193] = due;
+			InterfaceList.lowPriorityRequests.clear();
+		}
+	}
+
+	@Test
+	public void theGridsScriptRunsAgainWhenItShowsAnOlderBankThanContainer95() {
+		int due = VarcDomain.varcs[193], writer = Inv.updatedInventoriesWriterIndex;
+		try {
+			Inv.updateContainer(379, 0, 222, 95); // lobsters
+			Component grid = new Component();
+			grid.onInvTransmit = new Object[] {1451};
+			Component cell = new Component();
+			cell.createdComponentId = 0;
+			cell.objId = 379;
+			cell.objCount = 228; // set by the script from the bank before the deposit
+			grid.createdComponents = new Component[] {cell};
+			InterfaceList.lowPriorityRequests.clear();
+			VarcDomain.varcs[193] = client.loop + 5; // within 530's debounce: its own script would skip this update
+			AcademyBank.refreshIfStale(grid);
+			assertEquals(null, InterfaceList.lowPriorityRequests.head());
+			VarcDomain.varcs[193] = client.loop - 1; // the debounce is over
+			AcademyBank.refreshIfStale(grid);
+			HookRequest request = (HookRequest) InterfaceList.lowPriorityRequests.removeHead();
+			assertEquals(grid, request.source);
+			assertEquals(grid.onInvTransmit, request.arguments);
+			AcademyBank.refreshIfStale(grid);
+			assertEquals("once for each state of the inventories", null, InterfaceList.lowPriorityRequests.head());
+			Inv.updatedInventoriesWriterIndex++;
+			cell.objCount = 222; // the script ran again: the grid matches
+			AcademyBank.refreshIfStale(grid);
+			assertEquals(null, InterfaceList.lowPriorityRequests.head());
+		} finally {
+			VarcDomain.varcs[193] = due;
+			Inv.updatedInventoriesWriterIndex = writer;
+			InterfaceList.lowPriorityRequests.clear();
+			Inv.clear();
+		}
+	}
+
+	/** A player's proposal, option C: no left column; the bar holds Sort and the potion storage. */
+	/** 530 leaves Search off after a search is entered; with its prompt closed the button searches again. */
+	@Test
+	public void theSearchButtonSearchesAgainOnceASearchsPromptHasClosed() {
+		HashTable savedOpen = InterfaceList.openInterfaces;
+		Component[][] savedComponents = InterfaceList.components;
+		int was = VarcDomain.varcs[190];
+		try {
+			InterfaceList.openInterfaces = new HashTable(8);
+			InterfaceList.components = new Component[800][];
+			ComponentPointer bank = new ComponentPointer();
+			bank.interfaceId = 762;
+			InterfaceList.openInterfaces.put(bank, 746L << 16 | 6);
+			Component prompt = new Component(); // the chat box's prompt layer, 752:3: showing while a search is typed
+			InterfaceList.components[752] = new Component[] {null, null, null, prompt};
+			Component title = new Component();
+			title.text = JagString.of("Bank of RuneScape");
+			InterfaceList.components[762] = new Component[25];
+			InterfaceList.components[762][24] = title;
+			VarcDomain.varcs[188] = 0;
+			AcademyBank.searchAgain(); // no search on: the title as it reads
+			VarcDomain.varcs[188] = 1;
+			VarcDomain.varcs[190] = 0; // Search clicked: 530 took the button's op away
+			for (int frame = 0; frame < 30; frame++) {
+				AcademyBank.searchAgain();
+			}
+			Protocol.applyDelayedStateChanges();
+			assertEquals("typing a search: left alone", 0, VarcDomain.varcs[190]);
+			prompt.hidden = true; // Enter: the results stay, the prompt goes
+			for (int frame = 0; frame < 30; frame++) {
+				AcademyBank.searchAgain();
+			}
+			Protocol.applyDelayedStateChanges();
+			assertEquals("the button searches again", 1, VarcDomain.varcs[190]);
+			title.text = JagString.of("Bank of RuneScape (search: 'sha')"); // the results are showing: 530's click would only end the search
+			MiniMenu.intArgs2[0] = 762 << 16 | 20;
+			AcademyBank.doAction(0);
+			assertEquals("its one click asks for the next search", 0, VarcDomain.varcs[188]);
+			assertEquals("under the bank's own title, not the last search's", "Bank of RuneScape", title.text.toString());
+		} finally {
+			InterfaceList.openInterfaces = savedOpen;
+			InterfaceList.components = savedComponents;
+			DelayedStateChange.clear();
+			VarcDomain.varcs[190] = was;
+			VarcDomain.varcs[188] = 0;
+		}
+	}
+
+	@Test
+	public void resizableModesBankIs74WiderWithFifteenButtonsInItsBar() {
+		AcademyBank.Layout c = AcademyBank.layout(true);
+		assertEquals(74, c.wide);
+		assertArrayEquals(new int[] {101, 138, 175, 212, 249}, c.qty);
+		assertEquals(36, c.qtyW);
+		assertEquals(292, c.search);
+		assertEquals(329, c.sort);
+		assertEquals(379, c.placeholders);
+		assertEquals(422, c.bob);
+		assertEquals(459, c.depositInv);
+		assertEquals(496, c.depositWorn);
+		assertArrayEquals("the potion storage ends the bar", new int[] {533, AcademyBank.BAR_Y}, new int[] {c.potionsX, c.potionsY});
+		assertEquals("Show worn items at the tab row's end", 529, c.worn);
+		assertArrayEquals(new int[] {97, 288, 418}, c.lines);
+		assertEquals(48, c.tabStep);
+		assertEquals("ten columns 52 apart", 9 * 52, AcademyBankPresets.squeezed(9 * 44, 447, -c.wide), 1);
+	}
+
+	/** Fixed mode has 25 px to spare: the window stays 488 wide, the buttons and tabs slimmer (the proposal's option B). */
+	@Test
+	public void fixedModesBankKeepsItsWidthWithSlimmerButtonsAndTabs() {
+		AcademyBank.Layout b = AcademyBank.layout(false);
+		assertEquals(0, b.wide);
+		assertArrayEquals(new int[] {101, 132, 163, 194, 225}, b.qty);
+		assertEquals(30, b.qtyW);
+		assertArrayEquals(new int[] {97, 258, 381}, b.lines);
+		assertEquals(262, b.search);
+		assertEquals(299, b.sort);
+		assertEquals(342, b.placeholders);
+		assertEquals(459, b.depositWorn);
+		assertArrayEquals("the potion storage left of Show worn items", new int[] {418, 43}, new int[] {b.potionsX, b.potionsY});
+		assertEquals(455, b.worn);
+		assertEquals(44, b.tabStep);
+		assertTrue("nine tabs end before the potion storage", 21 + 9 * b.tabStep <= b.potionsX);
+	}
+}

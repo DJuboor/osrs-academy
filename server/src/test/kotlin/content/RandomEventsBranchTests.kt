@@ -1,0 +1,97 @@
+package content
+
+import TestUtils
+import content.event.random.RandomEvents
+import content.event.random.EntRENPC
+import content.event.random.GravediggerNPC
+import content.event.random.JekyllHerbs
+import content.event.random.StrangeBox
+import core.api.*
+import core.game.node.entity.player.link.emote.Emotes
+import core.game.node.item.Item
+import core.game.system.timer.impl.AntiMacro
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
+
+/** The twelve random events of branch r-events: they register, and their rules hold. */
+class RandomEventsBranchTests {
+    init {
+        TestUtils.preTestSetup()
+    }
+
+    private val added = listOf(
+        RandomEvents.GRAVEDIGGER, RandomEvents.KISS_THE_FROG, RandomEvents.PRISON_PETE, RandomEvents.CAPT_ARNAV,
+        RandomEvents.JEKYLL, RandomEvents.STRANGE_BOX, RandomEvents.OLD_MAN_GIFT, RandomEvents.PINBALL,
+        RandomEvents.BEEKEEPER, RandomEvents.EVIL_TWIN, RandomEvents.CAPN_HAND, RandomEvents.SECURITY_GUARD
+    )
+
+    @Test fun everyNewEventCanBeForced() {
+        for (event in added) {
+            TestUtils.getMockPlayer("revent${event.name.lowercase().take(8)}").use { p ->
+                TestUtils.advanceTicks(5, false)
+                AntiMacro.forceEvent(p, event)
+                TestUtils.advanceTicks(1, false)
+                Assertions.assertEquals(event.npc.id, AntiMacro.getEventNpc(p)?.originalId, event.name)
+            }
+        }
+    }
+
+    @Test fun entIsAWoodcuttingEvent() {
+        Assertions.assertTrue(RandomEvents.skillMap[core.game.node.entity.skill.Skills.WOODCUTTING]!!.contains(RandomEvents.ENT))
+    }
+
+    @Test fun jekyllAsksForTheBestHerbAndPaysItsPotion() {
+        TestUtils.getMockPlayer("jekyllherbs").use { p ->
+            Assertions.assertNull(JekyllHerbs.wanted(p))
+            addItem(p, 249) // guam
+            addItem(p, 257) // ranarr
+            Assertions.assertEquals(257, JekyllHerbs.wanted(p))
+            Assertions.assertEquals(3008, JekyllHerbs.potionFor(257)) // energy potion(4)
+            addItem(p, 269) // torstol is ignored
+            Assertions.assertEquals(257, JekyllHerbs.wanted(p))
+        }
+    }
+
+    @Test fun strangeBoxStacksOnlyWhenTheInventoryIsFull() {
+        TestUtils.getMockPlayer("strangeboxstack").use { p ->
+            StrangeBox.give(p)
+            StrangeBox.give(p)
+            Assertions.assertEquals(2, amountInInventory(p, Items.STRANGE_BOX_3062))
+            Assertions.assertEquals(26, freeSlots(p))
+            while (freeSlots(p) > 0) addItem(p, Items.BRONZE_DAGGER_1205)
+            StrangeBox.give(p)
+            Assertions.assertEquals(3, amountInInventory(p, Items.STRANGE_BOX_3062))
+            Assertions.assertEquals(0, freeSlots(p))
+        }
+    }
+
+    @Test fun gravediggerPaysCoinsOnceEveryPieceAndEmoteIsHad() {
+        TestUtils.getMockPlayer("gravediggerfull").use { p ->
+            for (id in intArrayOf(Items.ZOMBIE_MASK_7594, Items.ZOMBIE_SHIRT_7592, Items.ZOMBIE_TROUSERS_7593, Items.ZOMBIE_GLOVES_7595, Items.ZOMBIE_BOOTS_7596)) addItem(p, id)
+            p.emoteManager.unlock(Emotes.ZOMBIE_WALK)
+            p.emoteManager.unlock(Emotes.ZOMBIE_DANCE)
+            GravediggerNPC.reward(p)
+            Assertions.assertEquals(500, amountInInventory(p, Items.COINS_995))
+        }
+    }
+
+    @Test fun gravediggerGivesSomethingMissing() {
+        TestUtils.getMockPlayer("gravediggerfirst").use { p ->
+            GravediggerNPC.reward(p)
+            val pieces = intArrayOf(Items.ZOMBIE_MASK_7594, Items.ZOMBIE_SHIRT_7592, Items.ZOMBIE_TROUSERS_7593, Items.ZOMBIE_GLOVES_7595, Items.ZOMBIE_BOOTS_7596).count { inInventory(p, it) }
+            val emotes = listOf(Emotes.ZOMBIE_WALK, Emotes.ZOMBIE_DANCE).count { p.emoteManager.isUnlocked(it) }
+            Assertions.assertEquals(1, pieces + emotes)
+            Assertions.assertEquals(0, amountInInventory(p, Items.COINS_995))
+        }
+    }
+
+    @Test fun anEntBreaksABronzeAxe() {
+        TestUtils.getMockPlayer("entbreaksaxe").use { p ->
+            p.inventory.add(Item(Items.BRONZE_AXE_1351))
+            Assertions.assertTrue(EntRENPC.breakAxe(p))
+            Assertions.assertFalse(inInventory(p, Items.BRONZE_AXE_1351))
+            Assertions.assertTrue(inInventory(p, Items.BROKEN_AXE_494))
+        }
+    }
+}

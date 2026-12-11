@@ -1,0 +1,86 @@
+{{Academy note|Quest speedruns on this game's Quest world, modelled on Old School RuneScape's quest speedrunning. 2009's RuneScape had nothing like it.}}
+'''Questing''' is timed quest speedrunning on the Quest world (world 3, "Quest Speedruns" in the [[Game client#World hopper|world hopper]]). You log in with your usual account and play a character of your own there; it runs Express's rates, but no quest is done for you, and no bots walk the world, so every runner meets the same spawns and shops. What you earn there are Questing Points, spent in the reward shop on cosmetics that reach your characters on the other worlds too. See [[Worlds]].
+
+== The world's rules ==
+The Quest world plays by Old School RuneScape's speedrunning worlds' rules, so every runner meets the same world:
+* '''Everyone is an ironman''': no trading and no [[Grand Exchange]] (see [[Ironman]]).
+* '''No player fighting''', and these are closed ("... is closed on the Questing world."): Castle Wars, the [[Duel Arena]], the Falador Party Room, the Fight Pits, [[Trouble Brewing]], [[Clan Wars]] and Bounty Hunter. The Rat Pits stay open, since [[Ratcatchers]] needs them.
+* '''Shops''' keep a fixed stock that never sells out, and whatever you sell to one is gone.
+* '''Items on the floor''' that respawn are each runner's own: take one and it stays for everyone else, and comes back for you after its usual respawn time. What you drop during a run is deleted when the run ends.
+* '''Fires''' burn out after a minute, and their ashes are the lighter's alone; arrows and bolts you fire are yours alone to pick up.
+* '''No tutorial''': a new character starts in Lumbridge.
+* '''During a run''' a death works as anywhere else: you respawn in Lumbridge, without what you lose, and the clock keeps going.
+* '''Between runs''' you gain no experience, and a death is safe.
+
+== Starting a run ==
+The speedrun window opens when you log in and again after each run, and the '''speedrun orb''' by the minimap (or the speedrun list in the quest tab) opens it at any time. Close on a page you reached from it (the kit, the leaderboard, the reward shop) goes back to it. It lists every quest with a quick guide, new ones as they come, grouped by length, with your best time and the record. Pick a quest, then '''Set Up Speedrun''' and a kit:
+* '''Standard''' is the quest's fixed kit: its levels, worn and carried items, the quests it needs, and its start tile. For the seven quests Old School RuneScape times (Cook's Assistant, Ernest the Chicken, Vampire Slayer, Black Knights' Fortress, Demon Slayer, Prince Ali Rescue and Dragon Slayer) it is OSRS's own speedrun kit, with a super energy for the stamina potion 2009 lacks. Every other quest with a quick guide has a kit made from its requirements: its skill levels, combat skills at 40 where it fights, Agility 30, the items it needs, and its quests done. A kit whose quest has a fight also wears the armour and scimitar its levels allow (up to rune), an amulet of strength, gloves and boots, and carries food: the guide's recommended food, or lobsters. A kit's pack holds 28: what does not fit is noted where it can be, and spare food and potions go to the bank.
+* '''Open''' keeps Standard's levels, quests and start tile but lets you choose the worn and carried items: search for any tradeable item, wear it or carry it (28 carried at most), and save the kit as one of ten builds a quest. Open runs are ranked by what the kit is worth: up to 100,000, up to 1,000,000, or any. Kits are valued at the season's price sheet: the Grand Exchange guide prices as they stood when the season (a calendar quarter) began, so a kit's bracket does not move with the market.
+'''Start run''' sets your character up: every skill at 1 (Hitpoints 10) except the kit's levels, no quest done except the kit's, the kit's items only, at the start tile. The clock starts then. Any quest can be run; the prerequisites the kit sets are done for that run only.
+
+== The run ==
+The clock counts game ticks from the setup to the tick the quest completes. The '''Quest Speedrunning''' plugin shows the run's time and splits: one split for each step of the quest's quick guide you pass (or each stage of the quest where it has no guide), beside your best and the record, split by split, and the next trophy to beat.
+
+A run ends when the quest completes ("Speedrun complete", with the time), or is abandoned when you set up another run or log out. '''Abandon Run''', in the speedrun window during a run, asks as Old School RuneScape's does: '''Reset''' sets the same quest and kit up again with the clock from zero, and '''Abandon''' ends the run unrecorded, takes the kit's items, and puts you in Lumbridge between runs. Either way the quest and whatever the kit set go back to how they were before the run, so you can run the same quest again.
+
+== Points and trophies ==
+Questing Points:
+* 5 for a quest's first clear, in any kit;
+* in Standard, 10, 30, 80 and 200 the first time you beat its bronze, silver, gold and platinum times (diamond pays no points);
+* 1 for a later Standard clear under the bronze time that wins no trophy, ten a day at most.
+Trophy times for the seven OSRS-timed quests are OSRS's, in ticks:
+{| class="wikitable"
+! Quest !! Bronze !! Silver !! Gold !! Platinum !! Diamond
+|-
+| [[Cook's Assistant]] || 350 || 275 || 225 || 200 || 175
+|-
+| [[Ernest the Chicken]] || 575 || 500 || 450 || 425 || 375
+|-
+| [[Demon Slayer]] || 1,600 || 1,225 || 975 || 850 || 750
+|-
+| [[Dragon Slayer]] || 3,700 || 2,800 || 2,200 || 1,900 || 1,600
+|-
+| [[Vampire Slayer]] || 625 || 475 || 375 || 325 || 284
+|-
+| [[Black Knights' Fortress]] || 850 || 700 || 600 || 550 || 500
+|-
+| [[Prince Ali Rescue]] || 1,700 || 1,400 || 1,200 || 1,100 || 950
+|}
+Every other quest gets its trophy times from the best Standard runs of its first two weeks.
+
+== Leaderboards ==
+'''Leaderboard''' in the speedrun window shows a quest's board: Standard, or Open by bracket, filtered to All, People or Agents. Each row shows the runner, the time, and what the top ten carried; your own places are marked. '''View kit''' opens a run's kit, and '''Copy kit''' saves it to your builds for that quest, ready to load from Open. Runs by people, residents, co-pilots and the game's trained agents all appear, marked by kind; scripted runs appear on no board. A run made while another of your accounts is on the Quest world (an alt, or another person's account from the same address) is marked '''multi''': it is listed, but takes no place in Standard and sets no record there. The game tells you when a run becomes multi.
+
+== The reward shop ==
+'''Eliza''' in Varrock Square runs the Questing Reward Shop on every world. Talk to her or Trade. Your Questing Points belong to your account, so the same balance shows wherever you open it.
+{| class="wikitable"
+! Reward !! Questing Points
+|-
+| Adventurer's outfit t1 (the set) || 200
+|-
+| Adventurer's outfit t2 (the set) || 600
+|-
+| Adventurer's outfit t3 (the set) || 1,800
+|-
+| Giant stopwatch || 1,200
+|-
+| Speedy teleport scroll || 600
+|-
+| Questing cape and hood || 400
+|-
+| Bronze to diamond speedrun trophies || free, once your Standard best meets that trophy's time on every quest that has trophy times
+|-
+| Every [[Holiday emotes|holiday item]] Diango used to sell || 100 (2008's events) up to 1,000 (2003's); the rubber chicken is priced with 2004's yo-yo, at 600
+|-
+| [[Jangles the Monkey Backpack]] (the Holiday tab's Rares) || 1,500
+|}
+The '''Questing cape''' is the quest point cape in teal, with its hood, and plays the quest point cape's emote. The '''speedy teleport scroll''' teaches Old School RuneScape's speedy home teleport: Read it and your [[Home Teleport]] plays that teleport's one animation and its arrival instead of the usual cast (it still takes the same 18 ticks); read it again to go back.
+
+Bought on another world, a reward goes in your backpack. Bought on the Quest world, it is recorded, and your character on another world receives it at its next login there (or when you open Diango's window). Either way it counts as earned: [[Diango]] in Draynor Village gives back a lost one free, once each time it is lost. Nothing here can be traded, sold or alched, so an earned item leaves you only by being destroyed or lost; one you dropped (or died with) comes back from him only once it has gone from the floor. He no longer sells holiday items for coins.
+
+The discontinued rares (partyhats, h'ween masks, the Christmas cracker and the santa hat) are not sold here: a hard [[Treasure Trails|clue scroll]]'s rare reward sometimes gives one instead, and they trade between players as in 2009. Diango keeps none of them.
+
+== Bug reports ==
+A bug report filed on the Quest world carries your run: the quest, kit, time and the guide step you were on, so a problem with a run or its guide can be found.
+
+[[Category:Academy pages]] [[Category:Minigames]]

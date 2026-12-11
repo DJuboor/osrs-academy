@@ -1,0 +1,58 @@
+{{Academy note|The formulas this world's engine uses for whether a swing lands and how hard it can hit, for melee, ranged and magic, with worked examples. They follow the Old School formulas closely for melee, but Void Knight, Dharok's and magic damage work differently here.}}
+The '''maximum hit''' is the most damage one attack can do. Every attack in this world is two rolls:
+
+# '''Does it land?''' Your attack roll against the target's defence roll gives a hit chance (below).
+# '''How hard?''' If it lands, the damage is a whole number from 0 to the maximum hit, every value equally likely. So the average landed hit is half the maximum.
+
+A hit can never be bigger than the target's remaining [[Hitpoints]]: the engine trims it, so a monster on 3 Hitpoints shows a 3 even from a 40 max hit.
+
+== Accuracy ==
+'''Your attack roll''' (a player):
+# Start from your current level in the attacking skill: [[Attack]] for melee, [[Ranged]] for ranged, [[Magic]] for spells. Boosts from potions count.
+# Add the prayer bonus, rounded down (e.g. [[Piety]] gives Attack +20%, Incredible Reflexes +15%).
+# Add the style bonus: Accurate +3, Controlled +1 (melee); Accurate +3 (ranged); nothing for magic.
+# Add 8.
+# Multiply by a set bonus: full [[Void Knight equipment]] gives x1.1 (melee), x1.2 (ranged) or x1.3 (magic). Round down.
+# Multiply by (your equipment's attack bonus for that style + 64). For melee the bonus is the one your style uses: stab, slash or crush.
+# Melee only: x1.15 with a [[Salve amulet]] (x1.2 for the enchanted one) against undead, otherwise x1.1667 with a [[Black mask]] or slayer helmet against your current [[Slayer]] task.
+
+'''The defence roll''' (a player being attacked): Defence level plus prayer bonus, +3 on Defensive or Long range style (+1 on Controlled), +8, times (your defence bonus against that style + 64). Against magic, the level used is 70% of your Magic level plus 30% of your Defence level, +8.
+
+'''A monster's rolls''' are simpler: (level + 9) x (bonus + 64), using its Attack, Ranged or Magic level to attack and its Defence level to defend, except against magic, where it defends with its '''Magic''' level.
+
+'''Hit chance''', with A your roll and D theirs:
+* if A is greater than D: chance = 1 - (D + 2) / (2 x (A + 1))
+* otherwise: chance = A / (2 x (D + 1))
+
+So doubling your roll over theirs lands about 75% of swings, and having half of theirs lands about 25%.
+
+'''Example.''' 70 Attack, Accurate style, a [[Dragon scimitar]] (+67 slash), no prayer: (70 + 3 + 8) x (67 + 64) = 81 x 131 = 10,611. Against a monster with 50 Defence and no slash defence: (50 + 9) x 64 = 3,776. The chance is 1 - 3,778 / 21,224, about 82%.
+
+== Melee maximum hit ==
+# Start from your current [[Strength]] level and add the prayer bonus, rounded down (Piety +23%, Ultimate Strength +15%).
+# Add the style bonus: Aggressive +3, Controlled +1. Add 8.
+# Multiply by a set bonus and round down: Void melee x1.1, a [[Berserker necklace]] with an obsidian weapon x1.2, or [[Dharok's greataxe|Dharok's]] set (see below).
+# Multiply by (strength bonus + 64), divide by 640, add 0.5 and round down.
+# The same Salve amulet and Black mask multipliers as for accuracy apply before the division.
+
+'''Example.''' 70 Strength, Aggressive, Dragon scimitar (+66 strength): 81 x 130 / 640 + 0.5 = 16.95, so a max hit of '''16'''. With Piety: (86 + 3 + 8) x 130 / 640 + 0.5 = 20.2, max hit '''20'''.
+
+'''Dharok's''' set multiplies effective Strength by 1 + (Hitpoints lost / 100). At 99 Hitpoints with 1 left, that is x1.98. In Old School the bonus is scaled by your maximum Hitpoints; here it is a flat 1% per Hitpoint lost.
+
+'''Monsters:''' floor(0.5 + (Strength + 9) x (strength bonus + 64) / 640).
+
+== Ranged maximum hit ==
+The same as melee, with your [[Ranged]] level in place of Strength and the ranged strength of your ammunition (or thrown weapon) in place of the strength bonus. Accurate style adds +3 to the damage level as well as to accuracy, and Void ranged multiplies the Ranged level by 1.2 for damage as well. Black mask and Salve amulet do nothing for ranged here.
+
+Bolts with special effects (the enchanted bolts) can override this; when the diamond bolt effect fires, the shot lands automatically, hits 15% harder and ignores drained Ranged.
+
+== Magic maximum hit ==
+A player's spell hits up to the spell's own listed maximum, and nothing raises it: there is no magic damage bonus from gear, prayer or level for ordinary spells. Your Magic level and magic attack bonus only make the spell land more often. (Player spells pay their base experience even when they splash.) The [[Salamander]]s are the exception; they use a Strength-like formula on your Magic level.
+
+== Damage reduction ==
+* '''Protection prayers''' block a monster's hit of the right style completely and cut a player's hit by 40%. See [[Combat#Protection prayers]].
+* [[Elysian spirit shield]]: 71% of hits are reduced by 25%.
+* [[Divine spirit shield]]: hits are reduced by 30%, paid for with prayer points equal to 15% of the hit, while you have the points.
+* [[Smite]]: each hit you deal drains the target's prayer by a quarter of the damage.
+
+[[Category:Academy pages]] [[Category:Combat]]

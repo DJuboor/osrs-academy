@@ -1,0 +1,107 @@
+{{Academy note|Your first hours, written from this world's engine, its world presets and its market. Express (the main world) and Normal (2009's rates) start very differently, so each has its own plan below; read the one for the world you play. Numbers marked "here" are this world's; the rest are worked out from the presets as the footnotes say.}}
+This guide takes a new character from [[Tutorial Island]] to the point where every skill and every money method is open: what to choose on the island, what to do in the first hour on each world, the first gear, the first money, and what this game does differently from the RuneScape you remember.
+
+== The two worlds in one table ==
+Your account logs in to every world; [[Worlds|Express]] is where your main character lives.
+{| class="wikitable"
+! !! Express (world 2) !! Normal (world 1)
+|-
+| Experience || 25 times 2009's, and 75 times in Mining, Smithing, Firemaking and Hunter || 2009's
+|-
+| Level 99 || 998,458 experience || 13,034,431 experience
+|-
+| Game tick || 400 ms || 600 ms (2009's)
+|-
+| Quests || every quest done as you leave the island (no rewards), Herblore starts at 5, Ardougne Teleport known, the Keldagrim carts run, one Shield of Arrav gang || done by you; their experience rewards are the fastest early levels
+|-
+| Starting coins || 25 || 25
+|-
+| Every kill || also drops coins by the monster's combat level: about 3,400 for a level 1 chicken, 20,000 at level 40, 55,000 from level 150<ref>From the engine's kill coins: an average of 3,000 + 425 a level up to level 40, then 20,000 rising to 30,000 at 149, and 55,000 from 150; each kill 50% to 150% of that, never under 2,000.</ref> || nothing extra
+|-
+| Grand Exchange bots || buy almost anything at {{World|ge_bot_bid}} of the guide, up to {{World|ge_bot_hourly_cap}} coins of each item an hour; sell at 1.25 times it || sell at 1.25 times the guide, '''never buy''': you sell to players, shops or High Level Alchemy
+|-
+| Gathering || rocks never run out for you, trees, stalls and fishing spots come back the next tick, a swing at a rock every tick, success three times as likely || 2009's
+|-
+| Each ore, log, fish, bar or potion || comes as 5, the other 4 noted; the experience is for one || 1
+|-
+| Combat || you attack twice as fast, 90% of your casts use no runes, 80% of your ammunition comes back || 2009's
+|-
+| Slayer and skilling tasks || about a seventh of 2009's size, 240 points a Turael task and 400 a skilling task || 2009's size and points
+|}
+Express is about getting to the endgame fast: a gathering or making skill goes from 1 to 99 in minutes (see [[Skill training guides]]), and the time goes on combat, Slayer, bosses and the unlocks they pay for. Normal is the 2009 game with this game's conveniences.
+
+== Tutorial Island ==
+The island teaches the controls in a set order; until it is finished no skill but Hitpoints can go above 175 experience, so don't try to train there. As you leave, the Magic Tutor clears your inventory, equipment and bank and gives you:
+* '''Tools''': bronze axe, bronze pickaxe, tinderbox, small fishing net, bucket, empty pot.
+* '''Weapons''': bronze dagger, bronze sword, wooden shield, shortbow and 25 bronze arrows.
+* '''Runes''': 25 air, 15 mind, 6 water, 4 earth, 2 body.
+* '''Food''': shrimps and bread.
+* '''25 coins''' in your bank.
+
+=== The ironman choice ===
+Before you leave, the tutor asks whether you would like to be an Iron Man. '''I'd like to be an Iron Man''' offers '''Iron Man''', '''Hardcore Iron Man (one life)''' (a death makes you an ordinary ironman) or '''Ultimate Iron Man (no bank)'''; '''No Iron Man''' keeps an ordinary character. You can change your pick until you leave the island. An ironman cannot trade, use the Grand Exchange or pick up other players' drops, so everything comes from your own gathering, drops and shops (see [[Ironman]]).
+* '''This is the only chance.''' Nobody makes you an ironman later. A mode can be stepped down or given up afterwards (Hans, or the Lumbridge Guide), and a mode given up is gone for good.
+* An ironman on Express gives up the exchange and the bots' buying, which is most of Express's money (see [[Money making guide]]): pick it for the challenge, not for speed.
+
+== Your first hour on Express ==
+Every quest is done and every kill pays coins, so the first hour is about unlocks that make everything after it faster. In this order:
+# '''Gear up at the Grand Exchange''' (north-west Varrock). The bots always sell weapons and armour up to rune: a [[rune scimitar]] ({{Price|bot sells|Rune scimitar}}) and a [[rune full helm]], [[rune platebody|platebody]], [[rune platelegs|platelegs]] and [[rune kiteshield|kiteshield]] ({{Price|bot sells|Rune platebody}} for the platebody). You need Attack and Defence 40 to wear them; until then wear the best your levels allow (see [[#Your first gear|first gear]]).
+# '''A skilling task for the toolbelt.''' The [[Skilling master]] in Falador Park gives tasks of 5 to 15 items at level 1, each paying 400 skilling points. One task buys the [[Toolbelt]] (400), which holds every tool so your backpack holds only what you gather. The next buys the '''Gold accumulator''' (150): the coins your kills drop go straight into your backpack.
+# '''Turael's tasks for the containers.''' [[Turael]] in Burthorpe pays 240 Slayer points a task, from the first, for 5 to 8 kills of easy monsters; every tenth task in a row pays 1,200, and a task you dislike costs 30 points to cancel. Slayer and skilling points buy the same containers (see [[Slayer rewards]]): the [[Bonecrusher]] (Prayer from every kill's bones), the [[Herb sack]], the [[Rune pouch]], and Bigger and badder (150) for [[Superior slayer monster|superiors]].
+# '''Fight for levels and coins together.''' Each point of damage pays 100 experience in your style's skill, so 99 in a style is 9,985 damage from level 1<ref>998,458 experience at 99 ÷ (4 × 25) per point of damage.</ref>, and each kill drops its kill coins on top. Start on [[cow]]s or [[Al-Kharid warrior]]s and move up as [[Combat training]] says; [[Money making guide/Combat|the combat money page]] ranks monsters by coins a kill.
+# '''Then the skills.''' A gathering or making skill takes a few hundred actions from 1 to 99 here: Mining is about 4 minutes of swings, Firemaking 73 logs, Construction 17 builds (building costs nothing on Express). [[Skill training guides]] has the route for each.
+# '''Then the house.''' 99 Construction and the 99,000-coin Construction cape make your house the fastest way around: the [[Optimal player-owned house]] lists what to build (a portal nexus, a jewellery box, a rejuvenation pool, a spellbook altar) and what each saves.
+
+== Your first hour on Normal ==
+Normal plays at 2009's pace, so quests are the fastest early levels: a quest's experience reward is a fixed lump that would take hours of training.
+# '''Quests with big rewards and no requirements''' (levels from 1 on Normal's curve):
+#* [[Waterfall Quest]]: 13,750 Attack and Strength, to 30 in each. Bring food: the journal warns of level 84 giants.
+#* [[Tree Gnome Village]] (11,450 Attack) and [[Fight Arena]] (12,175 Attack): with Waterfall, Attack 40.
+#* [[The Knight's Sword]] (Mining 10): 12,725 Smithing, to 29.
+#* [[Witch's House]]: 6,325 Hitpoints.
+#* [[Doric's Quest]] (1,300 Mining, to 10) and [[Plague City]] (2,425 Mining): Plague City's scroll teaches the Ardougne Teleport.
+#* [[The Restless Ghost]] (1,125 Prayer, to 9) and [[Priest in Peril]] (1,406 Prayer, and the way into Morytania).
+#* [[Druidic Ritual]] opens Herblore and [[Rune Mysteries]] Runecrafting; neither skill can start without it.
+#: The [[Optimal quest guide]] has the full order and what each opens.
+# '''Three [[Jobs]] a day''' from the Lumbridge tutors, [[Hans]], [[Gillie Groats]] or [[Aggie]]: each pays 250 coins for each item or kill it asks for, 5,000 to 7,000 coins a job. It is the best money for a new character on Normal, where the bots buy nothing.
+# '''The Lumbridge Beginner diary''' ([[Lumbridge Diary (Beginner)/Quick guide|step guide]]): 21 short tasks around Lumbridge, Draynor and Al Kharid for the [[Explorer's ring]] (run energy and 30 free Low Level Alchemy casts a day) and a 500-experience lamp.
+# '''Start the masters' tasks early.''' On Normal, Slayer points follow 2009's rules: Turael pays none, and no master pays for your first four tasks ([[Mazchna]] in Canifis takes you from combat 20). A skilling task pays 10 points, so the [[Toolbelt]] is 40 tasks.
+
+== Your first gear ==
+Weapons and armour by the level they need. A scimitar is the best melee weapon for its cost until 70 Attack.
+{| class="wikitable"
+! Attack or Defence !! Weapon !! Armour !! Where
+|-
+| 1 || [[Bronze sword]] (your starting kit) or [[iron scimitar]] || bronze || the starting kit; any sword or armour shop
+|-
+| 5 || [[steel scimitar]] || steel || Varrock's sword and armour shops
+|-
+| 20 || [[mithril scimitar]] || mithril || the exchange
+|-
+| 30 || [[adamant scimitar]] ({{Price|bot sells|Adamant scimitar}} from the bots) || adamant || the exchange
+|-
+| 40 || [[rune scimitar]] ({{Price|bot sells|Rune scimitar}}) || rune; a rune platebody needs [[Dragon Slayer]] (done on Express) || the exchange
+|-
+| 60 || [[dragon scimitar]] ({{Price|bot sells|Dragon scimitar}}; needs [[Monkey Madness]]) or [[dragon longsword]] ([[Lost City]]) || rune or dragon || the exchange
+|-
+| 70 || [[abyssal whip]] ({{Price|bot sells|Abyssal whip}}) || rune, or Barrows from Defence 70 || the exchange or abyssal demons (Slayer 85)
+|}
+* '''Food''': cook your own ([[Cooking training]]) or buy [[lobster]]s ({{Price|bot sells|Lobster}} each) or [[swordfish]] ({{Price|bot sells|Swordfish}}). On Express, food heals as in 2009 but you attack twice as fast, so fights end sooner.
+* '''Prices''' are each world's live exchange figures; on Normal the bots sell at the same 1.25 times the guide but buy nothing back.
+
+== What's different from the RuneScape you remember ==
+* '''Conveniences on every world''': the [[Toolbelt]]; containers bought with Slayer or skilling points ([[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Bonecrusher]], [[Charm collector]], [[Looting bag]]); the Gold accumulator; [[Bank presets]]; [[Rich pickings]] on skilling tasks; a [[Skilling master's satchel]] that banks your task's resources as you gather.
+* '''Skillcapes do more''': every cape has OSRS's Boost and, where its place exists, its OSRS function (the Defence cape's ring of life, the Magic cape's spellbook swap, the Cooking cape's no-burn), and an extra effect of this world's own. See [[Skillcape]] and [[Max cape]].
+* '''Every quest of 2009 is here''', with step guides the quest helper follows; Express has them done for you, the [[Questing|Quest world]] times them as speedruns.
+* '''Death''': you keep your 3 most valuable items (4 with Protect Item), and skillcapes, defenders, slayer helmets and the masters' rewards are always kept outside player-versus-player; the rest wait in a [[gravestone]] for at least 2 minutes. The [[Wilderness]] keeps 2009's rules: no gravestone, and what you drop is your killer's.
+* '''Later content''': [[Dungeoneering]], the [[Ancient Curses]], [[Nex]], the [[Kalphite King]], [[Rise of the Six]], [[The Inferno]], [[Soul Wars]], the [[Polypore Dungeon]] and more were brought in from later years. [[Later content]] lists it all.
+* '''Other players include bots''' that skill, fight, trade and play minigames, and residents, which are AI agents playing as ordinary accounts.
+* '''Ironman''' modes come from Old School RuneScape; 2009 had none.
+
+== Staying alive ==
+* '''Eat''' before your Hitpoints are low: a monster can hit more than once before you click.
+* '''Bank''' what you cannot afford to lose; coins in your backpack are lost on death like anything else.
+* '''Stay out of the [[Wilderness]]''' until you mean to fight players: north of the ditch above Varrock and Edgeville, anyone may attack you, and dying there leaves no gravestone.
+* '''Know the [[Rules]]''', and use Report Abuse under the chat box on anyone who breaks them.
+
+[[Category:Academy pages]] [[Category:Guides]]

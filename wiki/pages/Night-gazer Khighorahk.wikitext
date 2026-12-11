@@ -1,0 +1,33 @@
+{{Academy note|Night-gazer Khighorahk is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Night-gazer Khighorahk''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. He can guard any of floors 26 to 29 of [[Dungeoneering]]; floor 26 asks Dungeoneering level 51. These floors are free to play.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He never walks. He attacks in magic and ranged, and each ranged hit that lands takes 10 of your run energy.
+* '''Pillars of light''': four stand in the room's corners. With none lit, no hit hurts him. Each lit pillar lets a quarter of your damage through: one a quarter, two a half, three three quarters, four all of it.
+* ''Light'' a pillar with a tinderbox (the [[Toolbelt]]'s counts; "You need a tinderbox to light the pillar." without one). It burns for 50 ticks less 5 for each player of the party, and never less than 10: 45 ticks alone, 25 for five.
+* When a pillar goes out, everyone within two tiles of it takes from 1 up to a quarter of their life points ("You are damaged by the shadows engulfing the pillar of light.").
+* '''Leap''': when someone stands beside him he leaps, and three ticks later he lands: everyone beside him then takes from 1 up to 74% of their life points, through prayer, and is thrown two tiles back.
+* '''Volley''': with nobody beside him he shoots everyone in the room instead, for up to 60% of his usual ranged hit. Protect from Missiles stops it whole.
+* One of the two comes at a time: the next is due 8 to 12 ticks after a leap, 14 to 20 after a volley.
+* '''He rises again''': the first blow that would kill him does nothing. He rises in a second form at full life points, all four pillars light and stay lit, and from then every hit does its full damage. In this form each magic hit of his that lands stuns you for 3 ticks. The second death is his last.
+
+== Killing it ==
+* Light pillars before you attack, as many as you can keep lit: damage through one pillar is a quarter of what it is through four. A bigger party's pillars burn shorter.
+* Stand more than two tiles from a pillar that is about to go out.
+* When he leaps, step away from him: you have three ticks before he lands.
+* In his second form the pillars need no more lighting. Fight him from a distance and expect the stuns.
+
+== Drops ==
+* One '''plateskirt''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One kill in ten, the plateskirt is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal plateskirt.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Rammernaut]], [[Stomp]], [[Har'Lakk the Riftsplitter]], [[Lexicus Runewright]], [[Sagittare]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

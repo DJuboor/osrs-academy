@@ -1,0 +1,55 @@
+{{Academy note|This world's Achievement Diary, read from its diary code: six diaries with their 2009 tasks, the few that stand in for 2009 tasks this world can't offer yet, who hands out the rewards, and what the rewards do. The 2009 wiki's article is [[Achievements]].}}
+The '''Achievement Diary''' is a set of task lists, one per area, each split into tiers. Open it from the [[Quest]] tab: the star button at its top switches to '''Achievement Diaries''', a list of the six areas. Each area's name is red until you do one of its tasks, yellow while it is under way and green once every task is done; beside it is how many tasks you have done of how many, and under it a bar for each tier that fills as you go and turns green when the tier is complete. Click an area to open its journal: each tier with its count, every task (done ones green and struck through; open ones with what they need, the parts you have in green and the parts you lack in red), and the tier's reward with who gives it.
+
+A task is ticked the moment you do it; there is nothing to start first. The chat says so each time ("Well done! You have completed an easy task in the Karamja area. Your Achievement Diary has been updated."), and when a tier's last task is done it names the person who gives the reward.
+
+== Why do them ==
+* '''Experience lamps.''' Every tier's reward includes an antique lamp: rub it and choose a skill. Lamp experience is paid {{World|quest_xp_paid}} (other experience at x{{World|xp_multiplier}}): the Lumbridge Beginner lamp (500 experience, any skill) takes a level 1 skill to {{World|quest_level|500}}, and the largest, the Fremennik Hard lamp (15,000), to {{World|quest_level|15000}}.
+* '''Reward items with lasting effects''': free run energy, daily alchemy, extra ore, bars and runes, cheaper shops and boats, daily flax and battlestaves, teleports (see [[#Rewards|Rewards]]).
+* '''A route through the early game.''' The Lumbridge Beginner and Easy tasks visit most of what a new player needs: banks, mines, fishing spots, furnaces, altars and shops.
+
+== Claiming ==
+Claim a tier from the person named for it; a higher tier needs the lower tiers finished and claimed, and its reward item replaces the lower one (bring it). Make room for the item and its lamp first. A lost reward item is given again by the same person.
+{| class="wikitable"
+! Diary !! Tiers !! Reward item !! Claim from
+|-
+| Falador || Easy, Medium, Hard || [[Falador shield]] 1-3 || [[Redbeard Frank]] in Port Sarim; the [[Chemist]] in Rimmington; Sir Vyvin's squire in the White Knights' Castle
+|-
+| Fremennik || Easy, Medium, Hard || [[Fremennik sea boots]] 1-3 || the [[Council workman]] on the bridge to Rellekka; [[Yrsa]] in her clothes shop; [[Advisor Ghrim]] on Miscellania
+|-
+| Karamja || Easy, Medium, Hard || [[Karamja gloves]] 1-3 || [[Pirate Jackie the Fruit]] in Brimhaven; [[Kaleb Paramaya]] in Shilo Village; a Jungle forester by the Kharazi Jungle
+|-
+| Lumbridge & Draynor || Beginner, Easy, Medium || [[Explorer's ring]] 1-3 || [[Explorer Jack]] in Lumbridge; [[Bob]] in his axe shop; [[Ned]] in Draynor Village
+|-
+| Seers' Village || Easy, Medium, Hard || Seers' headband || a [[Seer]]; [[Stankers]] by the coal trucks; [[Sir Kay]] in Camelot
+|-
+| Varrock || Easy, Medium, Hard || [[Varrock armour]] 1-3 || [[Rat Burgiss]] south of Varrock; [[Reldo]] in the palace library; [[Vannaka]] in Edgeville Dungeon
+|}
+
+{| class="wikitable"
+! Lamp !! Experience !! Skill must be at least
+|-
+| Lumbridge Beginner / Easy / Medium || 500 / 1,000 / 1,500 || 1 / 30 / 35
+|-
+| Falador, Karamja, Seers' Village, Varrock: Easy / Medium / Hard || 1,000 / 5,000 / 10,000 || 30 / 40 / 50
+|-
+| Fremennik: Easy / Medium / Hard || 5,000 / 10,000 / 15,000 || 30 / 40 / 50
+|}
+
+== Tasks ==
+Every task of every tier can be done here, and every one is 2009's, with two 2009 Lumbridge Beginner tasks that were missing now in place (make a pot on the potter's wheel in Barbarian Village; ring the bell in the Lumbridge Church). The Fremennik Hard honorific task is done by talking to a Fremennik in the full helm, body and legs of rock-shell, spined or skeletal armour: they call you by your Fremennik name with Rockcrusher, Spinewielder or Skullbearer after it (Fremennik sea boots 3 earn Far-strider). The Etceteria task is done when your subjects' collection holds mahogany, after Royal Trouble.
+
+A stand-in done before its 2009 task came back stays done: the Karamja Hard deathwing (once a Brimhaven black demon), the Fremennik Hard Lunar Isle essence (once a wallasalki), the two Karamja Medium Tai Bwo Wannai tasks (once a moss giant on the island and Tiadeche's karambwan vessel), the Varrock Medium White Tree fruit (once a battlestaff from Zaff), the Falador Medium free trip to Musa Point (once Teleport to Falador), the Fremennik Medium raw bass (once a raw shark), and the Fremennik Hard honorific and mahogany (once a kurask kill and a leaping sturgeon).
+
+A spider on a stick is made by using a spider carcass on a skewer stick or an arrow shaft and cooking it (16 Cooking). Gertrude, after [[Gertrude's Cat]], lets you choose your new kitten's colour.
+
+== Rewards ==
+Each reward item works while worn unless said otherwise, and includes the lower tiers' effects.
+* '''Karamja gloves''': 1 makes Karamja's shops (TzHaar's included) charge 13% less and pay 13% more, and the boats between Port Sarim or Ardougne and Karamja cost 15 coins; 2 adds 10% Agility experience in the Brimhaven Agility Arena and for its tickets; 3 opens the gem mine under Shilo Village (its ladder is at the village's gem rocks) and, activated, takes you there.
+* '''Varrock armour''': a chance of an extra ore up to coal (1), mithril (2) or adamantite (3), and of two bars at once at the Edgeville furnace up to steel, mithril or adamantite; Varrock's shops charge 13% less and pay 13% more; Zaff sells 16, 32 or 64 battlestaves a day; 2 and 3 sometimes smith an item faster; 3 lets you into the Cooks' Guild and its bank. Rat Burgiss, Reldo or Vannaka can make your Varrock Teleport land at the Grand Exchange.
+* '''Explorer's ring''': restores half your run energy once (1), twice (2) or three times (3) a day; 2 and 3 cast Low Level Alchemy 30 times a day without runes (21 Magic) and give a 10% chance per essence of an extra air, water, earth or fire rune; 3 teleports you to the cabbage field south of Falador. The Beginner tier unlocks the Explore emote.
+* '''Falador shield''': restores a quarter (1), half (2) or all (3) of your Prayer points once a day; 2 and 3 add 10% Farming experience at the patches north of Port Sarim; with 3, Wyson in Falador Park gives a white lily seed with each bird's nest for a mole skin.
+* '''Fremennik sea boots''': 1 lets Peer the Seer bank for you and makes the Fossegrimen's offering give your lyre two more charges; 2 gives one free lyre teleport a day and, operated with a raw shark, charges an empty lyre once; with 3, Advisor Ghrim can set your lyre to take you to Waterbirth Island.
+* '''Seers' headband''': Geoffrey in the flax field gives 30, 60 or 120 flax a day as you claim each tier; with the Easy tier, a chance of an extra set of arrows when you fletch them; with the Medium tier, 10% more experience cutting maples and two logs from normal trees in Seers' Village; with the Hard tier, faster spinning in Seers' Village and the Lady of the Lake enhances Excalibur.
+
+[[Category:Academy pages]] [[Category:Guides]]

@@ -1,0 +1,31 @@
+{{Academy note|Flip tiles is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''flip tiles''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+A grid of five by five tiles lies in the middle of the floor, each tile black or white.
+
+== Solving it ==
+Make all 25 tiles one colour, black or white: "You hear a click as the last tile flips. All the doors in the room are now unlocked."
+* ''Imbue'' a tile (Runecrafting): it flips, and so do the tiles beside it to the north, east, south and west. At the grid's edge only the neighbours that exist flip.
+* ''Force'' a tile (Strength): that tile alone flips, and it hurts: "You force the tile without changing adjacent tiles, and the released energy harms you."
+* Either takes 2 ticks.
+* Every grid can be solved with ''Imbue'' alone, so ''Force'' is only ever a shortcut.
+* Imbuing the same tile twice puts everything back as it was, and the order of your imbues makes no difference.
+
+== What can go wrong ==
+* Each ''Force'' costs a fifth of your maximum life points.
+* ''Imbue'' never hurts.
+
+== Skills and experience ==
+* '''Runecrafting''' to imbue and '''Strength''' to force: "You need a Runecrafting level of ... to imbue the tile."
+* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* Each skill pays for its first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Sliding tiles]], [[Levers]], [[Crystal puzzle]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

@@ -1,0 +1,16 @@
+{{Academy note|September 2011's prayer renewal, as January 2012's RuneScape Wiki gave it: the potion comes from the game's own January 2012 cache.}}
+'''Prayer renewal''' restores prayer points slowly while you fight, rather than all at once.
+
+'''Getting one''': make it with Herblore, or buy it on the [[Grand Exchange]] (buy limit 1,000 for each dose).
+
+== Making it ==
+* '''Needs''' Herblore 94 and [[Druidic Ritual]].
+* '''Recipe''': clean [[fellstalk]] in a vial of water makes a '''fellstalk potion (unf)''' (Herblore 91); a [[morchella mushroom]] in that makes a prayer renewal (3), or (4) on a world whose Herblore makes 4-dose potions ({{World|potion_doses}} here).
+* '''XP''': {{XP here|190}} per potion.
+
+== Drinking it ==
+* Each dose restores (Prayer level × 4 + 120) / 10 prayer points over five minutes, a little every game tick, never past your Prayer level: 51.6 at 99.
+* Drinking another dose starts the five minutes again rather than adding to them. Thirty seconds before it ends a message warns you.
+* It can be drunk with prayer potions and [[super prayer]].
+
+[[Category:Academy pages]]

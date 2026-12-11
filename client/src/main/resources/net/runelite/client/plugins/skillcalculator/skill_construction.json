@@ -1,0 +1,712 @@
+{
+ "bonuses": [
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Crude wooden chair",
+   "level": 1,
+   "xp": 58.0,
+   "icon": 8309
+  },
+  {
+   "name": "Wooden bookcase",
+   "level": 4,
+   "xp": 115.0,
+   "icon": 8319
+  },
+  {
+   "name": "Beer barrel",
+   "level": 7,
+   "xp": 87.0,
+   "icon": 8239
+  },
+  {
+   "name": "Wooden chair",
+   "level": 8,
+   "xp": 87.0,
+   "icon": 8310
+  },
+  {
+   "name": "Wood kitchen table",
+   "level": 10,
+   "xp": 115.0,
+   "icon": 8246
+  },
+  {
+   "name": "Wooden bench",
+   "level": 10,
+   "xp": 115.0,
+   "icon": 8108
+  },
+  {
+   "name": "Wood kitchen table",
+   "level": 12,
+   "xp": 87.0,
+   "icon": 8246
+  },
+  {
+   "name": "Cider barrel",
+   "level": 12,
+   "xp": 91.0,
+   "icon": 8240
+  },
+  {
+   "name": "Rocking chair",
+   "level": 14,
+   "xp": 87.0,
+   "icon": 8311
+  },
+  {
+   "name": "Asgarnian ale",
+   "level": 18,
+   "xp": 184.0,
+   "icon": 8241
+  },
+  {
+   "name": "Oak chair",
+   "level": 19,
+   "xp": 120.0,
+   "icon": 8312
+  },
+  {
+   "name": "Shoe box",
+   "level": 20,
+   "xp": 58.0,
+   "icon": 8038
+  },
+  {
+   "name": "Wooden bed",
+   "level": 20,
+   "xp": 117.0,
+   "icon": 8031
+  },
+  {
+   "name": "Shaving stand",
+   "level": 21,
+   "xp": 30.0,
+   "icon": 8045
+  },
+  {
+   "name": "Oak bench",
+   "level": 22,
+   "xp": 240.0,
+   "icon": 8109
+  },
+  {
+   "name": "Oak kitchen table",
+   "level": 22,
+   "xp": 240.0,
+   "icon": 8247
+  },
+  {
+   "name": "Oak clock",
+   "level": 25,
+   "xp": 142.0,
+   "icon": 8052
+  },
+  {
+   "name": "Oak armchair",
+   "level": 26,
+   "xp": 180.0,
+   "icon": 8313
+  },
+  {
+   "name": "Greenman's ale",
+   "level": 26,
+   "xp": 184.0,
+   "icon": 8242
+  },
+  {
+   "name": "Oak drawers",
+   "level": 27,
+   "xp": 120.0,
+   "icon": 8039
+  },
+  {
+   "name": "Runite armour",
+   "level": 28,
+   "xp": 165.0,
+   "icon": 8272
+  },
+  {
+   "name": "Oak shaving stand",
+   "level": 29,
+   "xp": 61.0,
+   "icon": 8046
+  },
+  {
+   "name": "Oak bookcase",
+   "level": 29,
+   "xp": 180.0,
+   "icon": 8320
+  },
+  {
+   "name": "Oak bed",
+   "level": 30,
+   "xp": 210.0,
+   "icon": 8032
+  },
+  {
+   "name": "Carved oak bench",
+   "level": 31,
+   "xp": 240.0,
+   "icon": 8110
+  },
+  {
+   "name": "Oak kitchen table",
+   "level": 31,
+   "xp": 360.0,
+   "icon": 8247
+  },
+  {
+   "name": "Oak kitchen table",
+   "level": 32,
+   "xp": 180.0,
+   "icon": 8247
+  },
+  {
+   "name": "Large oak bed",
+   "level": 34,
+   "xp": 330.0,
+   "icon": 8033
+  },
+  {
+   "name": "Teak armchair",
+   "level": 35,
+   "xp": 180.0,
+   "icon": 8314
+  },
+  {
+   "name": "Elena",
+   "level": 35,
+   "xp": 211.0,
+   "icon": 8286
+  },
+  {
+   "name": "King arthur",
+   "level": 35,
+   "xp": 211.0,
+   "icon": 8285
+  },
+  {
+   "name": "Dragon bitter",
+   "level": 36,
+   "xp": 224.0,
+   "icon": 8243
+  },
+  {
+   "name": "Oak dresser",
+   "level": 37,
+   "xp": 121.0,
+   "icon": 8047
+  },
+  {
+   "name": "Crawling hand",
+   "level": 38,
+   "xp": 211.0,
+   "icon": 8260
+  },
+  {
+   "name": "Cockatrice head",
+   "level": 38,
+   "xp": 224.0,
+   "icon": 8261
+  },
+  {
+   "name": "Basilisk head",
+   "level": 38,
+   "xp": 243.0,
+   "icon": 8262
+  },
+  {
+   "name": "Teak dining bench",
+   "level": 38,
+   "xp": 360.0,
+   "icon": 8111
+  },
+  {
+   "name": "Teak kitchen table",
+   "level": 38,
+   "xp": 360.0,
+   "icon": 8248
+  },
+  {
+   "name": "Oak wardrobe",
+   "level": 39,
+   "xp": 180.0,
+   "icon": 8040
+  },
+  {
+   "name": "Teak bed",
+   "level": 40,
+   "xp": 300.0,
+   "icon": 8034
+  },
+  {
+   "name": "Mahogany b'kcase",
+   "level": 40,
+   "xp": 420.0,
+   "icon": 8321
+  },
+  {
+   "name": "Silverlight",
+   "level": 42,
+   "xp": 187.0,
+   "icon": 8279
+  },
+  {
+   "name": "Excalibur",
+   "level": 42,
+   "xp": 194.0,
+   "icon": 8280
+  },
+  {
+   "name": "Darklight",
+   "level": 42,
+   "xp": 202.0,
+   "icon": 8281
+  },
+  {
+   "name": "Oak magic wardrobe",
+   "level": 42,
+   "xp": 240.0,
+   "icon": 9829
+  },
+  {
+   "name": "Oak costume box",
+   "level": 44,
+   "xp": 120.0,
+   "icon": 9823
+  },
+  {
+   "name": "Carved teak bench",
+   "level": 44,
+   "xp": 360.0,
+   "icon": 8112
+  },
+  {
+   "name": "Large teak bed",
+   "level": 45,
+   "xp": 480.0,
+   "icon": 8035
+  },
+  {
+   "name": "Teak kitchen table",
+   "level": 45,
+   "xp": 600.0,
+   "icon": 8248
+  },
+  {
+   "name": "Oak armour case",
+   "level": 46,
+   "xp": 180.0,
+   "icon": 9826
+  },
+  {
+   "name": "Teak dresser",
+   "level": 46,
+   "xp": 181.0,
+   "icon": 8048
+  },
+  {
+   "name": "Anti-dragon shield",
+   "level": 47,
+   "xp": 280.0,
+   "icon": 8282
+  },
+  {
+   "name": "Amulet of glory",
+   "level": 47,
+   "xp": 290.0,
+   "icon": 8283
+  },
+  {
+   "name": "Cape of legends",
+   "level": 47,
+   "xp": 300.0,
+   "icon": 8284
+  },
+  {
+   "name": "Oak treasure chest",
+   "level": 48,
+   "xp": 120.0,
+   "icon": 9839
+  },
+  {
+   "name": "Chef's delight",
+   "level": 48,
+   "xp": 224.0,
+   "icon": 8244
+  },
+  {
+   "name": "Oak toy box",
+   "level": 50,
+   "xp": 120.0,
+   "icon": 9836
+  },
+  {
+   "name": "Mahogany armchair",
+   "level": 50,
+   "xp": 280.0,
+   "icon": 8315
+  },
+  {
+   "name": "Teak drawers",
+   "level": 51,
+   "xp": 180.0,
+   "icon": 8041
+  },
+  {
+   "name": "Carved oak magic wardrobe",
+   "level": 51,
+   "xp": 360.0,
+   "icon": 9830
+  },
+  {
+   "name": "Teak kitchen table",
+   "level": 52,
+   "xp": 270.0,
+   "icon": 8248
+  },
+  {
+   "name": "Mahogany bench",
+   "level": 52,
+   "xp": 560.0,
+   "icon": 8113
+  },
+  {
+   "name": "Mahogany table",
+   "level": 52,
+   "xp": 840.0,
+   "icon": 8120
+  },
+  {
+   "name": "4-poster",
+   "level": 53,
+   "xp": 450.0,
+   "icon": 8036
+  },
+  {
+   "name": "Oak cape rack",
+   "level": 54,
+   "xp": 240.0,
+   "icon": 9817
+  },
+  {
+   "name": "Teak clock",
+   "level": 55,
+   "xp": 202.0,
+   "icon": 8053
+  },
+  {
+   "name": "Thorny hedge",
+   "level": 56,
+   "xp": 70.0,
+   "icon": 8203
+  },
+  {
+   "name": "Fancy teak dresser",
+   "level": 56,
+   "xp": 182.0,
+   "icon": 8049
+  },
+  {
+   "name": "Kurask head",
+   "level": 58,
+   "xp": 357.0,
+   "icon": 8263
+  },
+  {
+   "name": "Abyssal head",
+   "level": 58,
+   "xp": 389.0,
+   "icon": 8264
+  },
+  {
+   "name": "Nice hedge",
+   "level": 60,
+   "xp": 100.0,
+   "icon": 8204
+  },
+  {
+   "name": "Teak magic wardrobe",
+   "level": 60,
+   "xp": 360.0,
+   "icon": 9831
+  },
+  {
+   "name": "Gilded 4-poster",
+   "level": 60,
+   "xp": 1330.0,
+   "icon": 8037
+  },
+  {
+   "name": "Gilded bench",
+   "level": 61,
+   "xp": 1760.0,
+   "icon": 8114
+  },
+  {
+   "name": "Teak costume box",
+   "level": 62,
+   "xp": 180.0,
+   "icon": 9824
+  },
+  {
+   "name": "Teak wardrobe",
+   "level": 63,
+   "xp": 270.0,
+   "icon": 8042
+  },
+  {
+   "name": "Teak cape rack",
+   "level": 63,
+   "xp": 360.0,
+   "icon": 9818
+  },
+  {
+   "name": "Small box hedge",
+   "level": 64,
+   "xp": 122.0,
+   "icon": 8205
+  },
+  {
+   "name": "Teak armour case",
+   "level": 64,
+   "xp": 270.0,
+   "icon": 9827
+  },
+  {
+   "name": "Mahogany dresser",
+   "level": 64,
+   "xp": 281.0,
+   "icon": 8050
+  },
+  {
+   "name": "Rosemary",
+   "level": 66,
+   "xp": 70.0,
+   "icon": 8210
+  },
+  {
+   "name": "Teak treas' chest",
+   "level": 66,
+   "xp": 180.0,
+   "icon": 9840
+  },
+  {
+   "name": "Topiary hedge",
+   "level": 68,
+   "xp": 141.0,
+   "icon": 8206
+  },
+  {
+   "name": "Teak toy box",
+   "level": 68,
+   "xp": 180.0,
+   "icon": 9837
+  },
+  {
+   "name": "Carved teak magic wardrobe",
+   "level": 69,
+   "xp": 540.0,
+   "icon": 9832
+  },
+  {
+   "name": "Skeleton guard",
+   "level": 70,
+   "xp": 223.0,
+   "icon": 8131
+  },
+  {
+   "name": "Marigolds",
+   "level": 71,
+   "xp": 100.0,
+   "icon": 8214
+  },
+  {
+   "name": "Fancy hedge",
+   "level": 72,
+   "xp": 158.0,
+   "icon": 8207
+  },
+  {
+   "name": "Candles",
+   "level": 72,
+   "xp": 243.0,
+   "icon": 8128
+  },
+  {
+   "name": "M'gany cape rack",
+   "level": 72,
+   "xp": 560.0,
+   "icon": 9819
+  },
+  {
+   "name": "Opulent table",
+   "level": 72,
+   "xp": 3100.0,
+   "icon": 8121
+  },
+  {
+   "name": "Guard dog",
+   "level": 74,
+   "xp": 273.0,
+   "icon": 8132
+  },
+  {
+   "name": "Gilded dresser",
+   "level": 74,
+   "xp": 582.0,
+   "icon": 8051
+  },
+  {
+   "name": "Mahogany 'drobe",
+   "level": 75,
+   "xp": 420.0,
+   "icon": 8043
+  },
+  {
+   "name": "Tall fancy hedge",
+   "level": 76,
+   "xp": 223.0,
+   "icon": 8208
+  },
+  {
+   "name": "Hobgoblin guard",
+   "level": 78,
+   "xp": 316.0,
+   "icon": 8133
+  },
+  {
+   "name": "Mahogany magic wardrobe",
+   "level": 78,
+   "xp": 560.0,
+   "icon": 9833
+  },
+  {
+   "name": "Kbd heads",
+   "level": 78,
+   "xp": 1103.0,
+   "icon": 8265
+  },
+  {
+   "name": "Kq head",
+   "level": 78,
+   "xp": 1103.0,
+   "icon": 8266
+  },
+  {
+   "name": "Mahogany cos box",
+   "level": 80,
+   "xp": 280.0,
+   "icon": 9825
+  },
+  {
+   "name": "Kalphite soldier",
+   "level": 80,
+   "xp": 866.0,
+   "icon": 8139
+  },
+  {
+   "name": "Gilded cape rack",
+   "level": 81,
+   "xp": 860.0,
+   "icon": 9820
+  },
+  {
+   "name": "Baby red dragon",
+   "level": 82,
+   "xp": 387.0,
+   "icon": 8134
+  },
+  {
+   "name": "M'gany arm'r case",
+   "level": 82,
+   "xp": 420.0,
+   "icon": 9828
+  },
+  {
+   "name": "Rocnar",
+   "level": 83,
+   "xp": 387.0,
+   "icon": 8305
+  },
+  {
+   "name": "M'gany treas' chest",
+   "level": 84,
+   "xp": 280.0,
+   "icon": 9841
+  },
+  {
+   "name": "Gilded clock",
+   "level": 85,
+   "xp": 602.0,
+   "icon": 8054
+  },
+  {
+   "name": "Tok-xil",
+   "level": 85,
+   "xp": 2236.0,
+   "icon": 8140
+  },
+  {
+   "name": "Mahogany toy box",
+   "level": 86,
+   "xp": 280.0,
+   "icon": 9838
+  },
+  {
+   "name": "Huge spider",
+   "level": 86,
+   "xp": 447.0,
+   "icon": 8135
+  },
+  {
+   "name": "Gilded wardrobe",
+   "level": 87,
+   "xp": 720.0,
+   "icon": 8044
+  },
+  {
+   "name": "Gilded magic wardrobe",
+   "level": 87,
+   "xp": 860.0,
+   "icon": 9834
+  },
+  {
+   "name": "Marble cape rack",
+   "level": 90,
+   "xp": 500.0,
+   "icon": 9821
+  },
+  {
+   "name": "Hellhound",
+   "level": 94,
+   "xp": 2236.0,
+   "icon": 8137
+  },
+  {
+   "name": "Steel dragon",
+   "level": 95,
+   "xp": 3162.0,
+   "icon": 8142
+  },
+  {
+   "name": "Marble magic wardrobe",
+   "level": 96,
+   "xp": 500.0,
+   "icon": 9835
+  },
+  {
+   "name": "Magical cape rack",
+   "level": 99,
+   "xp": 1000.0,
+   "icon": 9822
+  }
+ ]
+}

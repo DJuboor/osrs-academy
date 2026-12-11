@@ -1,0 +1,116 @@
+{{Academy note|What happens when a player dies in this world, read from the game engine: which items you keep, where the rest go (a gravestone, or the floor), skulls, and where you wake up. The 2009 wiki's article under this title was about the Grim Reaper (see [[2007 Halloween event]]).}}
+'''Death''' happens when your [[Hitpoints]] reach 0. Your character plays a death animation for a few ticks (it cannot be hit again meanwhile), then wakes up at the respawn point with full stats. What you lose depends on where you died and whether you were [[Skull|skulled]].
+
+== What happens, step by step ==
+# You collapse. "Oh dear, you are dead!" A pile of [[bones]] drops where you died.
+# Your items are split into the ones you '''keep''' and the ones you '''lose''' (below).
+# The lost items go into a '''gravestone''' at the spot where you died, if you may have one, otherwise onto the floor.
+# You wake up at your respawn point with all skills restored, full prayer points, full special attack energy and full run energy.
+# Prayers switch off, your skull goes away, and poison, disease and other timed effects end. A summoned familiar is dismissed.
+
+You do not lose anything if you die in a safe area: many minigames and special areas handle a death themselves and decide what happens instead.
+
+== Items kept on death ==
+You keep '''3 items''' normally, '''0''' if you are skulled, and '''one more''' with the [[Protect Item]] prayer on (so 4 unskulled, 1 skulled).
+
+The game picks them by '''high alchemy value''': it ranks every item you carry and wear and keeps the most valuable ones. A stack counts one at a time, so a stack of runes can fill only one kept slot with one rune. Keep that in mind when carrying something whose shop value is low but whose real price is high: the game only looks at alchemy value.
+
+Ultimate ironmen keep none of these (they still keep the items below).
+
+== Items always kept ==
+Outside PvP, some untradeable rewards are '''always kept''', whatever killed you and skulled or not. They are taken out before the 3 (or 4) most valuable items are chosen, so they never use up a kept slot and never go to a grave or the floor:
+* every [[Max cape]] and Max hood, in every colour, and the [[Fire max cape]] and hood;
+* every [[skillcape]], trimmed skillcape and skillcape hood;
+* the [[Quest point cape]] and hood;
+* every [[slayer helmet]] (plain, (e), (charged) and the [[Slayer helmet (ring)]]);
+* every [[defender]], bronze to rune, dragon and avernic;
+* the [[imbued heart]], the [[eternal gem]] and the [[Slayer ring (eternal)]] made from it;
+* the Skilling master's cape and (t), the Gatherer's outfit (hat, top, legs, boots) and the Skilling master's satchel.
+They come back to your inventory when you respawn, as they were: a hood keeps the slayer helmet fitted in it, a ring helmet its charges. If your inventory cannot hold them all, the rest lie at your feet where you respawn, visible only to you.
+
+A [[black mask]] is not on the list: it is tradeable and drops like any other item.
+
+=== Under the PvP rule ===
+The list does not apply when you die in a PvP zone (the [[Wilderness]], the player-versus-player minigames, a [[Castle Wars]] game, a house's combat ring) or when another player lands the killing blow anywhere. Then these rewards count among your 3 most valuable items (4 with [[Protect Item]], 0 or 1 skulled) by high alchemy value, like everything else. One that is not kept is lost:
+* '''Killed by a player:''' it becomes coins for the killer (its high alchemy value minus 250, halved if the killer's Magic is under 55), as every untradeable does.
+* '''Killed by a monster in the Wilderness:''' it stays on the floor where you died, for you alone. Walk back and pick it up.
+
+A reward lost to a player is gone, and you get it again where it came from:
+{| class="wikitable"
+! Lost item !! Get it again from
+|-
+| Max cape, Max hood, Quest point cape and hood || the [[Wise Old Man]] in [[Draynor Village]], at his price
+|-
+| Skillcape and hood || that skill's master, at the usual price
+|-
+| Slayer helmet || assemble a new one (55 Crafting, once you have learned how) from a black mask and the other parts
+|-
+| Defenders || the cyclopes of the [[Warriors' Guild]]; the avernic from the [[Cyclops warlord]]s
+|-
+| Imbued heart, eternal gem || [[Superior slayer monster|superior slayer monsters]]
+|-
+| Skilling master's cape, Gatherer's outfit, satchel || the [[Skilling master]]
+|}
+
+=== Containers ===
+The carried containers (rune pouch, seed box, herb sack, mining bag, charm collector and the like) are not on the list: on a death that loses items, each one you carry drops what it holds where you died, for your killer (or for you, if no player killed you), as notes where the items have them. One you dropped in the 60 seconds before the death drops its contents the same way. Dropped in a PvP zone, a container spills what it holds beside it at once, yours alone at first and then anyone's. The containers themselves go the way the rest of your items do; a lost one can be got back, empty, with '''Reclaim''' on its cell in the master's Rewards window, unless one you dropped still lies on the ground. A [[looting bag]] is lost on death and its contents drop for your killer.
+
+=== Items Kept on Death window ===
+The Items Kept on Death button on the [[Worn Equipment]] tab opens the window in OSRS's look. It shows the items you would keep and lose if you died where you stand. Outside PvP the always-kept items sit in the kept grid with the others, and outside a safe area the "Max items kept on death" line adds "+ ''n'' always kept". In a PvP zone there is no always-kept line: the rewards show among the kept or lost items by value. A player's killing blow outside a PvP zone is not something the window can foresee. The window also says what the items you would lose are worth, at Grand Exchange guide prices.
+
+== Gravestones ==
+When you may have a grave, everything you lose is placed under a gravestone where you died, visible only to you. A hint arrow points at it. You have until it collapses to walk back and pick your things up. When it collapses, '''whatever is still there is left on the ground''' where it stood: yours alone for {{World|duration|300}}, then anyone's until it vanishes. A death inside a [[God Wars]] boss chamber leaves the grave outside the chamber's door, where you need no kill count to reach it.
+
+You get '''no grave''' (items fall to the floor instead) if you were skulled, in the [[Wilderness]], or in an area that forbids graves (a hardcore ironman's death makes them a Standard ironman first, so it leaves a grave too). Only one grave can be up at a time; dying again collapses the old one.
+
+{| class="wikitable"
+! Gravestone !! Cost !! Lasts !! Requirement
+|-
+| Memorial plaque || free (the default) || 2 minutes ||
+|-
+| Flag || 50 coins || 2 minutes ||
+|-
+| Small gravestone || 500 coins || 2 minutes ||
+|-
+| Ornate gravestone || 5,000 coins || 3 minutes ||
+|-
+| Font of Life, Stele, and the Saradomin, Zamorak and Guthix symbols || 50,000 coins || 4 minutes ||
+|-
+| Bandos symbol || 50,000 coins || 4 minutes || [[Land of the Goblins]]
+|-
+| Armadyl symbol || 50,000 coins || 4 minutes || [[Temple of Ikov]]
+|-
+| Memorial stone (Zaros) || 50,000 coins || 4 minutes || [[Desert Treasure]]
+|-
+| Angel of Death || 500,000 coins || 5 minutes ||
+|}
+
+Buy or change your gravestone from [[Father Aereck]] in the [[Lumbridge]] church ("Can you change my gravestone now?"). He offers it whether or not you have done [[The Restless Ghost]]. You cannot change it while a grave of yours is standing. These times are real minutes, not ticks, so they are the same on every world.
+
+Other players can help: '''Repair''' (Prayer 2) adds up to 5 minutes for 1 prayer point per minute; '''Bless''' (Prayer 70, not your own grave, not an ironman's) adds up to 60 minutes for 1 prayer point per minute, keeping 10 points back. Each can be done once per grave. '''Demolish''' (your own grave only) removes the stone; the items then vanish 45 seconds later.
+
+== Items that do not survive ==
+Some items never reach the grave or the floor:
+* Anything with a '''Destroy''' option, the [[Ectophial]] and the Runecrafting pouches crumble to dust.
+* Chinchompas and full impling jars escape.
+* [[Barrows equipment]] is damaged: unrepaired pieces lose condition in a grave, and on the floor they drop as broken.
+* Some items change into another form when dropped this way (the item itself decides).
+
+== Dying without a grave ==
+If you are skulled or in the Wilderness, your lost items drop on the floor where you died.
+* '''Killed by another player:''' the drop belongs to the killer. Your untradeable items are not dropped; the killer gets coins instead (their high alchemy value minus 250, halved if the killer's Magic is under 55).
+* '''Killed by a monster (or anything else):''' the drop is yours, and other players see it after the usual delay for dropped items. Untradeable items stay private to you.
+In the Wilderness these drops include any always-kept reward that was not among your kept items (see [[#Under the PvP rule|above]]).
+
+== Skulls ==
+You get a white skull for 2,000 ticks ({{World|duration|2000}} on this world) when you attack another player in the Wilderness who did not attack you first. Depth alone never skulls you. A skull means no kept items (one with Protect Item) and no grave. Dying removes it. Teleporting is blocked above level 20 of the Wilderness, so a fight that goes wrong deep in the Wilderness has to be walked out of.
+
+== Respawn point ==
+You wake up in [[Lumbridge]] at tile 3222, 3218, in front of the castle. After [[Recruitment Drive]], [[Sir Tiffy Cashien]] in [[Falador]] can move your respawn point to [[Falador]] castle and back again.
+
+== Avoiding death ==
+* A [[Ring of life]] teleports you to safety when a hit leaves you at 10% of your Hitpoints or lower (not in safe areas).
+* The [[Redemption]] prayer heals you when you fall below 10%.
+* Monsters cannot follow you through a teleport, and in most places you can simply walk away; see [[Combat#Retreating]].
+
+[[Category:Academy pages]] [[Category:Combat]]

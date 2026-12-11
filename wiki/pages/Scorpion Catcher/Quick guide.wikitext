@@ -1,0 +1,994 @@
+{{Academy note|A step guide for this world, written from its quest code (Thormac, the Seers, Peksa, the scorpion cages and the Taverley Dungeon wall) and its map. Agents read the same steps through quest_helper. The cage shows which scorpions are caught.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/scorpion-catcher",
+  "name": "Scorpion Catcher",
+  "members": true,
+  "source": "2009scape's ScorpionCatcher, SCThormacDialogue, SCSeerDialogue (through SeerDialogue), SCPeksaDialogue (through PeksaDialogue), ScorpionCatcherUseListener (the cages) and SCWallListener (stages 0, 10, 20, 30, 40, 100); scorpion spawns from the knowledge store",
+  "requirements": {
+    "skills": {
+      "Prayer": 31
+    },
+    "notes": "The Barbarian Outpost's guard lets in only those who have finished Alfred Grimhand's Barcrawl (he hands out the card). Level 31 Prayer lets Abbot Langley take you into the Edgeville monastery's order, whose upstairs holds the third scorpion. The cage you carry shows which scorpions are caught: Thormac gives an empty one, and each scorpion you use it on changes it. The Taverley scorpion is in Taverley Dungeon near poisonous spiders.",
+    "quests": [
+      "Alfred Grimhand's Barcrawl"
+    ]
+  },
+  "order": [
+    "start",
+    "seer",
+    "taverley",
+    "leave-taverley-room",
+    "seer-again",
+    "peksa",
+    "barbarian",
+    "monastery",
+    "finish",
+    "cage-again"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Climb to the top of the Sorcerers' Tower south of Seers' Village and talk to Thormac: ask what he needs and how to catch the scorpions, and agree; he gives you a scorpion cage.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/thormac",
+        "name": "Thormac",
+        "x": 2704,
+        "y": 3405,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you need assistance with?",
+        "So how would I go about catching them then?",
+        "Ok, I will do it then."
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder in the Sorcerers' Tower to the first floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2701,
+            "y": 3408,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the second floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2704,
+            "y": 3403,
+            "z": 1,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top floor, where Thormac is.",
+          "target": {
+            "name": "Ladder",
+            "x": 2699,
+            "y": 3405,
+            "z": 2,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2690,
+              3395,
+              2712,
+              3415,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "leave-taverley-room",
+      "kind": "recovery",
+      "text": "You are in the secret room behind the old wall in Taverley Dungeon: search the wall again to step back out.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ],
+        "area": [
+          2872,
+          9789,
+          2878,
+          9797,
+          0
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Scorpion cage",
+                "id": 457
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Scorpion cage",
+                "id": 458
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Scorpion cage",
+                "id": 462
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Scorpion cage",
+                "id": 463
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/old-wall",
+        "name": "Old wall",
+        "x": 2875,
+        "y": 9798,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Bring the cage with all three scorpions to Thormac.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Scorpion cage",
+            "id": 463
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thormac",
+        "name": "Thormac",
+        "x": 2704,
+        "y": 3405,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the monastery's ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3057,
+            "y": 3483,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3040,
+                3475,
+                3065,
+                3515,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder in the Sorcerers' Tower to the first floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2701,
+            "y": 3408,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the second floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2704,
+            "y": 3403,
+            "z": 1,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top floor, where Thormac is.",
+          "target": {
+            "name": "Ladder",
+            "x": 2699,
+            "y": 3405,
+            "z": 2,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2690,
+              3395,
+              2712,
+              3415,
+              3
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "cage-again",
+      "kind": "recovery",
+      "text": "You have no scorpion cage: Thormac gives you another, empty one (scorpions caught before are lost with the old cage).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Scorpion cage",
+            "id": 456
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 457
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 458
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 459
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 460
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 461
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 462
+          },
+          {
+            "item": "Scorpion cage",
+            "id": 463
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thormac",
+        "name": "Thormac",
+        "x": 2704,
+        "y": 3405,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the Sorcerers' Tower to the first floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2701,
+            "y": 3408,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the second floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2704,
+            "y": 3403,
+            "z": 1,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2690,
+                  3395,
+                  2712,
+                  3415,
+                  3
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the top floor, where Thormac is.",
+          "target": {
+            "name": "Ladder",
+            "x": 2699,
+            "y": 3405,
+            "z": 2,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2690,
+              3395,
+              2712,
+              3415,
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "seer",
+      "text": "Talk to a Seer in Seers' Village about Scorpion Catcher and ask him to locate the scorpions: one is near spiders, behind a crack in a wall.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/seer",
+        "name": "Seer",
+        "x": 2709,
+        "y": 3485,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Scorpion Catcher.",
+        "I need to locate some scorpions."
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder from Thormac's floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2699,
+            "y": 3405,
+            "z": 3,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2690,
+                3395,
+                2712,
+                3415,
+                3
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the first floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2704,
+            "y": 3403,
+            "z": 2,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    3395,
+                    2712,
+                    3415,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2690,
+                    3395,
+                    2712,
+                    3415,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the tower's ground floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2701,
+            "y": 3408,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    3395,
+                    2712,
+                    3415,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2690,
+                    3395,
+                    2712,
+                    3415,
+                    2
+                  ]
+                },
+                {
+                  "area": [
+                    2690,
+                    3395,
+                    2712,
+                    3415,
+                    3
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "taverley",
+      "text": "In Taverley Dungeon, search the old wall at 2875,9798 (by the coffins) to find a secret door, and use the scorpion cage on the Kharid scorpion behind it.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 457
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 458
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 462
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 463
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder into Taverley Dungeon in Taverley village.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 3397,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2800,
+              9700,
+              2990,
+              9900,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Search the old wall in Taverley Dungeon: from this stage on it opens.",
+          "target": {
+            "loc": "loc/old-wall",
+            "name": "Old wall",
+            "x": 2875,
+            "y": 9798,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              2872,
+              9789,
+              2878,
+              9797,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/kharid-scorpion",
+        "name": "Kharid scorpion",
+        "x": 2878,
+        "y": 9797,
+        "z": 0
+      },
+      "action": {
+        "use": "Scorpion cage"
+      },
+      "expect": {
+        "attribute": {
+          "scorpion_catcher:caught_taverly": true
+        }
+      },
+      "combat": "Poison spiders stand by the coffins north of the old wall, and lesser demons are east of it. Bring food, and approach the wall from the entrance ladder side.",
+      "fight": "ambient"
+    },
+    {
+      "id": "seer-again",
+      "text": "Tell the Seer you caught the scorpion near the spiders: he finds the next one in a barbarian village with a merchant, and the last in an upstairs room with brown clothing on a table.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/seer",
+        "name": "Seer",
+        "x": 2709,
+        "y": 3485,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Scorpion Catcher."
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder out of Taverley Dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2884,
+            "y": 9797,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2800,
+                9700,
+                2990,
+                9900,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "peksa",
+      "text": "Talk to Peksa at the helmet shop in Barbarian Village and ask about the scorpion: he sold it to the Barbarian Outpost.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/peksa",
+        "name": "Peksa",
+        "x": 3076,
+        "y": 3429,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've heard you have a small scorpion in your possession.",
+        "So where is this outpost?"
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "barbarian",
+      "text": "Use the cage on the Kharid scorpion inside the Barbarian Outpost north of Baxtorian Falls. The gate guard lets you in only once the Barbarian Barcrawl is done.",
+      "when": {
+        "stage": 40,
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 458
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 459
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 460
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 463
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/kharid-scorpion",
+        "name": "Kharid scorpion",
+        "x": 2552,
+        "y": 3570,
+        "z": 0
+      },
+      "action": {
+        "use": "Scorpion cage"
+      }
+    },
+    {
+      "id": "monastery",
+      "text": "Use the cage on the Kharid scorpion upstairs in the Edgeville monastery. Only members of the order may climb the ladder: with Prayer 31, climbing it while not yet a member brings Abbot Langley, and answering \"Well can I join your order?\" makes you one; then climb again.",
+      "when": {
+        "stage": [
+          30,
+          99
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 460
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 461
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 462
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Scorpion cage",
+                  "id": 463
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/kharid-scorpion",
+        "name": "Kharid scorpion",
+        "x": 3058,
+        "y": 3488,
+        "z": 1
+      },
+      "action": {
+        "use": "Scorpion cage"
+      },
+      "dialogue": [
+        "Well can I join your order?"
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder in the Edgeville monastery to the upper floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 3057,
+            "y": 3483,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3040,
+              3475,
+              3065,
+              3515,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

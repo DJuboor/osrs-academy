@@ -1,0 +1,33 @@
+{{Academy note|The sliding tiles room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''sliding tiles''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* A walled '''frame''' of three by three places in the middle of the floor, holding eight large '''blocks''' and one gap, scrambled when the floor is made.
+* You can't walk into the frame, and you don't need to: a block is moved from wherever you stand in the room.
+* If one of the floor's keys lies in this room, it lies outside the frame, on the open tile nearest the room's middle that you can walk to from the door you came in by.
+
+== Solving it ==
+Slide the blocks back into order: "You hear a click as a nearby door unlocks."
+# ''Move'' a block beside the gap. You stay where you are, and the block slides into the gap.
+# At every step exactly one block will move: the room was scrambled by sliding blocks one at a time, and it only lets you undo those slides, last one first.
+# Keep going until every block is back in its place. It takes four to eight moves.
+How to pick the block that will move:
+* It is always one of the blocks directly beside the gap, never diagonal to it.
+* It is never the block you have just moved.
+* The gap never comes back to a place it has left. So after your first move, a gap in a corner leaves one block to try, a gap on an edge two at most, and a gap in the centre three at most.
+
+== What can go wrong ==
+* ''Move'' on any other block: "You strain your powers of telekenesis, but the tile just doesn't want to go there." You lose a fifth of your maximum life points and nothing moves.
+* A wrong try never spoils the puzzle: the right block is still the right block.
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Sliding statues]], [[Flip tiles]], [[Icy pressure pad]], [[Coloured recess]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

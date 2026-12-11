@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sprite sheet - orb</title>
+<style>
+body { margin: 0; padding: 16px; background: #0e0f12; color: #e7e9ed; font: 13px/1.4 system-ui, sans-serif; }
+.bar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+input { font: inherit; padding: 4px 8px; background: #15171b; color: #e7e9ed; border: 1px solid #333842; border-radius: 6px; }
+.grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.s { display: grid; justify-items: center; gap: 2px; padding: 4px; background: #15171b; border: 1px solid #262a31; border-radius: 6px; min-width: 48px; }
+.s img { image-rendering: pixelated; max-width: 160px; max-height: 160px; background: #2a2a2a url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="4" height="4" fill="%23333"/><rect x="4" y="4" width="4" height="4" fill="%23333"/></svg>'); }
+.s span { font-size: 11px; color: #a3a9b4; font-variant-numeric: tabular-nums; }
+.s.big img { max-width: 400px; max-height: 400px; }
+</style>
+</head>
+<body>
+<div class="bar"><b>Sprite archive</b><input id="q" placeholder="id or id-id" size="14"><span id="n"></span><label><input type="checkbox" id="big"> large</label></div>
+<div class="grid" id="grid"></div>
+<script>
+// the sprite groups the export dumped (ui/index.json): every group's sprites with its id, so the page's css can
+// name the ones it uses; filter by id or a range
+(async () => {
+    const index = await (await fetch('/sprite/ui/index.json')).json();
+    const grid = document.getElementById('grid');
+    const q = document.getElementById('q');
+    const big = document.getElementById('big');
+    function render() {
+        const ranges = q.value.split(',').map(s => /^(\d+)(?:-(\d+))?$/.exec(s.trim())).filter(Boolean).map(m => [Number(m[1]), Number(m[2] ?? m[1])]);
+        const rows = index.filter(e => !ranges.length || ranges.some(([lo, hi]) => e.archive >= lo && e.archive <= hi));
+        document.getElementById('n').textContent = `${rows.length} groups`;
+        grid.innerHTML = rows.map(e => {
+            const files = e.count === 1 ? [`${e.archive}.png`] : Array.from({ length: Math.min(e.count, 12) }, (_, i) => `${e.archive}_${i}.png`);
+            return files.map((f, i) => `<div class="s ${big.checked ? 'big' : ''}"><img src="/sprite/ui/${f}" loading="lazy" alt=""><span>${e.archive}${e.count > 1 ? '_' + i : ''} · ${e.width}x${e.height}</span></div>`).join('');
+        }).join('');
+    }
+    q.value = new URLSearchParams(window.location.search).get('q') || '';
+    q.oninput = render;
+    big.onchange = render;
+    render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2425 @@
+{{Academy note|A step guide for this world, written from its quest code (the boat and chute at Burgh de Rott, the way over Meiyerditch's wall, the citizens and Old Man Ral, the sickle route over the rooftops, Vertida's hideout, Drezel and King Roald, the walls of Castle Drakan and the three sketches, Vanstrom and Sarius Guile, the fireplace, portrait and laboratory) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/darkness-of-hallowvale",
+  "name": "Darkness of Hallowvale",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's DarknessOfHallowvale, HallowvaleListeners, HallowvaleCourse and HallowvaleDialogues (the OSRS transcript's dialogue), with the step order of the OSRS quest helper and tiles from this world's map and the RuneLite transport table",
+  "requirements": {
+    "notes": "Survive five blows from Vanstrom Klause (he never kills). Vyrewatch in Meiyerditch cannot be hurt; when one stops you, pay the tithe, distract it, or ask for the mines. The boat from Burgh de Rott is the way in and out.",
+    "quests": [
+      "In Aid of the Myreque"
+    ],
+    "skills": {
+      "Agility": 26,
+      "Construction": 5,
+      "Mining": 20,
+      "Thieving": 22,
+      "Crafting": 32,
+      "Magic": 33,
+      "Strength": 40
+    },
+    "items": [
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 2
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 8,
+        "note": "any nails"
+      },
+      {
+        "item": "Knife",
+        "id": 946,
+        "consumed": false
+      },
+      {
+        "item": "Law rune",
+        "id": 563,
+        "note": "or from the broken rune case"
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "note": "or from the broken rune case"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Veliaf Hurtz in the Myreque hideout under Burgh de Rott's inn and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "route": [
+        {
+          "text": "Climb over the broken down wall into Burgh de Rott's inn.",
+          "target": {
+            "name": "Broken down wall",
+            "x": 3491,
+            "y": 3230,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3486,
+              3226,
+              3494,
+              3235,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go down the trapdoor in the inn.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3490,
+            "y": 3232,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3480,
+              9615,
+              3505,
+              9640,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0,
+        "npc": "npc/veliaf-hurtz",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there something I can do to help out?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "boat",
+      "text": "Use a plank on the broken boat in the boathouse south-east of Burgh de Rott (a hammer and 4 nails with you).",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "name": "Boat",
+        "x": 3523,
+        "y": 3177,
+        "z": 0
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 4
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of the Myreque's cellar under the Burgh de Rott inn.",
+          "target": {
+            "name": "Ladder",
+            "x": 3494,
+            "y": 9629,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3470,
+                9600,
+                3520,
+                9660,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chute",
+      "text": "Use a plank on the boat chute beside it.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Boat Chute",
+        "x": 3523,
+        "y": 3175,
+        "z": 0
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 4
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "push",
+      "text": "Push the mended boat down the chute into the water.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "hallowvale:boat-pushed": false
+        }
+      },
+      "target": {
+        "name": "Boat",
+        "x": 3523,
+        "y": 3177,
+        "z": 0
+      },
+      "action": {
+        "option": "Push"
+      }
+    },
+    {
+      "id": "sail",
+      "text": "Board the boat: it lands at the foot of Meiyerditch's wall. Jump onto the rock and climb up.",
+      "when": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "Board the mended boat by the boathouse south of Burgh de Rott.",
+          "target": {
+            "name": "Boat",
+            "x": 3522,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              3600,
+              3155,
+              3610,
+              3165,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Rock",
+        "x": 3605,
+        "y": 3163,
+        "z": 1
+      },
+      "action": {
+        "option": "Jump-onto"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "floorboards",
+      "text": "Walk west along the wall and kick in the weak floorboards, then climb down and over the rubble into the city.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Jump onto the rock at the foot of the wall.",
+          "target": {
+            "name": "Rock",
+            "x": 3605,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-onto"
+          },
+          "done": {
+            "area": [
+              3605,
+              3163,
+              3605,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the rock.",
+          "target": {
+            "name": "Rock",
+            "x": 3604,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3601,
+              3163,
+              3601,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Kick down the weak floorboards.",
+          "target": {
+            "name": "Floor",
+            "x": 3589,
+            "y": 3173,
+            "z": 1
+          },
+          "action": {
+            "option": "Kick-down"
+          },
+          "done": {
+            "attribute": {
+              "hallowvale:floorboards": true
+            }
+          }
+        },
+        {
+          "text": "Climb down through the kicked-in floorboards.",
+          "target": {
+            "name": "Floor",
+            "x": 3589,
+            "y": 3173,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3588,
+              3173,
+              3588,
+              3173,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb over the wall rubble into sector one.",
+          "target": {
+            "name": "Wall rubble",
+            "x": 3589,
+            "y": 3180,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3592,
+              3180,
+              3592,
+              3180,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wall rubble",
+        "x": 3589,
+        "y": 3180,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-over"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "whisper",
+      "text": "Talk to a Meiyerditch citizen and whisper about the Myreque. Vyrewatch may stop you for a blood tithe: answering keeps you moving.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "name": "Meiyerditch citizen",
+        "x": 3601,
+        "y": 3189,
+        "z": 0,
+        "npc": "npc/meiyerditch-citizen",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "(whisper) Do you know about the Myreque?"
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "insist",
+      "text": "Talk to a citizen again and insist on meeting the Myreque.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "name": "Meiyerditch citizen",
+        "x": 3601,
+        "y": 3189,
+        "z": 0,
+        "npc": "npc/meiyerditch-citizen",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "(whisper) I really need to meet the Myreque."
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "ask-ral",
+      "text": "Ask a citizen how Old Man Ral can help.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "name": "Meiyerditch citizen",
+        "x": 3601,
+        "y": 3189,
+        "z": 0,
+        "npc": "npc/meiyerditch-citizen",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How can Old Man Ral help me?"
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "ral",
+      "text": "Talk to Old Man Ral in his house in sector one and call him the sage of Sanguinesti.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Old Man Ral",
+        "x": 3602,
+        "y": 3209,
+        "z": 0,
+        "npc": "npc/old-man-ral"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Someone said you could help me.",
+        "Old Man Ral, the sage of Sanguinesti."
+      ],
+      "expect": {
+        "stage": [
+          16,
+          100
+        ]
+      }
+    },
+    {
+      "id": "symbols",
+      "text": "Follow the sickle symbols over the rooftops to sector three. Bring a knife for the hideout's latch.",
+      "when": {
+        "stage": [
+          16,
+          17
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the house south-west of Ral's.",
+          "target": {
+            "name": "Ladder",
+            "x": 3595,
+            "y": 3204,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3595,
+              3205,
+              3595,
+              3205,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the south.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3598,
+            "y": 3201,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3598,
+              3201,
+              3598,
+              3201,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the east.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3601,
+            "y": 3200,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3601,
+              3200,
+              3601,
+              3200,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Push the wall in the north-east corner: it falls into a bridge and you walk across.",
+          "target": {
+            "name": "Wall",
+            "x": 3605,
+            "y": 3204,
+            "z": 1
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3605,
+              3206,
+              3605,
+              3206,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Crawl under the wall to the north.",
+          "target": {
+            "name": "Wall",
+            "x": 3606,
+            "y": 3208,
+            "z": 1
+          },
+          "action": {
+            "option": "Crawl-under"
+          },
+          "done": {
+            "area": [
+              3606,
+              3208,
+              3606,
+              3208,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Push the wall in the next room into a bridge and cross it west.",
+          "target": {
+            "name": "Wall",
+            "x": 3602,
+            "y": 3214,
+            "z": 1
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3601,
+              3214,
+              3601,
+              3214,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3601,
+            "y": 3215,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3601,
+              3214,
+              3601,
+              3214,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Search the table to the west, Open the trapdoor under it and Climb-into the tunnel.",
+          "target": {
+            "name": "Table",
+            "x": 3598,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-into"
+          },
+          "done": {
+            "area": [
+              3598,
+              3220,
+              3598,
+              3220,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb the shelf to the north-west.",
+          "target": {
+            "name": "Shelf",
+            "x": 3594,
+            "y": 3223,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3595,
+              3223,
+              3595,
+              3223,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Crawl under the wall to the east.",
+          "target": {
+            "name": "Wall",
+            "x": 3596,
+            "y": 3223,
+            "z": 1
+          },
+          "action": {
+            "option": "Crawl-under"
+          },
+          "done": {
+            "area": [
+              3597,
+              3223,
+              3597,
+              3223,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the east.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3601,
+            "y": 3222,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3601,
+              3222,
+              3601,
+              3222,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3603,
+            "y": 3223,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3603,
+              3221,
+              3603,
+              3221,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Search the pots by the locked door for a key, then use it on the door (it stays in the lock).",
+          "target": {
+            "name": "Door",
+            "x": 3608,
+            "y": 3221,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3609,
+              3215,
+              3620,
+              3225,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the east.",
+          "target": {
+            "name": "Ladder",
+            "x": 3618,
+            "y": 3219,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3617,
+              3219,
+              3617,
+              3219,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the south.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3615,
+            "y": 3216,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3615,
+              3216,
+              3615,
+              3216,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the shelf.",
+          "target": {
+            "name": "Shelf",
+            "x": 3615,
+            "y": 3210,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3614,
+              3210,
+              3614,
+              3210,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3610,
+            "y": 3210,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3610,
+              3209,
+              3610,
+              3209,
+              3
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the south.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3613,
+            "y": 3205,
+            "z": 3
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3613,
+              3205,
+              3613,
+              3205,
+              3
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3612,
+            "y": 3203,
+            "z": 3
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3611,
+              3203,
+              3611,
+              3203,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Walk across the washing line to the east.",
+          "target": {
+            "name": "Washing line",
+            "x": 3617,
+            "y": 3202,
+            "z": 2
+          },
+          "action": {
+            "option": "Walk-across"
+          },
+          "done": {
+            "area": [
+              3622,
+              3202,
+              3622,
+              3202,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 3625,
+            "y": 3203,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3625,
+              3204,
+              3625,
+              3204,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Push the wall to the north into a bridge and cross it.",
+          "target": {
+            "name": "Wall",
+            "x": 3623,
+            "y": 3208,
+            "z": 1
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3623,
+              3210,
+              3623,
+              3210,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the shelf to the north.",
+          "target": {
+            "name": "Shelf",
+            "x": 3623,
+            "y": 3217,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3623,
+              3218,
+              3623,
+              3218,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the shelf to the east.",
+          "target": {
+            "name": "Shelf",
+            "x": 3625,
+            "y": 3221,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3626,
+              3221,
+              3626,
+              3221,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the north.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3623,
+            "y": 3226,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3623,
+              3226,
+              3623,
+              3226,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the north.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3622,
+            "y": 3232,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3622,
+              3232,
+              3622,
+              3232,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards around the gap.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3626,
+            "y": 3240,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3626,
+              3240,
+              3626,
+              3240,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder and Search the wall to the west of it for the ladder top.",
+          "target": {
+            "name": "Wall",
+            "x": 3625,
+            "y": 3240,
+            "z": 2
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3620,
+              3235,
+              3635,
+              3245,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Back down, Search the broken ladder (the top in your pack) and Climb-down it.",
+          "target": {
+            "name": "Ladder",
+            "x": 3629,
+            "y": 3240,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3630,
+              3240,
+              3630,
+              3240,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk north to the ladder by the inn and climb it.",
+          "target": {
+            "name": "Ladder",
+            "x": 3632,
+            "y": 3258,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3630,
+              3258,
+              3630,
+              3258,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump to the floorboards to the east.",
+          "target": {
+            "name": "Floorboards",
+            "x": 3636,
+            "y": 3256,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "area": [
+              3636,
+              3256,
+              3636,
+              3256,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb down the stairs.",
+          "target": {
+            "name": "Stairs down",
+            "x": 3639,
+            "y": 3255,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3639,
+              3258,
+              3639,
+              3258,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wall",
+        "x": 3640,
+        "y": 3253,
+        "z": 0
+      },
+      "action": {
+        "use": "Knife"
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Through the wall, press the decorated wall, open the rug and climb down into the hideout.",
+      "when": {
+        "stage": 18
+      },
+      "route": [
+        {
+          "text": "Press the decorated wall.",
+          "target": {
+            "name": "Decorated wall",
+            "x": 3638,
+            "y": 3251,
+            "z": 0
+          },
+          "action": {
+            "option": "Press"
+          }
+        }
+      ],
+      "target": {
+        "name": "Rug",
+        "x": 3639,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "vertida",
+      "text": "Talk to Vertida Sefalatis in the north room of the hideout and ask what to do now: he gives you a message for Veliaf.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Vertida Sefalatis",
+        "x": 3630,
+        "y": 9643,
+        "z": 0,
+        "npc": "npc/vertida-sefalatis"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "message-again",
+      "kind": "recovery",
+      "text": "No message: Vertida gives you another.",
+      "when": {
+        "stage": 23,
+        "lacks": [
+          {
+            "item": "Message",
+            "id": 9633
+          }
+        ]
+      },
+      "target": {
+        "name": "Vertida Sefalatis",
+        "x": 3630,
+        "y": 9643,
+        "z": 0,
+        "npc": "npc/vertida-sefalatis"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ]
+    },
+    {
+      "id": "message",
+      "text": "Take Vertida's message to Veliaf under Burgh de Rott (the boat back leaves from the foot of the wall).",
+      "when": {
+        "stage": 23
+      },
+      "route": [
+        {
+          "text": "Climb over the broken down wall into Burgh de Rott's inn.",
+          "target": {
+            "name": "Broken down wall",
+            "x": 3491,
+            "y": 3230,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3486,
+              3226,
+              3494,
+              3235,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go down the trapdoor in the inn.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3490,
+            "y": 3232,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3480,
+              9615,
+              3505,
+              9640,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0,
+        "npc": "npc/veliaf-hurtz",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Message",
+          "id": 9633
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "veliaf-drezel",
+      "text": "Talk to Veliaf again: he sends you to Drezel under Paterdomus, then to King Roald.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0,
+        "npc": "npc/veliaf-hurtz",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 28
+      }
+    },
+    {
+      "id": "drezel",
+      "text": "Talk to Drezel beneath the temple of Paterdomus.",
+      "when": {
+        "stage": 28
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "npc": "npc/drezel"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "bush",
+      "text": "Search the bush west of the temple steps. Two werewolves knock you out.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Bush",
+        "x": 3390,
+        "y": 3480,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 33
+      }
+    },
+    {
+      "id": "drezel-again",
+      "text": "Tell Drezel what happened: he gives you runes for Varrock teleport.",
+      "when": {
+        "stage": 33
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "npc": "npc/drezel"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "roald",
+      "text": "Talk to King Roald in Varrock palace about Morytania. Aeonisig Raispher teleports you back to Paterdomus afterwards.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "King Roald",
+        "x": 3220,
+        "y": 3471,
+        "z": 0,
+        "npc": "npc/king-roald"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to the king about Morytania."
+      ],
+      "expect": {
+        "stage": 43
+      }
+    },
+    {
+      "id": "veliaf-roald",
+      "text": "Report to Veliaf under Burgh de Rott.",
+      "when": {
+        "stage": 43
+      },
+      "route": [
+        {
+          "text": "Climb over the broken down wall into Burgh de Rott's inn.",
+          "target": {
+            "name": "Broken down wall",
+            "x": 3491,
+            "y": 3230,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3486,
+              3226,
+              3494,
+              3235,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go down the trapdoor in the inn.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3490,
+            "y": 3232,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3480,
+              9615,
+              3505,
+              9640,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0,
+        "npc": "npc/veliaf-hurtz",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "inform",
+      "text": "Take the news to Vertida in the Meiyerditch hideout (by boat and the sickle route, now quicker with the door and ladder done).",
+      "when": {
+        "stage": 45
+      },
+      "route": [
+        {
+          "text": "Board the mended boat by the boathouse south of Burgh de Rott.",
+          "target": {
+            "name": "Boat",
+            "x": 3522,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              3600,
+              3155,
+              3610,
+              3165,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump onto the rock at the foot of the wall.",
+          "target": {
+            "name": "Rock",
+            "x": 3605,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-onto"
+          },
+          "done": {
+            "area": [
+              3605,
+              3163,
+              3605,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the rock.",
+          "target": {
+            "name": "Rock",
+            "x": 3604,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3601,
+              3163,
+              3601,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb down through the kicked-in floorboards.",
+          "target": {
+            "name": "Floor",
+            "x": 3589,
+            "y": 3173,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3588,
+              3173,
+              3588,
+              3173,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb over the wall rubble into sector one.",
+          "target": {
+            "name": "Wall rubble",
+            "x": 3589,
+            "y": 3180,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3592,
+              3180,
+              3592,
+              3180,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Push the latched wall (a knife or silver sickle unhooks it the first time).",
+          "target": {
+            "name": "Wall",
+            "x": 3640,
+            "y": 3253,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3640,
+              3252,
+              3640,
+              3252,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Press the decorated wall.",
+          "target": {
+            "name": "Decorated wall",
+            "x": 3638,
+            "y": 3251,
+            "z": 0
+          },
+          "action": {
+            "option": "Press"
+          }
+        },
+        {
+          "text": "Open the rug and Climb-down the trapdoor.",
+          "target": {
+            "name": "Rug",
+            "x": 3639,
+            "y": 3249,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3615,
+              9605,
+              3640,
+              9655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Vertida Sefalatis",
+        "x": 3630,
+        "y": 9643,
+        "z": 0,
+        "npc": "npc/vertida-sefalatis"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Vertida can lead you through the ghetto to the start of the wall route afterwards (\"Okay, lead the way.\").",
+      "expect": {
+        "stage": [
+          48,
+          100
+        ]
+      }
+    },
+    {
+      "id": "safalaan",
+      "text": "Take the route under and along Meiyerditch's west wall to Safalaan on Castle Drakan's south wall.",
+      "when": {
+        "stage": [
+          48,
+          49
+        ]
+      },
+      "route": [
+        {
+          "text": "From sector one, Search the rocky surface inside the wall north-west of Ral's (once).",
+          "target": {
+            "name": "Rocky surface",
+            "x": 3592,
+            "y": 3211,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          }
+        },
+        {
+          "text": "Open the barricade to the north.",
+          "target": {
+            "name": "Barricade",
+            "x": 3589,
+            "y": 3215,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3589,
+              3215,
+              3589,
+              3215,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the north.",
+          "target": {
+            "name": "Ladder",
+            "x": 3593,
+            "y": 3230,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3594,
+              3230,
+              3594,
+              3230,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder to the north.",
+          "target": {
+            "name": "Ladder",
+            "x": 3588,
+            "y": 3251,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3588,
+              3252,
+              3588,
+              3252,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder further north.",
+          "target": {
+            "name": "Ladder",
+            "x": 3588,
+            "y": 3259,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3588,
+              3260,
+              3588,
+              3260,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Walk north along the top of the wall to Castle Drakan's walls.",
+          "target": {
+            "name": "Wall walk",
+            "x": 3585,
+            "y": 3330,
+            "z": 1
+          },
+          "done": {
+            "area": [
+              3515,
+              3328,
+              3600,
+              3400,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Safalaan",
+        "x": 3585,
+        "y": 3333,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "sketch-north",
+      "text": "Walk to the sickle marker on the north wall and use charcoal on papyrus.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Sickle logo",
+        "x": 3556,
+        "y": 3383,
+        "z": 1
+      },
+      "action": {
+        "use": "Charcoal"
+      },
+      "items": [
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        }
+      ],
+      "expect": {
+        "stage": 53
+      }
+    },
+    {
+      "id": "sketch-west",
+      "text": "At the sickle marker on the west wall use charcoal on papyrus: you watch Vanstrom, Vanescula and Ranis while you draw.",
+      "when": {
+        "stage": 53
+      },
+      "target": {
+        "name": "Sickle logo",
+        "x": 3524,
+        "y": 3348,
+        "z": 1
+      },
+      "action": {
+        "use": "Charcoal"
+      },
+      "items": [
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        }
+      ],
+      "expect": {
+        "stage": [
+          55,
+          100
+        ]
+      }
+    },
+    {
+      "id": "sketch-south",
+      "text": "At the sickle marker on the south wall use charcoal on papyrus. Vanstrom attacks: survive five blows (Protect from Melee stops the damage).",
+      "when": {
+        "stage": [
+          55,
+          58
+        ]
+      },
+      "target": {
+        "name": "Sickle logo",
+        "x": 3584,
+        "y": 3333,
+        "z": 1
+      },
+      "action": {
+        "use": "Charcoal"
+      },
+      "combat": "Vanstrom Klause cannot be hurt and never kills you; five of his hits end the fight.",
+      "fight": {
+        "npc": "Vanstrom Klause",
+        "id": 4793,
+        "appears": "using charcoal on papyrus at the south wall's sickle marker: he lands beside you and attacks",
+        "requires": {
+          "note": "He cannot be hurt and nothing has to die: stand and take his blows until you are knocked out (stage 60)."
+        },
+        "ends": {
+          "stage": 60
+        }
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "sarius",
+      "text": "Talk to Sarius Guile, who stands over you.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Sarius Guile",
+        "x": 3584,
+        "y": 3334,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 63
+      }
+    },
+    {
+      "id": "sketch-finish",
+      "text": "Finish the south sketch: use charcoal on papyrus at the south marker again.",
+      "when": {
+        "stage": 63,
+        "lacks": [
+          {
+            "item": "Castle sketch 3",
+            "id": 9648
+          }
+        ]
+      },
+      "target": {
+        "name": "Sickle logo",
+        "x": 3584,
+        "y": 3333,
+        "z": 1
+      },
+      "action": {
+        "use": "Charcoal"
+      }
+    },
+    {
+      "id": "sketches",
+      "text": "Give Safalaan, now in the hideout, all three sketches.",
+      "when": {
+        "stage": 63
+      },
+      "route": [
+        {
+          "text": "Walk back south along the wall and down through the barricade, then the sickle route or the shortcut doors to the hideout.",
+          "target": {
+            "name": "Barricade",
+            "x": 3589,
+            "y": 3215,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          }
+        },
+        {
+          "text": "Push the latched wall (a knife or silver sickle unhooks it the first time).",
+          "target": {
+            "name": "Wall",
+            "x": 3640,
+            "y": 3253,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3640,
+              3252,
+              3640,
+              3252,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Press the decorated wall.",
+          "target": {
+            "name": "Decorated wall",
+            "x": 3638,
+            "y": 3251,
+            "z": 0
+          },
+          "action": {
+            "option": "Press"
+          }
+        },
+        {
+          "text": "Open the rug and Climb-down the trapdoor.",
+          "target": {
+            "name": "Rug",
+            "x": 3639,
+            "y": 3249,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3615,
+              9605,
+              3640,
+              9655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Safalaan",
+        "x": 3627,
+        "y": 9646,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Castle sketch 1",
+          "id": 9646
+        },
+        {
+          "item": "Castle sketch 2",
+          "id": 9647
+        },
+        {
+          "item": "Castle sketch 3",
+          "id": 9648
+        }
+      ],
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "fireplace",
+      "text": "Use a knife on the fireplace in the building above the hideout, then show the message to Safalaan.",
+      "when": {
+        "stage": 65,
+        "lacks": [
+          {
+            "item": "Message",
+            "id": 9649
+          }
+        ]
+      },
+      "target": {
+        "name": "Fireplace",
+        "x": 3627,
+        "y": 3253,
+        "z": 0
+      },
+      "action": {
+        "use": "Knife"
+      }
+    },
+    {
+      "id": "show",
+      "text": "Show Safalaan the message from the fireplace.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3627,
+        "y": 9646,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 68
+      }
+    },
+    {
+      "id": "portrait",
+      "text": "Use a knife on the portrait south of the fireplace for the large ornate key.",
+      "when": {
+        "stage": 68,
+        "lacks": [
+          {
+            "item": "Large ornate key",
+            "id": 9651
+          }
+        ]
+      },
+      "target": {
+        "name": "Portrait",
+        "x": 3627,
+        "y": 3248,
+        "z": 0
+      },
+      "action": {
+        "use": "Knife"
+      }
+    },
+    {
+      "id": "statue",
+      "text": "In the building in north-east Meiyerditch, slash the tapestry with a knife, go through and use the ornate key on the vampyre statue.",
+      "when": {
+        "stage": 68
+      },
+      "route": [
+        {
+          "text": "Slash the tapestry in the building in north-east Meiyerditch with a knife, and walk through.",
+          "target": {
+            "name": "Tapestry",
+            "x": 3638,
+            "y": 3304,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "area": [
+              3638,
+              3305,
+              3638,
+              3305,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Vampyre statue",
+        "x": 3641,
+        "y": 3304,
+        "z": 0
+      },
+      "action": {
+        "use": "Large ornate key"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "lab",
+      "text": "Open the door to the north and climb down the staircase to the laboratory.",
+      "when": {
+        "stage": 70
+      },
+      "route": [
+        {
+          "text": "Open the door.",
+          "target": {
+            "name": "Door",
+            "x": 3641,
+            "y": 3307,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          }
+        }
+      ],
+      "target": {
+        "name": "Staircase",
+        "x": 3643,
+        "y": 3304,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": 73
+      }
+    },
+    {
+      "id": "runes",
+      "text": "Search the broken rune case for a law rune and air runes, if you have none.",
+      "when": {
+        "stage": 73,
+        "lacks": [
+          {
+            "item": "Law rune",
+            "id": 563
+          }
+        ]
+      },
+      "target": {
+        "name": "Broken rune case",
+        "x": 3629,
+        "y": 9695,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "telegrab",
+      "text": "Cast Telekinetic Grab on the Haemalchemy book in the walled-off corner west of the lab tables.",
+      "when": {
+        "stage": 73,
+        "lacks": [
+          {
+            "item": "Haemalchemy",
+            "id": 9652
+          }
+        ]
+      },
+      "target": {
+        "name": "Haemalchemy",
+        "x": 3626,
+        "y": 9690,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Cast"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ],
+      "note": "Telekinetic Grab: level 33 Magic, 1 law and 1 air rune, normal spellbook."
+    },
+    {
+      "id": "book",
+      "text": "Give Safalaan the book: he gives you a sealed message for Veliaf and a shortcut key.",
+      "when": {
+        "stage": [
+          73,
+          75
+        ]
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3627,
+        "y": 9646,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Haemalchemy",
+          "id": 9652
+        }
+      ],
+      "expect": {
+        "stage": 78
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Take the sealed message to Veliaf under Burgh de Rott.",
+      "when": {
+        "stage": 78
+      },
+      "route": [
+        {
+          "text": "Climb over the broken down wall into Burgh de Rott's inn.",
+          "target": {
+            "name": "Broken down wall",
+            "x": 3491,
+            "y": 3230,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3486,
+              3226,
+              3494,
+              3235,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go down the trapdoor in the inn.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3490,
+            "y": 3232,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3480,
+              9615,
+              3505,
+              9640,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3494,
+        "y": 9628,
+        "z": 0,
+        "npc": "npc/veliaf-hurtz",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Sealed message",
+          "id": 9653
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "boat",
+    "chute",
+    "push",
+    "sail",
+    "floorboards",
+    "whisper",
+    "insist",
+    "ask-ral",
+    "ral",
+    "symbols",
+    "enter",
+    "vertida",
+    "message",
+    "veliaf-drezel",
+    "drezel",
+    "bush",
+    "drezel-again",
+    "roald",
+    "veliaf-roald",
+    "inform",
+    "safalaan",
+    "sketch-north",
+    "sketch-west",
+    "sketch-south",
+    "sarius",
+    "sketch-finish",
+    "sketches",
+    "fireplace",
+    "show",
+    "portrait",
+    "statue",
+    "lab",
+    "runes",
+    "telegrab",
+    "book",
+    "finish"
+  ],
+  "differences": "The book in the laboratory lies in a walled-off corner: Telekinetic Grab is the only way to it. The shortcut key Safalaan gives opens the doors marked with its symbol in sectors one and two, so later trips skip most of the rooftops."
+}
+</questhelper>
+
+[[Category:Quick guides]]

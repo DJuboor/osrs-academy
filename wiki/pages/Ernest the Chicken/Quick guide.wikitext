@@ -1,0 +1,2197 @@
+{{Academy note|A step guide for this world, written from its quest code (Veronica's and Professor Oddenstein's dialogue, the manor's bookcase, compost heap, locked door and fountain, and the basement's levers and doors) and its map. Agents read the same steps through quest_helper. Parts you already carry skip their fetch steps; they are handed to the professor once the quest is started.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/ernest-the-chicken",
+  "name": "Ernest the Chicken",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, no fixtures: Veronica, the professor, fish food (a ghost attacked), poison, the fountain, spade, compost heap, key and rubber tube, then the bookcase, ladder and the whole lever-and-door sequence to the oil can, out, and the hand-in. A second account given the rubber tube, pressure gauge and key and set to stage 20 by the dev fixture was shown only the oil can step, and finished the same way. The poison room's door leg was written from the walk. 2026-11-07: the basement rewritten as one leg per lever or door, with done conditions on varp 33 and the player's tile; walked on dev following quest_helper's legs alone from the ladder's foot to the oil can.",
+  "source": "2009scape's ErnestTheChicken, VeronicaDialogue, ProfessorOddensteinPlugin, ErnestTheChickenPlugin (the basement levers and doors), DraynorManorPlugin (bookcase, compost heap, locked door), ManorFountainDialogue and PoisonFountainListener (stages 0, 10, 20, 100); the lever order from the 2009-02-01 wiki walkthrough; places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 14.2 minutes with no deaths (run 20261107-074424-copilot-qfz21v4m-rs09dev-quest-ernest-the-chicken).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Pressure gauge",
+        "id": 271
+      },
+      {
+        "item": "Rubber tube",
+        "id": 276
+      },
+      {
+        "item": "Oil can",
+        "id": 277
+      }
+    ],
+    "notes": "No levels or quests. A level 22 skeleton guards the rubber tube. The professor only takes the parts once you have talked to Veronica and to him; parts you already hold are kept and their fetch steps are skipped."
+  },
+  "order": [
+    "start",
+    "oddenstein",
+    "fish-food",
+    "poison",
+    "mix",
+    "fountain-poison",
+    "gauge",
+    "spade",
+    "key",
+    "tube",
+    "oil",
+    "give"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Veronica outside the gates of Draynor Manor and offer to help. If you already carry any of the professor's parts (pressure gauge, rubber tube, oil can) or the key, keep them: they go to Professor Oddenstein once the quest is started.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/veronica",
+        "name": "Veronica",
+        "x": 3110,
+        "y": 3330,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Aha, sounds like a quest. I'll help."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "oddenstein",
+      "text": "Climb to the top floor of Draynor Manor and ask Professor Oddenstein about Ernest; he needs a pressure gauge, a rubber tube and an oil can.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/professor-oddenstein",
+        "name": "Professor Oddenstein",
+        "x": 3111,
+        "y": 3367,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a guy called Ernest."
+      ],
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the manor's front door at 3108,3353 and go in.",
+          "target": {
+            "name": "Large door",
+            "x": 3108,
+            "y": 3353,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3354,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3109,3358 into the hall.",
+          "target": {
+            "name": "Door",
+            "x": 3109,
+            "y": 3358,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3359,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase at 3108,3362 to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase at 3104,3362 to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3104,
+            "y": 3362,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3090,
+              3340,
+              3130,
+              3380,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3108,3364 into the professor's room.",
+          "target": {
+            "name": "Door",
+            "x": 3108,
+            "y": 3364,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3108,
+              3365,
+              3116,
+              3372,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "give",
+      "text": "Give Professor Oddenstein the pressure gauge, rubber tube and oil can; he changes Ernest back.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Oil can",
+            "id": 277
+          },
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          },
+          {
+            "item": "Rubber tube",
+            "id": 276
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/professor-oddenstein",
+        "name": "Professor Oddenstein",
+        "x": 3111,
+        "y": 3367,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Oil can",
+          "id": 277
+        },
+        {
+          "item": "Pressure gauge",
+          "id": 271
+        },
+        {
+          "item": "Rubber tube",
+          "id": 276
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the manor's front door at 3108,3353 and go in.",
+          "target": {
+            "name": "Large door",
+            "x": 3108,
+            "y": 3353,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3354,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3109,3358 into the hall.",
+          "target": {
+            "name": "Door",
+            "x": 3109,
+            "y": 3358,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3359,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase at 3108,3362 to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase at 3104,3362 to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3104,
+            "y": 3362,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3090,
+              3340,
+              3130,
+              3380,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3108,3364 into the professor's room.",
+          "target": {
+            "name": "Door",
+            "x": 3108,
+            "y": 3364,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3108,
+              3365,
+              3116,
+              3372,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "fountain-poison",
+      "text": "Use the poisoned fish food on the fountain south-west of the manor: the piranhas eat it and die.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          }
+        ],
+        "has": [
+          {
+            "item": "Poisoned fish food",
+            "id": 274
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fountain-draynor-manor",
+        "name": "Fountain",
+        "x": 3087,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "use": "Poisoned fish food"
+      },
+      "items": [
+        {
+          "item": "Poisoned fish food",
+          "id": 274
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mix",
+      "text": "Use the poison on the fish food to make poisoned fish food.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          }
+        ],
+        "has": [
+          {
+            "item": "Fish food",
+            "id": 272
+          },
+          {
+            "item": "Poison",
+            "id": 273
+          }
+        ]
+      },
+      "action": {
+        "use": "Poison",
+        "on": "Fish food"
+      },
+      "items": [
+        {
+          "item": "Fish food",
+          "id": 272
+        },
+        {
+          "item": "Poison",
+          "id": 273
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Poisoned fish food",
+            "id": 274
+          }
+        ]
+      }
+    },
+    {
+      "id": "fish-food",
+      "optional": true,
+      "text": "Take the fish food in the room behind the staircase on the manor's first floor.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          },
+          {
+            "item": "Fish food",
+            "id": 272
+          },
+          {
+            "item": "Poisoned fish food",
+            "id": 274
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/fish-food",
+        "name": "Fish food",
+        "x": 3108,
+        "y": 3356,
+        "z": 1
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Only needed if the piranhas are not dead yet.",
+      "combat": "A ghost on the manor's first floor attacked a fresh account here and took it to half its hitpoints: grab the food and go.",
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the manor's front door at 3108,3353 and go in.",
+          "target": {
+            "name": "Large door",
+            "x": 3108,
+            "y": 3353,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3354,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3109,3358 into the hall.",
+          "target": {
+            "name": "Door",
+            "x": 3109,
+            "y": 3358,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3098,
+                  3359,
+                  3122,
+                  3372,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  3340,
+                  3130,
+                  3380,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase at 3108,3362 to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3090,
+              3340,
+              3130,
+              3380,
+              1
+            ]
+          }
+        }
+      ],
+      "fight": "ambient"
+    },
+    {
+      "id": "poison",
+      "optional": true,
+      "text": "Take the poison from the small room just south of the manor's kitchen.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          },
+          {
+            "item": "Poison",
+            "id": 273
+          },
+          {
+            "item": "Poisoned fish food",
+            "id": 274
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/poison",
+        "name": "Poison",
+        "x": 3097,
+        "y": 3366,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Only needed if the piranhas are not dead yet.",
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "The poison's room opens from the kitchen by the door at 3099,3366: open it (the poison cannot be reached from the kitchen side).",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 3099,
+            "y": 3366,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3096,
+              3363,
+              3098,
+              3366,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge",
+      "text": "Search the fountain south-west of the manor for the pressure gauge. The piranhas in it must be poisoned first: if they bite you, take the fish food and the poison (the optional steps), mix them and use the result on the fountain.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pressure gauge",
+            "id": 271
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fountain-draynor-manor",
+        "name": "Fountain",
+        "x": 3087,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tube",
+      "text": "Unlock the room on the manor's ground floor east of the kitchen with the key and take the rubber tube. A skeleton (level 22) attacks; the key opens the door again from inside.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Rubber tube",
+            "id": 276
+          }
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 275
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/rubber-tube",
+        "name": "Rubber tube",
+        "x": 3111,
+        "y": 3367,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Key",
+          "id": 275
+        }
+      ],
+      "combat": "A level 22 skeleton guards the tube: grab it and leave if you cannot fight it.",
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "fight": "ambient"
+    },
+    {
+      "id": "key",
+      "text": "Search the compost heap west of the manor with a spade in your inventory: you dig out a key.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Rubber tube",
+            "id": 276
+          },
+          {
+            "item": "Key",
+            "id": 275
+          }
+        ],
+        "has": [
+          {
+            "item": "Spade",
+            "id": 952
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/compost-heap",
+        "name": "Compost heap",
+        "x": 3084,
+        "y": 3360,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 275
+          }
+        ]
+      }
+    },
+    {
+      "id": "spade",
+      "text": "Take the spade from the room by the manor's back door.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Rubber tube",
+            "id": 276
+          },
+          {
+            "item": "Key",
+            "id": 275
+          },
+          {
+            "item": "Spade",
+            "id": 952
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/spade",
+        "name": "Spade",
+        "x": 3120,
+        "y": 3359,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "If you are in the basement, climb the ladder at 3117,9754 back up to the secret room.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3117,
+            "y": 9754,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9740,
+                3120,
+                9770,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Spade",
+            "id": 952
+          }
+        ]
+      }
+    },
+    {
+      "id": "oil",
+      "text": "Get the oil can from the manor's basement: search the bookcase in the westernmost ground-floor room to open the secret room, climb down its ladder, then do the levers and doors exactly in the order of the route, one action at a time. Levers are named Lever A to Lever F. Open each door with interact (Door, Open, at its tile).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Oil can",
+            "id": 277
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on the top floor, climb down the staircase at 3105,3363.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                3340,
+                3130,
+                3380,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the first floor, climb down the staircase at 3108,3364 to the ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3108,
+            "y": 3364,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3090,
+                    3340,
+                    3130,
+                    3380,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the manor's front door at 3108,3353 and go in.",
+          "target": {
+            "name": "Large door",
+            "x": 3108,
+            "y": 3353,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3098,
+              3354,
+              3122,
+              3372,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Search the bookcase in the manor's westernmost ground-floor room; it swings open onto the secret room.",
+          "target": {
+            "loc": "loc/bookcase",
+            "name": "Bookcase",
+            "x": 3097,
+            "y": 3359,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3090,
+                  3354,
+                  3096,
+                  3365,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3090,
+                  9740,
+                  3120,
+                  9770,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder in the secret room.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3092,
+            "y": 3362,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3090,
+              9740,
+              3120,
+              9770,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever A down at 3108,9745.",
+          "target": {
+            "name": "Lever A",
+            "x": 3108,
+            "y": 9745,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 2
+            }
+          }
+        },
+        {
+          "text": "Pull Lever B down at 3118,9752.",
+          "target": {
+            "name": "Lever B",
+            "x": 3118,
+            "y": 9752,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 6
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3108,9758 and go through it to 3108,9759 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3108,
+            "y": 9758,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 6
+            },
+            "area": [
+              3107,
+              9758,
+              3109,
+              9760,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever D down at 3108,9767.",
+          "target": {
+            "name": "Lever D",
+            "x": 3108,
+            "y": 9767,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 22
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3105,9760 and go through it to 3104,9760 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3105,
+            "y": 9760,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 22
+            },
+            "area": [
+              3103,
+              9759,
+              3105,
+              9761,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3102,9758 and go through it to 3102,9757 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3102,
+            "y": 9758,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 22
+            },
+            "area": [
+              3101,
+              9756,
+              3103,
+              9758,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever A up at 3108,9745.",
+          "target": {
+            "name": "Lever A",
+            "x": 3108,
+            "y": 9745,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 20
+            }
+          }
+        },
+        {
+          "text": "Pull Lever B up at 3118,9752.",
+          "target": {
+            "name": "Lever B",
+            "x": 3118,
+            "y": 9752,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 16
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3102,9758 and go through it to 3102,9759 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3102,
+            "y": 9758,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 16
+            },
+            "area": [
+              3101,
+              9758,
+              3103,
+              9760,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3100,9760 and go through it to 3099,9760 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3100,
+            "y": 9760,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 16
+            },
+            "area": [
+              3098,
+              9759,
+              3100,
+              9761,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3097,9763 and go through it to 3097,9764 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3097,
+            "y": 9763,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 16
+            },
+            "area": [
+              3096,
+              9763,
+              3098,
+              9765,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever E down at 3097,9767.",
+          "target": {
+            "name": "Lever E",
+            "x": 3097,
+            "y": 9767,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 48
+            }
+          }
+        },
+        {
+          "text": "Pull Lever F down at 3096,9765.",
+          "target": {
+            "name": "Lever F",
+            "x": 3096,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 112
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3100,9765 and go through it to 3101,9765 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3100,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 112
+            },
+            "area": [
+              3100,
+              9764,
+              3102,
+              9766,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3105,9765 and go through it to 3106,9765 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3105,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 112
+            },
+            "area": [
+              3105,
+              9764,
+              3107,
+              9766,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever C down at 3112,9760.",
+          "target": {
+            "name": "Lever C",
+            "x": 3112,
+            "y": 9760,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 120
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3105,9765 and go through it to 3104,9765 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3105,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 120
+            },
+            "area": [
+              3103,
+              9764,
+              3105,
+              9766,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3100,9765 and go through it to 3099,9765 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3100,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 120
+            },
+            "area": [
+              3098,
+              9764,
+              3100,
+              9766,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Pull Lever E up at 3097,9767.",
+          "target": {
+            "name": "Lever E",
+            "x": 3097,
+            "y": 9767,
+            "z": 0
+          },
+          "action": {
+            "option": "Pull"
+          },
+          "done": {
+            "varp": {
+              "33": 88
+            }
+          }
+        },
+        {
+          "text": "Open the door at 3100,9765 and go through it to 3101,9765 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3100,
+            "y": 9765,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 88
+            },
+            "area": [
+              3100,
+              9764,
+              3102,
+              9766,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3102,9763 and go through it to 3102,9762 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3102,
+            "y": 9763,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 88
+            },
+            "area": [
+              3101,
+              9761,
+              3103,
+              9763,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3102,9758 and go through it to 3102,9757 (interact, not travel_to).",
+          "target": {
+            "name": "Door",
+            "x": 3102,
+            "y": 9758,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 88
+            },
+            "area": [
+              3101,
+              9756,
+              3103,
+              9758,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door at 3100,9755: the oil can is in the room beyond it.",
+          "target": {
+            "name": "Door",
+            "x": 3100,
+            "y": 9755,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "varp": {
+              "33": 88
+            },
+            "area": [
+              3088,
+              9750,
+              3099,
+              9760,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/oil-can",
+        "name": "Oil can",
+        "x": 3092,
+        "y": 9755,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Leaving: open the door at 3100,9755 again, climb the ladder at 3117,9754, then pull the lever in the secret room yourself (interact Lever, Pull) and wait a few ticks: the lever walks you out through the bookcase, and moving before it has leaves you inside. Climbing the ladder up and down again resets the levers."
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

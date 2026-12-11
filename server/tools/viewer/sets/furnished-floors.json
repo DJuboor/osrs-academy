@@ -1,0 +1,1074 @@
+{
+ "outfits": [
+  {
+   "name": "rammernaut",
+   "label": "Rammernaut",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139394
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 12525
+    },
+    {
+     "name": "attack",
+     "seq": 13493
+    },
+    {
+     "name": "block",
+     "seq": 13492
+    },
+    {
+     "name": "death",
+     "seq": 13494
+    },
+    {
+     "name": "charge hit",
+     "seq": 13491
+    },
+    {
+     "name": "stomp",
+     "seq": 13496
+    },
+    {
+     "name": "dazed",
+     "seq": 13498
+    }
+   ]
+  },
+  {
+   "name": "stomp",
+   "label": "Stomp",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139396
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12906
+    },
+    {
+     "name": "walk",
+     "seq": 12906
+    },
+    {
+     "name": "attack",
+     "seq": 12971
+    },
+    {
+     "name": "block",
+     "seq": 12970
+    },
+    {
+     "name": "death",
+     "seq": 12969
+    },
+    {
+     "name": "rocks",
+     "seq": 12972,
+     "spot": {
+      "model": 139426,
+      "seq": 12975,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "magic",
+     "seq": 12973,
+     "spot": {
+      "model": 139428,
+      "seq": 12978,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "stance",
+     "seq": 12974,
+     "spot": {
+      "model": 139430,
+      "seq": 12981,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "stomp_(spent)",
+   "label": "Stomp (spent)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139395
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "harlakk_the_riftsplitter",
+   "label": "Har'Lakk the Riftsplitter",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139399
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12231
+    },
+    {
+     "name": "walk",
+     "seq": 12232
+    },
+    {
+     "name": "attack",
+     "seq": 12334
+    },
+    {
+     "name": "block",
+     "seq": 12335
+    },
+    {
+     "name": "death",
+     "seq": 12342
+    }
+   ],
+   "scaleXZ": 110,
+   "scaleY": 110
+  },
+  {
+   "name": "lexicus_runewright",
+   "label": "Lexicus Runewright",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139397
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 12907
+    },
+    {
+     "name": "attack",
+     "seq": 12988
+    },
+    {
+     "name": "block",
+     "seq": 12987
+    },
+    {
+     "name": "death",
+     "seq": 12991
+    },
+    {
+     "name": "cast",
+     "seq": 12989,
+     "spot": {
+      "model": 139431,
+      "seq": 13001,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "teleport out",
+     "seq": 12992,
+     "spot": {
+      "model": 32718,
+      "seq": 8940,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "teleport in",
+     "seq": 12993,
+     "spot": {
+      "model": 32718,
+      "seq": 8942,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "tome_of_strength",
+   "label": "Tome of Strength",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139398
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12908
+    },
+    {
+     "name": "walk",
+     "seq": 12909
+    },
+    {
+     "name": "attack",
+     "seq": 12949
+    },
+    {
+     "name": "block",
+     "seq": 12948
+    },
+    {
+     "name": "death",
+     "seq": 12951
+    }
+   ]
+  },
+  {
+   "name": "tome_of_ranging",
+   "label": "Tome of Ranging",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139398
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12908
+    },
+    {
+     "name": "walk",
+     "seq": 12909
+    },
+    {
+     "name": "attack",
+     "seq": 12950
+    },
+    {
+     "name": "block",
+     "seq": 12948
+    },
+    {
+     "name": "death",
+     "seq": 12951
+    }
+   ]
+  },
+  {
+   "name": "tome_of_magic",
+   "label": "Tome of Magic",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139398
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12908
+    },
+    {
+     "name": "walk",
+     "seq": 12909
+    },
+    {
+     "name": "attack",
+     "seq": 12950
+    },
+    {
+     "name": "block",
+     "seq": 12948
+    },
+    {
+     "name": "death",
+     "seq": 12951
+    }
+   ]
+  },
+  {
+   "name": "sagittare",
+   "label": "Sagittare",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139393
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 12995
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    },
+    {
+     "name": "arrow rain",
+     "seq": 12994,
+     "spot": {
+      "model": 139440,
+      "seq": 13013,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "teleport out",
+     "seq": 8939,
+     "spot": {
+      "model": 32718,
+      "seq": 8940,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "teleport in",
+     "seq": 8941,
+     "spot": {
+      "model": 32718,
+      "seq": 8942,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-gazer_khighorahk",
+   "label": "Night-gazer Khighorahk",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139392
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12903
+    },
+    {
+     "name": "walk",
+     "seq": 12903
+    },
+    {
+     "name": "attack",
+     "seq": 12965
+    },
+    {
+     "name": "block",
+     "seq": 12955
+    },
+    {
+     "name": "death",
+     "seq": 12904
+    },
+    {
+     "name": "volley",
+     "seq": 12959
+    },
+    {
+     "name": "leap",
+     "seq": 12963,
+     "spot": {
+      "model": 139425,
+      "seq": 12999,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "smash",
+     "seq": 12962
+    },
+    {
+     "name": "rejuvenate",
+     "seq": 12958
+    }
+   ]
+  },
+  {
+   "name": "night-gazer_khighorahk_(risen)",
+   "label": "Night-gazer Khighorahk (risen)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139392
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12904
+    },
+    {
+     "name": "walk",
+     "seq": 12905
+    },
+    {
+     "name": "attack",
+     "seq": 12965
+    },
+    {
+     "name": "block",
+     "seq": 12955
+    },
+    {
+     "name": "death",
+     "seq": 12904
+    },
+    {
+     "name": "leap",
+     "seq": 12961,
+     "spot": {
+      "model": 139425,
+      "seq": 12999,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "smash",
+     "seq": 12960
+    }
+   ]
+  },
+  {
+   "name": "guard_dog",
+   "label": "Guard dog",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    26255
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12915
+    },
+    {
+     "name": "walk",
+     "seq": 12916
+    },
+    {
+     "name": "attack",
+     "seq": 12919
+    },
+    {
+     "name": "block",
+     "seq": 12920
+    },
+    {
+     "name": "death",
+     "seq": 12921
+    }
+   ]
+  },
+  {
+   "name": "brute",
+   "label": "Brute",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139408,
+    139409
+   ],
+   "recol": {
+    "4928": 34890,
+    "2582": 34853,
+    "2576": 34845,
+    "2569": 34834
+   },
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 13474
+    },
+    {
+     "name": "attack",
+     "seq": 13476
+    },
+    {
+     "name": "block",
+     "seq": 13475
+    },
+    {
+     "name": "death",
+     "seq": 13477
+    }
+   ]
+  },
+  {
+   "name": "iron_dragon",
+   "label": "Iron dragon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139406,
+    139407
+   ],
+   "recol": {
+    "404": 5162,
+    "396": 5154
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12918
+    },
+    {
+     "name": "walk",
+     "seq": 12917
+    },
+    {
+     "name": "attack",
+     "seq": 12291
+    },
+    {
+     "name": "block",
+     "seq": 12292
+    },
+    {
+     "name": "death",
+     "seq": 12293
+    }
+   ]
+  },
+  {
+   "name": "guard_(asleep)",
+   "label": "Guard (asleep)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139408,
+    139410
+   ],
+   "recol": {
+    "4928": 34890,
+    "2582": 34853,
+    "2576": 34845,
+    "2569": 34834
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13479
+    }
+   ]
+  },
+  {
+   "name": "crawling_hand",
+   "label": "Crawling hand",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    33723
+   ],
+   "recol": {
+    "2258": 13374,
+    "2254": 13366,
+    "675": 13345,
+    "2138": 13353
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 9128
+    },
+    {
+     "name": "walk",
+     "seq": 9129
+    },
+    {
+     "name": "attack",
+     "seq": 12922
+    },
+    {
+     "name": "block",
+     "seq": 12924
+    },
+    {
+     "name": "death",
+     "seq": 12923
+    }
+   ],
+   "scaleXZ": 112,
+   "scaleY": 112
+  },
+  {
+   "name": "cave_crawler",
+   "label": "Cave crawler",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    34553
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 268
+    },
+    {
+     "name": "walk",
+     "seq": 298
+    },
+    {
+     "name": "attack",
+     "seq": 12925
+    },
+    {
+     "name": "block",
+     "seq": 12926
+    },
+    {
+     "name": "death",
+     "seq": 12927
+    }
+   ]
+  },
+  {
+   "name": "cave_slime",
+   "label": "Cave slime",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    5786
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 1790
+    },
+    {
+     "name": "walk",
+     "seq": 1788
+    },
+    {
+     "name": "attack",
+     "seq": 1789
+    },
+    {
+     "name": "death",
+     "seq": 1792
+    }
+   ]
+  },
+  {
+   "name": "pyrefiend",
+   "label": "Pyrefiend",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    34385
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12910
+    },
+    {
+     "name": "walk",
+     "seq": 12238
+    },
+    {
+     "name": "attack",
+     "seq": 12295
+    },
+    {
+     "name": "block",
+     "seq": 12928
+    },
+    {
+     "name": "death",
+     "seq": 12297
+    }
+   ]
+  },
+  {
+   "name": "night_spider",
+   "label": "Night spider",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139400
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12235
+    },
+    {
+     "name": "walk",
+     "seq": 12236
+    },
+    {
+     "name": "attack",
+     "seq": 12929
+    },
+    {
+     "name": "block",
+     "seq": 12930
+    },
+    {
+     "name": "death",
+     "seq": 12931
+    }
+   ]
+  },
+  {
+   "name": "jelly",
+   "label": "Jelly",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139401
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12911
+    },
+    {
+     "name": "walk",
+     "seq": 12912
+    },
+    {
+     "name": "attack",
+     "seq": 12932
+    },
+    {
+     "name": "block",
+     "seq": 12934
+    },
+    {
+     "name": "death",
+     "seq": 12933
+    }
+   ]
+  },
+  {
+   "name": "spiritual_guardian",
+   "label": "Spiritual guardian",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139402
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 12935
+    },
+    {
+     "name": "block",
+     "seq": 12936
+    },
+    {
+     "name": "death",
+     "seq": 4200
+    }
+   ]
+  },
+  {
+   "name": "seeker",
+   "label": "Seeker",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139403
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12223
+    },
+    {
+     "name": "walk",
+     "seq": 12224
+    },
+    {
+     "name": "attack",
+     "seq": 12313
+    },
+    {
+     "name": "block",
+     "seq": 12311
+    },
+    {
+     "name": "death",
+     "seq": 12314
+    }
+   ]
+  },
+  {
+   "name": "nechryael",
+   "label": "Nechryael",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    2948
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 9490
+    },
+    {
+     "name": "walk",
+     "seq": 9492
+    },
+    {
+     "name": "attack",
+     "seq": 12937
+    },
+    {
+     "name": "block",
+     "seq": 9489
+    },
+    {
+     "name": "death",
+     "seq": 12938
+    }
+   ]
+  },
+  {
+   "name": "death_spawn",
+   "label": "Death spawn",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    34565
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 9462
+    },
+    {
+     "name": "walk",
+     "seq": 9463
+    },
+    {
+     "name": "attack",
+     "seq": 12939
+    },
+    {
+     "name": "death",
+     "seq": 12940
+    }
+   ]
+  },
+  {
+   "name": "edimmu",
+   "label": "Edimmu",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139404
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12913
+    },
+    {
+     "name": "walk",
+     "seq": 12914
+    },
+    {
+     "name": "attack",
+     "seq": 12943
+    },
+    {
+     "name": "block",
+     "seq": 12941
+    },
+    {
+     "name": "death",
+     "seq": 12942
+    }
+   ]
+  },
+  {
+   "name": "soulgazer",
+   "label": "Soulgazer",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139405
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12223
+    },
+    {
+     "name": "walk",
+     "seq": 12224
+    },
+    {
+     "name": "attack",
+     "seq": 12313
+    },
+    {
+     "name": "block",
+     "seq": 12311
+    },
+    {
+     "name": "death",
+     "seq": 12314
+    }
+   ]
+  },
+  {
+   "name": "sliding_statue_(furnished)",
+   "label": "Sliding statue (Furnished)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    139421
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "follow-the-leader_statue_(furnished)",
+   "label": "Follow-the-leader statue (Furnished)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    108001
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12520
+    }
+   ]
+  },
+  {
+   "name": "monolith_(furnished)",
+   "label": "Monolith (Furnished)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    108006
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "stone_weapon_statue_(furnished)",
+   "label": "Stone weapon statue (Furnished)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    108020
+   ],
+   "recol": {},
+   "anims": []
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's Furnished floors: bosses, monsters, Slayer creatures and puzzle npcs",
+  "outfitSources": {
+   "rammernaut": [
+    "src/dg-furnished-rammernaut.png"
+   ],
+   "sagittare": [
+    "src/dg-furnished-sagittare.png"
+   ],
+   "lexicus_runewright": [
+    "src/dg-furnished-lexicus_runewright.png"
+   ],
+   "night-gazer_khighorahk": [
+    "src/dg-furnished-night-gazer_khighorahk.png"
+   ],
+   "edimmu": [
+    "src/dg-furnished-edimmu.png"
+   ]
+  }
+ }
+}

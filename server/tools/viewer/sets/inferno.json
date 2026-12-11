@@ -1,0 +1,555 @@
+{
+ "outfits": [
+  {
+   "name": "zuk",
+   "label": "TzKal-Zuk",
+   "models": [
+    72010
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11905
+    },
+    {
+     "name": "attack",
+     "seq": 11907
+    },
+    {
+     "name": "block",
+     "seq": 11906
+    },
+    {
+     "name": "rise",
+     "seq": 11904
+    },
+    {
+     "name": "death",
+     "seq": 11903
+    }
+   ],
+   "view": {
+    "dist": 2019,
+    "pitch": 10,
+    "y": 209
+   }
+  },
+  {
+   "name": "glyph",
+   "label": "Ancestral Glyph",
+   "models": [
+    72011
+   ],
+   "anims": [
+    {
+     "name": "hover",
+     "seq": 11908
+    },
+    {
+     "name": "hit",
+     "seq": 11909
+    },
+    {
+     "name": "death",
+     "seq": 11910
+    }
+   ],
+   "view": {
+    "dist": 1470,
+    "pitch": 10,
+    "y": 147
+   }
+  },
+  {
+   "name": "jad",
+   "label": "JalTok-Jad",
+   "models": [
+    72009
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11930
+    },
+    {
+     "name": "walk",
+     "seq": 11929
+    },
+    {
+     "name": "magic",
+     "seq": 11933
+    },
+    {
+     "name": "ranged",
+     "seq": 11934
+    },
+    {
+     "name": "melee",
+     "seq": 11931
+    },
+    {
+     "name": "block",
+     "seq": 11932
+    },
+    {
+     "name": "death",
+     "seq": 11935
+    }
+   ],
+   "view": {
+    "dist": 1162,
+    "pitch": 10,
+    "y": 227
+   }
+  },
+  {
+   "name": "zek",
+   "label": "Jal-Zek",
+   "models": [
+    72008
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11950
+    },
+    {
+     "name": "walk",
+     "seq": 11949
+    },
+    {
+     "name": "magic",
+     "seq": 11951
+    },
+    {
+     "name": "melee",
+     "seq": 11953
+    },
+    {
+     "name": "resurrect",
+     "seq": 11952
+    },
+    {
+     "name": "death",
+     "seq": 11954
+    }
+   ],
+   "view": {
+    "dist": 745,
+    "pitch": 10,
+    "y": 202
+   }
+  },
+  {
+   "name": "xil",
+   "label": "Jal-Xil",
+   "models": [
+    72007
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11943
+    },
+    {
+     "name": "walk",
+     "seq": 11944
+    },
+    {
+     "name": "ranged",
+     "seq": 11946
+    },
+    {
+     "name": "melee",
+     "seq": 11945
+    },
+    {
+     "name": "block",
+     "seq": 11948
+    },
+    {
+     "name": "death",
+     "seq": 11947
+    }
+   ],
+   "view": {
+    "dist": 867,
+    "pitch": 10,
+    "y": 289
+   }
+  },
+  {
+   "name": "imkot",
+   "label": "Jal-ImKot",
+   "models": [
+    72006
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11936
+    },
+    {
+     "name": "walk",
+     "seq": 11937
+    },
+    {
+     "name": "attack",
+     "seq": 11938
+    },
+    {
+     "name": "dig",
+     "seq": 11941
+    },
+    {
+     "name": "surface",
+     "seq": 11942
+    },
+    {
+     "name": "block",
+     "seq": 11939
+    },
+    {
+     "name": "death",
+     "seq": 11940
+    }
+   ],
+   "view": {
+    "dist": 988,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "ak",
+   "label": "Jal-Ak",
+   "models": [
+    72002
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11927
+    },
+    {
+     "name": "walk",
+     "seq": 11928
+    },
+    {
+     "name": "magic",
+     "seq": 11922
+    },
+    {
+     "name": "ranged",
+     "seq": 11924
+    },
+    {
+     "name": "melee",
+     "seq": 11923
+    },
+    {
+     "name": "block",
+     "seq": 11926
+    },
+    {
+     "name": "death",
+     "seq": 11925
+    }
+   ],
+   "view": {
+    "dist": 574,
+    "pitch": 10,
+    "y": 112
+   }
+  },
+  {
+   "name": "akrek-mej",
+   "label": "Jal-AkRek-Mej",
+   "models": [
+    72003
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11927
+    },
+    {
+     "name": "walk",
+     "seq": 11928
+    },
+    {
+     "name": "attack",
+     "seq": 11922
+    },
+    {
+     "name": "death",
+     "seq": 11925
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "akrek-xil",
+   "label": "Jal-AkRek-Xil",
+   "models": [
+    72004
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11927
+    },
+    {
+     "name": "walk",
+     "seq": 11928
+    },
+    {
+     "name": "attack",
+     "seq": 11924
+    },
+    {
+     "name": "death",
+     "seq": 11925
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "akrek-ket",
+   "label": "Jal-AkRek-Ket",
+   "models": [
+    72005
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11927
+    },
+    {
+     "name": "walk",
+     "seq": 11928
+    },
+    {
+     "name": "attack",
+     "seq": 11923
+    },
+    {
+     "name": "death",
+     "seq": 11925
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "mejrah",
+   "label": "Jal-MejRah",
+   "models": [
+    72001
+   ],
+   "anims": [
+    {
+     "name": "fly",
+     "seq": 11918
+    },
+    {
+     "name": "attack",
+     "seq": 11919
+    },
+    {
+     "name": "block",
+     "seq": 11920
+    },
+    {
+     "name": "death",
+     "seq": 11921
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 106
+   }
+  },
+  {
+   "name": "nib",
+   "label": "Jal-Nib",
+   "models": [
+    72000
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11914
+    },
+    {
+     "name": "walk",
+     "seq": 11913
+    },
+    {
+     "name": "attack",
+     "seq": 11915
+    },
+    {
+     "name": "block",
+     "seq": 11916
+    },
+    {
+     "name": "death",
+     "seq": 11917
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "mejjak",
+   "label": "Jal-MejJak",
+   "models": [
+    72012
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11959
+    },
+    {
+     "name": "heal",
+     "seq": 11958
+    },
+    {
+     "name": "lava",
+     "seq": 11960
+    }
+   ],
+   "view": {
+    "dist": 700,
+    "pitch": 10,
+    "y": 200
+   }
+  },
+  {
+   "name": "pet",
+   "label": "Jal-nib-rek (the pet)",
+   "models": [
+    72000
+   ],
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11914
+    },
+    {
+     "name": "walk",
+     "seq": 11913
+    }
+   ],
+   "view": {
+    "dist": 400,
+    "pitch": 10,
+    "y": 40
+   }
+  },
+  {
+   "name": "cape",
+   "label": "Infernal cape, worn",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16600
+   ],
+   "bas": 1,
+   "anims": [],
+   "view": {
+    "dist": 380,
+    "pitch": 8,
+    "y": 110,
+    "yaw": 180
+   }
+  }
+ ],
+ "items": [
+  16600,
+  16601
+ ],
+ "iconCull": 1,
+ "extra": {
+  "title": "The Inferno in 3D",
+  "outfitSources": {
+   "zuk": [
+    "src/TzKal-Zuk.png"
+   ],
+   "glyph": [
+    "src/Ancestral_Glyph.png"
+   ],
+   "jad": [
+    "src/JalTok-Jad.png"
+   ],
+   "zek": [
+    "src/Jal-Zek.png"
+   ],
+   "xil": [
+    "src/Jal-Xil.png"
+   ],
+   "imkot": [
+    "src/Jal-ImKot.png"
+   ],
+   "ak": [
+    "src/Jal-Ak.png"
+   ],
+   "akrek-mej": [
+    "src/Jal-AkRek-Mej.png"
+   ],
+   "akrek-xil": [
+    "src/Jal-AkRek-Xil.png"
+   ],
+   "akrek-ket": [
+    "src/Jal-AkRek-Ket.png"
+   ],
+   "mejrah": [
+    "src/Jal-MejRah.png"
+   ],
+   "nib": [
+    "src/Jal-Nib.png"
+   ],
+   "mejjak": [
+    "src/Jal-MejJak.png"
+   ],
+   "pet": [
+    "src/Jal-Nib-Rek_(follower).png"
+   ],
+   "cape": [
+    "src/Infernal_cape_equipped_male.png"
+   ]
+  },
+  "sources": {
+   "16600": {
+    "inv": "src/Infernal_cape_icon.png"
+   },
+   "16601": {
+    "inv": "src/Jal-Nib-Rek_icon.png"
+   }
+  }
+ }
+}

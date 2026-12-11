@@ -1,0 +1,23 @@
+# The 3D viewer (server/README.md, The 3D viewer): `just viewer <recipe>` from the repository's root
+set positional-arguments
+set no-exit-message
+url := "http://" + `cd ../../.. && uv run -q --script deploy/config.py get address 2>/dev/null || echo 127.0.0.1` + ":" + `cd ../../.. && uv run -q --script deploy/config.py get viewer_port 2>/dev/null || echo 7820`
+
+[private]
+default:
+    @echo "The 3D viewer (server/tools/viewer): the sets under sets/ and the review queue on config.yaml's viewer service."
+    @echo "From the repository root: just viewer <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the review queue with the reviewer's marks: looks right, reported (the issue) or open
+reviews:
+    @python3 reviews.py list {{url}}
+
+# put a set, or one asset of it, up for review: `just viewer review kalphite-king/king-melee "the wings recoloured"`
+review what="" why="" *anim:
+    @[ -n "$2" ] || { echo "usage: just viewer review <set>[/<asset>] \"<why>\" [anim]   (just viewer review kalphite-king/king-melee \"the wings recoloured\")"; exit 2; }
+    @python3 reviews.py add "$@"
+
+# build the site from the sets into <out> here and serve it on <port> (its reports land in <out>/.data/data/reports)
+local out="/tmp/viewer-site" port="7820":
+    python3 build.py sets "$1" local && python3 serve.py "$1" "$1/.data" "$2"

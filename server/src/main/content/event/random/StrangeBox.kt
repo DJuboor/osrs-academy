@@ -1,0 +1,179 @@
+package content.event.random
+
+import content.event.random.RandomEventNPC
+import content.event.random.MazeInterface
+import content.event.random.kidnapPlayer
+import core.api.*
+import core.api.utils.WeightBasedTable
+import core.api.utils.WeightedItem
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
+import core.game.interaction.InterfaceListener
+import core.game.node.entity.Entity
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.system.timer.RSTimer
+import org.rs09.consts.Items
+import org.rs09.consts.NPCs
+
+/**
+ * The Mysterious Old Man's strange box (2004-2009). He hands it over ("It's all yours!") and leaves; opened, the box
+ * asks which shape holds which number, or which number is in which shape. Right: coins, an uncut gem, a half key or a
+ * cosmic talisman. Wrong: another box appears. Ignored, dropped or banked, it multiplies: a new box in a free slot,
+ * stacking only when the inventory is full. No room for the box: he takes the player to the maze instead.
+ */
+class StrangeBoxNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
+    override fun init() {
+        super.init()
+        face(player)
+        if (freeSlots(player) == 0 && !inInventory(player, Items.STRANGE_BOX_3062)) {
+            sendChat("Aha, you'll do ${player.username}!")
+            kidnapPlayer(this, player, MazeInterface.STARTING_POINTS.random()) { p, _ ->
+                MazeInterface.initMaze(p)
+                removeAttribute(p, MazeInterface.MAZE_ATTRIBUTE_CHESTS_OPEN)
+            }
+            return
+        }
+        animate(this, 858) // bow
+        sendChat("Greetings ${player.username}!")
+        runTask(this, 3) {
+            sendChat("Here you go ${player.username}, it's all yours!")
+            StrangeBox.give(player)
+            sendMessage(player, "The Mysterious Old Man has given you a strange box.")
+            runTask(this, 3) { terminate() }
+        }
+    }
+
+    override fun talkTo(npc: NPC) {
+        sendMessage(player, "He isn't interested in talking to you.")
+    }
+}
+
+object StrangeBox {
+    const val IFACE = 190
+    private const val QUESTION = 7
+    private val BUTTONS = intArrayOf(8, 9, 10)
+    private val ANSWERS = intArrayOf(11, 12, 13)
+    private const val CLOSE = 14
+    /** The six spinning-box models (components 1-6); one is shown per puzzle. */
+    private val MODEL_COMPONENTS = intArrayOf(1, 2, 3, 4, 5, 6)
+    private const val ATTR = "strangebox:puzzle"
+
+    /**
+     * Faces of each box model: shape to number. The cache gives the box six models but not what is drawn on them;
+     * this table is the 2009 description (three shapes, each holding a number) laid on each model, unverified by eye.
+     */
+    private val FACES = arrayOf(
+        linkedMapOf("Circle" to 1, "Square" to 2, "Triangle" to 3),
+        linkedMapOf("Circle" to 4, "Square" to 5, "Triangle" to 6),
+        linkedMapOf("Circle" to 7, "Square" to 8, "Triangle" to 9),
+        linkedMapOf("Star" to 1, "Pentagon" to 5, "Triangle" to 3),
+        linkedMapOf("Star" to 2, "Pentagon" to 4, "Circle" to 6),
+        linkedMapOf("Star" to 7, "Pentagon" to 9, "Square" to 8)
+    )
+
+    val LOOT: WeightBasedTable = WeightBasedTable.create(
+        WeightedItem(Items.COINS_995, 20, 20, 1.1),
+        WeightedItem(Items.COINS_995, 40, 40, 1.1),
+        WeightedItem(Items.COINS_995, 80, 80, 1.1),
+        WeightedItem(Items.COINS_995, 160, 160, 1.1),
+        WeightedItem(Items.COINS_995, 320, 320, 1.1),
+        WeightedItem(Items.COINS_995, 640, 640, 1.1),
+        WeightedItem(Items.UNCUT_SAPPHIRE_1623, 1, 1, 3.4),
+        WeightedItem(Items.UNCUT_EMERALD_1621, 1, 1, 1.7),
+        WeightedItem(Items.UNCUT_RUBY_1619, 1, 1, 0.86),
+        WeightedItem(Items.UNCUT_DIAMOND_1617, 1, 1, 0.22),
+        WeightedItem(Items.COSMIC_TALISMAN_1454, 1, 1, 0.43),
+        WeightedItem(Items.TOOTH_HALF_OF_A_KEY_985, 1, 1, 0.1),
+        WeightedItem(Items.LOOP_HALF_OF_A_KEY_987, 1, 1, 0.1)
+    )
+
+    /** A box goes into a free slot; only with no free slot does it stack onto one already held. */
+    fun give(player: Player) {
+        if (freeSlots(player) > 0) {
+            // set into the slot: Container.add stacks a stackable item onto one already held whatever slot is asked for
+            player.inventory.replace(core.game.node.item.Item(Items.STRANGE_BOX_3062, 1), player.inventory.freeSlot())
+        } else if (inInventory(player, Items.STRANGE_BOX_3062)) {
+            val slot = player.inventory.getSlot(core.game.node.item.Item(Items.STRANGE_BOX_3062))
+            val held = player.inventory.get(slot)
+            player.inventory.replace(core.game.node.item.Item(Items.STRANGE_BOX_3062, held.amount + 1), slot)
+        }
+    }
+
+    private class Puzzle(val model: Int, val askShape: Boolean, val target: String, val options: List<String>, val answer: Int)
+
+    private fun newPuzzle(): Puzzle {
+        val model = FACES.indices.random()
+        val faces = FACES[model].entries.toList()
+        val pick = faces.random()
+        val askShape = listOf(true, false).random()
+        val options = if (askShape) faces.map { it.key }.shuffled() else faces.map { it.value.toString() }.shuffled()
+        val right = if (askShape) pick.key else pick.value.toString()
+        val target = if (askShape) "Which shape has the number ${pick.value}?" else "Which number is in the ${pick.key.lowercase()}?"
+        return Puzzle(model, askShape, target, options, options.indexOf(right))
+    }
+
+    fun open(player: Player) {
+        val puzzle = newPuzzle()
+        setAttribute(player, ATTR, puzzle)
+        openInterface(player, IFACE)
+        for ((i, c) in MODEL_COMPONENTS.withIndex()) setComponentVisibility(player, IFACE, c, i != puzzle.model)
+        setInterfaceText(player, puzzle.target, IFACE, QUESTION)
+        for ((i, c) in ANSWERS.withIndex()) setInterfaceText(player, puzzle.options[i], IFACE, c)
+    }
+
+    fun answer(player: Player, button: Int) {
+        val puzzle = getAttribute<Puzzle?>(player, ATTR, null) ?: return
+        removeAttribute(player, ATTR)
+        closeInterface(player)
+        if (!removeItem(player, Items.STRANGE_BOX_3062)) return
+        if (button == puzzle.answer) {
+            val prize = LOOT.roll(player).firstOrNull()
+            if (prize != null) {
+                addItemOrDrop(player, prize.id, prize.amount)
+                sendItemDialogue(player, prize.id, "Correct! The box disappears, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")
+            }
+        } else {
+            sendMessage(player, "Wrong! The box rattles, and another strange box appears.")
+            give(player)
+            give(player)
+        }
+    }
+
+    fun buttons() = BUTTONS
+    fun closeButton() = CLOSE
+}
+
+class StrangeBoxListeners : InteractionListener, InterfaceListener {
+    override fun defineListeners() {
+        on(Items.STRANGE_BOX_3062, IntType.ITEM, "open") { player, _ ->
+            StrangeBox.open(player)
+            return@on true
+        }
+        on(Items.STRANGE_BOX_3062, IntType.ITEM, "drop") { player, _ ->
+            sendMessage(player, "The box slips out of your hands, and another one appears in your pack!")
+            StrangeBox.give(player)
+            return@on true
+        }
+    }
+
+    override fun defineInterfaceListeners() {
+        on(StrangeBox.IFACE) { player, _, _, buttonID, _, _ ->
+            val i = StrangeBox.buttons().indexOf(buttonID)
+            if (i >= 0) StrangeBox.answer(player, i)
+            else if (buttonID == StrangeBox.closeButton()) closeInterface(player)
+            return@on true
+        }
+    }
+}
+
+/** Ignored boxes multiply: every five minutes a player holding one gets another. */
+class StrangeBoxTimer : RSTimer(500, "strangebox", isSoft = true, isAuto = true) {
+    override fun run(entity: Entity): Boolean {
+        if (entity is Player && inInventory(entity, Items.STRANGE_BOX_3062)) {
+            StrangeBox.give(entity)
+            sendMessage(entity, "Your strange box hums, and another one appears.")
+        }
+        return true
+    }
+}

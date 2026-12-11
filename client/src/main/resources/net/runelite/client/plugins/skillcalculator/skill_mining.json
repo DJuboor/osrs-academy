@@ -1,0 +1,122 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  },
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Clay",
+   "level": 1,
+   "xp": 5.0,
+   "icon": 434
+  },
+  {
+   "name": "Rune essence",
+   "level": 1,
+   "xp": 5.0,
+   "icon": 1436
+  },
+  {
+   "name": "Copper ore",
+   "level": 1,
+   "xp": 17.5,
+   "icon": 436
+  },
+  {
+   "name": "Tin ore",
+   "level": 1,
+   "xp": 17.5,
+   "icon": 438
+  },
+  {
+   "name": "Blurite ore",
+   "level": 10,
+   "xp": 17.5,
+   "icon": 668
+  },
+  {
+   "name": "Limestone",
+   "level": 10,
+   "xp": 26.5,
+   "icon": 3211
+  },
+  {
+   "name": "Iron ore",
+   "level": 15,
+   "xp": 35.0,
+   "icon": 440
+  },
+  {
+   "name": "Silver ore",
+   "level": 20,
+   "xp": 40.0,
+   "icon": 442
+  },
+  {
+   "name": "Coal",
+   "level": 30,
+   "xp": 50.0,
+   "icon": 453
+  },
+  {
+   "name": "Sandstone (1kg)",
+   "level": 35,
+   "xp": 30.0,
+   "icon": 6971
+  },
+  {
+   "name": "Gold ore",
+   "level": 40,
+   "xp": 65.0,
+   "icon": 444
+  },
+  {
+   "name": "Uncut opal",
+   "level": 40,
+   "xp": 65.0,
+   "icon": 1625
+  },
+  {
+   "name": "Granite (500g)",
+   "level": 45,
+   "xp": 50.0,
+   "icon": 6979
+  },
+  {
+   "name": "Rubium",
+   "level": 46,
+   "xp": 17.5,
+   "icon": 12630
+  },
+  {
+   "name": "Mithril ore",
+   "level": 55,
+   "xp": 80.0,
+   "icon": 447
+  },
+  {
+   "name": "Adamantite ore",
+   "level": 70,
+   "xp": 95.0,
+   "icon": 449
+  },
+  {
+   "name": "Runite ore",
+   "level": 85,
+   "xp": 125.0,
+   "icon": 451
+  }
+ ]
+}

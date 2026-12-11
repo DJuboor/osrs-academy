@@ -1,0 +1,246 @@
+{{Academy note|Every teleport this world implements, from its code: spells, jewellery, tablets and a few items and people, each with its requirement, cost and landing tile. Ships, gliders, spirit trees, canoes, fairy rings, carpets, carts and shortcuts are on [[Transportation]]. Experience figures are base values; this world multiplies them by {{World|xp_multiplier}}.}}
+'''Teleportation''' moves you across the world in a few seconds. This page lists every teleport the engine has. Walking, sailing and the other ways to travel are on [[Transportation]].
+
+== Rules for every teleport ==
+* '''Wilderness''': no teleport works above Wilderness level 20, except the [[Amulet of glory]] and [[Ring of slaying]], which work up to level 30.
+* '''Teleblock''' stops every teleport, including home teleports.
+* Some places (minigames, cutscenes) forbid teleporting.
+* '''Quests''': a teleport that names a quest needs it finished. Every quest of 2009 is in this world, and on Express every one is done as you leave Tutorial Island.
+
+== Home teleports ==
+Free, no runes, no level. The cast takes 18 ticks of animation and is interrupted if you move or act. The standard home teleport works only after the tutorial.
+{| class="wikitable"
+! Spellbook !! Lands at
+|-
+| Standard || Lumbridge, 3222, 3218, 0 (the world's home location)
+|-
+| Ancient Magicks || Edgeville, 3087, 3495, 0
+|-
+| Lunar || Lunar Isle, 2100, 3914, 0
+|}
+
+== Standard spellbook ==
+{| class="wikitable"
+! Spell !! Magic !! Runes !! Lands at !! Base XP !! Also needs
+|-
+| [[Varrock Teleport]] || 25 || 1 fire, 3 air, 1 law || Varrock square, 3213, 3424, 0 (or the Grand Exchange, 3165, 3472, 0) || 35 || To land at the Grand Exchange, choose it with Rat Burgiss after the Varrock diary
+|-
+| [[Lumbridge Teleport]] || 31 || 1 earth, 3 air, 1 law || 3221, 3219, 0 || 41 ||
+|-
+| [[Falador Teleport]] || 37 || 1 water, 3 air, 1 law || 2965, 3378, 0 || 47 ||
+|-
+| [[Teleport to House]] || 40 || 1 law, 1 air, 1 earth || your house || 30 || a house
+|-
+| [[Camelot Teleport]] || 45 || 5 air, 1 law || 2758, 3478, 0 (or Seers' Village, 2725, 3485, 0) || 55.5 || Lands in Seers' Village if you have the Seers' Village hard diary and wear the Seers' headband
+|-
+| [[Ardougne Teleport]] || 51 || 2 water, 2 law || 2662, 3307, 0 || 61 || learnt by reading the magic scroll from [[Plague City]]
+|-
+| [[Watchtower Teleport]] || 58 || 2 earth, 2 law || 2549, 3112, 0 || 68 || needs [[Watchtower]]
+|-
+| [[Trollheim Teleport]] || 61 || 2 fire, 2 law || 2891, 3678, 0 || 68 || [[Eadgar's Ruse]]
+|-
+| [[Ape Atoll Teleport]] || 64 || 2 fire, 2 water, 2 law, 1 banana || 2795, 2798, 1 || 74 || needs [[Monkey Madness]]
+|}
+
+=== Teleport Other ===
+These send another player, who must accept, to the destination.
+{| class="wikitable"
+! Spell !! Magic !! Runes !! Sends them to !! Base XP
+|-
+| [[Teleother Lumbridge]] || 74 || 1 soul, 1 law, 1 earth || 3222, 3217, 0 || 84
+|-
+| [[Teleother Falador]] || 82 || 1 soul, 1 law, 1 water || 2965, 3378, 0 || 92
+|-
+| [[Teleother Camelot]] || 90 || 2 soul, 1 law || 2758, 3478, 0 || 100
+|}
+
+== Ancient Magicks ==
+Praying at the Ancient altar switches to the Ancient spellbook once you have finished [[Desert Treasure]] (implemented here).
+{| class="wikitable"
+! Spell !! Magic !! Runes !! Lands at !! Base XP
+|-
+| [[Paddewwa Teleport]] || 54 || 2 law, 1 fire, 1 air || Edgeville Dungeon, 3098, 9882, 0 || 64
+|-
+| [[Senntisten Teleport]] || 60 || 1 soul, 2 law || Digsite, 3320, 3338, 0 || 70
+|-
+| [[Kharyrll Teleport]] || 66 || 2 law, 1 blood || Canifis, 3493, 3472, 0 || 76
+|-
+| [[Lassar Teleport]] || 72 || 2 law, 4 water || Ice Mountain, 3003, 3470, 0 || 82
+|-
+| [[Dareeyak Teleport]] || 78 || 2 law, 3 fire, 2 air || Wilderness, 2966, 3696, 0 || 88
+|-
+| [[Carrallangar Teleport]] || 84 || 2 soul, 2 law || Wilderness, 3217, 3676, 0 || 82
+|-
+| [[Annakarl Teleport]] || 90 || 2 blood, 2 law || Wilderness, 3287, 3883, 0 || 100
+|-
+| [[Ghorrock Teleport]] || 96 || 2 law, 8 water || Wilderness, 2972, 3873, 0 || 106
+|-
+| Barrows Teleport || 83 || 1 blood, 2 law, 2 soul || [[Barrows]], north of the mounds, 3565, 3316, 0 || 90
+|}
+Barrows Teleport is OSRS's spell, placed in the Ancient grid after Miasmic Barrage.
+
+== Lunar spellbook ==
+Praying at the Lunar altar on Lunar Isle (2157, 3863, 0) switches to the Lunar spellbook. It asks for [[Lunar Diplomacy]]. Lokar Searunner's boat from Rellekka to Pirates' Cove (on [[Transportation]]) asks for the same; how to cross on to Lunar Isle was not checked. Group versions teleport you and nearby players who accept.
+{| class="wikitable"
+! Spell !! Magic !! Runes !! Lands at !! Base XP
+|-
+| Moonclan Teleport || 69 || 2 astral, 1 law, 2 earth || 2111, 3916, 0 || 66
+|-
+| Tele Group Moonclan || 70 || 2 astral, 1 law, 4 earth || 2111, 3916, 0 || 67
+|-
+| Ourania Teleport || 71 || 2 astral, 1 law, 6 earth || 2469, 3247, 0 || 69
+|-
+| Waterbirth Teleport || 72 || 2 astral, 1 law, 1 water || 2527, 3739, 0 || 71
+|-
+| Tele Group Waterbirth || 73 || 2 astral, 1 law, 5 water || 2527, 3739, 0 || 72
+|-
+| Barbarian Teleport || 75 || 2 astral, 2 law, 3 fire || 2544, 3572, 0 || 76
+|-
+| Tele Group Barbarian || 77 || 2 astral, 2 law, 6 fire || 2544, 3572, 0 || 77
+|-
+| Khazard Teleport || 78 || 2 astral, 2 law, 4 water || 2656, 3157, 0 || 80
+|-
+| Tele Group Khazard || 79 || 2 astral, 2 law, 8 water || 2656, 3157, 0 || 81
+|-
+| Fishing Guild Teleport || 85 || 3 astral, 3 law, 10 water || 2611, 3393, 0 || 89
+|-
+| Tele Group Fishing Guild || 86 || 3 astral, 3 law, 14 water || 2611, 3393, 0 || 90
+|-
+| Catherby Teleport || 87 || 3 astral, 3 law, 10 water || 2804, 3433, 0 || 92
+|-
+| Tele Group Catherby || 88 || 3 astral, 3 law, 15 water || 2804, 3433, 0 || 93
+|-
+| Ice Plateau Teleport || 89 || 3 astral, 3 law, 8 water || 2972, 3873, 0 || 96
+|-
+| Tele Group Ice Plateau || 90 || 3 astral, 3 law, 16 water || 2972, 3873, 0 || 99
+|}
+
+== Teleport jewellery ==
+In the backpack, teleport jewellery shows '''Wear''', '''Rub''' and '''Use'''; Rub opens the list of destinations. Worn, it shows no Operate: each destination is its own right-click option on the Worn Equipment tab (a glory lists Edgeville, Karamja, Draynor Village, Al Kharid), and clicking one teleports straight there. The ring of slaying also has a '''Teleport >''' sub-menu and Check in the backpack. An uncharged glory, bracelet or necklace lists no destinations. Each use spends a charge. Items marked "crumbles" vanish after the last charge; the others are left uncharged, and the fountain in the Heroes' Guild recharges them.
+{| class="wikitable"
+! Item !! Charges !! Destinations
+|-
+| [[Amulet of glory]] (also the trimmed glory) || 4, left uncharged || Edgeville 3087, 3495, 0; Karamja 2919, 3175, 0; Draynor Village 3104, 3249, 0; Al Kharid 3292, 3175, 0
+|-
+| [[Games necklace]] || 8, crumbles || Burthorpe Games Room 2899, 3563, 0; Barbarian Outpost 2520, 3571, 0; Clan Wars 3266, 3686, 0; Wilderness Volcano 3179, 3685, 0; Corporeal Beast 2885, 4372, 2; Stealing Creation (the Mystic's Camp) 3134, 3633, 0
+|-
+| [[Ring of duelling]] || 8, crumbles || Duel Arena 3314, 3235, 0; Castle Wars 2442, 3089, 0; Fist of Guthix 1693, 5600, 0
+|-
+| [[Combat bracelet]] || 4, left uncharged || Champions' Guild 3191, 3365, 0; Monastery 3052, 3472, 0; Ranging Guild 2657, 3439, 0; Warriors' Guild 2878, 3546, 0
+|-
+| [[Skills necklace]] || 4, left uncharged || Fishing Guild 2611, 3392, 0; Mining Guild 3016, 3338, 0; Crafting Guild 2933, 3290, 0; Cooking Guild 3143, 3442, 0
+|-
+| [[Digsite pendant]] || 5, crumbles || Digsite 3342, 3445, 0
+|-
+| [[Ring of slaying]] || 8, then reverts to an enchanted gem || Sumona in Pollnivneach 3361, 2994, 0; Slayer Tower 3428, 3535, 0; Rellekka Slayer Caves 2792, 3615, 0; Tarn's Lair 3187, 4601, 0 (needs [[Haunted Mine]])
+|}
+
+== Capes ==
+Cape teleports are ordinary teleports with no charges and no daily limit; they work from the backpack or worn.
+{| class="wikitable"
+! Cape !! Destinations
+|-
+| [[Attack cape]] || Cyclopes (the Warriors' Guild top floor, outside the cyclopes' door)
+|-
+| [[Strength cape]] || Warriors' Guild
+|-
+| [[Magic cape]] || Mage Training Arena; Wizards' Tower
+|-
+| [[Cooking cape]] || Cooking Guild
+|-
+| [[Fletching cape]] || Seers' Village
+|-
+| [[Fishing cape]] || Fishing Guild; Otto's Grotto
+|-
+| [[Crafting cape]] || Crafting Guild (beside its bank chest)
+|-
+| [[Mining cape]] || Mining Guild
+|-
+| [[Agility cape]] || Gnome Course; Brimhaven Arena
+|-
+| [[Thieving cape]] || Ardougne Market; Rogues' Den
+|-
+| [[Slayer cape]] || the ring of slaying's four places (no charges)
+|-
+| [[Farming cape]] || Catherby patches
+|-
+| [[Runecrafting cape]] || Mage of Zamorak (level 5 Wilderness); Wizards' Tower
+|-
+| [[Hunter cape]] || Carnivorous chinchompas (Feldip Hills)
+|-
+| [[Construction cape]] || Home (into your house); outside the Rimmington, Taverley, Pollnivneach, Rellekka, Brimhaven and Yanille house portals
+|-
+| [[Quest point cape]] || Teleport: just south of the [[Legends' Guild]] gates
+|-
+| [[Max cape]] || one Teleport > menu by category: Home & POH (Home and the six portals), Guilds (Warriors', Fishing, Crafting, Mining), Skilling areas (Otto's Grotto, Catherby patches, Carnivorous chinchompas), Misc (Wizards' Tower)
+|}
+A cape with one teleport lists it as its own option, named for the place; two or more sit in a Teleport > sub-menu. Slayer helmets and skillcape hoods holding one have Task master (the master who gave your task, on a 10-minute cooldown, none with an eternal gem set) and, with a ring of slaying in the helmet, the ring's three other places; see [[Slayer helmet (ring)]]. Full details per cape: [[Skillcape]], [[Max cape]].
+
+== Teleport tablets ==
+Break a tablet to teleport; it is used up. No Magic level is needed to break one. The city tablets are made at a lectern in a player-owned house from soft clay and the spell's runes, with the spell's Magic level; the lectern needed is in the last column.
+{| class="wikitable"
+! Tablet !! Lands at !! Needs to break !! Made at
+|-
+| Varrock teleport || 3212, 3423, 0 || || oak lectern or better
+|-
+| Lumbridge teleport || 3222, 3218, 0 || || eagle lectern or better
+|-
+| Falador teleport || 2966, 3380, 0 || || eagle lectern or better
+|-
+| Camelot teleport || 2757, 3477, 0 || || teak eagle lectern or better
+|-
+| Ardougne teleport || 2662, 3307, 0 || Ardougne Teleport learnt ([[Plague City]]'s scroll) || teak eagle lectern or better
+|-
+| Watchtower teleport || 2548, 3114, 0 || || mahogany eagle lectern
+|-
+| Teleport to house || your house || || mahogany eagle lectern
+|}
+
+=== Runecrafting tablets ===
+Each altar tablet needs [[Rune Mysteries]] and whatever entering that altar's ruins needs: the Astral tablet asks for [[Lunar Diplomacy]], the Death and Blood tablets for [[Mourning's End Part II]] and [[Legacy of Seergaze]], and the Law tablet for no weapons or armour (as on Entrana). Where to get these tablets was not checked.
+{| class="wikitable"
+! Tablet !! Lands at
+|-
+| Runecrafting Guild || 1696, 5460, 2
+|-
+| Air altar || 2978, 3296, 0
+|-
+| Mind altar || 2979, 3510, 0
+|-
+| Water altar || 3182, 3162, 0
+|-
+| Earth altar || 3304, 3472, 0
+|-
+| Fire altar || 3311, 3252, 0
+|-
+| Body altar || 3055, 3443, 0
+|-
+| Cosmic altar || 2411, 4380, 0
+|-
+| Chaos altar || 3058, 3593, 0
+|-
+| Nature altar || 2868, 3013, 0
+|-
+| Law altar || 2857, 3378, 0
+|-
+| Death altar || 1863, 4639, 0
+|-
+| Blood altar || 3559, 9778, 0
+|-
+| Astral altar || 2156, 3862, 0
+|}
+
+== Other teleports ==
+{| class="wikitable"
+! Teleport !! Lands at !! Needs
+|-
+| [[Teleport crystal]] (activate) || Lletya, 2329, 3172, 0 || needs [[Mourning's End Part I]]
+|-
+| [[Ectophial]] (empty) || Ectofuntus, 3658, 3517, 0 || [[Ghosts Ahoy]] (Velorina gives it at the end)
+|-
+| [[Ring of the Star Sprite]] || next to the current shooting star, once a day || see [[Shooting Star]]
+|-
+| Rune essence mine (talk to [[Aubury]] in Varrock, [[Sedridor]] under the Wizards' Tower, [[Distentor]] in the Wizards' Guild or [[Cromperty]] in East Ardougne) || the essence mine || [[Rune Mysteries]]
+|}
+
+[[Category:Academy pages]] [[Category:Guides]]

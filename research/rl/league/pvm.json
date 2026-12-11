@@ -1,0 +1,214 @@
+{
+ "track": "pvm",
+ "order": 2,
+ "name": "PvM",
+ "icon": "ui/216",
+ "group": "boss",
+ "x": "boss samples",
+ "headline": {
+  "key": "score",
+  "name": "normalised kills an hour, each hour capped at 2.0 (1.00: the reference rate on every boss)",
+  "unit": "of reference",
+  "better": "higher",
+  "digits": 2
+ },
+ "guardrail": {
+  "key": "deaths",
+  "name": "deaths an hour",
+  "unit": "deaths/h",
+  "better": "lower",
+  "digits": 1
+ },
+ "secondary": [
+  {
+   "key": "net_gp",
+   "name": "net coins an hour",
+   "unit": "coins/h",
+   "better": "higher",
+   "digits": 0
+  },
+  {
+   "key": "net_eq",
+   "name": "net kills-equivalent an hour",
+   "unit": "kills-eq/h",
+   "better": "higher",
+   "digits": 1
+  },
+  {
+   "key": "uncapped",
+   "name": "normalised kills an hour, uncapped",
+   "unit": "of reference",
+   "better": "higher",
+   "digits": 2
+  }
+ ],
+ "verdict": {
+  "key": "score",
+  "bar": 0.05
+ },
+ "reference_kind": "champion",
+ "lineage": [
+  [
+   "boss-pvm-1",
+   1504
+  ],
+  [
+   "boss-trip-1",
+   1060
+  ],
+  [
+   "boss-trip-2",
+   2684
+  ],
+  [
+   "boss-seat-1",
+   300
+  ],
+  [
+   "boss-seat-2",
+   300
+  ],
+  [
+   "boss-seat-2-react-s2",
+   300
+  ],
+  [
+   "pvm-seat-ego-2-s1",
+   1912
+  ]
+ ],
+ "scalar": "pvm_norm",
+ "about": "normalised kills an hour from a bank start: each hour's kills an hour over its boss's frozen reference rate (`reference`), the mean over the eval set with every boss, the four drawn accounts and the owner's own kit (that bank's for each boss) weighing alike, so 1.00 reads as the reference's rate on every boss; an episode a boss_seat_hour hour at one of its ten bosses, each action a tick late as a real-time seat's. Deaths an hour stands beside it as the guardrail, net kills-equivalent and net coins an hour as secondary columns. Why: kills of different bosses are not comparable raw, and net kills-equivalent an hour (kills less each death's lost coins in kills of the boss's mean drop) lets one cheap-drop boss swamp the mean (the champion's Chaos Elemental cells at -250 to -330). Promotion: a CI-separated gain on this score by the league's paired bootstrap. A changed reference is a new eval version, never a silent rescale. Each hour's normalised rate counts at most 2.0 (rs_rl.league.CAP): a boss whose reference is the floor swamped the uncapped mean (pvm-seat-ego-2-s1 at the Dagannoth Kings, reference 1.0: 15.3, 2.654 overall); the uncapped mean stands beside it as a secondary column, and a score kept without the cap is scored again from its hours.",
+ "reference": {
+  "version": 1,
+  "date": "2026-11-28",
+  "source": "the 11-27 champion boss-seat-2-react-s2 u300's kills an hour by boss on this eval set (rl-runs/league-pvm-boss-seat-2-react-s2-u00300, 3,200 hours)",
+  "floor": 1.0,
+  "rule": "the champion's rate where at least a kill an hour; under it (0 cannot be divided, and a fraction of a kill would let one boss swamp the mean) the best rate any scored ten-boss entrant has there, never under the floor (rs_rl.league.references)",
+  "bosses": {
+   "chaos": {
+    "kills_h": 5.384,
+    "from": "champion"
+   },
+   "corp": {
+    "kills_h": 1.0,
+    "from": "floor (champion 0.000, best entrant 0.000)"
+   },
+   "dks": {
+    "kills_h": 1.0,
+    "from": "floor (champion 0.211, best entrant 0.000)"
+   },
+   "graardor": {
+    "kills_h": 7.176,
+    "from": "champion"
+   },
+   "kbd": {
+    "kills_h": 23.894,
+    "from": "champion"
+   },
+   "kq": {
+    "kills_h": 9.502,
+    "from": "champion"
+   },
+   "kreearra": {
+    "kills_h": 3.162,
+    "from": "champion"
+   },
+   "kril": {
+    "kills_h": 3.909,
+    "from": "champion"
+   },
+   "mole": {
+    "kills_h": 10.353,
+    "from": "champion"
+   },
+   "zilyana": {
+    "kills_h": 1.0,
+    "from": "floor (champion 0.310, best entrant 0.000)"
+   }
+  }
+ },
+ "world": "41",
+ "eval": {
+  "launcher": "rl/league/pvm.sh",
+  "env": {
+   "JAR": "rl-pool/server-walk-45fbd628.jar",
+   "SEED": "11",
+   "AGENTS": "64",
+   "BOSSES": "graardor,zilyana,kreearra,kril,kq,dks,mole,chaos,kbd,corp",
+   "ACCOUNTS": "owner a02 a07 a13 a20",
+   "KITS": "kreearra,kbd",
+   "SPEED": "2",
+   "DELAY": "1"
+  }
+ },
+ "champion": {
+  "run": "pvm-walk-2-s1",
+  "ckpt": "/runs/pvm-walk-2-s1/checkpoints/u01912.pt",
+  "score": [
+   1.384,
+   1.363,
+   1.406
+  ],
+  "cells": {
+   "a02/chaos": 1.665,
+   "a02/corp": 0.0,
+   "a02/dks": 2.0,
+   "a02/graardor": 1.212,
+   "a02/kbd": 1.038,
+   "a02/kq": 1.997,
+   "a02/kreearra": 1.131,
+   "a02/kril": 1.477,
+   "a02/mole": 1.9,
+   "a02/zilyana": 1.711,
+   "a07/chaos": 1.633,
+   "a07/corp": 0.0,
+   "a07/dks": 2.0,
+   "a07/graardor": 1.222,
+   "a07/kbd": 1.039,
+   "a07/kq": 1.998,
+   "a07/kreearra": 1.257,
+   "a07/kril": 1.477,
+   "a07/mole": 1.879,
+   "a07/zilyana": 1.571,
+   "a13/chaos": 1.637,
+   "a13/corp": 0.0,
+   "a13/dks": 2.0,
+   "a13/graardor": 1.099,
+   "a13/kbd": 0.974,
+   "a13/kq": 1.99,
+   "a13/kreearra": 0.947,
+   "a13/kril": 1.333,
+   "a13/mole": 1.871,
+   "a13/zilyana": 1.48,
+   "a20/chaos": 1.619,
+   "a20/corp": 0.0,
+   "a20/dks": 2.0,
+   "a20/graardor": 0.915,
+   "a20/kbd": 0.967,
+   "a20/kq": 1.979,
+   "a20/kreearra": 1.063,
+   "a20/kril": 1.318,
+   "a20/mole": 1.13,
+   "a20/zilyana": 1.229,
+   "owner/chaos": 1.916,
+   "owner/corp": 0.0,
+   "owner/dks": 2.0,
+   "owner/graardor": 1.57,
+   "owner/kbd": 1.286,
+   "owner/kq": 1.994,
+   "owner/kreearra": 1.252,
+   "owner/kril": 1.553,
+   "owner/mole": 1.889,
+   "owner/zilyana": 1.997
+  },
+  "since": "2026-11-30",
+  "secondary": {
+   "deaths_h": 0.137,
+   "net_kills_eq_h": 4.87,
+   "net_coins_h": -101812,
+   "kills_h": 10.553,
+   "pvm_norm_uncapped": 2.39
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{{Academy note|The seeker sentinel room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''seeker sentinel''' room is one of the puzzle rooms of [[Dungeoneering]]. Only Abandoned floors (12 to 17 and 30 to 35) have it, in the place Frozen floors give the [[Icy pressure pad]].
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* The '''seeker sentinel''' stands in the middle and never moves. It turns a quarter turn clockwise every 3 ticks.
+* Four '''seeker spawns''' walk a square round it, each starting from a corner of its own. Each rests 6 ticks at every corner of the square, already turned toward the next.
+* A '''stone wall''' stands before each side of the room, with an alcove behind it. Nothing can see into an alcove.
+
+== Solving it ==
+Get from the alcove you came in by to the alcove of any of the room's other doors: "You reach the far door unseen, and hear a click. All the doors in the room are now unlocked." The sentinel and its spawns then vanish.
+# Wait in your alcove and watch the spawns round a lap: they stop at the corners.
+# A spawn sees whatever is ahead of it within 3 tiles. Keep behind it or level with it, or farther than 3 tiles off.
+# To get past a spawn in your way, ''Subdue'' it while both it and the sentinel face away from you: "You subdue the seeker spawn." It stands blind for 15 ticks, then wakes facing the way it faced.
+# Slip past and step behind the far stone wall.
+* The sentinel sees nobody by itself. Its gaze matters only when you subdue: if it or the spawn faces your side of the room at that moment, you are spotted.
+* One player reaching a far alcove solves the room for the whole party.
+
+== What can go wrong ==
+* A spawn that sees you calls "Intruder!" and the sentinel turns on you: "The seeker sentinel spots you!" You lose a tenth of your maximum life points and are put in one of the four alcoves, picked at random.
+* A ''Subdue'' tried from in front of the spawn or of the sentinel gets you spotted the same way.
+* You can be spotted any number of times: each costs another tenth.
+
+== Skills and experience ==
+None: the room asks no skill and gives no experience.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Sleeping guards]], [[Icy pressure pad]], [[Coloured bookcases]], [[Portal maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

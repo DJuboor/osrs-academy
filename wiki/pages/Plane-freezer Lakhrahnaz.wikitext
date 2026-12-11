@@ -1,0 +1,36 @@
+{{Academy note|Plane-freezer Lakhrahnaz is a boss of Dungeoneering, later content brought into this world: he reached RuneScape in April 2010, after this world's 2009 snapshot. His fight is the 2010-11 one; the numbers are this world's.}}
+'''Plane-freezer Lakhrahnaz''' is one of the six bosses of [[Daemonheim]]'s Frozen floors. He can guard any of floors 6 to 11 of [[Dungeoneering]], which are free floors. His room's floor is ice, and nobody walks on it: they slide.
+
+== Getting there ==
+* His room lies behind the '''boss door''', at the end of a floor. Floor 6, his first, asks Dungeoneering level 11.
+* A floor's boss is chosen when the floor is made, from those the floor may have. From floor 6 that is Lakhrahnaz, the [[Gluttonous behemoth]], [[Astea Frostweb]], [[Icy Bones]] or the [[Luminescent icefiend]], with [[To'Kash the Bloodchiller]] from floor 9.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+* Once his room is open, ask the Smuggler in the start room about the boss: "Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."
+
+== The fight ==
+* '''The ice''': while he lives, a step on his floor becomes a slide. You go on in the direction you stepped, in any of eight, until the room's edge, a pillar, Lakhrahnaz himself or a mat stops you. You cannot turn or stop on the way.
+* '''The mats''': the two tiles before each of the room's four doorways are not ice. A slide that reaches one ends there.
+* He swings in '''melee''' and with '''ranged'''. The matching protection prayer stops a swing whole.
+* Every 12 to 20 ticks he fights he uses a special. With a player beside him it is the shove or the volley, as likely each; with nobody beside him it is the volley.
+* '''Volley''': a ranged shot at every player in the room, each for up to his usual ranged hit. Protect from Missiles stops it whole.
+* '''Shove''': he strikes one player beside him for up to his usual melee hit, and sends them sliding straight away from him until something stops them, 6 tiles at most. Protect from Melee stops the damage, not the slide.
+* When he dies the floor can be walked on as any other.
+
+== Killing it ==
+* Plan each move as a slide: pick the direction whose line ends where you want to be. To come up beside him, slide at him; he stops you.
+* The mats stop a slide with nothing solid behind them: use them to change direction.
+* With melee, expect to be shoved away now and then and slide back in.
+* At range, Protect from Missiles covers both his ranged swings and the volley, leaving only his melee if he comes to you.
+
+== Drops ==
+* '''Gauntlets''' of his tier, every kill, where he died, for anyone in the party to take.
+* The tier follows his combat level, one tier for every 13 levels: Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite and Promethium, and Primal from level 143.
+* One kill in ten, the gauntlets are of any of the eleven tiers instead, each as likely.
+* By the ladder, one kill in four each: the floors' '''Mysterious chronicle''' and '''Stalker notes (part 1)''', for every party member who has not kept them.
+* A '''ladder''' rises in the far wall when he dies ("The boss is dead: a ladder out of the dungeon has appeared."). Climb it to end the floor.
+
+== See also ==
+* Frozen's other bosses: [[Gluttonous behemoth]], [[Astea Frostweb]], [[Icy Bones]], [[Luminescent icefiend]], [[To'Kash the Bloodchiller]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

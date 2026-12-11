@@ -1,0 +1,18 @@
+{{Academy note|A [[Ring of slaying]] made from an [[Eternal gem]] instead of an enchanted gem. Its teleports never use a charge, so it never crumbles.}}
+The '''slayer ring (eternal)''' is a ring of slaying whose gem is an [[Eternal gem]].
+
+== Making one ==
+Use a gold bar on a furnace with an eternal gem and a ring mould (carried or on your [[Toolbelt]]) and pick the slayer ring. It needs Crafting 75 and the '''Ring bling''' unlock from a Slayer master ([[Slayer rewards]]), as the ring of slaying does, and gives the same 15 Crafting XP. If you also carry an [[Enchanted gem]], the furnace makes an ordinary ring of slaying and leaves the eternal gem alone: bank the enchanted gem first. The eternal gem is used up.
+
+The eternal gem is a drop of [[Superior slayer monster]]s only.
+
+== Options ==
+* '''Check''' and '''Get new task''': as the [[Enchanted gem]]'s.
+* '''Teleport''' (worn, each place is its own option): Sumona in Pollnivneach, the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair (after [[Haunted Mine]]). No charge is used.
+
+It does not fit into a [[Slayer helmet]]: the [[Slayer helmet (ring)]] takes a ring of slaying.
+
+== Keeping it ==
+It can't be traded. It is always kept on death [[Death#Items always kept|outside player-versus-player]].
+
+[[Category:Academy pages]] [[Category:Slayer]]

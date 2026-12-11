@@ -1,0 +1,75 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game's tables list, on its own level curve (level 50 is {{XP at level|50}} xp, 99 is {{XP at level|99}}). A normal log is worth {{XP here|25}} xp here, so the early levels take a few logs each. Quest rewards are paid {{World|quest_xp_paid}}, not at that rate, so chopping is the whole skill. Numbers on this page are computed from the engine; places and walks are this world's map.}}
+'''Woodcutting''' is trained by chopping trees with an [[axe]] in your backpack, worn or on your [[toolbelt]]. Logs are banked, burned for [[Firemaking]], fletched into bows and arrows for [[Fletching]], or sold.
+
+== Fastest route ==
+The quickest tree at each level, from the engine's chance per swing<ref name="wc">From the engine's woodcutting code: a swing every 4 ticks lands a log with chance (low × (99 − level) / 98 + high × (level − 1) / 98 + 1) / 256, the tree's low and high rising with the axe, times the world's success dial; with the best axe your level allows. An hour counts swings until a backpack is full (27 logs on Express, the noted extras beside them; 28 on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank. On Normal a felled tree waits for its respawn, which these figures leave out.</ref>.
+{| class="wikitable"
+! Levels !! Tree (walk to the bank) !! Express: XP an hour !! Express: time !! Normal: XP an hour
+|-
+| 1–15 || [[Logs|Normal trees]] by the Grand Exchange (17 tiles) || 1,186,523 || under a minute || 13,309
+|-
+| 15–30 || [[Oak logs|Oaks]] in the Tree Gnome Stronghold or north of the Wizards' Guild (15 tiles) || 1,765,494 || under a minute || 17,334
+|-
+| 30–35 || [[Willow logs|Willows]] south of the Market (24 tiles) || 2,857,260 || under a minute || 28,940
+|-
+| 35–50 || [[Teak logs|Teaks]] west of Etceteria (17 tiles) || 4,034,180 || under a minute || 43,057; 62,695 at 60, 91,605 at 99
+|-
+| 50–99 || [[Mahogany logs|Mahogany]] west of Etceteria (12 tiles) || 5,010,649; 6,224,385 from 75 || 9 minutes || 47,518; teaks pay more on Normal
+|}
+For comparison at 99 on Express: yews 5,916,630 an hour, maples 4,533,582, magic trees 4,300,667.
+* '''Express: 1 to 99 in about 10 minutes.''' Teak and mahogany beat willows, maples and yews per hour at every level: their chance per swing is far higher than yews' and magic trees', and the Etceteria grove is a few steps from the bank. Etceteria is on Miscellania, reached by boat from Rellekka after [[The Fremennik Trials]] (done on Express).
+* '''Normal''': the same order holds by the chance per swing, but trees fall (a normal tree after every log, others one log in 8) and wait for their respawn; a grove with several teaks keeps you chopping.
+* '''For money''', yews ({{Price|bot buys|Yew logs}} each from the bots) and magic logs ({{Price|bot buys|Magic logs}}) fetch the most per log; see [[Money making guide]]. On Express the bots stop at {{World|ge_bot_hourly_cap}} coins of each an hour.
+* '''Cheapest''': only the axe; a [[rune axe]] at 41 and a dragon axe at 61 raise the chance per swing.
+
+== How woodcutting works here ==
+* '''One swing every 4 game ticks''' ({{World|duration|4}} on this world). A swing either gives a log or not; the chance rises with your level and your axe, and this world multiplies every skilling success chance by {{World|skill_success_multiplier}}.
+* '''Axes''' (Woodcutting level to use): bronze and iron 1, steel and black 6, mithril 21, adamant 31, rune 41, dragon 61. The game uses the best one you carry, counting the toolbelt.
+* '''Felling''': a normal or dead tree falls after every log; every other tree has a 1 in 8 chance to fall each log, so oaks, willows and up give several logs per tree. A felled tree grows back as its respawn says, or the next tick with "resources respawn at once" (this world: {{World|instant_resources}}).
+* '''A batch of logs''': every log you cut comes as {{World|batch}}: one in your backpack, the rest noted beside it. The experience is for the one log.
+* '''Bird nests''': each log has a 1 in 282 chance of dropping a nest.
+
+== Skilling tasks and gear ==
+* '''Skilling tasks''': the [[Skilling master]] in Falador Park gives Woodcutting tasks (logs up to magic logs, teak and mahogany included) that pay skilling points on top of the experience.
+* '''[[Gatherer's outfit]]''' (skilling points): up to 2.5% more Woodcutting experience with all four pieces.
+* '''[[Skilling master's satchel]]''': your task's logs go straight to the bank, with a chance of a bonus log.
+* '''[[Rich pickings]]''': on task, an ancient tree may appear beside you for 10 more logs.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[Monk's Friend]]'s 2,000 is about {{World|quest_worth|2000|25}} normal logs here.
+* [[Monk's Friend]] (no requirements): 8 law runes and {{Quest XP here|2000}}.
+* [[Animal Magnetism]] (Woodcutting 35, Crafting 19, Ranged 30, Slayer 18 and three quests): Ava's device and {{Quest XP here|2500}}.
+* [[Heroes' Quest]]: the Heroes' Guild and {{Quest XP here|1575}}.
+* [[Lost City]] needs Woodcutting 36 (and Crafting 31): it opens Zanaris and the dragon longsword and dagger.
+
+== You at levels 1-15: normal trees ==
+[[Logs]] (level 1, {{XP here|25}} xp each): {{Actions to level|1|15|25}} logs reach 15. Trees are everywhere; the Grand Exchange has 27 a 17-tile walk from its bank, and west of Varrock has 11 by Varrock's west bank.
+
+== You at levels 15-30: oaks ==
+[[Oak logs]] (level 15, {{XP here|37.5}} xp each): about {{Actions to level|15|30|37.5}} logs. Oaks east of Varrock (5 trees, 31 tiles from the east bank) and by the Market bank (2 trees, 16 tiles) are close to a bank.
+
+== You at levels 30-60: willows, then maples ==
+[[Willow logs]] (level 30, {{XP here|67.8}} xp each) take 30 to 45 in about {{Actions to level|30|45|67.8}} logs. North-west of [[Seers' Village]] has 6 willows 33 tiles from the bank; west of the Market bank has 4 (66 tiles).
+
+[[Maple logs]] (level 45, {{XP here|100}} xp each) take 45 to 60 in about {{Actions to level|45|60|100}} logs. Seers' Village is the maple town: 3 south of the bank (23 tiles) and 34 north-west of it (72 tiles).
+
+[[Teak logs]] (35, {{XP here|85}} xp) and [[mahogany logs]] (50, {{XP here|125}} xp) pay more than willows and maples, but their trees here are few and in the far south and west (west of Etceteria, Kharazi Jungle, Pest Control): check the place's page before you travel.
+
+== You at levels 60-99: yews, then magic ==
+[[Yew logs]] (level 60, {{XP here|175}} xp each) sell well but chop slower than mahogany (see [[#Fastest route|above]]): 60 to 75 is about {{Actions to level|60|75|175}} logs, 60 to 99 about {{Actions to level|60|99|175}}. Edgeville has 2 yews 17 tiles from its bank and the Tree Gnome Stronghold 3 (16 tiles).
+
+[[Magic logs]] (level 75, {{XP here|250}} xp each) pay the most per log: 75 to 99 is about {{Actions to level|75|99|250}} logs. The trees are single or in small groups (the Tree Gnome Stronghold has one 22 tiles from its bank; south of Seers' Village has several), and you wait for them to come back.
+
+Use a rune axe from 41 and a dragon axe from 61 if you can get one: the axe's bonus is a large part of the swing's chance.
+
+== Plan at a glance ==
+{{Training plan|Woodcutting|1-15 Logs @Grand Exchange|15-30 Oak logs @Tree Gnome Stronghold|30-35 Willow logs @south of Market|35-50 Teak logs @west of Etceteria|50-99 Mahogany logs @west of Etceteria|60-99 Yew logs @Edgeville}}
+
+== Every place ==
+{{Training sites|Woodcutting}}
+
+== See also ==
+* [[Firemaking]] and [[Fletching]], which use the logs
+* [[Woodcutting]], the skill
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

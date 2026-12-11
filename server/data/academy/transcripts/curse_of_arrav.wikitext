@@ -1,0 +1,236 @@
+{{External|os}}
+{{Dialogue|quest}}
+{{Incomplete|missing dialogue for ravenous locust remote view activation}}
+{{Transcript NPC|Ali the Wise|Arrav|Hartwin|Senliten}}
+{{Mentioned in transcript|Zemouregal}}
+
+<!-- Fitted to the dialogue engine by hand: implicit option lists as tselect/topt, italic conditions as tcond, the quest overview prompt as an option menu, and jumps the wiki leaves implicit. -->
+==Talking to Ali the Wise==
+* '''Ali the Wise:''' Ah, Player, there you are. I've been doing some research since we last spoke, and one of my contacts has found something very interesting. Would you like to go on a mission that would aid me in my work researching these mysterious Mahjarrat creatures?
+* {{tselect|Select an Option}}
+** {{topt|Not Right Now}}
+*** '''Player:''' Not right now, sorry.
+** {{topt|Accept Quest}}
+*** '''Player:''' Yes, that sounds interesting.
+*** '''Ali the Wise:''' Excellent. Now, one of my other contacts has been doing some exploring - he found an entrance to some tunnels. They seem to head directly under that plateau where Jhallan said the Ritual will happen.
+*** {{tselect|Select an Option}} {{Anchor|tunnel-options}}
+**** {{topt|Are you sure these tunnels are related to the Ritual?}} {{Anchor|tunnels-ritual}}
+***** '''Player:''' Are you sure these tunnels are related to the Ritual?
+***** '''Ali the Wise:''' Not entirely, but it seems quite likely. It doesn't look like these are naturally occurring caves - someone's deliberately tunnelled under that plateau.
+***** {{Tact|other|tunnel-options}}
+**** {{topt|Did your contact explore the tunnels much?}} {{Anchor|tunnels-contact}}
+***** '''Player:''' Did your contact explore the tunnels much?
+***** '''Ali the Wise:''' No, there appears to have been a number of cave-ins. He didn't have the mining expertise to get through.
+***** {{Tact|other|tunnel-options}}
+**** {{topt|Where is the tunnel entrance?}} {{Anchor|tunnels-entrance}}
+***** '''Player:''' Where is the tunnel entrance?
+***** '''Ali the Wise:''' It's at the top of an area called Trollweiss Mountain. You'll have to pass through some ice troll tunnels north-west of Trollheim.
+***** {{tcond|If Troll Romance has been completed:}}
+****** '''Player:''' Ah, yes, I'm familiar with it, I've been tobogganing there.
+****** '''Ali the Wise:''' Really? It hadn't struck me as a tourist area. A bit too troll-ridden. You won't need a toboggan this time, anyway.
+****** {{tact|continue}}
+***** '''Ali the Wise:''' The cave is right at the top.
+***** {{tselect|Select an Option}}
+****** {{topt|Are you sure these tunnels are related to the Ritual?}}
+******* {{Tact|above|tunnels-ritual}}
+****** {{topt|Did your contact explore the tunnels much?}}
+******* {{Tact|above|tunnels-contact}}
+****** {{topt|Time for me to go to Trollweiss, then.}} {{Anchor|time-to-go-trollweiss}}
+******* '''Player:''' Time for me to go to Trollweiss, then.
+******* '''Ali the Wise:''' Good luck, adventurer. I look forward to hearing what you find.
+**** {{topt|Well, I must be going.}}
+***** '''Player:''' Well, I must be going.
+
+===Talking to Ali the Wise again===
+* '''Ali the Wise:''' Have you managed to explore those tunnels yet?
+* '''Player:''' No, not yet{{Sic}}
+* {{tselect|Select an Option}}
+** Are you sure these tunnels are related to the Ritual?
+*** {{Tact|above|tunnels-ritual}}
+** Did your contact explore the tunnels much?
+*** {{Tact|above|tunnels-contact}}
+** Where is the tunnel entrance?
+*** {{Tact|above|tunnels-entrance}}
+** Time for me to go to Trollweiss, then.
+*** {{Tact|above|time-to-go-trollweiss}}
+
+==Confronting Arrav==
+* '''Player:''' Arrav, it's me, Player. Are you able to talk at the moment, or does Zemouregal have too great a hold on you?
+* '''Arrav:''' Arrgh! I really don't wish to attack you, but my master compels me to.
+* {{Qact|Arrav attacks.}}
+
+===After hitting Arrav a few times===
+* '''Arrav:''' I am terribly sorry, but it is not I who controls my actions.
+
+===Once Arrav's health is down to 75%===
+* {{Qact|Arrav stops attacking.}}
+
+* '''Player:''' Arrav, I want to help you. Please try to fight against Zemouregal's control!
+* '''Arrav:''' If you go to the room to the south and look behind the...arrrgh...flame tapestry, you might be able to find something that can...arrgh...help both of us. My master calls. At last I can cease this battle! Good luck, Player.
+* {{Qact|Arrav teleports away.}}
+
+===Searching the tapestry===
+* {{tact|receives=[[base plans]] and [[base key]]}}
+* {{tbox|pic=Base plans detail.png|pic2=Base key detail.png|You find a key and some plans attached to the back of the tapestry.}}
+
+==Returning to Nardah==
+* '''Ali the Wise:''' Have you found the tunnel yet?
+* '''Player:''' Yes, I found some plans in them, too. I think they are plans of Zemouregal's base in the south of the Wilderness. I've been there before, but there's more of that area I've not been able to get into. I also found a key, which I think might help me get into the deeper chambers.
+* '''Ali the Wise:''' That does sound interesting! Shall we have a look at those plans, then? I always say it's best to be prepared before plunging blind into the depths of evil villains' hideouts.
+* {{tbox|You show Ali the plans.}}
+* '''Ali the Wise:''' Hmm... there seems to be something on here marked as the heart of Arrav.
+* '''Player:''' Really? That sounds interesting. Arrav did say that these plans could help both of us. Maybe if I can find his heart I can help poor Arrav.
+* '''Ali the Wise:''' That sounds like a very noble quest. I think there may be a few significant problems in reaching the heart, though.
+{{Qact|Cutscene starts.}}
+* '''Ali the Wise:''' Looking at the plans it seems that Zemouregal's inner base has state of the art secret hideout security. The corridor into the area is filled to the brim with human detection spells. These will set off the alarm.
+* '''Ali the Wise:''' In the kitchen there is an entrance to a sewage system that runs under some parts of the base.
+* '''Ali the Wise:''' Unfortunately, surges of energy are periodically sent through the water there.
+* '''Ali the Wise:''' The inner corridor is patrolled by zombies. As they're zombies, they don't have need for a shift change, but their patrolling patterns mean there can be five minute periods when they're not covering certain areas. If they see an intruder they will set off the alarm.
+* '''Ali the Wise:''' If the alarm is sounded, a gas will fill the area incapacitating all living things in the area.
+* '''Ali the Wise:''' The vault door is made of five-inch thick runite-enforced steel, with a four digit access code. When the code is entered incorrectly more than twice, the alarm will be set off.
+* '''Ali the Wise:''' Inside the vault there is a criss-cross of special fire ray enchantments that Zemouregal has made. Touching any of these will do significant damage and set off the alarm.
+* '''Ali the Wise:''' At the back of the vault is Arrav's heart - in the middle of a continuous Mahjarrat spell. Simply removing the heart would kill Arrav.
+{{Qact|Cutscene ends.}}
+* '''Player:''' Well, that sounds an awful lot to get past. It sounds like an impossible mission!
+* '''Ali the Wise:''' It does sound a bit of a challenge, but if we engage in a bit of cunning it may not be as impossible as you might think. Now, let me think... The trickiest bit seems to me to be moving Arrav's heart while keeping it alive - unless you want to just put him out of his misery.
+* '''Player:''' If there is a way to save him without killing him, that'd be nice, plus I'm sure he has lots of useful information. I've had experience elsewhere with preserved organs of various sorts, too, which should come in handy.
+* '''Ali the Wise:''' Goodness, you adventurer types do get up to some strange stuff. So, do you have an idea how to move the heart?
+* '''Player:''' Not as such, but I know someone who might be able to help. I'm off to talk to a mummy.
+* '''Ali the Wise:''' Ooh, so your mother dabbles in that kind of thing. I see now.
+* '''Player:''' Yes, that's precisely what I didn't mean. No, I'm talking about an ancient pharoah queen called Senliten.
+* '''Ali the Wise:''' Ooh, right, that sounds like a good idea, too.
+
+===Talking to Ali the Wise again===
+* '''Ali the Wise:''' Have you spoken to your mummy yet?
+* '''Player:''' What? Oh, right, the mummy. No, I haven't spoken to Senliten yet.
+
+==Talking to Senliten==
+* '''Senliten:''' Greetings, traveller.
+* '''Player:''' I don't suppose you could help me? During my travels, I've run into a tricky conundrum I hoped you might be able to help with.
+* '''Senliten:''' State your questions and I will try to help where possible.
+* '''Player:''' I have found a place where a great hero's heart is being kept alive outside of his body by magical means. I need to bring the heart back to the hero, but I am worried about killing him in the process.
+* '''Senliten:''' What you say is indeed strange. Let me think upon how this can have come about... Well, one can bind parts of a body while preventing the rest from dying. This renders the person an immortal servant. If the heart continues beating, this prevents the remaining person from having the 'spirit' that would otherwise compel them to fight against it.
+* '''Player:''' That sounds precisely like the situation I have discovered. The hero has been the slave of an evil necromancer for many centuries.
+* '''Senliten:''' I have heard theories of this practice, but it is very dark magic. The heart should stay in the body; it is not removed during the usual process of mummification. I did not conceive that anyone would actually do something like this to another. You live in dark times, traveller.
+* '''Player:''' Do you have any idea how I can set things right?
+* {{tcond|If the player does not have at least one free inventory space:}}
+** '''Senliten:''' I wish to give you something that will help, but you have no inventory space.
+* {{tcond|If the player has at least one free inventory space:}}
+** '''Senliten:''' This is a canopic jar, used for carrying organs. You will store the heart in this, but you must supply the preservatives that will keep the heart alive. You will need to first fill it with some sacred oil, then three dwellberries and finally a ring of life.
+** {{Tact|receives=[[oil in a canopic jar]]}}
+** {{tbox|pic=Empty canopic jar detail.png|The mummy hands you a canopic jar.}}
+** '''Player:''' What are the dwellberries for?
+** '''Senliten:''' My people have long considered dwellberries a fruit with a strong link to the heart. We feed them to people with more conventional heart problems, too.
+** '''Player:''' Thank you very much. I just hope this works.
+
+===Talking to Senliten again===
+*'''Senliten:''' Greetings, traveller.
+* '''Senliten:''' Have you managed to help that poor soul with his heart condition?
+* {{tcond|If the player does not own the empty canopic jar:}}
+** '''Player:''' Unfortunately, I lost that jar you gave me.
+** '''Senliten:''' It is fortunate for you that I have many more.
+** The mummy hands you a canopic jar.
+** {{Tact|receives=[[Empty canopic jar|empty canopic jar]]}}
+* {{tcond|If the player owns the empty canopic jar:}}
+** '''Player:''' Not yet, but I'm working on it.
+
+===Using dwellberries on oil in a canopic jar===
+* {{tact|removes=3 [[dwellberries]] and [[oil in a canopic jar]]}}
+* {{tact|receives=[[oil and berries in a jar]]}}
+* {{tbox|pic=Oil and berries in a jar detail.png|You put some berries into the jar.}}
+
+===Using a ring of life on oil and berries in a jar===
+* {{tact|removes=[[oil and berries in a jar]] and [[ring of life]]}}
+* {{tact|receives=[[full canopic jar]]}}
+* {{tbox|pic=Full canopic jar detail.png|You put a ring of life into the jar.}}
+
+==Devising a Plan==
+===Talking to Ali the Wise once the jar is prepared===
+* '''Ali the Wise:''' Have you spoken to your mummy yet?
+* '''Player:''' I have spoken to a mummy and she taught me how to make a special liquid to preserve the heart.
+* '''Ali the Wise:''' Intriguing... So, there's a liquid that can do such things. Well, that's one step dealt with.
+* '''Player:''' Great! Now what about everything else?
+* '''Ali the Wise:''' Well, I've had a little think about things and I think you're going to have to be inventive and resourceful, to an extent.
+* '''Player:''' Inventive? I thought people planned meticulously when raiding high security areas?
+* '''Ali the Wise:''' If you bring the correct equipment, you should be able to increase your odds of getting through. First of all, you'll need some kind of insulation to protect yourself from the electric shocks in the sewer. Then you'll need to consider surveillance.
+* '''Player:''' Sir Veylantz? Is he one of the Temple Knights?
+* '''Ali the Wise:''' What? No, I said surveillance. Some way of remotely viewing what is happening in secure areas. Oh, and no great heist is complete with out the use of a rope and grappling hook.
+* '''Player:''' So, to summarise, I need some sort of insulated protection, some way of remote viewing, and a rope and grappling hook. I'll need a crossbow to fire the grappling hook, too. Then I need to head to Zemouregal's base under the Chaos Temple in the south-east of the Wilderness.
+* '''Ali the Wise:''' Yes, I seem to remember that one of the guards in Varrock knows the way to the Chaos Temple. You should speak to him.
+
+===Talking to Ali the Wise again===
+* '''Ali the Wise:''' Have you made much progress into Zemouregal's base yet?
+* '''Player:''' Not yet; can we go over the plan of action again?
+* '''Ali the Wise:''' Of course. You'll need some sort of insulated protection, some way of remote viewing, and a rope and grappling hook. You will need a crossbow to fire the grappling hook, too. When you have all of that, head to Zemouregal's base.
+* '''Player:''' Ah, yes, and I can speak to Hartwin in Varrock to get to Zemouregal's base in the Chaos Temple.
+
+===Talking to Hartwin===
+* '''Player:''' Hi, do you think you could take me back to Zemouregal's base?
+* '''Hartwin:''' Yes, I can take you there, but I'm very busy, so don't expect me to hang around!
+* '''Hartwin:''' Are you ready to go?
+* {{tselect|Select an Option}}
+** {{topt|Yes.}}
+*** {{Qact|Screen fade out/in. The player appears at the Chaos Temple.}}
+** {{topt|No.}}
+*** {{tact|end}}
+
+==Navigating the base==
+===Entering the pipe into the sewers===
+* You squeeze through the pipe. It's rather smelly.
+* Your boots protect you from the electricity.
+
+===Inspecting the cage at the end of the sewers===
+* You find a label that reads 'Oddenstein Labs security systems'. Well, this explains how Zemouregal has made electricity run through his sewers.
+
+=== Attempting to enter the pipe at the end of the sewers without a remote view familiar summoned ===
+* '''Player:''' I need some way to remotely see if there are any patrolling zombies at the other end of this pipe. I don't want to set the alarm off.
+
+=== Entering the pipe at the end of the sewers ===
+* {{Tcond|If the player has a macaw summoned:}}
+** '''Macaw:''' Awk! Landlubber. Be ye sending me first cos it be real dangerous up that there pipe?
+** '''Player:''' I wouldn't worry. Nobody is going to notice a little macaw flying around a dungeon.
+* {{Tcond|If the player has a ravenous locust summoned:}}
+** {{Transcript missing}}
+* {{Tbox|You wait until the patrolling zombies have moved away from the other end of the pipe...}}
+* {{Tbox|...And then climb through the pipe.}}
+
+===Searching the chest===
+* {{Tcond|If the player has already the code key:}}
+** {{RSFont|The chest is empty.}}
+* {{Tact|receives=code key}}
+* {{Tbox|pic=Code key detail.png|You find a piece of card with four letters on it.}}
+
+===Searching the table with decoder strips===
+* {{Tcond|If the player has already some decoder strips:}}
+** {{Tbox|You already have some strips.}}
+** {{Tact|continue}}
+* {{Tact|receives=decoder strips}}
+* {{Tbox|pic=Decoder strips detail.png|You find some strange pieces of paper with holes in.}}
+
+===Searching the table with notes===
+* {{Tcond|If the player has already some notes:}}
+** {{RSFont|You don't find anything interesting.}}
+* {{Tact|receives=notes (k-z)}}
+* {{Tbox|pic=Notes (k-z) detail.png|You find some interesting-looking notes.}}
+
+===Taking the heart===
+* You very, very carefully put the heart in the jar.
+* '''Player:''' Now to take this back to Ali the Wise, so we can think of a way to help Arrav.
+
+===Searching the pedestal after taking the heart===
+* {{RSFont|You have already taken the heart. There is nothing else here.}}
+
+==Mission complete==
+* '''Ali the Wise:''' So, how is the grand heart robbery coming along?
+* '''Player:''' I've done it, Ali, I've got the heart! I'm not sure what to do with it, mind you.
+* '''Ali the Wise:''' That is excellent news! Let's have a look at it.
+* {{tbox|pic=Heart in a canopic jar detail.png|You hand the heart over to Ali.}}
+* '''Ali the Wise:''' Wow! This is really interesting - it's still beating perfectly. Well, you've done lots of the hard work so far, I suppose it's my turn to do lots of research and figure out how to get this back inside Arrav, so that he can finally escape Zemouregal.
+* '''Player:''' That's very good of you.
+* '''Ali the Wise:''' It's the least I can do. Arrav is a great hero, after all. Anyway, we're making a great team. You've done really well. I feel we're making great progress bringing those nasty Mahjarrat down a peg or two.
+* {{tact|removes=[[heart in a canopic jar]]}}
+* {{RSFont|Congratulations! You have completed: 'The Curse of Arrav' - Complete this quest.}}
+
+{{The Curse of Arrav}}
+[[Category:The Curse of Arrav| ]]
+{{DEFAULTSORT|Curse of Arrav, The}}

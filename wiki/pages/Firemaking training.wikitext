@@ -1,0 +1,67 @@
+{{Academy note|This world pays {{XP here|1|Firemaking}} xp in Firemaking for every 1 xp the game lists: the world-wide x{{World|xp_multiplier}}, times {{World|skill_xp|11}} for Firemaking's own rate. Its level curve is its own (99 is {{XP at level|99}} xp): a normal log burns for {{XP here|40|Firemaking}} xp here, so the first 15 levels take {{Actions to level|1|15|40|Firemaking}} logs. Unlike most skills, lighting a fire is not on this world's success dial: it keeps its own chance, about even at the level a log unlocks. Numbers on this page are computed from the engine.}}
+'''Firemaking''' is trained by lighting logs: use a [[tinderbox]] (carried or on your [[toolbelt]]) on logs in your backpack or on the ground. Each fire lit pays the log's experience, and the fire can be used for [[Cooking]].
+
+== Fastest route ==
+{| class="wikitable"
+! Levels !! Burn !! XP each (as listed) !! Express: logs (time) !! Normal: logs (time)
+|-
+| 1–15 || [[Logs]] || 40 || 1 (1 s) || 61 (73 s)
+|-
+| 15–30 || [[Oak logs]] || 60 || 2 (2 s) || 183 (4 min)
+|-
+| 30–45 || [[Willow logs]] || 90 || 3 (2 s) || 535 (11 min)
+|-
+| 45–60 || [[Maple logs]] || 135 || 5 (4 s) || 1,573 (31 min)
+|-
+| 60–99 || [[Yew logs]] || 202.5 || 62 (50 s) || 63,016 (21.0 h)
+|}
+Times are a chained line, one fire every 2 ticks, with every log catching<ref>A log you start lighting within 2 ticks of your last fire catches at once; otherwise a try every 3 ticks. XP each is the game's listed figure; Express pays it 75 times (25 times the world's rate, 3 times Firemaking's own). Counts are the experience between the levels on each world's curve over a log's experience there; times are those counts at one fire every 2 ticks (400 ms ticks on Express, 600 on Normal), without bank trips: the least the route can take.</ref>.
+* '''Express: 73 logs from 1 to 99.''' Firemaking earns three times other skills' rate here, so the whole skill is a backpack and a half. Buy the logs: 62 yews at {{Price|bot sells|Yew logs}} each from the bots.
+* '''Normal''': yews stay the best experience a log from 60, since magic logs fail about half their tries at 75. A chain that breaks waits for the slower try, so light from a full backpack in a line beside a bank.
+* The [[Firemaking cape]] makes every log light on the first try.
+
+== How firemaking works here ==
+* '''One try every 3 game ticks''' ({{World|duration|3}} on this world) until the log catches. The chance depends on your level against the log's: about half at the level a log unlocks, rising to certain for normal logs from level 1, oak from 26, willow from 52, teak from 61, maple from 78 and mahogany from 87. Yew (94% at 99) and magic logs (71% at 99) never become certain.
+* '''Chain your fires''': after a fire, you step aside; a log you start lighting within 2 game ticks of the last fire catches at once, with no tries. Lighting a whole backpack in a line, without pauses, is much faster than one at a time.
+* [[Flame gloves]] and the [[ring of fire]] add 2% each to Firemaking experience, 5% worn together.
+* '''Skilling tasks''': with the [[Skilling master]]'s Broader horizons unlock (250 skilling points) he also gives Firemaking tasks, a number of one kind of log burned (normal logs at 1 up to magic logs at 75), paying skilling points on top of the experience.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}.
+* [[All Fired Up]] (Firemaking 43, Priest in Peril): full use of the beacon network along the Wilderness edge (lighting beacons pays Firemaking at x{{World|xp_multiplier}}) and 20,000 coins. Reward: {{Quest XP here|5500}}.
+* [[Heroes' Quest]]: the Heroes' Guild. {{Quest XP here|1575}}.
+* [[Sea Slug]] needs Firemaking 30 and pays Fishing (see [[Fishing training]]).
+
+== The logs ==
+{| class="wikitable"
+! Logs !! Level !! XP each here !! Certain from
+|-
+| [[Logs]] || 1 || {{XP here|40|Firemaking}} || 1
+|-
+| [[Oak logs]] || 15 || {{XP here|60|Firemaking}} || 26
+|-
+| [[Willow logs]] || 30 || {{XP here|90|Firemaking}} || 52
+|-
+| [[Teak logs]] || 35 || {{XP here|105|Firemaking}} || 61
+|-
+| [[Maple logs]] || 45 || {{XP here|135|Firemaking}} || 78
+|-
+| [[Mahogany logs]] || 50 || {{XP here|157.5|Firemaking}} || 87
+|-
+| [[Yew logs]] || 60 || {{XP here|202.5|Firemaking}} || never (94% at 99)
+|-
+| [[Magic logs]] || 75 || {{XP here|303.8|Firemaking}} || never (71% at 99)
+|}
+
+== You at levels 1-30 ==
+Normal logs to 15 ({{Actions to level|1|15|40|Firemaking}} logs), then oaks to 30 (about {{Actions to level|15|30|60|Firemaking}}). Chop them yourself: see [[Woodcutting training]], where both grow beside banks.
+
+== You at levels 30-60 ==
+Willows to 45 (about {{Actions to level|30|45|90|Firemaking}}), then maples to 60 (about {{Actions to level|45|60|135|Firemaking}}). At 43, [[All Fired Up]] (with Priest in Peril done) opens the beacons; its 5,500 xp reward is about {{World|quest_worth|5500|135|11}} maple logs' worth here.
+
+== You at levels 60-99 ==
+Yews pay half again what maples do; a yew catches on about 7 tries in 10 at level 78 and more than 9 in 10 at 99: 60 to 99 is about {{Actions to level|60|99|202.5|Firemaking}} yew logs. Magic logs pay the most per fire but fail about half the time at 75 and still nearly a third at 99; 75 to 99 is about {{Actions to level|75|99|303.8|Firemaking}} magic logs.
+
+Burn beside a bank and keep chains unbroken: banks with trees close by are listed under [[Woodcutting training]].
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

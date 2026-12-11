@@ -1,0 +1,26 @@
+{{Academy note|Beta, this game's test world: what it is, how to help test new work there, and what it records.}}
+'''Beta''' is world 4 ("Beta (recorded)" in the [[Game client#World hopper|world hopper]]). It runs the newest build of the game with Express's rates, bots and minigames, and restarts with every update. You log in with your usual account and play a Beta character of your own, so nothing done there touches your Express character. The first time you log in there, your Beta character starts as a copy of your Express one (levels, gear, backpack, bank and quests) in Lumbridge, with no Tutorial Island; from then on it is its own. See [[Worlds]].
+
+On Beta anyone can take a test: look at something new, check that a fix works, or try to make a reported bug happen again. Each test is a step-by-step check, and your result goes straight to the developer.
+
+== The Tests window ==
+The Tests window opens when you log in to Beta; the '''Tests''' orb left of the XP button, or ::tests, opens it again (a yellow arrow points at the orb until you first click it). It has three tabs, each with its count:
+* '''Check''': new work that needs someone to look at it, grouped by area. A test shows in red while it waits to be checked and in grey after a failed check, until a fix ships.
+* '''Verify a fix''': a reported problem whose fix has just shipped.
+* '''Help reproduce''': bug reports nobody has yet made happen again.
+A test appears only once the build it covers is the one Beta runs.
+
+== Taking a test ==
+Click a test for what to check, its numbered steps, where it happens, the stats it gives you, and what you wear and carry for it. '''Set up''' saves your Beta character, gives you that state and takes you there. When you are done, a result, '''End test''' or logging out puts your Beta character back exactly as it was.
+
+While a test is set up, a box at the top left of the game view lists its steps, each with a tick (passed), a nit (works, with a small problem) and a cross (failed). A nit or a cross opens the '''Test notes''' panel at that step to say what you saw; its side-bar button is there only while you are on Beta. Once every step has a result, '''Submit''' sends them: all ticks is a pass, any nit is a pass with nits, any cross is a fail. A pass closes the test; a pass with nits closes it and files the nits as a request; a fail sends it back for a fix.
+
+== Help reproduce ==
+The Help reproduce tab lists each report on the left; the chosen one shows what the reporter saw, the steps taken from their recorded actions, and what Set up gives you. Set up, try the steps, then press '''Reproduced''' (your recording goes with the report) or '''Couldn't reproduce'''. A report three players could not reproduce leaves the list.
+
+== What Beta records ==
+The world list and the login line say so: tests and reports on Beta are recorded to help fix them. Beta holds, in memory, your last five minutes (or everything since a test's Set up): each click, walk, item use, interface button and dialogue choice with its tick, the game messages and chat you got and sent, and the tiles you walked. It is written nowhere unless you file a bug report or submit a test's result, and it is dropped when you log out. The client likewise keeps its last few screens on Beta, sent only with a report or a result.
+
+What goes with a result or report: your notes, a screenshot, the state your character was set up in and its state at that moment, and your actions as steps that can be replayed. The client's screens and log, your messages, chat and path are kept privately for 30 days to help fix the problem and are never posted.
+
+[[Category:Academy pages]]

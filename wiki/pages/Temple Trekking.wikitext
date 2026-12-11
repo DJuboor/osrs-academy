@@ -1,0 +1,34 @@
+{{Academy note|How Temple Trekking and the Burgh de Rott Ramble work on this world, from their code (content/minigame/templetrekking). The 2009 article's tables of monsters and rewards still hold; this page says what to do.}}
+'''Temple Trekking''' takes a refugee from [[Burgh de Rott]] to [[Paterdomus]]; the '''Burgh de Rott Ramble''' takes a mercenary from Paterdomus down to Burgh de Rott. Each trek is yours alone: your follower, every event area and every monster are private to you.
+
+==Starting==
+* Temple Trekking needs [[In Aid of the Myreque]]: the six refugees wait in the north of Burgh de Rott. The Ramble needs [[Darkness of Hallowvale]]: the six mercenaries wait east of Paterdomus beside [[Hiylik Myna]].
+* Followers come in three strengths. Easy (Fyiona Fray, Dalcian Fang, the Mage, the Adventurer) bring 3 monsters to each fight, medium (Jayene Kliyn, Valantay Eppel, the Ranger, the Apprentice) 4, hard (Rolayne Twickit, Smiddi Ryak, the Woman-at-arms, the Forester) 5 or 6, and are the weakest in a fight.
+* Before you set off, use food on a follower to fill their pack (15 items, shared by every follower, kept between treks). They eat from it when hurt. During a trek any food used on them heals 10.
+* Talk to a follower and choose "I can take you to ...". No summoning familiar or pet can come. Pick a route on the map:
+** '''Route One''' (Mort Myre): monsters about level 80; every fight can be evaded.
+** '''Route Two''' (along the Salve): about level 110; you may evade once half the monsters are dead.
+** '''Route Three''' (Canifis, the Hollows and the boat to Mort'ton): about level 140; nothing can be evaded.
+
+==On the trek==
+You start between two paths beside a signpost: north continues, south ends the trek. Each of the route's ten stops may hold an event. In every event area the path you arrive on (Escape) abandons the trek; the far path (Continue-trek) moves on once the event is dealt with; evade paths, where they exist, skip a fight for no reward and make another event likelier. Teleporting out, logging out or your follower dying ends the trek without a reward. A death here is a dangerous death.
+
+===Fights===
+Monsters wait a few seconds, then go for whichever of you and your follower is nearer: stand between them.
+* '''Swamp snakes''': hard melee. A snake killed off you leaves a corpse to skin with a knife (2–5 swamp snake hides); one killed off your follower leaves bones.
+* '''Giant snails''': ranged acid; one hit from you draws a snail off your follower. They heal quickly. Shells drop; a perfect shell is rare.
+* '''Ghasts''': some are hidden and go only for your follower: use a filled [[druid pouch]] on one to show it. Without a filled pouch, a ghast's touch rots your food.
+* '''Vampyre juvinates''': only silver hurts them (Silverlight, Darklight, the rod of Ivandis, the Ivandis flail, a blessed silver sickle, wolfbane, the blessed axe, silver bolts). A [[Guthix balance]] potion on one at half health or less cures it back into the villager it was, who leaves something behind; on a healthier one it only makes it angry.
+* '''Nail beasts''': three quick strikes a flurry. A [[Sanfew serum]] used on one with empty hands burns it for 20–40 and gives Attack experience. Nails and big bones drop.
+* '''Shades''' at Mort'ton: Riyl, Asyn or Fiyr shades by route, dropping their remains.
+* '''Vyrewatch''' (after [[Legacy of Seergaze]]): only the Ivandis flail harms them.
+* '''The swamp creature''' (route three's boat): four tentacles and a head; the head recovers while a tentacle lives, and poison on one part reaches all.
+
+===Puzzles===
+* '''The broken bridge''': three logs or planks mend it, with a hammer in your pack or an axe in your hand. Either chop the dead trees, or, where there are none, kill the Undead Lumberjacks that climb out of the river for planks: they sometimes drop a piece of the [[lumberjack clothing]] you don't already own. The zombie drops a bronze axe.
+* '''The river''': search the backpack for a knife if you need one, cut three vines from the small tree, use one short vine on another to wind the three into a long vine, use it on the big tree's branch, then swing across.
+* '''The bog''': cut branches from the spiny bush with a knife or a slashing weapon; use a branch on the bog to feel whether a tile is firm. One tile in each row is firm; a soft one sinks you back to the bank. Branches sometimes stick in the mud.
+* '''Abidor Crank''': talk to him to be healed, have your Defence raised and your rotten food turned to stew.
+
+==Rewards==
+At the end your follower gives you a reward token (blue, yellow or red by route). Exchange a Temple Trekking token by looking at it inside the Burgh de Rott bank; a Ramble token with Hiylik Myna. Choose pure essence, bow strings, silver bars, herbs, coal and iron ore, watermelon seeds, raw lobsters or a tome of experience. How much you get depends on how much fighting and puzzling the trek held, harder routes and weaker followers counting for more; a trek with nothing in it still pays a little. A tome's skill (Agility, Firemaking, Fishing, Mining, Slayer, Thieving or Woodcutting) is its own, and reading it gives that skill experience: more for a yellow tome than a blue, and most for a red.

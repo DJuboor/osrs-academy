@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# Put main live on the public host: `just ship "<what shipped>" [--client-required] [--force]`; `just ship --dev` puts
+# this tree's commit on the dev worlds only; `just ship --help` prints this and the plan, and ships nothing.
+#   the config: RA_CONFIG, else config.aws.yaml (the public host's), else config.yaml; --dev: RA_CONFIG, else config.yaml.
+#     Both git-ignored: this tree's, else the main checkout's (config.py which).
+#   a public ship builds main's commit in its own tree, .worktrees/aws (made the first time), so a dirty checkout or
+#     another config's client/target never goes into it: the build boots on the dev world first and its log is read
+#     (bootcheck.sh), then the players' worlds and the services run the same build. A config of dev worlds only (the home
+#     one) has no public ship: --dev.
+# Merge before shipping; the gate (`just test`) should be green. Pushes main when the repository has a remote.
+# --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
+# refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
+# identity neither wrote nor committed.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+line=""; required=false; force=false; dev=false; help=false
+usage='usage: just ship "<what changed>" [--client-required] [--force]   main on the public host
+       just ship --dev                                         this tree'"'"'s commit on the dev world only
+       just ship --help                                        the plan, nothing shipped'
+[ $# -gt 0 ] || { echo "$usage"; exit 2; }   # bare: never a ship
+for a in "$@"; do case "$a" in
+  --client-required) required=true ;; --force) force=true ;; --dev) dev=true ;; -h|--help) help=true ;;
+  -*) echo "ship: unknown flag $a$(python3 deploy/near.py "$a" --dev --client-required --force --help)"; echo "$usage"; exit 2 ;;
+  *) [ -z "$line" ] || { echo "ship: one line, quoted: what shipped"; exit 2; }; line=$a ;;
+esac; done
+cfg() { uv run -q --script deploy/config.py "$@"; }
+if [ -z "${RA_CONFIG:-}" ]; then
+  if [ "$dev" = true ]; then RA_CONFIG=$(cfg which dev) || exit 1
+  else RA_CONFIG=$(cfg which public 2>/dev/null || cfg which dev) || exit 1; fi
+fi
+RA_CONFIG=$(cd "$(dirname "$RA_CONFIG")" && pwd)/$(basename "$RA_CONFIG"); export RA_CONFIG
+host=$(cfg get host); data=$(cfg get data_dir)
+devs=$(cfg get dev_worlds); players=$(cfg get player_worlds)
+if [ "$dev" = true ]; then ref=HEAD tree=$PWD
+else ref=main tree=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.worktrees/aws; fi
+# the commit, fixed at the start: the dev world, the players' worlds and the services run the image the dev world booted
+export SHA=${SHA:-$(git rev-parse --short "$ref")}   # the outer run's, in the public tree
+plan() {
+  if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
+  elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
+  else echo "ship: main $SHA, built in $tree, with config $RA_CONFIG (host $host)"
+    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer) and the services"
+    registry=$(cfg get registry); [ -z "$registry" ] || echo "  images built on $(cfg get build_host) for $host and pulled from $registry"
+    echo "  places the client jar for the worlds, pushes main$([ "$required" = true ] && echo ', older clients refused at login')"; fi
+}
+if [ "$help" = true ]; then sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; echo; plan; exit 0; fi
+if [ "$dev" = true ]; then
+  [ -n "$devs" ] || { echo "ship --dev: $RA_CONFIG names no dev world (fixtures on, as dev)"; exit 1; }
+  plan
+  for w in $devs; do deploy/stack.sh up "$w"; deploy/ship/bootcheck.sh "$w"; done
+  echo "shipped $SHA to $devs${line:+: $line}"; exit 0
+fi
+[ -n "$line" ] || { echo "ship: one line: what shipped (just ship \"...\"; --help)"; exit 2; }
+[ -n "$players" ] || { echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"; exit 1; }
+# the public ship runs from its own tree at main's commit: this script re-run there
+if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
+  [ -d "$tree" ] || git worktree add -q --detach "$tree" "$SHA"
+  [ -z "$(git -C "$tree" status --porcelain --untracked-files=no)" ] || { echo "ship: $tree has uncommitted changes: commit or drop them there"; exit 1; }
+  git -C "$tree" checkout -q --detach "$SHA"
+  plan
+  exec "$tree/deploy/ship/ship.sh" "$@"
+fi
+cfg login-key-check || { echo "ship: set login_modulus (the worlds' login key) before shipping clients for a public host"; exit 1; }
+# the key the client jar is signed with (friends' clients stage only a jar it signed: the client's AcademyUpdate); checked first
+signkey=$(cfg get client_signing_key); signkey="${signkey/#\~/$HOME}"
+[ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
+on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
+on() { on_at "$host" "$1"; }   # on config's host: the services' and the deploy history's
+# every commit since the last ship is this checkout's identity's (author and committer), so a commit someone else pushed
+# (a leaked app key) never reaches the worlds and the players' clients unseen
+last=$(on "tail -n 1 $data/ships.jsonl 2>/dev/null" | python3 -c 'import json, sys; print(json.loads(sys.stdin.read() or "{}").get("sha", ""))' 2>/dev/null || true)
+if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
+  me=$(git config user.email)
+  others=$(git log --format='%h %ae %ce %s' "$last..$SHA" | awk -v me="$me" '$2 != me || $3 != me')
+  if [ -n "$others" ]; then
+    echo "ship: commits since the last ship ($last) not written and committed by $me:"; echo "$others"
+    if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them, then ship with --force"; exit 1; fi
+  fi
+else echo "ship: the last ship's commit (${last:-none}) is not here: authors not checked"; fi
+for w in $devs; do deploy/stack.sh up "$w"; deploy/ship/bootcheck.sh "$w"; done
+# the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
+# built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
+# ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required).
+# Before the players' worlds restart, so they come back serving them.
+jar=client/target/client-1.0.0.jar
+built=$(unzip -p "$jar" academy-build.txt 2>/dev/null | tr -d '[:space:]' || true)
+if [ -z "$built" ] || [[ $built == *-dirty ]] || ! git diff --quiet "$built" HEAD -- client 2>/dev/null \
+  || ! unzip -p "$jar" academy-stamp.txt >/dev/null 2>&1; then just client build >/dev/null; fi
+client=$(unzip -p "$jar" academy-build.txt | tr -d '[:space:]')
+# signed, by the key whose public half the jar carries (else the clients it reaches could not take the next one)
+[ "$(openssl pkey -in "$signkey" -pubout -outform DER | openssl base64 -A)" = "$(unzip -p "$jar" academy-update-key.txt | tr -d '[:space:]')" ] \
+  || { echo "ship: the jar's academy-update-key.txt is not $signkey's public half"; exit 1; }
+# client.jar.sig over the jar alone, for the clients before build stamps; client.jar.stamp.sig over "<stamp>:<sha256>",
+# the build's commit time with the jar's hash, which a client takes only when the stamp is newer than its own (AcademyUpdate.newer)
+sig=client/target/client.jar.sig stampsig=client/target/client.jar.stamp.sig
+openssl dgst -sha256 -sign "$signkey" "$jar" | openssl base64 -A > "$sig"
+printf '%s:%s' "$(unzip -p "$jar" academy-stamp.txt | tr -d '[:space:]')" "$(shasum -a 256 "$jar" | cut -d' ' -f1)" \
+  | openssl dgst -sha256 -sign "$signkey" | openssl base64 -A > "$stampsig"
+# the friends' zips around that same jar (client/justfile friends-zips; the JREs cached in client/target/jre), beside it
+# on each world for GET /api/client/download/windows and /mac, each with its sha256 (<zip>.sha256) the download page shows;
+# a failed zip never stops the ship
+just client friends-zips >/dev/null || echo "the friends' zips were not made: just client friends-bundle"
+zips=$(ls client/target/friends/*.zip 2>/dev/null || true)
+for z in $zips; do shasum -a 256 "$z" | cut -d' ' -f1 > "$z.sha256"; done
+zips=$(ls client/target/friends/*.zip client/target/friends/*.zip.sha256 2>/dev/null || true)
+LINE="$line" CLIENT="$client" REQUIRED="$required" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+  "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true"}))' | on "cat >> $data/ships.jsonl"
+for w in $(cfg get worlds); do
+  wh=$(cfg host "$w")   # the world's own host (config.py host)
+  if [ "$wh" = local ]; then d="${data/#\~/$HOME}/$w/data/academy/client"; mkdir -p "$d" && cp "$jar" "$d/client.jar.new" && mv -f "$d/client.jar.new" "$d/client.jar"
+    cp "$sig" "$d/client.jar.sig" && cp "$stampsig" "$d/client.jar.stamp.sig"
+    if [ -n "$zips" ]; then cp $zips "$d/"; fi
+  else ssh "$wh" "mkdir -p $data/$w/data/academy/client" && rsync -a "$jar" "$wh:${data#\~/}/$w/data/academy/client/client.jar"
+    rsync -a "$sig" "$wh:${data#\~/}/$w/data/academy/client/client.jar.sig" && rsync -a "$stampsig" "$wh:${data#\~/}/$w/data/academy/client/client.jar.stamp.sig"
+    if [ -n "$zips" ]; then rsync -a $zips "$wh:${data#\~/}/$w/data/academy/client/"; fi; fi
+  if [ "$wh" = "$host" ]; then on "cp $data/ships.jsonl $data/$w/data/academy/client/ships.jsonl"
+  else on "cat $data/ships.jsonl" | on_at "$wh" "cat > $data/$w/data/academy/client/ships.jsonl"; fi
+done
+echo "client $client placed for the worlds' /api/client/${zips:+ with the zips for friends}$([ "$required" = true ] && echo ', required: older clients are refused at login')"
+# and the same jar, its version and signatures and the zips where a `domain`'s TLS proxy serves them from its own disk
+# (deploy/config.py caddyfile: https://<domain>/client/version.json and /client/<build>/; laid out by client_files.py),
+# so a ship's updates (the clients' update_url) and the website's downloads are sent by neither a world's JVM nor the
+# website. The build's files first, then the version that names them; of the builds there the three newest stay.
+# Never stops the ship: without them a client asks its world, as before
+files() {
+  local out=client/target/static to="${data#\~/}/web/client"
+  rm -rf "$out"
+  python3 deploy/client_files.py "$jar" "$sig" "$stampsig" "$line" "$out" $(ls client/target/friends/*.zip 2>/dev/null || true) >/dev/null || return 1
+  on "mkdir -p $data/web/client" || return 1
+  if [ "$host" = local ]; then to="${data/#\~/$HOME}/web/client"
+    cp -R "$out/$client" "$to/" && cp "$out/version.json" "$to/version.json.new" && mv -f "$to/version.json.new" "$to/version.json" || return 1
+  else rsync -a "$out/$client" "$host:$to/" && rsync -a "$out/version.json" "$host:$to/" || return 1; fi
+  on "cd $data/web/client && touch $client && ls -1dt */ | tail -n +4 | xargs rm -rf"
+}
+if [ -n "$(cfg get domain)" ]; then
+  files && echo "and for the proxy's /client/" || echo "the client's files were NOT placed for the proxy ($host:$data/web/client): clients update from their world"
+fi
+# the host's monitor keeps quiet while the worlds restart (an hour at most), and speaks again when the ship ends, done or
+# not: each restart flipped world.*, up.*, tick.* and load to ALERT and back, two emails a ship
+QUIET="world. up. tick. load"
+for c in $QUIET; do deploy/stack.sh status silence "$c" 1 >/dev/null 2>&1 || true; done
+trap 'for c in $QUIET; do deploy/stack.sh status unsilence "$c" >/dev/null 2>&1 || true; done' EXIT
+# real players on every players' world get the engine's update timer and this ship's line at the same moment
+# (platform.live.Update: "Update in 2:00: <line>", everyone saved at zero; else a world restarts
+# with no warning); with none online (bots, residents and the arena's fighters don't count) its countdown is 0 and the
+# world restarts at once, as does a world that does not answer. The ship waits for the longest countdown of them all
+# (its token in data/lab: a world still on a build from before the rename, before it restarts on this one)
+body=$(LINE="$line" python3 -c 'import json, os; print(json.dumps({"seconds": 120, "message": os.environ["LINE"]}))')
+wait=0
+for w in $players; do
+  port=$(cfg env $w | sed -n 's/^AGENT_PORT=//p')
+  n=$(printf '%s' "$body" | on_at "$(cfg host $w)" "curl -s -m 10 -X POST -H \"X-Update-Token: \$(cat $data/$w/data/academy/update.token 2>/dev/null || cat $data/$w/data/lab/update.token 2>/dev/null)\" --data-binary @- http://localhost:$port/api/update" \
+    | python3 -c 'import json, sys; print(int(json.load(sys.stdin).get("countdown", 0)))' 2>/dev/null || echo 0)
+  if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; fi
+  [ "$n" -le "$wait" ] || wait=$n
+done
+if [ "$wait" -gt 0 ]; then sleep $((wait + 10)); fi
+# the first players' world (express) restarts here and its boot is read; the others (Beta, the `beta` world, whose
+# tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing; Normal) restart on the same
+# build in the background, waited on at the end
+primary=${players%% *}
+deploy/stack.sh up "$primary"
+deploy/ship/bootcheck.sh "$primary"
+beta_pid=""
+for w in ${players#"$primary"}; do
+  nohup deploy/stack.sh up "$w" > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
+  [ "$w" != beta ] || beta_pid=$!
+  echo "$w restarts on $SHA in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
+done
+# a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
+# bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an
+# rs_rl.seats without --game). rl_image's run the published image and need no copy.
+[ "$host" = local ] || ! cfg services-env | grep -qE '^COMPOSE_PROFILES=(.*,)?(seats|fight)(,|$)' || just research rl push >/dev/null
+deploy/stack.sh up services
+if git remote get-url origin >/dev/null 2>&1; then
+  before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
+  git push -q origin "$SHA:refs/heads/main" && echo "pushed main"
+  # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
+  if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
+else echo "no remote: nothing pushed"; fi
+if [ -n "$beta_pid" ]; then
+  # Beta answers /health before its tests endpoint does: the push is tried for up to two minutes, not once
+  pushed=""
+  if wait "$beta_pid"; then for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do python3 deploy/issues/tests.py push "$SHA" 2>/dev/null && { pushed=1; break; }; sleep 10; done; fi
+  [ -n "$pushed" ] || echo "Beta's tests were not pushed: python3 deploy/issues/tests.py push $SHA"
+fi
+# merged workers' worktrees, branches and host copies go with the ship (76 once piled up)
+deploy/worktrees.sh || true
+echo "shipped $SHA: $line"

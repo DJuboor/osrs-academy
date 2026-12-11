@@ -1,0 +1,117 @@
+{{Academy note|The academy client is the desktop client this world is played with: the 2009 game (build 530) with the layout, orbs, menus and windows of Old School RuneScape and RuneLite's plugins built in. The plugins read this world rather than OSRS: quest steps come from this wiki's quick guides, drop tables from this wiki's monster pages, and respawn timers from this world's own respawn rate.}}
+The '''game client''' this world uses is a modified 2009 client. This page covers its layout, orbs, menus, world hopper and plugin panel. Pages linked below cover the [[Bank]], the [[Grand Exchange]], the [[Worn Equipment]] tab, the [[Toolbelt]] and the production windows ([[Make-X]]).
+
+== Layout ==
+* '''Resizable only.''' The game fills the window. There is no fixed-size mode.
+* '''Side panel''' as in OSRS's "Resizable - Modern" layout: the 14 tabs sit in two rows of seven in the bottom-right corner, with the open tab's panel above them. The top row runs Combat to Magic. The bottom row holds Clan Chat, Co-pilot, Friends, Follower, Options, Emotes and Music. If a tab is hidden, its stone is left blank. F-keys open the tabs, and you can set a key for each tab in All Settings.
+* '''Logout.''' The X at the top right opens the logout panel. While no familiar is out, the Follower tab's place is a Logout tab, shown as OSRS's door. The panel has OSRS's World Switcher and Click here to logout buttons.
+* '''Chat.''' Press Enter to start and send a chat line. Until then, 1-9 pick a dialogue option and Space continues. Typing "/" lists the [[Commands|commands]] as you type them, and /help lists them all: /wiki opens a page, /swap and /swaps set and list left-click swaps, /zoom sets the camera, /bankprivacy hides your bank from the hiscores, and /bug reports a bug.
+* '''Report a bug, request a feature.''' The two buttons pinned at the bottom of the plugin side bar each open a panel: one to say what went wrong and what you expected, the other to say what you would like added or changed and why, in up to 4,000 characters, then Submit. F12 (change the key in All Settings, Controls) opens the bug panel too, and ::bug or /bug followed by what went wrong sends it at once. A report goes with a picture of your screen when you opened the panel and your character's state at that moment; on Express a bug report also carries your last 90 seconds of actions (at least your last 20, at most 300: clicks, walks, item and interface use and dialogue choices, never chat), which the world keeps in memory only and sends with nothing else. Each report becomes an issue the developer works from, and a chat line gives you its number, or says why it was not sent. You can send 30 a day.
+* '''Camera.''' The mouse wheel zooms the camera over the game view and the map over the minimap. A left click on the compass faces north, and its menu has all four directions.
+* '''Wiki banner''' under the world map orb: Lookup, then click anything named to open its page on this wiki.
+* '''All Settings''' (the button at the bottom of the Options tab) is OSRS's searchable settings window. It groups settings by category and covers display, audio, chat, controls and interfaces.
+* '''Skills tab''' shows all 24 skills without a scrollbar and has the total level in a bar at the bottom. The '''Magic tab''' has OSRS's spell filters, which hide combat, teleport or utility spells, or spells you lack the level, runes or staff for.
+
+== Orbs ==
+The orbs run down the ring of the minimap.
+* '''Hitpoints.''' The orb turns green while you are poisoned, and so does the health bar over your head.
+* '''Prayer, with quick prayers.''' Left click turns your quick prayers on or off, and the orb lights while they are on. Setup opens the prayer book with OSRS's ticks and a Done button.
+* '''Run.''' Toggle Run.
+* '''Special attack.''' The orb shows your special energy. A left click arms your weapon's special attack, as the bar on the combat tab does. The orb lights while the special is armed and is greyed when your weapon has none.
+* '''Summoning''', as in the 2009 game.
+* '''XP button''', left of the compass. A left click shows or hides XP drops. While they show, OSRS's XP counter (your total XP) sits left of the button and the drops rise into it. Its menu has Setup XP drops, which sets their look and turns the counter off or on.
+
+== Menus ==
+* '''Sub-menus.''' An item with many destinations shows one entry with an arrow, such as '''Teleport >'''. Hovering it opens the destinations beside the menu. Long lists are split under category headers with an icon (for example the [[Max cape]]'s Home & POH, Guilds, Skilling areas and Misc), and a list too tall for the screen is split into columns. Other items with these menus include the Construction cape, the ring of slaying and the slayer helmets.
+* '''Long menus.''' A menu too tall for the screen, such as a pile of items on one tile, keeps its top options and puts the rest under '''More options >''' just above Cancel, so every option can be reached.
+* '''Name icons.''' Every player's name in public chat and the right-click menu has an icon saying who is playing: a person, a person on mobile or with the co-pilot on, an ironman, a scripted bot, a trained agent or a resident. Hover it for its label. See [[Name icons]].
+* '''Ground items.''' A ground item's colour choices are one '''Color >''' sub-menu on the item.
+* '''Attack first.''' Attack is the first option on every creature, whatever its combat level.
+* '''Menu entry swapping.''' Talk-to comes after Trade by default. Shift + right-click anything for '''Swap left-click >''', which lists its options: pick one to make it the left click, or Reset. A sub-menu's places are listed under its name, so any of them can be the left click (the [[Max cape]]'s or Construction cape's Teleport > Home, for example). Swaps are kept between sessions. If you swap a whole sub-menu entry (such as a cape's Teleport) to the left click, a left click opens that sub-menu at the cursor. On a backpack item that can be dropped, the same Shift menu starts with '''Drop all''', which drops every one of that item, nine a tick.
+* '''Worn items''' list what they do (for example Check, Teleport, or a list of places) in place of a bare Operate.
+
+== Co-pilot ==
+'''/copilot''' ''what to do'' (from the slash palette, or typed in public chat) hands your character to an agent, which plays it through the ordinary player actions while you watch. Any click or walk of yours pauses it at once; '''/copilot resume''' continues, '''/copilot''' ''text'' tells it something, '''/copilot stop''' ends it and '''/copilot status''' shows it. The co-pilot tab saves goals, so a later session can carry on the work. Every account can use it unless a world closes it to its owners and staff.
+
+The agent can be your own AI: the tab's '''My AI''' copies the setup for it, and while it is connected the goals you run go to it. It can also play your characters while you are away. See [[Connect your AI]].
+
+== Logging in ==
+The first screen offers '''New User''' and '''Existing User'''. New User makes an account in the game: pick a name and a password (5 to 20 letters and numbers) and type the password twice. If the name is taken, the box offers similar free names; click one to use it. Existing User logs in with your name and password.
+
+With '''Remember me''' ticked (it is, unless you untick it), the next start shows '''Welcome back''' with one button for your account: one click logs you in. The game keeps a login key from the world for this computer, never your password, and changing your password ends it. '''Not you?''' goes back to the first screen. The arrow at the end of the button lists every account this computer remembers: click a name to play it, '''Add account''' to log in with another, or the '''×''' beside a name to remove it from this computer. Removing does not delete the account or its character; you can log in again with your password.
+
+The client updates itself, with nothing to close or reopen: on the login screen at once, and while you play only once you log out. See [[Playing from another computer#Keeping up to date|Keeping up to date]].
+
+== World hopper ==
+The World Hopper (in the plugin sidebar) lists the [[Worlds|worlds]] by what they are for: Normal (5), Express (6), Quest (8) and Beta (9), each with its activity, player count and ping, and lets you mark favourites. Click a world to hop: the client logs out and logs back in on that world with the same login. Every world takes the same login; Express plays your main character, and Normal, Quest and Beta each keep a character of their own. World hopping also works from the friends list and with the quick-hop keys.
+
+The logout panel's World Switcher shows the same worlds in the side panel, as OSRS's does: a gold star for members' worlds, each world's player count and activity, and your current world in green. Click a world to hop to it. Right-click a world to make it a favourite: your two favourites (the World Hopper's) sit at the bottom, by the door that logs you out. The arrows over the columns sort the list. The X takes you back to the logout panel.
+
+== Plugin panel ==
+RuneLite's sidebar sits on the right of the window and is closed at start. Opening a panel widens the window, so the game keeps its size. The Configuration panel lists the plugins in collapsible sections (Pinned, Skilling, Combat, Interface, Utility, Lab), remembers which sections are collapsed, and has a search that lists every match. Each plugin can be switched on or off and has its own settings.
+
+=== Skilling ===
+* '''Woodcutting''' and '''Mining''' track session stats and show tree and rock respawn timers. The timers follow this world's respawn rate and clear when the tree or rock comes back. Woodcutting also marks bird nests.
+* '''Fishing''' highlights spots with fish icons and minimap dots, and tracks catches and fish per hour. A timer shows how long until a spot moves, and the spot clears when it does.
+* '''Cooking''' counts what you cook and burn in a session, with cooked per hour and your burn rate.
+* '''Agility''' highlights course obstacles and shortcuts and counts laps.
+* '''Runecraft''' shows the Abyss's rifts on the minimap and their clickboxes.
+* '''Blast Furnace''' shows information for the Blast Furnace.
+* '''XP Tracker''' (panel) shows XP gained, XP per hour and time to level for each skill, on this world's level curve. It is saved per account.
+* '''XP Drop''' shows XP drops; the XP button by the compass turns them on and off.
+* '''Boosts Information''' shows your boosted and drained stats.
+* '''Item Stats''' shows what a food or potion would do when you hover it: the hitpoints healed or the stats boosted, from your current levels.
+* '''Skill Calculator''' (panel) works out the actions to a target level or XP with this world's actions, level curve and XP rate, and the bonuses this world applies (brawling gloves, sacred clay tools, flame gloves and ring of fire, the gilded altar, the Ectofuntus).
+
+=== Combat ===
+* '''Slayer''' shows your task and kills left, highlights task monsters, and shows when a finishing item (such as rock hammer or salt) is needed.
+* '''Barrows Brothers''' shows the brothers killed and marks them on the minimap, gives the puzzle answer, and shows a prayer drain timer. It outlines the tunnel doors (red locked, green open) and shows the reward potential: the chest's chance of a Barrows piece at this world's drop rates. Its panel (top left; Alt-drag it anywhere) holds the kill count too, in place of the game's own line at the bottom right.
+* '''Dungeoneering''' shows the party's keys on a [[Daemonheim]] floor: a box at the top left with an icon for each key held, four to a row, that you can Alt-drag anywhere (on the iPhone, drag it with a finger). Switched off, the game's own box shows the keys instead.
+* '''Opponent Information''' shows the name and hitpoints of what you are fighting.
+* '''Timers & Buffs''' shows antipoison, antifire, overload, vengeance, charge, magic imbue, teleblock, the ice spells and binds, the cannon and the God Wars altar.
+* '''Cannon''' counts cannonballs left and shows common cannon spots.
+* '''Pest Control''' shows information for the Pest Control minigame.
+* '''NPC Aggression Timer''' shows the area where nearby monsters stop being aggressive and the time until they do.
+* '''Regeneration Meter''' shows when your next hitpoint and special attack energy regenerate, as rings round their orbs.
+* '''Idle Notifier''' sends a chat line when you go idle or when hitpoints or prayer drop below a threshold.
+
+=== Interface ===
+* '''Quest Helper''' (panel) is a step-by-step guide for each quest, built from this wiki's quick guides. For your current step it shows the items you need (green carried, yellow banked, red missing). It also outlines the target NPC (an object's tile is highlighted) with an arrow over it, draws a minimap arrow and a marker on the world map (an arrow at the map's edge while the target is off it), highlights the item the step uses in your backpack, marks the next pieces to slide on Monkey Madness's sliding puzzle, colours the dialogue option to pick, and outlines the safe tiles on puzzles such as Underground Pass's grid. Quests without a guide show their journal text.
+* '''Status Bars''' are hitpoints and prayer bars beside the side panel. A hovered food or potion shows how much it restores. While you are poisoned, the hitpoints bar turns green with the poisoned heart.
+* '''Ground Items''' labels items on the ground with Grand Exchange and high alchemy prices, with value tiers, highlight and hide lists, and menu colours. Shift + right-click an item on the ground for its '''Color >''' options.
+* '''Ground Markers''' and '''Object Markers''' let you mark tiles and objects with Shift + right-click.
+* '''NPC Indicators''' highlights the NPCs you choose.
+* '''Interact Highlight''' outlines what you hover over or interact with.
+* '''Tile Indicators''' highlights the tile you are walking to.
+* '''Inventory Tags''' lets you tag items in your inventory with a colour.
+* '''Player Indicators''' marks friends, clan chat members, your team (team capes, Castle Wars and Stealing Creation sides) and others, with names, tiles, outlines, minimap dots and menu colours per group.
+* '''Entity Hider''' hides chosen players, NPCs (pets and familiars among them) and projectiles; hidden ones can't be clicked.
+
+=== Utility ===
+* '''Loot Tracker''' (panel) records loot from NPC kills, including drops that go straight into a container you carry, and from pickpocketing, filed under the NPC. It shows Grand Exchange and high alchemy totals and is saved per account.
+* '''Drop Table''' (panel) adds "Drops" to an attackable NPC's right-click menu, or lets you search by name in the panel. It shows that NPC's drops at this world's rates, taken from its page on this wiki.
+* '''Item Prices''' shows Grand Exchange and high alchemy prices when you hover items in your inventory and bank.
+* '''Item Charges''' shows charges on teleport jewellery, waterskins, watering cans, potions, the ring of forging, the bracelet of clay, the binding necklace and the slayer helmet's ring teleports.
+* '''Item Identification''' (off until you turn it on, as RuneLite's) writes a short name on items whose pictures look alike, in your inventory and bank: seeds, herbs, logs, planks, ores, bars, gems, potions, saplings, teleport tablets, jewellery, impling jars, arrows and more. Its settings pick the categories, short or longer names, and the colour.
+* '''Rune Pouch''' shows the runes in your [[Rune pouch]] and how many, on the pouch in your inventory and bank, and lists them when you hover it.
+* '''Clue Scroll''' shows where to go and what to do for emote, coordinate and map clues, with a hint arrow.
+* '''Fairy Rings''' shows where the code you have dialled leads, and adds a search to the travel log by code or place.
+* '''World Hopper''' (panel): see above.
+* '''Key Remapping''' lets you move the camera with WASD and remap number keys to F-keys.
+* '''Notes''' (panel) is a notepad, kept with your plugin settings.
+
+=== Game settings ===
+The client's own controls head the plugin list: '''Shift Drop''' (hold Shift and left-click an item to drop or destroy it) and '''Esc Close''' (Esc closes the open window or dialogue), both on until you turn them off. Among All Settings:
+* '''Hide roofs''' (Display): on hides every roof; off hides only the roof over you.
+* '''Hide followers on monsters''' (Controls, on by default): a pet or familiar standing on a monster is not drawn and takes no clicks.
+* '''Vial smashing''' (Controls): shown once you have finished Alfred Grimhand's Barcrawl. With it on, a potion's last dose leaves no vial.
+* '''Your settings follow you.''' All Settings, the plugins' settings and your left-click swaps are kept with your account, one copy for all its characters, the same on every computer and phone. Camera zoom, overlay positions and remembered accounts stay with each client.
+
+=== Keys and chat ===
+* '''Chat line.''' Ctrl+V (Cmd+V on a Mac) pastes, Ctrl+C copies the line, and Up and Down recall the lines you sent before.
+* '''Dialogues.''' A number key answers an open dialogue even when that key is bound to a tab.
+* '''World map.''' It opens on the area you stand in, an underground one included, and Esc closes it.
+* '''Valuable drops.''' A drop worth 40,000 coins or more shows its chat line in red: your boss drops, and LootShare and CoinShare lines for you and your group.
+* '''::itemsearch <name>''' lists the ids of every item of that name.
+
+[[Category:Academy pages]] [[Category:Guides]]

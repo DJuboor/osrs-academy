@@ -1,0 +1,15 @@
+{{Academy note|The Saradomin, Zamorak and Guthix halos, as Old School RuneScape has them: [[Castle Wars]] rewards worn on the head. They were not in the game in 2009; this world adds them.}}
+The '''halos''' float just above the wearer's head, one for each god of [[Castle Wars]]: the '''Saradomin halo''' (blue and gold), the '''Zamorak halo''' (red) and the '''Guthix halo''' (green). The hair stays visible under them.
+
+== Getting one ==
+Buy them from [[Lanthus]]'s ticket shop in the Castle Wars lobby for 75 [[Castle Wars ticket]]s each. Members only.
+
+== Stats ==
+All three are the same.
+{| class="wikitable"
+! Stab / Slash / Crush defence !! Magic / Ranged defence !! Prayer
+|-
+| +11 / +12 / +10 || +11 / −1 || +3
+|}
+* '''Needs''' no levels.
+* Can't be traded.

@@ -1,0 +1,2075 @@
+{{Academy note|A step guide for this world, written from its quest code (the clay golem's dialogue, the Varrock Museum's curator and display case, the statuettes and portal in the temple under Uzer, Varmen's notes, the phoenix and the golem program). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-golem",
+  "name": "The Golem",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture gave Crafting 20, Thieving 25, Hitpoints 30, four soft clay, a vial, a pestle and mortar, coins, waterskins and lobsters; the papyrus was also given by the fixture after travel_to towards Aemad wandered onto White Wolf Mountain, so the papyrus shop step is the one part not walked. Every other step, including the statuette turns, Varmen's notes (nine page turns) and the phoenix, was done as written; the ghosts in the temple attacked the level-3 account.",
+  "source": "2009scape's TheGolemQuest (TheGolemListeners: clay, statuette alcoves, portal, implement, pen and papyrus, phoenix, curator), TheGolemDialogue and VarmensNotes (stages 0-8, 100; varbits 346, 352, 355); spawns from ground_spawns.json and npc_spawns.json; places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Soft clay",
+        "id": 1761,
+        "count": 4
+      },
+      {
+        "item": "Vial",
+        "id": 229,
+        "alt": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Papyrus",
+        "id": 970,
+        "alt": [
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      {
+        "item": "Shantay pass",
+        "id": 1854,
+        "count": 2,
+        "note": "one to cross into the desert, one to cross again"
+      },
+      {
+        "item": "Waterskin(4)",
+        "id": 1823,
+        "count": 2,
+        "note": "the desert heat hurts without water",
+        "alt": [
+          {
+            "item": "Waterskin(3)",
+            "id": 1825
+          },
+          {
+            "item": "Waterskin(2)",
+            "id": 1827
+          },
+          {
+            "item": "Waterskin(1)",
+            "id": 1829
+          }
+        ]
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 5,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Crafting": 20,
+      "Thieving": 25
+    },
+    "notes": "No fighting needed, but ghosts (level 19) in the temple under Uzer attack. The black mushroom, phoenix feather, letter, notes, key, statuette and strange implement are all picked up on the way."
+  },
+  "order": [
+    "start",
+    "repair-damaged",
+    "repair",
+    "enemy",
+    "curator",
+    "case",
+    "statuette-bank",
+    "place",
+    "turn-a",
+    "turn-b",
+    "turn-c",
+    "turn-d",
+    "portal",
+    "grab-implement",
+    "convince",
+    "letter",
+    "read-letter",
+    "notes",
+    "take-implement",
+    "read-notes",
+    "implement",
+    "mushroom",
+    "ink",
+    "feather",
+    "pen",
+    "papyrus",
+    "write",
+    "program"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the broken clay golem in the ruins of Uzer, east of the Shantay Pass, and offer to repair it (the offer only shows with Crafting 20 and Thieving 25).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Broken clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/broken-clay-golem"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Shall I try to repair you?"
+      ],
+      "note": "Into the desert: buy a Shantay pass (5 coins) from Shantay at the Shantay Pass and use the gate's Quick-pass option. Carry waterskins against the desert heat.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "repair-damaged",
+      "text": "Keep using soft clay on the golem, now a Damaged clay golem, until it is whole.",
+      "when": {
+        "stage": 1,
+        "attribute": {
+          "the-golem:clay-used": [
+            2,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Damaged clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/damaged-clay-golem"
+      },
+      "action": {
+        "use": "Soft clay"
+      },
+      "items": [
+        {
+          "item": "Soft clay",
+          "id": 1761,
+          "count": 4
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "repair",
+      "text": "Use soft clay on the golem four times to repair it.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Broken clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/broken-clay-golem"
+      },
+      "action": {
+        "use": "Soft clay"
+      },
+      "items": [
+        {
+          "item": "Soft clay",
+          "id": 1761,
+          "count": 4
+        }
+      ],
+      "note": "Each use takes one soft clay (make it by using water on clay). The golem's name changes as it mends: Broken clay golem, then Damaged clay golem after the second clay, then Clay golem. It wanders around the ruins.",
+      "expect": {
+        "attribute": {
+          "the-golem:clay-used": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy",
+      "text": "Talk to the repaired golem: it asks you to open the portal to the demon that attacked the city.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/clay-golem"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "grab-implement",
+      "text": "Back from the demon's lair, take the strange implement lying just west of the portal door before you leave the temple: the golem needs it later.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Strange implement",
+            "id": 4619
+          }
+        ],
+        "area": [
+          2690,
+          4870,
+          2750,
+          4930,
+          0
+        ]
+      },
+      "target": {
+        "name": "Strange implement",
+        "x": 2713,
+        "y": 4913,
+        "z": 0,
+        "obj": "item/strange-implement"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient"
+    },
+    {
+      "id": "portal",
+      "text": "The door has ground open: step into the portal in the temple under Uzer. The demon's lair holds only its skeleton.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "346": [
+            5,
+            10
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door",
+        "x": 2720,
+        "y": 4912,
+        "z": 0,
+        "loc": "loc/door-bookcase-exam-centre"
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "note": "In the lair, Enter the portal (3551,4947) to come back to the temple.",
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "stage": [
+          4,
+          100
+        ]
+      }
+    },
+    {
+      "id": "turn-a",
+      "text": "Turn the statuette in the west, north alcove of the temple under Uzer to face left. With all four turned (west pair left, east pair right) the door north of them grinds open.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "352": [
+            1,
+            2
+          ],
+          "349": 0
+        }
+      },
+      "target": {
+        "name": "Statuette in alcove",
+        "x": 2718,
+        "y": 4899,
+        "z": 0,
+        "loc": "loc/statuette-in-alcove"
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Turn"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "varbit": {
+          "349": 1
+        }
+      }
+    },
+    {
+      "id": "turn-b",
+      "text": "Turn the statuette in the west, south alcove of the temple under Uzer to face left. With all four turned (west pair left, east pair right) the door north of them grinds open.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "352": [
+            1,
+            2
+          ],
+          "350": 0
+        }
+      },
+      "target": {
+        "name": "Statuette in alcove",
+        "x": 2718,
+        "y": 4896,
+        "z": 0,
+        "loc": "loc/statuette-in-alcove"
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Turn"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "varbit": {
+          "350": 1
+        }
+      }
+    },
+    {
+      "id": "turn-c",
+      "text": "Turn the statuette in the east, north alcove of the temple under Uzer to face right. With all four turned (west pair left, east pair right) the door north of them grinds open.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "352": [
+            1,
+            2
+          ],
+          "351": 1
+        }
+      },
+      "target": {
+        "name": "Statuette in alcove",
+        "x": 2725,
+        "y": 4899,
+        "z": 0,
+        "loc": "loc/statuette-in-alcove"
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Turn"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "varbit": {
+          "351": 0
+        }
+      }
+    },
+    {
+      "id": "turn-d",
+      "text": "Turn the statuette in the east, south (the one you placed) alcove of the temple under Uzer to face right. With all four turned (west pair left, east pair right) the door north of them grinds open.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "352": 2
+        }
+      },
+      "target": {
+        "name": "Statuette in alcove",
+        "x": 2725,
+        "y": 4896,
+        "z": 0,
+        "loc": "loc/statuette-in-alcove"
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Turn"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "varbit": {
+          "352": 1
+        }
+      }
+    },
+    {
+      "id": "place",
+      "text": "Use the statuette on the empty alcove in the temple under Uzer.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Statuette",
+            "id": 4618
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on the Varrock Museum's upper floor, climb down the staircase at 3266,3453.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3453,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3250,
+                3440,
+                3270,
+                3460,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Alcove",
+        "x": 2725,
+        "y": 4896,
+        "z": 0,
+        "loc": "loc/alcove"
+      },
+      "action": {
+        "use": "Statuette"
+      },
+      "items": [
+        {
+          "item": "Statuette",
+          "id": 4618
+        }
+      ],
+      "note": "Into the desert: buy a Shantay pass (5 coins) from Shantay at the Shantay Pass and use the gate's Quick-pass option. Carry waterskins against the desert heat.",
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "varbit": {
+          "352": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "statuette-bank",
+      "text": "The statuette from the museum is in your bank: withdraw it, then use it on the empty alcove in the temple under Uzer.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "355": 1,
+          "352": 0,
+          "346": [
+            0,
+            4
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Statuette",
+              "id": 4618
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/banker",
+        "name": "Banker",
+        "x": 3267,
+        "y": 3167,
+        "z": 0
+      },
+      "action": {
+        "option": "Bank"
+      },
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Statuette",
+            "id": 4618
+          }
+        ]
+      }
+    },
+    {
+      "id": "case",
+      "text": "Upstairs in the Varrock Museum, open the display case holding the statuette from Uzer with the key.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Display cabinet key",
+            "id": 4617
+          }
+        ],
+        "varbit": {
+          "355": 0
+        }
+      },
+      "target": {
+        "name": "Display case",
+        "x": 3255,
+        "y": 3453,
+        "z": 1,
+        "loc": "loc/display-case-study-open"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Display cabinet key",
+          "id": 4617
+        }
+      ],
+      "note": "Several display cases stand on this floor: open the one at 3255,3453 (interact with its x and y).",
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "In the Varrock Museum, climb the staircase at 3266,3452 to the upper floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3266,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3250,
+              3440,
+              3270,
+              3460,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "355": 1,
+          "352": 0,
+          "346": [
+            0,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "curator",
+      "text": "Pickpocket Curator Haig Halen in the Varrock Museum for the display cabinet key (he will not hand the statuette over).",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "355": 0
+        },
+        "lacks": [
+          {
+            "item": "Display cabinet key",
+            "id": 4617
+          }
+        ]
+      },
+      "target": {
+        "name": "Curator Haig Halen",
+        "x": 3257,
+        "y": 3447,
+        "z": 0,
+        "npc": "npc/curator-haig-halen"
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Display cabinet key",
+            "id": 4617
+          }
+        ]
+      }
+    },
+    {
+      "id": "convince",
+      "text": "Tell the golem the demon is dead. It will not believe you: talk to it until it keeps saying its task is incomplete (three talks).",
+      "when": {
+        "stage": [
+          4,
+          6
+        ]
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/clay-golem"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "read-notes",
+      "text": "Read Varmen's notes to the last page (inventory Read, then the book's next-page button nine times): the strange implement works only once they are read.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ],
+        "attribute": {
+          "the-golem:varmen-notes-read": false
+        }
+      },
+      "action": {
+        "item": "Varmen's notes",
+        "option": "Read"
+      },
+      "items": [
+        {
+          "item": "Varmen's notes",
+          "id": 4616
+        }
+      ],
+      "clicks": [
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "the-golem:varmen-notes-read": true
+        }
+      }
+    },
+    {
+      "id": "implement",
+      "text": "Read Varmen's notes to the last page (inventory Read, then the book's next-page button, press_button 49 53, nine times: the book has ten pages), then use the strange implement on the golem: its skull hinges open.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Strange implement",
+            "id": 4619
+          },
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ],
+        "attribute": {
+          "the-golem:varmen-notes-read": true
+        }
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/clay-golem"
+      },
+      "action": {
+        "use": "Strange implement"
+      },
+      "items": [
+        {
+          "item": "Strange implement",
+          "id": 4619
+        }
+      ],
+      "note": "\"You don't know what that would do\" means Varmen's notes have not been read to the last page.",
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "take-implement",
+      "text": "Take the strange implement in the temple under Uzer, just west of the portal door.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are in Varrock Museum's basement, walk up the stairs at 1758,4959 first.",
+          "target": {
+            "loc": "loc/stairs-walk-up",
+            "name": "Stairs",
+            "x": 1758,
+            "y": 4959,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1730,
+                4920,
+                1790,
+                4975,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase in the ruins of Uzer, just east of the golem.",
+          "target": {
+            "name": "Staircase",
+            "x": 3492,
+            "y": 3089,
+            "z": 0,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              4870,
+              2750,
+              4930,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange implement",
+        "x": 2713,
+        "y": 4913,
+        "z": 0,
+        "obj": "item/strange-implement"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Ghosts (level 19) in the temple under Uzer attack on sight; a low-level account loses hitpoints fast. Bring food.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Strange implement",
+            "id": 4619
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-letter",
+      "text": "Read the letter (inventory Read): the bookcase gives Varmen's notes only once it has been read.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Letter",
+            "id": 4615
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ],
+        "attribute": {
+          "the-golem:read-elissa-letter": false
+        }
+      },
+      "action": {
+        "item": "Letter",
+        "option": "Read"
+      },
+      "items": [
+        {
+          "item": "Letter",
+          "id": 4615
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "the-golem:read-elissa-letter": true
+        }
+      }
+    },
+    {
+      "id": "notes",
+      "text": "Read the letter (inventory Read), then search the bookcase at 3366,3332 in the Digsite Exam Centre for Varmen's notes (the bookcases beside it hold other books).",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Letter",
+            "id": 4615
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ],
+        "attribute": {
+          "the-golem:read-elissa-letter": true
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 3366,
+        "y": 3332,
+        "z": 0,
+        "loc": "loc/bookcase"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ]
+      }
+    },
+    {
+      "id": "letter",
+      "text": "Take the letter lying in the ruins of Uzer.",
+      "when": {
+        "stage": 7,
+        "lacks": [
+          {
+            "item": "Letter",
+            "id": 4615
+          },
+          {
+            "item": "Varmen's notes",
+            "id": 4616
+          }
+        ]
+      },
+      "target": {
+        "name": "Letter",
+        "x": 3479,
+        "y": 3092,
+        "z": 0,
+        "obj": "item/letter"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "If you are in the demon's lair, step back through its portal (3551,4947) to the temple.",
+          "target": {
+            "name": "Portal",
+            "x": 3551,
+            "y": 4947,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                4940,
+                3565,
+                4985,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are in the temple under Uzer, climb the staircase at 2721,4884 back up to the ruins.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2721,
+            "y": 4884,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2690,
+                    4870,
+                    2750,
+                    4930,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    4940,
+                    3565,
+                    4985,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Letter",
+            "id": 4615
+          }
+        ]
+      }
+    },
+    {
+      "id": "program",
+      "text": "Use the golem program on the golem: it takes its new instructions and the quest is done.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      "target": {
+        "name": "Clay golem",
+        "x": 3488,
+        "y": 3091,
+        "z": 0,
+        "npc": "npc/clay-golem"
+      },
+      "action": {
+        "use": "Golem program"
+      },
+      "items": [
+        {
+          "item": "Golem program",
+          "id": 4624
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "write",
+      "text": "Use the phoenix quill pen on papyrus to write the golem's new instructions.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Phoenix quill pen",
+            "id": 4623
+          },
+          {
+            "item": "Papyrus",
+            "id": 970
+          }
+        ]
+      },
+      "action": {
+        "use": "Phoenix quill pen",
+        "on": "Papyrus"
+      },
+      "items": [
+        {
+          "item": "Phoenix quill pen",
+          "id": 4623
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      }
+    },
+    {
+      "id": "pen",
+      "text": "Use the phoenix feather on the black mushroom ink to make a phoenix quill pen.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Phoenix feather",
+            "id": 4621
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      },
+      "action": {
+        "use": "Phoenix feather",
+        "on": "Black mushroom ink"
+      },
+      "items": [
+        {
+          "item": "Phoenix feather",
+          "id": 4621
+        },
+        {
+          "item": "Black mushroom ink",
+          "id": 4622
+        }
+      ]
+    },
+    {
+      "id": "ink",
+      "text": "Use the pestle and mortar on the black mushroom, with an empty vial in your inventory, to make black mushroom ink.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          },
+          {
+            "item": "Vial",
+            "id": 229
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          },
+          {
+            "item": "Phoenix quill pen",
+            "id": 4623
+          },
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Black mushroom"
+      },
+      "items": [
+        {
+          "item": "Black mushroom",
+          "id": 4620
+        },
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Vial",
+          "id": 229
+        }
+      ]
+    },
+    {
+      "id": "mushroom",
+      "text": "Pick a black mushroom from the patch in the ruins of Uzer, by the staircase down. You also need a pestle and mortar and an empty vial for the ink.",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          },
+          {
+            "item": "Phoenix quill pen",
+            "id": 4623
+          },
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      "target": {
+        "name": "Black mushrooms",
+        "x": 3495,
+        "y": 3088,
+        "z": 0,
+        "loc": "loc/black-mushrooms"
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          },
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          },
+          {
+            "item": "Vial",
+            "id": 229
+          }
+        ]
+      }
+    },
+    {
+      "id": "feather",
+      "text": "Grab a tail-feather from the Desert Phoenix north-west of Uzer (inside the desert, through the Shantay Pass).",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Phoenix feather",
+            "id": 4621
+          },
+          {
+            "item": "Phoenix quill pen",
+            "id": 4623
+          },
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      "target": {
+        "name": "Desert Phoenix",
+        "x": 3416,
+        "y": 3155,
+        "z": 0,
+        "npc": "npc/desert-phoenix"
+      },
+      "action": {
+        "option": "Grab-feather"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Phoenix feather",
+            "id": 4621
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      }
+    },
+    {
+      "id": "papyrus",
+      "text": "Buy papyrus from Aemad's Adventuring Supplies in East Ardougne (Trade), or from Jiminua's Jungle Store on Karamja. Ali Morrisane by the Al Kharid toll gate sells it only after The Feud.",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Papyrus",
+            "id": 970
+          },
+          {
+            "item": "Golem program",
+            "id": 4624
+          }
+        ]
+      },
+      "target": {
+        "name": "Aemad",
+        "x": 2613,
+        "y": 3294,
+        "z": 0,
+        "npc": "npc/aemad"
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "note": "Cheapest to buy it before you start. The way from Al Kharid to Ardougne can cross White Wolf Mountain, where white wolves attack low-level players.",
+      "expect": {
+        "has": [
+          {
+            "item": "Phoenix quill pen",
+            "id": 4623
+          },
+          {
+            "item": "Papyrus",
+            "id": 970
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

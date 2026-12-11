@@ -1,0 +1,66 @@
+{{Academy note|The Rogues' Den and its maze as this world's code runs them: getting in, every obstacle and what it costs, the route to the safes, the rewards, and the lobby's own safes and shop. The 2009 article below describes the place as it was.}}
+'''Rogues' Den''' is a hideout under the [[Toad and Chicken]] inn in [[Burthorpe]]: down the trapdoor behind the bar. The lobby has a bank ([[Emerald Benedict]]), an everlasting fire, [[Martin Thwait]]'s shop, four wall safes, and [[Brian O'Richard]]'s maze.
+
+== The lobby ==
+* '''Wall safes''' (four, in the middle): "Crack" needs 50 [[Thieving]] and a free inventory space. Success gives {{XP here|70}} Thieving and either 20 or 40 coins (half the time) or an uncut sapphire, emerald or ruby (a diamond now and then). A slip springs a trap that hits for 2-6. A [[stethoscope]] in the pack raises the chance (about 44% at level 50 without one, 56% with one; certain from level 91, or 82 with one).
+* '''Martin Thwait''' opens his shop to players with 50 Thieving and 50 Agility, or 99 Thieving; he also sells the Thieving cape at 99.
+
+== Getting into the maze ==
+* Talk to '''Brian O'Richard''' with '''50 Thieving and 50 Agility''' (base levels): "Yes actually, what've you got?", then "Ok that sounds good!". He gives you a '''mystic jewel'''. Later visits: "I want to try the maze again!" (or right-click "Quick-start") replaces a lost jewel.
+* Bank '''everything''' else: the doorway (north of Brian) lets you through with the jewel only, nothing worn, and no follower.
+* Inside, Prayer drops to 0 and Agility and Thieving are set to your normal levels. Nothing restores while you are in the maze. Teleports do not work; the jewel's "Activate" takes you out at any time.
+* Logging out inside puts you back in the lobby with your levels.
+
+== Obstacles ==
+Obstacles spend '''Agility''', searched traps spend '''Thieving'''. If you don't have the points an obstacle needs, or you set off a trap, are caught by a guard or touched by a blade, you are thrown back to the lobby. Nothing in the maze hurts you.
+{| class="wikitable"
+! Obstacle !! Cost !! Notes
+|-
+| Floor traps (spikes, pressure pads, springs) || 1 Thieving to search || Ending a tick on one sets it off. Search it first ("Search"): it stays safe for you until you move more than a tile away from it. Running past a row works when you don't stop on one.
+|-
+| Wall traps (spikes, gas, crushers) || 1 Thieving to search || They fire on the tile in front of them. Search from in front; run past the rest.
+|-
+| Contortion bars || 5 Agility || One player at a time.
+|-
+| Pendulums, floor blades || 3 Agility per row || They knock you down: your walk stops on them, click on again.
+|-
+| Blades in the walls || 3 Agility per stretch || You jump out of their way.
+|-
+| Hand-hold ledges || 5 Agility || Climb from either end.
+|-
+| The beam (2958,5031) || 2 Agility a tile (8) ||
+|-
+| Spinning blades on pedestals || never touch || Thrown out.
+|-
+| Spin blades (north-east square) || never touch || Two blades circle the square 3044-3059 x 5090-5105.
+|-
+| Rogue guards || flash powder || Getting beside one ends the run. Pick up flash powder nearby and "Use" it on the guard from up to 7 tiles away: he is dazed for about 5 seconds.
+|-
+| Locked doors (shortcut) || 10 Thieving || Base Thieving 80 to pick.
+|-
+| Grills and doors || free || One way only. The gallery doors take you up to the viewing gallery and give up the run's reward.
+|-
+| Gear door (3046,5014) || puzzle || Nine dials; a turn moves the dials beside it the other way. It shows three turns as it opens: make them again in reverse, each the other way round.
+|-
+| Mosaic door (3023,5082) || puzzle || Carry the tile from 3018,5080 (it fills the bottom right). The other three tiles set off a trap.
+|}
+
+== Route ==
+# From the doorway, cross the floor traps of the first room (search, or run) and go west through the contortion bars and past the pendulum.
+# Stay on the stairs past the traps and take the north-west grill.
+# Work along the trap room without stopping beside a wall trap; climb either hand-hold ledge (y 5004 or 5005) and go north.
+# Pass the floor blades and the pendulum row, cross the beam to the next room.
+# Past the floor and wall traps: with base Thieving 80, pick the two locked doors (the shortcut) and skip to step 9.
+# Otherwise take the passage north, over the blade and through the next passage; run east past the traps into the passage; round the spinning blades and up the ledge.
+# Search the first wall of the four, run past the other three; past the blades into the mosaic room: take the bottom-right tile (3018,5080) and open the mosaic door.
+# Through the grill room on its one path, south, then search the first of three wall traps and run past; run past the next two rooms' traps and click the pendulum; watch the single floor trap after it; run past the last row.
+# Past the spinning blades, run the floor traps, take flash powder, blind the guard and run past him, past the last two pendulums: the '''wall safes'''. Keep at least 6 Agility for the last two pendulums.
+
+== Rewards ==
+* Each Agility and Thieving level drained pays '''experience''' when you come out: {{XP here|12}} per level from the safes, less the earlier you leave (nothing before the first pendulum). Brian tells you how far you got.
+* '''Crack''' a centre safe: a roll on your current Thieving. Most attempts pay; a failed one may cost a Thieving level or end the run with nothing.
+* The prize is a '''rogue kit''' (3 in 8), a '''rogue's equipment crate''' (4 in 8: choose a mask, top, trousers, gloves, boots or a kit; an unopened crate waits with Brian), or an uncut gem (1 in 8).
+* A '''rogue kit''' ("Build") turns once into a spade, chisel, rope or tinderbox.
+* The full rogue set doubles pickpocket loot.
+
+{{2009 article}}

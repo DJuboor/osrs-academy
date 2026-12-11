@@ -1,0 +1,133 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). Quest rewards, the Abyss miniquest and Wizard Elriss's talisman rewards are paid {{World|quest_xp_paid}}, not at that rate: the miniquest takes Runecrafting from 1 to {{World|quest_level|1000}}, What Lies Below 35 to {{World|quest_level_from|35|8000}} and Elriss 50 to {{World|quest_level_from|50|11347.5}}, so the Ourania altar does the work. Experience is paid per essence, not per rune, and nothing fails except combination runes, so the skilling success dial does not touch this skill. Numbers on this page are computed from the engine.}}
+'''Runecrafting''' is trained by binding [[rune essence]] or [[pure essence]] into runes at the altars inside the mysterious ruins. You need [[Rune Mysteries]] before any ruin or altar will let you in.
+
+== Fastest route ==
+The [[#The Ourania altar|Ourania altar]] pays the most experience per essence at every level, so the route is pure essence to Ourania from level 1, and the time is in trips<ref>Essence counts are the experience between the levels on each world's curve over the altar's average experience per essence in that range (the table under The Ourania altar), at the world's rate (25 times on Express, 1 on Normal).</ref>:
+{| class="wikitable"
+! Levels !! Express: essence !! Normal: essence
+|-
+| 1–30 || 24 || 1,059
+|-
+| 30–50 || 69 || 5,944
+|-
+| 50–70 || 252 || 39,769
+|-
+| 70–90 || 929 || 266,400
+|-
+| 90–99 || 1,031 || 427,117
+|-
+| '''1–99''' || '''2,305''' || '''740,289'''
+|}
+* '''Express: about 2,300 pure essence''' ({{Price|bot sells|Pure essence}} each from the bots). Essence pouches hold {{World|pouch_size|3}}, {{World|pouch_size|6}}, {{World|pouch_size|9}} and {{World|pouch_size|12}} here, and once the Abyss has dropped you a giant pouch its creatures drop the ultra pouch, which holds 10,000 and fills from the bank (Runecrafting 75 to fill): from 75, one filled pouch, emptied into your backpack at the altar, holds every essence you need to 99.
+* '''Normal''': the quests' and Wizard Elriss's rewards (below) skip the first levels; then Ourania, or the Abyss to nature or law runes when you want the runes rather than the experience.
+
+== How runecrafting works here ==
+* '''Getting in''': use the altar's [[talisman]] on its mysterious ruins, or wear its tiara or talisman staff and enter.
+* '''Crafting''': click the altar and your whole backpack of essence becomes runes in one action (a 4-tick lock). You get the rune's experience '''once per essence'''. Extra runes per essence at higher levels (multiples) add runes, not experience.
+* '''Essence''': air, mind, water, earth, fire and body runes take rune essence or pure essence; every other rune needs pure essence. Mining gives pure essence from Mining 30 ([[Mining training]]).
+* '''Multiples''' come at fixed levels (this world uses the game's build-530 rule, no gradual chance): 2 air runes per essence at 11, 3 at 22 and so on; nature runes double at 91.
+* '''Combination runes''' (mist 6 to lava 23): carry pure essence, the other element's runes and its talisman, and use the talisman or rune on the altar. Either of the rune's two altars works. Half the essence binds (the rest and its runes are lost, for no experience) unless you wear a [[binding necklace]] (every one binds; 15 crafts, and each craft tells you how many are left) or have cast Magic Imbue (Lunar, Magic 82: for 20 ticks every one binds and no talisman is needed or used). Otherwise each trip uses up the talisman; a tiara opens the altar but doesn't stand in for the other element's talisman. In spells a combination rune pays for either of its elements, or both at once, and is spent before plain elemental runes; the [[Rune pouch]] holds them.
+* '''Tiaras''': use a talisman and a silver [[tiara]] on its altar for a tiara (air {{XP here|25}} xp up to blood {{XP here|52.5}}), one at a time.
+* '''Pouches''' hold essence: small ({{World|pouch_size|3}} here, any level), medium ({{World|pouch_size|6}}, level 25), large ({{World|pouch_size|9}}, 50), giant ({{World|pouch_size|12}}, 75). 2009's pouches held 3, 6, 9 and 12; this world's pouch size dial multiplies them. All but the small one decay with use.
+* '''Ultra pouch''' (this world: {{World|ultra_pouch}}): once a giant pouch has dropped for you, the Abyss's creatures drop the ultra pouch where they would drop the giant one, one at a time. It holds up to 10,000 rune or pure essence of one kind (level 75 to fill) and never decays. Fill takes noted essence too; Empty fills your free slots and Empty (noted) gives the rest as one note. At a bank, Fill takes essence from the bank and Empty puts it all in the bank: in the bank's backpack panel the pouch's Deposit-1 fills it and Deposit-5 empties it, and the pouch used on a bank booth fills it. It crumbles on death as the other pouches do, keeping what it held, and drops again.
+* '''The Abyss''': after the Abyss miniquest, the [[Mage of Zamorak]] in the Wilderness just north of Edgeville teleports you there. The teleport drains all your Prayer and skulls you. Each way through its outer ring is a skill check that succeeds on (your level + 1) in 100.
+
+== Skilling tasks ==
+The [[Skilling master]] in Falador Park gives Runecrafting tasks once you have done [[Rune Mysteries]]: craft a number of one rune (air, mind, water, earth, fire, body, chaos, nature, law; cosmic after [[Lost City]]), counted per essence bound, not per rune made. Runes of that kind from the Ourania altar count too. The counts are twice other skills', and they pay the same skilling points on top of the experience. Astral and death rune tasks need quests this world lacks, so they never come up. [[Rich pickings]] never triggers on Runecrafting, the [[Skilling master's satchel]] doesn't bank runes, and the [[Gatherer's outfit]] doesn't add Runecrafting experience.
+
+== Quests that unlock things for this skill ==
+Quest rewards, the Abyss miniquest and Wizard Elriss all pay {{World|quest_xp_paid}} (other experience at x{{World|xp_multiplier}}); the altars do the work. Each one's experience added to the last:
+{| class="wikitable"
+! Quest !! Needs !! Runecrafting here !! Level after !! Opens
+|-
+| [[Rune Mysteries]] || nothing || none || || the skill and the essence mine; an air talisman
+|-
+| Abyss miniquest (the [[Mage of Zamorak]]) || Rune Mysteries || {{Quest XP here|1000}} || {{World|quest_level|1000}} || the Abyss teleport and a small pouch
+|-
+| [[What Lies Below]] || Rune Mysteries, Runecrafting 35 || {{Quest XP here|8000}} || {{World|quest_level_from|35|8000}} from 35 || the chaos tunnel and the beacon ring
+|-
+| Wizard Elriss's talismans || Runecrafting 50 to enter the guild || {{Quest XP here|1134.75}} per kind of talisman || {{World|quest_level_from|50|11347.5}} from 50, with ten kinds ||
+|}
+* '''The miniquest''': speak to the Mage of Zamorak in the Wilderness north of Edgeville, meet him in Varrock's Chaos Temple, then teleport to the essence mine from three different wizards while carrying his scrying orb. He pays the experience with a small pouch and the Abyss teleport.
+* '''[[Wizard Elriss]]''' (Runecrafting Guild, in the Wizards' Tower; level 50 to enter) pays for each kind of talisman or tiara you show her, once per kind. Air, mind, water, earth, fire, body, cosmic, chaos, nature and law talismans all drop from monsters. The death talisman drops only from dark beasts, and no monster or shop in this world gives a blood talisman, so her omni-talisman (all twelve) is out of reach.
+
+== Training plan ==
+{| class="wikitable"
+! Levels !! Method !! XP per essence here !! Essence
+|-
+| 1-{{World|quest_level|1000}} || Abyss miniquest || {{World|quest_xp_here|1000}} once ||
+|-
+| 10-99 || The Ourania altar, with [[What Lies Below]] at 35 (to 42) and Wizard Elriss at 50 (to 54) on the way || {{XP here|12.4}} rising to about {{XP here|17.8}} || see the table below
+|-
+| 85-99 || The Ourania altar || about {{XP here|17.8}} || {{Actions to level|85|99|17.8}} pure essence
+|}
+
+== The Ourania altar ==
+The Ourania altar is this world's best experience per essence at every level, and needs no level for any rune. It turns each pure essence into one random rune and pays '''double''' that rune's experience. The higher your level, the more of the runes are high ones:
+{| class="wikitable"
+! Your level !! Average XP per essence here !! Most likely runes
+|-
+| 1-9 || {{XP here|11}} || air (50%), mind (25%)
+|-
+| 10-29 || {{XP here|12.4}} to {{XP here|13.3}} || earth and water, then body and fire
+|-
+| 30-49 || {{XP here|14.4}} to {{XP here|15.2}} || cosmic, chaos
+|-
+| 50-69 || {{XP here|15.9}} to {{XP here|16}} || nature, astral
+|-
+| 70-89 || {{XP here|17.2}} to {{XP here|17.4}} || law, death, nature
+|-
+| 90-99 || {{XP here|18}} || death, law, nature, blood
+|}
+Compare air runes at {{XP here|5}} or nature at {{XP here|9}}. The way in is the ladder west of Ardougne (near the Battlefield), then a cave of aggressive [[Zamorak mage]]s (level 84) and a crack to squeeze through. [[Eniola]], at the foot of the ladder, banks for you, but charges 20 runes of one kind each time.
+
+== You at levels 1-50 without the quests ==
+* Air runes from 1: {{XP here|5}} xp per essence; 1 to 14 is about {{Actions to level|1|14|5}} essence. The air altar is south of Falador.
+* Or go to the Ourania altar from the start: {{XP here|11}} xp per pure essence at level 1, more than twice air.
+* Fire runes (14, {{XP here|7}}) at the ruins by the Duel Arena; body runes (20, {{XP here|7.5}}) by Barbarian Village.
+
+== You at levels 50-99 for runes ==
+* '''Nature runes''' (44, {{XP here|9}} xp; value 372): ruins near Shilo Village. Two per essence from 91.
+* '''Law runes''' (54, {{XP here|9.5}} xp; value 378): on [[Entrana]], where you may take no weapons or armour.
+* '''Cosmic runes''' (27, value {{Price|value|Cosmic rune}}) need [[Lost City]] (the altar is in Zanaris); '''chaos runes''' (35, value {{Price|value|Chaos rune}}): the ruins are in the Wilderness by the Dark Warriors' Fortress, or go through the Abyss.
+* Death (65), blood (77) and astral (40) altars need their quests: [[Mourning's End Part II]], [[Legacy of Seergaze]] and [[Lunar Diplomacy]].
+Keep runes for Magic, or sell them: a magic shop pays its alchemy price, and the [[Grand Exchange]] bots pay 32% or 48% of value at any amount. As money this rarely beats selling the essence itself: pure essence fetches {{Price|bot buys|Pure essence}} from the bots, a nature rune {{Price|bot buys|Nature rune}}, a death rune {{Price|bot buys|Death rune}}.
+
+== Runes ==
+{| class="wikitable"
+! Rune !! Level !! XP per essence here !! Essence !! More per essence at !! Value
+|-
+| [[Air rune|Air]] || 1 || {{XP here|5}} || either || 11, 22, 33, 44, 55, 66, 77, 88, 99 || 17
+|-
+| [[Mind rune|Mind]] || 2 || {{XP here|5.5}} || either || 14, 28, 42, 56, 70, 84, 98 || 17
+|-
+| [[Water rune|Water]] || 5 || {{XP here|6}} || either || 19, 38, 57, 76, 95 || 17
+|-
+| [[Earth rune|Earth]] || 9 || {{XP here|6.5}} || either || 26, 52, 78 || 17
+|-
+| [[Fire rune|Fire]] || 14 || {{XP here|7}} || either || 35, 70 || 17
+|-
+| [[Body rune|Body]] || 20 || {{XP here|7.5}} || either || 46, 92 || 16
+|-
+| [[Cosmic rune|Cosmic]] || 27 || {{XP here|8}} || pure || 59 || 232
+|-
+| [[Chaos rune|Chaos]] || 35 || {{XP here|8.5}} || pure || 74 || 140
+|-
+| [[Astral rune|Astral]] || 40 || {{XP here|8.7}} || pure || 82 || 220
+|-
+| [[Nature rune|Nature]] || 44 || {{XP here|9}} || pure || 91 || 372
+|-
+| [[Law rune|Law]] || 54 || {{XP here|9.5}} || pure || never || 378
+|-
+| [[Death rune|Death]] || 65 || {{XP here|10}} || pure || never || 310
+|-
+| [[Blood rune|Blood]] || 77 || {{XP here|10.5}} || pure || never || 550
+|}
+Combination runes, per successful rune, at the lower-levelled altar / the higher: mist (6, {{XP here|8}} / {{XP here|8.5}}), dust (10, {{XP here|8.3}} / {{XP here|9}}), mud (13, {{XP here|9.3}} / {{XP here|9.5}}), smoke (15, {{XP here|8.5}} / {{XP here|9.5}}), steam (19, {{XP here|9.3}} / {{XP here|10}}), lava (23, {{XP here|10}} / {{XP here|10.5}}). Lava runes at the fire altar pay the most.
+
+== Where the essence comes from ==
+* '''The essence mine''': [[Aubury]] in Varrock's rune shop, [[Sedridor]] in the Wizards' Tower basement, [[Distentor]] in the Wizards' Guild and [[Wizard Cromperty]] near Witchaven teleport you there after Rune Mysteries. Mining essence never fails; below Mining 30 you get rune essence, from 30 pure essence.
+* The [[Grand Exchange]] bots sell pure essence: what they hold at the guide price, then any amount at {{Price|bot sells|Pure essence}}.
+* [[Ali's Discount Wares]], [[Aubury's Rune Shop]] and the Wizards' Guild store sell runes, if you want them rather than the experience.
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

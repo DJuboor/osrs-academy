@@ -1,0 +1,1087 @@
+{{Academy note|A step guide for this world, written from its quest code (Larry, the bird hide, the clockwork suit and the penguin greeting, the Zoo's and Lumbridge's operatives, Noodle, the KGP outpost and its agility course, Ping and Pong, the war room and the Ice Lords) and its map. Agents read the same steps through quest_helper; the greeting step carries this player's own three emotes.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/cold-war",
+  "name": "Cold War",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Cold War (ColdWar, ColdWarListeners, ColdWarCourse, ColdWarDialogues from the OSRS transcript), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "skills": {
+      "Hunter": 10,
+      "Agility": 30,
+      "Crafting": 30,
+      "Construction": 34,
+      "Thieving": 15
+    },
+    "notes": "A crafting table 3 or 4 in your own house. The agility course costs a few hitpoints a fall: bring food. The Ice Lords (level 51) end the quest: bring combat gear in the bank you visit before the last trip.",
+    "items": [
+      {
+        "item": "Oak plank",
+        "id": 8778,
+        "count": 10
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 10
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Plank",
+        "id": 960
+      },
+      {
+        "item": "Steel bar",
+        "id": 2353
+      },
+      {
+        "item": "Silk",
+        "id": 950
+      },
+      {
+        "item": "Raw cod",
+        "id": 341,
+        "alt": [
+          "Ring of charos(a)"
+        ]
+      },
+      {
+        "item": "Swamp tar",
+        "id": 1939
+      },
+      {
+        "item": "Feather",
+        "id": 314,
+        "count": 5
+      },
+      {
+        "item": "Mahogany plank",
+        "id": 8782
+      },
+      {
+        "item": "Leather",
+        "id": 1741
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Larry by the penguin pen in Ardougne Zoo.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello. Do you need any help? I'm looking for a quest.",
+        "Okay, why not!"
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "to-berg",
+      "text": "Bring 10 oak planks, 10 steel nails, a hammer and a spade. Larry takes you to the iceberg from the Zoo or from his boat on the coast north-east of Rellekka.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3294": 0
+        },
+        "not": {
+          "area": [
+            2641,
+            3978,
+            2681,
+            4011,
+            1
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have all the materials.",
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Oak plank",
+          "id": 8778,
+          "count": 10
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 10
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "plank",
+      "text": "Use an oak plank on the firm snow patch on the ridge east of Larry.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3294": 0
+        }
+      },
+      "target": {
+        "loc": "loc/firm-snow-patch",
+        "name": "Firm snow patch",
+        "x": 2664,
+        "y": 3990,
+        "z": 1
+      },
+      "action": {
+        "use": "Oak plank"
+      },
+      "items": [
+        {
+          "item": "Oak plank",
+          "id": 8778,
+          "count": 10
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 10
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3294": 1
+        }
+      }
+    },
+    {
+      "id": "spade",
+      "text": "Use the spade on the bird hide structure to cover it in snow.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "3294": 1
+        }
+      },
+      "target": {
+        "loc": "loc/bird-hide-structure",
+        "name": "Bird hide structure",
+        "x": 2664,
+        "y": 3990,
+        "z": 1
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3294": 2
+        }
+      }
+    },
+    {
+      "id": "observe",
+      "text": "Talk to Larry and watch the two penguins. The left one's three emotes are your greeting for the rest of the quest; the quest journal keeps them. Use the hide again to watch again before talking to Larry.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "observed",
+      "text": "Talk to Larry about what you saw.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That's crazy!"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "plans",
+      "text": "Take the boat back to Rellekka (or any way off the iceberg) and talk to Larry there for his plan and the clockwork book.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-travel",
+        "name": "Larry",
+        "x": 2707,
+        "y": 3734,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 12
+      },
+      "route": [
+        {
+          "text": "Take Larry's boat off the iceberg (Travel on the Boat at 2654,3985).",
+          "target": {
+            "name": "Boat",
+            "x": 2654,
+            "y": 3985,
+            "z": 1,
+            "loc": "loc/boat"
+          },
+          "action": {
+            "option": "Travel"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2641,
+                3978,
+                2681,
+                4011,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "make-suit",
+      "text": "At a crafting table 3 or 4 in your house make a clockwork mechanism from a steel bar, then Clockwork Devices, Clockwork Penguin with a plank, the clockwork and silk. Bring the suit to Larry.",
+      "when": {
+        "stage": 12,
+        "lacks": [
+          {
+            "item": "Clockwork suit",
+            "id": 10595
+          }
+        ]
+      },
+      "judgement": "Two make-menu crafts at a crafting table 3 or 4 inside the player's own house (clockwork from a steel bar, then the Clockwork Penguin): the table's tile depends on the house's layout and no action form answers a make menu.",
+      "items": [
+        {
+          "item": "Steel bar",
+          "id": 2353
+        },
+        {
+          "item": "Plank",
+          "id": 960
+        },
+        {
+          "item": "Silk",
+          "id": 950
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Clockwork suit",
+            "id": 10595
+          }
+        ]
+      }
+    },
+    {
+      "id": "suit-larry",
+      "text": "Show Larry the suit; he takes you to the iceberg.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have it.",
+        "Yes"
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "destroyed",
+      "text": "Talk to Larry on the iceberg about the destroyed hide.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It looks like a warning message to keep us away.",
+        "Yes"
+      ],
+      "expect": {
+        "stage": [
+          17,
+          100
+        ]
+      }
+    },
+    {
+      "id": "zoo-suit",
+      "text": "Use Tuxedo-time on Larry with both hands and the cape slot empty and the clockwork suit in your pack.",
+      "when": {
+        "stage": [
+          17,
+          20
+        ],
+        "not": {
+          "attribute": {
+            "/save:coldwar:penguin": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Tuxedo-time"
+      }
+    },
+    {
+      "id": "zoo-pen",
+      "text": "Go through the little gate into the penguin pen and talk to the penguin with the Talk-to option.",
+      "when": {
+        "stage": 17,
+        "attribute": {
+          "/save:coldwar:penguin": true
+        },
+        "area": [
+          2590,
+          3260,
+          2600,
+          3266,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/penguin-talk-to",
+        "name": "Penguin",
+        "x": 2596,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "zoo-greet",
+      "text": "Do the greeting: your three penguin emotes, in order, on the penguin emote tab.",
+      "when": {
+        "stage": 17,
+        "attribute": {
+          "/save:coldwar:penguin": true
+        }
+      },
+      "target": {
+        "npc": "npc/penguin-talk-to",
+        "name": "Penguin",
+        "x": 2596,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "coldwar-greeting",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "zoo-report",
+      "text": "Talk to the penguin for his mission report, leave the pen, and ask Larry to let you out.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "/save:coldwar:penguin": true
+        }
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "after-zoo",
+      "text": "Talk to Larry about the report.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 2594,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          22,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lumb-suit",
+      "text": "Use Tuxedo-time on Larry with both hands and the cape slot empty and the clockwork suit in your pack.",
+      "when": {
+        "stage": [
+          22,
+          32
+        ],
+        "not": {
+          "attribute": {
+            "/save:coldwar:penguin": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 3212,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Tuxedo-time"
+      },
+      "items": [
+        {
+          "item": "Clockwork suit",
+          "id": 10595
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:coldwar:penguin": true
+        }
+      }
+    },
+    {
+      "id": "lumb-sheep",
+      "text": "In the suit, talk to the 'sheep' in Fred's field and do the greeting.",
+      "when": {
+        "stage": 22,
+        "attribute": {
+          "/save:coldwar:penguin": true
+        }
+      },
+      "target": {
+        "npc": "npc/sheep-lumbridge",
+        "name": "Sheep",
+        "x": 3195,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "coldwar-greeting",
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "lumb-out",
+      "text": "Ask Larry to let you out, then talk to him again: he teleports you to the Zoo.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 3212,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ]
+    },
+    {
+      "id": "phrase",
+      "text": "At the Zoo, in the suit, ask the zoo penguin for the phrase: wear the ring of charos(a) or use a raw cod on him.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/penguin-talk-to",
+        "name": "Penguin",
+        "x": 2596,
+        "y": 3269,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The penguins in Lumbridge refuse to talk to me.",
+        "Uh, I forgot what the phase was.",
+        "Sure!"
+      ],
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "phrase-sheep",
+      "text": "Back in Fred's field, in the suit, talk to the 'sheep' and tell them the phrase.",
+      "when": {
+        "stage": 27
+      },
+      "target": {
+        "npc": "npc/sheep-lumbridge",
+        "name": "Sheep",
+        "x": 3195,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "coldwar-greeting",
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "fred",
+      "text": "Out of the suit, talk to Fred the Farmer about penguins.",
+      "when": {
+        "stage": 30,
+        "not": {
+          "attribute": {
+            "/save:coldwar:penguin": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/fred-the-farmer",
+        "name": "Fred the Farmer",
+        "x": 3189,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about penguins.",
+        "Bully Fred"
+      ],
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "fred-sheep",
+      "text": "In the suit, tell the 'sheep' about Fred.",
+      "when": {
+        "stage": 32
+      },
+      "target": {
+        "npc": "npc/sheep-lumbridge",
+        "name": "Sheep",
+        "x": 3195,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The Farmer is harmless."
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "cowbell",
+      "text": "(optional) Steal a cowbell from the dairy cow north of Fred's field now; you need it later.",
+      "when": {
+        "stage": [
+          32,
+          57
+        ],
+        "lacks": [
+          {
+            "item": "Cowbells",
+            "id": 10593
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/dairy-cow",
+        "name": "Dairy cow",
+        "x": 3252,
+        "y": 3275,
+        "z": 0
+      },
+      "action": {
+        "option": "Steal-cowbell"
+      },
+      "optional": true
+    },
+    {
+      "id": "outpost-larry",
+      "text": "Talk to Larry: he teleports you to the iceberg.",
+      "when": {
+        "stage": 35,
+        "not": {
+          "area": [
+            2600,
+            3960,
+            2700,
+            4100,
+            1
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/larry",
+        "name": "Larry",
+        "x": 3212,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ]
+    },
+    {
+      "id": "berg-suit",
+      "text": "Use Tuxedo-time on Larry with both hands and the cape slot empty and the clockwork suit in your pack.",
+      "when": {
+        "stage": [
+          35,
+          57
+        ],
+        "not": {
+          "attribute": {
+            "/save:coldwar:penguin": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Tuxedo-time"
+      }
+    },
+    {
+      "id": "kgp-greet",
+      "text": "Talk to the KGP agent north-west of Larry and do the greeting.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:coldwar:penguin": true
+        }
+      },
+      "target": {
+        "npc": "npc/kgp-agent",
+        "name": "KGP Agent",
+        "x": 2640,
+        "y": 4009,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "coldwar-greeting",
+      "expect": {
+        "stage": [
+          37,
+          100
+        ]
+      }
+    },
+    {
+      "id": "noodle",
+      "text": "Talk to Noodle, then bring him swamp tar and five feathers for an ID card and a mission report.",
+      "when": {
+        "stage": [
+          37,
+          40
+        ]
+      },
+      "target": {
+        "name": "Noodle",
+        "x": 2645,
+        "y": 4004,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yeah, I got it."
+      ],
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "kgp-id",
+      "text": "Show the KGP agent your ID.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "npc": "npc/kgp-agent",
+        "name": "KGP Agent",
+        "x": 2640,
+        "y": 4009,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "avalanche",
+      "text": "Use the avalanche, then talk to the KGP agent in the first room on the left with all three reports.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "loc": "loc/avalanche",
+        "name": "Avalanche",
+        "x": 2638,
+        "y": 4011,
+        "z": 1
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "course",
+      "text": "Leave the debrief room by its west door, take the door north, and run the agility course: ice steps, the crushers' water, the stepping stones, the icicles (Tread-softly) four times, the ice, and the slide.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "/save:coldwar:lap": false
+        }
+      },
+      "target": {
+        "loc": "loc/ice-steps",
+        "name": "Ice steps",
+        "x": 2635,
+        "y": 4054,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "instructor",
+      "text": "Talk to the Agility Instructor at the finish.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/agility-instructor",
+        "name": "Agility Instructor",
+        "x": 2653,
+        "y": 4038,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 52
+      }
+    },
+    {
+      "id": "army",
+      "text": "Ask Larry to let you out (you land beside him) and tell him about the army.",
+      "when": {
+        "stage": 52
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "bards",
+      "text": "In the suit, go into the outpost, past the booth, and talk to Ping or Pong in the east room.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/ping",
+        "name": "Ping",
+        "x": 2670,
+        "y": 10395,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 57
+      }
+    },
+    {
+      "id": "bongos",
+      "text": "Out of the suit, use a mahogany plank on leather to make penguin bongos.",
+      "when": {
+        "stage": 57,
+        "lacks": [
+          {
+            "item": "Penguin bongos",
+            "id": 10592
+          }
+        ]
+      },
+      "action": {
+        "use": "Mahogany plank",
+        "on": "Leather"
+      },
+      "items": [
+        {
+          "item": "Mahogany plank",
+          "id": 8782
+        },
+        {
+          "item": "Leather",
+          "id": 1741
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Penguin bongos",
+            "id": 10592
+          }
+        ]
+      }
+    },
+    {
+      "id": "instruments",
+      "text": "In the suit, give Ping and Pong the cowbell and bongos.",
+      "when": {
+        "stage": 57
+      },
+      "target": {
+        "npc": "npc/ping",
+        "name": "Ping",
+        "x": 2670,
+        "y": 10395,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "panel",
+      "text": "Use the control panel where the booth guard stood, go through the large doors and walk east into the war room.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/control-panel",
+        "name": "Control panel",
+        "x": 2655,
+        "y": 10407,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 62
+      }
+    },
+    {
+      "id": "icelords",
+      "text": "Kill Ice Lords (one to three) until the pen's west door lets you out, then use the chasm to the east.",
+      "when": {
+        "stage": 62
+      },
+      "target": {
+        "loc": "loc/chasm",
+        "name": "Chasm",
+        "x": 2657,
+        "y": 10423,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Larry.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "npc": "npc/larry-talk-to-tuxedo-time-travel",
+        "name": "Larry",
+        "x": 2661,
+        "y": 3990,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,1543 @@
+{{Academy note|A step guide for this world, written from its quest code (the Observatory professor and his assistant, the dungeon under the goblin village, its chests, guard, kitchen and stove, the lens mould and the telescope) and its map. Agents read the same steps through quest_helper; the key's chest and the constellation are picked at random for each player and the steps follow yours.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/observatory-quest",
+  "name": "Observatory Quest",
+  "members": false,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper (the fixture gave Crafting 10, combat 45, a rune scimitar, 3 planks, a bronze bar, 2 molten glass, lobsters and an antipoison): the professor and the three deliveries, the dungeon warning, the sleeping guard, the key's chest (the game picked the one at 2360,9366, which matched the guide's formula), the kitchen gate, the stove, the lens, the trip through the dungeon and the cutscene, the telescope (Taurus) and the answer. The dungeon's warning button, the chest's open-then-search, the stairs out of the dungeon and the observatory leg's end were corrected from the walk; the other ten key chests and eleven constellations were not seen.",
+  "source": "2009scape's ObservatoryQuest, ObservatoryProfessorDialogue, ObservatoryAssistantDialogue, ObservatoryQuestListeners (stairs, the random chests, the sleeping guard, kitchen gate, stove, lens, telescope) and GoblinGuardNPC (stages 0 to 6, 100); places from the knowledge store",
+  "requirements": {
+    "skills": {
+      "Crafting": 10
+    },
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446,
+        "note": "the dungeon's chests hide poisonous spiders",
+        "alt": [
+          {
+            "item": "Antipoison(3)",
+            "id": 175
+          },
+          {
+            "item": "Antipoison(2)",
+            "id": 177
+          },
+          {
+            "item": "Antipoison(1)",
+            "id": 179
+          }
+        ]
+      }
+    ],
+    "notes": "You fight a level 42 goblin guard. The key's chest and the constellation you see are picked at random for each player; the steps follow yours.",
+    "items": [
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 3
+      },
+      {
+        "item": "Bronze bar",
+        "id": 2349
+      },
+      {
+        "item": "Molten glass",
+        "id": 1775,
+        "count": 2,
+        "note": "one for the professor, one for the lens",
+        "alt": [
+          {
+            "item": "Observatory lens",
+            "id": 603
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Observatory professor in the reception south of Tree Gnome Stronghold's gate and offer to help repair the telescope.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "An Observatory?",
+        "Sounds interesting. How can I help?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "planks",
+      "text": "Bring the professor three planks for the telescope's base.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest."
+      ],
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "bar",
+      "text": "Bring the professor a bronze bar for the tube.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest."
+      ],
+      "items": [
+        {
+          "item": "Bronze bar",
+          "id": 2349
+        }
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "glass",
+      "text": "Bring the professor molten glass for the lens: he then finds the lens mould is gone, taken by the goblins.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest."
+      ],
+      "items": [
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "mould-give",
+      "text": "Show the professor the lens mould: he asks you to make the lens yourself.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Lens mould",
+            "id": 602
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest."
+      ],
+      "route": [
+        {
+          "text": "Leave the dungeon by the stairs at its north-east end, back up by the reception.",
+          "target": {
+            "loc": "loc/stairs-jiggig",
+            "name": "Stairs",
+            "x": 2355,
+            "y": 9395,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2300,
+                9340,
+                2380,
+                9420,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "stove",
+      "text": "Through the kitchen gate, inspect the goblin stove: the goblins were cooking in the lens mould.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "quest:observatoryquest-unlockedgate": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/goblin-stove",
+        "name": "Goblin stove",
+        "x": 2326,
+        "y": 9389,
+        "z": 0
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lens mould",
+            "id": 602
+          }
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "text": "With the guard dead and the kitchen key, open the kitchen gate.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "quest:observatoryquest-killedguard": true
+        },
+        "has": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/kitchen-gate",
+        "name": "Kitchen gate",
+        "x": 2326,
+        "y": 9393,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "quest:observatoryquest-unlockedgate": true
+        }
+      }
+    },
+    {
+      "id": "guard",
+      "text": "Prod the sleeping guard by the kitchen gate and kill him when he wakes.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "quest:observatoryquest-killedguard": false
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/sleeping-guard",
+        "name": "Sleeping guard",
+        "x": 2327,
+        "y": 9394,
+        "z": 0
+      },
+      "action": {
+        "option": "Prod"
+      },
+      "combat": "The goblin guard is level 42.",
+      "fight": {
+        "npc": "Goblin guard",
+        "id": 489,
+        "x": 2327,
+        "y": 9394,
+        "z": 0,
+        "appears": "prodding the Sleeping guard (npc 6122): he becomes the goblin guard",
+        "ends": {
+          "attribute": {
+            "quest:observatoryquest-killedguard": true
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "quest:observatoryquest-randomchest": 0
+        }
+      }
+    },
+    {
+      "id": "key-0",
+      "text": "Open and search the chest at 2333,9405 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2333,
+        "y": 9405,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-killedguard": true
+        }
+      }
+    },
+    {
+      "id": "key-1",
+      "text": "Open and search the chest at 2326,9360 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2326,
+        "y": 9360,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-2",
+      "text": "Open and search the chest at 2335,9374 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 2
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2335,
+        "y": 9374,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-3",
+      "text": "Open and search the chest at 2364,9355 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 3
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2364,
+        "y": 9355,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-4",
+      "text": "Open and search the chest at 2351,9361 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 4
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2351,
+        "y": 9361,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-5",
+      "text": "Open and search the chest at 2360,9366 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 5
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2360,
+        "y": 9366,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-6",
+      "text": "Open and search the chest at 2359,9376 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 6
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2359,
+        "y": 9376,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-7",
+      "text": "Open and search the chest at 2356,9380 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 7
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2356,
+        "y": 9380,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-8",
+      "text": "Open and search the chest at 2348,9383 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 8
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2348,
+        "y": 9383,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-9",
+      "text": "Open and search the chest at 2310,9374 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 9
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2310,
+        "y": 9374,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "key-10",
+      "text": "Open and search the chest at 2312,9400 in the dungeon: it holds the kitchen key (the key's chest is picked for you at random; others hold poisonous spiders).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Goblin kitchen key",
+            "id": 601
+          }
+        ],
+        "attribute": {
+          "quest:observatoryquest-randomchest": 10
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 2312,
+        "y": 9400,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open the chest, then Search it.",
+      "combat": "Other chests release poisonous spiders.",
+      "fight": "ambient"
+    },
+    {
+      "id": "lens",
+      "text": "Use the molten glass on the lens mould (Crafting 10): an observatory lens.",
+      "when": {
+        "stage": 5,
+        "has": [
+          {
+            "item": "Lens mould",
+            "id": 602
+          },
+          {
+            "item": "Molten glass",
+            "id": 1775
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Observatory lens",
+            "id": 603
+          }
+        ]
+      },
+      "action": {
+        "use": "Molten glass",
+        "on": "Lens mould"
+      },
+      "items": [
+        {
+          "item": "Lens mould",
+          "id": 602
+        },
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Observatory lens",
+            "id": 603
+          }
+        ]
+      }
+    },
+    {
+      "id": "lens-give",
+      "text": "Give the lens to the professor; he heads to the observatory and asks you to meet him there.",
+      "when": {
+        "stage": 5,
+        "has": [
+          {
+            "item": "Observatory lens",
+            "id": 603
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2439,
+        "y": 3186,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest."
+      ],
+      "route": [
+        {
+          "text": "Leave the dungeon by the stairs at its north-east end, back up by the reception.",
+          "target": {
+            "loc": "loc/stairs-jiggig",
+            "name": "Stairs",
+            "x": 2355,
+            "y": 9395,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2300,
+                9340,
+                2380,
+                9420,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "more-glass",
+      "text": "You need molten glass to cast the lens in the mould.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Molten glass",
+            "id": 1775
+          },
+          {
+            "item": "Observatory lens",
+            "id": 603
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Molten glass",
+            "id": 1775
+          }
+        ]
+      }
+    },
+    {
+      "id": "tell-aquarius",
+      "text": "You saw Aquarius: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 19
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Aquarius",
+        "~ next ~"
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "tell-aries",
+      "text": "You saw Aries: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 20
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Aries",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-cancer",
+      "text": "You saw Cancer: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 21
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Cancer",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-capricorn",
+      "text": "You saw Capricorn: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 22
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Capricorn",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-gemini",
+      "text": "You saw Gemini: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 23
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Gemini",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-leo",
+      "text": "You saw Leo: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 24
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Leo",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-libra",
+      "text": "You saw Libra: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 25
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Libra",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-pisces",
+      "text": "You saw Pisces: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 26
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Pisces",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-sagittarius",
+      "text": "You saw Sagittarius: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 27
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Sagittarius",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-scorpio",
+      "text": "You saw Scorpio: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 28
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Scorpio",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-taurus",
+      "text": "You saw Taurus: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 29
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Taurus",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "tell-virgo",
+      "text": "You saw Virgo: tell the professor (the answers come four to a page; go to the next page until it is there).",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 30
+        }
+      },
+      "target": {
+        "npc": "npc/observatory-professor",
+        "name": "Observatory professor",
+        "x": 2437,
+        "y": 3160,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Observatory Quest.",
+        "Virgo",
+        "~ next ~"
+      ]
+    },
+    {
+      "id": "telescope",
+      "text": "Climb to the observatory (through the dungeon from the reception) and look through the telescope upstairs: note the constellation.",
+      "when": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs north-east of the reception into the dungeon under the goblin village: a warning opens (interface 560); proceed with its button 17.",
+          "target": {
+            "loc": "loc/stairs-climb-down",
+            "name": "Stairs",
+            "x": 2458,
+            "y": 3186,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2300,
+              9340,
+              2380,
+              9420,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Walk through the dungeon to its south end and climb the stairs there up to the observatory.",
+          "target": {
+            "loc": "loc/stairs-jiggig",
+            "name": "Stairs",
+            "x": 2335,
+            "y": 9351,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2425,
+                  3145,
+                  2455,
+                  3175,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2425,
+                  3145,
+                  2455,
+                  3175,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the stairs inside the observatory to the telescope.",
+          "target": {
+            "loc": "loc/stairs",
+            "name": "Stairs",
+            "x": 2444,
+            "y": 3159,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2425,
+              3145,
+              2455,
+              3175,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/telescope-observatory",
+        "name": "Telescope",
+        "x": 2440,
+        "y": 3159,
+        "z": 1
+      },
+      "action": {
+        "option": "View"
+      },
+      "note": "The view opens as an interface; close it. Star charts on the walls downstairs name each constellation.",
+      "expect": {
+        "attribute": {
+          "quest:observatoryquest-telescopestar": 19
+        }
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "planks",
+    "bar",
+    "glass",
+    "guard",
+    "key-0",
+    "gate",
+    "stove",
+    "mould-give",
+    "lens",
+    "lens-give",
+    "telescope",
+    "tell-aquarius"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

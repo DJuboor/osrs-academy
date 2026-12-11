@@ -1,0 +1,788 @@
+{{Academy note|A step guide for this world, written from its quest code (Kaqemeex's and Sanfew's dialogue, the Cauldron of Thunder and the Taverley Dungeon gate) and its map. Agents read the same steps through quest_helper. The reward unlocks [[Herblore]]. Black bears (level 19) and the two suits of armour (level 19) at the cauldron gate fight back: bring food and some armour.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/druidic-ritual",
+  "name": "Druidic Ritual",
+  "members": true,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with travel_to throughout (the dungeon, the gate and its suits of armour, Sanfew upstairs); the four kills for the raw meats were skipped with the dev fixture",
+  "source": "2009scape's KaqemeexDialogue, SanfewDialogue, CauldronOfThunderListener and TaverlyDungeonPlugin: stages 0, 10, 20, 99, 100; meat sources from the knowledge store's drop tables",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 11.2 minutes with no deaths (run 20261107-090320-copilot-qfz5piah-rs09dev-quest-druidic-ritual).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Raw beef",
+        "id": 2132,
+        "alt": [
+          {
+            "item": "Enchanted beef",
+            "id": 522
+          }
+        ]
+      },
+      {
+        "item": "Raw rat meat",
+        "id": 2134,
+        "alt": [
+          {
+            "item": "Enchanted rat meat",
+            "id": 523
+          }
+        ]
+      },
+      {
+        "item": "Raw bear meat",
+        "id": 2136,
+        "alt": [
+          {
+            "item": "Enchanted bear meat",
+            "id": 524
+          }
+        ]
+      },
+      {
+        "item": "Raw chicken",
+        "id": 2138,
+        "alt": [
+          {
+            "item": "Enchanted chicken",
+            "id": 525
+          }
+        ]
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "food": true
+      }
+    ],
+    "notes": "Members only. Combat: the suits of armour at the cauldron gate (level 19, two of them) come alive the first time you open it; black bears for the bear meat are level 19."
+  },
+  "order": [
+    "start",
+    "sanfew",
+    "beef",
+    "rat",
+    "bear",
+    "chicken",
+    "dip-beef",
+    "dip-rat",
+    "dip-bear",
+    "dip-chicken",
+    "give",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Ask Kaqemeex at the Druids' Circle north of Taverley for a quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/kaqemeex",
+        "name": "Kaqemeex",
+        "x": 2925,
+        "y": 3485,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm in search of a quest.",
+        "Ok, I will try and help."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "sanfew",
+      "text": "Talk to Sanfew upstairs in the house in south Taverley.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/sanfew",
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've been sent to help purify the Varrock stone circle."
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder in Sanfew's house in south Taverley to the upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2890,
+              3420,
+              2906,
+              3436,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "beef",
+      "text": "Get raw beef: kill a cow (the field east of Falador's north gate is nearest).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Raw beef",
+            "id": 2132
+          },
+          {
+            "item": "Enchanted beef",
+            "id": 522
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/cow",
+        "name": "Cow",
+        "x": 3026,
+        "y": 3303,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the upper floor of Sanfew's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2890,
+                3420,
+                2906,
+                3436,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rat",
+      "text": "Get raw rat meat: kill a giant rat (south of Port Sarim).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          },
+          {
+            "item": "Enchanted rat meat",
+            "id": 523
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/giant-rat",
+        "name": "Giant rat",
+        "x": 2994,
+        "y": 3194,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the upper floor of Sanfew's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2890,
+                3420,
+                2906,
+                3436,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bear",
+      "text": "Get raw bear meat: kill a black bear (level 19) east of the Druids' Circle.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Raw bear meat",
+            "id": 2136
+          },
+          {
+            "item": "Enchanted bear meat",
+            "id": 524
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/black-bear",
+        "name": "Black bear",
+        "x": 2959,
+        "y": 3445,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the upper floor of Sanfew's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2890,
+                3420,
+                2906,
+                3436,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chicken",
+      "text": "Get raw chicken: kill a chicken (the farm east of Catherby).",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Raw chicken",
+            "id": 2138
+          },
+          {
+            "item": "Enchanted chicken",
+            "id": 525
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/chicken",
+        "name": "Chicken",
+        "x": 2846,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the upper floor of Sanfew's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2890,
+                3420,
+                2906,
+                3436,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Raw beef",
+            "id": 2132
+          }
+        ]
+      }
+    },
+    {
+      "id": "dip-beef",
+      "text": "Dip the raw beef in the Cauldron of Thunder in Taverley Dungeon: use it on the cauldron.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw beef",
+            "id": 2132
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down into Taverley Dungeon, south of Taverley.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 3397,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2840,
+              9750,
+              2950,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cauldron-of-thunder",
+        "name": "Cauldron of Thunder",
+        "x": 2893,
+        "y": 9831,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw beef"
+      },
+      "items": [
+        {
+          "item": "Raw beef",
+          "id": 2132
+        }
+      ],
+      "combat": "The first time you open the gate to the cauldron, two suits of armour (level 19) come alive and attack.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          }
+        ]
+      }
+    },
+    {
+      "id": "dip-rat",
+      "text": "Dip the raw rat meat in the Cauldron of Thunder in Taverley Dungeon: use it on the cauldron.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw rat meat",
+            "id": 2134
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down into Taverley Dungeon, south of Taverley.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 3397,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2840,
+              9750,
+              2950,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cauldron-of-thunder",
+        "name": "Cauldron of Thunder",
+        "x": 2893,
+        "y": 9831,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw rat meat"
+      },
+      "items": [
+        {
+          "item": "Raw rat meat",
+          "id": 2134
+        }
+      ],
+      "combat": "The first time you open the gate to the cauldron, two suits of armour (level 19) come alive and attack.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Raw bear meat",
+            "id": 2136
+          }
+        ]
+      }
+    },
+    {
+      "id": "dip-bear",
+      "text": "Dip the raw bear meat in the Cauldron of Thunder in Taverley Dungeon: use it on the cauldron.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw bear meat",
+            "id": 2136
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down into Taverley Dungeon, south of Taverley.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 3397,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2840,
+              9750,
+              2950,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cauldron-of-thunder",
+        "name": "Cauldron of Thunder",
+        "x": 2893,
+        "y": 9831,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw bear meat"
+      },
+      "items": [
+        {
+          "item": "Raw bear meat",
+          "id": 2136
+        }
+      ],
+      "combat": "The first time you open the gate to the cauldron, two suits of armour (level 19) come alive and attack.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Raw chicken",
+            "id": 2138
+          }
+        ]
+      }
+    },
+    {
+      "id": "dip-chicken",
+      "text": "Dip the raw chicken in the Cauldron of Thunder in Taverley Dungeon: use it on the cauldron.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Raw chicken",
+            "id": 2138
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down into Taverley Dungeon, south of Taverley.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 3397,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2840,
+              9750,
+              2950,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/cauldron-of-thunder",
+        "name": "Cauldron of Thunder",
+        "x": 2893,
+        "y": 9831,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw chicken"
+      },
+      "items": [
+        {
+          "item": "Raw chicken",
+          "id": 2138
+        }
+      ],
+      "combat": "The first time you open the gate to the cauldron, two suits of armour (level 19) come alive and attack.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Enchanted beef",
+            "id": 522
+          },
+          {
+            "item": "Enchanted rat meat",
+            "id": 523
+          },
+          {
+            "item": "Enchanted bear meat",
+            "id": 524
+          },
+          {
+            "item": "Enchanted chicken",
+            "id": 525
+          }
+        ]
+      }
+    },
+    {
+      "id": "give",
+      "text": "Take the four enchanted meats to Sanfew upstairs in south Taverley.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Enchanted beef",
+            "id": 522
+          },
+          {
+            "item": "Enchanted rat meat",
+            "id": 523
+          },
+          {
+            "item": "Enchanted bear meat",
+            "id": 524
+          },
+          {
+            "item": "Enchanted chicken",
+            "id": 525
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sanfew",
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Enchanted beef",
+          "id": 522
+        },
+        {
+          "item": "Enchanted rat meat",
+          "id": 523
+        },
+        {
+          "item": "Enchanted bear meat",
+          "id": 524
+        },
+        {
+          "item": "Enchanted chicken",
+          "id": 525
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder out of Taverley Dungeon.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2884,
+            "y": 9797,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2840,
+                9750,
+                2950,
+                9900,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder in Sanfew's house in south Taverley to the upper floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2890,
+              3420,
+              2906,
+              3436,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Kaqemeex at the Druids' Circle.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "npc": "npc/kaqemeex",
+        "name": "Kaqemeex",
+        "x": 2925,
+        "y": 3485,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the upper floor of Sanfew's house.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2898,
+            "y": 3428,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2890,
+                3420,
+                2906,
+                3436,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

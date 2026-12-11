@@ -1,0 +1,95 @@
+{{Academy note|This world adds February 2010's [[Strykewyrms]] and November 2011's [[fungal mage|fungal magi]] ([[Polypore Dungeon]]; with 50 [[Magic]]) to the list below.}}
+{{Infobox non-player character 
+|name           = Chaeldar
+|image          = [[Image:Chaeldar.PNG]]
+|race           = [[Fairy]]
+|members        = Yes
+|quest          = Yes, [[Lost City]]
+|location       = [[Zanaris]]
+|shop           = [[Slayer]]
+|skillrequired  = Yes 70 Combat
+|questrequired  = Yes - [[Lost City]]
+|features       = Fairy slayer master
+|examine        = She looks dangerous!
+}}
+
+
+[[Image:C_head.png]] '''Chaeldar''' is the third most-advanced [[slayer master]] in ''[[RuneScape]]''. She is found in the throne room of [[Zanaris]], directly south of the entrance from the [[Lumbridge Swamp]]. She gives out mid to high level [[Slayer]] tasks which may only be attempted by players with a [[combat level]] of 70 or higher.  She gives 10 points per task completed, 50 for every 10th task and 150 for every 50th task.
+
+==Fairy rings==
+The [[Fairy ring]] network is a useful method of doing Chaeldar's Slayer tasks. It has teleport spots close to the [[Slayer Tower]], the Fremennik Slayer Dungeon and other locations to be reached easily for no cost to the player - all of which contain the slayer monsters that she assigns.
+
+== Assignments ==
+{| class= "wikitable"
+! Monster !! Number Assigned !! Rarity !! XP/monster
+|-
+| [[Aberrant spectre]]s || 110 - 170 || ||90
+|-
+| [[Banshee]]s || 110 - 170 || ||22
+|-
+| [[Basilisk]]s || 110 - 170 ||Common || 75
+|-
+| [[Bloodveld]] || 110 - 170 || ||120
+|-
+| [[Blue dragon]]s || 110 - 170 ||Common || 107.5/50
+|-
+| [[Brine rat]]s || 110 - 170 || ||50
+|-
+| [[Bronze dragon]]s || 30 - 60 || ||125
+|-
+| [[Cave crawler]]s || 110 - 170 || ||22
+|-
+| [[Cave horror]] || 110 - 170 || ||55
+|-
+| [[Crawling hand]]s || 110 - 170 || ||16/19
+|-
+| [[Dagannoth]] || 110 - 170 || ||70/120
+|-
+| [[Dust devil]]s || 110 - 170 || ||105
+|-
+| [[Elves]] || 30 - 90 || ||105/108
+|-
+| [[Fever spider]]s || 110 - 170 || ||40
+|-
+| [[Fungal mage|Fungal magi]] || 87 - 99 || ||120
+|-
+| [[Fire giant]]s || 110 - 170 ||| common || 111 
+|-
+| [[Gargoyle]]s || 110 - 170 || ||105
+|-
+| [[Harpie bug swarm]]s || 110 - 170 || ||25
+|-
+| [[Infernal mage]]s || 110 - 170 || ||60
+|-
+| [[Jelly]] || 110 - 170 ||Common ||75
+|-
+| [[Jungle horror]] || 110 - 170 || ||45
+|-
+| [[Kalphite]] || 110 - 170 ||Common ||40
+|-
+| [[Strykewyrms|Jungle strykewyrm]]s || 80 - 110 || ||110
+|-
+| [[Kurask]]s || 110 - 170 ||Common ||97
+|-
+| [[Lesser demon]]s || 110 - 170 ||Common || 89
+|-
+| Mutated [[zygomite]]s || 30 - 60 || ||65/65
+|-
+| [[Shadow warrior]]s || 110 - 170 || ||67
+|-
+| [[Troll]]s || 110 - 170 ||Common ||90
+|-
+| [[Turoth]] || 110 - 170 ||Common ||76/77/79/81
+|-
+| [[Warped terrorbird]]s || 110 - 170 || ||87|154
+|-
+| [[Warped tortoise]]s || 110 - 170 || ||87
+|-
+|}
+
+{{Slayer Master}}
+
+
+[[Category:Non-player characters]]
+[[Category:Slayer]]
+[[Category:NPC Contact characters]]

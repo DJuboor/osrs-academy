@@ -1,0 +1,145 @@
+{{Academy note|The Slayer rewards window, as this world's code runs it: what Slayer points buy and what each reward costs. The containers and belts are unlocked in tiers, keep their tier if you lose the item (Reclaim gives a new one), and can be paid for with Slayer points or the [[Skilling master]]'s skilling points. Unlocks cost the same on every world. What you pay for per use (cancel, block, the Buy tab) follows the world's points dial, so it costs as many tasks on every world (see [[Slayer points]]).}}
+The '''Slayer rewards''' window is where [[Slayer points]] are spent. Open it from any [[Slayer master]] with the right-click '''Rewards''' option, or in conversation ("Rewards for Slayer points."). The window has four tabs, '''Unlock''', '''Extend''', '''Buy''' and '''Tasks''', and shows your points at the top. Each unlock and each task change asks you to confirm before it spends anything.
+
+The [[Skilling master]] in Falador Park opens the same window for skilling points. The container and belt tiers are shared: a tier bought with either kind of points is yours in both windows.
+
+== Unlock: Gear ==
+One-off unlocks:
+{| class="wikitable"
+! Unlock !! Points !! What it does
+|-
+| Ring bling || 300 || Learn to craft [[Ring of slaying|rings of slaying]] (Crafting 75).
+|-
+| Malevolent masquerade || 400 || Learn to assemble a [[Slayer helmet]] (Crafting 55).
+|}
+
+The tiered gear has one panel each. Circles in the corner show how many tiers you have, and hovering shows the whole unlock path. Buying the first tier puts the item in your backpack (you need a free slot). Each later tier changes the one item you already have.
+{| class="wikitable"
+! Gear !! Tier !! Points !! Adds
+|-
+| rowspan="3" | [[Rune pouch]] || Rune pouch || 600 || Holds 16,000 each of three types of rune; your spells use runes from it.
+|-
+| Divine rune pouch || 300 || Four types (the item becomes the enhanced rune pouch).
+|-
+| Rune collector || 300 || Five types. Runes of a type already in the pouch go straight in, from your kills' drops and when you pick them up.
+|-
+| rowspan="4" | [[Herb sack]] || Herb sack || 600 || Holds 30 of each grimy herb; herbs you pick up go in.
+|-
+| Large herb sack || 300 || 100 of each grimy herb.
+|-
+| Herbalist's sack || 400 || Also 100 of each secondary ingredient, picked up like herbs.
+|-
+| Gatherer's sack || 300 || Herbs and secondaries your kills drop go straight in.
+|-
+| rowspan="4" | [[Seed box]] || Seed box || 600 || Holds 100 of each allotment, hops, flower and bush seed, 5 of each herb seed and 1 of each tree seed. Seeds you pick up go in, and a seed dibber plants from it.
+|-
+| Large seed box || 300 || 1,000 / 25 / 5.
+|-
+| Grand seed box || 400 || 5,000 / 100 / 20.
+|-
+| Master's seed box || 300 || Seeds from kills and pickpocketing go straight in, and tree and fruit tree seeds in it become saplings.
+|-
+| rowspan="3" | [[Mining bag]] || Coal bag || 600 || Holds 27 coal; coal you mine goes in.
+|-
+| Gem bag || 300 || Also 60 of each uncut gem; gems you mine go in.
+|-
+| Prospector's bag || 300 || Coal and gems your kills drop go straight in.
+|-
+| rowspan="3" | [[Bonecrusher]] || Bonecrusher || 600 || Crushes the bones your kills drop, for their Prayer XP.
+|-
+| Ash sanctifier || 300 || Also scatters the ashes demons drop.
+|-
+| [[Bonecrusher necklace]] || 400 || Each bone it crushes restores Prayer points too.
+|-
+| rowspan="4" | [[Charm collector]] || Charm collector || 400 || Holds 250 of each summoning charm; charms you pick up go in. Needs [[Wolf Whistle]].
+|-
+| Charm magnet || 200 || Charms your kills drop go straight in.
+|-
+| Large charm collector || 300 || 5,000 of each charm.
+|-
+| Charm converter || 400 || Can turn charms into Summoning XP as they drop (set from Check).
+|-
+| rowspan="3" | [[Looting bag]] || Looting bag || 200 || Holds 28 items picked up in the Wilderness.
+|-
+| Large looting bag || 200 || 56 items.
+|-
+| Scavenger's bag || 300 || Wilderness drops worth 1,000 coins or more go straight in.
+|-
+| rowspan="3" | [[Toolbelt]] || Toolbelt || 400 || Holds your gathering, crafting and fishing tools on your account.
+|-
+| Gardener's toolbelt || 300 || Also the farming tools.
+|-
+| Master gardener's toolbelt || 500 || Endless water and supercompost, with nothing carried.
+|-
+| rowspan="2" | Slayer belt || Slayer belt || 300 || Holds a rock hammer and a fungicide spray on your account, for the finishing blows below, and your bonecrusher, which crushes from the belt.
+|-
+| Stocked Slayer belt || 300 || Also holds stacks of salt, ice coolers and fungicide.
+|}
+Every tier of every gear together costs 10,700 points.
+
+=== Reclaim ===
+The tier belongs to you, not to the item. If you lose a container (dropped, destroyed, or lost on death), its panel goes dark and shows a '''Reclaim''' button, which gives you a new, empty one at your tier. What the old one held is gone: on a death that loses items, a carried container's contents drop where you died, for your killer. You can't buy the next tier of a lost container until you reclaim it.
+
+== Unlock: Capabilities ==
+{| class="wikitable"
+! Unlock !! Points !! What it does
+|-
+| Broader fletching || 300 || Learn to fletch broad arrows (Fletching 52) and broad bolts (Fletching 55).
+|-
+| Gargoyle smasher || 120 || Gargoyles are smashed at critical health if you carry a rock hammer (or the Slayer belt holds one).
+|-
+| Slug salter || 10 || Rock slugs are salted at critical health if you have a bag of salt. Uses one.
+|-
+| Reptile freezer || 10 || Desert lizards are frozen at critical health if you have an ice cooler. Uses one.
+|-
+| 'Shroom sprayer || 110 || Mutated zygomites are sprayed at critical health if you carry a fungicide spray with a charge (uses one) or the Slayer belt holds one.
+|-
+| Duly noted || 200 || Mithril dragons drop their mithril bars as banknotes while you're on a mithril dragon task.
+|-
+| Gold accumulator || 150 || The coins your kills drop go straight into your inventory, on task or off, when it has room for them. The [[Skilling master]] sells the same unlock for 150 skilling points; buy it from either.
+|-
+| Seeing red || 50 || Slayer masters may assign red dragons.
+|-
+| Basilocked || 80 || Slayer masters may assign basilisks.
+|-
+| Actual vampyre slayer || 80 || Slayer masters may assign vampyres.
+|-
+| Warped reality || 60 || Slayer masters may assign warped creatures (terrorbirds and tortoises).
+|-
+| Bigger and badder || 150 || [[Superior slayer monster]]s may appear while you're on task.
+|}
+The last four add tasks. Until you buy them, no master assigns red dragons, basilisks, vampyres or warped creatures. The salt, ice coolers and fungicide used by the finishing blows can come from the stocked Slayer belt instead of your backpack.
+
+== Extend ==
+This world has no task extensions; the tab is empty.
+
+== Buy ==
+Each item can be bought 1, 5, 10 or 50 times at once. '''Value''' shows the price. The ring costs 2009's 75 points times the world's points dial (x{{World|slayer_points}}); what turns into coins or experience costs 2009's price times the dial and divided by the world's task size, so an hour of tasks buys no more of it than in 2009. Prices are rounded to two figures.
+{| class="wikitable"
+! Item !! Points here !! Gives
+|-
+| Slayer XP || {{World|goods_price|400}} || 10,000 Slayer experience, exactly: the world's experience rate does not multiply it.
+|-
+| [[Ring of slaying]] || {{World|point_price|75}} || One ring of slaying (8).
+|-
+| Slayer Dart runes || {{World|goods_price|35}} || 1,000 mind runes and 250 death runes.
+|-
+| Broad bolts || {{World|goods_price|35}} || 250 broad bolts.
+|-
+| Broad arrows || {{World|goods_price|35}} || 250 broad arrows.
+|}
+
+== Tasks ==
+The tab shows your current assignment, with two buttons:
+* '''Cancel''' ({{World|point_price|30}} points): the task is cleared and you can ask a master for a new one. You may be given the same monster again later.
+* '''Block''' ({{World|point_price|100}} points): the task is cleared and no master assigns it again while it stays blocked.
+Both cost 2009's 30 and 100 points times the world's points dial. Neither one resets your task streak. The same cancel is offered from an [[Enchanted gem]], a [[Slayer helmet]] or an [[Eternal gem]]: '''Get new task''' while you still have a task offers to cancel it for {{World|point_price|30}} points and gives you a new task from the same master.
+
+'''Block slots''': up to 8. Each slot opens at a share of the quest points this world's quests give: the first at an eighth of the total, the second at a quarter, and so on, so the eighth needs every quest point. A locked slot shows the quest points it needs. Click a blocked task to '''Unblock''' it. The points you paid are not refunded.
+
+== See also ==
+* [[Slayer training]]: masters, points per task and what to buy first
+* [[Superior slayer monster]], [[Slayer helmet (ring)]], [[Imbued heart]], [[Eternal gem]]
+* [[Skilling master]]: the same window for skilling points
+
+[[Category:Academy pages]] [[Category:Slayer]]

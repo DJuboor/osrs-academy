@@ -1,0 +1,118 @@
+package rt4;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+public class AcademyBankPresetsTest {
+	@Test
+	public void aSavedTabViewsOnItsLeftClickAndAnEmptyOneOnlySaves() {
+		String[] empty = AcademyBankPresets.ops(false), saved = AcademyBankPresets.ops(true);
+		assertNull(empty[0]);
+		assertEquals("Save current setup", empty[1]);
+		assertEquals(2, empty.length);
+		assertEquals("View", saved[0]);
+		assertEquals(empty[1], saved[1]); // the same op, so the same click for the world
+		assertEquals("Load", saved[5]);
+	}
+
+	@Test
+	public void iconsAreAnItemASkillOrABoss() {
+		assertArrayEquals(new int[] {-1, -1}, AcademyBankPresets.icon(0));
+		assertArrayEquals(new int[] {4151, -1}, AcademyBankPresets.icon(4152)); // an item's id + 1
+		assertArrayEquals(new int[] {-1, 197}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON)); // Attack
+		assertArrayEquals(new int[] {-1, 222}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON + 23)); // Summoning
+		assertArrayEquals(new int[] {-1, AcademyBankPresets.BOSS_SPRITE + 7}, AcademyBankPresets.icon(AcademyBankPresets.BOSS_ICON + 7)); // the Giant Mole
+		assertArrayEquals(new int[] {-1, -1}, AcademyBankPresets.icon(AcademyBankPresets.BOSS_ICON + AcademyBankPresets.BOSSES.length));
+	}
+
+	@Test
+	public void theGridsColumnsSqueezeIntoTheWidthTheStripLeaves() {
+		assertEquals(396, AcademyBankPresets.squeezed(396, 447, 0));
+		assertEquals(396 * 365 / 403, AcademyBankPresets.squeezed(396, 447, 38)); // the tenth column still ends inside
+	}
+
+	@Test
+	public void aPresetLacksWhatTheBankInventoryAndWornHoldTooFewOfAndMissesOnlyWhatTheyHoldNoneOf() {
+		java.util.Map<String, Integer> need = new java.util.HashMap<>(), have = new java.util.HashMap<>();
+		need.put("#4151", 1);
+		need.put("#385", 20);
+		need.put("super restore", 4);
+		have.put("#4151", 1);
+		have.put("#385", 12);
+		java.util.Map<String, Boolean> expected = new java.util.HashMap<>();
+		expected.put("#385", false); // some: orange, not red
+		expected.put("super restore", true);
+		assertEquals(expected, AcademyBankPresets.lacking(need, have));
+	}
+
+	@Test
+	public void thePouchsRunesCountWithTheBanks() {
+		int[] varps = new int[VarpDomain.varp.length];
+		varps[AcademyRunePouch.FIRST] = 561 | 400 << 16; // 400 nature runes in the pouch
+		java.util.Map<String, Integer> need = new java.util.HashMap<>(), have = new java.util.HashMap<>();
+		need.put("#561", 1000);
+		have.put("#561", 600);
+		AcademyBankPresets.pouch(varps).forEach((obj, n) -> have.merge("#" + obj, n, Integer::sum));
+		assertTrue(AcademyBankPresets.lacking(need, have).isEmpty());
+		have.put("#561", 300); // short of 1000 in all
+		assertEquals(java.util.Collections.singletonMap("#561", false), AcademyBankPresets.lacking(need, have));
+	}
+
+	@Test
+	public void aBarrowsPiecesDegradeStatesAndTheCrystalBowsChargesAreOneItem() {
+		for (int hood : new int[] {4856, 4857, 4858, 4859, 4860}) { // Ahrim's hood 100 .. broken
+			assertEquals(4708, AcademyBankPresets.family(hood));
+		}
+		assertEquals(4759, AcademyBankPresets.family(4998)); // Verac's plateskirt 0
+		assertEquals(4861, AcademyBankPresets.family(4861)); // between two pieces' states
+		assertEquals(4212, AcademyBankPresets.family(4223)); // crystal bow 1/10
+		assertEquals(4224, AcademyBankPresets.family(4234)); // crystal shield 1/10
+		assertEquals(4151, AcademyBankPresets.family(4151));
+	}
+
+	@Test
+	public void theWorldsOtherItemFamiliesAreOneItemToo() {
+		// content.items.ItemFamily: Max capes and hoods, skillcapes and their (t), Slayer helmets, the Skilling master's cape
+		for (int cape : new int[] {14663, 14690, 14692, 14694, 14696, 14698, 14717, 14719, 14721, 14723}) {
+			assertEquals(14663, AcademyBankPresets.family(cape));
+			assertEquals(14664, AcademyBankPresets.family(cape + 1));
+		}
+		for (int cape : new int[] {9747, 9753, 9750, 9768, 9756, 9759, 9762, 9801, 9807, 9783, 9798, 9804, 9780, 9795, 9792, 9774, 9771, 9777, 9786, 9810, 9765, 9948, 9789, 12169}) {
+			assertEquals(cape, AcademyBankPresets.family(cape));
+			assertEquals(cape, AcademyBankPresets.family(cape + 1));
+			assertEquals("a hood is its own", cape + 2, AcademyBankPresets.family(cape + 2));
+		}
+		for (int helmet : new int[] {13263, 14636, 14637, 14669}) {
+			assertEquals(13263, AcademyBankPresets.family(helmet));
+		}
+		assertEquals(14702, AcademyBankPresets.family(14703));
+		assertEquals(14702, AcademyBankPresets.family(14702));
+	}
+
+	@Test
+	public void theIconPickerListsItsChoicesAgainOnceTheBankIsReopened() {
+		// a table of its own: another test's may be shorter than the bank's id (762) and was left in place
+		Component[][] saved = InterfaceList.components;
+		InterfaceList.components = new Component[1000][];
+		try {
+		for (int open = 0; open < 2; open++) { // the bank closed and opened again is decoded anew: a new picker
+			AcademyOsrsUi u = new AcademyOsrsUi(AcademyBankWorn.BANK, new Component[0], 0, 2000);
+			AcademyBankPresets.build(u, u.layer(null, 0, 0, 512, 334));
+			u.finish();
+			VarpDomain.varp[AcademyBankPresets.VARP_PICKER] = 1;
+			AcademyBankPresets.updatePicker(473, 277, false, 0);
+			Component[] results = u.all[AcademyBankPresets.PICK].createdComponents;
+			assertNotNull("bank opened " + (open + 1) + " times: Attack listed", results[AcademyBankPresets.PICK_SKILL]);
+			assertNotNull(results[AcademyBankPresets.PICK_BOSS]);
+		}
+		} finally {
+			VarpDomain.varp[AcademyBankPresets.VARP_PICKER] = 0;
+			InterfaceList.components = saved;
+		}
+	}
+}

@@ -1,0 +1,965 @@
+{{Academy note|A step guide for this world, written from its quest code (Arianwyn and Essyllt, the mine and the dead dig team, the Temple of Light's pillars, mirrors, crystals and light doors, the collector and its five chests, Thorgel's list, the Death Altar and the safeguard crystal). Agents read the same steps through quest_helper; in the temple each step carries light_next, the next pillar to change for the player's own light.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/mourning-s-end-part-ii",
+  "name": "Mourning's End Part II",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MourningsEndPartII, LightTemple, LightTempleListeners and MourningsEndIIDialogues, with the step order and option labels of the OSRS quest helper, the OSRS transcript, the 2009 wiki's walkthrough and places from this world's cache",
+  "requirements": {
+    "notes": "Level 73 shadows attack all through the temple and level 182 dark beasts guard the mine: Protect from Melee, food, and no fight you must win. The mourner outfit must be worn, with nothing else, to pass the headquarters. Thorgel's list of fifty things can replace the death talisman.",
+    "quests": [
+      "Mourning's End Part I"
+    ],
+    "skills": {
+      "Agility": 60
+    },
+    "items": [
+      {
+        "item": "Chisel",
+        "id": 1755
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Death talisman",
+        "id": 1456,
+        "note": "or the fifty things on Thorgel's list"
+      },
+      {
+        "item": "Gas mask",
+        "id": 1506,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      },
+      {
+        "item": "Mourner top",
+        "id": 6065,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      },
+      {
+        "item": "Mourner trousers",
+        "id": 6067,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      },
+      {
+        "item": "Mourner gloves",
+        "id": 6068,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      },
+      {
+        "item": "Mourner boots",
+        "id": 6069,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      },
+      {
+        "item": "Mourner cloak",
+        "id": 6070,
+        "worn": true,
+        "note": "the mourner outfit from Mourning's End Part I"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Arianwyn in the south-east of Lletya and agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "essyllt",
+      "text": "Wear the six pieces of the mourner outfit and nothing else, go into the mourner headquarters in the north-east of West Ardougne, down the trapdoor, and talk to the head mourner (Essyllt) in the basement's south-east room with a free pack space. He gives you a new key.",
+      "when": {
+        "stage": 5
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        }
+      ],
+      "target": {
+        "name": "Head mourner",
+        "x": 2044,
+        "y": 4628,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "dig-team",
+      "text": "With the new key in your pack, open the door in the west wall of the basement and follow the mine west, then south past the level 182 dark beasts (they are aggressive: run), then west to the temple's door, where the dig team lies dead. A short scene plays. Search the guard against the north wall for Edern's journal.",
+      "when": {
+        "stage": 10
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "route": [
+        {
+          "text": "Open the mine door in the basement's west wall.",
+          "target": {
+            "name": "Door",
+            "x": 2034,
+            "y": 4636,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/guard-off-the-main-map-exit-to-underground-below-eagles-peak",
+        "name": "Guard",
+        "x": 1925,
+        "y": 4642,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "dig-journal",
+      "text": "Search the guard against the north wall for Edern's journal.",
+      "when": {
+        "stage": 15,
+        "area": [
+          1919,
+          4630,
+          1930,
+          4646,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Edern's journal",
+            "id": 6649
+          }
+        ]
+      },
+      "optional": true,
+      "target": {
+        "loc": "loc/guard-off-the-main-map-exit-to-underground-below-eagles-peak",
+        "name": "Guard",
+        "x": 1925,
+        "y": 4642,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Edern's journal",
+            "id": 6649
+          }
+        ]
+      }
+    },
+    {
+      "id": "dig-wheel",
+      "text": "Search the guard beside him for a colour wheel.",
+      "when": {
+        "stage": 15,
+        "area": [
+          1919,
+          4630,
+          1930,
+          4646,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Colour wheel",
+            "id": 6638
+          }
+        ]
+      },
+      "optional": true,
+      "target": {
+        "loc": "loc/guard-off-the-main-map-exit-to-underground-below-eagles-peak",
+        "name": "Guard",
+        "x": 1924,
+        "y": 4639,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Colour wheel",
+            "id": 6638
+          }
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "text": "Return to Arianwyn in Lletya. He asks for a sample of the blackened crystal that powered the temple's safeguards.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "sample",
+      "text": "Take a chisel to the top floor of the Temple of Light. Level 73 shadows attack throughout the temple (Protect from Melee). From the temple's east door: up the round stairs, south-west to the straight stairs at the south wall and up, north to the round stairs in the middle and down, then up the round stairs on the north side and east to the great black crystal. Use the chisel on it.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "has": [
+            {
+              "item": "Blackened crystal",
+              "id": 6650
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the round stairs just inside the temple.",
+          "target": {
+            "name": "Staircase",
+            "x": 1902,
+            "y": 4638,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          }
+        },
+        {
+          "text": "Climb the straight stairs in the south of the middle floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 1893,
+            "y": 4620,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          }
+        },
+        {
+          "text": "Go down the round stairs north of you.",
+          "target": {
+            "name": "Staircase",
+            "x": 1890,
+            "y": 4635,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          }
+        },
+        {
+          "text": "Climb the round stairs on the north side of the landing.",
+          "target": {
+            "name": "Staircase",
+            "x": 1890,
+            "y": 4641,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crystal-search",
+        "name": "Crystal",
+        "x": 1908,
+        "y": 4638,
+        "z": 2
+      },
+      "action": {
+        "use": "Chisel"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Blackened crystal",
+            "id": 6650
+          }
+        ]
+      }
+    },
+    {
+      "id": "sample-arianwyn",
+      "text": "Take the shard to Arianwyn in Lletya. Eluned makes a new crystal from it and Arianwyn explains what to do: keep the newly made crystal.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ]
+      },
+      "target": {
+        "npc": "npc/arianwyn",
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "blue-door",
+      "text": "Blue door. On the temple's middle floor (up the round stairs inside the east door) pull the lever of the crystal collector in the east room, then Collect from it: four hand mirrors and a yellow crystal. Set the pillars as light_next says, one at a time: a mirror is used on a pillar, then Search the pillar and choose Rotate mirror until it faces the right way; a crystal is used on a pillar. With yellow light on the blue door, Climb the wall supports west of it (level 60 Agility; a fall costs 5 hitpoints and drops you to the ground floor: come back up and try again), Pass the door and Open the chest: two mirrors and a cyan crystal.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1306": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 1917,
+        "y": 4613,
+        "z": 1
+      },
+      "light": "blue-door",
+      "expect": {
+        "varbit": {
+          "1306": 1,
+          "1307": 0
+        }
+      }
+    },
+    {
+      "id": "magenta-door",
+      "text": "Magenta door. Pull the collector's lever and Collect everything. Set the pillars as light_next says (cyan and yellow crystals make green light). Pass the magenta door in the north-east of the middle floor and Open the chest: two more mirrors.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1306": 1,
+          "1307": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 1917,
+        "y": 4665,
+        "z": 1
+      },
+      "light": "magenta-door",
+      "expect": {
+        "varbit": {
+          "1307": 1,
+          "1308": 0
+        }
+      }
+    },
+    {
+      "id": "yellow-door",
+      "text": "Yellow door. Change the pillars as light_next says: the light goes up the north ladder's pillar, west through the magenta crystal fused into the next pillar (cyan becomes blue) and down the north-west corner. The north ladder is at the north wall of the middle floor; the rest of the top floor is reached by the straight stairs in the south. On the ground floor, Pass the yellow door into the north-west room, Search its pillar and turn the mirror south, Pass the second door and Open the chest: two mirrors and a fractured crystal. Turn the mirror east again to leave.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1307": 1,
+          "1308": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 1880,
+        "y": 4659,
+        "z": 0
+      },
+      "light": "yellow-door",
+      "expect": {
+        "varbit": {
+          "1308": 1,
+          "1309": 0
+        }
+      }
+    },
+    {
+      "id": "cyan-door",
+      "text": "Cyan door. Bring a rope. Change the pillars as light_next says (yellow in place of cyan makes red past the magenta crystal; the north-west corner's mirror turns south and the south-west corner's points down). On the middle floor climb over the low wall west of the south stairs, use the rope on the rock, climb down, Pass the cyan door into the south-west room and Open the chest: a blue crystal.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1308": 1,
+          "1309": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        },
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 1858,
+        "y": 4613,
+        "z": 0
+      },
+      "light": "cyan-door",
+      "expect": {
+        "varbit": {
+          "1309": 1,
+          "1310": 0
+        }
+      }
+    },
+    {
+      "id": "magenta-yellow-doors",
+      "text": "Magenta and yellow doors. Pull the lever and Collect everything. First set the blue door's light again (mirrors at 2_9 north, 2_7 west, 2_6 south, yellow crystal at 2_11, mirror at 2_15 east), cross the wall supports and use the blue crystal on the pillar inside the blue room; then take the mirror at 2_15 and the yellow crystal back by hand and follow light_next. Never pull the lever in between: it would bring the blue crystal back. On the ground floor Pass the magenta door in the south-east, use a mirror on the pillar inside facing north, Pass the yellow door and Open the chest: three mirrors and the second fractured crystal.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1309": 1,
+          "1310": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 1910,
+        "y": 4622,
+        "z": 0
+      },
+      "light": "magenta-yellow-doors",
+      "expect": {
+        "varbit": {
+          "1310": 1,
+          "1329": 0
+        }
+      }
+    },
+    {
+      "id": "black-door",
+      "text": "Black door. Pull the lever and Collect everything (thirteen mirrors, five crystals). Set the pillars as light_next says: red, green and blue light meet at the final pillar. Then go down the round stairs in the middle of the top floor and down again, Pass the cyan door, Search the pillar in the middle of the room and turn its mirror west: the three colours join into white and open the black door. Pass it. Thorgel the dwarf is beside the Death Altar's ruins.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1310": 1,
+          "1329": 0
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "New key",
+          "id": 6104
+        }
+      ],
+      "target": {
+        "name": "Pillar of Light",
+        "x": 1881,
+        "y": 4639,
+        "z": 0
+      },
+      "light": "black-door",
+      "expect": {
+        "has": [
+          {
+            "item": "Newly made crystal",
+            "id": 6651
+          }
+        ],
+        "varbit": {
+          "1329": 1
+        }
+      }
+    },
+    {
+      "id": "altar-charge",
+      "text": "Enter the Death Altar's ruins with a death talisman or tiara (Thorgel trades one for the fifty things on his list: Talk-to him and read the list; hand them over in as many trips as you like) and use the newly made crystal on the altar.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1329": 1
+        },
+        "has": [
+          {
+            "item": "Newly made crystal",
+            "id": 6651
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Newly made crystal",
+          "id": 6651
+        },
+        {
+          "item": "Death talisman",
+          "id": 1456,
+          "alt": [
+            {
+              "item": "Death tiara",
+              "id": 5547
+            }
+          ],
+          "consumed": false
+        }
+      ],
+      "route": [
+        {
+          "text": "Enter the ruins beside Thorgel.",
+          "target": {
+            "name": "Mysterious ruins",
+            "x": 1859,
+            "y": 4638,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/altar-off-the-main-map-exit-to-battlefield",
+        "name": "Altar",
+        "x": 2204,
+        "y": 4835,
+        "z": 0
+      },
+      "action": {
+        "use": "Newly made crystal"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Newly made crystal",
+            "id": 6652
+          }
+        ]
+      }
+    },
+    {
+      "id": "altar",
+      "text": "Leave by the portal, turn the middle pillar's mirror east again, Pass the cyan door, climb to the top floor's north side and use the charged crystal on the black crystal. If the mirror was left facing west, the way back is the dwarves' tunnel from the Underground Pass.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1329": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Newly made crystal",
+          "id": 6652,
+          "note": "charged at the Death Altar"
+        }
+      ],
+      "target": {
+        "loc": "loc/crystal-search",
+        "name": "Crystal",
+        "x": 1908,
+        "y": 4638,
+        "z": 2
+      },
+      "action": {
+        "use": "Newly made crystal"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Arianwyn in Lletya.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "essyllt",
+    "dig-team",
+    "dig-journal",
+    "dig-wheel",
+    "report",
+    "sample",
+    "sample-arianwyn",
+    "blue-door",
+    "magenta-door",
+    "yellow-door",
+    "cyan-door",
+    "magenta-yellow-doors",
+    "black-door",
+    "altar-charge",
+    "altar",
+    "finish"
+  ],
+  "differences": "A pillar's mirror or crystal is taken out through Search (a mirror asks whether to rotate or take). The collector is two choices: pull the lever to empty the pillars, Collect to take what it holds. The chest jingle is not played. Stairs move you at once."
+}
+</questhelper>
+
+[[Category:Quick guides]]

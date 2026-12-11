@@ -1,0 +1,595 @@
+{{Academy note|A step guide for this world, written from its quest code (King Roald, Blaze Sharpeye, Squire Fyre and the two beacons at the River Salve and the Rag and Bone Man). Agents read the same steps through quest_helper. Finishing it opens the whole beacon network.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/all-fired-up",
+  "name": "All Fired Up",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture set Priest in Peril done, Firemaking 43 and gave a tinderbox with 20 logs in the inventory and 25 in the bank; every trip was by travel_to.",
+  "source": "2009scape's AllFiredUp, KingRoaldAFUDialogue, BlazeSharpeyeDialogue, SquireFyreDialogue, AFUBeaconHandler and AFUBeacon (stages 0 to 90 by tens, 100; varbits 5146 and 5147, 0 empty, 1 filled)",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 22.0 minutes with no deaths (run 20261107-140713-copilot-qfzjryo7-rs09dev-quest-all-fired-up).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 45,
+        "alt": [
+          "Oak logs",
+          "Willow logs",
+          "Maple logs",
+          "Yew logs",
+          "Magic logs"
+        ],
+        "note": "20, 20 and 5, each load of one type"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      }
+    ],
+    "skills": {
+      "Firemaking": 43
+    },
+    "quests": [
+      "Priest in Peril"
+    ],
+    "notes": "No combat on the way. A load of twenty fills most of the inventory, so bank between beacons: Varrock East bank is the nearest."
+  },
+  "order": [
+    "start",
+    "blaze",
+    "logs-salve",
+    "fill-salve",
+    "light-salve",
+    "blaze-lit",
+    "fyre",
+    "logs-rag",
+    "fill-rag",
+    "light-rag",
+    "blaze-rag",
+    "logs-top-up",
+    "top-up",
+    "blaze-done",
+    "report"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Tell King Roald in Varrock Palace about the temple and offer to test the beacon network (he offers this with Priest in Peril done and Firemaking 43).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "King Roald",
+        "x": 3222,
+        "y": 3473,
+        "z": 0,
+        "npc": "npc/king-roald"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Oh, tell me more!",
+        "I'd be happy to help."
+      ],
+      "note": "Start with King Roald in Varrock Palace (3222,3473), not at the beacons: Blaze Sharpeye at the Paterdomus beacon only talks once Roald has sent you.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "blaze",
+      "text": "Talk to Blaze Sharpeye, the head fire-tender, on the cliffs by the River Salve south of the Temple of Paterdomus.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Blaze Sharpeye",
+        "x": 3399,
+        "y": 3464,
+        "z": 0,
+        "npc": "npc/blaze-sharpeye"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "light-salve",
+      "text": "Light the logs on the beacon beside Blaze with your tinderbox.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "5146": 1
+        }
+      },
+      "target": {
+        "name": "Unlit beacon",
+        "x": 3396,
+        "y": 3464,
+        "z": 0
+      },
+      "action": {
+        "option": "Light"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "fill-salve",
+      "text": "Add twenty logs of one type to the beacon beside Blaze.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 20,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "20 of one type"
+          }
+        ]
+      },
+      "target": {
+        "name": "Unlit beacon",
+        "x": 3396,
+        "y": 3464,
+        "z": 0
+      },
+      "action": {
+        "option": "Add-logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 20,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "20 of one type"
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "5146": 1
+        }
+      }
+    },
+    {
+      "id": "logs-salve",
+      "text": "Fetch twenty logs of one type and a tinderbox for the first beacon.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Bank booth",
+        "x": 3253,
+        "y": 3420,
+        "z": 0,
+        "loc": "loc/bank-booth"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 20,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "20 of one type"
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "note": "Withdraw with bank_withdraw. Noted logs do not count, and a load must be one type of log; plain logs will do.",
+      "expect": {
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 20,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "20 of one type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blaze-lit",
+      "text": "Tell Blaze the beacon is lit: he sends you to the beacon by the Rag and Bone Man.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Blaze Sharpeye",
+        "x": 3399,
+        "y": 3464,
+        "z": 0,
+        "npc": "npc/blaze-sharpeye"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "fyre",
+      "text": "Talk to Squire Fyre at the beacon west of the Rag and Bone Man's hovel and ask leave to light it.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Squire Fyre",
+        "x": 3346,
+        "y": 3513,
+        "z": 0,
+        "npc": "npc/squire-fyre"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, thanks."
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "light-rag",
+      "text": "Light the logs on Squire Fyre's beacon with your tinderbox.",
+      "when": {
+        "stage": 50,
+        "varbit": {
+          "5147": 1
+        }
+      },
+      "target": {
+        "name": "Unlit beacon",
+        "x": 3343,
+        "y": 3510,
+        "z": 0
+      },
+      "action": {
+        "option": "Light"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "fill-rag",
+      "text": "Add twenty logs of one type to Squire Fyre's beacon.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 20,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "20 of one type"
+          }
+        ]
+      },
+      "target": {
+        "name": "Unlit beacon",
+        "x": 3343,
+        "y": 3510,
+        "z": 0
+      },
+      "action": {
+        "option": "Add-logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 20,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "20 of one type"
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "5147": 1
+        }
+      }
+    },
+    {
+      "id": "logs-rag",
+      "text": "Fetch twenty more logs of one type for Squire Fyre's beacon.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Bank booth",
+        "x": 3253,
+        "y": 3420,
+        "z": 0,
+        "loc": "loc/bank-booth"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 20,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "20 of one type"
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "note": "Withdraw with bank_withdraw. Noted logs do not count, and a load must be one type of log; plain logs will do.",
+      "expect": {
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 20,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "20 of one type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blaze-rag",
+      "text": "Go back to Blaze: he has seen the second beacon and asks you to top up his, which is dying down.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Blaze Sharpeye",
+        "x": 3399,
+        "y": 3464,
+        "z": 0,
+        "npc": "npc/blaze-sharpeye"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Oh, alright, then."
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "top-up",
+      "text": "Add five logs of one type to the beacon beside Blaze to bring it back to a full blaze.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 5,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "5 of one type"
+          }
+        ]
+      },
+      "target": {
+        "name": "Beacon",
+        "x": 3396,
+        "y": 3464,
+        "z": 0
+      },
+      "action": {
+        "option": "Add-logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 5,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "5 of one type"
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "logs-top-up",
+      "text": "Fetch five more logs of one type for the beacon beside Blaze.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Bank booth",
+        "x": 3253,
+        "y": 3420,
+        "z": 0,
+        "loc": "loc/bank-booth"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 5,
+          "alt": [
+            "Oak logs",
+            "Willow logs",
+            "Maple logs",
+            "Yew logs",
+            "Magic logs"
+          ],
+          "note": "5 of one type"
+        }
+      ],
+      "note": "Withdraw with bank_withdraw. Noted logs do not count, and a load must be one type of log; plain logs will do.",
+      "expect": {
+        "has": [
+          {
+            "item": "Logs",
+            "id": 1511,
+            "count": 5,
+            "alt": [
+              "Oak logs",
+              "Willow logs",
+              "Maple logs",
+              "Yew logs",
+              "Magic logs"
+            ],
+            "note": "5 of one type"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blaze-done",
+      "text": "Tell Blaze the beacon is blazing again; he sends you to report to the King.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Blaze Sharpeye",
+        "x": 3399,
+        "y": 3464,
+        "z": 0,
+        "npc": "npc/blaze-sharpeye"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "When's all this to take place?"
+      ],
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "report",
+      "text": "Report to King Roald in Varrock Palace for your reward.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "name": "King Roald",
+        "x": 3222,
+        "y": 3473,
+        "z": 0,
+        "npc": "npc/king-roald"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

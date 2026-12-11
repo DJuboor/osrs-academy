@@ -1,0 +1,177 @@
+package content
+
+import TestUtils
+import content.minigame.dungeoneering.Dg
+import content.minigame.dungeoneering.Door
+import content.minigame.dungeoneering.Dungeon
+import content.minigame.dungeoneering.DungeonListeners
+import content.minigame.dungeoneering.DungeonMap
+import content.minigame.dungeoneering.DungeonSettings
+import content.minigame.dungeoneering.DungeonSize
+import content.minigame.dungeoneering.Puzzle
+import content.minigame.dungeoneering.RoomKind
+import content.minigame.dungeoneering.Rooms
+import content.minigame.dungeoneering.Side
+import content.minigame.dungeoneering.SkillDoor
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
+import core.game.node.entity.player.Player
+import core.game.node.item.Item
+import core.game.node.scenery.Scenery
+import core.game.world.map.Location
+import core.game.world.map.Region
+import core.game.world.map.RegionChunk
+import core.game.world.map.RegionManager
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.fail
+import org.junit.jupiter.api.Test
+
+/** Every link of a floor's layout is a door on both sides, and every kind of door opens by its option. */
+class DungeonDoorwaysTest {
+    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners() } }
+
+    /** The doors on tile ([x], [y]) of [chunk]: centrepieces offering a door's option, not the doorway's Barricade or a wall. */
+    private fun doors(chunk: RegionChunk, x: Int, y: Int): List<Scenery> = chunk.getObjects(x, y).filterNotNull()
+        .filter { it.type == 10 && it.definition.options.any { o -> o?.lowercase() in DungeonListeners.DOOR_OPTIONS } }
+    private fun doors(l: Location): List<Scenery> = doors(RegionManager.getRegionChunk(l), l.chunkOffsetX, l.chunkOffsetY)
+
+    /**
+     * Each template a floor uses has a door on each doorway rooms.json gives it and none on
+     * the others (start rooms given SW with S alone), and each door answers its option.
+     */
+    @Test fun everyTemplatesDoorwaysAreItsDoors() {
+        val wrong = ArrayList<String>()
+        for (t in Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }) {
+            val src = RegionManager.forId(((t.x shr 6) shl 8) or (t.y shr 6))
+            Region.load(src, true)
+            for (side in Side.values()) {
+                val (x, y) = DungeonMap.turnSized(0, 7, 1, 2, Dungeon.rotation(side))
+                val rx = (t.x and 63) + x; val ry = (t.y and 63) + y
+                val found = doors(src.chunks[rx shr 3][ry shr 3][0], rx and 7, ry and 7)
+                val name = "${t.theme} ${t.kind} ${t.x},${t.y} (${t.doors.joinToString("")}) $side"
+                if (found.isNotEmpty() != (side in t.doors)) wrong += "$name: ${if (found.isEmpty()) "no door" else "a door"}"
+                for (d in found) if (d.definition.options.none { it != null && InteractionListeners.get(d.id, IntType.SCENERY.ordinal, it.lowercase()) != null })
+                    wrong += "$name: ${d.name} ${d.id} answers none of ${d.definition.options.filterNotNull()}"
+            }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** On seeded floors of every live theme and size, every link of the layout is one door on each side once its rooms are built. */
+    @Test fun everyLinkIsADoorOnBothSides() {
+        val p = TestUtils.getMockPlayer("dg-doorways")
+        val wrong = ArrayList<String>()
+        var links = 0
+        try {
+            // complexity 1 most, its start rooms the bare column; 6 with every door kind
+            val floors = listOf(DungeonSize.SMALL to 1..3, DungeonSize.MEDIUM to 1..3, DungeonSize.LARGE to 1..1)
+                .flatMap { (size, seeds) -> seeds.map { Triple(size, 1, it.toLong()) } } + Triple(DungeonSize.MEDIUM, 6, 1L)
+            for (floor in listOf(1, 12, 18, 36, 48)) for ((size, complexity, seed) in floors) {
+                val d = Dungeon(DungeonSettings(floor, complexity, size, 1), listOf(p), seed)
+                for (room in d.layout.rooms) runCatching { d.open(room) }.exceptionOrNull()?.let { e ->
+                    val t = d.plan.getValue(room).template
+                    wrong += "floor $floor $size c$complexity seed $seed room $room (${t.kind} ${t.x},${t.y}): $e"
+                }
+                for (room in d.layout.rooms) for (side in Side.values()) {
+                    val linked = side in d.layout.sides(room)
+                    if (linked) links++
+                    val n = doors(d.doorAt(room, side)).size
+                    if (n != (if (linked) 1 else 0)) {
+                        val t = d.plan.getValue(room).template
+                        wrong += "floor $floor $size c$complexity seed $seed room $room $side: ${if (linked) "a link with $n doors" else "a door to no room"} (template ${t.x},${t.y} ${t.kind} ${t.doors.joinToString("")} turned ${d.plan.getValue(room).turns})"
+                    }
+                }
+                d.guards.values.flatten().forEach { it.clear() }; d.bossMonster?.clear()
+            }
+        } finally { p.close() }
+        assertTrue(links > 500, "$links links")
+        assertEquals(emptyList<String>(), wrong.take(30), "${wrong.size} wrong")
+    }
+
+    /**
+     * A floor with a door of [kind] (complexity 6 has every kind), the player in the room before it: the door, or its lock
+     * or obstacle in front, clicked by its cache option opens the room beyond once [ready] has the player able to.
+     */
+    private fun opens(tag: String, kind: (Door?) -> Boolean, ready: (Player, Dungeon, Int, Int) -> Unit = { _, _, _, _ -> }) {
+        for (seed in 1L..60L) {
+            val p = TestUtils.getMockPlayer("dg-$tag-$seed")
+            var d: Dungeon? = null
+            try {
+                p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+                val floor = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), listOf(p), seed).also { it.start() }
+                d = floor
+                TestUtils.advanceTicks(2, false)
+                val beyond = floor.layout.rooms.firstOrNull { it != floor.layout.start && kind(floor.layout.doors[it]) } ?: continue
+                val room = floor.layout.parent[beyond]
+                val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                floor.open(room)
+                p.properties.teleportLocation = floor.keyTile(room); TestUtils.advanceTicks(1, false)
+                ready(p, floor, room, beyond)
+                val front = doors(floor.front(room, side)).firstOrNull() // a key door's lock, a skill door's obstacle
+                val target: Scenery = front ?: floor.door(room, side)!!
+                val option = target.definition.options.first { it != null }
+                assertTrue(InteractionListeners.run(target.id, IntType.SCENERY, option, p, target), "${target.name} ${target.id} '$option' has no handler")
+                TestUtils.advanceTicks(10, false)
+                if (front != null && beyond !in floor.map.opened) { // the obstacle cleared, the door behind it
+                    val door = floor.door(room, side)!!
+                    InteractionListeners.run(door.id, IntType.SCENERY, door.definition.options.first { it != null }, p, door)
+                    TestUtils.advanceTicks(10, false)
+                }
+                assertTrue(beyond in floor.map.opened, "${target.name} '$option' left room $beyond shut")
+                return
+            } finally { d?.leave(p, false); p.close() }
+        }
+        fail<Unit>("no seed in 60 has a $tag door off a room past the start")
+    }
+
+    @Test fun aPlainDoorOpens() = opens("plain", { it == Door.Open })
+
+    @Test fun aKeyDoorOpensWithThePartysKey() = opens("key", { it is Door.Key }) { _, d, _, beyond -> d.keys += (d.layout.doors.getValue(beyond) as Door.Key).obj }
+
+    @Test fun aGuardianDoorOpensWithItsGuardiansDead() = opens("guardian", { it == Door.Guardian }) { _, d, room, _ ->
+        d.guards[room]?.forEach { it.skills.lifepoints = 0 }
+    }
+
+    @Test fun aSkillDoorOpensAtItsLevel() = opens("skill", { it is Door.Skill && SkillDoor.of(it.skill) != null }) { p, _, _, _ ->
+        for (s in 0 until 25) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
+        for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool)) // pickaxe, hatchet, tinderbox, hammer, knife, vial
+    }
+
+    @Test fun theBossDoorOpens() = opens("boss", { it == Door.Boss })
+
+    /** Seen in game on floor 60: burning flammable debris took away the floor's decoration on its tile and left the debris. */
+    @Test fun aSkillDoorsObstacleGoesNotTheFloorUnderIt() {
+        for (seed in 1L..60L) {
+            val p = TestUtils.getMockPlayer("dg-under-$seed")
+            var d: Dungeon? = null
+            try {
+                p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+                val floor = Dungeon(DungeonSettings(60, 6, DungeonSize.MEDIUM, 1), listOf(p), seed).also { it.start() }
+                d = floor
+                TestUtils.advanceTicks(2, false)
+                for (beyond in floor.layout.rooms.filter { it != floor.layout.start }) {
+                    val door = floor.layout.doors[beyond] as? Door.Skill ?: continue
+                    if (SkillDoor.of(door.skill)?.opened != null) continue // these turn the door itself
+                    val room = floor.layout.parent[beyond]
+                    val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                    floor.open(room)
+                    val at = floor.front(room, side)
+                    val under = RegionManager.getObject(at) ?: continue
+                    if (under.type == 10) continue // nothing beneath the obstacle here
+                    val obstacle = doors(at).single()
+                    for (s in 0 until 25) { p.skills.setStaticLevel(s, 120); p.skills.setLevel(s, 120) }
+                    for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool))
+                    p.properties.teleportLocation = floor.keyTile(room); TestUtils.advanceTicks(1, false)
+                    val option = obstacle.definition.options.first { it != null }
+                    InteractionListeners.run(obstacle.id, IntType.SCENERY, option, p, obstacle)
+                    TestUtils.advanceTicks(10, false)
+                    assertEquals(emptyList<Scenery>(), doors(at), "${obstacle.name} cleared")
+                    assertEquals(under, RegionManager.getObject(at.x, at.y, at.z, under.id, under.type), "the ${under.type} beneath it kept")
+                    return
+                }
+            } finally { d?.leave(p, false); p.close() }
+        }
+        fail<Unit>("no seed in 60 has a skill door's obstacle over a floor decoration")
+    }
+}

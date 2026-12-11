@@ -1,0 +1,29 @@
+{{Academy note|Rammernaut is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Rammernaut''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. He can guard any of floors 18 to 29 of [[Dungeoneering]]; floor 18 asks Dungeoneering level 35. These floors are free to play.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He fights in melee only.
+* '''The charge''': every 18 to 30 ticks he fights, he shouts "CHAAAAAARGE!", stops swinging and runs at the player he was fighting. He runs two tiles a tick along one straight line, set as he shouts, and he doesn't turn.
+* '''If he reaches you''' (he comes beside you), he hits for anything from 1 up to 60% of your life points, whatever you pray. You are stunned for 8 ticks ("You've been stunned."), your prayers go out and stay out for 16 ticks ("Your prayers have been disabled."), and you are thrown back up to six tiles along his line, or as far as the wall.
+* '''Defence''': the next time he stands beside that player to fight them, their Defence falls by 1.
+* '''If he runs into a wall''' first, he says "Oooof!!" and stands dazed for 6 ticks. He doesn't fight while dazed, and can be hit.
+
+== Killing it ==
+* When he shouts, step out of his line: he runs on past you until a wall stops him, and the 6 ticks he stands dazed are free hits.
+* The charge goes through prayer and can take 60% of your life points, so keep above that while you fight him.
+* Once hit, you can't move for 8 ticks or pray for 16. Eat before he comes back, as he hits hard in melee.
+
+== Drops ==
+* One '''maul''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One kill in ten, the maul is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal maul.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Stomp]], [[Har'Lakk the Riftsplitter]], [[Lexicus Runewright]], [[Sagittare]], [[Night-gazer Khighorahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

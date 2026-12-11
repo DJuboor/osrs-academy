@@ -1,0 +1,1150 @@
+{{Academy note|Step guide for this world's Wanted!: the hunt's places are drawn per player; quest_helper shows the one Solus is at now.}}
+<questhelper>
+{
+  "quest": "quest/wanted",
+  "name": "Wanted!",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Wanted, WantedRules and WantedListeners (the OSRS transcript, verbatim), the OSRS quest helper's steps and zones, places from the knowledge store",
+  "requirements": {
+    "questPoints": 32,
+    "notes": "32 quest points. A level 32 Black Knight to kill or escape, and Solus (40 hitpoints). Light source for the Dorgesh-Kaan mine and the Lumbridge Swamp Caves; spiny helmet for the caves.",
+    "quests": [
+      "Recruitment Drive",
+      "The Lost Tribe",
+      "Priest in Peril"
+    ],
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 10000,
+        "note": "or a law rune, an enchanted gem and molten glass"
+      },
+      {
+        "item": "Pure essence",
+        "id": 7936,
+        "count": 20,
+        "note": "or 20 rune essence; returned noted"
+      },
+      {
+        "item": "Bullseye lantern",
+        "id": 4550
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "tied to the Lumbridge Swamp dark hole"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sir Tiffy Cashien in Falador Park; ask for a job and agree to his solution.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any jobs for me yet?",
+        "Yes.",
+        "Ask about the Wanted! Quest"
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "plan",
+      "text": "Ask Sir Tiffy about the Wanted! quest to hear his plan.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Wanted! Quest"
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "unsquire",
+      "text": "You became Sir Amik's squire: talk to Sir Tiffy to undo it.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "wanted:squire": true
+        }
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "amik1",
+      "text": "Climb to the top floor of the White Knights' Castle (west stairs) and tell Sir Amik Varze you want to be a White Knight. Decline the squireship.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "No, not right now..."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "tiffy2",
+      "text": "Report back to Sir Tiffy.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Wanted! Quest"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "amik2",
+      "text": "Tell Sir Amik about the crisis and accept the mission against Solus Dellagar.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure, I'll help you!"
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "tiffy3",
+      "text": "Report to Sir Tiffy again.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Wanted! Quest"
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "orb",
+      "text": "Get a Commorb from Sir Tiffy: 10,000 coins, or a law rune, an enchanted gem and molten glass.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Wanted! Quest",
+        "Buy One",
+        "YES",
+        "YES"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10000
+        }
+      ],
+      "expect": {
+        "stage": [
+          8,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lostorb",
+      "text": "You lost your Commorb: Sir Tiffy lends you another.",
+      "when": {
+        "stage": [
+          8,
+          9
+        ],
+        "lacks": [
+          {
+            "item": "Commorb",
+            "id": 6635
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-tiffy-cashien",
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the Wanted! Quest"
+      ]
+    },
+    {
+      "id": "savant",
+      "text": "Use Contact on the Commorb and ask Savant about the current assignment.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:intel": false
+        }
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Contact"
+      },
+      "dialogue": [
+        "Current Assignment"
+      ],
+      "expect": {
+        "attribute": {
+          "wanted:daq": 0
+        }
+      }
+    },
+    {
+      "id": "daquarius",
+      "text": "Go through Taverley Dungeon (north, east, then south past the hill giants) to the Black Knights' base and talk to Lord Daquarius in the south-western room.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:daq": 0
+        }
+      },
+      "target": {
+        "name": "Lord Daquarius",
+        "x": 2892,
+        "y": 9680,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "wanted:daq": 1,
+          "wanted:daq-done": false
+        }
+      }
+    },
+    {
+      "id": "knight",
+      "text": "Kill a Black Knight in Lord Daquarius's room and stay to hear him out (leaving the room first means killing another).",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:daq": 1,
+          "wanted:daq-done": false
+        }
+      },
+      "target": {
+        "npc": "npc/black-knight",
+        "name": "Black Knight",
+        "x": 2904,
+        "y": 9692,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "attribute": {
+          "wanted:daq": 2
+        }
+      }
+    },
+    {
+      "id": "daquarius2",
+      "text": "Talk to Lord Daquarius again: Solus is somewhere with fur that isn't a bear's.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:daq": 2,
+          "wanted:daq-done": false
+        }
+      },
+      "target": {
+        "name": "Lord Daquarius",
+        "x": 2892,
+        "y": 9680,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "wanted:daq-done": true
+        },
+        "varp": {
+          "492": 0
+        }
+      }
+    },
+    {
+      "id": "wildmage",
+      "text": "You have never met the Zamorakian mage: find him in the Wilderness north of Edgeville first (bring nothing you would hate to lose).",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:daq-done": true
+        },
+        "varp": {
+          "492": 0
+        }
+      },
+      "target": {
+        "name": "Mage of Zamorak",
+        "x": 3106,
+        "y": 3558,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "wanted:mage": false
+        }
+      }
+    },
+    {
+      "id": "mage",
+      "text": "Talk to the Mage of Zamorak in Varrock's chaos temple about Solus Dellagar. Wear nothing of Saradomin or Guthix.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:daq-done": true,
+          "wanted:mage": false
+        }
+      },
+      "target": {
+        "name": "Mage of Zamorak",
+        "x": 3259,
+        "y": 3385,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Solus Dellagar."
+      ],
+      "expect": {
+        "attribute": {
+          "wanted:mage": true
+        }
+      }
+    },
+    {
+      "id": "essence",
+      "text": "Bring the mage 20 unnoted rune or pure essence (all of one kind).",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "wanted:mage": true
+        }
+      },
+      "target": {
+        "name": "Mage of Zamorak",
+        "x": 3259,
+        "y": 3385,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Solus Dellagar."
+      ],
+      "items": [
+        {
+          "item": "Pure essence",
+          "id": 7936,
+          "count": 20,
+          "alt": [
+            "Rune essence"
+          ]
+        }
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "scan-0",
+      "text": "Walk into Canifis (fairy ring CKS, or the Ectophial and east). Savant calls on the way in: finish the call, then Scan in the middle of the village. (Solus is at Canifis.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 0,
+          "wanted:scans": 0
+        }
+      },
+      "target": {
+        "name": "Canifis",
+        "x": 3485,
+        "y": 3481,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 1,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "scan-1",
+      "text": "Go inside the Champions' Guild, west of Varrock, and Scan there. (Solus is at the Champions' Guild.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 1,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Champions' Guild",
+        "x": 3191,
+        "y": 3357,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 2
+        }
+      }
+    },
+    {
+      "id": "scan-2",
+      "text": "Through the Lumbridge castle cellar and the cave behind the cleared rubble (The Lost Tribe), follow the tunnel to the mine before Dorgesh-Kaan, with a light source, and Scan. (Solus is at the Dorgesh-Kaan mine.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 2,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Dorgesh-Kaan mine",
+        "x": 3317,
+        "y": 9612,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 4
+        }
+      },
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4550
+        }
+      ]
+    },
+    {
+      "id": "scan-4",
+      "text": "Go to the banana plantation at Musa Point on Karamja and Scan. (Solus is at Musa Point.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 4,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Musa Point",
+        "x": 2916,
+        "y": 3160,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 5
+        }
+      }
+    },
+    {
+      "id": "scan-5",
+      "text": "Go to Draynor Village market, near Diango, and Scan. (Solus is at Draynor Village market.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 5,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Draynor Village market",
+        "x": 3082,
+        "y": 3249,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 6
+        }
+      }
+    },
+    {
+      "id": "scan-6",
+      "text": "Go to the Goblin Village north of Falador and Scan. (Solus is at the Goblin Village.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 6,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Goblin Village",
+        "x": 2956,
+        "y": 3506,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 7
+        }
+      }
+    },
+    {
+      "id": "scan-7",
+      "text": "Go to the market square in East Ardougne and Scan. (Solus is at Ardougne market.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 7,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Ardougne market",
+        "x": 2662,
+        "y": 3305,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 8
+        }
+      }
+    },
+    {
+      "id": "scan-8",
+      "text": "Go into the Grand Tree, by King Narnode Shareen, and Scan. (Solus is at the Grand Tree.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 8,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Grand Tree",
+        "x": 2465,
+        "y": 3496,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 9
+        }
+      }
+    },
+    {
+      "id": "scan-9",
+      "text": "Go to the Shrine of Scorpius north of the Observatory (spirit tree to the Battlefield of Khazard) and Scan. (Solus is at the Shrine of Scorpius.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 9,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Shrine of Scorpius",
+        "x": 2465,
+        "y": 3227,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 10
+        }
+      }
+    },
+    {
+      "id": "scan-10",
+      "text": "Go to Ali Morrisane's stall in Al Kharid and Scan. (Solus is at Ali Morrisane's stall.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 10,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Ali Morrisane's stall",
+        "x": 3304,
+        "y": 3211,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 11
+        }
+      }
+    },
+    {
+      "id": "scan-11",
+      "text": "Go to the Wizards' Tower ground floor, south of Draynor (fairy ring DIS), and Scan. (Solus is at the Wizards' Tower.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 11,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Wizards' Tower",
+        "x": 3109,
+        "y": 3164,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 12
+        }
+      }
+    },
+    {
+      "id": "scan-12",
+      "text": "Go to the pub in Brimhaven and Scan. (Solus is at the Brimhaven pub.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 12,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Brimhaven pub",
+        "x": 2795,
+        "y": 3162,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 13
+        }
+      }
+    },
+    {
+      "id": "scan-13",
+      "text": "Go to Castle Wars (ring of dueling) and Scan. (Solus is at Castle Wars.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 13,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Castle Wars",
+        "x": 2441,
+        "y": 3090,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 14
+        }
+      }
+    },
+    {
+      "id": "scan-14",
+      "text": "Go to Rellekka's market and Scan. (Solus is at Rellekka.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 14,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Rellekka",
+        "x": 2660,
+        "y": 3657,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 15
+        }
+      }
+    },
+    {
+      "id": "scan-15",
+      "text": "Go into McGrubor's Wood, through the loose railing (fairy ring ALS), and Scan. (Solus is at McGrubor's Wood.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 15,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "McGrubor's Wood",
+        "x": 2640,
+        "y": 3486,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 16
+        }
+      }
+    },
+    {
+      "id": "scan-16",
+      "text": "Go to the Slayer Tower in Morytania and Scan by its door. (Solus is at the Slayer Tower.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 16,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Slayer Tower",
+        "x": 3428,
+        "y": 3537,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 17
+        }
+      }
+    },
+    {
+      "id": "scan-17",
+      "text": "Go into the Dragon Inn in Yanille and Scan. (Solus is at the Dragon Inn in Yanille.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 17,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Dragon Inn in Yanille",
+        "x": 2551,
+        "y": 3081,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:target": 18
+        }
+      }
+    },
+    {
+      "id": "swamp-rope",
+      "text": "Tie a rope to the dark hole in Lumbridge Swamp (use it on the hole) so you can climb down into the caves.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 18,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        },
+        "has": [
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ],
+        "swamp_rope": false
+      },
+      "target": {
+        "name": "Dark hole",
+        "x": 3169,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "swamp_rope": true
+      }
+    },
+    {
+      "id": "scan-18",
+      "text": "Go to the far end of the Lumbridge Swamp Caves, by the big frogs (light source and spiny helmet; a rope the first time), and Scan. (Solus is at the Lumbridge Swamp Caves.)",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:target": 18,
+          "wanted:scans": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "the Lumbridge Swamp Caves",
+        "x": 3221,
+        "y": 9550,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "item": "Commorb",
+        "option": "Scan"
+      },
+      "note": "The fourth scan's Flames of Zamorak leave you alive in Falador; the sixth brings a level 32 Black Knight, which you may kill or run from.",
+      "expect": {
+        "attribute": {
+          "wanted:scans": 6
+        }
+      },
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4550
+        }
+      ]
+    },
+    {
+      "id": "solus",
+      "text": "Bank, gear up, and take an essence teleport (Aubury in Varrock). Savant traps Solus in the mine: kill him (40 hitpoints, weak melee) and keep a free inventory slot for his hat.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "wanted:scans": 6
+        }
+      },
+      "target": {
+        "name": "Solus Dellagar",
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "The fight is in your own copy of the mine; dying there is safe.",
+      "expect": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Take an essence teleport from Aubury in Varrock: Savant traps Solus in your own copy of the mine.",
+          "target": {
+            "npc": "npc/aubury",
+            "name": "Aubury",
+            "x": 3253,
+            "y": 3403,
+            "z": 0
+          },
+          "action": {
+            "option": "Teleport"
+          },
+          "done": {
+            "near": {
+              "npc": "Solus Dellagar",
+              "radius": 20
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hat",
+      "text": "Take Solus's hat to Sir Amik Varze. Lost it? Contact Savant for another.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/sir-amik-varze",
+        "name": "Sir Amik Varze",
+        "x": 2962,
+        "y": 3337,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+== Rewards ==
+* 1 quest point
+* 5,000 Slayer experience
+* The White Knight armoury: Sir Vyvin in Falador Castle sells White equipment by rank (Black Knights killed since Recruitment Drive: Novice 100, Peon 200, Page 300, Noble 500, Adept 800, Master 1,300).
+
+[[Category:Quick guides]]

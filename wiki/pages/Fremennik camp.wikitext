@@ -1,0 +1,33 @@
+{{Academy note|The Fremennik camp is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''Fremennik camp''' is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme. A Fremennik scout is setting up camp there and wants three jobs done.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the scout's three crates are done.
+
+== The room ==
+* The '''Fremennik scout''' stands in the camp.
+* Three '''crates''': one of raw fish, one of bars and one of logs.
+* A fire, a furnace and anvils stand by. The crates need none of them clicked: each job is one click on its crate.
+
+== Solving it ==
+# ''Talk-to'' the scout: "Need some tools?" He hands you a knife and a hammer, whichever you lack ("The scout hands you a hammer.").
+# ''Cook-fish'' on the crate of raw fish (Cooking).
+# ''Smith-battleaxes'' on the crate of bars (Smithing, with a hammer).
+# ''Fletch-bows'' on the crate of logs (Fletching, with a knife).
+# With the third crate done: "The Fremennik scout unlocks the doors." He thanks you: "Wonderful! That was the last of them. As promised, I'll unlock the door for you."
+* The crates can be done in any order, and by different players: in a party each takes the crate their skills reach.
+* A hammer or knife on your [[Toolbelt]] counts.
+
+== What can go wrong ==
+Nothing in the room hurts you and no job can fail. A crate you can't do tells you what it needs: "You need a smithing level of ... to smith these battleaxes." or "You need a hammer to smith these battleaxes."
+
+== Skills and experience ==
+* '''Cooking''', '''Smithing''' and '''Fletching''', one crate each.
+* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* Each crate pays five times its level plus ten experience in its skill, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Fishing ferret]], [[Magical construct]], [[Unhappy ghost]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

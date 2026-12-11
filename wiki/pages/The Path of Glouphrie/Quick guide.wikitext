@@ -1,0 +1,541 @@
+{{Academy note|A step guide for this world, written from its quest code (King Bolren, Golrie's storeroom, Yewnock's machine, Aluft Gianne jnr., Longramble, Incomitatus and the Poison Waste sewer). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-path-of-glouphrie",
+  "name": "The Path of Glouphrie",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's PathOfGlouphrie, its listeners, dialogues and cutscenes, with the step order of the OSRS quest helper and the 2009 wiki's walkthrough",
+  "requirements": {
+    "notes": "Three level 143 warped terrorbirds at the end; bring food and prayer potions. A crystal chime (grown at the storeroom's singing bowl from the small crystal seed) is needed to harm any warped creature.",
+    "quests": [
+      "The Eyes of Glouphrie",
+      "Tree Gnome Village",
+      "Waterfall Quest"
+    ],
+    "skills": {
+      "Agility": 45,
+      "Ranged": 47,
+      "Slayer": 56,
+      "Thieving": 56,
+      "Strength": 60
+    },
+    "items": [
+      {
+        "item": "Small crystal seed",
+        "id": 9626,
+        "note": "or the crystal saw, reverted at the singing bowl"
+      },
+      {
+        "item": "Mith grapple",
+        "id": 9419,
+        "worn": true
+      },
+      {
+        "item": "Crossbow",
+        "id": 837,
+        "worn": true,
+        "note": "any crossbow"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Bolren by the spirit tree in the Tree Gnome Village about his new pet, Dumpling, and agree to prove it is evil.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": [
+          2,
+          100
+        ]
+      }
+    },
+    {
+      "id": "golrie",
+      "text": "Go down into the Tree Gnome Village dungeon (squeeze through the loose railing south-west of the maze, then the ladder) and ask Golrie in his cell about a device.",
+      "when": {
+        "stage": [
+          2,
+          4
+        ]
+      },
+      "target": {
+        "npc": "npc/golrie",
+        "name": "Golrie",
+        "x": 2514,
+        "y": 9580,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need your help with a device."
+      ],
+      "route": [
+        {
+          "text": "Golrie is still locked in his cell: search the crate in the dungeon's eastern chamber for his key.",
+          "target": {
+            "loc": "loc/crate",
+            "name": "Crate",
+            "x": 2548,
+            "y": 9565,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "A key",
+                    "id": 293
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2510,
+                  9576,
+                  2520,
+                  9586,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the key on his cell's gate.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2515,
+            "y": 9575,
+            "z": 0
+          },
+          "action": {
+            "use": "A key (293)"
+          },
+          "done": {
+            "area": [
+              2510,
+              9576,
+              2520,
+              9586,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          6,
+          100
+        ]
+      }
+    },
+    {
+      "id": "tunnel",
+      "text": "Crawl through the small tunnel on the north wall of the eastern chamber into the storeroom. Every visit starts the monoliths afresh.",
+      "when": {
+        "stage": [
+          6,
+          12
+        ],
+        "not": {
+          "area": [
+            1984,
+            5504,
+            2047,
+            5567,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tunnel-crawl",
+        "name": "Tunnel",
+        "x": 2544,
+        "y": 9571,
+        "z": 0
+      },
+      "action": {
+        "option": "Crawl"
+      }
+    },
+    {
+      "id": "monoliths",
+      "text": "In the storeroom: push the south monolith north once and open the chest for discs; push the south-west monolith north and the north-west one east, open the north chest for discs and the small chest for a key to a chest and Yewnock's notes; push the small monolith south and the north-west one west, open the mahogany chest for the strongroom key; push the south-east monolith west and open the east chest for the last discs.",
+      "when": {
+        "stage": [
+          8,
+          12
+        ]
+      },
+      "puzzle": "pog-monoliths",
+      "target": {
+        "loc": "loc/mahogany-chest",
+        "name": "Mahogany chest",
+        "x": 2021,
+        "y": 5538,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "Bring the small crystal seed (revert a crystal saw at the singing bowl with Revert-crystal if you have the saw) and Sing-glass the singing bowl in the storeroom to grow a crystal chime. You need it later.",
+      "when": {
+        "stage": [
+          8,
+          36
+        ],
+        "lacks": [
+          {
+            "item": "Crystal chime",
+            "id": 11749
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/singing-bowl",
+        "name": "Singing bowl",
+        "x": 2025,
+        "y": 5536,
+        "z": 0
+      },
+      "action": {
+        "option": "Sing-glass"
+      }
+    },
+    {
+      "id": "strongroom",
+      "text": "Open the strongroom door, west of the monoliths, with the strongroom key. Bolrie's diary is on the lectern inside (optional cutscenes).",
+      "when": {
+        "stage": [
+          10,
+          12
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2014,
+        "y": 5535,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": [
+          14,
+          100
+        ]
+      }
+    },
+    {
+      "id": "machine",
+      "text": "Operate Yewnock's machine to see the discs on its top panel. Put in discs of the same total worth (colour red 1 ... violet 7, times sides: circle 1, triangle 3, square 4, pentagon 5): first one disc, then two. Use discs on Yewnock's exchanger and operate it to turn them into other discs of the same total.",
+      "when": {
+        "stage": [
+          14,
+          16
+        ]
+      },
+      "puzzle": "pog-machine",
+      "target": {
+        "loc": "loc/yewnocks-machine",
+        "name": "Yewnock's machine",
+        "x": 2006,
+        "y": 5536,
+        "z": 0
+      },
+      "action": {
+        "option": "Operate"
+      },
+      "expect": {
+        "stage": [
+          18,
+          100
+        ]
+      }
+    },
+    {
+      "id": "bolren_kill",
+      "text": "Talk to King Bolren, then kill the evil creature beside him (1 hitpoint).",
+      "when": {
+        "stage": [
+          18,
+          20
+        ]
+      },
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "bolren_told",
+      "text": "Talk to King Bolren again: he sends you to Aluft Gianne jnr. to find Longramble.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "gianne",
+      "text": "Talk to Gianne jnr. on the first floor of the Grand Tree about finding a gnome.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "npc": "npc/gianne-jnr",
+        "name": "Gianne jnr.",
+        "x": 2439,
+        "y": 3502,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need your help finding a certain gnome."
+      ],
+      "expect": {
+        "stage": [
+          26,
+          100
+        ]
+      }
+    },
+    {
+      "id": "longramble",
+      "text": "Longramble is west of Castle Wars across the river. With a crossbow wielded and a mithril grapple in the ammo slot, Grapple the tree on the river bank, then talk to Longramble.",
+      "when": {
+        "stage": [
+          26,
+          28
+        ]
+      },
+      "target": {
+        "npc": "npc/longramble",
+        "name": "Longramble",
+        "x": 2340,
+        "y": 3094,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "tree",
+      "text": "Talk to the sick spirit tree north of Longramble; Hazelmere joins through a mind meld.",
+      "when": {
+        "stage": [
+          30,
+          34
+        ]
+      },
+      "target": {
+        "loc": "loc/spirit-tree-lletya",
+        "name": "Spirit tree",
+        "x": 2338,
+        "y": 3110,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 36
+      }
+    },
+    {
+      "id": "chime",
+      "text": "Use the crystal chime on the spirit tree to cleanse it.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "loc": "loc/spirit-tree-lletya",
+        "name": "Spirit tree",
+        "x": 2338,
+        "y": 3110,
+        "z": 0
+      },
+      "action": {
+        "option": "Use crystal chime"
+      },
+      "expect": {
+        "stage": 38
+      }
+    },
+    {
+      "id": "tree_again",
+      "text": "Talk to the cleansed spirit tree again.",
+      "when": {
+        "stage": 38
+      },
+      "target": {
+        "loc": "loc/spirit-tree",
+        "name": "Spirit tree",
+        "x": 2338,
+        "y": 3110,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "sewer",
+      "text": "Enter the sewer west of the spirit tree, climb the ladders and follow the pipes east to the final room, using the crystal chime on each warped creature you must fight. Protect from Missiles helps. Kill the three level 143 warped terrorbirds inside; you cannot teleport out of that room.",
+      "when": {
+        "stage": [
+          40,
+          42
+        ]
+      },
+      "target": {
+        "loc": "loc/sewer-entrance",
+        "name": "Sewer entrance",
+        "x": 2322,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": [
+          44,
+          100
+        ]
+      }
+    },
+    {
+      "id": "hatch",
+      "text": "Peek through the hatch door on the east side of the final room and watch what follows.",
+      "when": {
+        "stage": [
+          44,
+          46
+        ]
+      },
+      "target": {
+        "loc": "loc/hatch-door",
+        "name": "Hatch door",
+        "x": 2033,
+        "y": 4255,
+        "z": 1
+      },
+      "action": {
+        "option": "Peek"
+      },
+      "expect": {
+        "stage": 48
+      }
+    },
+    {
+      "id": "hazelmere",
+      "text": "Talk to Hazelmere in his tower to finish.",
+      "when": {
+        "stage": 48
+      },
+      "target": {
+        "npc": "npc/hazelmere",
+        "name": "Hazelmere",
+        "x": 2677,
+        "y": 3088,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "golrie",
+    "tunnel",
+    "monoliths",
+    "bowl",
+    "strongroom",
+    "machine",
+    "bolren_kill",
+    "bolren_told",
+    "gianne",
+    "longramble",
+    "tree",
+    "chime",
+    "tree_again",
+    "sewer",
+    "hatch",
+    "hazelmere"
+  ],
+  "differences": "Yewnock's machine and exchanger are worked with discs used on them and a short dialogue, not the 2007 interface. Bolrie's diary chapters are optional."
+}
+</questhelper>
+
+[[Category:Quick guides]]

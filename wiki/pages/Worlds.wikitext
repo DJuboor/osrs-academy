@@ -1,0 +1,48 @@
+{{Academy note|The worlds this game runs, what each is for, and which character you play on each. One account and one password log in to all of them.}}
+This game runs four worlds you can play, listed in the [[Game client#World hopper|world hopper]] by what they are for. Your account is the same on all four: one name and one password. Express is where your main character lives; Normal, Quest and Beta each keep a character of their own, so nothing you do there touches your Express character (Quest's rewards are the one exception: see [[Questing]]).
+
+{| class="wikitable"
+! World !! In the hopper !! Activity !! Rates !! Character !! What it is for
+|-
+| 1 || Normal || Normal || [[2009 rates preset|2009 rates]]: 2009's experience and 600 ms tick || its own || The game at 2009's pace: quests to do, no starting coins, bots and minigames as on Express
+|-
+| 2 || Express || Express || [[Express preset|Express]]: about 30 hours to max || your main || The main world: fast rates, every quest done, and the conveniences below
+|-
+| 3 || Quest || Quest Speedruns || Express's, with no quest done || its own || Timed quest speedruns, leaderboards and the reward shop: see [[Questing]]
+|-
+| 4 || Beta || Beta (recorded) || Express's, on the newest build || its own || Testing new work and helping reproduce bug reports: see [[Beta]]
+|}
+World 5 is a test world for agents and is not in the hopper.
+
+== Express ==
+Express is the main world. Its rates are on [[Express preset]]; beyond them it changes how much of the game is busywork:
+* '''Every quest is done.''' A character past Tutorial Island has every quest marked complete, quietly (no reward screens, experience or items), so whatever quests unlock is open from the start. Quests added later complete at your next login. A few things come with them: Herblore starts at level 5 (Druidic Ritual is what starts the skill), you know the Ardougne Teleport (Plague City's reward scroll teaches it), the Ice Mountain and White Wolf Mountain carts take you to Keldagrim (The Giant Dwarf's visit), and you are a member of one Shield of Arrav gang, Phoenix or Black Arm, picked at random, so that gang's hideout lets you in.
+* '''Building in a house''' takes no materials, coins or runes; you still need the tools and the level, and you still get the experience. Any portal nexus is built outright and upgraded for nothing.
+* '''God Wars Dungeon''' followers outside the four boss rooms never attack first, and the Trollheim teleport lands inside the dungeon.
+* '''Slayer''': a task whose monster has a superior brings at least one once you have unlocked Bigger and badder, and tasks pay more points (see [[Slayer rewards]]).
+* '''Skilling''': rocks, trees, stalls and picked plants are back the next tick, a rock you mine never runs out, a seed is a grown crop the moment it is planted, one Clean cleans every grimy herb of that kind, Smithing, Firemaking, Hunter and Mining earn three times the experience of other skills, an anvil or furnace takes one tick, and the Abyss's creatures drop an ultra pouch (10,000 essence) once a giant pouch has dropped for you.
+* '''Combat''': you attack twice as fast with every weapon and spell, 90% of your casts use no runes, and most of your ammunition goes straight back to the quiver.
+* '''The [[TzHaar Fight Cave]]''' starts at wave 31, and the keeper says so before you go in.
+* '''Every kill drops coins''' by the monster's combat level, on top of its drops.
+
+== Normal ==
+Normal plays 2009's rates and tick: about 1,500 hours to max, as in the original game. Quests are not done for you, no coins are given at the start, and the Grand Exchange charges no tax. None of Express's shortcuts above apply. What this game adds to 2009 (the [[Toolbelt]], the masters' containers, the client and its plugins, [[Bank presets]] and the rest) is the same as on Express. [[Later content]] lists what every world has from after 2009.
+
+== Ironman ==
+On Express and Normal the Magic Tutor offers [[Ironman]] mode (Standard, Hardcore or Ultimate) as Tutorial Island ends, and that is the only time it can be chosen. A mode belongs to a character, so an ironman on one world is an ordinary character on the others.
+
+== Your account and its characters ==
+One account holds up to 20 characters and may make five new ones a day. The website's '''Account''' page is where you look after them: log in there with the game's name and password. Signed in, it shows who you are, ''Sign out'' and four sections, one open at a time:
+* '''Characters''' (open first). Each character is one row: its name, its main world, its combat and total level, and who is driving it. The row's button unfolds the worlds that character is on, each with its levels and its own ''Delete''.
+** ''Delete'' removes the character from that world: its save there, its hiscores entry and its record. The character must be logged out, and you type its name and your password to confirm.
+** '''New character''' asks for a name and a world. It uses the account's password, so there is no new one to remember.
+** '''Add a character you already have''' is for a character made before accounts held several, with a name and password of its own: enter them once and it joins this account.
+* '''Recovery email''': optional, and used only to recover a forgotten password. Save it or delete it.
+* '''Change password''': your current password, then the new one twice.
+* '''Delete account''': every character on every world is deleted, then the login, its email and every device and AI it signed in. Every character must be logged out, and you type your username and your password to confirm.
+The [[Game client|game client]]'s settings belong to the account too: one copy for all its characters. See [[Connect your AI]] for how an AI names the character it plays.
+
+== Moving between worlds ==
+Click a world in the world hopper, or in the logout panel's World Switcher, to hop: the client logs out and logs in on that world with the same login.
+
+[[Category:Academy pages]]

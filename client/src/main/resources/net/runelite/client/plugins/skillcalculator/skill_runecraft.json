@@ -1,0 +1,125 @@
+{
+ "bonuses": [],
+ "actions": [
+  {
+   "name": "Air rune",
+   "level": 1,
+   "xp": 5.0,
+   "icon": 556
+  },
+  {
+   "name": "Mind rune",
+   "level": 2,
+   "xp": 5.5,
+   "icon": 558
+  },
+  {
+   "name": "Water rune",
+   "level": 5,
+   "xp": 6.0,
+   "icon": 555
+  },
+  {
+   "name": "Mist rune",
+   "level": 6,
+   "xp": 8.0,
+   "icon": 4695
+  },
+  {
+   "name": "Earth rune",
+   "level": 9,
+   "xp": 6.5,
+   "icon": 557
+  },
+  {
+   "name": "Dust rune",
+   "level": 10,
+   "xp": 8.3,
+   "icon": 4696
+  },
+  {
+   "name": "Mud rune",
+   "level": 13,
+   "xp": 9.3,
+   "icon": 4698
+  },
+  {
+   "name": "Fire rune",
+   "level": 14,
+   "xp": 7.0,
+   "icon": 554
+  },
+  {
+   "name": "Smoke rune",
+   "level": 15,
+   "xp": 8.5,
+   "icon": 4697
+  },
+  {
+   "name": "Steam rune",
+   "level": 19,
+   "xp": 9.3,
+   "icon": 4694
+  },
+  {
+   "name": "Body rune",
+   "level": 20,
+   "xp": 7.5,
+   "icon": 559
+  },
+  {
+   "name": "Lava rune",
+   "level": 23,
+   "xp": 10.0,
+   "icon": 4699
+  },
+  {
+   "name": "Cosmic rune",
+   "level": 27,
+   "xp": 8.0,
+   "icon": 564
+  },
+  {
+   "name": "Chaos rune",
+   "level": 35,
+   "xp": 8.5,
+   "icon": 562
+  },
+  {
+   "name": "Astral rune",
+   "level": 40,
+   "xp": 8.7,
+   "icon": 9075
+  },
+  {
+   "name": "Nature rune",
+   "level": 44,
+   "xp": 9.0,
+   "icon": 561
+  },
+  {
+   "name": "Law rune",
+   "level": 54,
+   "xp": 9.5,
+   "icon": 563
+  },
+  {
+   "name": "Death rune",
+   "level": 65,
+   "xp": 10.0,
+   "icon": 560
+  },
+  {
+   "name": "Blood rune",
+   "level": 77,
+   "xp": 10.5,
+   "icon": 565
+  },
+  {
+   "name": "Soul rune",
+   "level": 90,
+   "xp": 11.0,
+   "icon": 566
+  }
+ ]
+}

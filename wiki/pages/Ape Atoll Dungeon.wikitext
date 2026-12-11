@@ -1,0 +1,17 @@
+{{Academy note|How the tunnel under Ape Atoll treats you on this world. Monkey Madness takes you through it; nothing here needs the quest.}}
+The '''Ape Atoll Dungeon''' (Zooknock's tunnel) runs from the bamboo ladder in the south of [[Ape Atoll]] to [[Zooknock]], [[Bunkwicket]] and [[Waymottin]] at its end. Everything in it is [[aggressive]] to humans; in a [[monkey greegree]]'s form nothing attacks you, and you cannot attack them.
+
+== Monsters ==
+* [[Monkey Zombie]]s (levels 82, 98 and 129). They leave the bones [[Zooknock]] makes greegrees from.
+* Skeletons (level 142).
+* Spiders (level 1). Their bite poisons.
+
+== Dangers ==
+* '''Floor spikes''' show as dots on the floor of the large rooms. Stepping on one costs about 7.5% of your current [[Hitpoints]]. One by the exit of a room cannot be walked around.
+* '''Trapped rocks''': two rocks under ledges past the large rooms. Search one to find the trap. Use a [[plank]] on it to walk across safely; you keep the plank. Without one, running across gives a fair chance of getting past before it springs.
+* '''Falling rocks''': every so often the cave shakes and rocks fall. Standing against the rock wall, under a ledge, keeps you safe; anywhere in the open they hit for 5-14% of your current Hitpoints, monkey or not.
+
+== What to bring ==
+* [[Antipoison]] and food, [[Prayer potion]]s if you use [[Protect from Melee]] (43 [[Prayer]]).
+* A [[plank]] for the trapped rocks.
+* Something to restore run energy: the tunnel is long.

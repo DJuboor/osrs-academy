@@ -1,0 +1,2393 @@
+{{Academy note|A step guide for this world, written from its quest code (Lucien, the temple's gates, lever, bridge and chests, the Fire Warrior, Winelda and the Guardians of Armadyl) and its map. It follows the Guardians' side; the Lucien side is in the guardians step's note and the last two steps. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/temple-of-ikov",
+  "name": "Temple of Ikov",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 (the Guardians' side) with a fresh account following quest_helper. The dev fixture set Thieving 42, Ranged 70, Attack, Strength and Defence 70 and Hitpoints 80, gave a knife, a lit candle and a yew longbow, and put rune armour on for the ice chamber. Walked as written: Lucien, the ladder, stairs, web and boots, the north gate, the bridge and lever, the bracket, the ice chamber's chests (24 arrows in three rounds), the trap lever, the Fire Warrior, Winelda, the wall, the guardians, the shiny key and the way out, and Lucien in Varrock. The fixture stood in for the bank twice: 30 more ice arrows after the Fire Warrior left before dying (dev runs a 100 ms tick, so his 240 ticks were 24 seconds), and the 20 limpwurt roots. The lever fell out of the bracket once before it was pulled and was fetched again. The Lucien side was not walked.",
+  "source": "2009scape's TempleOfIkov, TempleOfIkovListeners, BridgeAgility, FireWarriorOfLesarkusNPC, LucienDialogue, WineldaDialogue, GuardianOfArmadylDialogue, LucienEndingDialogue and LucienEndingNPC (stages 0-6, 100; the trap, Winelda, ice-chamber and ending attributes); places from the knowledge store and the world",
+  "requirements": {
+    "items": [
+      {
+        "item": "Limpwurt root",
+        "id": 225,
+        "count": 20
+      },
+      {
+        "item": "Yew longbow",
+        "id": 855,
+        "note": "or a magic, composite or dark bow: one that fires ice arrows"
+      },
+      {
+        "item": "Knife",
+        "id": 946,
+        "note": "or a slashing weapon"
+      },
+      {
+        "item": "Candle",
+        "id": 36,
+        "note": "lit before the dark lower level, or another lit light source",
+        "alt": [
+          {
+            "item": "Lit candle",
+            "id": 33
+          }
+        ]
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "note": "to light the candle"
+      }
+    ],
+    "skills": {
+      "Thieving": 42,
+      "Ranged": 40
+    },
+    "notes": "Kills the Fire Warrior of Lesarkus (level 84) with ice arrows found in the temple. Ice spiders (61), skeletons, lesser demons (82) and the guardians (43) are in the dungeon."
+  },
+  "order": [
+    "start",
+    "pendant",
+    "light-candle",
+    "boots",
+    "wear-boots",
+    "wear-pendant",
+    "lighten",
+    "lever-item",
+    "bracket",
+    "lever-pull",
+    "arrows",
+    "trap-search",
+    "trap-pull",
+    "warrior",
+    "winelda",
+    "roots",
+    "roots-give",
+    "unwear-pendant",
+    "guardians",
+    "armadyl-lost",
+    "shiny-key",
+    "wear-armadyl",
+    "kill-lucien",
+    "staff-take",
+    "staff-give"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Lucien in the Flying Horse Inn in East Ardougne and agree to fetch the Staff of Armadyl: he gives you his pendant.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Lucien",
+        "x": 2573,
+        "y": 3321,
+        "z": 0,
+        "npc": "npc/lucien-east-ardougne"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm a mighty hero!",
+        "That sounds like a laugh!"
+      ],
+      "note": "Lucien wanders around the inn's bar; if the game says it can't reach him, try again when he has moved.",
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "pendant",
+      "text": "You have lost Lucien's pendant: talk to Lucien in the Flying Horse Inn for another.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "lacks": [
+          {
+            "item": "Pendant of lucien",
+            "id": 86
+          }
+        ]
+      },
+      "target": {
+        "name": "Lucien",
+        "x": 2573,
+        "y": 3321,
+        "z": 0,
+        "npc": "npc/lucien-east-ardougne"
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "light-candle",
+      "text": "Light the candle with the tinderbox: the boots lie on the temple's dark lower level, where you see nothing without a lit light source.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Boots of lightness",
+            "id": 88,
+            "alt": [
+              {
+                "item": "Boots of lightness",
+                "id": 89
+              }
+            ]
+          },
+          {
+            "item": "Lit candle",
+            "id": 33
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:templeofikov-icechamberaccess": true
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Ice arrows",
+                  "id": 78,
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        },
+        "has": [
+          {
+            "item": "Candle",
+            "id": 36
+          }
+        ]
+      },
+      "target": null,
+      "action": {
+        "use": "Tinderbox",
+        "on": "Candle"
+      },
+      "items": [
+        {
+          "item": "Candle",
+          "id": 36
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Lit candle",
+            "id": 33
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ]
+      }
+    },
+    {
+      "id": "boots",
+      "text": "Fetch the boots of lightness from the temple's dark lower level: carry a lit light source (a lit candle or torch) and a knife or slashing weapon, climb down the stairs west of the entrance, slash the web (it can take a few tries; \"I can't reach that\" on the boots means it is still up) and take the boots behind it.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Boots of lightness",
+            "id": 88,
+            "alt": [
+              {
+                "item": "Boots of lightness",
+                "id": 89
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:templeofikov-icechamberaccess": true
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Ice arrows",
+                  "id": 78,
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        },
+        "has": [
+          {
+            "item": "Lit candle",
+            "id": 33
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the stairs at 2650,9804, holding a lit light source (without one you land in the dark part and see nothing).",
+          "target": {
+            "name": "Stairs",
+            "x": 2650,
+            "y": 9804,
+            "z": 0,
+            "loc": "loc/stairs-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2630,
+              9730,
+              2670,
+              9775,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Slash the web at 2654,9766 until it tears (it can take a few tries), then at once take the boots of lightness behind it at 2654,9767: the web grows back 100 game ticks after it tears.",
+          "target": {
+            "name": "Web",
+            "x": 2654,
+            "y": 9766,
+            "z": 0,
+            "loc": "loc/web"
+          },
+          "action": {
+            "option": "Slash"
+          },
+          "done": {
+            "area": [
+              2652,
+              9766,
+              2656,
+              9769,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Boots of lightness",
+        "x": 2654,
+        "y": 9767,
+        "z": 0,
+        "obj": "item/boots-of-lightness"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Lit candle",
+          "id": 33
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "combat": "Giant spiders (level 50s) and giant bats are on this level.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Boots of lightness",
+            "id": 88,
+            "alt": [
+              {
+                "item": "Boots of lightness",
+                "id": 89
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-boots",
+      "text": "Wear the boots of lightness: they make you 4.5 kg lighter, and the bridge to the lever only holds you at 0 kg or less.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "has": [
+          {
+            "item": "Boots of lightness",
+            "id": 88,
+            "alt": [
+              {
+                "item": "Boots of lightness",
+                "id": 89
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "worn": [
+                {
+                  "item": "Boots of lightness",
+                  "id": 88,
+                  "alt": [
+                    {
+                      "item": "Boots of lightness",
+                      "id": 89
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "attribute": {
+                "quest:templeofikov-icechamberaccess": true
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Lever",
+                  "id": 83
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Ice arrows",
+                  "id": 78,
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Boots of lightness"
+      },
+      "note": "Inventory only: do it wherever you are."
+    },
+    {
+      "id": "wear-pendant",
+      "text": "Wear Lucien's pendant: the gate north of the entrance room only lets you pass with it on.",
+      "when": {
+        "stage": [
+          1,
+          4
+        ],
+        "has": [
+          {
+            "item": "Pendant of lucien",
+            "id": 86
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Pendant of lucien",
+              "id": 86
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Pendant of lucien"
+      },
+      "note": "Inventory only: do it wherever you are."
+    },
+    {
+      "id": "lever-pull",
+      "text": "Pull the lever you just fitted into the bracket, straight away: it falls out again 20 game ticks (⟦duration(20)⟧ on this world) after you fit it. The machinery unlocks the ice chamber's gate for good.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Lever",
+            "id": 83
+          }
+        ],
+        "area": [
+          2669,
+          9803,
+          2673,
+          9806,
+          0
+        ],
+        "not": {
+          "attribute": {
+            "quest:templeofikov-icechamberaccess": true
+          }
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2671,
+        "y": 9804,
+        "z": 0,
+        "loc": "loc/lever-bracket"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "If the lever is gone from the bracket (Nothing named Lever), walk away from the bracket and the guide sends you for the lever across the bridge again; it lies there again.",
+      "expect": {
+        "attribute": {
+          "quest:templeofikov-icechamberaccess": true
+        }
+      }
+    },
+    {
+      "id": "lighten",
+      "text": "The lava bridge breaks under any weight above 0 kg, and the boots of lightness take off 4.5 kg: bank everything but the boots and Lucien's pendant (both worn) and the lit candle.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Lever",
+            "id": 83
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:templeofikov-icechamberaccess": true
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Ice arrows",
+                  "id": 78,
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        },
+        "weight": [
+          1,
+          1000
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Boots of lightness",
+          "id": 88,
+          "worn": true
+        },
+        {
+          "item": "Pendant of lucien",
+          "id": 86,
+          "worn": true
+        },
+        {
+          "item": "Lit candle",
+          "id": 33
+        }
+      ]
+    },
+    {
+      "id": "lever-item",
+      "text": "Wearing the boots of lightness and carrying at most 4.5 kg (bank or drop the rest: a bow is 1.8 kg, a lobster 0.3 kg), go through the north gate, cross the lava bridge west and take the lever in the room beyond it.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Lever",
+            "id": 83
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:templeofikov-icechamberaccess": true
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Ice arrows",
+                  "id": 78,
+                  "count": 20
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If the web has grown back between you and the stairs, slash it again from inside (Slash, a few tries) and step out to 2650,9765 before it grows back.",
+          "target": {
+            "name": "Web",
+            "x": 2654,
+            "y": 9766,
+            "z": 0,
+            "loc": "loc/web"
+          },
+          "action": {
+            "option": "Slash"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9765,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9766,
+                  2651,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If you are on the dark lower level, climb the stairs at 2638,9763 back up first.",
+          "target": {
+            "name": "Stairs",
+            "x": 2638,
+            "y": 9763,
+            "z": 0,
+            "loc": "loc/stairs"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              9776,
+              2700,
+              9900,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lever",
+        "x": 2637,
+        "y": 9819,
+        "z": 0,
+        "obj": "item/lever"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The bridge is crossed on foot. Any weight above 0 kg breaks it: 20 damage each time.",
+      "combat": "Skeletons (level 25) roam the chamber of fear, scorpions the lever room.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Lever",
+            "id": 83
+          }
+        ]
+      }
+    },
+    {
+      "id": "bracket",
+      "text": "Back in the entrance room, use the lever on the lever bracket on the wall just west of the ladder, then pull it at once (the next step).",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "has": [
+          {
+            "item": "Lever",
+            "id": 83
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:templeofikov-icechamberaccess": true
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lever bracket",
+        "x": 2671,
+        "y": 9804,
+        "z": 0,
+        "loc": "loc/lever-bracket"
+      },
+      "action": {
+        "use": "Lever"
+      },
+      "note": "Climbing the ladder out with the lever in your inventory is fine; logging out loses the lever.",
+      "expect": {
+        "area": [
+          2669,
+          9803,
+          2673,
+          9806,
+          0
+        ]
+      }
+    },
+    {
+      "id": "arrows",
+      "text": "Go through the south gate of the entrance room (2662,9802; it opens once the bracket lever has been pulled) into the ice chamber and open and search its chests for ice arrows. One chest at a time holds 1 to 5 arrows, chosen again after each find: work round all six (2710,9850; 2719,9838; 2729,9850; 2747,9848; 2738,9835; 2745,9821), Open then Search each, until you have about 25.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Ice arrows",
+              "id": 78,
+              "count": 20
+            }
+          ]
+        },
+        "attribute": {
+          "quest:templeofikov-icechamberaccess": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If the web has grown back between you and the stairs, slash it again from inside (Slash, a few tries) and step out to 2650,9765 before it grows back.",
+          "target": {
+            "name": "Web",
+            "x": 2654,
+            "y": 9766,
+            "z": 0,
+            "loc": "loc/web"
+          },
+          "action": {
+            "option": "Slash"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9765,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9766,
+                  2651,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If you are on the dark lower level, climb the stairs at 2638,9763 back up first.",
+          "target": {
+            "name": "Stairs",
+            "x": 2638,
+            "y": 9763,
+            "z": 0,
+            "loc": "loc/stairs"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              9776,
+              2700,
+              9900,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Closed chest",
+        "x": 2710,
+        "y": 9850,
+        "z": 0,
+        "loc": "loc/closed-chest"
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "After Open, the chest is an Open chest: Search it. Opening the south gate again also re-picks the chest.",
+      "combat": "Ice spiders (level 61) and giant bats attack here. They hit hard over several rounds of the chests: wear armour and bring food.",
+      "fight": "ambient"
+    },
+    {
+      "id": "trap-search",
+      "text": "Wearing Lucien's pendant, go through the north gate and up the chamber of fear to the lever in the small cave at its north end; search it for traps (Thieving 42 finds and disables the trap).",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "attribute": {
+          "quest:templeofikov-disabledtrap": false
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If the web has grown back between you and the stairs, slash it again from inside (Slash, a few tries) and step out to 2650,9765 before it grows back.",
+          "target": {
+            "name": "Web",
+            "x": 2654,
+            "y": 9766,
+            "z": 0,
+            "loc": "loc/web"
+          },
+          "action": {
+            "option": "Slash"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9765,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9766,
+                  2651,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If you are on the dark lower level, climb the stairs at 2638,9763 back up first.",
+          "target": {
+            "name": "Stairs",
+            "x": 2638,
+            "y": 9763,
+            "z": 0,
+            "loc": "loc/stairs"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              9776,
+              2700,
+              9900,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lever",
+        "x": 2665,
+        "y": 9855,
+        "z": 0,
+        "loc": "loc/lever-ranging-guild"
+      },
+      "action": {
+        "option": "Search for traps"
+      },
+      "note": "Pulling it with the trap still set drops you into the pit below (2 damage).",
+      "expect": {
+        "attribute": {
+          "quest:templeofikov-disabledtrap": true
+        }
+      }
+    },
+    {
+      "id": "trap-pull",
+      "text": "Pull the lever now that its trap is disabled: the door to the temple unlocks.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "attribute": {
+          "quest:templeofikov-disabledtrap": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If the web has grown back between you and the stairs, slash it again from inside (Slash, a few tries) and step out to 2650,9765 before it grows back.",
+          "target": {
+            "name": "Web",
+            "x": 2654,
+            "y": 9766,
+            "z": 0,
+            "loc": "loc/web"
+          },
+          "action": {
+            "option": "Slash"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9765,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9766,
+                  2651,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "If you are on the dark lower level, climb the stairs at 2638,9763 back up first.",
+          "target": {
+            "name": "Stairs",
+            "x": 2638,
+            "y": 9763,
+            "z": 0,
+            "loc": "loc/stairs"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              9776,
+              2700,
+              9900,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lever",
+        "x": 2665,
+        "y": 9855,
+        "z": 0,
+        "loc": "loc/lever-ranging-guild"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "warrior",
+      "text": "Wield your bow and the ice arrows, go through the door at 2648,9857, then try the north door: the Fire Warrior of Lesarkus (level 84) appears. Kill him with ice arrows; nothing else hurts him.",
+      "when": {
+        "stage": 3
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the door at 2648,9857 in the chamber of fear's north-west corner (it opens once the trap lever has been pulled).",
+          "target": {
+            "name": "Past the door",
+            "x": 2648,
+            "y": 9859,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9858,
+                  2660,
+                  9871,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door",
+        "x": 2646,
+        "y": 9870,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Ice arrows",
+          "id": 78,
+          "count": 20
+        }
+      ],
+      "note": "He leaves 240 game ticks after he appears; try the door again to call him back. Pick up your arrows before he goes. Stand south of the door (2646,9870) and Open it from there.",
+      "combat": "The Fire Warrior attacks with magic (protect from magic helps); lesser demons (level 82) are in the rooms beyond.",
+      "fight": {
+        "npc": "Fire Warrior of Lesarkus",
+        "id": 277,
+        "x": 2646,
+        "y": 9866,
+        "z": 0,
+        "appears": "trying the north door",
+        "ends": {
+          "stage": 4
+        },
+        "requires": {
+          "weapon": "Ice arrows",
+          "note": "Fired from a bow; any other hit does nothing and stops the attack."
+        }
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "winelda",
+      "text": "Go through the north door and talk to Winelda the witch by the lava stream: she will magic you across for 20 limpwurt roots.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "quest:templeofikov-talkedtowinelda": false
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the door at 2648,9857 in the chamber of fear's north-west corner (it opens once the trap lever has been pulled).",
+          "target": {
+            "name": "Past the door",
+            "x": 2648,
+            "y": 9859,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9858,
+                  2660,
+                  9871,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north door at 2646,9871 to Winelda's room (it opens once the Fire Warrior is dead).",
+          "target": {
+            "name": "Winelda's room",
+            "x": 2646,
+            "y": 9873,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Winelda",
+        "x": 2656,
+        "y": 9875,
+        "z": 0,
+        "npc": "npc/winelda"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes I do!"
+      ]
+    },
+    {
+      "id": "roots",
+      "text": "Bring Winelda 20 limpwurt roots, unnoted, in your inventory (from the bank, the Grand Exchange or druids' drops).",
+      "when": {
+        "stage": 4,
+        "not": {
+          "has": [
+            {
+              "item": "Limpwurt root",
+              "id": 225,
+              "count": 20
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Limpwurt root",
+          "id": 225,
+          "count": 20
+        }
+      ],
+      "note": "The roots take 20 inventory slots: leave room.",
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Limpwurt root",
+            "id": 225,
+            "count": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "roots-give",
+      "text": "Give Winelda the 20 limpwurt roots: she teleports you across the lava.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Limpwurt root",
+            "id": 225,
+            "count": 20
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the door at 2648,9857 in the chamber of fear's north-west corner (it opens once the trap lever has been pulled).",
+          "target": {
+            "name": "Past the door",
+            "x": 2648,
+            "y": 9859,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9858,
+                  2660,
+                  9871,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north door at 2646,9871 to Winelda's room (it opens once the Fire Warrior is dead).",
+          "target": {
+            "name": "Winelda's room",
+            "x": 2646,
+            "y": 9873,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Winelda",
+        "x": 2656,
+        "y": 9875,
+        "z": 0,
+        "npc": "npc/winelda"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Limpwurt root",
+          "id": 225,
+          "count": 20
+        }
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "unwear-pendant",
+      "text": "Take off Lucien's pendant before you meet the Guardians of Armadyl: they attack anyone wearing it.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "worn": [
+          {
+            "item": "Pendant of lucien",
+            "id": 86
+          }
+        ]
+      },
+      "action": {
+        "option": "Remove",
+        "item": "Pendant of lucien"
+      },
+      "note": "Inventory only: do it wherever you are."
+    },
+    {
+      "id": "guardians",
+      "text": "Push the loose wall west of the ladder past the lava and talk to a Guardian of Armadyl in the temple. Hear them out, take their cleansing and agree to kill Lucien: they give you an Armadyl pendant.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder south of the Ranging Guild into the temple's dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 2677,
+            "y": 3405,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  9776,
+                  2700,
+                  9900,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9730,
+                  2670,
+                  9775,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north gate of the entrance room (2662,9815) into the chamber of fear, wearing Lucien's pendant: without it the gate will not let you pass. Open it standing south of it, not on it.",
+          "target": {
+            "name": "Chamber of fear",
+            "x": 2662,
+            "y": 9818,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2630,
+              9816,
+              2689,
+              9870,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go through the door at 2648,9857 in the chamber of fear's north-west corner (it opens once the trap lever has been pulled).",
+          "target": {
+            "name": "Past the door",
+            "x": 2648,
+            "y": 9859,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9858,
+                  2660,
+                  9871,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the north door at 2646,9871 to Winelda's room (it opens once the Fire Warrior is dead).",
+          "target": {
+            "name": "Winelda's room",
+            "x": 2646,
+            "y": 9873,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9872,
+                  2660,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Ask Winelda to send you across the lava again (she does it for free once paid).",
+          "target": {
+            "name": "Winelda",
+            "x": 2656,
+            "y": 9875,
+            "z": 0,
+            "npc": "npc/winelda"
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2640,
+                  9877,
+                  2670,
+                  9892,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2659,
+                  9876,
+                  2670,
+                  9876,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  9893,
+                  2660,
+                  9920,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Push the wall at 2643,9892.",
+          "target": {
+            "name": "Wall",
+            "x": 2643,
+            "y": 9892,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              2630,
+              9893,
+              2660,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Guardian of Armadyl",
+        "x": 2645,
+        "y": 9900,
+        "z": 0,
+        "npc": "npc/guardian-of-armadyl"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek the Staff of Armadyl.",
+        "Lucien will give me a grand reward for it!",
+        "You're right, it's time for my yearly bath.",
+        "Ok! I'll help!"
+      ],
+      "note": "Siding with Lucien instead: kill the guardians near the Staff of Armadyl (2638,9906) and take it (it can't be taken with a guardian within 4 tiles), then give it to Lucien at his house west of the Grand Exchange.",
+      "combat": "The guardians (level 43) attack anyone wearing Lucien's pendant or answering them wrongly.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "armadyl-lost",
+      "text": "You have lost the Armadyl pendant: talk to a Guardian of Armadyl again with the same answers for another.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Armadyl pendant",
+            "id": 87
+          }
+        ],
+        "attribute": {
+          "quest:templeofikov-chosenending": 1
+        }
+      },
+      "target": {
+        "name": "Guardian of Armadyl",
+        "x": 2645,
+        "y": 9900,
+        "z": 0,
+        "npc": "npc/guardian-of-armadyl"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek the Staff of Armadyl.",
+        "Lucien will give me a grand reward for it!",
+        "You're right, it's time for my yearly bath.",
+        "Ok! I'll help!"
+      ]
+    },
+    {
+      "id": "shiny-key",
+      "text": "Leave the temple by the back way: push the wall at 2643,9892 again, take the shiny key lying in the cave to the west, and travel on (use the key on the door at the top of the back ladder: it opens out to McGrubor's Wood). A teleport works too.",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Shiny key",
+            "id": 85
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2630,
+              9893,
+              2660,
+              9920,
+              0
+            ]
+          },
+          {
+            "area": [
+              2640,
+              9877,
+              2670,
+              9892,
+              0
+            ]
+          },
+          {
+            "area": [
+              2659,
+              9876,
+              2670,
+              9876,
+              0
+            ]
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:templeofikov-chosenending": 2
+          },
+          "lacks": [
+            {
+              "item": "Staff of armadyl",
+              "id": 84
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "From inside the temple, push the wall at 2643,9892 to get out.",
+          "target": {
+            "name": "Wall",
+            "x": 2643,
+            "y": 9892,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2630,
+                9893,
+                2660,
+                9920,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Shiny key",
+        "x": 2628,
+        "y": 9859,
+        "z": 0,
+        "obj": "item/shiny-key"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Past the lava the only ways out are a teleport and the door at the top of the back ladder, which only the shiny key opens.",
+      "expect": {
+        "has": [
+          {
+            "item": "Armadyl pendant",
+            "id": 87
+          }
+        ],
+        "attribute": {
+          "quest:templeofikov-chosenending": 1
+        }
+      }
+    },
+    {
+      "id": "wear-armadyl",
+      "text": "Wear the Armadyl pendant: Lucien can only be attacked by someone wearing it.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Armadyl pendant",
+            "id": 87
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Armadyl pendant",
+              "id": 87
+            }
+          ]
+        },
+        "attribute": {
+          "quest:templeofikov-chosenending": 1
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Armadyl pendant"
+      },
+      "note": "Inventory only: do it wherever you are."
+    },
+    {
+      "id": "kill-lucien",
+      "text": "Wearing the Armadyl pendant, attack Lucien at his house west of the Grand Exchange in Varrock (level 14, one blow kills him): he flees to the north and the quest is done.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "quest:templeofikov-chosenending": 1
+        }
+      },
+      "target": {
+        "name": "Lucien",
+        "x": 3126,
+        "y": 3488,
+        "z": 0,
+        "npc": "npc/lucien-level-14"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "Wield a weapon you can attack with: a bow with no arrows left does nothing.",
+      "expect": {
+        "attribute": {
+          "quest:templeofikov-chosenending": 2
+        }
+      }
+    },
+    {
+      "id": "staff-give",
+      "text": "Give the Staff of Armadyl to Lucien at his house west of the Grand Exchange in Varrock.",
+      "when": {
+        "stage": 6,
+        "has": [
+          {
+            "item": "Staff of armadyl",
+            "id": 84
+          }
+        ],
+        "attribute": {
+          "quest:templeofikov-chosenending": 2
+        }
+      },
+      "target": {
+        "name": "Lucien",
+        "x": 3126,
+        "y": 3488,
+        "z": 0,
+        "npc": "npc/lucien-level-14"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes! Here it is."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "staff-take",
+      "text": "Take the Staff of Armadyl from the back of the temple (kill the guardians near it first).",
+      "when": {
+        "stage": 6,
+        "lacks": [
+          {
+            "item": "Staff of armadyl",
+            "id": 84
+          }
+        ],
+        "attribute": {
+          "quest:templeofikov-chosenending": 2
+        }
+      },
+      "target": {
+        "name": "Staff of armadyl",
+        "x": 2638,
+        "y": 9906,
+        "z": 0,
+        "obj": "item/staff-of-armadyl"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Guardians of Armadyl (level 43) attack whoever reaches for the staff.",
+      "fight": {
+        "npc": "Guardian of Armadyl",
+        "id": 275,
+        "x": 2636,
+        "y": 9910,
+        "z": 0,
+        "count": 2,
+        "ends": {
+          "has": [
+            {
+              "item": "Staff of armadyl",
+              "id": 84
+            }
+          ]
+        },
+        "requires": {
+          "note": "Only guardians (ids 274 and 275) within 4 tiles of you stop the take; the two that stand nearest the staff are 275 at 2636,9910 and 274 at 2639,9911."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Staff of armadyl",
+            "id": 84
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,40 @@
+# The seed bank: activities the world's own scripted bots perform (the server's content/bots), each authored once
+# by the model as a library skill, with that bot's script as reference. The model writes every skill; this file only
+# says what to author, from which start state, and which bot to learn from. `python -m agent.skills.seed`.
+# start is a `setup` fixture for a fresh bench account; reference is a path under the world repo's bots directory.
+- goal: Chop willow trees and bank the willow logs at the nearest bank, until a given number of willow logs are banked
+  start: {x: 3092, y: 3243, z: 0, stats: {Woodcutting: 30}, inventory: [{item: Steel axe}]}
+  reference: DraynorWillows.kt
+- goal: Net shrimps at a fishing spot and bank the raw shrimps at the nearest bank, until a given number are banked
+  start: {x: 3092, y: 3243, z: 0, inventory: [{item: Small fishing net}]}
+  reference: DraynorFisher.kt
+- goal: Catch lobsters with a lobster pot and bank them at the nearest bank, until a given number of raw lobsters are banked
+  start: {x: 2809, y: 3441, z: 0, stats: {Fishing: 40}, inventory: [{item: Lobster pot}]}
+  reference: LobsterCatcher.kt
+- goal: Mine coal and bank it at the nearest bank, until a given number of coal are banked
+  start: {x: 3013, y: 3356, z: 0, stats: {Mining: 30}, inventory: [{item: Steel pickaxe}]}
+  reference: CoalMiner.kt
+- goal: Mine ore at the nearest rocks of a given kind and drop it when the inventory is full, for a given number of minutes (power mining for XP)
+  start: {x: 3285, y: 3365, z: 0, stats: {Mining: 15}, inventory: [{item: Bronze pickaxe}]}
+  reference: NonBankingMiner.kt
+- goal: Kill chickens in a chicken pen and pick up their feathers, until a given number of feathers are carried
+  start: {x: 3233, y: 3295, z: 0, equipment: [{item: Bronze sword}]}
+  reference: ChickenKiller.kt
+- goal: Kill cows, collect their cowhides and bank them at the nearest bank, until a given number of cowhides are banked
+  start: {x: 3258, y: 3270, z: 0, stats: {Attack: 10, Strength: 10, Defence: 10}, equipment: [{item: Iron sword}]}
+  reference: CowKiller.kt
+- goal: Pickpocket men or women nearby for coins, eating food when hitpoints are low, until a given number of coins are carried
+  start: {x: 3222, y: 3218, z: 0, stats: {Thieving: 5}, inventory: [{item: Shrimps, count: 10}]}
+  reference: ManThiever.kt
+- goal: Pick flax, spin it into bow strings at a spinning wheel and bank them, until a given number of bow strings are banked
+  start: {x: 2737, y: 3441, z: 0, stats: {Crafting: 10}}
+  reference: SeersFlax.kt
+- goal: At a bank, withdraw logs and fletch them with a knife into a given product, banking the products, until the logs run out
+  start: {x: 3092, y: 3243, z: 0, stats: {Fletching: 10}, inventory: [{item: Knife}], bank: [{item: Logs, count: 100}]}
+  reference: FletchingBankstander.kt
+- goal: Smith bars at the nearest anvil into a given item with a hammer, banking the products, until the bars in the bank run out
+  start: {x: 3185, y: 3436, z: 0, stats: {Smithing: 20}, inventory: [{item: Hammer}], bank: [{item: Bronze bar, count: 50}]}
+  reference: VarrockSmither.kt
+- goal: Pickpocket farmers for coins and seeds, eating food when hitpoints are low and banking the loot, until a given number of coins are banked
+  start: {x: 3080, y: 3250, z: 0, stats: {Thieving: 10}, inventory: [{item: Shrimps, count: 10}]}
+  reference: FarmerThiever.kt

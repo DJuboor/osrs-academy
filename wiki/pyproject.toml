@@ -1,0 +1,15 @@
+[project]
+name = "rs-wiki"
+version = "0.1.0"
+description = "The academy's wiki: the 2009 RuneScape Wiki snapshot and this world's facts, rendered for people and agents"
+requires-python = ">=3.11"
+dependencies = ["mwparserfromhell==0.6.6"]
+
+[dependency-groups]
+dev = ["pytest==8.3.4", "pyyaml==6.0.2"]  # pyyaml: the tests read deploy/config.py
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["site", "tools"]

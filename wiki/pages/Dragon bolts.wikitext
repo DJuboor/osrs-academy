@@ -1,0 +1,58 @@
+{{Academy note|Dragon bolts are OSRS's: the best crossbow bolts in this world, fired by the [[Nex|zaryte crossbow]]. They come unfinished from [[Nex]], [[King Black Dragon|the King Black Dragon]] and mithril dragons; feathering them, tipping them with a gem's bolt tips and enchanting those all take 84 Fletching or the gem's Magic level.}}
+'''Dragon bolts''' are crossbow bolts with dragon-metal heads. Plain, tipped with any gem's bolt tips, or enchanted, they need 64 Ranged and give +122 ranged strength (rune bolts give +115). They stack, trade on the [[Grand Exchange]], and fit in a bolt pouch.
+
+In 2009 the name "dragon bolts" meant runite bolts tipped with dragonstone. Those are now called '''dragonstone bolts''' and '''dragonstone bolts (e)''', as in OSRS, and their tips '''dragonstone bolt tips'''. Nothing else about them changed.
+
+== Getting them ==
+Only monsters drop the unfinished bolts. Nobody can smith dragon metal.
+{| class="wikitable"
+! Monster !! Dragon bolts (unf) !! Rate
+|-
+| [[Nex]] || 12–283 || A common drop on her shared table. She also drops 11–29 onyx dragon bolts (e).
+|-
+| [[King Black Dragon]] || 20–40 || 1 in {{World|rare_one_in|128}}, beside his other drops
+|-
+| Mithril dragon (Ancient Cavern) || 15–20 || 1 in {{World|rare_one_in|110}}, beside its other drops
+|}
+The rates include this world's rare-drop dials. The market's bots sell all dragon bolts only as earned gear, at {{World|ge_bot_premium}} times the guide price, so killing for them is the cheaper way.
+
+== Making them ==
+Each Fletching action makes up to 10 bolts.
+* '''Dragon bolts''': use feathers on the unfinished bolts. Needs 84 Fletching and gives {{XP here|12}} experience a bolt.
+* '''Gem-tipped dragon bolts''': use a gem's bolt tips on dragon bolts. Needs 84 Fletching and gives the same experience as tipping that gem's usual bolts. Cut the tips with a chisel, as usual.
+* '''Enchanted''': cast the gem's Enchant Crossbow Bolt spell with the tipped bolts in your backpack. The spell, level and runes are the same as for the gem's usual bolts, 10 bolts a cast. If you carry both, the spell enchants the gem's usual bolts first, then its dragon bolts.
+{| class="wikitable"
+! Gem !! Tipping XP a bolt !! Enchant: Magic level !! Runes a cast !! Magic XP a cast
+|-
+| Opal || {{XP here|1.6}} || 4 || 2 air, 1 cosmic || {{XP here|9}}
+|-
+| Jade || {{XP here|2.4}} || 14 || 2 earth, 1 cosmic || {{XP here|19}}
+|-
+| Pearl || {{XP here|3.2}} || 24 || 2 water, 1 cosmic || {{XP here|29}}
+|-
+| Topaz (red topaz) || {{XP here|3.9}} || 29 || 2 fire, 1 cosmic || {{XP here|33}}
+|-
+| Sapphire || {{XP here|4.7}} || 7 || 1 water, 1 mind, 1 cosmic || {{XP here|17}}
+|-
+| Emerald || {{XP here|5.5}} || 27 || 3 air, 1 nature, 1 cosmic || {{XP here|37}}
+|-
+| Ruby || {{XP here|6.3}} || 49 || 5 fire, 1 blood, 1 cosmic || {{XP here|59}}
+|-
+| Diamond || {{XP here|7}} || 57 || 10 earth, 2 law, 1 cosmic || {{XP here|67}}
+|-
+| Dragonstone || {{XP here|8.2}} || 68 || 15 earth, 1 soul, 1 cosmic || {{XP here|78}}
+|-
+| Onyx || {{XP here|9.4}} || 87 || 20 fire, 1 death, 1 cosmic || {{XP here|97}}
+|}
+
+== Using them ==
+This world has one crossbow that fires dragon bolts: the [[Nex|zaryte crossbow]] (80 Ranged). OSRS's dragon, Armadyl and dragon hunter crossbows aren't in this world, and a rune crossbow can't fire them.
+
+An enchanted dragon bolt has the same special effect, at the same chance, as the gem's usual enchanted bolt: opal's Lucky Lightning, ruby's Blood Forfeit, diamond's Armour Piercing, onyx's Life Leech (20% more damage, and a quarter of the hit healed), and the rest. The chances are OSRS's: against a player onyx 10%, ruby 11%, diamond 5%; against a monster onyx 11%, diamond 10%, ruby 6%, emerald 55%, which this world raises to {{World|bolt_chance|11}}, {{World|bolt_chance|10}}, {{World|bolt_chance|6}} and {{World|bolt_chance|55}}. With the zaryte crossbow:
+* Every bolt effect is a tenth stronger, except jade's and topaz's. For example, ruby takes 22% of the target's hitpoints instead of 20%, and diamond's hit can reach 126% instead of 115%.
+* Ruby bolts (e) take at most 100 from any target, 110 from the zaryte crossbow.
+* Its special attack, '''Evoke''' (75% of the bar), fires a bolt with twice the accuracy. If that bolt hits, its effect always fires, as long as the effect can work on that target (dragonstone's does nothing to a dragon, for example).
+
+Fired bolts break or drop as other bolts do; any dragon bolt can also be alched.
+
+[[Category:Academy pages]] [[Category:Equipment]]

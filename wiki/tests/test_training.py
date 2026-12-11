@@ -1,0 +1,61 @@
+"""Training tables: walked distances when the planner found a route, an honest straight line when not."""
+
+
+
+import training  # noqa: E402
+import world  # noqa: E402
+
+SITE = {"x": 3229, "y": 3145, "z": 0, "near": "Lumbridge Swamp", "count": 3,
+        "bank": {"x": 3208, "y": 3220, "z": 2, "near": "Lumbridge", "walk": 124},
+        "furnace": {"x": 3226, "y": 3256, "z": 0, "near": "Lumbridge", "tiles": 40, "straight": True}}
+SK = {"Mining": [{"item": "Copper ore", "itemId": 436, "level": 1, "xp": 17.5, "sites": [SITE]}]}
+
+
+def test_walked_and_straight_distances_say_which_they_are():
+    h = training.training_sites(SK, "Mining")
+    assert "<small>124 tiles</small>" in h
+    assert "~40 tiles <small>(straight line)</small>" in h
+    assert "#map/tile/3229,3145,0" in h and "/sprite/item/436.png" in h
+    assert '<h3 id="Copper_ore">Copper ore</h3>' in h  # a section per method, for agents reading in parts
+    assert "<th>Nearest bank</th>" in h  # a table row per place
+
+
+def test_danger_and_wilderness_are_flagged():
+    s = dict(SITE, wilderness=12, aggressive=[{"name": "Skeleton", "level": 25, "count": 2}])
+    h = training.training_sites({"Mining": [dict(SK["Mining"][0], sites=[s])]}, "Mining")
+    assert "Wilderness 12" in h and "Skeleton 25" in h
+
+
+def test_a_method_with_hundreds_of_places_lists_the_best_and_says_how_many_are_left():
+    sites = [dict(SITE, near=f"Grove {i}") for i in range(training.MAX_ROWS + 5)]
+    h = training.training_sites({"Mining": [dict(SK["Mining"][0], sites=sites)]}, "Mining")
+    assert f"<b>Grove {training.MAX_ROWS - 1}</b>" in h and f"<b>Grove {training.MAX_ROWS}</b>" not in h
+    assert "5 more places" in h
+
+
+def test_quest_reward_is_paid_as_the_world_pays_it():
+    # Waterfall Quest's 13,750 Attack takes a level 1 skill to 38 on the academy's curve, paid as listed
+    assert world.fill(training.quest_xp(13750), world.DEFAULTS) == "<b>13,750 xp</b>, level 38 from level 1"
+
+
+def test_plan_row_takes_the_named_place_and_counts_actions():
+    far = dict(SITE, near="Varrock", bank=dict(SITE["bank"], walk=60))
+    sk = {"Mining": [dict(SK["Mining"][0], sites=[SITE, far])]}
+    h = training.training_plan(sk, "Mining", ["1-15 Copper ore @varrock"])
+    assert "<b>Varrock</b>" in h and "Lumbridge Swamp" not in h
+    h = world.fill(h, world.DEFAULTS)
+    mining = world.SKILLS.index("Mining")  # Express pays Mining its own x3 (skill_xp)
+    assert f"<td>{world.actions(world.DEFAULTS, 1, 15, 17.5, mining)}</td>" in h and "<td>1,312.5</td>" in h
+
+
+def test_best_picks_are_reachable_and_underground_rows_name_the_dungeon():
+    # Given a band with a monster in a dungeon, one in the Wilderness and two safe ones
+    site = lambda **k: {"near": "Town", "x": 3200, "y": 3200, "z": 0, "bank": {"walk": 50}, **k}
+    mon = lambda name, s: {"name": name, "level": 50, "spawns": 5, "sites": [s]}
+    band = [mon("Deep", site(underground=True)), mon("Wild", site(wilderness=12)), mon("Far", site(bank={"walk": 90})), mon("Near", site(bank={"walk": 20}))]
+    picks = training.best_picks(band)
+    # Then only the safe ones are picked, nearest a bank first
+    assert picks.index("Near") < picks.index("Far") and "<b>Deep" not in picks and "<b>Wild" not in picks
+    # And a dungeon row says which dungeon, an unnamed attacker is left out
+    assert training._place({"underground": True, "x": 2921, "y": 9757, "near": "Dark Wizards' Tower"}) == "Taverley Dungeon"
+    assert "null" not in training._danger({"aggressive": [{"name": None, "level": 1}]}) and "None" not in training._danger({"aggressive": [{"name": None, "level": 1}]})

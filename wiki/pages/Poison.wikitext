@@ -1,0 +1,95 @@
+{{Academy note|How poison works in this world, from the engine: how strong each source is, how much damage it does in total, and how long each cure protects you. Poison here is stronger and lasts longer than in Old School RuneScape, and some monsters poison very hard.}}
+'''Poison''' is damage over time. A poisoned fighter takes a green hitsplat every 30 ticks ({{World|duration|30}} on this world) until the poison wears off or is cured. It keeps going after the fight ends, it saves when you log out, and it can kill.
+
+== How poison works ==
+Every poison has a '''strength''' (the engine calls it severity). Each poison hit does strength / 5 damage, rounded up, and then the strength drops by 1. When it reaches 0 the poison has worn off: "The poison has worn off."
+
+So the damage starts at a fifth of the strength and steps down by 1 every 5 hits:
+
+{| class="wikitable"
+! Strength !! First hits !! Total damage if not cured !! Lasts (ticks) !! Lasts here
+|-
+| 10 || 2 || 15 || 300 || {{World|duration|300}}
+|-
+| 15 || 3 || 30 || 450 || {{World|duration|450}}
+|-
+| 20 || 4 || 50 || 600 || {{World|duration|600}}
+|-
+| 25 || 5 || 75 || 750 || {{World|duration|750}}
+|-
+| 30 || 6 || 105 || 900 || {{World|duration|900}}
+|-
+| 40 || 8 || 180 || 1,200 || {{World|duration|1200}}
+|-
+| 55 || 11 || 330 || 1,650 || {{World|duration|1650}}
+|}
+
+A new poison only replaces the current one if it is at least as strong; a weaker poison does nothing while a stronger one is running. Death cures poison.
+
+== Poisoned weapons ==
+A poisoned weapon has a 4 in 10 chance to poison on every hit that does damage.
+
+{| class="wikitable"
+! Weapon !! Strength
+|-
+| Melee weapons (p): daggers, spears and others dipped in [[weapon poison]] || 20
+|-
+| Melee weapons (p+) || 25
+|-
+| Melee weapons (p++), and the (s) and (kp) versions || 30
+|-
+| Arrows, bolts, darts, knives, javelins (p) || 10
+|-
+| Ammunition (p+) || 15
+|-
+| Ammunition (p++) || 20
+|}
+
+So a melee (p++) weapon poisons almost three times as hard as (p++) arrows, and is the strongest poison a player can use.
+
+== Poisonous monsters ==
+A poisonous monster has a 4 in 10 chance to poison you '''on every attack, even one that misses''', so protection prayers and good defence do not keep it off; only an antipoison does.
+
+{| class="wikitable"
+! Monster !! Strength
+|-
+| [[Bush snake]], [[Tribesman]] || 55
+|-
+| [[Cave crawler]], Jogre Champion || 40
+|-
+| Wild jade vine || 35
+|-
+| Kalphite Guardian, [[Poison spider]], Saradomin wizard || 30
+|-
+| [[Kalphite Soldier]] || 20
+|-
+| [[Cave slime]], [[Poison Scorpion]], scarabs, [[Snake]]s || 15
+|}
+
+Bush snakes and tribesmen on Karamja are the dangerous ones: at strength 55 the first hits are 11 each, and uncured the poison does 330 damage over {{World|duration|1650}}. Take antipoison, not just food, to fight them.
+
+Some monsters cannot be poisoned at all; their pages say "poison immune" in the "In this world" box.
+
+== Cures ==
+Every antipoison cures the poison at once and then makes you immune for a while. Immunity times are real time, so they are the same on every world.
+
+{| class="wikitable"
+! Cure !! Immunity after drinking
+|-
+| [[Antipoison]], [[Sanfew serum]] (also cures disease), [[Antipoison mix]] || 90 seconds
+|-
+| [[Super antipoison]], Anti-poison supermix || 6 minutes
+|-
+| Antipoison+, Antidote+ mix || 9 minutes
+|-
+| Antipoison++ || 12 minutes
+|-
+| [[Strange fruit]], [[Guthix rest]] || cures, no immunity
+|-
+| Lunar spells Cure Me, Cure Other, Cure Group || cures, no immunity
+|}
+
+== Disease ==
+Disease is a separate effect, also every 30 ticks: each time it does 1 to 4 damage and lowers a random skill by the same amount, 25 times. Sanfew serum cures it.
+
+[[Category:Academy pages]] [[Category:Combat]]

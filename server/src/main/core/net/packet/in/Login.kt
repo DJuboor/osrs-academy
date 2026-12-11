@@ -1,0 +1,307 @@
+package core.net.packet.`in`
+
+import com.moandjiezana.toml.Toml
+import core.cache.crypto.ISAACCipher
+import core.cache.crypto.ISAACPair
+import core.cache.misc.buffer.ByteBufferUtils
+import core.game.node.entity.player.Player
+import core.net.Constants
+import core.net.IoSession
+import core.tools.StringUtils
+import platform.integrations.discord.Discord
+import proto.management.JoinClanRequest
+import proto.management.PlayerStatusUpdate
+import proto.management.RequestContactInfo
+import core.ServerConstants
+import core.ServerStore
+import core.ServerStore.Companion.addToList
+import core.ServerStore.Companion.getList
+import core.api.log
+import core.auth.AuthResponse
+import core.game.node.entity.player.info.*
+import core.game.node.entity.player.info.login.LoginParser
+import core.tools.SystemLogger
+import core.game.world.GameWorld
+import core.game.world.repository.Repository
+import core.tools.Log
+import core.worker.ManagementEvents.publish
+import java.io.File
+import java.io.IOException
+import java.math.BigInteger
+import java.nio.BufferUnderflowException
+import java.nio.ByteBuffer
+
+object Login {
+    private const val ENCRYPTION_VERIFICATION_BYTE: Int = 10
+    private const val NORMAL_LOGIN_OP = 16
+    private const val RECONNECT_LOGIN_OP = 18
+    const val CACHE_INDEX_COUNT = 29
+
+    private var exceptionData: Toml? = null
+    private var lastModifiedData = 0L
+
+    /**
+     * academy: [serverKey] is the key this connection was sent in its handshake (HSReadEvent): the block must carry it back,
+     * as 530's client does (the last two of its four seeds), or a block read off the wire once would log its account in
+     * again from anywhere, with no password. Null (a test's packet): not checked.
+     */
+    fun decodeFromBuffer(buffer: ByteBuffer, serverKey: Long? = null) : Pair<AuthResponse, LoginInfo?> {
+        try {
+            val info = LoginInfo.createDefault()
+
+            info.opcode = buffer.get().toInt()
+            if (buffer.short.toInt() != buffer.remaining()) {
+                return Pair(AuthResponse.BadSessionID, null)
+            }
+            val revision = buffer.int
+            if (revision != Constants.REVISION) {
+                return Pair(AuthResponse.Updated, null)
+            }
+            if (info.opcode != NORMAL_LOGIN_OP && info.opcode != RECONNECT_LOGIN_OP && info.opcode != platform.live.Watch.LOGIN) { // academy: and a watch
+                log(this::class.java, Log.WARN, "Invalid Login Opcode: ${info.opcode}")
+                return Pair(AuthResponse.InvalidLoginServer, null)
+            }
+
+            noop(buffer)
+            info.showAds = buffer.get().toInt() == 1
+            noop(buffer)
+            info.windowMode = buffer.get().toInt()
+            info.screenWidth = buffer.short.toInt()
+            info.screenHeight = buffer.short.toInt()
+            info.displayMode = buffer.get().toInt()
+            noop(buffer, 24) //Skip past a bunch of random (actually random) data the client sends
+            ByteBufferUtils.getString(buffer) //same as above
+            info.adAffiliateId = buffer.int
+            info.settingsHash = buffer.int
+            info.currentPacketCount = buffer.short.toInt()
+
+            //Read client-reported CRC sums
+            for (i in 0 until CACHE_INDEX_COUNT) info.crcSums[i] = buffer.int
+
+            val (decryptedBuffer, stale) = openBlock(buffer)
+            if (stale) return Pair(AuthResponse.Updated, info) // academy: a client from before the world's own key: it restarts onto the shipped one
+            decryptedBuffer.rewind()
+
+            if (decryptedBuffer.get().toInt() != ENCRYPTION_VERIFICATION_BYTE) {
+                return Pair(AuthResponse.UnexpectedError, info)
+            }
+
+            if (serverKey != null && !carries(decryptedBuffer, serverKey)) return Pair(AuthResponse.BadSessionID, null)
+            info.isaacPair = produceISAACPairFrom(decryptedBuffer)
+            info.username = StringUtils.longToString(decryptedBuffer.long)
+            info.password = ByteBufferUtils.getString(decryptedBuffer)
+            // academy: the client sends its build in the first of the three spare strings (older clients send ""); a ship that
+            // requires the client it placed refuses the clients shipped before it (platform.live.ClientJar)
+            val build = if (decryptedBuffer.hasRemaining()) ByteBufferUtils.getString(decryptedBuffer) else ""
+            if (platform.live.ClientJar.refuses(build)) return Pair(AuthResponse.Updated, info)
+            info.mobile = mobile(decryptedBuffer)
+            info.loginSecret = secret(decryptedBuffer)
+            info.capabilities = capabilities(decryptedBuffer)
+
+            return Pair(AuthResponse.Success, info)
+        } catch (buf: BufferUnderflowException) {
+            //some issue in either the data they sent us or how we read it, either way out of scope of this class's handling.
+            return Pair(AuthResponse.UnexpectedError, null)
+        } catch (e: Exception) {
+            log(this::class.java, Log.ERR,  "Exception encountered during login packet parsing! See stack trace below.")
+            e.printStackTrace()
+            return Pair(AuthResponse.UnexpectedError, null)
+        }
+    }
+
+    /**
+     * academy: the RSA block opened with the world's key (platform.accounts.LoginKey), and whether it is stale: only 2009scape's
+     * published key opens it, on a world that has its own, so the client is older than that key.
+     */
+    @JvmStatic fun openBlock(buffer: ByteBuffer): Pair<ByteBuffer, Boolean> {
+        val key = platform.accounts.LoginKey.key()
+        val start = buffer.position()
+        val mine = decryptRSABuffer(buffer, key.exponent, key.modulus)
+        // a block that opened starts with 10 and is as short as what a client wrote; the wrong key leaves a modulus' worth of noise
+        fun opened(b: ByteBuffer) = b.remaining() in 1..120 && b.get(0).toInt() == ENCRYPTION_VERIFICATION_BYTE
+        if (!platform.accounts.LoginKey.own || opened(mine)) return mine to false
+        val end = buffer.position()
+        buffer.position(start)
+        val stock = platform.accounts.LoginKey.STOCK
+        val old = decryptRSABuffer(buffer, stock.exponent, stock.modulus)
+        buffer.position(end)
+        return mine to opened(old)
+    }
+
+    /** academy: whether the block's four seeds (next in [buffer], left unread) end in [serverKey], high half first. */
+    private fun carries(buffer: ByteBuffer, serverKey: Long): Boolean {
+        if (buffer.remaining() < 16) return false
+        val at = buffer.position()
+        return buffer.getInt(at + 8) == (serverKey shr 32).toInt() && buffer.getInt(at + 12) == serverKey.toInt()
+    }
+
+    /** academy: the RSA block's second spare string, after the build: "mobile" from the phone's client (the client's AcademyLogin.mobile), "" from the rest. */
+    fun mobile(buffer: ByteBuffer) = buffer.hasRemaining() && ByteBufferUtils.getString(buffer) == "mobile"
+
+    /**
+     * academy: the RSA block's third spare string: 32 hex digits the client drew at random for this login (the client's
+     * AcademySession.newLoginSecret), or "" from an older client. It never travels outside the block, so unlike the session
+     * key (two varps on the plain game connection) an eavesdropper cannot learn it: a login token is minted only to a
+     * request that shows it (platform.live.Access.requireLogin).
+     */
+    fun secret(buffer: ByteBuffer): String =
+        if (buffer.hasRemaining()) ByteBufferUtils.getString(buffer).takeIf { it.matches(Regex("[0-9a-f]{32}")) } ?: "" else ""
+
+    /** academy: the RSA block's fourth spare string: the letters of what the client can take beyond 530's protocol
+     *  (the client's AcademyLogin.CAPABILITIES; core.game.world.update.ChatFilter.CAPABILITY), or "" from an older client. */
+    fun capabilities(buffer: ByteBuffer): String = if (buffer.hasRemaining()) ByteBufferUtils.getString(buffer).take(16) else ""
+
+    private fun produceISAACPairFrom(buffer: ByteBuffer): ISAACPair {
+        val incomingSeed = IntArray(4)
+        for(i in incomingSeed.indices) {
+            incomingSeed[i] = buffer.int
+        }
+        val inCipher = ISAACCipher(incomingSeed)
+        for(i in incomingSeed.indices) {
+            incomingSeed[i] += 50
+        }
+        val outCipher = ISAACCipher(incomingSeed)
+        return ISAACPair(inCipher, outCipher)
+    }
+
+    @JvmStatic fun decryptRSABuffer(buffer: ByteBuffer, exponent: BigInteger, modulus: BigInteger): ByteBuffer {
+        return try {
+            val numBytes = buffer.get().toInt() and 0xFF
+            val encryptedBytes = ByteArray(numBytes)
+            buffer.get(encryptedBytes)
+
+            val encryptedBigInt = BigInteger(encryptedBytes)
+            ByteBuffer.wrap(encryptedBigInt.modPow(exponent, modulus).toByteArray())
+        } catch (e: BufferUnderflowException) {
+            ByteBuffer.wrap(byteArrayOf(-1))
+        }
+    }
+
+    private fun noop(buffer: ByteBuffer, amount: Int = 1) {buffer.get(ByteArray(amount))}
+
+    fun proceedWith(session: IoSession, details: PlayerDetails, opcode: Int) {
+        if (Repository.uid_map.contains(details.uid)) {
+            session.write(AuthResponse.AlreadyOnline)
+            return
+        }
+        details.session = session
+        details.info.translate(UIDInfo(details.ipAddress, "DEPRECATED", "DEPRECATED", "DEPRECATED"))
+
+        val archive = ServerStore.getArchive("flagged-ips")
+        val flaggedIps = archive.getList<String>("ips")
+        if (flaggedIps.contains(details.ipAddress)) {
+            Discord.postPlayerAlert(details.username, "Login from flagged IP ${details.ipAddress}")
+        }
+
+        // academy: a banned address is answered as a disabled account; a login from a banned account's address is flagged to the staff (platform.live.Moderation)
+        if (platform.live.Moderation.refusesLogin(details)) {
+            session.write(AuthResponse.AccountDisabled)
+            return
+        }
+
+        val player = Player(details)
+        PlayerMonitor.log(player, LogType.IP_LOG, details.ipAddress)
+        // academy: the agent layer's logins (the operator's residents, harness and RL; a player's own AI, by a token its password
+        // made) all have the address "agent": counted, the day's fifth AI on the world refused every other
+        if (canBypassAccountLimitCheck(player) || uncounted(session)) {
+            proceedWithAcceptableLogin(session, player, opcode)
+        } else {
+            if (checkAccountLimit(details.ipAddress, details.username)) {
+                proceedWithAcceptableLogin(session, player, opcode)
+            } else {
+                session.write(AuthResponse.LoginLimitExceeded)
+            }
+        }
+    }
+
+    /** academy: a login the day's accounts-per-address limit does not count: the agent layer's (above). */
+    fun uncounted(session: IoSession): Boolean = session is platform.agent.AgentSession
+
+    private fun canBypassAccountLimitCheck(player: Player): Boolean {
+        return player.rights == Rights.ADMINISTRATOR || player.rights == Rights.PLAYER_MODERATOR
+    }
+
+    /** `player_cap` under [world]: the most people (not bots) the world takes; the engine's slots unless set. */
+    fun playerCap(): Int = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.player_cap", ServerConstants.MAX_PLAYERS.toLong())?.toInt() ?: ServerConstants.MAX_PLAYERS
+
+    /** No room for one more login: the list of [players] (bots too) is at its [slots], or its [people] are at the [cap] and this is not [staff]. */
+    @JvmStatic fun full(players: Int, people: Int, staff: Boolean, cap: Int = playerCap(), slots: Int = ServerConstants.MAX_PLAYERS - 1): Boolean =
+        players >= slots || (!staff && people >= cap)
+
+    private fun proceedWithAcceptableLogin(session: IoSession, player: Player, opcode: Int) {
+        // academy: a full world says so: the player list's add failed silently and the player came in with no index. The
+        // bots keep slots free for people as it fills (platform.bots.minigames.MinigameBots.share)
+        // and `player_cap` under [world] (default: every slot) is the most people it takes, staff aside
+        if (full(Repository.players.size, Repository.players.count { !it.isArtificial }, canBypassAccountLimitCheck(player))) {
+            session.write(AuthResponse.FullWorld)
+            return
+        }
+        // academy: the login lock (platform.accounts.LoginLock): refused while the account is in another world of its account group
+        val locked = platform.accounts.LoginLock.tryAcquire(player.details.username)
+        if (locked != AuthResponse.Success) {
+            session.write(locked)
+            return
+        }
+        // academy: the character is recorded on this world for its account's list (platform.accounts.Characters), once a start
+        if (!player.isArtificial) try { platform.accounts.Characters.seen(player.details.username) } catch (_: Exception) {}
+        Repository.addPlayer(player)
+        session.lastPing = System.currentTimeMillis()
+        try {
+            LoginParser(player.details).initialize(player, opcode == RECONNECT_LOGIN_OP)
+            sendMSEvents(player.details)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            session.disconnect()
+        }
+    }
+
+    private fun checkAccountLimit(ipAddress: String, username: String): Boolean {
+        var accountLimit = ServerConstants.DAILY_ACCOUNT_LIMIT
+
+        if (File(ServerConstants.CONFIG_PATH + "account_limit_exceptions.conf").exists()) {
+            try {
+                val f = File(ServerConstants.CONFIG_PATH + "account_limit_exceptions.conf")
+                if (f.lastModified() != lastModifiedData) {
+                    exceptionData = Toml().read(f)
+                    lastModifiedData = f.lastModified()
+                }
+
+                if (exceptionData?.contains("exceptions.\"${ipAddress}\"") == true) {
+                    accountLimit = exceptionData?.getLong("exceptions.\"${ipAddress}\"", 0L)?.toInt() ?: accountLimit
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        val archive = ServerStore.getArchive("daily-accounts")
+        val accounts = archive.getList<String>(ipAddress)
+        if (username in accounts) return true
+
+        if (accounts.size >= accountLimit)
+            return false
+
+        archive.addToList(ipAddress, username)
+        return true
+    }
+
+    private fun sendMSEvents(details: PlayerDetails) {
+        val statusEvent = PlayerStatusUpdate.newBuilder()
+        statusEvent.username = details.username
+        statusEvent.world = GameWorld.settings!!.worldId
+        statusEvent.notifyFriendsOnly = false
+        publish(statusEvent.build())
+
+        val contactEvent = RequestContactInfo.newBuilder()
+        contactEvent.username = details.username
+        contactEvent.world = GameWorld.settings!!.worldId
+        publish(contactEvent.build())
+
+        if (!details.communication.currentClan.isNullOrEmpty() && details.communication.clan == null) {
+            val clanEvent = JoinClanRequest.newBuilder()
+            clanEvent.username = details.username
+            clanEvent.clanName = details.communication.currentClan
+            publish(clanEvent.build())
+        }
+    }
+}

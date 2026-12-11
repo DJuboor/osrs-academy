@@ -1,0 +1,28 @@
+{{Academy note|Gnomeball as this world's code runs it: the pitch, the referee's throw-in, tackling, passing, shooting and what a win pays.}}
+'''Gnomeball''' is played on the pitch in the north of the [[Tree Gnome Stronghold]], inside the gate at 2383,3488. The goal is at the east end (2404,3488).
+
+== Getting in ==
+* Open the gate. Your right and left hands are emptied into your pack on the way in, so you need free inventory spaces for whatever you are holding.
+* A gnomeball you bring is taken for safe keeping and given back when you leave.
+* Talk to the '''Gnome ball referee''' just inside the gate. He explains the rules once, then throws you a ball; whenever you have no ball in play he gives you another ("Have a new ball!").
+
+== Playing ==
+{| class="wikitable"
+! Action !! How !! Notes
+|-
+| Shoot || ''Shoot'' on the goal || Only on the pitch, ball in hand, standing west of the goal. The chance rises with Ranged and falls a little with distance.
+|-
+| Pass to a winger || ''Pass-to'' on a green Gnome winger || He passes back once you are on the pitch with your hand empty. A winger who just passed for someone needs a moment.
+|-
+| Pass to a player || ''Pass'' on another player || Both of you on the pitch, their hand empty, and they have no ball of their own in play. From outside, use a ball from your pack on a player outside.
+|-
+| Tackle || ''Tackle'' on a red, orange or yellow Gnome baller || Agility decides. You may not tackle while holding a ball. Tackling a gnome who took your ball wins it back.
+|}
+* The red, orange and yellow ballers go for anyone carrying a ball within four squares. Your Agility decides whether you dodge; if not you take a knock (1 or 2 damage) and the gnome runs off with the ball, until someone tackles it back.
+* Dropping the ball on the pitch sends it back to the referee.
+* Leaving the pitch, or logging out on it, ends your game; the score goes back to 0.
+
+== Scoring and rewards ==
+* Each goal pays Ranged experience: {{XP here|40}}, {{XP here|50}}, {{XP here|60}} and {{XP here|70}} for the first four.
+* The fifth goal wins: {{XP here|300}} Ranged and {{XP here|300}} Agility, the score resets, and the referee lets you keep a gnomeball when you leave by the gate.
+* Your score shows at the top right of the screen while you are at the pitch.

@@ -1,0 +1,4 @@
+# Sample skills, written by a model through the save gate (`osrs-agent "..." --loop code` writes more): the gate
+# does not lint or format them (the runner and verify judge them).
+extend = "../../pyproject.toml"
+exclude = ["*.py"]

@@ -1,0 +1,22 @@
+{{Academy note|The dragon defender as this world's code runs it: the [[Warriors' Guild]] cyclopes' best defender, one step past rune, and the key to the [[Cyclops warlord]]s' pen where the [[Avernic defender]] drops.}}
+The '''dragon defender''' is a shield-slot defender: attack bonuses and Strength as well as defence, which a shield does not have.
+
+== Stats ==
+{| class="wikitable"
+! Stab / Slash / Crush attack !! Magic / Ranged attack !! Strength !! Stab / Slash / Crush defence !! Magic / Ranged defence !! Summoning defence
+|-
+| +25 / +24 / +23 || −3 / −2 || +6 || +25 / +24 / +23 || −3 / −2 || +10
+|}
+* '''Needs''' 60 Defence (no Attack level).
+* Weighs 0.45 kg. Can't be traded or alched; always kept on death [[Death#Items always kept|outside player-versus-player]], on top of the items you would keep anyway.
+
+== How to get it ==
+# Get into the [[Warriors' Guild]] and collect at least 100 tokens.
+# Show a [[Rune defender]] (worn in the shield slot or in your inventory) as you go into the cyclops room on the top floor.
+# Kill the cyclopes (levels 56 and 76). Each kill drops the dragon defender 1 in {{World|rare_one_in|100}} here (1 in 100 raised by the world's rare drop dials), or 1 in {{World|rare_one_in|50}} while you wear an [[Attack cape]] or a Max cape.
+The cyclopes go no higher: showing a dragon or avernic defender, they drop the dragon again.
+
+== What it opens ==
+Showing one lets you through the door into the warlords' pen at the east end of the cyclops room, where the [[Cyclops warlord]]s drop the [[Avernic defender]].
+
+[[Category:Academy pages]] [[Category:Equipment]]

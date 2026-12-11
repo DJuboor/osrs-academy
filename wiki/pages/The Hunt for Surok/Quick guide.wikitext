@@ -1,0 +1,292 @@
+{{Academy note|A step guide for this world, written from its miniquest code (Surok by the statue of Saradomin, the Tunnel of Chaos, his three meetings in the Chaos Tunnels and Bork). Miniquests are not in the quest list, so each step's condition is the miniquest's saved stage.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+'''Before you start:''' What Lies Below. The Chaos Tunnels are full of aggressive monsters (dragons, prayer-draining ones, poison): bring food, an anti-dragon shield and antipoison, and turn auto-retaliate off to run past them. A portal can be stained with dark magic, or send you to a random chamber; find yourself on the map and go back to the route. Bork is level 267 and summons three to six ork legions at about three quarters of his health; Surok attacks with magic throughout and cannot be attacked. A death in this first Bork fight is safe.
+
+<questhelper>
+{
+  "quest": "miniquest/the-hunt-for-surok",
+  "name": "The Hunt for Surok",
+  "complete": {
+    "attribute": {
+      "miniquest:hunt-for-surok": 100
+    }
+  },
+  "members": true,
+  "miniquest": true,
+  "drafted": "2026-11-11, written from the miniquest code as it was built; no account has walked it yet.",
+  "source": "This world's HuntForSurok and its cutscenes, ChaosTunnelZone and BorkNPC, with the route of the RS wiki's map of the miniquest",
+  "requirements": {
+    "notes": "What Lies Below. Combat gear and food for the tunnels and Bork.",
+    "quests": [
+      "What Lies Below"
+    ],
+    "items": [
+      {
+        "item": "Abyssal whip",
+        "id": 4151,
+        "worn": true
+      },
+      {
+        "item": "Rune full helm",
+        "id": 1163,
+        "worn": true
+      },
+      {
+        "item": "Rune platebody",
+        "id": 1127,
+        "worn": true
+      },
+      {
+        "item": "Rune platelegs",
+        "id": 1079,
+        "worn": true
+      },
+      {
+        "item": "Rune kiteshield",
+        "id": 1201,
+        "worn": true
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Surok Magis by the statue of Saradomin east of Varrock, south of the Jolly Boar Inn. He casts a spell on you and escapes into the tunnel.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 0
+        }
+      },
+      "target": {
+        "npc": "npc/surok-magis-lumber-yard",
+        "name": "Surok Magis",
+        "x": 3282,
+        "y": 3467,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 10
+        }
+      }
+    },
+    {
+      "id": "tunnel",
+      "text": "Follow him: enter the opening under the statue of Saradomin.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 10
+        }
+      },
+      "target": {
+        "loc": "loc/statue-lumber-yard",
+        "name": "Open statue",
+        "x": 3283,
+        "y": 3468,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 20
+        }
+      }
+    },
+    {
+      "id": "portal",
+      "text": "Go north into the first room on the west, where Dakh'thoulan Aegis is, and use the portal into the Chaos Tunnels. Surok's footprints now mark his route.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 20
+        },
+        "area": [
+          3145,
+          5190,
+          3187,
+          5240,
+          0
+        ]
+      },
+      "target": {
+        "name": "Portal",
+        "x": 3159,
+        "y": 5208,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            3145,
+            5190,
+            3187,
+            5240,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "giants",
+      "text": "Follow the footprints north and west to the deadly red spider chamber: take the portal at 3266,5552 into it, and watch Surok deal with two fire giants.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 20
+        }
+      },
+      "target": {
+        "name": "Portal",
+        "x": 3266,
+        "y": 5552,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 30
+        }
+      }
+    },
+    {
+      "id": "wolves",
+      "text": "Keep following him west to the skeletons' chamber: the portal at 3194,5490 leads into it. He sets two big wolves on you; fight them or run on.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 30
+        }
+      },
+      "target": {
+        "name": "Portal",
+        "x": 3194,
+        "y": 5490,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 40
+        }
+      }
+    },
+    {
+      "id": "dagannoths",
+      "text": "Follow the footprints to the dagannoth chamber in the far north-west: the portal at 3143,5535 leads into it, and Surok takes the western portal there.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 40
+        }
+      },
+      "target": {
+        "name": "Portal",
+        "x": 3143,
+        "y": 5535,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 50
+        }
+      }
+    },
+    {
+      "id": "bork",
+      "text": "Enter the portal with Surok's footprints in the west of the dagannoth chamber and defeat Bork. Grab his drops and leave: the cavern comes down.",
+      "when": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 50
+        }
+      },
+      "target": {
+        "name": "Portal",
+        "x": 3142,
+        "y": 5545,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "combat": "Bork is level 267 and calls his legion of ogres when down to about three quarters of his health; melee him down with food to hand. A death here is safe: out to the dagannoth chamber.",
+      "fight": {
+        "npc": "Bork",
+        "id": 7133,
+        "appears": "behind the portal, after Surok's words",
+        "ends": {
+          "attribute": {
+            "miniquest:hunt-for-surok": 100
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:hunt-for-surok": 100
+        }
+      },
+      "items": [
+        {
+          "item": "Abyssal whip",
+          "id": 4151,
+          "worn": true
+        },
+        {
+          "item": "Rune full helm",
+          "id": 1163,
+          "worn": true
+        },
+        {
+          "item": "Rune platebody",
+          "id": 1127,
+          "worn": true
+        },
+        {
+          "item": "Rune platelegs",
+          "id": 1079,
+          "worn": true
+        },
+        {
+          "item": "Rune kiteshield",
+          "id": 1201,
+          "worn": true
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 20
+        }
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "tunnel",
+    "portal",
+    "giants",
+    "wolves",
+    "dagannoths",
+    "bork"
+  ],
+  "rewards": "5,000 Slayer experience; the Dagon'hai robes can be worn; five portal pairs in the Chaos Tunnels open. Bork can then be fought once a day (250 Slayer experience), with the Dagon'hai Elite in Surok's place.",
+  "differences": "The 2009 release: no archaeologist and no pickaxe at the statue, which RuneScape added later."
+}
+</questhelper>
+
+[[Category:Quick guides]]

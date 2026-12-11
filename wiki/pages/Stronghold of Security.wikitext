@@ -1,0 +1,104 @@
+{{Academy note|The Stronghold of Security as this world runs it, from its code: four floors under Barbarian Village, doors that ask account-security questions, and a reward room on each floor worth 2,000, 3,000 and 5,000 coins and a pair of boots, plus four emotes. No quest or level is needed to enter. The 2009 article follows below; where it disagrees, this section is right.}}
+The '''Stronghold of Security''' is a dungeon of four floors under [[Barbarian Village]]. Its doors are guarded by spirits that ask questions about keeping an account safe; each floor ends in a treasure room with a one-time reward.
+
+== Getting in and out ==
+* '''Entrance''': the hole in the middle of Barbarian Village, at 3081, 3420, 0. Climbing down puts you at the start of floor 1 (1859, 5243, 0).
+* '''Leaving''': a ladder and a bone chain inside the stronghold climb straight back to the surface at 3081, 3421, 0. Other ladders take you back to the start of a floor.
+* '''Going down''': the ladders down to the next floor open a warning screen before they move you.
+
+{| class="wikitable"
+! Floor !! Starts at !! Treasure room reward !! Monsters on the floor
+|-
+| 1 || 1859, 5243, 0 || [[Gift of Peace]] (1907, 5222, 0) || rats, minotaurs, goblins, wolves
+|-
+| 2 || 2042, 5245, 0 || [[Grain of Plenty]] (2021, 5215, 0) || rats, zombies, flesh crawlers, giant rats
+|-
+| 3 || 2123, 5252, 0 || [[Box of Health]] (2144, 5280, 0) || giant spiders, catablepons, spiders, scorpions
+|-
+| 4 || 2358, 5215, 0 || [[Cradle of Life]] (2344, 5214, 0) || ankou, ghosts, skeletons, shades
+|}
+
+== The doors ==
+Every doorway is a pair of doors. When you try one:
+* There is a 1 in 20 chance it lets you through with no question.
+* If you are in combat (attacking or being attacked), it lets you through with no question.
+* Otherwise the spirit asks one question at random from the list below. A right answer opens the door; a wrong one ends the conversation and you can try again.
+* Getting through one door lets you through the next door free, so a doorway costs one question at most.
+The very first door, at the floor 1 entrance, asks nothing: its spirit greets you and pulls you through.
+
+== Questions and answers ==
+The questions name the game; the answers that open the door are below. Where two answers pass, both are listed.
+{| class="wikitable"
+! Question !! Answer that opens the door
+|-
+| What do I do if a moderator asks me for my account details? || Politely tell them no and then use the Report Abuse button (politely telling them no also passes)
+|-
+| My friend uses this great add-on program he got from a website, should I? || No, it might steal my password.
+|-
+| Who is it ok to share my account with? || Nobody.
+|-
+| Why do I need to type in recovery questions? || To help me recover my password if I forget it or it is stolen.
+|-
+| Who can I give my password to? || Nobody
+|-
+| How will the game contact me if I have been chosen to be a moderator? || Game Inbox on the website.
+|-
+| How often should you change your recovery questions? || Every couple of months
+|-
+| A website says I can become a player moderator by giving them my password, what do I do? || Don't tell them anything and inform the game through its website (Nothing also passes)
+|-
+| Will the game block me from saying my PIN in game? || No.
+|-
+| Can I leave my account logged in while I'm out of the room? || No.
+|-
+| Where should I enter my password? || Only on the game's website.
+|-
+| What is an example of a good bank PIN? || The birthday of a famous person or event.
+|-
+| What do I do if I think I have a keylogger or virus? || Virus scan my computer then change my password and recoveries.
+|-
+| Recovery answers should be... || Memorable
+|-
+| What do you do if someone tells you that you have won the Lottery and asks for your password or recoveries? || Don't tell them anything and ignore them.
+|-
+| What should I do if I think someone knows my recoveries? || The Recover a Lost Password section on the website.
+|-
+| What do you do if someone asks you for your password or recoveries to make you a player moderator? || Don't give them any information and send an Abuse report (ignoring them also passes)
+|-
+| Where can I find cheats? || Nowhere.
+|}
+
+== Rewards ==
+Each treasure room's reward can be claimed once per account. Claiming it also opens that floor's portal: the portal near a floor's start takes you straight to its treasure room, but only after you have claimed that floor's reward.
+{| class="wikitable"
+! Floor !! Reward room !! Reward
+|-
+| 1 || [[Gift of Peace]] || 2,000 coins and the Flap emote
+|-
+| 2 || [[Grain of Plenty]] || 3,000 coins and the Slap Head emote
+|-
+| 3 || [[Box of Health]] || 5,000 coins and the Idea emote
+|-
+| 4 || [[Cradle of Life]] || your choice of [[Fancy boots]] or [[Fighting boots]], and the Stamp Foot emote
+|}
+* The two pairs of boots have the same stats; only the look differs. Come back to the Cradle of Life to swap one pair for the other, or for a new pair if you have lost yours.
+* The Cradle of Life also unlocks the three earlier emotes for anyone who is missing them.
+* All the coins together come to 10,000, a good start for a new account.
+
+== Portals to the treasure rooms ==
+{| class="wikitable"
+! Floor !! Portal lands at
+|-
+| 1 || 1914, 5222, 0
+|-
+| 2 || 2021, 5223, 0
+|-
+| 3 || 2146, 5287, 0
+|-
+| 4 || 2341, 5219, 0
+|}
+
+== The 2009 article ==
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Guides]]

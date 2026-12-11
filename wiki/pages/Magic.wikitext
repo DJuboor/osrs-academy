@@ -1,0 +1,502 @@
+{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: the [[polypore staff]] (80 Magic) and the fungal, grifolic and ganodermic armour (under Combat). The 2009 article follows; for this world's rates see [[Magic training]].}}
+[[Image:Magic_the_basics.png|left|frame]]
+[[Image:Magic Detail.PNG|right|A detailed image of the Magic icon.]]
+[[Image:Runescape spells highalchemy.gif|frame|right|A player casts the spell [[High Level Alchemy]].]]
+[[Image:Runescape combat magic.gif|right|frame|A mage fights using [[Entangle]] and [[Fire Wave]].]]
+
+{{topright|[[Image:Magic.gif|Magic]]}}
+
+'''Magic''' is a versatile [[Skills|skill]] that is used in [[combat]], to enchant crafted items, to transport quickly around the world via teleports, and to gain money via alchemy.  It is probably the largest source of [[coins]] in the game, through the use of the spell [[High Level Alchemy]], though it can be costly to start the skill.  While it is possible to play the game without being skilled in Magic, it is a considerable advantage to be able to use many spells, especially high level alchemy and the teleports. Magic can also be used by many different monsters in the game.
+
+{{Skill minimum rank|Magic}}
+
+As with all guides in the [[Skills]] section, [[Pay-to-play|members-only]] items are in ''italics''.
+
+== Spells ==
+{{Main|List of spells}}
+
+Magic is used almost exclusively through casting spells on another player, on oneself (reflexively), or on an item.
+
+=== Runes ===
+
+{{main|Runes}}
+
+[[Image:Runes.png|frame|right|A selection of [[runes]] and [[Elemental staff|elemental staves]]]]
+
+All spells (with the exception of [[Home Teleport]]) require the use of [[runes]] as a consumed resource.  Runes are stackable, commonly traded items which are obtained by various methods.  For hints on obtaining runes, see [[Runes#Obtaining runes|Runes: Obtaining runes]].
+
+==== Elemental staves ====
+
+{{main|Elemental staves}}
+
+The requirement for certain runes in a spell can be removed if the player wields an [[Elemental staff]] corresponding to an elemental rune.  As an example, wielding a [[Fire staff]] allows a player to cast [[High Level Alchemy]] using only one [[Nature rune]].
+
+Players who are lucky enough may obtain a combination staff.  This is a staff with more than one rune's power.  So far, the only existing combination staffs are the [[lava battlestaff]] (which is fire and earth), [[mud battlestaff]] (which is water and earth), and the [[steam battlestaff]] (which is water and fire), and their mystic counterparts.
+
+=== Spellbooks ===
+
+There are three kinds of Magic in ''RuneScape'' - standard (commonly called "modern"), [[Ancient Magicks]], and [[Lunar Spells]]. Each has a different spellbook and typically only one can be used at once (''for an exception to this rule, see [[Spell Book Swap]]''). The special spellbooks are only available on [[Pay-to-play|member]] worlds.
+
+To cast a spell, a player must choose the wanted spell from their spellbook.  To access the activated spellbook, click on the Spellbook icon ([[Image:Spellbook.png]]) in the game's [[interface]].
+
+<br clear="all" />
+
+==== Standard spells ====
+
+This article only covers the standard spells. The standard spells are activated on any new character's account and they are available on all worlds.  There is no prerequisite to using the standard spellbook, although some spells are only available on [[member]] worlds and others require completion of certain quests or tasks. As with other skills, new capabilities require higher skill levels.
+
+<br clear="all" />
+
+==== Ancient Magicks ====
+{{main|Ancient Magicks}}
+
+[[Image:Runescape combat magic-2.gif|right|frame|A player fights using Ancient Magicks ([[Ice Barrage]]) .]]
+
+The '''Ancient Magicks''' contain some of the most dangerous offensive spells.  These spells can only be used after completing the fiendish [[Desert Treasure]] quest. These consist of the following types of spells: Ice, Smoke, Blood, Shadow, Miasmic and Teleportation.
+
+Ancient Magick spells are capable of bringing in some of the best Experience for Magic, however the high price of Runes used in Ancient Magick spells makes this a very expensive way to train. Comparable to using [[Chinchompa]] for [[Ranged]].
+
+==== Lunar spells ====
+{{main|Lunar spells}}
+[[Image:Runescape spells lunarspells humidify.gif|right|frame|A player casting  [[Humidify]] from the Lunar Spells.]]
+The '''Lunar Spells''' are mostly helpful spells unrelated to combat, and require the [[Lunar Diplomacy]] quest before being usable. A spellbook extension becomes available after completion of the [[Dream Mentor]] quest.
+
+Many of these spells make other skills easier to raise or "train" as most people call it, for example the plank make spell, which provides an alternate, faster way of making planks rather than using the [[Sawmill]]. Lunar Spells also allow the reduction of the player's own [[hitpoints]] to restore others', and teleportation of multiple people at one time.
+
+==Standard spellbook==
+[[Image:Speklly.png|frame|A spellbook showing teleports first.]]
+In the standard spellbook, spells fall into one of several categories: Combat, Curse, Teleportation, Alchemy and Enchantment. All spells yield their associated amount of experience when cast. Combat spells additionally give experience related to the amount of damage caused to the opponent(s). On the 27th of January 2009 the way you could order your spells was altered. You could have teleportation spells first, combat spells or just the normal level orders.
+The way you could change the order was by clicking on one of the three icons in the bottom right corner of the spellbook.
+
+==== Teleportation spells ====
+[[Image:Spellbook_Icons.png|left]]
+Teleportation spells are very popular with all players—free-to-players and members alike, as teleportation spells save lots of time when travelling around the world. Note that using a teleport spell is '''not''' possible north of level 20 [[wilderness]], nor in any of the combat based [[minigame]]s such as ''[[Castle Wars]]'' and ''[[Pest Control]]'' ,although it can be used in the wilderness when in a "safe spot" (like in the bounty hunter bank.)
+<br clear=all>
+
+{| class="wikitable sortable"
+!class="unsortable"|Icon!!Spell!![[Magic]] Level!!class="unsortable"|Runes Required!!Experience!! members only? !!class="unsortable"|Notes
+|-
+|[[Image:Lumbridge home port icon.png]] ||[[Lumbridge Home Teleport]]||0||None||0|| No ||This spell will transport you to [[Lumbridge]] free of charge and requires no runes.  It takes around 10 seconds to cast and is interruptible by combat. Therefore, It is not ideal for escaping the [[wilderness]].  Additionally, it may only be cast every 30 minutes.
+|-
+|[[Image:Varrock Teleport icon.png]]||[[Varrock Teleport]]||25||{{RuneReq|Law=1|Air=3|Fire=1}}||35|| No ||Transports you to the centre of [[Varrock]], by the fountain near the shop, or to the south entrance of the Grand Exchange (after completing any level of the [[Varrock Diary]]).
+|-
+|[[Image:Lumbridge Teleport icon.png]]||[[Lumbridge Teleport]]||31||{{RuneReq|Law=1|Air=3|Earth=1}}||41|| No || Transports you to the centre of [[Lumbridge]] castle, in the spot where players who have their respawn set to Lumbridge come if they die.
+|-
+|[[Image:Bounty Locate icon.png]]||[[Bounty Locate]]||32||{{RuneReq|Law=1|Fire=1|Air=1}}||45|| No ||Teleports you to near your target in [[Bounty Hunter]].
+|-
+|[[Image:Telekinetic Grab icon.png]]||[[Telekinetic grab]]||33||{{RuneReq|Law=1|Air=1}}||43|| No ||Allows you to take an item remotely into your inventory.
+|-
+|[[Image:Falador Teleport icon.png]]||[[Falador Teleport]]||37||{{RuneReq|Law=1|Air=3|Water=1}}||47|| No ||Transports you to the centre of [[Falador]], by the [[Guard (monster)|Guard]]s.
+|-
+|[[Image:Teleport to House icon.png]]||''[[Teleport to House]]''||40|| {{RuneReq|Law=1|Air=1|Earth=1}} ||30||Yes||Transports you to your house.  See [[Construction]] skill.
+|-
+|[[Image:Camelot Teleport icon.png]]||''[[Camelot Teleport]]''||45||{{RuneReq|Law=1|Air=5}}||55.5|| Yes|| Transports you to [[Camelot]] south of the castle.
+|-
+|[[Image:Ardougne Teleport icon.png]]||''[[Ardougne Teleport]]''||51||{{RuneReq|Law=2|Water=2}}||61|| Yes ||Transports you to [[Ardougne]] in the centre of the square.  You must complete the [[Plague City]] quest to use this teleport.
+|-
+|[[Image:Watchtower Teleport icon.png]]||''[[Watchtower Teleport]]''||58||{{RuneReq|Law=2|Earth=2}}||68|| Yes || Transports you to the top of the [[Watchtower]], next to [[Yanille]].  You must complete the [[Watchtower]] quest to use this spell.
+|-
+|[[Image:Trollheim Teleport icon.png]]||''[[Trollheim Teleport]]''||61||{{RuneReq|Law=2|Fire=2}}||68|| Yes || Transports you to the very top of [[Trollheim]], near Eadgar's cave.  You must complete the [[Eadgar's Ruse]] quest to use this teleport.
+|-
+|[[Image:Teleport to Ape Atoll icon.png]]||''[[Teleport to Ape Atoll]]''||64||{{RuneReq|Law=2|Fire=2|Water=2}}<sup>1</sup>[[Image:Banana_1.PNG|15px]]||74|| Yes ||Transports you to [[Ape Atoll]].  Requires completion of the '''Awowogei''' subquest of [[Recipe for Disaster]].
+|-
+|[[Image:Teleother Lumbridge icon.png]]||''[[Tele-other Lumbridge]]''||74||{{RuneReq|Law=1|Soul=1|Earth=1}}||84|| Yes || Teleports another player who has [[Accept Aid]] switched on to [[Lumbridge]].
+|-
+|[[Image:Teleother Falador icon.png]]||''[[Tele-other Falador]]''||82||{{RuneReq|Law=1|Soul=1|Water=1}}||92|| Yes ||Teleports another player who has [[Accept Aid]] switched on to [[Falador]].
+|-
+|[[Image:Tele Block icon.png]]||[[Tele-block]]||85||{{RuneReq|Law=1|Chaos=1|Death=1}}||80|| No ||Can only be cast on another player on [[PvP]] worlds, and if successful, will prevent that player from using any method of teleportation for 5 minutes.  Prior to the changes of [[10 December]] [[2007]], players used to be able to log out and the effect would go away.  Now players '''must''' wait 5 minutes. Since the 27 January 2009, all player can use tele block, not just members.
+|-
+|[[Image:Teleother Camelot icon.png]]||''[[Tele-other Camelot]]''||90||{{RuneReq|Law=1|Soul=2}}||90|| Yes ||Teleports another player, who has [[Accept Aid]] switched on, to [[Camelot]].
+|-
+|}
+
+[[Image:Runescape spells-splash-3.gif|frame|right|A player splashing with Magic.]]
+
+[[Image:Air_Waves_In_Caves.PNG|frame|right|thumb|A snapshot of a wind wave.]]
+
+==== Combat spells ====
+All combat spells result in a spell related amount of experience when cast, but also give experience depending on the amount of damage caused to the opponent. Each damage point caused by a combat spell yields 2 magic experience points and 1.33 [[hitpoint]] experience points.  Generally, most combat spells use some [[Air rune]]s in combination with some other "Combat" runes, though there are exceptions with the special spells such as ''[[Magic Dart]]''. 
+
+Combat spells and will occasionally splash upon contact with a target (i.e. they will do no damage). When splashing, the caster will receive only the base experience for that spell and no additional experience. As a result, there is no physical difference between splashing with a spell and hitting a 0 with the same spell. The splash rate depends on five things:
+* The caster's Magic level
+* The Magic attack bonus of the equipment the caster is wearing
+* The target's Magic level
+* The target's [[Defence]] level
+* The Magic defence bonus of the equipment the target is wearing
+
+Stronger spells can do greater damage but are less accurate than their weaker spell counterparts. To maximize accuracy, especially in training and [[player killing]], players are advised to equip magic boosting equipment, unequip magic lowering equipment, drink [[Wizard's mind bomb]], and raise magic levels.
+
+Some monsters are more vulnerable to certain elemental spells. For an example, ice/water monsters are generally more vulnerable to fire spells.
+<br clear=all>
+{| class="wikitable sortable"
+!class="unsortable"|Icon!!Spell!![[Magic]] Level!! members only !!class="unsortable"|Runes Required!!Experience!!Max hit!!class="unsortable"|Notes
+|-
+|-
+|[[Image:Wind Strike icon.png]]||[[Wind Strike]]||1|| No ||{{RuneReq|Air=1|Mind=1}}||5.5||2||Members wishing to kill [[Salarin the Twisted]] will have to use this or any other Strike spell, as only strike spells can damage him; no other form of magic has an effect.
+|-
+|[[Image:Water Strike icon.png]]||[[Water Strike]]||5|| No ||{{RuneReq|Air=1|Mind=1|Water=1}}||7.5||4||Members wishing to kill [[Salarin the Twisted]] will have to use this or any other Strike spell, as only strike spells can damage him; no other form of magic has an effect.
+
+|-
+|[[Image:Earth Strike icon.png]]||[[Earth Strike]]||9|| No ||{{RuneReq|Air=1|Mind=1|Earth=2}}||9.5||6||Members wishing to kill [[Salarin the Twisted]] will have to use this or any other Strike spell, as only strike spells can damage him; no other form of magic has an effect.
+
+|-
+|[[Image:Fire Strike icon.png]]||[[Fire Strike]]||13|| No ||{{RuneReq|Air=2|Mind=1|Fire=3}}||11.5||8||Members wishing to kill [[Salarin the Twisted]] will have to use this or any other Strike spell, as only strike spells can damage him; no other form of magic has an effect.
+
+|-
+|[[Image:Wind Bolt icon.png]]||[[Wind Bolt]]||17|| No ||{{RuneReq|Air=2|Chaos=1}}||13.5||9||Can hit a maximum of 12 after [[Family Crest]] if the player chooses to wear the [[Chaos gauntlets]].
+|-
+|[[Image:Water Bolt icon.png]]||[[Water Bolt]]||23|| No ||{{RuneReq|Air=2|Chaos=1|Water=2}}||16.5||10||Can hit a maximum of 13 after [[Family Crest]] if the player chooses to wear the [[Chaos gauntlets]].
+|-
+|[[Image:Earth Bolt icon.png]]||[[Earth Bolt]]||29|| No ||{{RuneReq|Air=2|Chaos=1|Earth=3}}||19.5||11||Can hit a maximum of 14 after [[Family Crest]] if the player chooses to wear the [[Chaos gauntlets]].
+|-
+|[[Image:Fire Bolt icon.png]]||[[Fire Bolt]]||35|| No ||{{RuneReq|Air=3|Chaos=1|Fire=4}}||21.5||12||Can hit a maximum of 15 after [[Family Crest]] if the player chooses to wear the [[Chaos gauntlets]].
+|-
+|[[Image:Crumble Undead icon.png]]||[[Crumble Undead]]||39|| No ||{{RuneReq|Air=2|Earth=2|Chaos=1}}||24.5||15||Will only work on [[Zombie]]s, [[Skeleton]]s, etc.  Can only be auto-cast with [[Slayer staff]] or [[Void Knight mace]].
+|-
+|[[Image:Wind Blast icon.png]]||[[Wind Blast]]||41|| No ||{{RuneReq|Air=3|Death=1}}||25.5||13||Used to kill [[Chronozon]] during the [[Family Crest]] Quest.
+|-
+|[[Image:Water Blast icon.png]]||[[Water Blast]]||47|| No||{{RuneReq|Air=3|Death=1|Water=3}}||28.5||14||Used to kill [[Chronozon]] during the [[Family Crest]] Quest.
+
+|-
+|[[Image:Iban Blast icon.png]]||''[[Iban Blast]]''||50|| Yes ||{{RuneReq|Death=1|Fire=5}} + [[Image:Ibans_staff.PNG]]||30||25||Must complete [[Underground Pass]] quest, the staff has 120 charges. Using Iban Blast on any NPC will use one charge. Using the spell on a player will use 2 charges. When all the charges are used up, you have to recharge the staff by using it on the well in the [[Underground Pass]], past the three paladins.
+|-
+|[[Image:Magic Dart icon.png]]||''[[Magic Dart]]''||50|| Yes ||{{RuneReq|Death=1|Mind=4}}<br>+ [[Image:Slayerstaff.gif]]||30||15-20||Must have level 55 [[Slayer]] to use.  The staff costs 12&nbsp;000 coins from any [[slayer master]].
+|-
+|[[Image:Earth Blast icon.png]]||[[Earth Blast]]||53|| No ||{{RuneReq|Air=3|Death=1|Earth=4}}||31.5||15||Used to kill [[Chronozon]] during the [[Family Crest]] Quest.
+|-
+|[[Image:Fire Blast icon.png]]||[[Fire Blast]]||59|| No ||{{RuneReq|Air=4|Death=1|Fire=5}}||34.5||16||The best combat spell for free players. Used to kill [[Chronozon]] during the [[Family Crest]] Quest.
+|-
+|[[Image:Saradomin Strike icon.png]]||''[[Saradomin Strike]]''||60|| Yes ||{{RuneReq|Air=4|Blood=2|Fire=2}} + [[Image:Saradomin_staff.png]]||61||20 / 30||See Charge, and [[Mage Arena]] guide. Cannot be auto-cast.
+|-
+|[[Image:Claws of Guthix icon.png]]||''[[Claws of Guthix]]''||60|| Yes ||{{RuneReq|Air=4|Blood=2|Fire=1}} + [[Image:Guthix_staff.png]] / [[Image:Void_Knight_mace.png]]||61||20 / 30||See Charge, and [[Mage Arena]] guide. Can only be autocast by a Void Knight Mace.
+|-
+|[[Image:Flames of Zamorak icon.png]]||''[[Flames of Zamorak]]''||60|| Yes ||{{RuneReq|Air=1|Blood=2|Fire=4}} + [[Image:Zamorak_staff.png]]||61||20 / 30||See Charge, and [[Mage Arena]] guide. Cannot be auto-cast.
+|-
+|[[Image:Wind Wave icon.png]]||''[[Wind Wave]]''||62|| Yes ||{{RuneReq|Air=5|Blood=1}}||36||17||
+|-
+|[[Image:Water Wave icon.png]]||''[[Water Wave]]''||65|| Yes ||{{RuneReq|Air=5|Blood=1|Water=7}}||37.5||18||
+|-
+|[[Image:Earth Wave icon.png]]||''[[Earth Wave]]''||70|| Yes ||{{RuneReq|Air=5|Blood=1|Earth=7}}||40||19||Second best elemental spell.
+|-
+|[[Image:Fire Wave icon.png]]||''[[Fire Wave]]''||75|| Yes ||{{RuneReq|Air=5|Blood=1|Fire=7}}||42.5||20||Best elemental spell.
+|-
+|}
+
+==== Curses ====
+
+A curse spell is any spell that causes a negative effect to its target other than damage.  Curses are an underused part of Magic, mainly because spellcasters have little time to waste on casting non-combat spells.  In prolonged fights, using a curse spell or two at the beginning may be a very good idea. Curses also are useful when competing for a monster respawn, as the curse immediately engages the monster.
+<br clear=all>
+{| class="wikitable sortable"
+!class="unsortable"|Icon!!Spell!![[Magic]] Level!! members only !! class="unsortable"|  Runes Required  !!Experience!!class="unsortable"|Notes
+|-
+|[[Image:Confuse icon.png]]||[[Confuse]]||3|| No ||{{RuneReq|Water=3|Earth=2|Body=1}}||13||Reduces your opponents attack by 5%.
+|-
+|[[Image:Weaken icon.png]]||[[Weaken]]||11|| No ||{{RuneReq|Water=3|Earth=2|Body=1}}||20.5||Reduces your opponents strength by 5%.
+|-
+|[[Image:Curse icon.png]]||[[Curse]]||19|| No ||{{RuneReq|Water=2|Earth=3|Body=1}}||29||Reduces your opponents defence by 5%.
+|-
+|[[Image:Bind icon.png]]||[[Bind]]||20|| No ||{{RuneReq|Water=3|Earth=3|Nature=2}}||30||Prevents your opponent from moving for 5 seconds. Does not always work, but may inflict damage. Increased to a 10 second hold when wearing charged Druid robes.
+|-
+|[[Image:Snare icon.png]]||''[[Snare]]''||50|| Yes ||{{RuneReq|Water=4|Earth=4|Nature=3}}||60||Prevents your opponent from moving for 10 seconds. Does not always work, but may inflict damage. Increased to a 15 second hold when wearing charged Druid robes.
+|-
+|[[Image:Vulnerability icon.png]]||''[[Vulnerability]]''||66|| Yes ||{{RuneReq|Water=5|Earth=5|Soul=1}}||76||Reduces your opponents defence by 10%.
+|-
+|[[Image:Enfeeble icon.png]]||''[[Enfeeble]]''||73|| Yes ||{{RuneReq|Water=8|Earth=8|Soul=1}}||83||Reduces your opponents strength by 10%.
+|-
+|[[Image:Entangle icon.png]]||''[[Entangle]]''||79|| Yes ||{{RuneReq|Water=5|Earth=5|Nature=4}}||89||Prevents your opponent from moving for 15 seconds. Increased to a 20 second hold when wearing charged Druid robes.
+|-
+|[[Image:Charge icon.png]]||''[[Charge]]''||80|| Yes ||{{RuneReq|Air=3|Fire=3|Blood=3}}||180||This spell temporarily increases the maximum damage of the three God Spells to 30 for about 7 minutes. The corresponding God Cape must be worn along with the staff in order for the spell to get the damage increase. You can cast this spell every minute and a half (90 seconds). 
+|-
+|[[Image:Stun icon.png]]||''[[Stun]]''||80|| Yes ||{{RuneReq|Water=12|Earth=12|Soul=1}}||90||Reduces your opponents attack by 10%.
+|-
+|}
+
+==== [[Alchemy]] ====
+
+All alchemy spells use nature runes to convert an object into a different object. Particularly note [[High Alchemy]] in this section, as it is probably the most widely used spell in the game.
+<br clear=all>
+{| class="wikitable sortable"
+!class="unsortable"|Icon!!Spell!![[Magic]] Level!! member's only !!class="unsortable"|Runes Required!!Experience!!class="unsortable"|Notes
+|-
+|[[Image:Bones to Bananas icon.png]]||[[Bones to Bananas]]||15|| No ||{{RuneReq|Water=2|Earth=2|Nature=1}}||25||Converts all [[Bones]] in inventory into [[Banana]]s.
+|-
+|[[Image:Low Level Alchemy icon.png]]||[[Low Level Alchemy]]||21|| No ||{{RuneReq|Fire=3|Nature=1}}||31||Converts items into the same amount of coins as a general store would pay for the item. Can be cast free of runes 30 times a day with the [[Explorer's ring]] 2 or 3.
+|-
+|[[Image:Superheat Item icon.png]]||[[Superheat Item]]||43|| No ||{{RuneReq|Fire=4|Nature=1}}||53||Smelts ores without the need for a furnace. Iron ore will have a 100% succes rate using [[Superheat Item]].
+|-
+|[[Image:High Level Alchemy icon.png]]||[[High Level Alchemy]]||55|| No ||{{RuneReq|Fire=5|Nature=1}}||65||Converts items into  more coins than [[Low Level Alchemy]] spell, equivalent to selling the item to a specialist store.
+|-
+|[[Image:Bones to Peaches icon.png]]||''[[Bones to Peaches]]''||60|| Yes ||{{RuneReq|Water=4|Earth=4|Nature=2}}||35.5||Converts all [[Bones]] in inventory into [[Peach]]es.  You must buy this spell from the [[Mage Training Arena]] or use the spell in tablet form.
+|-
+|}
+
+==== Enchantments ====
+
+Enchant spells all use cosmic runes to make an item magical.  For the enchant orb group of spells, a player needs to travel to the appropriate obelisk and cast the spell on that.  Similarly with the jewellery spells, the player must have a piece of jewellery to cast the spell on. The only spells of this type that are availible to [[Free player]]s are the gem enchant spells (up to level 4) when used on [[amulet]]s.
+<br clear=all>
+{| class="wikitable sortable"
+!class="unsortable"|Icon!!Spell!![[Magic]] Level!!class="unsortable"|Runes Required!!Experience!!class="unsortable"|Notes
+|-
+|[[Image:Enchant Crossbow Bolt icon.png]]||''[[Enchant Crossbow Bolt]]''||4||Varies||Varies||Enchants any type of tipped bolts, up to level 87 Magic required.
+|-
+|[[Image:Enchant Level 1 Jewellery icon.png]]||[[Enchant Level 1 Jewellery]]||7||{{RuneReq|Cosmic=1|Water=1}}||17.5||Enchants sapphire jewellery.
+|-
+|[[Image:Enchant Level 2 Jewellery icon.png]]||[[Enchant Level 2 Jewellery]]||27||{{RuneReq|Cosmic=1|Air=3}}||37||Enchants emerald jewellery.
+|-
+|[[Image:Enchant Level 3 Jewellery icon.png]]||[[Enchant Level 3 Jewellery]]||49||{{RuneReq|Cosmic=1|Fire=5}}||59||Enchants ruby jewellery.
+|-
+|[[Image:Charge Water Orb icon.png]]||''[[Charge Water Orb]]''||56||{{RuneReq|Cosmic=3|Water=30}}<br>+ 1 uncharged orb||56||Creates a water orb, spell must be cast on Obelisk of Water deep in the [[Taverley Dungeon]].
+|-
+|[[Image:Enchant Level 4 Jewellery icon.png]]||[[Enchant Level 4 Jewellery]]||57||{{RuneReq|Cosmic=1|Earth=10}}||67||Enchants diamond jewellery.
+|-
+|[[Image:Charge Earth Orb icon.png]]||''[[Charge Earth Orb]]''||60||{{RuneReq|Cosmic=3|Earth=30}}<br>+ 1 uncharged orb||70||Creates an earth orb, spell must be cast on the [[Earth Obelisk]] in [[Edgeville Dungeon]].
+|-
+|[[Image:Charge Fire Orb icon.png]]||''[[Charge Fire Orb]]''||63||{{RuneReq|Cosmic=3|Fire=30}}<br>+ 1 uncharged orb||73||Creates a fire orb, spell must be cast on Obelisk of Fire deep in the [[Taverley Dungeon]].
+|-
+|[[Image:Charge Air Orb icon.png]]||''[[Charge Air Orb]]''||66||{{RuneReq|Cosmic=3|Air=30}}<br>+ 1 uncharged orb||76||Creates an air orb, spell must be cast on Obelisk of Air in [[Edgeville Dungeon]].
+|-
+|[[Image:Enchant Level 5 Jewellery icon.png]]||''[[Enchant Level 5 Jewellery]]''||68||{{RuneReq|Cosmic=1|Earth=15|Water=15}}||78||Enchants dragonstone jewellery.
+|-
+|[[Image:Enchant Level 6 Jewellery icon.png]]||''[[Enchant Level 6 Jewellery]]''||87||{{RuneReq|Cosmic=1|Earth=20|Fire=20}}||97||Enchants onyx jewellery.
+|-
+|}
+
+=====Enchanted gold jewellery=====
+Gold jewellery is made with the [[Crafting]] skill.
+
+{| class="wikitable" | Enchanted gold jewellery
+
+|-
+!rowspan="2"|Spell||rowspan="2"|Magic Level||rowspan="2"| Jewellery class ||colspan="4"|Enchanted Result
+|-
+! Ring || Necklace || Bracelet ||Amulet 
+|- 
+|[[Enchant Level 1 Jewellery]]|| 7|| [[Sapphire]] || ''[[Ring of recoil]]'' || ''[[Games necklace]]''||''[[Bracelet of clay]]''||[[Amulet of magic]]
+|-
+|[[Enchant Level 2 Jewellery]]||27||[[Emerald]] ||''[[Ring of duelling]]''||''[[Necklace of binding]]'' || ''[[Castlewars bracelet]]'' || [[Amulet of defence]] or ''[[Amulet of nature]]''
+|-
+|[[Enchant Level 3 Jewellery]]||49||[[Ruby]] || ''[[Ring of forging]]''|| ''[[Digsite pendant]]''|| ''[[Inoculation brace]]'' ||[[Amulet of strength]]
+|-
+|[[Enchant Level 4 Jewellery]]||57 ||[[Diamond]] ||''[[Ring of life]]'' || ''[[Phoenix necklace]]'' || ''[[Forinthry bracelet]]''|| [[Amulet of power]]
+|-
+|''[[Enchant Level 5 Jewellery]]''||68 ||''[[Dragonstone]]'' || ''[[Ring of wealth]]'' || ''[[Skills necklace]]'' || ''[[Combat bracelet]]'' || ''[[Amulet of glory]]''
+|-
+|''[[Enchant Level 6 Jewellery]]''||87 ||''[[Onyx]]'' || ''[[Ring of stone]]'' ||''[[Berserker necklace]]'' ||''[[Bracelet of regeneration]]''|| ''[[Amulet of fury]]''
+|}
+
+== Combat == 
+
+=== How to successfully fight as a mage ===
+
+A player who is a mage is weak against [[Ranged]] and strong against [[Melee]] fighters.  When attacking others, a mage should use a combination of curse spells (Bind, Snare, Entangle, Ice spells in [[Ancient Magicks]]) and highly damaging combat spells such as [[Fire Wave]], or the [[Mage Arena]] spells.  Curses tend to be underused, but do not underestimate them. When fighting monsters, using battle tactics helps, such as staying in a safe spot. Most undead creatures and demons are weak to magic attack. This will provide an advantage over these creatures. One should take note of a monster's weakness to a particular element (wind, water, earth, or fire).
+
+A little known fact about Magic is that as a player's Magic skill level increases, so does their defence against magical attacks. Magical defence is calculated from 70% of a player's Magic level and 30% of their defence level. Thus, even if a player doesn't care to use Magic too often, having a high Magic skill can help to protect them.
+
+=== Magical staves ===
+{{main|Weapons}}
+
+Various [[magical staves]] are available in ''RuneScape''.  In the list below are all the [[free-to-play]] staves, which can all be obtained at [[Zaff's Superior Staffs!]] store in [[Varrock]]. The main effect of a staff or magic staff is to boost magic attack and defence, while elemental staves provide unlimited amounts of their elementary rune in addition to the boosts provided by a magic staff.
+There are many [[members]]-only staves such as [[battlestaves]], [[mystic staves]], the [[Slayer staff]], the [[Lunar staff]], the [[Ancient staff]], and [[God staves]].
+
+{| class=wikitable
+!rowspan=2 colspan=2|Item||colspan=2|Attack||colspan=4|Defence||rowspan=2|Strength
+|-
+!Crush||Magic||Stab||Slash||Crush||Magic
+|-
+|[[Image:Staff.png]]||[[Staff]]||7||4||2||3||1||4||3
+|-
+|[[Image:Magic staff.png]]||[[Magic staff]]||10||10||2||3||1||10||7
+|-
+|[[Image:Staff of Air.png]]||[[Staff of air]]||7||10||2||3||1||10||3
+|-
+|[[Image:Staff of water.png]]||[[Staff of water]]||7||10||2||3||1||10||3
+|-
+|[[Image:Staff of earth.png]]||[[Staff of earth]]||9||10||2||3||1||10||5
+|-
+|[[Image:Staff of fire.png]]||[[Staff of fire]]||9||10||2||3||1||10||6
+|}
+
+The '''[[polypore staff]]''' (80 Magic, grown from polypore spores on a polypore stick at 80 [[Farming]]) casts its own spell when none is chosen: its max hit is (5 x Magic level - 180) / 10, and 13% more. It has 3,000 charges, a cast each, and turns back into the stick when they run out.
+
+The [[Polypore Dungeon]]'s flake armour is magic armour too: [[fungal armour]] (25 Magic and Defence), [[grifolic armour]] (55) and [[ganodermic armour]] (85), made with [[Crafting]]. Its creatures are all weak to magic.
+
+=== Magic armour and robes ===
+''Main article: [[Armour#Magic armour|Armour]]''
+
+Most mages wear robes, although some light armour is available that is made from special material and does not hinder the wearer's ability to perform magic attacks. For the different sets of armour and detailed information on each piece, see the [[Armour#Magic armour|Armour: Magic armour]] article.
+
+A player's maximum magic attack bonus is +148, and the maximum magic defence bonus is +196.
+
+== Training magic ==
+
+Generally, the fastest way to obtain runes is to buy them. If money is tight, it is recommended that a player uses the [[Runecrafting]] skill to make runes for magic training. Alternatively, a player can play [[Fist of Guthix]] for free runes. 
+
+Certain locations such as the prison in [[Port Sarim]] and the demon's cage in the [[Wizards' Tower]] can prove to be useful when training magic because of the safespot which leaves enemies unable to retaliate.
+
+Organizing your spells into the proper category may maximize your training and lower the amount of time needed to cast each spell.
+
+{| class="wikitable"
+! Level !! Member !! What & Where?
+|-
+|All Levels
+|No
+|Cast any attack spell in [[Clan Wars]]. The higher the magic level, the better, so that a player can cast higher level spells.
+|-
+|All Levels
+|No
+|The [[Dark Warriors' Fortress]] has an unlimited supply of Air, Earth, Fire, Water, Body, Mind and Chaos runes to use on the level 8 Dark Warriors.
+|-
+|All Levels
+|No
+|The [[Fist of Guthix]] minigame gives free runes that can be used only within the game. Training here can save lots of money, considering spells that require [[death runes]] are very expensive. If you intend to get Fist of Guthix Tokens, it is recommended that your combat level is at least 30.
+|-
+| 9
+| No
+| Cast [[earth strike]] on any monster that is weak to magic. It also helps to attack monsters that drop items that have a relatively high value to partially or fully pay back the runes used.
+|-
+| 13
+| No
+| Cast [[fire strike]] on the monsters mentioned above.
+|-
+| 19
+| No
+| Cast [[curse]] on monsters. Put on metal armour, such as full iron, so that the spell will fail. However, this still gives experience, and the spell can be cast again instantly. Using this method can be fast and relatively cheap. A [[Mud battlestaff]] helps in that it supplies water and earth runes, however it is very expensive and not cost effective unless several thousand casts are planned. However, [[Staff of earth]] is cheap and gets cost effective early. For members, casting curse on the blue dragon under the [[Heroes Guild]] is good magic experience since dragons have high mage defence and the spell will splash very often.  An alternative is to curse the magic dummies in Lumbridge, as they can be cursed again instantly even if the spell hits.
+
+It should be noted that casting curse is a very fast and cost effective way of leveling magic. A persistent player will without problem cast 20 curse spells per minute, earning experience at a rate of roughly 35k xp/hour, at a price of about 1.2 gp per xp.
+|-
+| 33
+| No
+| Use [[Telekinetic Grab]] in the west [[Varrock]] bank to get the gold ore inside of the vault, then sell the ore for about a 100gp profit. Buy another law rune, and repeat. One may also choose to collect [[Wine of Zamorak]], as this is highly valued by high level [[herblore|herblorists]]. Another way to profit from using Telekinetic grab is buying law runes for 300 each, and telegrabbing the nature runes northeast of [[Rellekka]]. There are two in a stack, which can sell for a total of 600 coins, for a 300 gp profit. However, this stack takes approximately one minute to respawn. A player could grab the nearby [[sapphire]] in this time. Even though these are cost effective methods, they are very slow and can hardly be compared to cursing.
+
+Alternatively, if a member, use telegrab at the [[Mage training arena]] for pizzazz points, which can be traded for [[Infinity robes]] as well as extra experience.
+|-
+| 39
+| No
+| Use [[Crumble Undead]] on Skeletons in the [[Varrock Sewers]] or [[Shilo Village]] or the Shades in [[Shades of Mort'ton (minigame)]], the xp you get are higher than from a [[Fire bolt]] which needs a chaos rune, too. Even on higher levels this is a fast and cheap way to train your magic. 
+|-
+|40+
+|Yes
+|Use the Sacred Clay robes and/or magic staff rewards obtained from [[Stealing Creation]] to double the experience recieved from casting any combat spell.
+|-
+| 41
+| Yes
+| If completed [[Biohazard]] and [[Gertrude's Cat]]: This method of training magic mainly revolves around raising [[Kitten]]s into [[Cat]]s and selling them to the West Ardougne Civilians for 100 Death Runes per Cat. After obtaining enough Death Runes, the easiest way to train magic is to buy an [[Air Staff]] and use [[Wind Blast]].
+|-
+| 43
+| No
+| Requires level 50 [[Smithing]] minimum. Purchase all ores required at the Grand Exchange to smith a Mithril, Adamantite, or Runite bar(s), equip a Fire Staff, and use spell [[Superheat Item]] to smelt into bars. Fastest way to train Magic/Smithing simultaneously, with relatively little cost to small profit. A profit can  be made when smithing steel/rune bars.
+|-
+| 45
+| Yes
+| Repeatedly cast [[Camelot Teleport]]. By using an air staff, only one law rune will be used. This spell can be cast at a relatively fast rate, with a gain of 55.5 magic experience per spell. Law runes can be bought for around 300 gp each in bulk, or one can do [[Law running]] for free law runes.
+|-
+| 50
+| Yes
+| If high combat: The guide to the [[Barrows]] covers this in more detail, but the Barrows can be extremely good magic experience, mainly because large amounts of runes are a common reward from the chest. [[Magic dart]] and ice burst are effective against the brothers. It is also profitable to train magic here, provided one knows what he/she is doing.
+|-
+| 50
+| Yes
+| If 50 attack and done [[underground pass]]: Go into the underground pass and bring 1k+ death runes and 5k+ fire runes. Go all the way to the paladins and cast [[iban blast]] on them, or some other nearby monster. Recharge the staff at the well nearby if necessary.
+|-
+| 55
+| No
+| [[High Level Alchemy]] allows one to convert items into [[Coins]]. Most players owe their high level of Magic to this spell, at 65 magic experience per casting, using a fire staff so as to only consume 1 [[Nature rune]] per spell. Players with high [[Fletching]], [[Crafting]] or [[Smithing]] can turn the items they make into coins, thereby adding money to the economy or to their own wealth. With [[Fletching]] combined with either [[Runecrafting]] (making the [[Nature rune]]s), [[Woodcutting]] (cutting the logs) or [[Crafting]] (making bowstrings), it is possible to make large amounts of profit by using the High Alchemy spells on the completed bows.  If the raw materials are bought (yew logs for 350 coins each, bowstrings for 200 coins each, and nature runes for 290 coins each) then magic can be trained at a loss of 0.34 coins per experience point.
+You can put the items to alchemize at the same spot as the spot of the spell and use the accessibility options to click with the keyboard.
+
+Alternatively, if a member, train at the mage training arena, and get good experience and possibly a profit, by using the Pizazz points earned to buy Infinity robes and selling them to players.
+
+Non-members can also use high alchemy to train magic very quickly.  Though it is a lot harder for non-members to find a profit doing this, they can come very close to breaking even (getting the money back that you paid for it).  Look for the easiest to smith [[rune]] items or ones that no one uses.
+|-
+| 60
+| Yes
+| Using [[Bones to Peaches]] at the [[Mage Training Arena]] is good experience as well as making a profit by buying and selling infinity robes. A mud battlestaff is recommended.
+|-
+| 66
+| Yes
+| Craft Air orbs. This yields a reasonable amount of experience and sometimes even some profit. Buying unpowered orbs and Cosmic runes is recommended for the fastest experience possible with this method. Some food is recommended for lower levels because of the aggressive monsters in the [http://runescape.wikia.com/wiki/Edgeville_Dungeon Edgeville Dungeon]
+|-
+| 68
+| Yes
+| If done Dream Mentor: Cast [[Humidify]]. [[Astral runes]], [[fire runes]], a [[steam staff]] (or a [[water staff]] however this requires a fire rune), and a [[bucket]] are required. Keep filling the bucket and emptying it. With a steam staff, the spell only requires 1 astral rune but gives 65 Magic experience.  Doing this is convenient near [[Baba Yaga]]'s rune shop. Additionally, you can cast humidify on empty vials and sell the full vials for a profit.
+
+An even better method to train magic efficently would be to cast humidify using an empty fishbowl. Fill it with the spell, then empty and repeat. The advantage of using a fishbowl is that it has a left click empty option. Use the F4 and F7 keys to get to your inventory and spellbook faster.
+|-
+| 68
+| Yes
+| Casting [[Enchant Level 5 Jewellery]] in the Mage Training Arena while wielding a Mud staff is quick experience, and can help make a profit with Infinity robes. Keep in mind enchanting within the Mage Training Arena provides only 75% of the normal experience.
+|-
+| 70
+| Yes
+| Using [[Ancient Magicks]] is a quick, yet expensive way to train magic. The way many players train with ancients is through Ice Burst. Utilize a multicombat area, the [[Tzhaar Fight Pits]], or a [[combat ring]] in a [[player owned house]] to hit many enemies at once for more experience per cast.
+
+Alternatively, casting ice burst using a safespot in the [[Shadow dungeon]] can be a good training spot because there are many monsters that are weak to magic.
+|-
+| 80
+| Yes
+| Casting [[Stun]] and repeatedly failing on a monster or a player can bring very fast magic experience, but at a slightly higher cost. A Mud battlestaff is a necessity for this method. Wear bad magic armour, such as metal or dragonhide to maximize the frequency of splashes.
+|-
+| 86
+| Yes
+| Casting [[Plank Make]] on [[Mahogany log]]s can be profitable, or at least break-even, because the cost of the required runes is about the same as taking [[Mahogany plank]]s to the sawmill. Plank Make gives 90 experience per cast.
+|-
+| 87
+| Yes
+| Casting [[Enchant Level 6 Jewellery]] in the Mage Training Arena while wielding a [[Lava staff]] is quick experience, and can help make a profit through Infinity robes. Keep in mind enchanting within the Mage Training Arena only provides 75% of the normal experience.
+|}
+
+== Temporary boosts ==
+[[Image:Runescape controls emotes skillcape magic.gif|frame|right|A player wearing the [[Magic cape]], and using its emote.]]
+[[Image:Magic_potion.PNG|left|A magic potion temporarily boosts Magic by 4 levels.]]
+
+A [[Magic potion]] temporarily boosts a player's magic level by 4<ref name="potions">[http://www.runescape.com/kbase/viewarticle.ws?article_id=1941 Herblore - The Potions]</ref>.  Alternatively, a [[Magic essence potion]] boosts Magic by 3<ref name="potions" />.  
+
+Three [[Prayer]]s can boost Magic.  These are [[Mystic Will]], [[Mystic Lore]] and [[Mystic Might]], which boost magic by 5%, 10%, or 15% respectively<ref>[http://www.runescape.com/kbase/viewarticle.ws?article_id=1696 Prayer - The Basics, ''RuneScape'' manual]</ref> for as long as they are active. These boosts do not increase damage, nor do they affect the player's actual level. [[Jagex]] has confirmed that these prayers only help your magical accuracy and magical defence.
+
+[[Wizard's mind bomb]] is a type of beer that increases magic by 3 or 2 (if the player's Magic level is below 50). Players can brew it themselves at level 34 [[Cooking]]<ref>[http://www.runescape.com/kbase/viewarticle.ws?article_id=2060 Cooking - Drinks, ''RuneScape'' manual]</ref>, or buy it at the pub in the [[Burthorpe Games Room]] or the [[Rising Sun Inn]] in [[Falador]].
+
+Red [[spicy stew]] can boost magic by up to 6 (although it can decrease it by up to 6)<ref>[http://www.runescape.com/kbase/viewarticle.ws?article_id=1852 Cooking - Extra Features, ''RuneScape'' manual]</ref>.
+
+==Best Magic armour==
+{{:Armour/Magic attack}}
+{{:Armour/FTP Magic attack}}
+
+== [[Trivia]] ==
+
+*The Magic Skill Cape is the only skill cape to have gold under the shoulder pads and on the back.  On all the rest of the skill capes, they are coloured grey.
+
+*In early 2001, there were two magic skills, Good Magic and Evil Magic. However, with the introduction of a new magic system, the two skills were merged into Magic and the player kept the level of the skill they were higher in. For example, if the player had level 50 Good Magic and level 40 Evil Magic, he would keep level 50 Magic and the experience for the Evil Magic was discarded. Because of this, some players were upset that they lost money for training their lower magic skill and that the experience was thrown away instead of being added. The evil magic spells were Confuse, Thick Skin, Shock Bolt, Elemental Bolt and [[Fear]], and the good magic spells were Chill Bolt, Burst of Strength, [[Camouflage]], Rock Skin and Wind bolt.
+
+*In ''RuneScape Classic'', spells are universally represented by a simple, flying blue star, which proved difficult to distinguish from arrows, which were green stars.  Also, in the original ''RuneScape'', players were fully capable of casting magic spells while wearing full Rune armour without hindrance, leading to a massive imbalance in favour of high-level mages.
+
+*Also in ''RuneScape Classic'', magic spells could not be cast for long unless the target was occupied by a fight; the magic attack was automatically abandoned as melee combat began.  Prior to the advent of multi-combat areas in ''RuneScape 2'', high-level mages (as well as archers) would frequently steal the kills of lesser warriors by attacking while a melee fighter engaged the NPC in direct combat, leading to all experience and loot being taken by the mage.  The mage remained safe the entire combat, and quickly moved on to the next fight without respect for the players whose battles they commandeered.  Thus came part of the motivation behind making the experience gained based on the damage dealt in RS2, rather than on all experience going to the player who killed the NPC.
+
+*In ''[[RuneScape Classic]]'', each spell gave the fixed experience using the formula 2 * spell level + 20. Jagex explains that the reduction of Magic experience in ''RuneScape 2'' was due to the fact that runes were easier to obtain on the new version.
+*The magical dummies in Lumbridge can be trained on without gaining any Hitpoints Experience.
+*Fist Of Guthix can be used to train magic to higher levels because of free runes, but the experience is cut in half.
+*All spells cast to moving characters other than the caster will actually chase them, with speed lower than ranged attacks.
+*There is a glitch since the [[Runescape HD]] update, such that sometimes failed combat spells would fly to the sky upon hitting the target.
+*If the caster is default-casting and the enemy is killed by his missile, often the caster will waste an additional missile by casting it on the already dead character. This happens when the attack does not reach the target before another attack is launched, so it is more frequent when spells are casted from long range. The experience is equal to a spell failure.
+*All default-casting by players have attack speed of 5 and 6 for NPCs. Seemingly the attack speed is reduced by distance between the caster and target.
+*If a player fails a spell in ''RuneScape Classic'', they would be unable to cast any spell for 20 seconds. They would gain no experience, although they would keep the runes. This was changed with the release of ''RuneScape 2''.
+
+== See also ==
+
+* [[Quest experience rewards#Magic|Quest experience rewards - Magic]]
+
+==References==
+<references />
+*RuneScape [[Game Guide]]
+**[http://www.runescape.com/lang/en/aff/runescape/kbase/viewcategory.ws?cat_id=813 Magic]
+**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1917 Magic Battle Spells]
+{{wpalso}}
+
+{{skills}}
+{{Interface}}
+
+{{Featured article|October 2006}}
+
+[[Category:Skills]]
+[[Category:Magic|*]]
+[[Category:Combat]]
+
+[[pt:Magia]]

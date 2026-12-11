@@ -1,0 +1,29 @@
+{{Academy note|The Spirit Realm's portals as this world's code runs them: where they are, when [[Jennica's ring]] passes them and the experience each pays here. The 2009 article below describes the original; where they differ, this note is right.}}
+Stand on a spiritual portal and operate [[Jennica's ring]] to pass through it, either way. In the realm you cannot drop anything, and a death there is safe.
+
+== The portals ==
+Each portal pays its experience once, the first time you go through it into the realm with the skill at the level shown. The ring works once [[Spirit of Summer]] is done, which opens the first four; the farm's portal passes from then on but pays only after [[Summer's End]]; the weak and invisible ones need the ring Summer blesses at the end of Summer's End.
+{| class="wikitable"
+! Portal !! Tile !! Opens !! Experience here !! Level
+|-
+| Western ruins (the flower patch) || 2991, 3695 || Spirit of Summer || {{XP here|10000}} Farming || 50
+|-
+| Forgotten Cemetery || 2981, 3756 || Spirit of Summer || {{XP here|10000}} Prayer || 50
+|-
+| The axe hut || 3190, 3955 || Spirit of Summer || {{XP here|7500}} Attack || 50
+|-
+| Summer's farm || 3232, 3736 || Spirit of Summer (pays after Summer's End) || {{XP here|5000}} Farming || 50
+|-
+| Chaos Temple (weak) || 3243, 3609 || Summer's End || {{XP here|5000}} Prayer || 50
+|-
+| Castle ruins east of the Demonic Ruins (weak) || 3373, 3895 || Summer's End || {{XP here|5000}} Smithing || 50
+|-
+| Dark Warriors' Fortress (invisible) || 3030, 3631 || Summer's End || {{XP here|10000}} Defence || 80
+|-
+| Rogues' Castle (invisible) || 3290, 3939 || Summer's End || {{XP here|10000}} Thieving || 60
+|}
+
+== Not in this world ==
+The spirit at the Chaos Temple's portal, the tormented wraiths at the Dark Warriors' Fortress, and the Rogues' Castle prisoner and the jewellery shop he opens.
+
+{{2009 article}}

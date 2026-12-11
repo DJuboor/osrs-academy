@@ -1,0 +1,874 @@
+{{Academy note|Step guide for the quest helper. Managing the kingdom afterwards is under [[Managing Miscellania]].}}
+<questhelper>
+{
+  "quest": "quest/throne-of-miscellania",
+  "name": "Throne of Miscellania",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Throne of Miscellania (ThroneDialogues, Courtship, ThroneListeners, MiscKingdom), with the RuneScape and OSRS wiki transcripts, the OSRS quest helper's step order and the 2009 wiki walkthrough",
+  "requirements": {
+    "notes": "Heroes' Quest and The Fremennik Trials. Helpful: 10 Farming, 30 Mining, 35 Fishing or 45 Woodcutting, to win the people's support.",
+    "quests": [
+      "Heroes' Quest",
+      "The Fremennik Trials"
+    ],
+    "items": [
+      {
+        "item": "Iron bar",
+        "id": 2351
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "note": "any logs"
+      },
+      {
+        "item": "Gold ring",
+        "id": 1635,
+        "note": "or any gem ring"
+      },
+      {
+        "item": "Flowers",
+        "id": 2460,
+        "note": "Flower Girl, 15 coins"
+      },
+      {
+        "item": "Cake",
+        "id": 1891,
+        "note": "for Prince Brand"
+      },
+      {
+        "item": "Shortbow",
+        "id": 841,
+        "note": "any bow, for Princess Astrid"
+      },
+      {
+        "item": "Rake",
+        "id": 5341,
+        "note": "Gardener Gunnhild sells one"
+      }
+    ]
+  },
+  "order": [
+    "start",
+    "sigrid",
+    "vargas-anthem",
+    "sigrid-anthem",
+    "brand-anthem",
+    "ghrim-anthem",
+    "sigrid-treaty",
+    "vargas-treaty",
+    "nib",
+    "pen",
+    "vargas-sign",
+    "court-astrid",
+    "court-astrid-dance",
+    "court-astrid-flowers",
+    "court-astrid-name",
+    "court-astrid-2",
+    "court-astrid-bow",
+    "court-astrid-dear",
+    "court-astrid-3",
+    "court-astrid-kiss",
+    "court-astrid-ring",
+    "court-brand",
+    "flowers",
+    "support",
+    "crown"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Climb to the first floor of Miscellania castle (longboat from Rellekka, or fairy ring CIP). The guard at the throne room door lets a member of the Heroes' Guild through. Talk to King Vargas and accept.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "sigrid",
+      "text": "Take the boat or walk east to Etceteria and talk to Queen Sigrid on the first floor of her castle. Let her ramble; she asks Vargas to recognise Etceteria.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "vargas-anthem",
+      "text": "Back to King Vargas: he will recognise Etceteria if it changes its anthem.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "sigrid-anthem",
+      "text": "Tell Queen Sigrid. She wants a bard to write a new anthem.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          40,
+          100
+        ]
+      }
+    },
+    {
+      "id": "brand-anthem",
+      "text": "Talk to Prince Brand on the castle's first floor, south room: he writes an awful anthem at once.",
+      "when": {
+        "stage": [
+          40,
+          50
+        ],
+        "lacks": [
+          {
+            "item": "Awful anthem",
+            "id": 3894
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/prince-brand",
+        "name": "Prince Brand",
+        "x": 2502,
+        "y": 3852,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "ghrim-anthem",
+      "text": "Talk to Advisor Ghrim beside the King: he corrects the awful anthem into a good one.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Awful anthem",
+            "id": 3894
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/advisor-ghrim",
+        "name": "Advisor Ghrim",
+        "x": 2501,
+        "y": 3858,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "sigrid-treaty",
+      "text": "Show the good anthem to Queen Sigrid; she gives you the treaty (she makes another if you lose it).",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Good anthem",
+            "id": 3895
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/queen-sigrid",
+        "name": "Queen Sigrid",
+        "x": 2612,
+        "y": 3875,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "vargas-treaty",
+      "text": "Give King Vargas the treaty. He needs a pen large enough to hold.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "nib",
+      "text": "Take an iron bar to Derrik at the anvil in the north of Miscellania and ask for a slightly strange request: a giant nib.",
+      "when": {
+        "stage": 80,
+        "lacks": [
+          {
+            "item": "Giant nib",
+            "id": 3897
+          },
+          {
+            "item": "Giant pen",
+            "id": 3898
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/derrik",
+        "name": "Derrik",
+        "x": 2548,
+        "y": 3895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have a slightly strange request..."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Giant nib",
+            "id": 3897
+          }
+        ]
+      }
+    },
+    {
+      "id": "pen",
+      "text": "Use the giant nib on any logs to make the giant pen.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Giant nib",
+            "id": 3897
+          }
+        ]
+      },
+      "action": {
+        "use": "Giant nib",
+        "on": "Logs"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Giant pen",
+            "id": 3898
+          }
+        ]
+      }
+    },
+    {
+      "id": "vargas-sign",
+      "text": "Give King Vargas the giant pen: he signs the treaty.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Giant pen",
+            "id": 3898
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "court-astrid",
+      "text": "A man courts Princess Astrid (first floor, north room). Talk to her: each talk asks one of three questions; pick the flattering answer (the others, or nonsense, do nothing).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": [
+            0,
+            1
+          ],
+          "misc:court-flags": [
+            0,
+            6
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Archery is a noble art!",
+        "Hahahaha!",
+        "He's been very helpful."
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            7,
+            31
+          ]
+        }
+      },
+      "note": "Only for a male character; do not change gender midway."
+    },
+    {
+      "id": "court-astrid-dance",
+      "text": "Dance in her room (a dance, jig, spin, headbang or zombie dance does).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 1,
+          "misc:court-flags": [
+            7,
+            7
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "emote": "Dance"
+      },
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            23,
+            23
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-flowers",
+      "text": "Give her flowers (the Flower Girl sells them for 15 coins).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 1,
+          "misc:court-flags": [
+            23,
+            23
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "use": "Flowers"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            31,
+            31
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-name",
+      "text": "Talk to her again: she calls you by your name.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 1,
+          "misc:court-flags": [
+            31,
+            31
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Archery is a noble art!",
+        "Hahahaha!",
+        "He's been very helpful."
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court": 2
+        }
+      }
+    },
+    {
+      "id": "court-astrid-2",
+      "text": "Round two: talk to her three times again; pick the flattering answer (the others, or nonsense, do nothing).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 2,
+          "misc:court-flags": [
+            0,
+            6
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That sounds like a good idea.",
+        "What happened next?",
+        "I'm quite fond of it myself."
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            7,
+            31
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-bow",
+      "text": "Give her a bow (any bow).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 2,
+          "misc:court-flags": [
+            7,
+            7
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "use": "Shortbow"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-dear",
+      "text": "Talk to her again.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 2,
+          "misc:court-flags": [
+            15,
+            15
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That sounds like a good idea.",
+        "What happened next?",
+        "I'm quite fond of it myself."
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court": 3
+        }
+      }
+    },
+    {
+      "id": "court-astrid-3",
+      "text": "Round three: three more good answers; pick the flattering answer (the others, or nonsense, do nothing).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 3,
+          "misc:court-flags": [
+            0,
+            6
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It's a lovely little country.",
+        "And what a great bard he makes!",
+        "I suppose you don't have much opportunity to."
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            7,
+            31
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-kiss",
+      "text": "Blow her a kiss in her room.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 3,
+          "misc:court-flags": [
+            7,
+            7
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "emote": "Blow Kiss"
+      },
+      "expect": {
+        "attribute": {
+          "misc:court-flags": [
+            23,
+            23
+          ]
+        }
+      }
+    },
+    {
+      "id": "court-astrid-ring",
+      "text": "Use a gold or gem ring on her, say Yes and propose: she accepts.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:court": 3,
+          "misc:court-flags": [
+            23,
+            23
+          ],
+          "misc:partner": 2
+        }
+      },
+      "target": {
+        "npc": "npc/princess-astrid",
+        "name": "Princess Astrid",
+        "x": 2502,
+        "y": 3868,
+        "z": 1
+      },
+      "action": {
+        "use": "Gold ring"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "misc:court": 4
+        }
+      }
+    },
+    {
+      "id": "court-brand",
+      "text": "A woman courts Prince Brand (first floor, south room). Talk to him again and again: each talk asks one of three questions; pick the flattering answer. Round 1: three good answers, then give him flowers (Flower Girl, 15 coins) and Clap or Cheer in his room. Talk to him: he calls you by name. Round 2: three good answers, then give him a cake or chocolate cake (any slices left). Talk to him. Round 3: three good answers, then Blow Kiss in his room and use a gold or gem ring on him: say Yes and propose.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "misc:partner": 1,
+          "misc:court": [
+            0,
+            3
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/prince-brand",
+        "name": "Prince Brand",
+        "x": 2502,
+        "y": 3852,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Be still, my heart.",
+        "They don't understand your poetry as I do.",
+        "You will be the greatest bard!",
+        "How poetic.",
+        "How inspiring!",
+        "A much nobler pursuit, to be sure.",
+        "That was lovely. I'm touched!",
+        "I wouldn't presume to have the skill...",
+        "I'm glad to hear it."
+      ],
+      "note": "Only for a female character; do not change gender midway."
+    },
+    {
+      "id": "flowers",
+      "text": "Buy flowers from the Flower Girl in the market south-east of the castle (15 coins).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Flowers",
+            "id": 2460
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/flower-girl",
+        "name": "Flower Girl",
+        "x": 2516,
+        "y": 3865,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, please."
+      ]
+    },
+    {
+      "id": "support",
+      "text": "Win 75% of the people: from 25%, help the islanders at their work on Miscellania. Rake the herb or flax garden outside the castle (rake from Gardener Gunnhild, 15 coins; about one percent a weed), mine coal north of the castle, chop maples east of it, or fish tuna, lobster or swordfish at the docks: what you gather goes to the islanders. Killing islanders or stealing from the stalls loses support. Ask any of the four workers, or Advisor Ghrim, for the rating.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "not": {
+          "attribute": {
+            "misc:approval": [
+              96,
+              127
+            ]
+          }
+        }
+      },
+      "target": {
+        "name": "Herbs",
+        "x": 2526,
+        "y": 3848,
+        "z": 0
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "misc:approval": [
+            96,
+            127
+          ]
+        }
+      },
+      "repeat": 300
+    },
+    {
+      "id": "crown",
+      "text": "Engaged, with the treaty signed and 75% support, talk to King Vargas: Ghrim crowns you regent.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "npc": "npc/king-vargas",
+        "name": "King Vargas",
+        "x": 2502,
+        "y": 3860,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "As in 2009, a man marries Princess Astrid and a woman Prince Brand, and the choice is made by gender when the quest starts. The treaty, the marriage and the people's support may be done in any order. The reward is the kingdom: talk to Advisor Ghrim to set the workers and collect what they gather each day (Managing Miscellania); NPC Contact reaches him once you are regent."
+}
+</questhelper>
+
+[[Category:Quick guides]]

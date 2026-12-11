@@ -1,0 +1,2256 @@
+{{Academy note|A step guide for this world, written from its quest code (the roving elves and Arianwyn, the mourner on the Arandar pass, Tegid's soap and Oronwen's mending, the head mourner and his gnome, dyed toads and the four flocks, Elena's toxin and the grain stores) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/mourning-s-end-part-i",
+  "name": "Mourning's End Part I",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MourningsEndPartI, MourningsEndListeners and MourningsEndDialogues, with the step order, option labels and varbit stages of the OSRS quest helper, the 2009 wiki's walkthrough and places from this world's dump",
+  "requirements": {
+    "notes": "One level 11 mourner to kill, with your combat stats cut to 20 at the first hit. Trips: Isafdar, the Arandar pass, Taverley, Lletya, West Ardougne, the Feldip Hills, the sheep north of Ardougne, East Ardougne, the orchard south of the Gnome Stronghold, Rimmington. Oronwen in Lletya sells the four dyes.",
+    "quests": [
+      "Roving Elves",
+      "Big Chompy Bird Hunting",
+      "Sheep Herder"
+    ],
+    "skills": {
+      "Ranged": 60,
+      "Thieving": 50
+    },
+    "items": [
+      {
+        "item": "Bear fur",
+        "id": 948
+      },
+      {
+        "item": "Silk",
+        "id": 950,
+        "count": 2
+      },
+      {
+        "item": "Bucket of water",
+        "id": 1929
+      },
+      {
+        "item": "Feather",
+        "id": 314
+      },
+      {
+        "item": "Toad crunchies",
+        "id": 2217
+      },
+      {
+        "item": "Magic logs",
+        "id": 1513
+      },
+      {
+        "item": "Leather",
+        "id": 1741
+      },
+      {
+        "item": "Ogre bellows",
+        "id": 2871
+      },
+      {
+        "item": "Red dye",
+        "id": 1763
+      },
+      {
+        "item": "Yellow dye",
+        "id": 1765
+      },
+      {
+        "item": "Blue dye",
+        "id": 1767
+      },
+      {
+        "item": "Green dye",
+        "id": 1771
+      },
+      {
+        "item": "Barrel of naphtha",
+        "id": 3221,
+        "note": "or a barrel of coal-tar and about 20 coal for the still in Rimmington"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Eluned or Islwyn, the roving elves of Isafdar. They stand together and move every five minutes between the magic trees south-west of Lletya (the tile below) and the clearing north-east of Tyras Camp (2205,3160): if they are not at one, they are at the other. Agree to go to Lletya; the elf leads you there.",
+      "when": {
+        "stage": [
+          0,
+          1
+        ]
+      },
+      "target": {
+        "name": "Eluned",
+        "x": 2291,
+        "y": 3145,
+        "z": 0,
+        "npc": "npc/eluned",
+        "also": [
+          [
+            2205,
+            3160,
+            0
+          ]
+        ]
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "I'm ready.",
+        "I'm ready now."
+      ],
+      "expect": {
+        "stage": 2
+      },
+      "puzzle": "live-npc"
+    },
+    {
+      "id": "arianwyn",
+      "text": "Talk to Arianwyn in the south-east of Lletya. He gives you a teleport crystal; from now on the crystal and the trees at Lletya's gate work for you.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, let's begin."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "kill-mourner",
+      "text": "Kill a level 11 mourner on the Arandar pass (nearest from the pass's north-east gate). His vial drops your combat stats, Hitpoints and Prayer to 20 at the first hit, so bring a good weapon. Keep seven inventory spaces free.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Mourner letter",
+            "id": 6071
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Mourner cloak",
+                  "id": 6070
+                }
+              ]
+            },
+            {
+              "worn": [
+                {
+                  "item": "Mourner cloak",
+                  "id": 6070,
+                  "worn": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Mourner",
+        "x": 2385,
+        "y": 3326,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Gas mask",
+            "id": 1506
+          },
+          {
+            "item": "Bloody mourner top",
+            "id": 6064
+          },
+          {
+            "item": "Mourner trousers",
+            "id": 6066
+          },
+          {
+            "item": "Mourner gloves",
+            "id": 6068
+          },
+          {
+            "item": "Mourner boots",
+            "id": 6069
+          },
+          {
+            "item": "Mourner cloak",
+            "id": 6070
+          },
+          {
+            "item": "Mourner letter",
+            "id": 6071
+          }
+        ]
+      }
+    },
+    {
+      "id": "loot",
+      "text": "Pick up everything he leaves: gas mask, bloody mourner top, ripped mourner trousers, gloves, boots, cloak and the mourner letter. Killing another mourner replaces any piece you lack.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Mourner letter",
+            "id": 6071
+          }
+        ]
+      },
+      "target": {
+        "name": "Mourner",
+        "x": 2385,
+        "y": 3326,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Gas mask",
+            "id": 1506
+          },
+          {
+            "item": "Bloody mourner top",
+            "id": 6064
+          },
+          {
+            "item": "Mourner trousers",
+            "id": 6066
+          },
+          {
+            "item": "Mourner gloves",
+            "id": 6068
+          },
+          {
+            "item": "Mourner boots",
+            "id": 6069
+          },
+          {
+            "item": "Mourner cloak",
+            "id": 6070
+          },
+          {
+            "item": "Mourner letter",
+            "id": 6071
+          }
+        ]
+      }
+    },
+    {
+      "id": "soap",
+      "text": "Search the laundry basket beside Tegid, the druid washing robes at the lake in the south of Taverley, and steal his soap.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Bloody mourner top",
+            "id": 6064
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Tegid's soap",
+            "id": 6072
+          }
+        ]
+      },
+      "target": {
+        "name": "Laundry Basket",
+        "x": 2912,
+        "y": 3418,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Steal the soap."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Tegid's soap",
+            "id": 6072
+          }
+        ]
+      }
+    },
+    {
+      "id": "wash",
+      "text": "With a bucket of water in your pack, use Tegid's soap on the bloody mourner top.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Bloody mourner top",
+            "id": 6064
+          },
+          {
+            "item": "Tegid's soap",
+            "id": 6072
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Bucket of water",
+          "id": 1929
+        }
+      ],
+      "action": {
+        "use": "Tegid's soap",
+        "on": "Bloody mourner top"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Mourner top",
+            "id": 6065
+          }
+        ]
+      }
+    },
+    {
+      "id": "mend",
+      "text": "Take the ripped mourner trousers, a bear fur and two silk to Oronwen, the seamstress in the north-west of Lletya. She keeps them for a minute: talk to her again to collect the mended trousers. She also sells the red, yellow, blue and green dye needed later.",
+      "when": {
+        "stage": 3,
+        "has": [
+          {
+            "item": "Mourner trousers",
+            "id": 6066
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Bear fur",
+          "id": 948
+        },
+        {
+          "item": "Silk",
+          "id": 950,
+          "count": 2
+        }
+      ],
+      "target": {
+        "name": "Oronwen",
+        "x": 2324,
+        "y": 3179,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you mend clothes?",
+        "I have all I need to mend my trousers."
+      ],
+      "expect": {
+        "attribute": {
+          "mourning:mending": [
+            1,
+            2147483647
+          ]
+        }
+      }
+    },
+    {
+      "id": "collect",
+      "text": "Talk to Oronwen again after a minute to collect the mended trousers.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "mourning:mending": [
+            1,
+            2147483647
+          ]
+        }
+      },
+      "target": {
+        "name": "Oronwen",
+        "x": 2324,
+        "y": 3179,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne, carrying the mourner letter. Then go down the trapdoor in the north-west corner. Bring a feather, toad crunchies, magic logs and a piece of soft leather to save a trip.",
+      "when": {
+        "stage": 3
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "Mourner letter",
+          "id": 6071
+        }
+      ],
+      "target": {
+        "name": "Door",
+        "x": 2551,
+        "y": 3320,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "head-mourner",
+      "text": "Go down the trapdoor in the north-west corner of the headquarters and talk to the head mourner in the basement's south-east room. He gives you a broken device and a tarnished key.",
+      "when": {
+        "stage": 4
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Head mourner",
+        "x": 2044,
+        "y": 4628,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "gnome-talk",
+      "text": "Open the door to the south-west room of the basement (the tarnished key must be in your pack) and talk to the gnome on the rack.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": [
+            0,
+            2
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        },
+        {
+          "item": "Tarnished key",
+          "id": 6083
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Gnome on a rack",
+        "x": 2035,
+        "y": 4629,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "799": [
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-tickle",
+      "text": "Use a feather on the gnome on the rack with toad crunchies in your pack.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": [
+            3,
+            4
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Feather",
+          "id": 314
+        },
+        {
+          "item": "Toad crunchies",
+          "id": 2217
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Gnome on a rack",
+        "x": 2035,
+        "y": 4629,
+        "z": 0
+      },
+      "action": {
+        "use": "Feather"
+      },
+      "expect": {
+        "varbit": {
+          "799": 5
+        }
+      }
+    },
+    {
+      "id": "gnome-deal",
+      "text": "Talk to the gnome on the rack again; he agrees to mend the device.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 5
+        }
+      },
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Gnome on a rack",
+        "x": 2035,
+        "y": 4629,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "799": 6
+        }
+      }
+    },
+    {
+      "id": "gnome-release",
+      "text": "Release the gnome from the rack (the tarnished key undoes the straps).",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 6
+        }
+      },
+      "items": [
+        {
+          "item": "Tarnished key",
+          "id": 6083
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Gnome on a rack",
+        "x": 2035,
+        "y": 4629,
+        "z": 0
+      },
+      "action": {
+        "option": "Release"
+      },
+      "expect": {
+        "varbit": {
+          "799": [
+            7,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-mend",
+      "text": "Talk to the gnome standing by the rack with the broken device, magic logs, a piece of soft leather and the toad crunchies. He hands back the fixed device and explains its ammunition.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": [
+            7,
+            8
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Broken device",
+          "id": 6081
+        },
+        {
+          "item": "Magic logs",
+          "id": 1513
+        },
+        {
+          "item": "Leather",
+          "id": 1741
+        },
+        {
+          "item": "Toad crunchies",
+          "id": 2217
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Gnome",
+        "x": 2037,
+        "y": 4632,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "799": 9,
+          "801": 0
+        }
+      }
+    },
+    {
+      "id": "toad-red",
+      "text": "Make a red toad at the swamp in the Feldip Hills: use red dye on empty ogre bellows, then use the red dye bellows on a swamp toad.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "801": 0
+        },
+        "lacks": [
+          {
+            "item": "Red toad",
+            "id": 6090
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 1
+          }
+        }
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Red dye",
+          "id": 1763
+        }
+      ],
+      "target": {
+        "name": "Swamp toad",
+        "x": 2599,
+        "y": 2966,
+        "z": 0
+      },
+      "action": {
+        "use": "Red dye bellows"
+      },
+      "expect": {
+        "varbit": {
+          "803": 0
+        }
+      }
+    },
+    {
+      "id": "toad-green",
+      "text": "Make a green toad at the swamp in the Feldip Hills: use green dye on empty ogre bellows, then use the green dye bellows on a swamp toad.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "803": 0
+        },
+        "lacks": [
+          {
+            "item": "Green toad",
+            "id": 6092
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 2
+          }
+        }
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Green dye",
+          "id": 1771
+        }
+      ],
+      "target": {
+        "name": "Swamp toad",
+        "x": 2599,
+        "y": 2966,
+        "z": 0
+      },
+      "action": {
+        "use": "Green dye bellows"
+      },
+      "expect": {
+        "varbit": {
+          "802": 0
+        }
+      }
+    },
+    {
+      "id": "toad-yellow",
+      "text": "Make a yellow toad at the swamp in the Feldip Hills: use yellow dye on empty ogre bellows, then use the yellow dye bellows on a swamp toad.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "802": 0
+        },
+        "lacks": [
+          {
+            "item": "Yellow toad",
+            "id": 6091
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 4
+          }
+        }
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        }
+      ],
+      "target": {
+        "name": "Swamp toad",
+        "x": 2599,
+        "y": 2966,
+        "z": 0
+      },
+      "action": {
+        "use": "Yellow dye bellows"
+      },
+      "expect": {
+        "varbit": {
+          "800": 0
+        }
+      }
+    },
+    {
+      "id": "toad-blue",
+      "text": "Make a blue toad at the swamp in the Feldip Hills: use blue dye on empty ogre bellows, then use the blue dye bellows on a swamp toad.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "800": 0
+        },
+        "lacks": [
+          {
+            "item": "Blue toad",
+            "id": 6089
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 3
+          }
+        }
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Blue dye",
+          "id": 1767
+        }
+      ],
+      "target": {
+        "name": "Swamp toad",
+        "x": 2599,
+        "y": 2966,
+        "z": 0
+      },
+      "action": {
+        "use": "Blue dye bellows"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Red toad",
+            "id": 6090
+          }
+        ],
+        "varbit": {
+          "801": 0,
+          "805": 0
+        }
+      }
+    },
+    {
+      "id": "load-red",
+      "text": "Use the red toad on the fixed device to load it.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "801": 0,
+          "805": 0
+        },
+        "has": [
+          {
+            "item": "Red toad",
+            "id": 6090
+          }
+        ]
+      },
+      "action": {
+        "use": "Red toad",
+        "on": "Fixed device"
+      },
+      "expect": {
+        "varbit": {
+          "805": 1
+        }
+      }
+    },
+    {
+      "id": "fire-red",
+      "text": "Go to the red flock of sick-looking sheep north of Ardougne (Sheep Herder's flocks). Wield the fixed device, face the flock and choose Aim and Fire on the combat tab: on the aiming screen Aim left and Aim right turn the device, Aim up and Aim down set how far the toad carries (low 1 to 5 tiles, middle 3 to 10, high 8 to 15), and FIRE! looses it at the sheep in line. Using the device on a sheep also fires at it. One hit dyes the whole flock for you; a miss or a toad of the wrong colour is wasted.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "801": 0,
+          "805": 1
+        }
+      },
+      "target": {
+        "name": "Sick-looking sheep",
+        "x": 2611,
+        "y": 3344,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fixed device"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Green toad",
+            "id": 6092
+          }
+        ],
+        "varbit": {
+          "803": 0,
+          "805": 0
+        }
+      }
+    },
+    {
+      "id": "load-green",
+      "text": "Use the green toad on the fixed device to load it.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "803": 0,
+          "805": 0
+        },
+        "has": [
+          {
+            "item": "Green toad",
+            "id": 6092
+          }
+        ]
+      },
+      "action": {
+        "use": "Green toad",
+        "on": "Fixed device"
+      },
+      "expect": {
+        "varbit": {
+          "805": 2
+        }
+      }
+    },
+    {
+      "id": "fire-green",
+      "text": "Go to the green flock of sick-looking sheep north of Ardougne (Sheep Herder's flocks). Wield the fixed device, face the flock and choose Aim and Fire on the combat tab: on the aiming screen Aim left and Aim right turn the device, Aim up and Aim down set how far the toad carries (low 1 to 5 tiles, middle 3 to 10, high 8 to 15), and FIRE! looses it at the sheep in line. Using the device on a sheep also fires at it. One hit dyes the whole flock for you; a miss or a toad of the wrong colour is wasted.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "803": 0,
+          "805": 2
+        }
+      },
+      "target": {
+        "name": "Sick-looking sheep",
+        "x": 2621,
+        "y": 3368,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fixed device"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Yellow toad",
+            "id": 6091
+          }
+        ],
+        "varbit": {
+          "802": 0,
+          "805": 0
+        }
+      }
+    },
+    {
+      "id": "load-yellow",
+      "text": "Use the yellow toad on the fixed device to load it.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "802": 0,
+          "805": 0
+        },
+        "has": [
+          {
+            "item": "Yellow toad",
+            "id": 6091
+          }
+        ]
+      },
+      "action": {
+        "use": "Yellow toad",
+        "on": "Fixed device"
+      },
+      "expect": {
+        "varbit": {
+          "805": 4
+        }
+      }
+    },
+    {
+      "id": "fire-yellow",
+      "text": "Go to the yellow flock of sick-looking sheep north of Ardougne (Sheep Herder's flocks). Wield the fixed device, face the flock and choose Aim and Fire on the combat tab: on the aiming screen Aim left and Aim right turn the device, Aim up and Aim down set how far the toad carries (low 1 to 5 tiles, middle 3 to 10, high 8 to 15), and FIRE! looses it at the sheep in line. Using the device on a sheep also fires at it. One hit dyes the whole flock for you; a miss or a toad of the wrong colour is wasted.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "802": 0,
+          "805": 4
+        }
+      },
+      "target": {
+        "name": "Sick-looking sheep",
+        "x": 2610,
+        "y": 3391,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fixed device"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Blue toad",
+            "id": 6089
+          }
+        ],
+        "varbit": {
+          "800": 0,
+          "805": 0
+        }
+      }
+    },
+    {
+      "id": "load-blue",
+      "text": "Use the blue toad on the fixed device to load it.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "800": 0,
+          "805": 0
+        },
+        "has": [
+          {
+            "item": "Blue toad",
+            "id": 6089
+          }
+        ]
+      },
+      "action": {
+        "use": "Blue toad",
+        "on": "Fixed device"
+      },
+      "expect": {
+        "varbit": {
+          "805": 3
+        }
+      }
+    },
+    {
+      "id": "fire-blue",
+      "text": "Go to the blue flock of sick-looking sheep north of Ardougne (Sheep Herder's flocks). Wield the fixed device, face the flock and choose Aim and Fire on the combat tab: on the aiming screen Aim left and Aim right turn the device, Aim up and Aim down set how far the toad carries (low 1 to 5 tiles, middle 3 to 10, high 8 to 15), and FIRE! looses it at the sheep in line. Using the device on a sheep also fires at it. One hit dyes the whole flock for you; a miss or a toad of the wrong colour is wasted.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "800": 0,
+          "805": 3
+        }
+      },
+      "target": {
+        "name": "Sick-looking sheep",
+        "x": 2562,
+        "y": 3390,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fixed device"
+      },
+      "expect": {
+        "varbit": {
+          "800": 1,
+          "801": 1,
+          "802": 1,
+          "803": 1
+        }
+      }
+    },
+    {
+      "id": "report-sheep",
+      "text": "Return to the head mourner in the headquarters' basement, in the outfit.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "800": 1,
+          "801": 1,
+          "802": 1,
+          "803": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Head mourner",
+        "x": 2044,
+        "y": 4628,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "apple",
+      "text": "Take a rotten apple from the ground north of the mourner headquarters (or from the rotten apple piles in the orchard).",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": [
+            0,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Rotten apple",
+            "id": 1984
+          }
+        ]
+      },
+      "target": {
+        "name": "Rotten apple",
+        "x": 2549,
+        "y": 3332,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rotten apple",
+            "id": 1984
+          }
+        ]
+      }
+    },
+    {
+      "id": "elena",
+      "text": "Take the rotten apple to Elena in her house in the north-west of East Ardougne. Take the mourner outfit off first. She gives you a sieve and the recipe.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": [
+            0,
+            1
+          ]
+        },
+        "has": [
+          {
+            "item": "Rotten apple",
+            "id": 1984
+          }
+        ]
+      },
+      "target": {
+        "name": "Elena",
+        "x": 2592,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "804": 4
+        }
+      }
+    },
+    {
+      "id": "barrel",
+      "text": "Pick up a barrel in the fenced orchard north-west of West Ardougne, south of the Tree Gnome Stronghold.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "lacks": [
+          {
+            "item": "Barrel",
+            "id": 3216
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Toxic powder",
+                  "id": 6098
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Toxic naphtha",
+                  "id": 6096
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Naphtha apple mix",
+                  "id": 6095
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Apple barrel",
+                  "id": 6094
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Rotten apples",
+                  "id": 6093
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Barrel",
+        "x": 2487,
+        "y": 3371,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 3216
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Use the barrel on a rotten apple pile in the orchard.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Barrel",
+            "id": 3216
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Toxic powder",
+                  "id": 6098
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Toxic naphtha",
+                  "id": 6096
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Naphtha apple mix",
+                  "id": 6095
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Apple barrel",
+                  "id": 6094
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Rotten apples",
+                  "id": 6093
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Rotten Apple Pile",
+        "x": 2487,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "use": "Barrel"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rotten apples",
+            "id": 6093
+          }
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "text": "Use the barrel of rotten apples on the apple barrel (the press) in the orchard.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Rotten apples",
+            "id": 6093
+          }
+        ]
+      },
+      "target": {
+        "name": "Apple Barrel",
+        "x": 2484,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "use": "Rotten apples"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Apple barrel",
+            "id": 6094
+          }
+        ]
+      }
+    },
+    {
+      "id": "naphtha",
+      "text": "Get a barrel of naphtha as in Regicide: fill a second barrel with coal-tar at the swamp south of the Elf Tracker in Isafdar, then distil it in the fractionalizing still beside the chemist's house in Rimmington with about 20 coal.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Apple barrel",
+            "id": 6094
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Barrel of coal-tar",
+          "id": 3220
+        },
+        {
+          "item": "Coal",
+          "id": 453,
+          "count": 20
+        }
+      ],
+      "target": {
+        "name": "Fractionalizing still",
+        "x": 2927,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Operate"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix",
+      "text": "Use the barrel of naphtha on the apple barrel.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Apple barrel",
+            "id": 6094
+          },
+          {
+            "item": "Barrel of naphtha",
+            "id": 3221
+          }
+        ]
+      },
+      "action": {
+        "use": "Barrel of naphtha",
+        "on": "Apple barrel"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Naphtha apple mix",
+            "id": 6095
+          }
+        ]
+      }
+    },
+    {
+      "id": "sieve",
+      "text": "Use the sieve on the naphtha apple mix.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Naphtha apple mix",
+            "id": 6095
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Sieve",
+          "id": 6097
+        }
+      ],
+      "action": {
+        "use": "Sieve",
+        "on": "Naphtha apple mix"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Toxic naphtha",
+            "id": 6096
+          }
+        ]
+      }
+    },
+    {
+      "id": "cook",
+      "text": "Use the toxic naphtha on a range with two free inventory spaces. Never use it on a fire: it explodes and is lost.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4
+        },
+        "has": [
+          {
+            "item": "Toxic naphtha",
+            "id": 6096
+          }
+        ]
+      },
+      "target": {
+        "name": "Range",
+        "x": 2970,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "use": "Toxic naphtha"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Toxic powder",
+            "id": 6098
+          }
+        ],
+        "varbit": {
+          "806": 0
+        }
+      }
+    },
+    {
+      "id": "poison-1",
+      "text": "Use toxic powder on the grain sacks in the house in the north-west of West Ardougne.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4,
+          "806": 0
+        },
+        "has": [
+          {
+            "item": "Toxic powder",
+            "id": 6098
+          }
+        ]
+      },
+      "target": {
+        "name": "Grain Sack",
+        "x": 2517,
+        "y": 3313,
+        "z": 0
+      },
+      "action": {
+        "use": "Toxic powder"
+      },
+      "expect": {
+        "varbit": {
+          "806": 1,
+          "807": 0
+        }
+      }
+    },
+    {
+      "id": "poison-2",
+      "text": "Use toxic powder on the grain sacks upstairs in West Ardougne's church (or on the sacks outside the house in the south-west corner of the city).",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "804": 4,
+          "806": 1,
+          "807": 0
+        },
+        "has": [
+          {
+            "item": "Toxic powder",
+            "id": 6098
+          }
+        ]
+      },
+      "target": {
+        "name": "Grain Sack",
+        "x": 2531,
+        "y": 3290,
+        "z": 1
+      },
+      "action": {
+        "use": "Toxic powder"
+      },
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "report-poison",
+      "text": "Return to the head mourner in the headquarters' basement, in the outfit. He tells you what the mourners are digging for.",
+      "when": {
+        "stage": 7
+      },
+      "items": [
+        {
+          "item": "Gas mask",
+          "id": 1506,
+          "worn": true
+        },
+        {
+          "item": "Mourner top",
+          "id": 6065,
+          "worn": true
+        },
+        {
+          "item": "Mourner trousers",
+          "id": 6067,
+          "worn": true
+        },
+        {
+          "item": "Mourner gloves",
+          "id": 6068,
+          "worn": true
+        },
+        {
+          "item": "Mourner boots",
+          "id": 6069,
+          "worn": true
+        },
+        {
+          "item": "Mourner cloak",
+          "id": 6070,
+          "worn": true
+        }
+      ],
+      "route": [
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Head mourner",
+        "x": 2044,
+        "y": 4628,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Return to Arianwyn in Lletya (the teleport crystal takes you there).",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "name": "Arianwyn",
+        "x": 2352,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "arianwyn",
+    "kill-mourner",
+    "loot",
+    "soap",
+    "wash",
+    "mend",
+    "collect",
+    "enter",
+    "head-mourner",
+    "gnome-talk",
+    "gnome-tickle",
+    "gnome-deal",
+    "gnome-release",
+    "gnome-mend",
+    "toad-red",
+    "toad-green",
+    "toad-yellow",
+    "toad-blue",
+    "load-red",
+    "fire-red",
+    "load-green",
+    "fire-green",
+    "load-yellow",
+    "fire-yellow",
+    "load-blue",
+    "fire-blue",
+    "report-sheep",
+    "apple",
+    "elena",
+    "barrel",
+    "fill",
+    "press",
+    "naphtha",
+    "mix",
+    "sieve",
+    "cook",
+    "poison-1",
+    "poison-2",
+    "report-poison",
+    "finish"
+  ],
+  "differences": "The elf leads you to Lletya in one step rather than a walk. The aiming screen turns in 32 steps with three elevations. The mourner letter is shown at the headquarters' door and taken by the head mourner. In the basement the level 108 mourners attack anyone not in the full outfit."
+}
+</questhelper>
+
+[[Category:Quick guides]]

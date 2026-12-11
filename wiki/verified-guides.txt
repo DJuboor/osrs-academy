@@ -1,0 +1,93 @@
+# Quick guides that pass the model-free harness (harness, `just verify`), one quest name per line.
+# A guide not listed here gets an "unverified" notice on its wiki page. Add a line when a guide passes.
+A Soul's Bane
+A Tail of Two Cats
+All Fired Up
+Animal Magnetism
+Big Chompy Bird Hunting
+Biohazard
+Black Knights' Fortress
+Cabin Fever
+Clock Tower
+Cook's Assistant
+Creature of Fenkenstrain
+Death Plateau
+Demon Slayer
+Devious Minds
+Doric's Quest
+Drill Demon
+Druidic Ritual
+Dwarf Cannon
+Eadgar's Ruse
+Eagles' Peak
+Elemental Workshop I
+Ernest the Chicken
+Fight Arena
+Fishing Contest
+Gertrude's Cat
+Goblin Diplomacy
+Grim Tales
+Haunted Mine
+Hazeel Cult
+Horror from the Deep
+Imp Catcher
+Jungle Potion
+Lost City
+Lumbridge Diary (Beginner)
+Making History
+Merlin's Crystal
+Monk's Friend
+Murder Mystery
+Natural History Quiz
+Observatory Quest
+Perils of Ice Mountain
+Pirate's Treasure
+Plague City
+Priest in Peril
+Prince Ali Rescue
+Rogue Trader
+Romeo & Juliet
+Rune Mysteries
+Scorpion Catcher
+Sea Slug
+Shades of Mort'ton
+Sheep Shearer
+Shield of Arrav
+Smoking Kills
+Swan Song
+Swept Away
+Tears of Guthix
+The Dig Site
+The General's Shadow
+The Grand Tree
+The Hand in the Sand
+The Knight's Sword
+The Lost Tribe
+The Restless Ghost
+The Tourist Trap
+Throne of Miscellania
+Tower of Life
+Tree Gnome Village
+Tribal Totem
+Troll Stronghold
+Vampire Slayer
+Waterfall Quest
+What Lies Below
+Witch's Potion
+
+# Guides that stop at a step for a reason that is not the guide's, the runner's, staging's or a tool's:
+# Sheep Herder: herd-red stops on the dev world's tick speed alone. A prodded sheep heads home after Scaling.waits(20)
+#   ticks (2 s at 100 ms), shorter than the runner's turn between prods; presets are left as they are.
+# The Feud: blackjack is a judgement step. Knock-Out is refused while any other villager within 6 tiles can see the
+#   mark, and where to stand for that is a choice made against moving villagers.
+Zogre Flesh Eaters
+Rum Deal
+Another Slice of H.A.M.
+The Giant Dwarf
+Dragon Slayer
+Wolf Whistle
+Witch's House
+Troll Romance
+The Golem
+Fairytale I - Growing Pains
+Heroes' Quest

@@ -1,0 +1,690 @@
+{{dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Baba Yaga|Olaf|Entrance Guardian|Barbarian|Wizard}}
+
+==Court documents==
+===Court summons===
+{{Transcript|Court summons (Barbarians v. Wizards)}}
+
+===Suspects' Backgrounds===
+{{Transcript|Case report 1 (Barbarians v. Wizards)}}
+
+===Circumstances and Evidence===
+{{Transcript|Case report 2 (Barbarians v. Wizards)}}
+
+==Pre-Trial==
+* {{tact|gotop|Transcript:Court Cases|Case start}}
+
+====Searching the File cabinet====
+* {{tact|gotop|Transcript:Court Cases|Searching the filing cabinet}}
+* {{tact|Case reports 1 and 2 are placed in your inventory}}
+
+===Talking to the Barbarian===
+* '''Barbarian:''' I do not like being locked in this cage!
+* '''Player:''' It's just until the trial is over. If you answer my questions, the time will go faster.
+* '''Barbarian:''' Very well.
+* {{tselect|Ask about:}}
+** {{topt|Why did the Fremennik invade the mainland?}}
+*** '''Player:''' Why did the Fremennik invade the mainland?
+*** '''Barbarian:''' Ah, that's an easy one. The weak city dwellers were making runes and using them to do magic!
+*** '''Player:''' What's so wrong with that?
+*** '''Barbarian:''' You are talking of heresy. Magic is reserved for the gods! Humans have no right to steal the power of the gods by making runes, so our brothers and sisters punished them.
+*** {{tact|previous}}
+** {{topt|What was the result of the invasion?}}
+*** '''Player:''' What was the result of the invasion?
+*** '''Barbarian:''' People died, on all sides. Our epic poems and sagas sang of glorious battles and honourable deaths. Once the dust cleared, we had gained the land that I grew up on: the Barbarian Village, as you outsiders call it.
+*** {{tact|previous}}
+** {{topt|Why do you still live on the mainland?}}
+*** '''Player:''' Why do you still live on the mainland?
+*** '''Barbarian:''' Because it is my home. I was born there and, even when I travel far, it is the place I always wish to return to. Is that not the definition of home?
+*** '''Player:''' Don't you want to live with your people in Rellekka?
+*** '''Barbarian:''' They may be my people, but the village is my home and the villagers are my family; and, though the city dwellers may be weak, they are not a terrible people.
+*** {{tact|previous}}
+** {{topt|I don't have any more questions.}}
+*** '''Player:''' I don't have any more questions.
+*** {{tact|end}}
+===Talking to the Wizard===
+* '''Wizard:''' What do you want?
+* '''Player:''' I need to ask you some questions about the case.
+* '''Wizard:''' Fine. Anything to get this over with.
+* {{tselect|Ask about:}}
+** {{topt|The history of magic.}}
+*** {{tselect|Ask about:}}
+**** {{topt|What is magic?}}
+***** '''Player:''' What is magic?
+***** '''Wizard:''' What do you mean, 'What is magic?'? Magic is...magic! It has always been and always will be. It's the glue that binds the probable and the improbable in this world together.
+***** {{tact|initial}}
+**** {{topt|How did wizards learn to cast spells?}}
+***** '''Player:''' How did wizards learn to cast spells?
+***** '''Wizard:''' Spells don't just invent themselves, you know? The spells we master are the results of generations of wizards researching and refining their efforts to be added to a tome or spellbook. The physical business of 'casting' comes naturally, as long as you have runes in your hand. You can feel the magic surging through your body, focusing on the runes in your palm.
+***** {{tact|initial}}
+**** {{topt|How did wizards learn to make runes?}}
+***** '''Player:''' How did wizards learn to make runes?
+***** '''Wizard:''' Much of the history has been lost, thanks to the destruction of the Mage Training Arena and the Wizards' Tower. Wizards agree that a people – we are not sure what people – discovered the rune altars and the method of runecrafting, and spread the knowledge to willing students.
+***** '''Player:''' How did you learn to runecraft?
+***** '''Wizard:''' Anyone can learn to runecraft. The barbarians damaged the outer parts of the rune temples but failed to destroy them, so the magic areas they lead to can still be used to create runes.
+***** {{tact|initial}}
+** {{topt|What was the result of the invasion?}}
+*** '''Player:''' What was the result of the invasion?
+*** '''Wizard:''' Magic was nearly lost to the world! Few wizards were left, making it difficult to train apprentices. Sincerely, the invasion nearly wiped us out.
+*** {{tact|previous}}
+** {{topt|Do you know any Fremennik?}}
+*** '''Player:''' Do you know any Fremennik?
+*** '''Wizard:''' No! Why would I associate with those barbarians? They'd likely bully me, call me a heretic for using magic.
+*** {{tact|previous}}
+** {{topt|Why are you in jail if you brought the case to court?}}
+*** '''Player:''' Why are you in jail if you brought the case to court?
+*** '''Wizard:''' I'm acting as a witness in the case, but the seers don't offer any accommodation except these cells! It's almost barbaric.
+*** {{tact|previous}}
+** {{topt|I don't have any more questions.}}
+*** '''Player:''' I don't have any more questions.
+===Talking to Baba Yaga===
+* {{tselect|Choose an option:}}
+** {{topt|Talk about the man in the bed.}}
+*** ''(Non-relevant dialogue)''
+** {{topt|Talk about astral runes.}}
+*** ''(Non-relevant dialogue)''
+** {{topt|Talk about the court case.}}
+*** {{tselect|Ask about:}}
+**** {{topt|Can you tell me about the early history of the Fremennik?}}
+***** '''Player:''' Can you tell me about the early history of the Fremennik?
+***** '''Baba Yaga:''' Our history is similar to that of any other people. It fluctuates from peace, to war, and then peace again.
+***** '''Player:''' Can't you tell me more than that?
+***** '''Baba Yaga:''' I could, but I will not.
+***** {{tact|previous}}
+**** {{topt|Why did the clans split up?}}
+***** '''Player:''' Why did the clans split up? I mean, the Lunar Clan was once Fremennik wasn't it?
+***** '''Baba Yaga:''' That's true, we were. Do you not remember why we feel animosity towards the Fremennik? You, the great diplomat, should be able to recall.
+***** '''Player:''' Err, it's because you practiced magic, and the Fremennik were against the use of it. They persecuted your clan and you left to settle here.
+***** '''Baba Yaga:''' Close, but not quite! It was not because we practiced magic: the Fremennik did that as well. We split because our clan founder discovered runecrafting.
+***** '''Player:''' The Fremennik discovered runecrafting?
+***** '''Baba Yaga:''' Ironic, isn't it? Before that moment, runes were believed to be gifts from the gods and precious commodities. Then, the founder of our clan happened upon the essence mine and discovered that we didn't need gods to make runes. It was an empowering but devastating moment. The clan leaders of the Fremennik felt it was an affront to the gods, and runecrafting was deemed blasphemous. Infighting began, and, to save us all from self-destruction, the Lunar Clan left for the Lunar Isle.
+***** '''Player:''' Why do the Fremennik avoid all kinds of magic now?
+***** '''Baba Yaga:''' Time smudges the truth. Magic became associated with runecrafting, and it was easier to dismiss the whole than untangle what was right and wrong. So, they've denied a part of themselves and have suffered the consequences.
+***** {{tact|previous}}
+**** {{topt|Why did the Fremennik invade the mainland?}}
+***** '''Player:''' Why did the Fremennik invade the mainland?
+***** '''Baba Yaga:''' I don't really know. We'd split by that point and all communication was cut off. They were certainly headed on that path by the time we left.
+***** '''Player:''' You must know something about it.
+***** '''Baba Yaga:''' Before we split from the Fremennik, we spent a deal of time locating the altars and building temples to protect them. When the Lunar Clan left, others will have found our work and begun runecrafting as well. It must have spread a great deal, as the Fremennik decided to stop it, but that's only one theory. There could be many other reasons.
+***** {{tact|previous}}
+**** {{topt|I don't have any more questions.}}
+***** '''Player:''' I don't have any more questions.
+***** {{tact|end}}
+** {{topt|Talk about something else.}}
+*** ''(Non-relevant dialogue)''
+===Talking to the Entrance Guardian===
+* '''Player:''' Hi.
+* '''Entrance Guardian:''' Greetings. What wisdom do you seek?
+* {{tselect|Choose an option:}}
+** {{topt|I need to talk to you about a court case.}}
+*** '''Player:''' I need to know about the barbarian invasion.
+*** {{tselect|Ask about:}}
+**** {{topt|What do you know of the history of magic?}}
+***** '''Player:''' What do you know of the history of magic?
+***** '''Entrance Guardian:''' Hmm...I know that, long ago, runes were given to men so they could protect themselves when the gods left. Once man discovered he could make runes himself, the real study of magic began, so rune guardians were created from rune essence to guard them as they practised magic. Then, the invasion came, and everything was destroyed. Only recently has that knowledge been regained and wizards have been able to resurrect the guardians. We can guard once again.
+***** {{tact|previous}}
+**** {{topt|Can you tell me about the Mage Training Arena's history?}}
+***** '''Player:''' Can you tell me about the Mage Training Arena's history?
+***** '''Entrance Guardian:''' This is actually the second Mage Training Arena. The first was destroyed in the invasion.
+***** '''Player:''' Who invaded?
+***** '''Entrance Guardian:''' I do not remember; my memory from that time is impaired. The wizards tell me the barbarians invaded.
+***** '''Player:''' So, why was the first arena built?
+***** '''Entrance Guardian:''' Magic is a dangerous study, so the arenas were built to provide safe haven for those learning magic. We were created to guard the arena and assist those learning magic.
+***** {{tact|previous}}
+**** {{topt|What do you remember of the invasion?}}
+***** '''Player:''' What do you remember of the invasion?
+***** '''Entrance Guardian:''' Nothing.
+***** '''Player:''' Not even a little?
+***** '''Entrance Guardian:''' No. My memory, from before my resurrection, is impaired.
+***** {{tact|previous}}
+**** {{topt|I don't have any more questions.}}
+***** '''Player:''' I don't have any more questions.
+***** {{tact|end}}
+** {{topt|Can you tell me about this place again?}}
+*** ''(Non-relevant dialogue)''
+** {{topt|Can you explain the different portals?}}
+*** ''(Non-relevant dialogue)''
+** {{topt|About the progress hat...}}
+*** ''(Non-relevant dialogue)''
+** {{topt|Thanks, bye!}}
+*** ''(Non-relevant dialogue)''
+
+=== Talking to Olaf the Bard ===
+* '''Olaf the Bard:''' Hello again to you, [Fremennik name]. Us bards should stick together, what?
+* {{tselect|Choose an option:}}
+** {{topt|I was wondering...}}
+*** ''(Non-relevant dialogue)''
+** {{topt|I'd like to discuss a case with you.}}
+*** '''Player:''' I have some questions about a court case involving Fremennik history.
+*** '''Olaf:''' Well, I am the one to ask, since I am the keeper of our history.
+*** {{tselect|Ask about:}}
+**** {{topt|What do you know about the splitting of the Fremennik tribes?}}
+***** '''Player:''' What do you know about the splitting of the Fremennik tribes?
+***** '''Olaf:''' Little is written or sung about that part of our history. It was a dark time, when our sisters and brothers came to believe in things that our clan does not believe.
+***** '''Player:''' What sort of things?
+***** '''Olaf:''' They wanted to pursue the study of magic and the making of runes. Our clan believes these are blasphemous acts, so, to prevent a civil war, the clan split.
+***** {{tact|previous}}
+**** {{topt|Can you tell me about the invasion?}}
+***** '''Player:''' Can you tell me about the invasion?
+***** '''Olaf:''' The Great Invasion! A stirring tale! It is all recounted in an epic ballad...
+***** '''Player:''' The highlights would be fine.
+***** '''Olaf:''' Of course. The council of the time was led by clever and powerful men. They recognised our strength and looked to increase our holdings by invading others. So, they told our people that the Gods were angry at the use of magic and the heretics must be wiped out for their blasphemous practices.
+***** '''Player:''' So it wasn't about magic? It was about increasing land holdings?
+***** '''Olaf:''' It wasn't quite that simple. Very rarely are wars started by one single thing. The hunger for land and the killing of heretics were two of many reasons.
+***** {{tact|previous}}
+**** {{topt|What was the result of the invasion?}}
+***** '''Player:''' What was the result of the invasion?
+***** '''Olaf:''' The invasion brought great destruction and loss of life. Good things came as a result, too. There was the exchange of ideas and goods, and the opening of communication between different peoples. Many of our people thrived in the lands of the outerlanders.
+***** {{tact|previous}}
+**** {{topt|I don't have any more questions.}}
+***** '''Player:''' I don't have any more questions.
+***** {{tact|end}}
+** {{topt|I'd like to toggle my lyre port destination.}}
+*** ''(Non-relevant dialogue)''
+** {{topt|I forget now...}}
+*** ''(Non-relevant dialogue)''
+
+===Enter the court room===
+* {{tact|gotop|Transcript:Court Cases|Entering the court room}}
+
+==Trial==
+===Commencement===
+* {{tact|gotop|Transcript:Court Cases|Trial commencement}}
+
+===Opening statement===
+* {{tcond|If prosecuting:}}
+** '''Player:''' Thank you, Your Honour. Members of the Jury, I plan to persuade you that the wizards deserve compensation for the damage and distress caused by the barbarians. I will demonstrate that time does not heal wounds, but reparations will help ease the pain.
+** {{tact|below3|Witnesses|Choose your witness}}
+
+* {{tcond|If defending:}}
+** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** {{tact|gotop|Transcript:Court Cases|Asking the judge for advice}}
+** {{topt|Your Honour, I'd like to present evidence. {{Anchor|Evidences}}}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+*** '''Judge:''' There is no evidence to present for this case. You had best stick to calling witnesses.
+** {{topt|Your Honour, I'd like to call a witness. {{Anchor|Witnesses}}}}
+*** '''Player:''' Your Honour, I'd like to call a witness.
+*** {{tselect|Choose your witness:}}
+**** {{topt|cond=interviewed|Barbarian.}}
+***** '''Player:''' The [Prosecution/Defence] calls Barbarian.
+***** {{qact|Barbarian is called to the stand.}}
+***** {{tact|below3|Barbarian|Cross-examination: Barbarian}}
+**** {{topt|cond=interviewed|Wizard.}}
+***** '''Player:''' The [Prosecution/Defence] calls Wizard.
+***** {{qact|Wizard is called to the stand.}}
+***** {{tact|below3|Wizard|Cross-examination: Wizard}}
+**** {{topt|cond=interviewed|Baba Yaga.}}
+***** '''Player:''' The [Prosecution/Defence] calls Baba Yaga.
+***** {{qact|Baba Yaga is called to the stand.}}
+***** {{tact|below3|Baba Yaga|Cross-examination: Baba Yaga}}
+**** {{topt|cond=interviewed|Entrance guardian.}}
+***** '''Player:''' The [Prosecution/Defence] calls Entrance guardian.
+***** {{qact|Entrance guardian is called to the stand.}}
+***** {{tact|below3|Entrance guardian|Cross-examination: Entrance guardian}}
+**** {{topt|cond=interviewed|Olaf the Bard.}}
+***** '''Player:''' The [Prosecution/Defence] calls Olaf the Bard.
+***** {{qact|Olaf the Bard is called to the stand.}}
+***** {{tact|below3|Olaf the Bard|Cross-examination: Olaf the Bard}}
+**** {{topt|No one at this time. I would like to finish and summarise my case.}}
+***** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+***** {{tact|goto|Summary}}
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to summarise my case to the Jury.
+*** {{tact|goto|Summary}}
+
+===Cross-examination===
+====Barbarian====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|Why did the Fremennik invade the mainland?}}
+**** '''Player:''' Why did the Fremennik invade the mainland?
+**** '''Barbarian:''' To get to the other side! Haha!
+**** '''Player:''' This is hardly the time for jokes.
+**** '''Barbarian:''' Bah! You take this too seriously! Our ancestors invaded because city dwellers were making runes to practise magic.
+**** '''Player:''' What's so wrong with that?
+**** '''Barbarian:''' Magic is reserved for the gods! We are not immortal, we are not all-knowing, and we should not attempt to be all- powerful. Magic is a power for gods.
+**** '''Player:''' Your people nearly wiped out the wizards because their beliefs conflicted with yours? That's completely unjust.
+**** {{tcond|If the Jury didn't agree with the player's argument about Barbarian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Barbarian:''' Thousands died, but only the weaker barbarians were among them. The strongest took the land from the dead outerlanders and claimed it as their right. I come from the land they fairly won.
+**** '''Player:''' Fairly won? You killed thousands and kept the spoils, profiting from them to this day! The wizards deserve compensation for that.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Barbarian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why do you still live on the mainland?}}
+**** '''Player:''' Why do you still live on the mainland?
+**** '''Barbarian:''' It's my home. I was born there, my people are there, and I know the lands about the village like the blade of my axe.
+**** '''Player:''' Don't you ever get an urge to return to the Fremennik lands to the west?
+**** '''Barbarian:''' I have visited them, of course, and they are good people, but they are not my people. They are still brothers and sisters, in a distant way, but the village is where my true family makes home.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|Why did the Fremennik invade the mainland?}}
+**** '''Player:''' Why did the Fremennik invade the mainland?
+**** '''Barbarian:''' City dwellers, outerlanders, were practising magic and trading runes.
+**** '''Player:''' I take it they were doing evil things with them?
+**** '''Barbarian:''' That is right. They were practising magic that was reserved for the gods. They hoped to become godlike by stealing the runes that were not rightfully theirs. So we killed them all; it was our only choice.
+**** {{tcond|If the Jury didn't agree with the player's argument about Barbarian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Barbarian:''' A hard-fought victory for the Fremennik, and the death of almost all rune users. Their land was scorched or handed to the most successful chieftains for their tribes to settle on.
+**** {{tcond|If the Jury didn't agree with the player's argument about Barbarian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why do you still live on the mainland?}}
+**** '''Player:''' Why do you still live on the mainland?
+**** '''Barbarian:''' It is where my heart is. I have friends there, I have the respect of my other clansmen. It seems strange to call it home, but that's what it is.
+**** '''Player:''' Don't you ever get tempted to return to Rellekka?
+**** '''Barbarian:''' It's not my home, so why would I? I feel comfortable there, sure, and the people are welcoming and great drinkers, but it is not where I grew up and faced my trials.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Wizard====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|The history of magic.}}
+**** {{tselect|Ask about:}}
+***** {{topt|What is magic?}}
+****** '''Player:''' What is magic?
+****** '''Wizard:''' How can you answer that? Magic is anything you want it to be, which is its beauty! It is limitless, if you take the time to learn how to control it and use it.
+****** {{qact|The Jury reacts to the argument.}}
+****** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+****** {{tact|initial}}
+***** {{topt|How did wizards learn to cast spells?}}
+****** '''Player:''' How did wizards learn to cast spells?
+****** '''Wizard:''' Casting spells is as natural as drinking or breathing, as long as you hold runes in your palm. The magic flows through you like a river, its course winding to the runes. Knowing what spells to use is a different matter: you need to spend years in study to have complete control over the rune energies.
+****** {{qact|The Jury reacts to the argument.}}
+****** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+****** {{tact|initial}}
+***** {{topt|How did wizards learn to make runes?}}
+****** '''Player:''' How did wizards learn to make runes?
+****** '''Wizard:''' With the death of the wizards went a lot of knowledge, passed down through generations. All we know is that the rune altars were found by a people who were generous enough to spread the knowledge, rather than keep it secret.
+****** '''Player:''' How did you learn to runecraft?
+****** '''Wizard:''' Anyone can learn to runecraft. The barbarians damaged the outer parts of the rune temples but failed to destroy them, so the magic areas they lead to can still be used to create runes.
+****** '''Player:''' What you said about a 'generous people' fits neatly with something Baba Yaga said. Before they became the Lunar Clan, her people travelled the world and taught others how to make runes.
+****** '''Wizard:''' You mean, the barbarians taught us how to make runes?
+****** '''Player:''' Um, yes. It seems that they did.
+****** {{tcond|If the Jury didn't agree with the player's argument about Wizard before:}}
+******* {{qact|The Jury reacts to the argument.}}
+******* {{RSFont|The jury disagrees with your argument.|shadow=no}}
+****** {{tact|initial}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Wizard:''' There was a time when magic was considered lost, as the armies of wizards were thought to be destroyed. Some wizards retreated and lived lives as hermits until they felt it safe to take apprentices. Without them, magic would be a myth, a forgotten rumour.
+**** '''Player:''' Think of the world without magic! We can thank it for fast communication, fast travel, alchemy and the enchantment of our tools and weapons.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Wizard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Do you know any Fremennik?}}
+**** '''Player:''' Do you know any Fremennik?
+**** '''Wizard:''' I can't bring myself to. I see blood and death on their faces. They'd rather kill me than talk to me, anyway.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|The history of magic.}}
+**** {{tselect|Ask about:}}
+***** {{topt|What is magic?}}
+****** '''Player:''' What is magic?
+****** '''Wizard:''' Psssh, that's not an easy question to answer. Some thinkers believe that magic can do anything, yet we are limited by our imaginations and ability to control the effects. We've barely begun to understand it.
+****** {{qact|The Jury reacts to the argument.}}
+****** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+****** {{tact|initial}}
+***** {{topt|How did wizards learn to cast spells?}}
+****** '''Player:''' How did wizards learn to cast spells?
+****** '''Wizard:''' Learning to cast a spell takes little or no expertise. As soon as you have a rune in your grip, you can feel energies sparkig and coursing through you. What takes time - years of training and lifetimes of study, in fact - is controlling the effect of that energy and focusing it into something purposeful and intended. That's what we lost when the wizards were killed by the barbarians.
+****** {{qact|The Jury reacts to the argument.}}
+****** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+****** {{tact|initial}}
+***** {{topt|How did wizards learn to make runes?}}
+****** '''Player:''' How did wizards learn to make runes?
+****** '''Wizard:''' There are stories, but that's exactly what they are - just stories. The real facts and histories were lost with the Mage Training Arena and Wizards' Tower, lost to fires. All we know is that a race or people found the altars and, rather than keep the knowledge to themselves, spread the knowledge to the world.
+****** '''Player:''' How did you learn to runecraft?
+****** '''Wizard:''' The knowledge was lost with the barbarian invasion, as s much else was. Who knows how we first learned to runecraft: your guess is as good as any other wizard's. We've all thought about it at some point in our lives.
+****** '''Player:''' Hmm, the mysterious people you mention - the ones who spread news of the altars - fits with something Baba Yaga said. Before they became the Lunar Clan, Yaga's people travelled the world and taught others how to make runes.
+****** '''Wizard:''' You mean the barbarians taught us runecrafting?
+****** '''Player:''' Yes! Without the Fremennik, no runecrafting would ever have been possible. They even made the effort to share their knowledge.
+****** {{tcond|If the Jury didn't disagree with the player's argument about Wizard before:}}
+******* {{qact|The Jury reacts to the argument.}}
+******* {{RSFont|The jury agrees with your argument.|shadow=no}}
+****** {{tact|initial}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Wizard:''' We almost lost magic forever! Wizards died, spellbooks were burned, and runes were crushed into the soil. I could have been a farm boy, a street urchin or worse. Magic has defined me, and I cannot imagine life without it.
+**** {{tcond|If the Jury didn't agree with the player's argument about Wizard before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Do you know any Fremennik?}}
+**** '''Player:''' Do you know any Fremennik?
+**** '''Wizard:''' I do not. There's any number of reasons for that, but the main one is that I can see the violence still in them. They could try it again: anyone can see that.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Baba Yaga====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|Can you tell me about the early history of the Fremennik?}}
+**** '''Player:''' Can you tell me about the early history of the Fremennik?
+**** '''Baba Yaga:''' We're defined by our violent nature and our simplicity, so our history should read something like: we were at peace, we fought, and now we're at peace again.
+**** '''Player:''' Can't you tell me a bit more than that?
+**** '''Baba Yaga:''' I could, but it wouldn't be any use to you.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why did the clan split up?}}
+**** '''Player:''' Why did the clan split up? I mean, the Lunar Clan was once Fremennik wasn't it?
+**** '''Baba Yaga:''' That's true. I'm interested to see if you remember: why did the Fremennik have issue with the Lunar Clan?
+**** '''Player:''' Because you practise magic? The Fremennik are against the use of it, right? They exiled your clan and you made your way to the Lunar Isle.
+**** '''Baba Yaga:''' So close! People forget that the Fremennik were keen on magic, like any other race. They had their seers and alchemists, but what they found disgusting - religiously abhorrent in fact - was that the Lunar Clan discovered the altars and were making runes that only gods should make.
+**** '''Player:''' The Fremennik discovered runecrafting?
+**** '''Baba Yaga:''' Ironic, isn't it? Before then, runes were gifts from the gods and precious commodities. Once our founder happened upon the essence mine, discovering that we didn't need gods to make runes, we all felt truly empowered. The leaders of the Fremennik weren't quite as open- minded: they threatened and cajoled, and we felt that our lives were in danger.
+**** '''Player:''' So, why do the Fremennik not do magic at all?
+**** '''Baba Yaga:''' Their anger and rage against the use of runes spread to their use of magic. It's got to the point where they believe they've always been against it.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why did the Fremennik invade the mainland?}}
+**** '''Player:''' Why did the Fremennik invade the mainland?
+**** '''Baba Yaga:''' I couldn't tell you. The Lunar Clan were ostracised by that point.
+**** '''Player:''' They invaded because of magic, right?
+**** '''Baba Yaga:''' I have a theory, but you cannot and should not see it as fact. Before the Lunar Clan split from the Fremennik, a great deal of time was spent on locating the altars and building temples around them. For that reason, others found them and began runecrafting as well. News may have spread of the runes, and the Fremennik looked to kill anyone using them.
+**** '''Player:''' So, the Fremennik could be the cause of the invasion! The reason for the genocide - the runes - were found and spread by the Fremennik themselves!
+**** {{tcond|If the Jury didn't disagree with the player's argument about Baba Yaga before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|Can you tell me about the early history of the Fremennik?}}
+**** '''Player:''' Can you tell me about the early history of the Fremennik?
+**** '''Baba Yaga:''' We came, we fought, we conquered, we fought some more, and now we are at peace. There is no telling if it will stay that way.
+**** '''Player:''' Can't you tell me a bit more than that?
+**** '''Baba Yaga:''' I could, but it wouldn't help your case.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why did the clan split up?}}
+**** '''Player:''' Why did the Fremennik clans split up? I mean, the Lunar Clan was once Fremennik, wasn't it?
+**** '''Baba Yaga:''' That's true, you could say that we were the scholars of the Fremennik. Can you remember why the Lunar Clan split from the Fremennik? As a diplomat, you should remember.
+**** '''Player:''' Was it because you practised magic, and the Fremennik were against the use of it? I remember that they persecuted your clan and you had to move to the Lunar Isle.
+**** '''Baba Yaga:''' Close, but not quite! Other clans practised magic for various reasons, from fireworks to augury, but we were the clan to discover runecrafting.
+**** '''Player:''' The Fremennik discovered runecrafting?
+**** '''Baba Yaga:''' It does seem ironic, doesn't it? Runes had always been seen as gifts from the gods, a finite stock of riches. Then, the founder of our clan happened upon the essence mine and discovered that we didn't need gods to make runes. It was an empowering and revolutionary moment. We felt no need to hide their existence, but the other Fremennik saw that the essence mine and their ideology couldn't coexist, so they pushed us out of the clans and forced us to live on Lunar Isle.
+**** '''Player:''' We have the Fremennik clan to thank for knowing how to make runes at all! Without your discovery, the wizards would have made no progress before or after the invasion.
+**** {{tcond|If the Jury didn't disagree with the player's argument about Baba Yaga before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Why did the Fremennik invade the mainland?}}
+**** '''Player:''' Why did the Fremennik invade the mainland?
+**** '''Baba Yaga:''' We were cut off by that point, and certainly not unhappy about the fact.
+**** '''Player:''' But it was to do with magic, wasn't it? You must know something about it.
+**** '''Baba Yaga:''' I can certainly guess, but that's not the sort of talk for a courtroom. Before we left for the isle, we built temples about the runecrafting altars, which can only have attracted more attention to them. Other races likely found them and began mining for their own essence, which cannot have pleased the Fremennik. If they were so cruel to one of their own runecrafting tribes, think what they would do to outerlanders.
+**** '''Player:''' But you don't know for certain why the invasion happened or what happened during the invasion?
+**** '''Baba Yaga:''' No.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Entrance Guardian====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|What do you know of the history of magic?}}
+**** '''Player:''' What do you know of the history of magic?
+**** '''Entrance Guardian:''' I know that, long ago, runes were given to men so they could protect themselves when the gods left this plane. Man discovered that he could make runes himself and, thus, the real study of magic began. Rune guardians were created from rune essence to guard practitioners of magic. When the invasion happened, we were all destroyed, and only now are the places we guarded being rebuilt. I am happy to guard once again.
+**** '''Player:''' You lost your life defending the Mage Training Arena, and much of its knowledge was lost forever. That is a grievous crime.
+**** {{tcond|If the Jury didn't agree with the player's argument about Entrance Guardian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell me about the Mage Training Arena's history?}}
+**** '''Player:''' Can you tell me about the Mage Training Arena's history?
+**** '''Entrance Guardian:''' This is actually the second Mage Training Arena. The first was destroyed during an invasion, so I am told.
+**** '''Player:''' Weren't you there? Why can't you remember it?
+**** '''Entrance Guardian:''' I was destroyed in the attack, and the trauma irredeemably damaged my memory. I'm told that we were invaded by barbarians.
+**** '''Player:''' So, why was the first arena built?
+**** '''Entrance Guardian:''' To some, magic is an abomination and should be wiped from existence. Others covet its powers. As you can imagine, this makes life as a wizard a dangerous one. We provide a safe haven for those who wish to practise magic.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you remember of the invasion?}}
+**** '''Player:''' What do you remember of the invasion?
+**** '''Entrance Guardian:''' Nothing at all.
+**** '''Player:''' Not even a little?
+**** '''Entrance Guardian:''' No. My memory from before my resurrection is impaired, and I am happy for that fact.
+**** '''Player:''' Then there are no eye witnesses of the invasion left?
+**** '''Entrance Guardian:''' None that I am aware of.
+**** {{tcond|If the Jury didn't agree with the player's argument about Entrance Guardian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|What do you know of the history of magic?}}
+**** '''Player:''' What do you know of the history of magic?
+**** '''Entrace Guardian:''' The history stretches back before to the gods, who left humanity with a stock of runes when they left this plane. Man came to depend on the runes, and eventually found their source: the essence mine. With that essence they created rune guardians, charged with defending magic, and built the Mage Training Arena. When the invasion came, the guardians couldn't protect the wizards; all rune guardians perished, alongside so many wizards.
+**** '''Player:''' Members of the Jury, that may seem sad, but the rune guardians are lumps of stone made into warriors, so we shouldn't feel too sorry for them.
+**** {{tcond|If the Jury didn't agree with the player's argument about Entrance Guardian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell me about the Mage Training Arena's history?}}
+**** '''Player:''' Can you tell me about the Mage Training Arena's history?
+**** '''Entrace Guardian:''' This is the second Mage Training Arena, as the first was destroyed during the invasion.
+**** '''Player:''' Who invaded?
+**** '''Entrace Guardian:''' I only know what the wizards have told me: the barbarians swarmed over Asgarnia and Misthalin and killed most wizards and all rune guardians.
+**** '''Player:''' So, why was the first Arena built?
+**** '''Entrace Guardian:''' Wizards need safe haven to practise their magic, and not only to keep them safe from their own spells and experiments. Whether to steal or destroy, a wizard is often the target of violence.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What do you remember of the invasion?}}
+**** '''Player:''' What do you remember of the invasion?
+**** '''Entrace Guardian:''' Nothing.
+**** '''Player:''' Not even a little?
+**** '''Entrace Guardian:''' No. Our minds are fragile, and the trauma wiped any memories we had.
+**** '''Player:''' Then there are no eye witnesses of the invasion?
+**** '''Entrace Guardian:''' That is true.
+**** '''Player:''' Why do we simply assume that the Mage Training Arena was destroyed during the invasion? No-one knows for sure, and we're relying on centuries-old gossip!
+**** {{tcond|If the Jury didn't disagree with the player's argument about Entrance Guardian before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Olaf the Bard====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|What do you know about the splitting of the Fremennik tribe?}}
+**** '''Player:''' What do you know about the splitting of the Fremennik tribe?
+**** '''Olaf The Bard:''' The sagas tend to avoid that section of our history. It was a dark time for our tribe, when many of our sisters and brothers came to believe things that a clan shouldn't.
+**** '''Player:''' What sort of things?
+**** '''Olaf The Bard:''' The practising of magic and the making of runes, as if they were gods themselves. These are hugely blasphemous acts.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell me about the invasion?}}
+**** '''Player:''' Can you tell me about the invasion?
+**** '''Olaf The Bard:''' I'm sure I have a lyre somewhere; there's an epic poem that goes into it in some detail...
+**** '''Player:''' Err, the highlights would be fine.
+**** '''Olaf The Bard:''' Fair enough. It's thought that the leaders of the Fremennik, at that time, were keen on getting hold of more fertile land after some hard winters. They persuaded the Fremennik people that the land was owned by heretics, and the invasion began.
+**** '''Player:''' So, it wasn't about magic? It was about increasing land holdings?
+**** '''Olaf The Bard:''' It was about many things. I really do have several enchanting sagas and poems that would help you to understand.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Olaf The Bard:''' The invasion was devastating, so was a success in that sense. Good things came from it, though: the exchange of ideas and of goods; the opening of communication between different peoples; the creation of new nations and new towns and villages.
+**** {{tcond|If the Jury didn't agree with the player's argument about Olaf before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|What do you know about the splitting of the Fremennik tribe?}}
+**** '''Player:''' What do you know about the splitting of the Fremennik tribe?
+**** '''Olaf the Bard:''' The sagas and poems tend to avoid that period, as there's little in the way of blood, dagannoth or mead in it. All I know is that some clans came to believe things that no right-minded Fremennik would believe.
+**** '''Player:''' What sort of things?
+**** '''Olaf the Bard:''' Blasphemy, heresy, hypocrisy. They wanted to make runes and practise the use of magic; something that no Fremennik would allow. They were exiled, and now live on the Lunar Isle.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell me about the invasion?}}
+**** '''Player:''' Can you tell me about the invasion?
+**** '''Olaf the Bard:''' We call it the Great Invasion! There are few finer and bloodier wars in our history.
+**** '''Player:''' Could you give us all the details?
+**** '''Olaf the Bard:''' Of course. It was a hard time, as the land was barren and there were so many mouths to feed. Many of the common folk believed the droughts to be a punishment for runecrafting, so the clan leaders played on this belief and incited an attack on all the runecrafters on the mainland, hoping to gain the land they so desperately needed.
+**** '''Player:''' So, it wasn't about magic? It was about increasing land holdings?
+**** '''Olaf the Bard:''' It was about many things. Very rarely are wars started by one thing.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What was the result of the invasion?}}
+**** '''Player:''' What was the result of the invasion?
+**** '''Olaf the Bard:''' There were the negative results of an invasion - death, the pillaging of the land - but there were a great number of positives, too. Trade routes opened, knowledge was shared and families moved from a drought-ravaged land to fertile ground on the mainland.
+**** '''Player:''' Although the initial invasion was a tragedy, much good has come from it!
+**** {{tcond|If the Jury didn't disagree with the player's argument about Olaf before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending:}}
+** '''Player:''' Could you state your case for me?
+** '''Prosecutor:''' Sure. Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_2|The prosecution's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case|The prosecution's case: Full case}}
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure. Would you like a summary or the full case?
+** {{tselect|What would you like?}}
+*** {{topt|Summary}}
+**** {{tact|below3|Summary_3|The defence's case: Summary}}
+*** {{topt|Full case}}
+**** {{tact|below3|Full case_2|The defence's case: Full case}}
+
+===All witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each witness:}}
+** '''Judge:''' I think that is enough. It's time for you to summarise your case to the Jury.
+** {{tact|goto|Summary}}
+
+===Summary===
+* Which member of the Jury would you like to try to appeal to?
+* {{qact|Opens Jury selection interface.}}
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, the barbarians' past is a bloody one, and it is time that they atone for their aggression. The wizards were all but wiped out by the actions of one nation. Compensation will do nothing for those who fell in the wars, but it will help their families and apprentices.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, the barbarians have given the wizards a hard time of it. It's time that everyone puts down their axes and magic wands and has a group-hug. The wizards were all but wiped out by the actions of one nation. Compensation will do nothing for those who fell in the wars, but it will help their families and apprentices.
+** '''Judge:''' Very well. Now, the Defence may present their case.
+** {{tact|below3|Full case_2|The defence's case: Full case}}
+* {{tcond|If defending:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, this generation of Fremennik owe nothing for the actions of their elders. An entire generation cannot be held accountable for the actions of those who lived hundreds of years ago. There is no doubt at all that the events were tragic - abominable, even - but no amount of compensation can change the past.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, the Fremennik live in wooden huts and the wizards live in towers, guilds and expensive mansions. I think the wizards have done well for themselves. You could say that the barbarians today are still aggressive and likely to get violent, but they're not pillaging and committing genocide. They've turned over a new and bloody leaf.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+===The prosecution's case===
+* {{tcond|Only if defending.:}}
+====Summary====
+* '''Prosecutor:''' My case rests on these points: I called a barbarian to the stand to detail the result of the invasion. Countless innocent people were killed, and the barbarians live on the land taken from the wizards. I then called a wizard. He confirmed that the result of the invasion was devastating to magical practitioners. Much knowledge was lost.
+====Full case====
+* '''Prosecutor:''' Members of the Jury, I plan to persuade you that the wizards deserve compensation for the damage and distress caused by the barbarians. I will demonstrate that time does not heal wounds, but reparations will help ease the pain. The Prosecution calls Barbarian.
+* {{qact|The Barbarian is called to the stand.}}
+* '''Prosecutor:''' What was the result of the invasion?
+* '''Barbarian:''' Many people died, on both sides, filling our tales with noble, honourable deaths. We gained land and settled there, forming the Barbarian Village, as outsiders call it.
+* '''Prosecutor:''' You and your people have gained considerably from the invasion, building on land that is soaked with the blood of wizards! Compensation is their right.
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Prosecutor:''' The Prosection calls Wizard.
+* {{qact|The Barbarian leaves the stand. The Wizard is called to the stand.}}
+* '''Prosecutor:''' What was the result of the invasion?
+* '''Wizard:''' The use of magic was almost lost to us! Runes were scarce and few wizards remained to pass their knowledge on to apprentices. The invasion nearly wiped us out.
+* '''Prosecutor:''' Which would have been an utter tragedy! Magic has brought us so much, and the wizards should be thanked for it.
+* {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Prosecutor:''' Ladies and Gentlemen of the Jury, I have presented conclusive evidence that the wizards should be given reparations for past losses.
+* {{tact|The Wizard leaves the stand.}}
+* '''Prosecutor:''' The wizards were nearly wiped out by the actions of these people. Compensation is not only deserved, but will help to get them back on their feet.
+* {{tact|end}}
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+====Summary====
+* '''Defender:''' My case rests on these points: I called Baba Yaga to the stand and asked her why the Fremennik clan split and formed the Lunar Clan. It turns out that the Fremennik originally discovered runecrafting, so we have much to thank them for. I then called Olaf, the bard. He suggested that good things came from the invasion, such as the exchange of goods and ideas.
+====Full case====
+* '''Defender:''' Members of the Jury, I plan to persuade you that the current generation of Fremennik can't be held responsible for the actions of the past. The Defence calls Baba Yaga.
+* {{qact|Baba Yaga is called to the stand.}}
+* '''Defender:''' Why did the Lunar Clan split up? I mean, the Lunar Clan was once Fremennik, wasn't it?
+* '''Baba Yag:''' We split once the founder of our clan discovered runecrafting.
+* '''Defender:''' The Fremennik discovered runecrafting?
+* '''Baba Yag:''' Runes were thought to be gifts from the gods and precious commodities. The founder of our clan then happened upon the essence mine, and discovered that we didn't need gods to make runes. The leaders of the Fremennik felt this was a religious affront, and that runecrafting was heresy. Infighting sparked in the tribes and, to save us all from self- destruction, the Lunar Clan removed themselves to the Lunar Isle.
+* '''Defender:''' So, we have the Fremennik to thank for knowing how to make runes! Without their discovery, the wizards would have made little or no progress.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Defender:''' The Defence calls Olaf the Bard.
+* {{qact|Baba Yaga leaves the stand. Olaf the Bard is called to the stand.}}
+* '''Defender:''' What was the result of the invasion?
+* '''Olaf The Bard:''' The invasion accomplished what all invasions do: destruction and loss of life. Good things did come as a result, too. There was the exchange of ideas and goods, and the opening of communication between different peoples. Many brothers and sisters settled in the far lands and led good lives there, getting on well with their neighbours.
+* '''Defender:''' Although the initial invasion was a tragedy, much good has come from it.
+* {{qact|The Jury reacts to the argument and agrees with the defender.}}
+* '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+* '''Defender:''' Ladies and Gentlemen of the Jury, I have attempted to persuade you that the Fremennik, as a people, are not responsible for the actions of previous generations.
+* {{tact|Olaf the Bard leaves the stand.}}
+* '''Defender:''' What happened was tragic, but no amount of compensation will change the past.
+* {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

@@ -1,0 +1,733 @@
+{{Academy note|A step guide for one game of Fist of Guthix, written from the minigame's code (FogLobby, FogMatch, FogListeners) and the order its bots play in.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+ "quest": "activity/fist-of-guthix",
+ "name": "Fist of Guthix",
+ "activity": "minigame",
+ "members": false,
+ "drafted": "2026-11-17, written from the minigame's code; no account has walked it yet.",
+ "source": "This world's content.minigame.fistofguthix (FistOfGuthix, FogLobby, FogMatch, FogListeners, FogRules, FiaraDialogue) and core.bots.minigames.fistofguthix.FistOfGuthixBots, with places from the knowledge store",
+ "setup": {
+  "x": 1677,
+  "y": 5599,
+  "z": 0,
+  "inventory": []
+ },
+ "requirements": {
+  "quests": [],
+  "notes": "Eight free backpack slots. No food, potions, runes, essence, talismans or crafting tools: the passage turns them away. Weapons and armour are yours to bring."
+ },
+ "counter": {
+  "item": "Fist of guthix token",
+  "id": 12852
+ },
+ "steps": [
+  {
+   "id": "cave",
+   "text": "Enter the cave north of Varrock, in level 7 Wilderness.",
+   "when": {
+    "varbit": {
+     "4540": 0
+    },
+    "not": {
+     "any": [
+      {
+       "area": [
+        1674,
+        5590,
+        1730,
+        5610
+       ]
+      },
+      {
+       "area": [
+        1606,
+        5584,
+        1653,
+        5621
+       ]
+      },
+      {
+       "area": [
+        1616,
+        5648,
+        1714,
+        5740
+       ]
+      }
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/cave-entrance-2804",
+    "name": "Cave entrance",
+    "x": 3240,
+    "y": 3575,
+    "z": 0
+   },
+   "action": {
+    "option": "Enter"
+   },
+   "expect": {
+    "area": [
+     1674,
+     5590,
+     1730,
+     5610
+    ]
+   },
+   "fight": "ambient",
+   "combat": "The entrance is in the Wilderness: other players can attack you on the way."
+  },
+  {
+   "id": "fiara",
+   "text": "Hear Fiara out once, at the east end of the lobby; the passage stays shut until she has explained the game.",
+   "when": {
+    "area": [
+     1674,
+     5590,
+     1730,
+     5610
+    ],
+    "attribute": {
+     "fog:met-fiara": false
+    }
+   },
+   "target": {
+    "npc": "npc/fiara",
+    "name": "Fiara",
+    "x": 1714,
+    "y": 5602,
+    "z": 0
+   },
+   "action": {
+    "option": "Talk-to"
+   },
+   "dialogue": [
+    "Goodbye."
+   ],
+   "expect": {
+    "attribute": {
+     "fog:met-fiara": true
+    }
+   }
+  },
+  {
+   "id": "join",
+   "text": "Go through the passageway beside Fiara into the waiting room; she hands you bandages, runes and a tele-orb.",
+   "when": {
+    "area": [
+     1674,
+     5590,
+     1730,
+     5610
+    ],
+    "attribute": {
+     "fog:met-fiara": true
+    }
+   },
+   "target": {
+    "loc": "loc/passageway-off-the-main-map",
+    "name": "Passageway",
+    "x": 1719,
+    "y": 5598,
+    "z": 0
+   },
+   "action": {
+    "option": "Go-through"
+   },
+   "expect": {
+    "area": [
+     1606,
+     5584,
+     1653,
+     5621
+    ]
+   },
+   "note": "Eight free backpack slots, and no food, potions, runes, essence, talismans or crafting tools carried or worn."
+  },
+  {
+   "id": "wait",
+   "text": "Wait in the waiting room: a wave of games starts every twenty seconds, against someone near your combat level.",
+   "when": {
+    "area": [
+     1606,
+     5584,
+     1653,
+     5621
+    ],
+    "varbit": {
+     "4540": 0
+    }
+   },
+   "action": {
+    "wait": true
+   },
+   "expect": {
+    "varbit": {
+     "4540": [
+      2,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "id": "wield",
+   "text": "Wield the stone of power; it gathers charges every three seconds while you hold it.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ],
+    "not": {
+     "worn": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    }
+   },
+   "action": {
+    "option": "Wield",
+    "item": "Stone of power"
+   },
+   "expect": {
+    "worn": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "gather",
+   "text": "Go to the Fist of Guthix at the centre of the arena, where the stone gathers most.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "worn": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ],
+    "not": {
+     "area": [
+      1657,
+      5688,
+      1669,
+      5700
+     ]
+    }
+   },
+   "target": {
+    "x": 1663,
+    "y": 5690,
+    "z": 0
+   },
+   "action": {
+    "travel": true
+   },
+   "expect": {
+    "area": [
+     1657,
+     5688,
+     1669,
+     5700
+    ]
+   }
+  },
+  {
+   "id": "hold",
+   "text": "Stay by the Fist until the round ends: at 5,000 charges, after ten minutes, or when the hunter kills you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "worn": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   },
+   "action": {
+    "wait": true
+   },
+   "expect": {
+    "not": {
+     "varbit": {
+      "4540": 3
+     }
+    }
+   },
+   "note": "Nothing is lost on death. Bandages heal 15, a house shelters you once the stone holds 10 charges, and moving off the hunter keeps more charges: all optional."
+  },
+  {
+   "id": "stone-w",
+   "text": "You are the hunted: take a stone of power from the west stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1618,
+     5689,
+     1634,
+     5705
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1626,
+    "y": 5697,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-e",
+   "text": "You are the hunted: take a stone of power from the east stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1692,
+     5687,
+     1708,
+     5703
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1700,
+    "y": 5695,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-s",
+   "text": "You are the hunted: take a stone of power from the south stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1653,
+     5652,
+     1669,
+     5668
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1661,
+    "y": 5660,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-n",
+   "text": "You are the hunted: take a stone of power from the north stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1653,
+     5723,
+     1669,
+     5739
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1661,
+    "y": 5731,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-sw",
+   "text": "You are the hunted: take a stone of power from the south-west stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1626,
+     5665,
+     1642,
+     5681
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1634,
+    "y": 5673,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-ne",
+   "text": "You are the hunted: take a stone of power from the north-east stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1679,
+     5707,
+     1695,
+     5723
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1687,
+    "y": 5715,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-nw",
+   "text": "You are the hunted: take a stone of power from the north-west stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1630,
+     5713,
+     1646,
+     5729
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1638,
+    "y": 5721,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone-se",
+   "text": "You are the hunted: take a stone of power from the south-east stone dispenser beside you.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    },
+    "area": [
+     1686,
+     5668,
+     1702,
+     5684
+    ]
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1694,
+    "y": 5676,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "stone",
+   "text": "You are the hunted and carry no stone: take one from a stone dispenser on the rim of the arena.",
+   "when": {
+    "varbit": {
+     "4540": 3
+    },
+    "not": {
+     "has": [
+      {
+       "item": "Stone of power",
+       "id": 12845
+      }
+     ]
+    }
+   },
+   "target": {
+    "loc": "loc/stone-dispenser",
+    "name": "Stone dispenser",
+    "x": 1626,
+    "y": 5697,
+    "z": 0
+   },
+   "action": {
+    "option": "Take-stone"
+   },
+   "expect": {
+    "has": [
+     {
+      "item": "Stone of power",
+      "id": 12845
+     }
+    ]
+   }
+  },
+  {
+   "id": "hunt",
+   "text": "You are the hunter: find the hunted (the yellow arrow points at them) and kill them before their stone fills. They cannot be reached inside a house; wait between it and the Fist.",
+   "when": {
+    "varbit": {
+     "4540": 2
+    }
+   },
+   "target": {
+    "name": "The Fist of Guthix",
+    "x": 1663,
+    "y": 5690,
+    "z": 0
+   },
+   "fight": {
+    "player": "hint arrow",
+    "ends": {
+     "not": {
+      "varbit": {
+       "4540": 2
+      }
+     }
+    }
+   },
+   "expect": {
+    "not": {
+     "varbit": {
+      "4540": 2
+     }
+    }
+   },
+   "repeat": 30,
+   "note": "A hunter who neither moves nor fights for three minutes ends the round early."
+  },
+  {
+   "id": "leave",
+   "text": "To leave, climb the stairs at the west end of the lobby back to the Wilderness.",
+   "optional": true,
+   "when": {
+    "area": [
+     1674,
+     5590,
+     1730,
+     5610
+    ]
+   },
+   "target": {
+    "loc": "loc/stairs-exit",
+    "name": "Stairs",
+    "x": 1673,
+    "y": 5598,
+    "z": 0
+   },
+   "action": {
+    "option": "Exit"
+   },
+   "expect": {
+    "not": {
+     "area": [
+      1674,
+      5590,
+      1730,
+      5610
+     ]
+    }
+   }
+  }
+ ],
+ "rewards": "Fist of Guthix tokens after every game played to its end: at least 1 for a loss or a tie, 2 or more for a win, none for a forfeit. Reggie in the lobby trades them.",
+ "differences": "A game is two rounds, each player the hunted once; the tokens come once, after the second.",
+ "order": [
+  "cave",
+  "fiara",
+  "join",
+  "wait",
+  "wield",
+  "gather",
+  "hold",
+  "stone-w",
+  "stone-e",
+  "stone-s",
+  "stone-n",
+  "stone-sw",
+  "stone-ne",
+  "stone-nw",
+  "stone-se",
+  "stone",
+  "hunt",
+  "leave"
+ ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

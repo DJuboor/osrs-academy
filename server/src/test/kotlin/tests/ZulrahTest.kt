@@ -1,0 +1,234 @@
+package tests
+
+import TestUtils
+import core.api.registerTimer
+import core.api.spawnTimer
+import core.game.node.item.Item
+import content.boss.zulrah.Venom
+import content.boss.zulrah.ZulAndra
+import content.boss.zulrah.Zulrah
+import content.boss.zulrah.ZulrahRotation
+import content.boss.zulrah.ZulrahRotation.Act
+import content.boss.zulrah.ZulrahRotation.Form
+import content.boss.zulrah.ZulrahRotation.Spot
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
+
+/** Zulrah (content.boss.zulrah): the rotations as OSRS's guide gives them, venom, the priestess's keeping. */
+class ZulrahTest {
+    companion object { init { TestUtils.preTestSetup() } }
+
+    @Test fun theFourRotationsHaveOsrssPhases() {
+        Assertions.assertEquals(listOf(11, 11, 12, 13), ZulrahRotation.ROTATIONS.map { it.size })
+        for (r in ZulrahRotation.ROTATIONS) {
+            Assertions.assertEquals(ZulrahRotation.Phase(Form.GREEN, Spot.MIDDLE, listOf(Act.Clouds(4))), r.first(), "every rotation opens green in the middle with four barrages")
+            Assertions.assertEquals(Form.GREEN, r.last().form)
+            Assertions.assertEquals(Spot.MIDDLE, r.last().spot)
+        }
+        Assertions.assertEquals(Form.RED, ZulrahRotation.ROTATIONS[0][1].form, "Crimson A: red second")
+        Assertions.assertEquals(Form.GREEN, ZulrahRotation.ROTATIONS[2][1].form, "Serp: green second")
+        Assertions.assertEquals(Form.BLUE, ZulrahRotation.ROTATIONS[3][1].form, "Tanz: blue second")
+    }
+
+    @Test fun theJadPhasesAlternateFromTheRightSide() {
+        Assertions.assertEquals(Act.Jad(10, rangedFirst = true), ZulrahRotation.ROTATIONS[0][8].acts[0])
+        Assertions.assertEquals(Spot.WEST, ZulrahRotation.ROTATIONS[1][8].spot)
+        Assertions.assertEquals(Act.Jad(10, rangedFirst = false), ZulrahRotation.ROTATIONS[2][9].acts[0])
+        Assertions.assertEquals(Act.Jad(8, rangedFirst = false), ZulrahRotation.ROTATIONS[3][10].acts[0])
+    }
+
+    @Test fun afterTheLastPhaseTheRotationGoesOnFromItsSecond() {
+        Assertions.assertEquals(1, ZulrahRotation.next(0, 10))
+        Assertions.assertEquals(5, ZulrahRotation.next(3, 4))
+    }
+
+    @Test fun venomHitsSixThenTwoMoreEachTimeToTwenty() {
+        TestUtils.getMockPlayer("zulrah-venom").use { p ->
+            val venom = Venom.Active()
+            venom.source = p
+            registerTimer(p, venom)
+            val hits = (1..10).map { val d = venom.damage; venom.run(p); d }
+            Assertions.assertEquals(listOf(6, 8, 10, 12, 14, 16, 18, 20, 20, 20), hits)
+        }
+    }
+
+    @Test fun antiVenomCuresAndKeepsVenomOffAWhile() {
+        TestUtils.getMockPlayer("zulrah-antivenom").use { p ->
+            Venom.apply(p, p)
+            Assertions.assertTrue(Venom.isVenomed(p))
+            Venom.cure(p, 45)
+            Assertions.assertFalse(Venom.isVenomed(p))
+            Venom.apply(p, p)
+            Assertions.assertFalse(Venom.isVenomed(p), "immune for 45 seconds")
+            Assertions.assertTrue(Venom.immunityLeft(p) > 0)
+        }
+    }
+
+    @Test fun anAntipoisonDrunkWhileEnvenomedEndsTheVenom() {
+        TestUtils.getMockPlayer("zulrah-antipoison").use { p ->
+            val venom = Venom.Active()
+            venom.source = p
+            registerTimer(p, venom)
+            Assertions.assertTrue(venom.run(p), "venom runs on")
+            registerTimer(p, core.game.system.timer.impl.PoisonImmunity().getTimer(100)) // the test registry has no poison:immunity to spawn
+            Assertions.assertFalse(venom.run(p), "the antipoison turns it away")
+        }
+    }
+
+    @Test fun nothingToObserveOutsideTheShrine() {
+        TestUtils.getMockPlayer("zulrah-observe").use { p ->
+            Assertions.assertNull(ZulrahRotation.observe(p))
+            Assertions.assertEquals(0, ZulrahRotation.observeEntries(p).size)
+        }
+    }
+
+    @Test fun thePriestessKeepsWhatADeathLeftWithHer() {
+        TestUtils.getMockPlayer("zulrah-held").use { p ->
+            Zulrah.setHeld(p, listOf(Item(4151, 1, 1000), Item(995, 5000, 1000)))
+            Assertions.assertEquals(listOf(4151 to 1, 995 to 5000), Zulrah.heldItems(p).map { it.id to it.amount })
+            Zulrah.setHeld(p, emptyList())
+            Assertions.assertTrue(Zulrah.heldItems(p).isEmpty())
+        }
+    }
+
+    @Test fun theShrineIsOsrsUOfLandInTheSwamp() {
+        for (r in listOf(7720, 7721)) core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(r))
+        Assertions.assertTrue(core.game.world.map.RegionManager.isTeleportPermitted(Zulrah.ARRIVE), "the boat lands on the U's base")
+        Assertions.assertTrue(core.game.world.map.RegionManager.isTeleportPermitted(core.game.world.map.Location.create(1943, 2629, 0)), "the west arm")
+        Assertions.assertFalse(core.game.world.map.RegionManager.isTeleportPermitted(core.game.world.map.Location.create(1948, 2627, 0)), "the swamp between the arms")
+    }
+
+    /**
+     * Zulrah could not be attacked in about half of her forms. Wherever Zulrah surfaces, darts (5
+     * tiles, as the blowpipe) reach her from the island; the east, west and south spots stood six tiles south of OSRS's
+     * and darts reached the south one from nowhere.
+     */
+    @Test fun dartsReachZulrahFromTheIslandAtEverySpot() {
+        for (r in listOf(7720, 7721)) core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(r))
+        val island = (1940..1956).flatMap { x -> (2618..2632).map { y -> core.game.world.map.Location.create(x, y, 0) } }
+            .filter { core.game.world.map.RegionManager.isTeleportPermitted(it) }
+        TestUtils.getMockPlayer("zulrah-darts").use { p ->
+            p.equipment.replace(Item(org.rs09.consts.Items.DRAGON_DARTP_PLUS_PLUS_11234, 100), core.api.EquipmentSlot.WEAPON.ordinal)
+            val from = Spot.values().associateWith { spot ->
+                val z = core.game.node.entity.npc.NPC.create(Form.GREEN.npc, core.game.world.map.Location.create(Zulrah.MIDDLE.x + spot.dx, Zulrah.MIDDLE.y + spot.dy, 0))
+                z.init()
+                try {
+                    island.count { t -> p.location = t; p.getSwingHandler(true).canSwing(p, z) != core.game.node.entity.combat.InteractionType.NO_INTERACT }
+                } finally { z.clear() }
+            }
+            Assertions.assertTrue(from.values.all { it >= 6 }, "island tiles (of ${island.size}) darts reach Zulrah from, by spot: $from")
+        }
+    }
+
+    @Test fun zulAndraIsOsrssVillageSouthOfPortTyras() {
+        for (r in listOf(8751, 8495, 8496)) core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(r))
+        Assertions.assertEquals(ZulAndra.BOAT, core.game.world.map.RegionManager.getObject(2214, 3056, 0, ZulAndra.BOAT)?.id, "the sacrificial boat at the pier's end")
+        Assertions.assertEquals(ZulAndra.CHEST, core.game.world.map.RegionManager.getObject(2196, 3051, 0, ZulAndra.CHEST)?.id, "the deposit chest")
+        Assertions.assertTrue(core.game.world.map.RegionManager.isTeleportPermitted(ZulAndra.SHORE), "the teleport's tile")
+        for ((x, y) in listOf(2150 to 3050, 2200 to 3040)) Assertions.assertFalse(core.game.world.map.RegionManager.isTeleportPermitted(core.game.world.map.Location.create(x, y, 0)),
+            "the water round the village at $x,$y (OSRS's map leaves it unblocked)")
+        val spawns = core.game.system.config.NPCSpawner.spawns().filter { it.id == ZulAndra.PRIESTESS || it.id == ZulAndra.HIGH_PRIESTESS }
+        Assertions.assertEquals(mapOf(ZulAndra.PRIESTESS to core.game.world.map.Location.create(2212, 3057, 0), ZulAndra.HIGH_PRIESTESS to core.game.world.map.Location.create(2192, 3055, 0)),
+            spawns.associate { it.id to it.location }, "OSRS's spawn tiles, once each")
+        // the High Priestess sits on a blocked tile, as in OSRS: each is talked to from a tile beside her
+        for (s in spawns) Assertions.assertTrue((-1..1).any { dx -> (-1..1).any { dy -> core.game.world.map.RegionManager.isTeleportPermitted(s.location.transform(dx, dy, 0)) } },
+            "nowhere to stand beside ${s.id} at ${s.location}")
+        for ((x, y) in listOf(2151 to 3115, 2158 to 3122)) Assertions.assertNull(
+            listOf(ZulAndra.BOAT, ZulAndra.CHEST).firstNotNullOfOrNull { core.game.world.map.RegionManager.getObject(x, y, 0, it) }, "the old shore's stand-in at $x,$y")
+    }
+
+    @Test fun theBoatRowsFromTheVillageToTheShrineAndADeathThereWakesInTheVillage() {
+        TestUtils.getMockPlayer("zulrah-boat").use { p ->
+            p.location = ZulAndra.SHORE
+            core.api.setAttribute(p, Zulrah.OFFERED, true)
+            ZulAndra.board(p)
+            val fight = Zulrah.fight(p)
+            Assertions.assertNotNull(fight)
+            Assertions.assertEquals(fight!!.local(Zulrah.ARRIVE), p.properties.teleportLocation, "rowed to the U's base in their own shrine")
+            Zulrah.died(p)
+            Assertions.assertNull(Zulrah.fight(p))
+            Assertions.assertEquals(ZulAndra.SHORE, p.properties.teleportLocation, "back in the village")
+        }
+    }
+
+    @Test fun regicidesPoisonedLakeIsStill530s() {
+        core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(9008))
+        val tar = (2262..2264).mapNotNull { core.game.world.map.RegionManager.getObject(it, 3127, 0) }
+        Assertions.assertTrue(tar.any { it.definition.name.equals("Tar", true) }, "the coal tar on the lake's north shore: $tar")
+    }
+
+    /** The vertex labels model [id] has (the RT4 client's RawModel: the new format, ending ff ff, or the old). */
+    internal fun labels(id: Int): Set<Int> {
+        val b = core.cache.Cache.getIndexes()[7].getFileData(id, 0)
+        fun u8(i: Int) = b[i].toInt() and 0xff
+        val new = u8(b.size - 2) == 0xff && u8(b.size - 1) == 0xff
+        val f = b.size - if (new) 23 else 18
+        val vertices = (u8(f) shl 8) or u8(f + 1)
+        val faces = (u8(f + 2) shl 8) or u8(f + 3)
+        if (u8(f + if (new) 10 else 9) != 1) return emptySet()
+        // the sections before the vertex labels: (texture types and) vertex flags, render types, face index types, priorities, face labels
+        val sections = if (new) listOf(u8(f + 4) + vertices to true, faces to (u8(f + 5) == 1), faces to true, faces to (u8(f + 6) == 255), faces to (u8(f + 8) == 1))
+            else listOf(vertices + faces to true, faces to (u8(f + 6) == 255), faces to (u8(f + 8) == 1), faces to (u8(f + 5) == 1))
+        val at = sections.sumOf { (n, present) -> if (present) n else 0 }
+        return (at until at + vertices).map(::u8).toSet()
+    }
+
+    /**
+     * The vertex labels seq [id] moves: each frame's transforms (but an origin, type 0) as its framebase's bones. Null
+     * when the cache lacks the seq, a frame of it or its framebase, as the client then draws the model still.
+     */
+    internal fun moves(id: Int): Set<Int>? {
+        val idx = core.cache.Cache.getIndexes()
+        val seq = java.nio.ByteBuffer.wrap(idx[20].getFileData(id ushr 7, id and 0x7f) ?: return null)
+        // SeqType's opcodes that may come before the frames (1): replay offset (2), interleave (3), stretch (4), priorities and replay counts (5, 8-11)
+        while (true) when (val op = seq.get().toInt()) { 1 -> break; 2 -> seq.short; 3 -> repeat(seq.get().toInt() and 0xff) { seq.get() }; 4 -> Unit; 5, 8, 9, 10, 11 -> seq.get(); else -> Assertions.fail<Unit>("seq $id: opcode $op before its frames") }
+        val n = seq.short.toInt() and 0xffff
+        repeat(n) { seq.short }
+        val files = List(n) { seq.short.toInt() and 0xffff }
+        val moved = HashSet<Int>()
+        for (file in files) {
+            val frame = idx[0].getFileData(seq.short.toInt() and 0xffff, file) ?: return null
+            val base = idx[1].getFileData(((frame[0].toInt() and 0xff) shl 8) or (frame[1].toInt() and 0xff), 0) ?: return null
+            val count = base[0].toInt() and 0xff
+            // 530's framebase: count, types, shadow flags, part masks (2 bytes each), bone counts, bones
+            var at = 1 + 5 * count
+            val bones = List(count) { t -> base[1 + 4 * count + t].toInt() and 0xff }.map { c -> (at until at + c).map { base[it].toInt() and 0xff }.also { at += c } }
+            for (t in 0 until (frame[2].toInt() and 0xff)) if (frame[3 + t].toInt() != 0 && base[1 + t].toInt() != 0) moved += bones[t]
+        }
+        return moved
+    }
+
+    @Test fun zulAndrasFiresSmokeAndPriestessesAnimate() {
+        val placed = listOf(8751, 8495).flatMap { r ->
+            val region = core.game.world.map.RegionManager.forId(r)
+            core.game.world.map.Region.load(region)
+            region.chunks.flatMap { it.flatMap { it.toList() } }.flatMap { c -> (0..7).flatMap { x -> (0..7).flatMap { y -> c.getObjects(x, y).filterNotNull() } } }
+        }
+        for (name in listOf("Fire", "Torch")) {
+            val those = placed.filter { it.definition.name == name }
+            Assertions.assertTrue(those.isNotEmpty() && those.all { it.definition.animationId != -1 }, "every $name animates: ${those.map { "${it.location} ${it.definition.animationId}" }}")
+        }
+        // every OSRS loc the map ports animate (OsrsMap.kt's 46000-46599), the unnamed the server never places among
+        // them (the swamp's bubbles, the water's ripples): OSRS's 26, each seq in the cache whole and moving its models
+        val animated = (46000..46599).map(core.cache.def.impl.SceneryDefinition::forId).filter { it.animationId != -1 }
+        Assertions.assertEquals(26, animated.size, "animated ports: ${animated.map { "${it.id} ${it.name} ${it.animationId}" }}")
+        for (def in animated) {
+            val moved = moves(def.animationId)
+            Assertions.assertNotNull(moved, "loc ${def.id}'s seq ${def.animationId} with its frames and framebase")
+            // a model with no labels at all (the shrine's torch, OSRS's model 5013) is as still in OSRS
+            val models = def.modelIds.map(::labels)
+            Assertions.assertTrue(models.all { it.isEmpty() } || models.any { it.any { l -> l in moved!! } }, "loc ${def.id}'s seq ${def.animationId} moves none of its models' labels")
+        }
+        // the priestesses stand and walk by their render animation, which moves their OSRS models
+        for (npc in listOf(ZulAndra.PRIESTESS, ZulAndra.HIGH_PRIESTESS)) {
+            val def = core.cache.def.impl.NPCDefinition.forId(npc)
+            val bas = java.nio.ByteBuffer.wrap(core.cache.Cache.getIndexes()[2].getFileData(32, def.renderAnimationId))
+            Assertions.assertEquals(1, bas.get().toInt(), "render animation ${def.renderAnimationId} opens with stand and walk")
+            val model = def.anIntArray868.flatMap(::labels).toSet()
+            for (seq in List(2) { bas.short.toInt() and 0xffff }) {
+                val moved = moves(seq)
+                Assertions.assertTrue(moved != null && moved.any { it in model }, "npc $npc's seq $seq moves none of its labels")
+            }
+        }
+    }
+}

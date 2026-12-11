@@ -1,0 +1,53 @@
+# The wiki's inner loops (from the repository root: `just wiki <recipe>`). The served wiki is a service of the
+# stack (`just up services`), built from the commit that runs.
+set positional-arguments
+set no-exit-message
+java_home := env("ACADEMY_JAVA_HOME", "/Library/Java/JavaVirtualMachines/openjdk-11.jdk/Contents/Home")
+
+[private]
+default:
+    @echo "The wiki (wiki/): the 2009 wiki, this world's pages and the quest quick guides; the served one is a service of the"
+    @echo "stack (just up services). From the repository root: just wiki <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the wiki's tests
+test:
+    uv run -q pytest -q tests
+
+# the whole wiki built locally into out/wiki.db (about ten minutes)
+build:
+    uv run -q site/build.py --facts knowledge/out/knowledge.json --out out/wiki.db
+
+# the local build on http://localhost:7810
+serve:
+    uv run -q site/serve.py --host 127.0.0.1
+
+# every guide against the format, and with --facts the knowledge store: `just wiki check --facts knowledge/out/knowledge.json`
+check *args:
+    uv run -q tools/guidecheck.py "$@"
+
+# the score on tools/score-questions.jsonl as the residents' wiki tool asks: `just wiki eval --url http://127.0.0.1:7810 -v`
+eval *args:
+    uv run -q tools/score.py "$@"
+
+# the knowledge store (knowledge/out): facts dumped from the compiled engine, prose from the 2009 wiki snapshot
+knowledge snapshot="data/snapshot-2009-02-01.jsonl.gz":
+    @[ -f "{{snapshot}}" ] || { echo "usage: just wiki knowledge [snapshot]   (no file {{snapshot}}; the default is data/snapshot-2009-02-01.jsonl.gz)"; exit 2; }
+    mkdir -p ../server/target/knowledge
+    # with that JDK 11 here, else in a Maven container (deploy/ship/local-mvn.sh: the checkout is /app there)
+    if [ -d "{{java_home}}" ]; then cd ../server && JAVA_HOME={{java_home}} sh mvnw -q -B test-compile surefire:test -Dtest=KnowledgeDumpTest -DforkCount=1 -Dknowledge.out=$PWD/target/knowledge/dump.json; \
+      else ../deploy/ship/local-mvn.sh test-compile surefire:test -Dtest=KnowledgeDumpTest -DforkCount=1 -Dknowledge.out=/app/server/target/knowledge/dump.json; fi \
+      > ../server/target/knowledge/dump.log 2>&1 || (tail -40 ../server/target/knowledge/dump.log; exit 1)
+    python3 knowledge/build.py ../server/target/knowledge/dump.json knowledge/out --wiki {{snapshot}}
+    python3 knowledge/check.py knowledge/out/knowledge.json
+
+# walking distances for the training guides (knowledge/walks.json, committed); slow; rerun when the map changes
+knowledge-walks:
+    just knowledge
+    just _walks
+    just _walks
+
+_walks:
+    cd ../server && JAVA_HOME={{java_home}} sh mvnw -q -B test-compile surefire:test -Dtest=KnowledgeWalkTest -DforkCount=1 -Dknowledge.sites=$PWD/../wiki/knowledge/out/sites.json -Dknowledge.walks=$PWD/../wiki/knowledge/walks.json > target/knowledge/walks.log 2>&1 || (tail -40 target/knowledge/walks.log; exit 1)
+    grep "walks:" ../server/target/knowledge/walks.log
+    python3 knowledge/build.py ../server/target/knowledge/dump.json knowledge/out --wiki data/snapshot-2009-02-01.jsonl.gz > /dev/null

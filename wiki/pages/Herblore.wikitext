@@ -1,0 +1,366 @@
+{{Academy note|This world adds December 2009's [[extreme potions]] (88 to 92) and [[super prayer]] (94), OSRS's [[overload]] (96, mixed from the five combat potions) and OSRS's anti-venom (87) and anti-venom+ (94), from [[Zulrah]]'s scales, and September 2011's [[fellstalk]] (91) and [[prayer renewal]] (94). It also adds November 2011's [[Polypore Dungeon]]: its [[neem oil]], sprinkled on the dungeon's creatures, pays Herblore experience (below). The 2009 article follows, with them added to its potion and secondary-ingredient tables; for this world's rates see [[Herblore training]].}}
+{{redirect3|Potions|For the item that players can obtain from the apothecary in Varrock, see [[Potion]]}}
+
+{{topright|[[Image:Herblore.gif|Herblaw]]}}
+
+[[Image:Herblore detail.png|left|A detailed Herblore logo]]
+
+[[Image:Runescape skills herblore.gif|right|frame|A player mixes a potion using the Herblore skill.]]
+
+'''Herblore''' ('''Herblaw''' on ''[[RuneScape Classic]]'') is a [[Pay-to-play|members-only]] skill that allows players to make their potions.  Before players are able to begin using it, they must first complete the [[Druidic Ritual]] quest.  This gives enough Herblore [[experience]] to raise the skill to level 3, which is the first level at which players can make potions.
+
+Previously, players who had not done the quest could drink a [[Greenman's ale(m)|mature greenman's ale]] to raise their Herblore level and make potions, but an update has now prevented this.  However, these players may utilise the [[Assist system]] to borrow someone else's Herblore level and make potions, though they will not receive the experience for doing so.
+
+In the storyline of the game, Herblore appears to have been established by [[Baby Sarah|Sarah]] in Past A, as revealed after finishing the [[Meeting History]] quest and then talking to her.
+
+Although it is easy to get Herblore to [[Level 99 skills|level 99]], it is one of the most expensive skills in the game. {{Skill minimum rank|Herblore}}
+
+==Herbalists==
+
+Herbalists' locations are identified by the green herb [[icon]] ([[Image:Herbalist icon.png]]) on the [[world map]] and [[minimap]].
+
+* [[Jatix]] in [[Taverley]] owns [[Jatix's Herblore Shop]]
+* [[Frincos]] in [[Entrana]] owns [[Frincos's Fabulous Herb Store]]
+* The [[Ogre merchant]] in [[Gu'Tanoth]] owns [[Grud's Herblore Stall]]
+* [[Zahur]] in [[Nardah]] only cleans grimy herbs
+
+The shops sell [[vial]]s, [[pestle and mortar]]s and [[Eye of newt|eyes of newts]].
+
+==Potions==
+:''See the [[Calculators/Potions|Potion calculator]] for coins-per-experience-point analysis of potions using live data from the [[Grand Exchange Market Watch]].''
+
+:Note: Strength potion is the only potion available to non-members.
+
+{{clear}}
+
+[[Image:Potions.png|frame|right|A variety of potions.]]
+
+The potion-making process in Herblore takes two steps, each combining separate items. The first step involves adding a primary ingredient (usually a [[herb]]) to a [[vial of water]] (or a vial of [[coconut milk]] for some high-level potions), to produce an [[unfinished potion]].  This does not grant any Herblore experience.
+
+The second step involves adding a secondary ingredient (see below) to make a complete potion that the player can drink or sell (with the exception of a few potions made as part of a quest).  This is the main method of gaining Herblore experience.  Both steps can be done in batches, which is when the player's [[inventory]] contains several of the required items, and the player can choose to "make all" or "make x", etc.
+
+The choice of herb and secondary ingredient dictate which potion is made.  Each potion has a minimum Herblore level that players need before they can make the potion, unless they are being assisted by another player.
+
+{| class="wikitable"
+|-FF
+!Potion||Image||Lvl||Exp.||Effect||Primary Ingredient||Secondary Ingredient||Notes
+|- valign="top"
+|[[Attack potion]]||[[Image:Attack_potion_3.png|Attack potion(3)]]||3||25||Temporarily raises [[Attack]] level by 10% + 3.||[[Image:Clean guam.png]]<br/>[[Guam]]||[[Image:Eye of newt.png|Eye of Newt]]<br/>[[Eye of newt]]||
+|-valign="top"
+|[[Antipoison]]||[[Image:Antipoison_3.png|Antipoison(3)]]||5||37.5||Cures poison and provides immunity for 3 minutes.||[[Image:Clean_marrentill.png]]<br/>[[Marrentill]]||[[Image:Groundunicornhorn.PNG]]<br/>[[Unicorn horn dust]]||
+|-valign="top"
+|[[Relicym's balm]]||[[Image:Relicyms_balm_3.png|Relicym's balm(3)]]||8||40||Cures disease and provides immunity for a short time||[[Image:Clean Rogue's purse.png]]<br/>[[Rogue's purse]]||[[Image:Clean snake weed.png]]<br/>[[Snake weed]]||Must have at least started [[Zogre Flesh Eaters]]
+|-valign="top"
+|[[Strength potion]]||[[Image:Strength potion.PNG]]||12||50||Temporarily raises [[Strength]] level by 10% + 3.||[[Image:Clean tarromin.png]]<br/>[[Tarromin]]||[[Image:Limpwurt root.PNG]]<br/>[[Limpwurt root]]||This is the only potion available to non-members
+|-valign="top"
+|[[Serum 207]]||[[Image:Serum 207 3.png]]||15||50||Temporarily cures [[Afflicted]] NPCs in [[Mort'ton]]||[[Image:Clean tarromin.png]]<br/>[[Tarromin]]||[[Image:Ashes.PNG]]<br/>[[Ashes]]||Learned and required in [[Shades of Mort'ton]]
+|-valign="top"
+|[[Guthix rest|Guthix rest tea]]||[[Image:Guthixrest.PNG]]||18||59.5||Cures poison, restores some run energy and boosts max hitpoints by 5 if at full health||colspan=2|[[Image:Clean guam.png]][[Image:Clean guam.png]][[Image:Clean harralander.png]][[Image:Clean_marrentill.png]]<br/>2 [[Guam leaf|Guam leaves]], a [[Harralander]], and a [[Marrentill]]||[[Image:Cup of hot water.png|left]][[One Small Favour]] quest; use cup of tea with heated water instead of vial
+|-valign="top"
+|[[Guam tar]]||[[Image:Guam tar.PNG]]||19||30||Ammunition and bait for [[Swamp lizard]]||[[Image:Clean guam.png]]<br/>[[Guam]]||[[Image:Swamp tar.gif]]<br/>15 [[Swamp tar]]||
+|-valign="top"
+|[[Stat restore potion]]||[[Image:Stat restore potion.PNG]]||22||62.5||Restores combat-related stats back to normal by 30% of level plus 10.||[[Image:Clean harralander.png]]<br/>[[Harralander]]||[[Image:Spideregg.gif]]<br/>[[Red spider's eggs]]||Does not restore Hitpoints, Prayer or Summoning points.
+|-valign="top"
+|[[Guthix balance potion ]]||[[Image:Guthix balance potion.png]]||22||62.5||Used against [[Vampire Juvinates]] and [[Vampire Juveniles]], particularly in the [[Temple Trekking]] minigame||[[Image:Clean harralander.png]]<br/>[[Harralander]]||[[Image:Spideregg.gif]][[Image:Garlic.png]][[Image:Silver dust.png]]<br/>[[Red spider's eggs]], [[garlic]], [[silver dust]]||
+|-valign="top"
+|[[Blamish oil ]]||[[Image:Blamish oil.PNG]]||25||80||Used to make [[oily fishing rod]]s during the [[Heroes Quest]]||[[Image:Clean harralander.png]][[Harralander]]||[[Image:Blamish snail slime.png]]<br/>[[Blamish snail slime]]||
+|-valign="top"
+|[[Energy potion]]||[[Image:Energy potion.PNG]]||26||67.5||Restores 10% run [[energy]]||[[Image:Clean harralander.png]][[Harralander]]||[[Image:Chocolate dust.gif]]<br/>[[Chocolate dust]]||
+|-valign="top"
+||[[Defence potion]]||[[Image:Defense potion.PNG]]||30||75||Temporarily raises [[Defence]] level by 10% plus 3.||[[Image:Clean ranarr.png]]<br/>[[Ranarr weed]]||[[Image:Whiteberries.gif]]<br/>[[White berries]]||Generally not made - prayer potions are an effective defence against most attacks and far more widely used.
+|-valign="top"
+|[[Marrentill tar]]||[[Image:Marrentill_tar.png]]||31||42.5||Ammo for [[Orange salamander]]||[[Image:Clean_marrentill.png]]<br/>[[Marrentill]]||[[Image:Swamp tar.gif]]<br/>15 [[Swamp tar]]||
+|-valign="top"
+|[[Super Fishing Explosive]]||[[Image:Super Fishing Explosive.PNG]]||31||55||Can be used as a [[Fishing Explosive]]||[[Image:Clean guam.png]]<br/>[[Guam]]||[[image:rubium.png]]<br/>[[Rubium]]||[[Super Fishing Explosive]]s can only be made after [[Kennith's concerns]]. - [[Rubium]] is Non-Tradable.
+|-valign="top"
+|[[Agility potion]]||[[Image:Agility pot.PNG]]||34||80||+3 [[Agility]]||[[Image:Clean toadflax.png]]<br/>[[Toadflax]]||[[Image:Toad legs.gif]]<br/>[[Toad's legs]]||Toadflax can only be obtained from the [[Brimhaven]] agility mini-game, [[Pest Control]], as a rare drop from the [[tree spirit]] random event, or as a reward from the [[Temple Trekking]] mini-game or [[Prison Pete]] random event. It can also be grown using the [[Farming]] skill.
+|-valign="top"
+|[[Combat potion]]||[[Image:Combat potion.PNG]]||36||84||Effect of both [[Attack potion]] and [[Strength potion]]||[[Image:Clean harralander.png]][[Harralander]]||[[Image:Goat horn dust.png]]<br/>[[Goat horn dust]]||
+|-valign="top"
+|[[Prayer potion]]||[[Image:Prayer potion.PNG]]||38||87.5||Restores 25% of your total [[Prayer]] points plus 7.||[[Image:Clean ranarr.png]]<br/>[[Ranarr weed]]||[[Image:Snape grass1.PNG]]<br/>[[Snape grass]]||Effect increased by [[holy wrench]]. A lifeline when fighting TzTok-Jad.
+|-valign="top"
+|[[Tarromin tar]]||[[Image:Tarromin tar.PNG]]||39||55||Ammo for [[Red salamander]]||[[Image:Clean tarromin.png]]<br/>[[Tarromin]]||[[Image:Swamp tar.gif]]<br/>15 [[Swamp tar]]||
+|-valign="top"
+|[[Summoning potion]]||[[Image:Summoning potion.gif]]||40||92||Restores 25% of your total [[Summoning]] points plus 7.||[[Image:Clean spirit weed.png]]<br/>[[Spirit weed]]||[[Image:Cockatrice_egg.gif]]<br/>[[Cockatrice egg]]||
+|-valign="top"
+|[[Harralander tar]]||[[Image:Harralander tar.PNG]]||44||72.5||Ammo for [[Black salamander]]||[[Image:Clean harralander.png]][[Harralander]]||[[Image:Swamp tar.gif]]<br/>15 [[Swamp tar]]||
+|-valign="top"
+|[[Super attack potion]]||[[Image:Super attack potion.PNG]]||45||100||Temporarily increases Attack level by 15% plus 5.||[[Image:Clean irit.png]]<br/>[[Irit leaf]]||[[Image:eye of newt.png|Eye of Newt]]<br/>[[Eye of newt]]||
+|-valign="top"
+|[[Super anti-poison potion]]||[[Image:Super antipoison-potion.PNG]]||48||106.3||Cures poison and provides immunity for 6 minutes.||[[Image:Clean irit.png]]<br/>[[Irit leaf]]||[[Image:Groundunicornhorn.PNG]]<br/>[[Unicorn horn dust]]||
+|-valign="top"
+|[[Fishing potion]]||[[Image:Fishing potion.PNG]]||50||112.5||+3 [[Fishing]]||[[Image:Clean avantoe.png]]<br/>[[Avantoe]]||[[Image:Snape grass1.PNG]]<br/>[[Snape grass]]||Can be used to get into the [[Fishing Guild]] if you are a few levels short.
+|-valign="top"
+|[[Super energy potion]]||[[Image:Super energy pot.PNG]]||52||117.5||Restores 20% run energy||[[Image:Clean avantoe.png]]<br/>[[Avantoe]]||[[Image:Fungi.gif]]<br/>[[Mort myre fungi]]||
+|-valign="top"
+|[[Shrink-me-quick]]||[[Image:Shrink-me-quick.png]]||52||6||Reduce player size during [[Grim Tales]] Quest||[[Image:Clean tarromin.png]]<br/>[[Tarromin]]||[[Image:Ogleroot.PNG]]<br/>[[Shrunk Ogleroot]]||
+|-valign="top"
+|[[Hunting potion]]||[[Image:Hunterpotion.PNG]]||53||120||Boosts [[Hunter]] by 3 based on level.||[[Image:Clean avantoe.png]]<br/>[[Avantoe]]||[[Image:Kebbit teeth dust.PNG]]<br/>[[Kebbit teeth dust]]||[[Kebbit teeth]] are found from deadfalling Sabre-Toothed Kebbits.
+|-valign="top"
+|[[Super strength potion]]||[[Image:Super strength potion.PNG]]||55||125||Temporarily increases Strength level by 15% plus 5.||[[Image:Clean kwuarm.png]]<br/>[[Kwuarm]]||[[Image:Limpwurt root.PNG]]<br/>[[Limpwurt root]]||
+|-valign="top"
+|[[Magic essence potion]]||[[Image:Magic essence potion.PNG]]||57||130||+3 [[Magic]]||[[Image:Starflower.png]]<br/>[[Starflower]]||[[Image:Gorak claw powder.png]]<br>[[Crushed gorak claw]]||Made during [[A Fairy Tale Part II]] quest. Components are only available via the [[Fairy rings]]. The potion and the components are not tradable.
+|-valign="top"
+|[[Weapon poison]]||[[Image:Weapon poison.PNG]]||60||137.5||For use on arrows, daggers, spears, javelins, darts, and knives||[[Image:Clean kwuarm.png]]<br/>[[Kwuarm]]||[[Image:Blue dragon scale.png]]<br/>[[Blue dragon scale]]||
+|-valign="top"
+|[[Super restore potion]]||[[Image:Super restore potion.PNG]]||63||142.5||Restores all stats except [[hitpoints]], including prayer points by 25% plus 8.||[[Image:Clean snapdragon.png]][[Snapdragon]]||[[Image:Spideregg.gif]]<br/>[[Red spider's eggs]]||You can only obtain Snapdragon from the [[Brimhaven]] agility mini-game, or grown using the [[Farming]] skill, or as a rare drop from the [[Tree spirit]] [[random event]], or the [[minigame]] [[Pest control]].
+|-valign="top"
+|[[Sanfew serum]]||[[Image:Sanfew serum.png]]||65||160||Sanfew Serum combines the properties of super restore, cure poison and cure disease potions all in one||[[Image:Clean snapdragon.png]][[Snapdragon]]||[[Image:Spideregg.gif]][[Image:Groundunicornhorn.PNG]][[Image:Snake weed.png]][[Image:Nailbeastnails.gif]]<br/>[[Red spider's eggs]], [[Unicorn horn dust]], [[Snake weed]] and [[Nail Beast Nails]]||See Super restore potion. Nail Beast Nails are from Mini Game Temple Trekking.  Partial experience is given for each addition of one of the secondary ingredients in this potion.
+|-valign="top"
+|[[Super defence potion]]||[[Image:Super defense potion.PNG]]||66||150||Temporarily increases defence level by 15% plus 5.||[[Image:Clean cadantine.png]][[Cadantine]]||[[Image:Whiteberries.gif]]<br/>[[White berries]]||
+|-valign="top"
+|[[Extra strong anti-poison potion]]||[[Image:Extra-strong antipoison.PNG]]||68||155||Cures and gives immunity to poison for 9 minutes.||[[Image:Clean toadflax.png]]<br/>[[Toadflax]]||[[Image:Roots yew.png]]<br/>[[Yew root]]s||[[Image:Coconut_milk.png|left]]Requires [[coconut milk]] in place of water.
+|-valign="top"
+|Anti-venom||||87||120||Cures venom and poison, and keeps venom off for a while.||[[Antidote++]]||5 [[Zulrah's scales]] a dose||From [[Zulrah]].
+|-valign="top"
+|[[Extreme potions|Extreme attack]]||||88||220||Attack +5 + 22%||[[Super attack]]||[[Avantoe]]||Can't be traded.
+|-valign="top"
+|[[Extreme potions|Extreme strength]]||||89||230||Strength +5 + 22%||[[Super strength]]||[[Dwarf weed]]||Can't be traded.
+|-valign="top"
+|[[Extreme potions|Extreme defence]]||||90||240||Defence +5 + 22%||[[Super defence]]||[[Lantadyme]]||Can't be traded.
+|-valign="top"
+|[[Extreme potions|Extreme magic]]||||91||250||Magic +7||[[Magic potion]]||[[Ground mud runes]]||Can't be traded.
+|-valign="top"
+|[[Extreme potions|Extreme ranging]]||||92||260||Ranged +4 + level / 5.2||[[Ranging potion]]||5 [[grenwall spikes]]||Can't be traded.
+|-valign="top"
+|[[Prayer renewal]]||||94||190||Restores (Prayer level × 4 + 120) / 10 prayer points over five minutes.||[[Fellstalk]] potion (unf)||[[Morchella mushroom]]||
+|-
+|[[Super prayer]]||||94||270||Restores 7 + 34.5% of your Prayer level in prayer points.||[[Prayer potion]]||[[Bonemeal]] of wyvern bones||Can't be traded.
+|-valign="top"
+|Anti-venom+||||94||125||Cures venom and poison, and keeps venom off for longer.||Anti-venom||[[Torstol]]||
+|-valign="top"
+|[[Overload]]||||96||450||Attack, Strength, Defence, Ranged and Magic each 5 + 15%, kept up for 5 minutes, at a cost of 50 hitpoints.||[[Torstol potion (unf)]]||[[Super attack]], [[super strength]], [[super defence]], [[ranging potion]] and [[magic potion]], all of one dose||
+|-valign="top"
+|[[Anti-fire potion]]||[[Image:Dragonbreath potion.PNG]]||69||157.5||Provides some resistance to dragons breath.||[[Image:Clean lantadyme.png]][[Lantadyme]]||[[Image:Blue dragon scale.png]]<br/>[[Blue dragon scale]]||Can be used with an antidragon fire shield to completely prevent dragonfire damage. Each dose lasts about 6 minutes.
+|-valign="top"
+|[[Ranging potion]]||[[Image:Range potion.PNG]]||72||162.5||Temporarily increases [[Ranged]] level by +10% plus 4.||[[Image:Clean dwarfweed.png]]<br/>[[Dwarf weed]]||[[Image:Wine of zamorak.png]]<br/>[[Wine of zamorak]]||
+|-valign="top"
+|[[Extra strong weapon poison ]]||[[Image:Extra strong weapon poison.PNG]]||73|||165||For use on arrows, daggers, javelins, spears, darts and knives||[[Image:Cactus_spine.PNG]]<br/>[[Cactus spine]]||[[Image:Spideregg.gif]]<br/>[[Red spider eggs]]||[[Image:Coconut_milk.png|left]]Requires [[coconut milk]] in place of water
+|-valign="top"
+|[[Magic potion]]||[[Image:Magic potion.PNG]]||76||172.5||+4 [[Magic]]||[[Image:Clean lantadyme.png]][[Lantadyme]]||[[Image:Potato Cactus.gif]]<br/>[[Potato cactus]]||
+|-valign="top"
+|[[Zamorak brew]]||[[Image:Zamorak potion.PNG]]||78||175||Boosts [[Strength]] by 12% plus 2, [[Attack]] by 20% plus 2, but lowers [[Defence]] and [[Hitpoints]] by 10% plus 2.||[[Image:Clean torstol.png]]<br/>[[Torstol]]||[[Image:Jberry.png]]<br/>[[Jangerberries]]||Torstol can only be obtained from the Yanille [[Agility dungeon]] herb chest, or grown using the [[Farming]] skill
+|-valign="top"
+|[[Super strong anti-poison potion]]||[[Image:Superstrong antipoison.PNG]]||79||177.5||Cures poison and provides immunity for a long time||[[Image:Clean irit.png]]<br/>[[Irit leaf]]||[[Image:Magic roots.png]]<br/>[[Magic root]]s||[[Image:Coconut_milk.png|left]]Requires [[coconut milk]] in place of water.
+|-valign="top"
+|[[Saradomin brew]]||[[Image:Saradomin brew.PNG]]||81||180||Boosts [[Defence]] and [[Hitpoints]] but lowers [[Attack]] and [[Strength]]||[[Image:Clean toadflax.png]]<br/>[[Toadflax]]||[[Image:Crushed nest.gif]]<br/>[[Crushed nest|Crushed bird nest]]||See above for [[Toadflax]] locations. This is the potion you should bring about 6-7 of for god wars, and after drinking 3 doses you should take a super stat restore potion as well. Refer to God Wars for more information.
+|-valign="top"
+|[[Super strong weapon poison ]]||[[Image:Superstrong weapon poison.PNG]]||82||190||For use on arrows, daggers, spears, darts and knives||[[Image:Nightshade.PNG]]<br/>[[Nightshade]]||[[Image:Poisonivyberries.gif]]<br/>[[Poison ivy berries]]||[[Image:Coconut_milk.png|left]]Requires [[coconut milk]] in place of water.
+|-
+|}
+*Serum 207, Guam Tar, Weapon poison, and Guthix balance potion (unlike its Saradomin and zamorak brew counterparts) cannot be consumed, and are to be used for special purposes.
+
+===Barbarian potions===
+
+:''See the [[Calculators/Barbarian mixes|barbarian mix calculator]] for coins-per-experience-point analysis of barbarian mixes using live data from the [[Grand Exchange Market Watch]].''
+
+[[Image:Attack mix detail.png|left|Attack mix]]In order to be able to make Barbarian mixes, you will need to talk to [[Otto Godblessed]], located at [[Otto's Grotto]] (West of [[Baxtorian Falls]]). He will teach you basic [[Barbarian Training|Barbarian Skills]] needed to get the second ingredient for these mixes. You will also then be able to turn 4 dose potions into two 2-dose potion, by using any 4-dose potion on an empty vial.
+
+To make the enhanced potions, you will need:
+
+*2-dose potion (or a 4-dose and an empty vial)
+*[[Roe]] (for [[Attack mix]], [[Anti-poison mix]], [[Relicym's balm mix]], [[Strength mix]] and [[Restore mix]])
+*[[Caviar]] (for all other mixes).
+
+Note: All mixes that can be made from roe heal 3 hitpoints per dose. All mixes that require caviar heal 6 hitpoints per dose. '''Warning! Using caviar on potions that require roe does not make the potion heal 6 hp per dose, the potion wll still heal the usual 3 hp.'''
+
+{| class="wikitable"
+|-
+! Mix
+! Image
+! Level
+! Experience
+! Effect
+|-
+|[[Attack mix]]||[[Image:Attack Mix.PNG]]||4||8||Increases Attack level by 10% + 3
+|-
+|[[Anti-poison mix]]||[[Image:Anti mix.PNG]]||6||12||Cures poison status and gives poison immunity for a short time
+|-
+|[[Relicym's balm mix]]||[[Image:Balm mix.PNG]]||9||14||Cures disease and gives disease immunity for a short time
+|-
+|[[Strength mix]]||[[Image:Str mix1.PNG]]||14||17||Increases Strength level by 10% +3
+|-
+|[[Stat restore mix]]||[[Image:Restore mix.PNG]]||24||21||Restores damaged combat stats by 30% of level + 10 (Attack, Defence, Strength, Magic, and Ranged)
+|-
+|[[Energy mix]]||[[Image:Energy mix.PNG]]||29||23||Restores 10% of run energy
+|-
+|[[Defence mix]]||[[Image:Defence mix.png]]||33||25||Increases Defence level by 10% + 3
+|-
+|[[Agility mix]]||[[Image:Agil mix.PNG]]||37||27||Increases Agility level by 3
+|-
+|[[Combat mix]]||[[Image:Combat mix.png]]||40||28||Increases Attack AND Strength levels by 10% + 3
+|-
+|[[Prayer mix]]||[[Image:Prayer mix.PNG]]||42||29||Restores 25% of Prayer points + 7
+|-
+|[[Super attack mix]]||[[Image:Sup. Att mix.PNG]]||47||33||Increases Attack level by 15% + 5
+|-
+|[[Super anti-poison mix]]||[[Image:Sup. Anti mix.PNG]]||51||35||Cures poison status and gives poison immunity for a longer period of time
+|-
+|[[Fishing mix]]||[[Image:Fish mix.PNG]]||53||38||Increases Fishing level by 3
+|-
+|[[Super energy mix]]||[[Image:Sup. energy mix.PNG]]||56||39||Restores 20% of run energy
+|-
+|[[Hunting mix]]||[[Image:Hunt. mix.PNG]]||58||40||Increases Hunter level by 3
+|-
+|[[Super strength mix]]||[[Image:Sup. Str mix.PNG]]||59||42||Increases Strength level by 15% + 5
+|-
+|[[Magic essence mix]]||[[Image:Magic ess mix.PNG]]||61||43||Increases Magic level by 3
+|-
+|[[Super restore mix]]||[[Image:Sup. Restore mix.PNG]]||67||48||Restores all damaged stats (excluding hit points) by 25% of level + 8
+|-
+|[[Super defence mix]]||[[Image:Sup. def mix.PNG]]||71||50||Increases Defence level by 15% + 5
+|-
+|[[Extra strong anti-poison mix]]||[[Image:Extra anti mix.PNG]]||74||52||Cures poison and gives poison immunity for an even longer period of time
+|-
+|[[Anti fire-breath mix]]||[[Image:Fire breath mix.PNG]]||75||53||Provides 6 minutes of resistance to dragon fire attacks
+|-
+|[[Ranging mix]]||[[Image:Range mix.PNG]]||80||54||Increases Ranged level by 10% + 4
+|-
+|[[Magic mix]]||[[Image:Magic mix.PNG]]||83||57||Increases Magic level by 4
+|-
+|[[Zamorak mix]]||[[Image:Zammy mix.PNG]]||85||58||Increases Strength level by 12% + 3, and Attack level by 20% + 2.    Decreases Defence level by 10% + 2, and Hitpoints level by 10% + 2
+|-
+|}
+*These potions are not consumable, and are used for special purposes.
+
+==Obtaining secondary ingredients==
+When training Herblore it is useful to have ample supplies of secondary ingredients. 
+{|class="wikitable"
+|-
+!Secondary Ingredient||Price *||Collection methods||Potions
+|-
+|[[Eye of newt]]||align="right"|{{GEPriceUpdate|Eye of newt}}||Can be bought in [[Port Sarim]] magic shop or in Herblore stores for 3 coins<br/>Use [[Newtroost]] [[Creature Creation]]||[[Attack potion]], [[Super attack potion]]
+|-
+|[[Unicorn horn]]||align="right"|{{GEPriceUpdate|Unicorn horn}}||Kill [[unicorn]]s or use [[Unicow]] [[Creature Creation]].||[[Anti-poison potion]], [[Super anti-poison potion]]
+|-
+|[[Snake weed]]||align="right"|untradeable||Can be found on [[Karamja]] - requires [[Jungle Potion]].||[[Relicym's balm]]
+|-
+|[[Limpwurt root]]||align="right"|{{GEPriceUpdate|Limpwurt root}}||From [[Farming]] or from [[hill giant]], [[cockatrice]] and [[hobgoblin]] drops||[[Strength potion]], [[Super strength potion]]
+|-
+|[[Swamp tar]]||align="right"|{{GEPriceUpdate|Swamp tar}}||Kill [[Cave Slime]] or collect in [[Lumbridge swamp]]||[[Guam tar]], [[Marrentill tar]], [[Tarromin tar]], [[Harralander tar]]
+|-
+|[[Red spiders' eggs]]||align="right"|{{GEPriceUpdate|Red spiders' eggs}}||Use [[Spidine]] [[Creature Creation]]. 2 respawns in the [[Varrock Sewers]]. The [[Edgeville Dungeon]] has 6 respawns in low level [[Wilderness]]. Also, those with level 10 [[Summoning]] can use the [[Egg Spawn]] scroll using a [[Spirit Spider]].||[[Stat restore potion]], [[Super restore potion]], [[Guthix balance potion]], [[Extra strong weapon poison]]
+|-
+|[[Chocolate dust]]||align="right"|{{GEPriceUpdate|Chocolate dust}}||[[Chocolate bar]]s or [[chocolate dust]] can be bought from [[Culinaromancer's chest]], [[Port Sarim]] food store, or [[Grand Tree]] food supply stores for 20 coins||[[Energy potion]] and a respawn in the [[Cooks Guild]]
+|-
+|[[White berries]]||align="right"|{{GEPriceUpdate|White berries}}||From [[Farming]], respawn at Red dragon isle (in [[wilderness]]) or use [[Elf teleport crystal]] and the respawn in Elven area.||[[Defence potion]], [[Super defence potion]] 
+|-
+|[[Rubium]]||align="right"|untradeable||From [[Mining]], Mined under [[Witchaven]], [[Kennith's Concerns]] is required.||[[Super Fishing Explosive]] 
+|-
+|[[Toad's legs]]||align="right"|{{GEPriceUpdate|Toad's legs}}||Respawns west of the [[Grand Tree]] and southeast of [[Taverley]]||[[Agility potion]]
+|-
+|[[Snape grass]]||align="right"|{{GEPriceUpdate|Snape grass}}||Respawns on [[Waterbirth Island]] and on peninsula west of [[Crafting Guild]]||[[Prayer potion]], [[Fishing potion]]
+|-
+|[[Mort Myre fungi]]||align="right"|{{GEPriceUpdate|Mort myre fungus}}||Cast bloom with silver sickle on logs in [[Mort Myre Swamp]] in [[Morytania]]||[[Super energy potion]]
+|-
+|[[Crushed gorak claw]]||align="right"|untradeable||Kill [[Gorak]]s||[[Magic essence potion]]
+|-
+|[[Dragon scale dust]]||align="right"|{{GEPriceUpdate|Dragon scale dust}}||[[Taverley Dungeon]] [[Blue Dragon]] area.||[[Anti-fire potion]] [[Weapon poison]]
+|-
+|[[Yew roots]]||align="right"|{{GEPriceUpdate|Yew roots}}||Only from [[Farming]] Yew trees||[[Extra strong anti-poison potion]]
+|-
+|[[Wine of zamorak]]||align="right"|{{GEPriceUpdate|Wine of zamorak}}||Telegrab from table at Zamorak Monks||[[Ranging potion]]
+|-
+|[[Potato cactus]]||align="right"|{{GEPriceUpdate|Potato cactus}}||A few respawns in the [[Kalphite Lair]]. Combine with slayer assignments||[[Magic potion]]
+|-
+|[[Jangerberries]]||align="right"|{{GEPriceUpdate|Jangerberries}}||Several respawns at Ogre Island (between Castle wars and Yanille). Bring a rope. Also from [[farming]].||[[Zamorak potion]] 
+|-
+|[[Magic roots]]||align="right"|{{GEPriceUpdate|Magic roots}}||[[Farming|Growing]], [[Woodcutting|cutting down]], and digging up [[Magic tree]]s||[[Super strong anti-poison potion]]
+|-
+|[[Bird nest]]||align="right"|{{GEPriceUpdate|Crushed nest}}||From [[Woodcutting]], [[Miscellania#Managing your kingdom|Miscellania]] or in exchange for [[mole claw]]s or [[mole skin]]s ||[[Saradomin brew]]
+|-
+|[[Poison ivy berries]]||align="right"|{{GEPriceUpdate|Poison ivy berries}}||From bush Farming||[[Super strong weapon poison]]
+|-
+|[[Shrunk Ogleroot]]||align="right"|{{GEPriceUpdate|Shrunk ogleroot}}||Taverley witches house||[[Shrinking potion]]
+|-
+|[[Ashes]]||align="right"|{{GEPriceUpdate|Ashes}}||From any log fire when it stops burning, Can also be obtained from Demons such as Lesser Demons and Imps. ||[[Serum 207]]
+|-
+|[[Ground mud runes]]||align="right"|{{GEPriceUpdate|Ground mud runes}}||A [[mud rune]] ground with a pestle and mortar||[[Extreme potions|Extreme magic]]
+|-
+|[[Grenwall spikes]]||align="right"|{{GEPriceUpdate|Grenwall spikes}}||Grenwalls, caught with Hunter at 77; [[Aleck's Hunter Emporium]] in [[Yanille]]||[[Extreme potions|Extreme ranging]]
+|-
+|[[Bonemeal]] (wyvern)||align="right"|-||Wyvern bones ground at the [[Ectofuntus]]||[[Super prayer]]
+|-
+|[[Morchella mushroom]]||align="right"|-||Grown from morchella mushroom spores in a mushroom patch, at 74 [[Farming]]||[[Prayer renewal]]
+|-
+|[[Zulrah's scales]]||align="right"|-||Dropped by [[Zulrah]]||Anti-venom
+
+|}
+* Prices are approximate for buying item on the Grand Exchange
+
+Note: Another way to obtain [[Eye of Newt]], [[Unicorn Horn]], or [[Red spider's eggs]] would be [[Creature Creation]], a minigame achievable only after completing the [[Tower of Life]] quest. By defeating the appropriate creature, you will receive 2-10 of the item in question.
+
+=== Neem oil ===
+[[Neem drupe]]s from the [[Polypore Dungeon]]'s vines and creatures are squeezed with a [[pestle and mortar]] into a [[jug]] as [[neem oil]], a dose a drupe, at any level. Sprinkling a dose on one of the dungeon's creatures weakens it for 20 seconds and pays '''6.5''' Herblore experience.
+
+==Money==
+With the introduction of grimy herbs, these herbs now reveal their identity. Hence, the price of grimy herbs depends on what level herbs they are. [[Chaos druid]]s (and aberrants and flesh crawlers) drop grimy herbs often, and on rare occasions may drop two.
+
+Many combat-related potions sell for high prices (prices are for 3 dose potions):
+
+{|class=wikitable
+|-
+!Potion !! Current [[Grand Exchange Market Watch/Herblore|GE price]]
+|-
+|[[Prayer potion]]s
+|{{rt}}|{{GEPriceUpdate|Prayer potion}}
+|-
+|[[Summoning potion]]s
+|{{rt}}|{{GEPriceUpdate|Summoning potion}}
+|-
+|[[Super restore potion]]s
+|{{rt}}|{{GEPriceUpdate|Super restore potion}}
+|-
+|[[Super strong weapon poison]]s
+|{{rt}}|{{GEPriceUpdate|Super strong weapon poison}}
+|-
+|Set of all three super potions <br>(super attack, super strength, and super defence)
+|{{rt}}|{{formatnum:{{#expr: ({{:Exchange:Super attack potion|View=price}}  + {{:Exchange:Super strength potion|View=price}}) + {{:Exchange:Super defence potion|View=price}}}}}}&nbsp;coins  <small>[http://runescape.wikia.com/wiki/Grand_Exchange_Market_Watch/Herblore update]</small>
+|-
+|[[Super attack potion]]s
+|{{rt}}|{{GEPriceUpdate|Super attack potion}}
+|-
+|[[Super strength potion]]s
+|{{rt}}|{{GEPriceUpdate|Super strength potion}}
+|-
+|[[Super defence potion]]s
+|{{rt}}|{{GEPriceUpdate|Super defence potion}}
+|}
+
+Some of these prices are under pressure as the number of herbalists that can make those potions increases. Prices of potions have recently fallen due to the grand exchange allowing players to sell them in bulk quickly.
+
+==Temporary boosts==
+
+[[Image:Runescape controls emotes skillcape herblore.gif|frame|right|A player wearing the [[Herblore cape]]. At the same time, showing the emote.]]
+
+*A [[Greenman's ale]] will temporarily boost Herblore by 1 level. Greenman's ale can be bought in the [[Yanille]] pub or brewed using the [[Cooking]] skill.  Players with level 26 [[Construction]] may also build a beverage barrel of Greenman's ale in the [[kitchen]] of a [[player-owned house]].
+*A [[Mature Greenman's ale]] will temporarily boost Herblore by 2 levels.  This can only be made by brewing using the [[Cooking]] skill.
+*[[Spicy stew]]s, which can be made by players who have [[Freeing Evil Dave|freed Evil Dave]] in [[Recipe for Disaster]], can randomly boost or lower Herblore by up to 6 levels, depending on the amount of brown spice used.
+
+==Additional information==
+
+*The player Halw Gnun was the first one to reach 99 Herblore, as well as the first one to reach 200m Herblore XP on December 29, 2007 at 01:12 GMT. He managed to keep his #1 spot throughout the whole time.
+*Free users can use strength potions, but no other useful ones. Free players are also able to drink the sleeping potion in the [[Romeo & Juliet]] quest. This potion will "almost" kill you and you will have an empty vial. This method was one way for new players to gain money.
+*If the player switches servers while having their stats boosted, they will reset. This is to prevent members from drinking potions and switching to free worlds with unfair advantages.
+*Potions, when made, have 3 doses. Using two of the same potions on each other will fill one to as many as 4 doses in one vial. So if you make 4 of the same potion, you can reclaim one of your vials without losing any of your doses. The exception to this are strength potions that are made by the apocethary in Varrock. He will give you a four dose potion.
+*[[Zahur]] is a herbalist in [[Nardah]], east of the general store, who can clean your herbs with 200 [[coins]] per herb.
+*It was once possible to use 15 [[Genie]] lamps to get to level 3 Herblore without needing to complete the [[Druidic Ritual]] quest. Jagex has since removed the ability to use a lamp to level up Herblore if players have not completed the quest.
+*Originally, players had to identify herbs instead of cleaning them. All unidentified herbs or "unids" looked the same. It was changed due to the fact that people were scamming with unidentified herbs by telling other players that the herb was a higher level than it actually was.
+*In mythology (real world), a unicorn's horn was believed to have magical properties, such as curing poison. Ground-up unicorn's horn is used to make antipoison.
+*Bob Barter, the Grand Exchange Herb price lister can be right-clicked to give the option "decant". Doing that makes all potions on your inventory combine, forming as many four-dosed potions as possible. That is a quick and efficient way to turn many potions into four-doses, since you can bank at the Grand-Exchange.
+*If Dr. Jekyll (of the [[Jekyll and Hyde]] random event) is following you, you can get into the [[Fist of Guthix]] lobby and talk to him to get a strength potion (2). This glitch means you can have a potion (which is not allowed in FoG) in the minigame, giving you a very slight advantage.
+
+==See also==
+
+* [[Quest experience rewards#Herblore|Quest experience rewards - Herblore]]
+
+==References==
+*RuneScape [[Game Guide]]
+**[http://www.runescape.com/kbase/viewcategory.ws?cat_id=791 Herblore]
+***[http://www.runescape.com/kbase/viewarticle.ws?article_id=194 Herblore - Barbarian Potions]
+
+{{wpalso}}
+{{Potions}}
+{{skills}}
+
+[[Category:Herblore|*]]

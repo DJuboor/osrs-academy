@@ -1,0 +1,67 @@
+{{Academy note|A window that puts teams together for bosses, minigames and team skilling, and finds you a duel in the champions' kits. A group is a clan chat channel of its own, so LootShare and CoinShare work in it as in any clan chat. Empty places can be filled by residents, scripted bots or the arena's champions once people have had their turn.}}
+The '''Group Finder''' finds or forms a team for an activity. It is this world's take on Old School's Grouping tab and RuneScape's Group Finder.
+
+== Opening it ==
+* The '''Group Finder''' button on the [[Clan Chat]] tab, beside LootShare's button.
+* '''Invite <name> to your group''' on another player's right-click, while you lead a group that has room.
+* '''Find match''' on a champion's right-click in the [[Duel Arena]] lobby, which opens the Duels tab on its kit.
+
+== Tabs ==
+{| class="wikitable"
+! Tab !! Activities
+|-
+| Bosses || General Graardor, Commander Zilyana, K'ril Tsutsaroth, Kree'arra, Corporeal Beast, Dagannoth Kings, Kalphite Queen, King Black Dragon, [[Kalphite King]] (2 to 5), [[Rise of the Six]] (2 to 4)
+|-
+| Minigames || Barbarian Assault (its five roles), Castle Wars, Clan Wars, Pest Control, Stealing Creation, Fist of Guthix, [[Soul Wars]] (2 to 30), [[Dungeoneering]] (1 to 5)
+|-
+| Skilling || Blast Furnace (its four jobs), Great Orb Project, Trouble Brewing, Fishing Trawler, All Fired Up, Temple Trekking
+|-
+| Duels || The four kits on the champions' wall: Pure, Tribrid, NH and Main
+|}
+A row is greyed out when its minigame is switched off on the world you are on. '''Wait''' is how long recent groups for it took to fill.
+
+== Joining and creating ==
+* '''Open groups''' lists the groups forming for the selected activity, each with its loot rule and what it wants. '''Join''' takes a place if you meet its needs. The needs are the activity's own (70 Strength for General Graardor's room, for example) and the leader's combat level.
+* '''Find group''' joins the first open group that takes you, or starts one with you as leader when none has room.
+* '''Create''' sets the team size, roles (Tank and Damage, or the activity's own roles and jobs), needs, the loot rule, who may fill empty places, and how long a place waits for a person first (0:00, 0:30, 2:00 or Always).
+* The leader can also invite any player nearby. An invite gets past the "who may fill" ticks.
+
+== Your group ==
+The group is a clan chat channel, Group 1, Group 2 and so on, with only its members in it. When you leave you go back to the channel you were in before. Your group's panel shows each member's name icon, combat level, role and Ready, and a countdown on each empty place. Its strip runs Forming, All ready, In, Kills, Done.
+* '''Ready''' marks you ready. When every place is taken and everyone is ready, the group is all ready.
+* '''Teleport''' takes you to the activity. You can use it once every 20 minutes, as Old School's grouping teleport; the wait is real time and outlasts a logout.
+* '''Leave''' leaves the group. If the leader leaves, the next person leads. A group with no person left ends.
+* Logging out leaves the group.
+
+== Loot ==
+The loot rule is chosen at Create, and the leader can change it in the group's panel until its first kill.
+* '''Off''' (a group's listing shows it as FFA): drops go to whoever the game gives them to.
+* '''LootShare''': 2009's LootShare: each drop goes to one member, and the chances even out over time.
+* '''CoinShare''': drops worth 20,000 coins or more are sold, and the coins are split by each member's share of the fight (the damage you dealt plus half the damage you took). The price is what the [[Grand Exchange]]'s bots pay, less its tax. Your share lands on the ground where the drop fell, for you alone (a [[Slayer rewards|gold accumulator]] picks it up). A member with under 5% of the fight gets nothing. A LootShare drop lands on the ground for its winner too.
+Team skilling has no drops to share, so its rule reads "own". During the fight the Clan Chat tab shows each member's name icon and their share of the fight where the world number was.
+
+== Filling empty places ==
+Ticks say who may take an empty place once the people-first time has passed. One place is filled every 10 seconds.
+* '''People''' can always join from Open groups.
+* '''Residents''' and '''Co-pilots''' are invited. Their agent decides, and the place is held for them for a minute. Residents are taught bosses and team skilling, not the minigames.
+* '''Scripted bots''' take a place in the minigames that have them: Barbarian Assault, Castle Wars, Clan Wars, Stealing Creation, Soul Wars, Fist of Guthix and Trouble Brewing.
+* '''RL agents''' (trained fighters) fight on the Duels tab and take places at the bosses: the window says how each has done there. General Graardor reads "checked"; Commander Zilyana, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen, the Dagannoth Kings and the King Black Dragon "untested"; the Corporeal Beast "weak alone, better in a full party"; the Kalphite King and Rise of the Six "not trained on this fight yet". Of the minigames they fill only Stealing Creation.
+A kind that cannot fill the activity is greyed out with the reason: "not taught", "not trained", "none here", "underperforms", "not checked", "no way in", or "off" when the world has none on. A person who joins a full group takes the place of the RL agent that joined last.
+
+=== RL agents at a boss ===
+* An RL agent comes in the boss's best kit and says in the group's channel what it is doing: "RL agent, fighting General Graardor: on my way.", "At the door, waiting for you.", "Going in.", "Restocking, back soon."
+* It waits on a tile of its own by the boss's door and goes in only once a person of the group is in the room. At the Kalphite King and Rise of the Six it follows a person into their lair. At God Wars it brings its own killcount each trip.
+* '''Private instances.''' At a boss's door anyone in the group can start a private instance of the room for its fee (see each boss's page). The rest of the group sees '''Join''' at the same door and pays nothing. RL agents and bots never pay: once a person of the group is inside the instance, they go in after them and fight there the same way they fight in the public room.
+* It never stands on another player's tile, and between kills it takes only its own drops and food nobody owns.
+* After a trip, or a death, it restocks and comes back. A fight that fails is tried again.
+* It leaves only when the group ends, when a person takes its place, or when nobody has come to the door for 10 minutes.
+
+=== Your place ===
+Click your own row in the group, or the ''Listed as'' card at Create, to move to the next free kind of place (Tank or Damage, or the activity's own). You can't take a place another member holds, and places are fixed once the group is In. Joining first never makes you the tank: you are Damage unless nothing else is free.
+
+A boss group's Kills count the boss alone, not its bodyguards. On the Quest world the Group Finder's activities are off.
+
+== Duels ==
+Each kit row shows your rating in its kit duels. You are '''Novice''' until you have had five. '''Find match''' looks for a person searching the same kit within 150 of your rating first (a Novice meets another Novice). Once your people-first time has passed, with RL agents ticked, it finds the champion of that kit nearest your rating, or the Novice tier while you are a Novice. The match shows in the panel with the opponent's name icon and tier and your chance. '''Fight''' starts a friendly duel at once in the kit, under its rules. There is no duel options window. Your own stats, gear and backpack come back when the duel ends.
+
+[[Category:Academy pages]] [[Category:Interfaces]]

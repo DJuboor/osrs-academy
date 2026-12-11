@@ -1,0 +1,73 @@
+{{Academy note|The enigmatic hoardstalker's room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''enigmatic hoardstalker''' holds one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. It asks a riddle, and lets the party on when shown the thing the riddle names.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* The '''Enigmatic hoardstalker'''.
+* Side rooms behind '''Locked doors''': one holds a '''Chest''' and its table, another has a bare floor, and six '''Food barrels''' stand by a range and a patch.
+* One thing that answers the riddle, hidden in one of them.
+
+== Solving it ==
+# ''Talk-To'' the hoardstalker, or ''Get-Riddle''. Each asking costs 10 Summoning points and gives one of 17 riddles; a room keeps the same riddle however often you ask.
+# Work out the answer from the table below, which also says where it lies.
+# ''Open'' the locked door of that side room: "You pick the lock."
+# Pick the thing up from the floor, ''Search'' the chest ("You search the chest and find something."), or ''Search'' the food barrels until one holds it ("You search the barrel and find something.").
+# Use it on the hoardstalker: "Yes... that is what I seek." It takes the thing: "The hoardstalker steps aside, and you hear a click. All the doors in the room are now unlocked."
+The same thing brought from elsewhere on the floor answers just as well, without picking any lock.
+{| class="wikitable"
+! Riddle !! Answer !! Where it lies
+|-
+| "Without me, a deathslinger is merely a gorajo with a stick." || Bow string || on the table by the chest
+|-
+| "Though I'm light, I can not illuminate the dark." || Feather || on the table by the chest
+|-
+| "The blunt force I provide is surprisingly constructive." || Hammer || on the table by the chest
+|-
+| "Completed I can make you dead, but currently I have no head." || Headless arrow || on the table by the chest
+|-
+| "From your veins I flow, from essence did I grow." || Blood rune || in the chest
+|-
+| "I can get you almost anything you want, but with no one to accept me, I am worthless." || Coins || in the chest
+|-
+| "I pluck the denizens of the sea, to serve a salty sailor's tea." || Fly fishing rod || in the chest
+|-
+| "I am cursed with but one eye. And from Haystacks I will spy." || Needle || in the chest
+|-
+| "Born through fire, I'm lost in winds and muddied in water." || Ashes || on the bare floor
+|-
+| "Sticks and stones may break me, exercise may ache me." || Bones || on the bare floor
+|-
+| "Though my friends fly high, I was always destined to protect." || Novite kiteshield || on the bare floor
+|-
+| "Remove my yellow skin, and dine on me within." || Banana || in a food barrel
+|-
+| "I am water that brings fire to your heart." || Firebreath whiskey || in a food barrel
+|-
+| "While many call me mould, some call me savoury." || Gissel mushroom || in a food barrel
+|-
+| "Without me you would perish, but fill a room with me and you would surely die." || Vial of water || in a food barrel
+|-
+| "The slowest of assassins, I'm at home on your blade or in your drink." || Weapon poison || in a food barrel
+|-
+| "A serpent am I, yet on land I would die." || Dusk eel (a short-finned eel or salve eel is taken too) || in a food barrel
+|}
+
+== What can go wrong ==
+* The wrong thing: "That is not what I seek!" It hits you for anything up to four tenths of your maximum life points. Only things that answer one of the riddles can be shown at all.
+* "You need summoning points to commune with the hoardstalker.": you have none left. One point is enough to ask, and no Summoning level is needed.
+* An empty chest or barrel says "You search the chest, but find nothing." or "You search the barrel, but find nothing."
+* Picking a lock never fails once you have the level.
+
+== Skills and experience ==
+* '''Thieving''' to pick the side rooms' locks. The riddle takes Summoning points, not a Summoning level.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Poltergeist]]
+* [[Unhappy ghost]]
+* [[Fremennik camp]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

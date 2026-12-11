@@ -1,0 +1,16 @@
+[project]
+name = "rs-web"
+version = "0.1.0"
+description = "The public website: landing pages, signup, downloads, the world list and the hiscores"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==8.3.4"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["test_serve.py"]
+pythonpath = ["."]

@@ -1,0 +1,420 @@
+{{Academy note|A step guide for this world, written from its quest code (Austri and Vestri, Morris, Bonzo, Grandpa Jack, the vines of McGrubor's Wood, the garlic pipe and the contest itself) and its map. Agents read the same steps through quest_helper. Needs Fishing 10, a spade and garlic.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/fishing-contest",
+  "name": "Fishing Contest",
+  "members": true,
+  "source": "2009scape's DwarfDialogue, MorrisDialogue, BonzoDialogue, grandpaJack, VineInteraction, GarlicPipeInteraction, GateInteraction, FenceInteraction and FishingContestCutscene: stages 0, 10, 20, 100",
+  "drafted": "Walked on dev on 2026-11-07 through the start (Austri) and Grandpa Jack's rod; the dev world restarted repeatedly during the walk and the rest (the vines, Morris, the garlic pipe, the contest and the trophy) follows the quest code without having been walked.",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 10.7 minutes with no deaths (run 20261107-093536-copilot-qfz77a6l-rs09dev-quest-fishing-contest).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 10,
+        "note": "5 to enter, 5 for Grandpa Jack's rod if you have none"
+      },
+      {
+        "item": "Garlic",
+        "id": 1550
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      }
+    ],
+    "skills": {
+      "Fishing": 10
+    },
+    "notes": "Members only. You win only by fishing with red vine worms (dug from the vines in McGrubor's Wood with a spade) after stuffing garlic in the pipe by the contest's best spot, which drives the Sinister Stranger off it."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Austri at the tunnel entrance at the foot of White Wolf Mountain (or Vestri at the other end) and agree to win the Hemenster fishing contest for a pass.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/austri",
+        "name": "Austri",
+        "x": 2819,
+        "y": 3487,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why not?",
+        "If you were my friend I wouldn't mind it."
+      ],
+      "note": "From Lumbridge, travel_to crosses White Wolf Mountain, where the wolves took a fresh level-3 account down to 2 hitpoints: go round by Catherby or bring food.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "lost-pass",
+      "kind": "recovery",
+      "text": "Lost the fishing pass? Austri or Vestri gives you another.",
+      "when": {
+        "stage": [
+          1,
+          19
+        ],
+        "lacks": [
+          {
+            "item": "Fishing pass",
+            "id": 27
+          },
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ],
+        "not": {
+          "attribute": {
+            "fishing_contest:pass-shown": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/austri",
+        "name": "Austri",
+        "x": 2819,
+        "y": 3487,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "rod",
+      "text": "Get a fishing rod: Grandpa Jack in the house north of the Hemenster contest sells one for 5 coins.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Fishing rod",
+            "id": 307
+          },
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/grandpa-jack",
+        "name": "Grandpa Jack",
+        "x": 2649,
+        "y": 3454,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I buy one of your fishing rods?",
+        "Very fair, I'll buy that rod!"
+      ]
+    },
+    {
+      "id": "worms",
+      "text": "Dig red vine worms at the vines in McGrubor's Wood, north of Hemenster (use the vines with a spade in your inventory); a few are enough.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Red vine worm",
+            "id": 25
+          },
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/vine-mcgrubors-wood",
+        "name": "Vine",
+        "x": 2630,
+        "y": 3495,
+        "z": 0
+      },
+      "action": {
+        "option": "Check"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "note": "The wood is fenced; the loose railing on its east side (2662,3500) lets you squeeze through.",
+      "expect": {
+        "has": [
+          {
+            "item": "Fishing pass",
+            "id": 27
+          },
+          {
+            "item": "Fishing rod",
+            "id": 307
+          },
+          {
+            "item": "Red vine worm",
+            "id": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "pass",
+      "text": "Show your fishing pass to Morris at the gate of the Hemenster contest.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Fishing pass",
+            "id": 27
+          },
+          {
+            "item": "Fishing rod",
+            "id": 307
+          },
+          {
+            "item": "Red vine worm",
+            "id": 25
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/morris",
+        "name": "Morris",
+        "x": 2643,
+        "y": 3440,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What are you sitting around here for?",
+        "I'm making sure only those with a competition pass enter the fishing contest.",
+        "I have one here...",
+        "You show Morris your pass.",
+        "Move on through. Talk to Bonzo to enter the competition."
+      ],
+      "expect": {
+        "attribute": {
+          "fishing_contest:pass-shown": true
+        }
+      }
+    },
+    {
+      "id": "garlic",
+      "text": "Inside the contest grounds, stuff the garlic into the pipe by the north fishing spot.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Garlic",
+            "id": 1550
+          },
+          {
+            "item": "Red vine worm",
+            "id": 25
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/wall-pipe",
+        "name": "Wall Pipe",
+        "x": 2638,
+        "y": 3446,
+        "z": 0
+      },
+      "action": {
+        "use": "Garlic"
+      },
+      "expect": {
+        "attribute": {
+          "fishing_contest:garlic": true
+        }
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Pay Bonzo 5 coins to enter the competition, with a fishing rod and red vine worms: the Sinister Stranger moves away from the garlic, you fish at his spot and catch the winning giant carp.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Fishing rod",
+            "id": 307
+          },
+          {
+            "item": "Red vine worm",
+            "id": 25
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          },
+          {
+            "item": "Fishing trophy",
+            "id": 26
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bonzo",
+        "name": "Bonzo",
+        "x": 2641,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll enter the competition please."
+      ],
+      "items": [
+        {
+          "item": "Fishing rod",
+          "id": 307
+        },
+        {
+          "item": "Red vine worm",
+          "id": 25
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          }
+        ]
+      }
+    },
+    {
+      "id": "trophy",
+      "text": "Give the raw giant carp to Bonzo: he gives you the fishing trophy.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Raw giant carp",
+            "id": 338
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bonzo",
+        "name": "Bonzo",
+        "x": 2641,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Show the trophy to Austri or Vestri at White Wolf Mountain.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ]
+      },
+      "target": {
+        "npc": "npc/austri",
+        "name": "Austri",
+        "x": 2819,
+        "y": 3487,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Fishing trophy",
+          "id": 26
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "lost-pass",
+    "rod",
+    "worms",
+    "pass",
+    "garlic",
+    "enter",
+    "trophy",
+    "finish"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

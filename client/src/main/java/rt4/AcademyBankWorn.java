@@ -1,0 +1,158 @@
+package rt4;
+
+/**
+ * academy: OSRS's "Show worn items" in the bank (interface 12's worn-items panel), added to 762 after AcademyBank's buttons.
+ * The button sits where OSRS has it, at the right end of the tab row; the bank's item count, which 530 kept there, goes
+ * to the title bar's left as OSRS's does. While the panel is shown (VARP_OPEN, the world's) it covers the item grid:
+ * the worn equipment in OSRS's places, each with Remove (to the inventory) and Examine, and OSRS's bonus list beside
+ * it, filled by the world (the server's content.interfaces.BankWorn). Wearing from the bank is the backpack's own Wield / Wear,
+ * which AcademyBank adds beside the bank (Shift makes it the left click). Shown only where the world handles it (VARP_ACADEMY).
+ *
+ * The academy's Sort (OSRS has none; a player's request), "Sort tab" while a tab is viewed and "Sort bank"
+ * while all are (varbit 4893, the tab viewed + 1); the world sorts (the server's content.interfaces.BankSort). OSRS's button
+ * face with OSRS's sort arrows (sprites 1050 and 1051, twice their size), in the bar beside Search (AcademyBank.Layout:
+ * A player's proposal, option C, took the column left of the grid away); the title bar
+ * keeps the title and its value alone (players ran into the buttons there). The layer these
+ * are on grows with the bank, wider and taller.
+ */
+public final class AcademyBankWorn {
+	public static final int BANK = 762;
+	private static final int VARP_ACADEMY = 3430, BANK_BIT = 4, VARP_OPEN = 3431;
+	private static final int VARP_BAR = 3402; // AcademyBank's: the world handles OSRS's bank buttons
+	// the components the world knows (the server's content.interfaces.BankWorn)
+	static final int TOGGLE = 140, SLOT = 141, LINES = 160; // SLOT + equipment slot (0-13); LINES..LINES+18
+	// the server's BankSort.BUTTON
+	static final int SORT = 155, SORT_ICON = 39006;
+	static final int BUTTON = 36;
+	private static final int VARBIT_TAB = 4893, ROOT = 61;
+	private static final int START = 179;
+	private static final int GRID = 73, SCROLLBAR = 95, COUNT_FRAME = 96, COUNT = 97, CAPACITY = 98;
+	private static final int ICON = 901; // OSRS's equipment tab icon
+	private static final int BACKING = 297; // OSRS's window backing, which the worn items show on in place of the grid
+
+	private static AcademyOsrsUi ui;
+	private static Component root, back, panel, toggle, toggleFace, toggleIcon, slash, sort, sortFace, sortIcon;
+	private static final Component[] items = new Component[AcademyOsrsUi.SLOTS.length];
+	private static int[] countOrig;
+
+	/** Called when 762's components are decoded, after AcademyBank has added its own. */
+	public static void loaded(int id) {
+		Component[] old = InterfaceList.components[id];
+		if (id != BANK || old == null || old.length > TOGGLE || old.length <= CAPACITY) {
+			return; // not the 762 this was laid out against, or AcademyBank's additions reach this class's ids
+		}
+		Component bank = old[61];
+		ui = new AcademyOsrsUi(BANK, old, START, 1400); // room for AcademyBankPresets' and AcademyPotionStore's components after these
+		root = ui.layer(bank, 0, 0, 512, 334);
+		toggleFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 455, 43, 36, 36);
+		ui.anchor(toggleFace);
+		toggleIcon = ui.sprite(root, AcademyOsrsUi.osrs(ICON), 456, 43, 33, 36);
+		toggle = ui.hit(TOGGLE, root, 455, 43, 36, 36, "Show worn items");
+		sortFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 0, 0, BUTTON, BUTTON);
+		sortIcon = ui.sprite(root, SORT_ICON, 4, 0, 28, 28);
+		sort = ui.hit(SORT, root, 0, 0, BUTTON, BUTTON, "Sort bank");
+		slash = ui.text(root, 54, 23, 8, 14, Sprites.p11FullId, 0xb4965a, 1);
+		slash.text = JagString.of("/");
+
+		back = ui.sprite(root, AcademyOsrsUi.osrs(BACKING), 19, 79, 475, 206); // ahead of the panel: the world's lines (160-178) draw over it
+		back.spriteTiling = true;
+		panel = ui.layer(root, 19, 79, 475, 206);
+		Component grid = ui.layer(panel, 8, 6, AcademyOsrsUi.GRID_W, AcademyOsrsUi.GRID_H);
+		ui.gridLines(grid);
+		for (int i = 0; i < AcademyOsrsUi.SLOTS.length; i++) {
+			int[] s = AcademyOsrsUi.SLOTS[i];
+			items[i] = ui.slot(grid, s);
+			ui.hit(SLOT + s[0], grid, s[1], s[2], 36, 36, "Remove", "Examine");
+		}
+		ui.bonuses(panel, 164, 6, LINES, 2, 345, 81);
+		AcademyBankPresets.build(ui, bank);
+		AcademyPotionStore.build(ui, root, old); // OSRS's potion storage, the other view over the grid
+		ui.finish();
+		countOrig = new int[] {old[COUNT].baseX, old[COUNT].baseY, old[CAPACITY].baseX, old[CAPACITY].baseY, old[COUNT].halign, old[CAPACITY].halign};
+	}
+
+	public static void drawn(Component c, int x, int y) {
+		if (ui != null) {
+			ui.drawn(c, x, y);
+			AcademyBankPresets.drawn(c, x, y);
+			AcademyPotionStore.drawn(c, x, y);
+		}
+	}
+
+	/** Whether the world handles the bank's academy buttons, so the column and the worn items button are shown. */
+	static boolean on() {
+		return ui != null && InterfaceList.components[BANK] == ui.all
+			&& (VarpDomain.varp[VARP_ACADEMY] & BANK_BIT) != 0 && VarpDomain.varp[VARP_BAR] == 1 && AcademyBank.barEnabled;
+	}
+
+	/** Puts a button's face, icon (inset by [inset]) and hit at x, y. */
+	static void button(Component face, Component icon, Component hit, int x, int y, int inset) {
+		face.x = face.baseX = hit.x = hit.baseX = x;
+		face.y = face.baseY = hit.y = hit.baseY = y;
+		icon.x = icon.baseX = x + inset;
+		icon.y = icon.baseY = y + 4;
+	}
+
+	/** Every frame the bank is up: the button, the count's place, and the panel over the grid while it is shown. */
+	public static void update() {
+		if (ui == null || InterfaceList.components[BANK] != ui.all) {
+			return;
+		}
+		Component[] all = ui.all;
+		boolean on = on();
+		root.hidden = !on;
+		// OSRS keeps the item count at the top left: the button takes its place
+		all[COUNT_FRAME].hidden = on;
+		place(all[COUNT], on ? 22 : countOrig[0] + AcademyBank.wide, on ? 23 : countOrig[1], on ? 2 : countOrig[4]);
+		place(all[CAPACITY], on ? 62 : countOrig[2] + AcademyBank.wide, on ? 23 : countOrig[3], on ? 0 : countOrig[5]);
+		if (!on) {
+			return;
+		}
+		// the layer grows with the bank, wider and taller (it stayed 512 x 334 and cut the bar off a taller bank)
+		root.width = root.baseWidth = all[ROOT].baseWidth;
+		root.height = root.baseHeight = all[ROOT].baseHeight;
+		int grow = all[ROOT].baseHeight - 334;
+		AcademyBank.Layout l = AcademyBank.layout();
+		boolean covered = AcademyBankPresets.covering(); // a preset's preview or the icon picker stands in place of the grid
+		toggle.hidden = toggleFace.hidden = toggleIcon.hidden = covered;
+		sort.hidden = sortFace.hidden = sortIcon.hidden = covered;
+		button(toggleFace, toggleIcon, toggle, l.worn, 43, 1);
+		toggleIcon.y = toggleIcon.baseY = 43;
+		button(sortFace, sortIcon, sort, l.sort, AcademyBank.BAR_Y + grow, 4); // in the bar, beside Search
+		int tab = VarpDomain.getVarbit(VARBIT_TAB) - 1;
+		sort.ops[0] = JagString.of(tab >= 1 && tab <= 9 ? "Sort tab" : "Sort bank");
+		sortFace.spriteId = AcademyOsrsUi.osrs(ui.over(sort) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+		boolean open = VarpDomain.varp[VARP_OPEN] == 1 && !covered;
+		boolean potions = AcademyPotionStore.update(all, covered); // the potion storage open over the grid
+		panel.hidden = back.hidden = !open;
+		all[GRID].hidden = open || potions; // the grid and its scrollbar stay under the panel, out of reach
+		all[SCROLLBAR].hidden = open || potions;
+		Component grid = all[GRID];
+		panel.y = panel.baseY = back.y = back.baseY = grid.baseY - 4; // over the grid, wherever and however tall the bank makes it
+		back.height = back.baseHeight = grid.baseHeight + 6;
+		back.width = back.baseWidth = panel.width = panel.baseWidth = 475 + AcademyBank.wide;
+		toggle.ops[0] = JagString.of(open ? "Hide worn items" : "Show worn items");
+		toggleFace.spriteId = AcademyOsrsUi.osrs(open || ui.over(toggle) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+		if (!open) {
+			return;
+		}
+		for (int i = 0; i < items.length; i++) {
+			int slot = AcademyOsrsUi.SLOTS[i][0];
+			ui.worn(items[i], slot);
+			Component hit = all[SLOT + slot];
+			hit.hidden = items[i].objId < 0;
+			if (items[i].objId >= 0) {
+				hit.optionBase = JagString.of("<col=ff9040>" + AcademyOsrsUi.name(items[i].objId));
+			}
+		}
+	}
+
+	private static void place(Component c, int x, int y, int halign) {
+		c.baseX = c.x = x;
+		c.baseY = c.y = y;
+		c.halign = halign;
+	}
+
+	private AcademyBankWorn() {
+	}
+}

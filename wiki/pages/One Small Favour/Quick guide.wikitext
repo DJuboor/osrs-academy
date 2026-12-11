@@ -1,0 +1,1633 @@
+{{Academy note|A step guide for this world, written from its quest code (Yanni's red mahogany log and the twenty-odd favours behind it: the axe, the witness, Jimmy, the chickens and cages, the airtight pot, the dwarf who would be a druid, Guthix rest, T.R.A.S.H., the weather report, Petra in the rock, the mattress and the landing lights, then all the way back) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/one-small-favour",
+  "name": "One Small Favour",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's OneSmallFavour, FavourListeners and FavourDialogues, with the chain and option labels of the OSRS quest helper, ids and tiles from this cache and requirements, prices and rewards from the 2009 wiki",
+  "requirements": {
+    "notes": "Agility 36, Crafting 25, Herblore 18, Smithing 30. Fights: a level 92 Slagilith and three dwarf gang members (levels 44 to 49). About 1,000 coins and many teleports help.",
+    "quests": [
+      "Rune Mysteries",
+      "Shilo Village",
+      "Druidic Ritual"
+    ],
+    "skills": {
+      "Agility": 36,
+      "Crafting": 25,
+      "Herblore": 18,
+      "Smithing": 30
+    },
+    "items": [
+      {
+        "item": "Steel bar",
+        "id": 2353,
+        "count": 4
+      },
+      {
+        "item": "Bronze bar",
+        "id": 2349
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351
+      },
+      {
+        "item": "Chisel",
+        "id": 1755,
+        "consumed": false
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Clean guam",
+        "id": 249,
+        "count": 2
+      },
+      {
+        "item": "Clean marrentill",
+        "id": 251
+      },
+      {
+        "item": "Clean harralander",
+        "id": 255
+      },
+      {
+        "item": "Empty cup",
+        "id": 1980
+      },
+      {
+        "item": "Bowl of hot water",
+        "id": 4456
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931
+      },
+      {
+        "item": "Soft clay",
+        "id": 1761
+      },
+      {
+        "item": "Pigeon cage",
+        "id": 424,
+        "count": 5
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Opal",
+        "id": 1609,
+        "count": 2
+      },
+      {
+        "item": "Jade",
+        "id": 1611,
+        "count": 2
+      },
+      {
+        "item": "Red topaz",
+        "id": 1613,
+        "count": 2
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 3000
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Yanni Salika in the antiques shop in Shilo Village and agree to fetch a red mahogany log.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Yanni Salika",
+        "x": 2834,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything else interesting to do around here?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "forester",
+      "text": "Talk to a jungle forester south of Shilo Village and take the blunt axe.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Jungle forester",
+        "x": 2861,
+        "y": 2941,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about red mahogany.",
+        "Okay, I'll take your axe to get it sharpened."
+      ],
+      "expect": {
+        "stage": [
+          2,
+          100
+        ]
+      }
+    },
+    {
+      "id": "brian",
+      "text": "Take the blunt axe to Brian in the Port Sarim axe shop. (Captain Shanks, west of Shilo Village, only says the same and sells a ticket.)",
+      "when": {
+        "stage": [
+          2,
+          3
+        ]
+      },
+      "target": {
+        "name": "Brian",
+        "x": 3027,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you sharpen axes?",
+        "Look, can you sharpen this cursed axe or what?",
+        "Ok, ok, I'll do it! I'll go and see Aggie."
+      ],
+      "items": [
+        {
+          "item": "Blunt axe",
+          "id": 4415
+        }
+      ],
+      "note": "If the axe is lost, a jungle forester hands it back.",
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "aggie",
+      "text": "Talk to Aggie in Draynor Village.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Could I ask you about being a character witness?",
+        "Let me guess, you're going to ask me to do you a favour?",
+        "Oh, okay, I'll see if I can find Jimmy."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "johanhus",
+      "text": "Go down the H.A.M. trapdoor west of Lumbridge (pick its lock) and talk to Johanhus Ulsbrecht in the south of the hideout.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Pick the lock of the trapdoor west of the Lumbridge general store; it can take several tries.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3166,
+            "y": 3252,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Pick-lock"
+          },
+          "done": {
+            "any": [
+              {
+                "varpbit": [
+                  [
+                    174,
+                    14,
+                    1
+                  ]
+                ]
+              },
+              {
+                "area": [
+                  3140,
+                  9600,
+                  3190,
+                  9655
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the open trapdoor before it locks again.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3166,
+            "y": 3252,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3140,
+              9600,
+              3190,
+              9655
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Johanhus Ulsbrecht",
+        "x": 3170,
+        "y": 9621,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for Jimmy the Chisel.",
+        "And I suppose you need me to do you a favour?",
+        "Ok, Jimmy has to be worth more than a few scrawny chickens!"
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "fred",
+      "text": "Talk to Fred the Farmer north of Lumbridge.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "name": "Fred the Farmer",
+        "x": 3190,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Jimmy."
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "seth",
+      "text": "Talk to Seth Groats at the farm across the river, north-east of Lumbridge.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Seth Groats",
+        "x": 3223,
+        "y": 3293,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about chickens.",
+        "Oh, ok! I guess it's not that much further to Varrock!"
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "horvik",
+      "text": "Take 3 steel bars to Horvik in the armour shop north-east of Varrock square.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "name": "Horvik",
+        "x": 3229,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hi, I need to talk to you about chicken cages!",
+        "Ok, I guess one good turn deserves another."
+      ],
+      "items": [
+        {
+          "item": "Steel bar",
+          "id": 2353,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "apothecary",
+      "text": "Talk to the Apothecary in south-west Varrock. He gives the herbal tincture and breaks his airtight pot.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "name": "Apothecary",
+        "x": 3196,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about One Small Favour.",
+        "Oh, ok, I guess it's not that far to the Barbarian Village."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "tassie",
+      "text": "Talk to Tassie Slipcast in the Barbarian Village pottery.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Tassie Slipcast",
+        "x": 3085,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'll deal with Hammerspike!"
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "hammerspike",
+      "text": "Talk to Hammerspike Stoutbeard in the west cavern of the Dwarven Mine.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "name": "Hammerspike Stoutbeard",
+        "x": 2966,
+        "y": 9811,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you always been a gangster?",
+        "Ok, another favour...I think I can manage that."
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "sanfew",
+      "text": "Talk to Sanfew upstairs in the Taverley herblore shop.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are you taking any new initiates?",
+        "A dwarf I know wants to become an initiate.",
+        "Yep, it's a deal."
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "tea-cup",
+      "text": "Pour the bowl of hot water into the empty cup.",
+      "when": {
+        "stage": 13,
+        "lacks": [
+          {
+            "item": "Guthix rest(3)",
+            "id": 4419
+          },
+          {
+            "item": "Cup of hot water",
+            "id": 4460
+          },
+          {
+            "item": "Herb tea mix",
+            "id": 4466
+          },
+          {
+            "item": "Herb tea mix",
+            "id": 4474
+          },
+          {
+            "item": "Herb tea mix",
+            "id": 4480
+          }
+        ]
+      },
+      "action": {
+        "use": "Bowl of hot water",
+        "on": "Empty cup"
+      },
+      "items": [
+        {
+          "item": "Bowl of hot water",
+          "id": 4456
+        },
+        {
+          "item": "Empty cup",
+          "id": 1980
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cup of hot water",
+            "id": 4460
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea-steep-1",
+      "text": "Steep a guam in the cup (first guam).",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Cup of hot water",
+            "id": 4460
+          }
+        ]
+      },
+      "action": {
+        "use": "Clean guam",
+        "on": "Cup of hot water"
+      },
+      "items": [
+        {
+          "item": "Clean guam",
+          "id": 249
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4466
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea-steep-2",
+      "text": "Steep a guam in the cup (second guam).",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4466
+          }
+        ]
+      },
+      "action": {
+        "use": "Clean guam",
+        "on": "Herb tea mix"
+      },
+      "items": [
+        {
+          "item": "Clean guam",
+          "id": 249
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4474
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea-steep-3",
+      "text": "Steep a marrentill in the cup (marrentill).",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4474
+          }
+        ]
+      },
+      "action": {
+        "use": "Clean marrentill",
+        "on": "Herb tea mix"
+      },
+      "items": [
+        {
+          "item": "Clean marrentill",
+          "id": 251
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4480
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea-steep-4",
+      "text": "Steep a harralander in the cup (harralander, the last).",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Herb tea mix",
+            "id": 4480
+          }
+        ]
+      },
+      "action": {
+        "use": "Clean harralander",
+        "on": "Herb tea mix"
+      },
+      "items": [
+        {
+          "item": "Clean harralander",
+          "id": 255
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Guthix rest(3)",
+            "id": 4419
+          }
+        ]
+      }
+    },
+    {
+      "id": "tea",
+      "text": "Give the Guthix rest to Captain Bleemadge on White Wolf Mountain.",
+      "when": {
+        "stage": 13,
+        "has": [
+          {
+            "item": "Guthix rest(3)",
+            "id": 4419
+          }
+        ]
+      },
+      "target": {
+        "name": "Captain Bleemadge",
+        "x": 2847,
+        "y": 3499,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have a special tea here for you from Sanfew!"
+      ],
+      "items": [
+        {
+          "item": "Guthix rest(3)",
+          "id": 4419
+        }
+      ],
+      "note": "A bowl of water heated on a range is a bowl of hot water. Drinking a cup of tea leaves an empty cup.",
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "tea-ask",
+      "text": "Talk to Captain Bleemadge again.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "name": "Captain Bleemadge",
+        "x": 2847,
+        "y": 3499,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How was that tea?",
+        "Ok, I'll go and get you some T.R.A.S.H."
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "arhein",
+      "text": "Talk to Arhein on the dock in Catherby.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Arhein",
+        "x": 2803,
+        "y": 3430,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk T.R.A.S.H. to you.",
+        "Yes, Ok, I'll do it!"
+      ],
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "phantuwti",
+      "text": "Talk to Phantuwti Fanstuwi Farsight in the south-west house of Seers' Village.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "name": "Phantuwti Fanstuwi Farsight",
+        "x": 2701,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hi, can you give me a weather forecast?",
+        "What can I do to help?",
+        "Yes, Ok, I'll do it."
+      ],
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "sculpture",
+      "text": "Enter the cave south-east of the Fishing Guild and search the sculpture in the wall of its north-east corner.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "name": "Sculpture",
+        "x": 2621,
+        "y": 9835,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "cromperty",
+      "text": "Talk to Wizard Cromperty in north-east Ardougne. While in Ardougne, pick up 5 pigeon cages for later (five lie in a stack behind a house in the middle of East Ardougne).",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "name": "Wizard Cromperty",
+        "x": 2684,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about a girl stuck in some rock!",
+        "Oh! Ok, one more 'small favour' isn't going to kill me...I hope!"
+      ],
+      "expect": {
+        "stage": 19
+      }
+    },
+    {
+      "id": "tindel",
+      "text": "Talk to Tindel Marchant on the dock at Port Khazard and take his stodgy mattress.",
+      "when": {
+        "stage": 19
+      },
+      "target": {
+        "name": "Tindel Marchant",
+        "x": 2678,
+        "y": 3153,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Wizard Cromperty sent me to get some iron oxide.",
+        "Okay, I'll do it!"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "rantz",
+      "text": "Talk to Rantz in the east of the Feldip Hills.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about a mattress.",
+        "Ok, I'll see what I can do."
+      ],
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "gnormadium",
+      "text": "Talk to Gnormadium Avlafrim at the landing strip west of Rantz.",
+      "when": {
+        "stage": 21
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Rantz said I should help you finish this project.",
+        "Yes, I'll take a look at them."
+      ],
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "lights",
+      "text": "For each of the eight landing lights: Search it for its uncut gem, cut the gem with a chisel, and use the cut gem on the same light. From the east the lights are jade, red topaz, opal, sapphire, in two rows.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2554,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "note": "A crushed gem is replaced by Gnormadium for 500 coins, or bring your own cut jade, red topaz and opal.",
+      "expect": {
+        "stage": 23
+      }
+    },
+    {
+      "id": "lights-done",
+      "text": "Tell Gnormadium Avlafrim the lights work. He wants no favour.",
+      "when": {
+        "stage": 23
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "rantz-back",
+      "text": "Go back to Rantz with the stodgy mattress: he stuffs it.",
+      "when": {
+        "stage": 24
+      },
+      "target": {
+        "name": "Rantz",
+        "x": 2629,
+        "y": 2979,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The gnome will be quiet now."
+      ],
+      "items": [
+        {
+          "item": "Stodgy mattress",
+          "id": 4425
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "tindel-back",
+      "text": "Take the comfy mattress to Tindel Marchant for iron oxide.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Tindel Marchant",
+        "x": 2678,
+        "y": 3153,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about iron oxide."
+      ],
+      "items": [
+        {
+          "item": "Comfy mattress",
+          "id": 4426
+        }
+      ],
+      "expect": {
+        "stage": 26
+      }
+    },
+    {
+      "id": "cromperty-back",
+      "text": "Take the iron oxide to Wizard Cromperty for an animate rock scroll.",
+      "when": {
+        "stage": 26
+      },
+      "target": {
+        "name": "Wizard Cromperty",
+        "x": 2684,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have the iron oxide."
+      ],
+      "items": [
+        {
+          "item": "Iron oxide",
+          "id": 4427
+        }
+      ],
+      "expect": {
+        "stage": 27
+      }
+    },
+    {
+      "id": "slagilith",
+      "text": "Go back to the sculpture in the goblin cave with combat gear and read the animate rock scroll beside it. The rock pile beside it stands up as a level 92 Slagilith (a short scene), which hits up to 26 but rarely lands: kill it. Any weapon but a pickaxe does a third of its damage.",
+      "when": {
+        "stage": 27
+      },
+      "target": {
+        "name": "Sculpture",
+        "x": 2621,
+        "y": 9835,
+        "z": 0
+      },
+      "action": {
+        "use": "Animate rock scroll"
+      },
+      "items": [
+        {
+          "item": "Animate rock scroll",
+          "id": 4428
+        }
+      ],
+      "note": "Read the scroll within a few tiles of the sculpture. A lost scroll costs 100 coins from Cromperty.",
+      "expect": {
+        "stage": 28
+      }
+    },
+    {
+      "id": "petra",
+      "text": "Read the scroll again beside the sculpture: Petra Fiyed steps out and thanks you.",
+      "when": {
+        "stage": 28
+      },
+      "target": {
+        "name": "Sculpture",
+        "x": 2621,
+        "y": 9835,
+        "z": 0
+      },
+      "action": {
+        "use": "Animate rock scroll"
+      },
+      "items": [
+        {
+          "item": "Animate rock scroll",
+          "id": 4428
+        }
+      ],
+      "expect": {
+        "stage": 29
+      }
+    },
+    {
+      "id": "phantuwti-back",
+      "text": "Go back to Phantuwti: his weathervane is broken.",
+      "when": {
+        "stage": 29
+      },
+      "target": {
+        "name": "Phantuwti Fanstuwi Farsight",
+        "x": 2701,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Petra is free."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "vane-search",
+      "text": "Climb the ladder in Phantuwti's house, walk to the east end of the upper floor, climb the ladder to the roof (Agility 36) and search the weathervane at the west end.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Weathervane",
+        "x": 2702,
+        "y": 3476,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 31
+      }
+    },
+    {
+      "id": "vane-hit",
+      "text": "Use a hammer on the weathervane.",
+      "when": {
+        "stage": 31
+      },
+      "target": {
+        "name": "Weathervane",
+        "x": 2702,
+        "y": 3476,
+        "z": 3
+      },
+      "action": {
+        "use": "Hammer"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "stage": 32
+      }
+    },
+    {
+      "id": "vane-take",
+      "text": "Search the weathervane again with three free spaces for its three broken parts.",
+      "when": {
+        "stage": 32
+      },
+      "target": {
+        "name": "Weathervane",
+        "x": 2702,
+        "y": 3476,
+        "z": 3
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 33
+      }
+    },
+    {
+      "id": "vane-mend",
+      "text": "At an anvil (north Seers' Village) with a hammer, use each broken vane part on the anvil: the ornament takes a bronze bar, the directionals a steel bar, the pillar an iron bar (Smithing 30). Then go back to the roof and use each mended part on the weathervane; a short scene shows it turning. The trapdoor back down asks: answer Yes.",
+      "when": {
+        "stage": 33
+      },
+      "target": {
+        "name": "Anvil",
+        "x": 2712,
+        "y": 3495,
+        "z": 0
+      },
+      "action": {
+        "use": "Broken vane part"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347,
+          "consumed": false
+        },
+        {
+          "item": "Bronze bar",
+          "id": 2349
+        },
+        {
+          "item": "Steel bar",
+          "id": 2353
+        },
+        {
+          "item": "Iron bar",
+          "id": 2351
+        }
+      ],
+      "note": "A lost part costs 335 coins from Phantuwti.",
+      "expect": {
+        "stage": 34
+      }
+    },
+    {
+      "id": "vane-done",
+      "text": "Tell Phantuwti and take the weather report.",
+      "when": {
+        "stage": 34
+      },
+      "target": {
+        "name": "Phantuwti Fanstuwi Farsight",
+        "x": 2701,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've fixed the weather vane!"
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "arhein-back",
+      "text": "Take the weather report to Arhein in Catherby.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "Arhein",
+        "x": 2803,
+        "y": 3430,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have your weather report."
+      ],
+      "items": [
+        {
+          "item": "Weather report",
+          "id": 4435
+        }
+      ],
+      "expect": {
+        "stage": 36
+      }
+    },
+    {
+      "id": "bleemadge-back",
+      "text": "Talk to Captain Bleemadge on White Wolf Mountain.",
+      "when": {
+        "stage": 36
+      },
+      "target": {
+        "name": "Captain Bleemadge",
+        "x": 2847,
+        "y": 3499,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Arhein is sending your T.R.A.S.H."
+      ],
+      "expect": {
+        "stage": 37
+      }
+    },
+    {
+      "id": "sanfew-back",
+      "text": "Talk to Sanfew in Taverley.",
+      "when": {
+        "stage": 37
+      },
+      "target": {
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Captain Bleemadge will fly you to the Feldip Hills."
+      ],
+      "expect": {
+        "stage": 38
+      }
+    },
+    {
+      "id": "hammerspike-back",
+      "text": "Tell Hammerspike Stoutbeard in the Dwarven Mine, ready to fight: he sets his gang on you.",
+      "when": {
+        "stage": 38
+      },
+      "target": {
+        "name": "Hammerspike Stoutbeard",
+        "x": 2966,
+        "y": 9811,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 39
+      }
+    },
+    {
+      "id": "gang",
+      "text": "Kill three dwarf gang members (levels 44 to 49) beside Hammerspike. They can be attacked only now.",
+      "when": {
+        "stage": 39
+      },
+      "target": {
+        "name": "Dwarf gang member",
+        "x": 2967,
+        "y": 9813,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "hammerspike-beaten",
+      "text": "Talk to Hammerspike Stoutbeard: he gives in.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Hammerspike Stoutbeard",
+        "x": 2966,
+        "y": 9811,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 41
+      }
+    },
+    {
+      "id": "tassie-back",
+      "text": "Tell Tassie Slipcast in the Barbarian Village. She teaches pot lids.",
+      "when": {
+        "stage": 41
+      },
+      "target": {
+        "name": "Tassie Slipcast",
+        "x": 3085,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 42
+      }
+    },
+    {
+      "id": "pot",
+      "text": "Use soft clay on Tassie's potter's wheel and make a pot lid (Crafting 25), fire it in her oven, use the pot lid on a pot, and take the airtight pot to the Apothecary in Varrock for breathing salts.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "name": "Apothecary",
+        "x": 3196,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about One Small Favour."
+      ],
+      "items": [
+        {
+          "item": "Soft clay",
+          "id": 1761
+        },
+        {
+          "item": "Empty pot",
+          "id": 1931
+        }
+      ],
+      "expect": {
+        "stage": 43
+      }
+    },
+    {
+      "id": "horvik-medicine",
+      "text": "Give Horvik the herbal tincture and the breathing salts.",
+      "when": {
+        "stage": 43
+      },
+      "target": {
+        "name": "Horvik",
+        "x": 3229,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have your medicine."
+      ],
+      "items": [
+        {
+          "item": "Herbal tincture",
+          "id": 4416
+        },
+        {
+          "item": "Breathing salts",
+          "id": 4442
+        }
+      ],
+      "expect": {
+        "stage": 44
+      }
+    },
+    {
+      "id": "horvik-cages",
+      "text": "Give Horvik 5 pigeon cages; he makes 5 chicken cages.",
+      "when": {
+        "stage": 44
+      },
+      "target": {
+        "name": "Horvik",
+        "x": 3229,
+        "y": 3437,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have the five pigeon cages you asked for!"
+      ],
+      "items": [
+        {
+          "item": "Pigeon cage",
+          "id": 424,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "seth-back",
+      "text": "Take the 5 chicken cages to Seth Groats.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "name": "Seth Groats",
+        "x": 3223,
+        "y": 3293,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have your five chicken cages."
+      ],
+      "items": [
+        {
+          "item": "Chicken cage",
+          "id": 4443,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 46
+      }
+    },
+    {
+      "id": "johanhus-back",
+      "text": "Talk to Johanhus Ulsbrecht in the H.A.M. hideout: he frees Jimmy.",
+      "when": {
+        "stage": 46
+      },
+      "target": {
+        "name": "Johanhus Ulsbrecht",
+        "x": 3170,
+        "y": 9621,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 47
+      }
+    },
+    {
+      "id": "aggie-back",
+      "text": "Tell Aggie in Draynor Village.",
+      "when": {
+        "stage": 47
+      },
+      "target": {
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3258,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Jimmy is free."
+      ],
+      "expect": {
+        "stage": 48
+      }
+    },
+    {
+      "id": "brian-back",
+      "text": "Tell Brian in Port Sarim and take the sharpened axe.",
+      "when": {
+        "stage": 48
+      },
+      "target": {
+        "name": "Brian",
+        "x": 3027,
+        "y": 3249,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Aggie says she'll be a character witness."
+      ],
+      "expect": {
+        "stage": 49
+      }
+    },
+    {
+      "id": "forester-back",
+      "text": "Give a jungle forester south of Shilo Village the sharpened axe for a red mahogany log.",
+      "when": {
+        "stage": 49
+      },
+      "target": {
+        "name": "Jungle forester",
+        "x": 2861,
+        "y": 2941,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have your axe, sharpened."
+      ],
+      "items": [
+        {
+          "item": "Sharpened axe",
+          "id": 4444
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give Yanni Salika the red mahogany log.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Yanni Salika",
+        "x": 2834,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Red mahogany log",
+          "id": 4445
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "forester",
+    "brian",
+    "aggie",
+    "johanhus",
+    "fred",
+    "seth",
+    "horvik",
+    "apothecary",
+    "tassie",
+    "hammerspike",
+    "sanfew",
+    "tea-cup",
+    "tea-steep-1",
+    "tea-steep-2",
+    "tea-steep-3",
+    "tea-steep-4",
+    "tea",
+    "tea-ask",
+    "arhein",
+    "phantuwti",
+    "sculpture",
+    "cromperty",
+    "tindel",
+    "rantz",
+    "gnormadium",
+    "lights",
+    "lights-done",
+    "rantz-back",
+    "tindel-back",
+    "cromperty-back",
+    "slagilith",
+    "petra",
+    "phantuwti-back",
+    "vane-search",
+    "vane-hit",
+    "vane-take",
+    "vane-mend",
+    "vane-done",
+    "arhein-back",
+    "bleemadge-back",
+    "sanfew-back",
+    "hammerspike-back",
+    "gang",
+    "hammerspike-beaten",
+    "tassie-back",
+    "pot",
+    "horvik-medicine",
+    "horvik-cages",
+    "seth-back",
+    "johanhus-back",
+    "aggie-back",
+    "brian-back",
+    "forester-back",
+    "finish"
+  ],
+  "differences": "Stage numbers count the chain's steps from 1 to 50 (the quest's own config runs to 285, past what this engine can hold as a stage); complete is 100. Dialogue is written from the walkthrough with the OSRS quest helper's option labels, not word for word. Captain Shanks is optional. The four Johanhus sub-stages, the Apothecary's and the tea's are one stage each. The four camera scenes (Slagilith, weathervane, landing lights, dwarf gang) use camera positions chosen for this world. The key ring holds the 2009 ring's thirteen keys (use a key on it, Check-keys to take one off) and each opens its door from the ring while the ring is carried; a lost ring costs 500 coins from Yanni. Tindel Marchant cleans a rusty sword or scimitar for 100 coins (Give-Sword). Rewards: 2 quest points, two 10,000 XP lamps, steel key ring, the Feldip Hills glider (ask Gnormadium), Guthix rest and pot lids."
+}
+</questhelper>
+
+[[Category:Quick guides]]

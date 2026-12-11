@@ -1,0 +1,779 @@
+{{Academy note|A step guide for this world, written from its quest code (Unferth and Hild in Burthorpe, Bob the cat and the catspeak amulet's locator, Gertrude, Reldo, the Sphinx's memory of the dragonkin, the five chores, the Apothecary) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/a-tail-of-two-cats",
+  "name": "A Tail of Two Cats",
+  "members": true,
+  "drafted": "2026-11-12, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's ATailOfTwoCats, TwoCatsDialogues (the OSRS transcript word for word), TwoCatsListeners and TwoCatsBob, with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Keep your cat or kitten following you and the catspeak amulet worn: without the cat Unferth, Hild, Bob and the Sphinx have nothing to say; without the amulet your cat only meows. Bob roams around a different haunt each day: Catherby's archery shop, inside Draynor Manor's north fence, Varrock's west anvil, outside Unferth's house, Falador, Lumbridge, Taverley, Port Sarim, Seers' Village or Ardougne.",
+    "quests": [
+      "Icthlarin's Little Helper"
+    ],
+    "items": [
+      {
+        "item": "Catspeak amulet",
+        "id": 4677,
+        "worn": true
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 5
+      },
+      {
+        "item": "Logs",
+        "id": 1511
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Chocolate cake",
+        "id": 1897
+      },
+      {
+        "item": "Bucket of milk",
+        "id": 1927
+      },
+      {
+        "item": "Shears",
+        "id": 1735
+      },
+      {
+        "item": "Rake",
+        "id": 5341
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343
+      },
+      {
+        "item": "Potato seed",
+        "id": 5318,
+        "count": 4
+      },
+      {
+        "item": "Vial of water",
+        "id": 227
+      },
+      {
+        "item": "Desert shirt",
+        "id": 1833,
+        "alt": [
+          "Druid's robe"
+        ]
+      },
+      {
+        "item": "Desert robe",
+        "id": 1835,
+        "alt": [
+          "Druid's robe"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "With your cat following you and your catspeak amulet worn, talk to Unferth in his house in Burthorpe, north of the general store, and offer to help find Bob.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/unferth",
+        "name": "Unferth",
+        "x": 2921,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      },
+      "puzzle": "live-npc"
+    },
+    {
+      "id": "hild",
+      "text": "Talk to Hild in the house just north-east of Unferth's. Give her 5 death runes and she enchants your catspeak amulet.",
+      "when": {
+        "stage": [
+          5,
+          10
+        ]
+      },
+      "target": {
+        "npc": "npc/hild",
+        "name": "Hild",
+        "x": 2931,
+        "y": 3566,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 5
+        },
+        {
+          "item": "Catspeak amulet",
+          "id": 4677
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "find-bob",
+      "text": "Find Bob the cat: open the catspeak amulet (e) and turn its nose with the whiskers until the eyes light up, then walk that way. He wanders around a different haunt each day; this step's target is where he is now. Talk to him.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/bob",
+        "name": "Bob",
+        "x": 2921,
+        "y": 3554,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "twocats-bob",
+      "items": [
+        {
+          "item": "Catspeak amulet(e)",
+          "id": 6544,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "gertrude",
+      "text": "Talk to Gertrude in her house west of Varrock, south of the Cooks' Guild, about Bob's parents.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/gertrude",
+        "name": "Gertrude",
+        "x": 3151,
+        "y": 3410,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about Bob's parents."
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "reldo",
+      "text": "Talk to Reldo in the Varrock Palace library about Robert the Strong.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/reldo",
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have a cat related question."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "bob-again",
+      "text": "Find Bob again with the amulet (he may have moved to another haunt) and tell him what Reldo said.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/bob",
+        "name": "Bob",
+        "x": 2921,
+        "y": 3554,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "twocats-bob",
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "sphinx",
+      "text": "Talk to the Sphinx in Sophanem and ask for help for Bob. Watch the cutscene (or skip it); after the full one the Sphinx offers to send you to Unferth's house.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "npc": "npc/sphinx",
+        "name": "Sphinx",
+        "x": 3299,
+        "y": 2785,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask the Sphinx for help for Bob.",
+        "View the cutscene (5 mins 20 secs).",
+        "Yes, teleport me to Unferth's house."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "rake",
+      "text": "Tend Garden: use a rake on Unferth's patch in the yard north of his house until the weeds are gone.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1033": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/unferths-patch",
+        "name": "Unferth's patch",
+        "x": 2919,
+        "y": 3562,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1033": 3
+        }
+      },
+      "route": [
+        {
+          "text": "Go out to the yard by the house's north door.",
+          "target": {
+            "name": "Door",
+            "x": 2920,
+            "y": 3561,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2915,
+              3562,
+              2925,
+              3570,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "plant",
+      "text": "Tend Garden: with a seed dibber, use 4 potato seeds on the raked patch.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1033": 3
+        }
+      },
+      "target": {
+        "loc": "loc/unferths-patch",
+        "name": "Unferth's patch",
+        "x": 2919,
+        "y": 3562,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Potato seed"
+      },
+      "items": [
+        {
+          "item": "Potato seed",
+          "id": 5318,
+          "count": 4
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1033": [
+            4,
+            7
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Go out to the yard by the house's north door.",
+          "target": {
+            "name": "Door",
+            "x": 2920,
+            "y": 3561,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2915,
+              3562,
+              2925,
+              3570,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "text": "Tidy House: make Unferth's bed.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1029": 0
+        }
+      },
+      "target": {
+        "loc": "loc/bed",
+        "name": "Bed",
+        "x": 2917,
+        "y": 3556,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Make"
+      },
+      "expect": {
+        "varbit": {
+          "1030": 0
+        }
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Warm Human: use logs on Unferth's fireplace.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1030": 0
+        }
+      },
+      "target": {
+        "loc": "loc/fireplace",
+        "name": "Fireplace",
+        "x": 2919,
+        "y": 3557,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1030": 1
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Warm Human: use a tinderbox on the logs in the fireplace.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1030": 1
+        }
+      },
+      "target": {
+        "loc": "loc/fireplace",
+        "name": "Fireplace",
+        "x": 2919,
+        "y": 3557,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1031": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "cake",
+      "text": "Feed Human: use a whole chocolate cake on the southern table (the recipe in the bookcase says what he eats).",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1031": [
+            1,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/table",
+        "name": "Table",
+        "x": 2920,
+        "y": 3556,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Chocolate cake"
+      },
+      "items": [
+        {
+          "item": "Chocolate cake",
+          "id": 1897
+        }
+      ]
+    },
+    {
+      "id": "milk",
+      "text": "Feed Human: use a bucket of milk on the same table.",
+      "when": {
+        "stage": 40,
+        "any": [
+          {
+            "varbit": {
+              "1031": 1
+            }
+          },
+          {
+            "varbit": {
+              "1031": 3
+            }
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/table",
+        "name": "Table",
+        "x": 2920,
+        "y": 3556,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bucket of milk"
+      },
+      "items": [
+        {
+          "item": "Bucket of milk",
+          "id": 1927
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1032": [
+            4,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "shears",
+      "text": "Tidy Human: use shears on Unferth and keep cutting until he is bald.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1032": [
+            4,
+            7
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/unferth",
+        "name": "Unferth",
+        "x": 2921,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "use": "Shears"
+      },
+      "items": [
+        {
+          "item": "Shears",
+          "id": 1735
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1032": [
+            8,
+            15
+          ]
+        }
+      },
+      "puzzle": "live-npc"
+    },
+    {
+      "id": "grow",
+      "text": "Tend Garden: the potatoes take 15 to 35 minutes to grow, logged in or not; a message says when to look. Plant them first and do the other chores meanwhile.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "1033": [
+            4,
+            7
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "1033": 8
+        }
+      },
+      "repeat": 360
+    },
+    {
+      "id": "unferth-ill",
+      "text": "All chores done: talk to Unferth.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "npc": "npc/unferth",
+        "name": "Unferth",
+        "x": 2921,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      },
+      "puzzle": "live-npc"
+    },
+    {
+      "id": "apothecary",
+      "text": "Talk to the Apothecary in south-west Varrock about A Tail of Two Cats and take a doctor's or nurse hat.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/apothecary",
+        "name": "Apothecary",
+        "x": 3195,
+        "y": 3404,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about A Tail of Two Cats.",
+        "Doctor's hat."
+      ],
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "cure",
+      "text": "Wear the hat, a white top and bottom (desert shirt and robe, or druid's robes (538 and 540)), nothing in your hands, and talk to Unferth with a vial of water in your pack.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/unferth",
+        "name": "Unferth",
+        "x": 2921,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Vial of water",
+          "id": 227
+        },
+        {
+          "item": "Doctors hat",
+          "id": 6547,
+          "worn": true,
+          "alt": [
+            "Nurse hat"
+          ]
+        },
+        {
+          "item": "Desert shirt",
+          "id": 1833,
+          "worn": true,
+          "alt": [
+            "Druid's robe"
+          ]
+        },
+        {
+          "item": "Desert robe",
+          "id": 1835,
+          "worn": true,
+          "alt": [
+            "Druid's robe"
+          ]
+        }
+      ],
+      "expect": {
+        "stage": 60
+      },
+      "puzzle": "live-npc"
+    },
+    {
+      "id": "bob-back",
+      "text": "Find Bob once more with the amulet and talk to him: a cutscene of his holiday with Neite follows and ends at Unferth's door.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/bob",
+        "name": "Bob",
+        "x": 2921,
+        "y": 3554,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "twocats-bob",
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Unferth to finish.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "npc": "npc/unferth",
+        "name": "Unferth",
+        "x": 2921,
+        "y": 3558,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      },
+      "puzzle": "live-npc"
+    }
+  ],
+  "order": [
+    "start",
+    "hild",
+    "find-bob",
+    "gertrude",
+    "reldo",
+    "bob-again",
+    "sphinx",
+    "rake",
+    "plant",
+    "bed",
+    "logs",
+    "light",
+    "cake",
+    "milk",
+    "shears",
+    "grow",
+    "unferth-ill",
+    "apothecary",
+    "cure",
+    "bob-back",
+    "finish"
+  ],
+  "differences": "Bob keeps one haunt per day rather than wandering 30,000 tiles from a spawn at each update. The skipped cutscene's summary is this world's own words. The recipe's wording is this world's own."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,52 @@
+{{Academy note|Bows, crossbows, ammunition, thrown weapons and ranged armour in this world, from the game's item data and its ranged weapon table (which ammunition each weapon fires). The strongest of each are on [[Weapons/Highest bonuses]] and [[Armour/Highest bonuses]].}}
+Ranged damage splits in two: the '''weapon''' gives Ranged attack (accuracy) and speed; the '''ammunition''' gives Ranged strength (max hit). A better bow lands more often and fires better arrows, but the arrows decide how hard you hit. Thrown weapons and the crystal bow carry both themselves.
+
+== How to use it ==
+* Wield the bow or crossbow and wear its ammunition in the ammunition slot. Each weapon fires only the ammunition its tier allows; arrows and bolts of the same kind stack in the slot.
+* Thrown weapons (darts, knives, throwing axes, javelins) go in the weapon slot as a stack; they need no ammunition, and any arrows worn are ignored for damage.
+* The Rapid style fires one tick faster (a shortbow every 3 ticks); Accurate adds 3 to your effective Ranged level; Long range adds 3 to your Defence instead.
+* Max hit = ⌊0.5 + (Ranged level + 8, +3 on Accurate) × (Ranged strength + 64) / 640⌋. At 60 Ranged on Rapid: adamant arrows (+31) hit up to 10, rune arrows (+49) up to 12.
+* Every bow is two-handed; every crossbow except Karil's leaves room for a shield.
+
+== Bows ==
+Shortbows and longbows of a wood have the same Ranged attack; the shortbow fires every 4 ticks, the longbow every 6. The shortbow is the better weapon for damage over time.
+{{Gear table|ranged weapon|Shortbow|Oak shortbow|Willow shortbow|Maple shortbow|Yew shortbow|Magic shortbow|Longbow|Yew longbow|Magic longbow|Dark bow}}
+Best arrows each bow fires, from the ranged weapon table:
+{| class="wikitable"
+! Bow !! Best metal arrow
+|-
+| Shortbow, Longbow || Iron
+|-
+| Oak || Steel
+|-
+| Willow || Mithril
+|-
+| Maple || Adamant
+|-
+| Yew, Magic || Rune
+|-
+| Dark bow || Dragon
+|}
+Yew and magic bows are members-only in this world; the best free-to-play bow is maple, with adamant arrows.
+
+== Arrows ==
+{{Gear table|ammunition|Bronze arrow|Iron arrow|Steel arrow|Mithril arrow|Adamant arrow|Rune arrow|Dragon arrow}}
+Rune and dragon arrows are members-only here.
+
+== Crossbows and bolts ==
+{{Gear table|ranged weapon|Bronze crossbow|Iron crossbow|Steel crossbow|Mith crossbow|Adamant crossbow|Rune crossbow|Karil's crossbow}}
+{{Gear table|ammunition|Bronze bolts|Iron bolts|Steel bolts|Mithril bolts|Adamant bolts|Rune bolts|Broad-tipped bolts}}
+Each crossbow fires bolts up to its own metal (an adamant crossbow fires bronze to adamant bolts, and some enchanted gem bolts); only the rune crossbow fires rune and dragonstone bolts. The [[Nex|zaryte crossbow]] fires all of these and [[dragon bolts]] too. Karil's crossbow fires only bolt racks. Metal crossbows fire every 6 ticks, slower than a shortbow, but bolts carry far more Ranged strength than arrows. Every metal crossbow is members-only; free-to-play has the plain Crossbow and the Phoenix crossbow, which fire bronze bolts.
+
+== Thrown weapons ==
+{{Gear table|ranged weapon|Bronze dart|Rune dart|Dragon dart|Bronze knife|Adamant knife|Rune knife|Rune thrownaxe|Toktz-xil-ul}}
+Darts and knives fire every 3 ticks (2 on Rapid), throwing axes 5, javelins 6. Every metal dart, knife, throwing axe and javelin is members-only in this world.
+
+== Armour ==
+Ranged armour gives Ranged attack and good Ranged and Magic defence, and costs Magic attack. Leather needs no level; studded and d'hide bodies need Defence as well as Ranged.
+{{Gear table|ranged armour|Leather body|Hardleather body|Studded body|Green d'hide body|Blue d'hide body|Red d'hide body|Black d'hide body|Karil's leathertop|Armadyl chestplate}}
+{{Gear table|ranged armour|Leather chaps|Studded chaps|Green d'hide chaps|Blue d'hide chaps|Black d'hide chaps|Karil's leatherskirt}}
+{{Gear table|ranged armour|Leather cowl|Coif|Robin hood hat|Archer helm|Karil's coif|Leather vambraces|Green d'hide vamb|Black d'hide vamb|Ava's accumulator|Archers ring}}
+The green d'hide body needs [[Dragon Slayer]] to wear (the higher d'hide bodies don't); the Archer helm needs [[The Fremennik Trials]]; Ava's devices need [[Animal Magnetism]]. Red d'hide chaps have no known source in this world.
+
+[[Category:Academy pages]] [[Category:Equipment]]

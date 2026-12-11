@@ -1,0 +1,323 @@
+{
+ "outfits": [
+  {
+   "name": "chaotic-rapier",
+   "label": "Chaotic rapier + chaotic kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19749,
+    19759
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "chaotic-longsword",
+   "label": "Chaotic longsword + eagle-eye kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19751,
+    19761
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "chaotic-maul",
+   "label": "Chaotic maul",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19753
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "chaotic-crossbow",
+   "label": "Chaotic crossbow",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19757
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "chaotic-staff",
+   "label": "Chaotic staff + farseer kiteshield",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19755,
+    19763
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "gravite-rapier",
+   "label": "Gravite rapier",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19765
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "gravite-longsword",
+   "label": "Gravite longsword",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19767
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "gravite-2h",
+   "label": "Gravite 2h sword",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19769
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "gravite-staff",
+   "label": "Gravite staff + tome of frost",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19771,
+    19746
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "gravite-shortbow",
+   "label": "Gravite shortbow",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19773
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "spirit-cape",
+   "label": "Spirit cape, amulet of zealots, mercenary's gloves, ring of vigour",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20311,
+    20310,
+    19747,
+    20301
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "arcane",
+   "label": "Arcane stream necklace + celestial surgebox",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    19735,
+    20308
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "blastbox",
+   "label": "Demon horn necklace + magical blastbox",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20307,
+    20303
+   ],
+   "bas": 1,
+   "anims": []
+  },
+  {
+   "name": "kinship",
+   "label": "Ring of kinship (berserker), worn",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    20318
+   ],
+   "bas": 1,
+   "anims": []
+  }
+ ],
+ "items": [
+  19733,
+  20305,
+  19730,
+  19736,
+  19742,
+  19741,
+  19734,
+  20306,
+  20309,
+  20302,
+  19735,
+  20304,
+  20307,
+  20310,
+  19765,
+  19767,
+  19769,
+  19771,
+  19773,
+  20303,
+  19746,
+  19740,
+  20311,
+  19747,
+  20301,
+  20308,
+  20313,
+  19743,
+  20312,
+  19744,
+  19749,
+  19751,
+  19753,
+  19755,
+  19757,
+  19759,
+  19761,
+  19763,
+  19731,
+  19732,
+  20314,
+  20316,
+  20317,
+  20318,
+  20319,
+  20320,
+  20321,
+  20322,
+  20323,
+  20324,
+  20325,
+  20326,
+  20327
+ ],
+ "extra": {
+  "title": "Dungeoneering rewards and the ring of kinship classes: ported from builds 601 and 634"
+ }
+}

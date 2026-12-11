@@ -1,0 +1,466 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  }
+ ],
+ "actions": [
+  {
+   "name": "Karambwanji",
+   "level": 1,
+   "xp": 10.0,
+   "icon": 3151
+  },
+  {
+   "name": "Anchovies",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 319
+  },
+  {
+   "name": "Cooked chicken",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 2140
+  },
+  {
+   "name": "Cooked meat",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 2142
+  },
+  {
+   "name": "Cooked rabbit",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 3228
+  },
+  {
+   "name": "Crayfish",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 13433
+  },
+  {
+   "name": "Shrimps",
+   "level": 1,
+   "xp": 30.0,
+   "icon": 315
+  },
+  {
+   "name": "Bread",
+   "level": 1,
+   "xp": 40.0,
+   "icon": 2309
+  },
+  {
+   "name": "Sardine",
+   "level": 1,
+   "xp": 40.0,
+   "icon": 325
+  },
+  {
+   "name": "Herring",
+   "level": 5,
+   "xp": 50.0,
+   "icon": 347
+  },
+  {
+   "name": "Baked potato",
+   "level": 7,
+   "xp": 15.0,
+   "icon": 6701
+  },
+  {
+   "name": "Spicy sauce",
+   "level": 9,
+   "xp": 25.0,
+   "icon": 7072
+  },
+  {
+   "name": "Mackerel",
+   "level": 10,
+   "xp": 60.0,
+   "icon": 355
+  },
+  {
+   "name": "Redberry pie",
+   "level": 10,
+   "xp": 78.0,
+   "icon": 2325
+  },
+  {
+   "name": "Roast bird meat",
+   "level": 11,
+   "xp": 62.0,
+   "icon": 9980
+  },
+  {
+   "name": "Thin snail meat",
+   "level": 12,
+   "xp": 70.0,
+   "icon": 3369
+  },
+  {
+   "name": "Scrambled egg",
+   "level": 13,
+   "xp": 50.0,
+   "icon": 7078
+  },
+  {
+   "name": "Trout",
+   "level": 15,
+   "xp": 70.0,
+   "icon": 333
+  },
+  {
+   "name": "Roast rabbit",
+   "level": 16,
+   "xp": 72.0,
+   "icon": 7223
+  },
+  {
+   "name": "Lean snail meat",
+   "level": 17,
+   "xp": 80.0,
+   "icon": 3371
+  },
+  {
+   "name": "Cod",
+   "level": 18,
+   "xp": 75.0,
+   "icon": 339
+  },
+  {
+   "name": "Nettle tea",
+   "level": 20,
+   "xp": 53.0,
+   "icon": 4239
+  },
+  {
+   "name": "Pike",
+   "level": 20,
+   "xp": 80.0,
+   "icon": 351
+  },
+  {
+   "name": "Meat pie",
+   "level": 20,
+   "xp": 110.0,
+   "icon": 2327
+  },
+  {
+   "name": "Pot of cream",
+   "level": 21,
+   "xp": 18.0,
+   "icon": 2130
+  },
+  {
+   "name": "Roast beast meat",
+   "level": 21,
+   "xp": 82.5,
+   "icon": 9988
+  },
+  {
+   "name": "Cooked crab meat",
+   "level": 21,
+   "xp": 100.0,
+   "icon": 7521
+  },
+  {
+   "name": "Fat snail meat",
+   "level": 22,
+   "xp": 95.0,
+   "icon": 3373
+  },
+  {
+   "name": "Egg and tomato",
+   "level": 23,
+   "xp": 50.0,
+   "icon": 7064
+  },
+  {
+   "name": "Salmon",
+   "level": 25,
+   "xp": 90.0,
+   "icon": 329
+  },
+  {
+   "name": "Stew",
+   "level": 25,
+   "xp": 117.0,
+   "icon": 2003
+  },
+  {
+   "name": "Cooked slimy eel",
+   "level": 28,
+   "xp": 95.0,
+   "icon": 3381
+  },
+  {
+   "name": "Cooked sweetcorn",
+   "level": 28,
+   "xp": 104.0,
+   "icon": 5988
+  },
+  {
+   "name": "Mud pie",
+   "level": 29,
+   "xp": 128.0,
+   "icon": 7170
+  },
+  {
+   "name": "Cooked chompy",
+   "level": 30,
+   "xp": 100.0,
+   "icon": 2878
+  },
+  {
+   "name": "Tuna",
+   "level": 30,
+   "xp": 100.0,
+   "icon": 361
+  },
+  {
+   "name": "Apple pie",
+   "level": 30,
+   "xp": 130.0,
+   "icon": 2323
+  },
+  {
+   "name": "Cooked karambwan",
+   "level": 30,
+   "xp": 190.0,
+   "icon": 3144
+  },
+  {
+   "name": "Garden pie",
+   "level": 34,
+   "xp": 138.0,
+   "icon": 7178
+  },
+  {
+   "name": "Rainbow fish",
+   "level": 35,
+   "xp": 110.0,
+   "icon": 10136
+  },
+  {
+   "name": "Plain pizza",
+   "level": 35,
+   "xp": 143.0,
+   "icon": 2289
+  },
+  {
+   "name": "Pat of butter",
+   "level": 38,
+   "xp": 40.5,
+   "icon": 6697
+  },
+  {
+   "name": "Cave eel",
+   "level": 38,
+   "xp": 115.0,
+   "icon": 5003
+  },
+  {
+   "name": "Potato with butter",
+   "level": 39,
+   "xp": 40.5,
+   "icon": 6703
+  },
+  {
+   "name": "Lobster",
+   "level": 40,
+   "xp": 120.0,
+   "icon": 379
+  },
+  {
+   "name": "Cake",
+   "level": 40,
+   "xp": 180.0,
+   "icon": 1891
+  },
+  {
+   "name": "Chilli potato",
+   "level": 41,
+   "xp": 15.0,
+   "icon": 7054
+  },
+  {
+   "name": "Cooked jubbly",
+   "level": 41,
+   "xp": 160.0,
+   "icon": 7568
+  },
+  {
+   "name": "Fried onions",
+   "level": 43,
+   "xp": 60.0,
+   "icon": 7084
+  },
+  {
+   "name": "Bass",
+   "level": 43,
+   "xp": 130.0,
+   "icon": 365
+  },
+  {
+   "name": "Meat pizza",
+   "level": 45,
+   "xp": 26.0,
+   "icon": 2293
+  },
+  {
+   "name": "Swordfish",
+   "level": 45,
+   "xp": 140.0,
+   "icon": 373
+  },
+  {
+   "name": "Fried mushrooms",
+   "level": 46,
+   "xp": 60.0,
+   "icon": 7082
+  },
+  {
+   "name": "Potato with cheese",
+   "level": 47,
+   "xp": 10.0,
+   "icon": 6705
+  },
+  {
+   "name": "Fish pie",
+   "level": 47,
+   "xp": 164.0,
+   "icon": 7188
+  },
+  {
+   "name": "Cheese",
+   "level": 48,
+   "xp": 64.0,
+   "icon": 1985
+  },
+  {
+   "name": "Chocolate cake",
+   "level": 50,
+   "xp": 30.0,
+   "icon": 1897
+  },
+  {
+   "name": "Cooked oomlie wrap",
+   "level": 50,
+   "xp": 30.0,
+   "icon": 2343
+  },
+  {
+   "name": "Egg potato",
+   "level": 51,
+   "xp": 50.0,
+   "icon": 7056
+  },
+  {
+   "name": "Lava eel",
+   "level": 53,
+   "xp": 30.0,
+   "icon": 2149
+  },
+  {
+   "name": "Anchovy pizza",
+   "level": 55,
+   "xp": 39.0,
+   "icon": 2297
+  },
+  {
+   "name": "Mushroom & onion",
+   "level": 57,
+   "xp": 120.0,
+   "icon": 7066
+  },
+  {
+   "name": "Pitta bread",
+   "level": 58,
+   "xp": 40.0,
+   "icon": 1865
+  },
+  {
+   "name": "Curry",
+   "level": 60,
+   "xp": 280.0,
+   "icon": 2011
+  },
+  {
+   "name": "Monkfish",
+   "level": 62,
+   "xp": 150.0,
+   "icon": 7946
+  },
+  {
+   "name": "Mushroom potato",
+   "level": 64,
+   "xp": 55.0,
+   "icon": 7058
+  },
+  {
+   "name": "Pineapple pizza",
+   "level": 65,
+   "xp": 52.0,
+   "icon": 2301
+  },
+  {
+   "name": "Tuna and corn",
+   "level": 67,
+   "xp": 204.0,
+   "icon": 7068
+  },
+  {
+   "name": "Tuna potato",
+   "level": 68,
+   "xp": 10.0,
+   "icon": 7060
+  },
+  {
+   "name": "Admiral pie",
+   "level": 70,
+   "xp": 210.0,
+   "icon": 7198
+  },
+  {
+   "name": "Shark",
+   "level": 80,
+   "xp": 210.0,
+   "icon": 385
+  },
+  {
+   "name": "Sea turtle",
+   "level": 82,
+   "xp": 212.0,
+   "icon": 397
+  },
+  {
+   "name": "Wild pie",
+   "level": 85,
+   "xp": 240.0,
+   "icon": 7208
+  },
+  {
+   "name": "Manta ray",
+   "level": 91,
+   "xp": 216.0,
+   "icon": 391
+  },
+  {
+   "name": "Summer pie",
+   "level": 95,
+   "xp": 260.0,
+   "icon": 7218
+  }
+ ]
+}

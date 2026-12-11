@@ -1,0 +1,585 @@
+{{Academy note|A step guide for this world, written from its quest code (Ceril Carnillean and his butler, Clivet, the sewer valves and raft, Alomone and the cult's hideout, the wardrobe) and its map. Agents read the same steps through quest_helper. It follows the Carnillean side of the quest.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/hazeel-cult",
+  "name": "Hazeel Cult",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 on the Carnillean side with a fresh account following quest_helper (the fixture gave combat 40, a rune scimitar and lobsters): Ceril, the cave and Clivet, the five valves, the raft, Alomone's talk and the fight, the armour, the raft and stairs back, Ceril upstairs, and the wardrobe. The fight step, the way back and the wardrobe's open-then-search were written from the walk; the cult's side was not walked.",
+  "source": "2009scape's HazeelCult, HazeelCultListeners (valves, raft, cave, wardrobe, chest), AlomoneNPC and the dialogues of Ceril, Clivet, Alomone, Butler Jones and the wardrobe reveal (stages 0, 1, 2, 4, 5, 100 on the Carnillean side); places from the knowledge store",
+  "requirements": {
+    "notes": "No levels or quests. You fight Alomone, level 13. This guide follows the Carnillean side: refusing Clivet. The cult's side (helping Clivet raise Hazeel) is in the game too."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Ceril Carnillean in his mansion in East Ardougne, south-west of the market: cultists stole his family armour. Offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/ceril-carnillean",
+        "name": "Ceril Carnillean",
+        "x": 2565,
+        "y": 3271,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's wrong?",
+        "Yes, of course, I'd be happy to help."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "clivet",
+      "text": "Enter the cave south of the clock tower and talk to Clivet. Hear him out, then refuse to join the cult: he escapes by raft. (Agreeing instead starts the cult's side of the quest, which this guide does not follow.)",
+      "when": {
+        "stage": 1
+      },
+      "route": [
+        {
+          "text": "Enter the cave south of the clock tower's east side (2585,3233).",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2585,
+            "y": 3233,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2550,
+              9660,
+              2640,
+              9720,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/clivet",
+        "name": "Clivet",
+        "x": 2567,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you mean?",
+        "You're crazy, I'd never help you."
+      ],
+      "expect": {
+        "stage": [
+          2,
+          100
+        ]
+      }
+    },
+    {
+      "id": "valve-1",
+      "text": "Turn the sewer valve right (across the bridge south of the Carnilleans' house) to send water into the sewer that leads to the cultists.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false,
+          "quest:hazeelcult-sewer1": false
+        }
+      },
+      "target": {
+        "loc": "loc/sewer-valve",
+        "name": "Sewer valve",
+        "x": 2562,
+        "y": 3247,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn-right"
+      },
+      "note": "The valves keep their settings, over a logout too; turning one the other way undoes it. The raft goes only when all five are set.",
+      "expect": {
+        "attribute": {
+          "quest:hazeelcult-sewer2": false
+        }
+      }
+    },
+    {
+      "id": "valve-2",
+      "text": "Turn the sewer valve right (right behind the Carnilleans' house) to send water into the sewer that leads to the cultists.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false,
+          "quest:hazeelcult-sewer2": false
+        }
+      },
+      "target": {
+        "loc": "loc/sewer-valve",
+        "name": "Sewer valve",
+        "x": 2572,
+        "y": 3263,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn-right"
+      },
+      "note": "The valves keep their settings, over a logout too; turning one the other way undoes it. The raft goes only when all five are set.",
+      "expect": {
+        "attribute": {
+          "quest:hazeelcult-sewer3": false
+        }
+      }
+    },
+    {
+      "id": "valve-3",
+      "text": "Turn the sewer valve north of the cave to the left.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false,
+          "quest:hazeelcult-sewer3": false
+        }
+      },
+      "target": {
+        "loc": "loc/sewer-valve",
+        "name": "Sewer valve",
+        "x": 2585,
+        "y": 3245,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn-left"
+      },
+      "note": "The valves keep their settings, over a logout too; turning one the other way undoes it. The raft goes only when all five are set.",
+      "expect": {
+        "attribute": {
+          "quest:hazeelcult-sewer4": false
+        }
+      }
+    },
+    {
+      "id": "valve-4",
+      "text": "Turn the sewer valve right (south of the zoo's penguin pen) to send water into the sewer that leads to the cultists.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false,
+          "quest:hazeelcult-sewer4": false
+        }
+      },
+      "target": {
+        "loc": "loc/sewer-valve",
+        "name": "Sewer valve",
+        "x": 2597,
+        "y": 3262,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn-right"
+      },
+      "note": "The valves keep their settings, over a logout too; turning one the other way undoes it. The raft goes only when all five are set.",
+      "expect": {
+        "attribute": {
+          "quest:hazeelcult-sewer5": false
+        }
+      }
+    },
+    {
+      "id": "valve-5",
+      "text": "Turn the sewer valve right (south-east of the fourth, past the monk) to send water into the sewer that leads to the cultists.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false,
+          "quest:hazeelcult-sewer5": false
+        }
+      },
+      "target": {
+        "loc": "loc/sewer-valve",
+        "name": "Sewer valve",
+        "x": 2610,
+        "y": 3242,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn-right"
+      },
+      "note": "The valves keep their settings, over a logout too; turning one the other way undoes it. The raft goes only when all five are set."
+    },
+    {
+      "id": "alomone",
+      "text": "In the cave, board Clivet's raft: with the valves set it carries you to the cultists' hideout. Talk to Alomone and demand the armour: he attacks.",
+      "when": {
+        "stage": [
+          2,
+          3
+        ],
+        "lacks": [
+          {
+            "item": "Carnillean armour",
+            "id": 2405
+          }
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the cave south of the clock tower's east side (2585,3233).",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2585,
+            "y": 3233,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2550,
+              9660,
+              2640,
+              9720,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Board the raft by the cave entrance.",
+          "target": {
+            "loc": "loc/raft",
+            "name": "Raft",
+            "x": 2567,
+            "y": 9679,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              2595,
+              9660,
+              2625,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/alomone",
+        "name": "Alomone",
+        "x": 2609,
+        "y": 9670,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "Alomone (level 13) fights to the death.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "kill",
+      "text": "Kill Alomone in the cultists' hideout and take the Carnillean armour he drops (talking again only gets threats: attack him).",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Carnillean armour",
+            "id": 2405
+          }
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the cave south of the clock tower's east side (2585,3233).",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2585,
+            "y": 3233,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2550,
+              9660,
+              2640,
+              9720,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Board the raft by the cave entrance.",
+          "target": {
+            "loc": "loc/raft",
+            "name": "Raft",
+            "x": 2567,
+            "y": 9679,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              2595,
+              9660,
+              2625,
+              9700,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/alomone",
+        "name": "Alomone",
+        "x": 2609,
+        "y": 9670,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Alomone (level 13) and the cultists around him.",
+      "fight": {
+        "npc": "Alomone",
+        "id": 891,
+        "x": 2609,
+        "y": 9670,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Carnillean armour",
+              "id": 2405
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Carnillean armour",
+            "id": 2405
+          }
+        ]
+      }
+    },
+    {
+      "id": "armour",
+      "text": "Bring the armour to Ceril upstairs in his mansion and say Jones is in league with the cult: Jones denies it, Ceril pays you 5 coins and throws you out. You need proof.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Carnillean armour",
+            "id": 2405
+          }
+        ],
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false
+        }
+      },
+      "target": {
+        "npc": "npc/ceril-carnillean",
+        "name": "Ceril Carnillean",
+        "x": 2571,
+        "y": 3269,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Board the raft at the hideout to float back to the cave entrance.",
+          "target": {
+            "loc": "loc/raft",
+            "name": "Raft",
+            "x": 2606,
+            "y": 9693,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2595,
+                9660,
+                2625,
+                9700,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the stairs by the cave entrance back up.",
+          "target": {
+            "loc": "loc/stairs",
+            "name": "Stairs",
+            "x": 2570,
+            "y": 9683,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2550,
+                9660,
+                2640,
+                9720,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in Ceril's mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2568,
+            "y": 3269,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2560,
+              3260,
+              2580,
+              3280,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "wardrobe",
+      "text": "Go back up to the room upstairs in Ceril's mansion and Open, then Search, the wardrobe there (2572,3267, upper floor): the poison and Hazeel's amulet in it unmask Jones, and Ceril rewards you. Alomone is done with on this side: do not go back to the sewers or fight him again.",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "quest:hazeelcult-carnillean": true,
+          "quest:hazeelcult-hazeel": false
+        }
+      },
+      "target": {
+        "name": "Wardrobe",
+        "x": 2572,
+        "y": 3267,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open it, then Search it.",
+      "route": [
+        {
+          "text": "Climb the staircase in Ceril's mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2568,
+            "y": 3269,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2560,
+              3260,
+              2580,
+              3280,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "clivet",
+    "valve-1",
+    "valve-2",
+    "valve-3",
+    "valve-4",
+    "valve-5",
+    "alomone",
+    "kill",
+    "armour",
+    "wardrobe"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

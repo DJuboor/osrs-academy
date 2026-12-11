@@ -1,0 +1,63 @@
+{{Academy note|This world pays {{XP here|1|Smithing}} xp in Smithing for every 1 xp the game lists: the world-wide x{{World|xp_multiplier}}, times {{World|skill_xp|13}} for Smithing's own rate. Its level curve is its own (99 is {{XP at level|99}} xp). Quest rewards are paid {{World|quest_xp_paid}}, not at that rate: [[The Knight's Sword]] takes Smithing from 1 to 37, about {{World|quest_worth|12725|250|13}} mithril platebodies' worth, so the anvil does the work. Numbers on this page are computed from the engine; furnaces, anvils and walks are this world's map.}}
+'''Smithing''' has two halves: '''smelting''' ore into bars at a [[furnace]], and '''smithing''' bars into weapons and armour at an [[anvil]] with a [[hammer]] in your backpack or on your [[toolbelt]]. Both pay experience.
+
+== Fastest route ==
+Smith the item with the most bars your level allows: a platebody (5 bars) takes the same action as a dagger (1 bar) and pays five times as much<ref name="sm">XP each is the game's listed figure for the item. Counts are the experience between the levels on each world's curve over an item's experience there; times are those counts at one item a tick on Express (the smithing speed dial) and every 4 ticks on Normal (2009's), from bars in the backpack, with no smelting or bank trips: the least the route can take.</ref>.
+{| class="wikitable"
+! Levels !! Smith !! XP each (as listed) !! Express: items (time) !! Normal: items (time)
+|-
+| 1–18 || [[Bronze dagger]]s || 12.5 || 3 (1 s) || 282 (11 min)
+|-
+| 18–33 || [[Bronze platebody|Bronze platebodies]] || 62.5 || 2 (1 s) || 236 (9 min)
+|-
+| 33–48 || [[Iron platebody|Iron platebodies]] || 125 || 3 (1 s) || 519 (21 min)
+|-
+| 48–68 || [[Steel platebody|Steel platebodies]] || 187.5 || 7 (3 s) || 2,785 (1.9 h)
+|-
+| 68–88 || [[Mithril platebody|Mithril platebodies]] || 250 || 19 (8 s) || 15,123 (10.1 h)
+|-
+| 88–99 || [[Adamant platebody|Adamant platebodies]] || 312.5 || 23 (9 s) || 27,676 (18.5 h)
+|}
+* '''Express: 57 items, about 270 bars, from 1 to 99.''' Smithing earns three times other skills' rate here and every bar comes 5 to a smelt, so bars are cheap: an [[adamantite bar]] is {{Price|bot sells|Adamantite bar}} from the bots, a [[mithril bar]] {{Price|bot sells|Mithril bar}}.
+* '''Normal: platebodies beat gold.''' Smelting gold with [[goldsmith gauntlets]] pays 56.2 a bar every 5 ticks; an adamant platebody pays 312.5 every 4 ticks, more than five times as much an hour, if you have the bars.
+* '''Quest shortcut (Normal)''': [[The Knight's Sword]] (Mining 10) pays 12,725 Smithing, level 29 from 1 on Normal's curve.
+
+== How smithing works here ==
+* '''Speed''': 2009 smelts a bar every 5 game ticks and smiths an item every 4. This world's smithing speed dial sets both: ticks per smelt {{World|smithing_ticks|5}}, per item {{World|smithing_ticks|4}} (where the dial is off, 2009's 5 and 4).
+* '''A batch of bars''': each smelt makes {{World|batch}} bars from one set of ore: one in your backpack, the rest noted. The experience is the one smelt's, so it is the listed xp per smelt, not per bar. Shops, the bots and alchemy pay a batched bar's value divided by the batch, so bars are cheap to buy and smithing from bought bars costs a fraction of 2009's.
+* '''Bars''' (level, xp per bar as the game lists it): bronze (1, 6.2; a copper and a tin), iron (15, 12.5), silver (20, 13.7), steel (30, 17.5; iron and 2 coal), gold (40, 22.5), mithril (50, 30; 4 coal), adamant (70, 37.5; 6 coal), rune (85, 50; 8 coal).
+* '''Iron fails half the time''' at a furnace (the ore is lost) unless you wear a [[ring of forging]] (140 bars a ring) or cast superheat.
+* [[Goldsmith gauntlets]] make a gold bar pay 56.2 instead of 22.5 ({{XP here|56.2|Smithing}} xp here).
+* '''Smithing''': an item pays the bar's smithing xp '''times the bars it uses''': bronze 12.5, iron 25, steel 37.5, mithril 50, adamant 62.5, rune 75 per bar. A platebody uses 5 bars, so it pays five times a dagger in the same time: always make the item with the most bars your level allows.
+* Dart tips need [[Tourist Trap]]; claws need [[Death Plateau]].
+
+== Skilling tasks ==
+With the [[Skilling master]]'s Broader horizons unlock (250 skilling points) he also gives Smithing tasks: a number of bars smelted or items smithed of one metal, bronze at 1 up to rune at 85, paying skilling points on top of the experience. The satchel and Rich pickings don't apply to them.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[The Knight's Sword]]'s 12,725 is about {{World|quest_worth|12725|250|13}} mithril platebodies here.
+* [[The Tourist Trap]]: dart tips. [[Death Plateau]]: claws. [[Elemental Workshop I]] (Mining, Smithing and Crafting 20): elemental shields, and {{Quest XP here|5000}} in Smithing and in Crafting.
+* [[Doric's Quest]]: Doric's anvils north of Falador.
+* [[The Knight's Sword]] (Mining 10): {{Quest XP here|12725}}. Mining 10 is about {{Actions to level|1|10|17.5|Mining}} copper ores; Thurgo also wants a [[redberry pie]], one blurite ore (mined at Mining 10) and 2 iron bars. Smelting iron needs Smithing 15: four bronze bars smelted and smithed into daggers get you there, or buy the bars.
+* [[Heroes' Quest]]: the Heroes' Guild and {{Quest XP here|2725}}.
+* [[Family Crest]] (Mining 40, Smithing 40, Magic 59, Crafting 40): the goldsmith gauntlets (below).
+
+== You at levels 1-30 ==
+Bronze bars: {{XP here|6.2|Smithing}} xp to smelt, {{XP here|12.5|Smithing}} per bar to smith. Smelting and smithing 14 bronze bars takes you to level {{World|xp_level_from|1|261.8|13}}; a bronze platebody (level 18) uses 5 bars for {{XP here|62.5|Smithing}} xp. Iron platebodies from 33 ({{XP here|125|Smithing}} xp each) are the step after.
+
+== You at levels 30-82: steel and mithril ==
+Steel platebodies (48) and mithril platebodies (68) are the path: a steel platebody pays {{XP here|187.5|Smithing}} xp, a mithril one {{XP here|250|Smithing}}. Steel needs 2 coal per bar, mithril 4, so coal is the bottleneck: mine it or buy it.
+
+== You at levels 82-99 ==
+* '''Smelting gold with goldsmith gauntlets''' is the quickest smelting, not the quickest Smithing (platebodies are, above): {{XP here|56.2|Smithing}} xp a smelt ({{World|smithing_ticks|5}} ticks each), about {{Actions to level|82|99|56.2|Smithing}} bars from 82 to 99. The gauntlets are a [[Family Crest]] reward (Mining 40, Smithing 40, Magic 59, Crafting 40).
+* '''Adamant platebodies''' (88, {{XP here|312.5|Smithing}} xp each) and '''rune''' items (from 85, {{XP here|75|Smithing}} xp per bar) pay the most per action and sell, but the bars are costly: smelting rune takes 8 coal.
+* 82 to 99 on adamant platebodies is about {{Actions to level|82|99|312.5|Smithing}} platebodies (5 bars each).
+* '''Malevolent armour''' (91 to 93) is smithed on an anvil from malevolent energy and reinforcing plates: the helm at 91 ({{XP here|500|Smithing}} xp), greaves at 92 ({{XP here|1000|Smithing}}) and cuirass at 93 ({{XP here|1500|Smithing}}). See [[Malevolent armour]] for where the energy and plates come from.
+
+== Furnaces ==
+{{Stations|furnace}}
+
+== Anvils ==
+{{Stations|anvil}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

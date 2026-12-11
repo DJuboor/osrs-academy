@@ -1,0 +1,29 @@
+{{Academy note|The mercenary leader's room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''mercenary leader''' holds one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. It is solved by fighting: kill him, and his men flee.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* The '''Mercenary leader''', of the level of the floor's monsters.
+* Nobody else, until he is fighting.
+
+== Solving it ==
+# Attack the leader.
+# While he fights, a mercenary teleports in beside him every 15 ticks: a forgotten warrior, ranger or mage of the floor's level. No more than three of them are in the room at once.
+# Kill the leader. Every mercenary still alive vanishes: "The mercenaries flee their fallen leader, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* The mercenaries keep coming for as long as the leader is in a fight, so killing them does not thin them out for long: a dead one makes room for the next.
+* Nothing stops them while he lives. Put your hits on the leader.
+
+== Skills and experience ==
+None beyond combat. The room asks no skill level and gives no experience of its own.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Ghosts (Dungeoneering)]]
+* [[Ramokee familiars]]
+* [[Monolith]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

@@ -1,0 +1,6 @@
+# the content board merges row by row by id (wiki/tools/progress_merge.py, copied out of the tree and registered by `just setup`)
+wiki/progress.jsonl merge=progress
+# working notes: left out of an export (`git archive`)
+PLAN.md export-ignore
+CLAUDE.md export-ignore
+.present-names export-ignore

@@ -1,0 +1,801 @@
+{{Academy note|A step guide for this world, written from its quest code (the boy, the witch's house and cellar, the diary, the mouse and magnet, Nora T. Hagg's garden, the fountain, the shed and the experiment) and its map. Agents read the same steps through quest_helper. Nora T. Hagg patrols the garden and throws out anyone she faces, taking the keys and ball; the experiment fights in four forms.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/witchs-house",
+  "name": "Witch's House",
+  "members": true,
+  "source": "2009scape's WitchsHouse, BoyDialoguePlugin, WitchsHousePlugin (potted plant, doors, boxes, cupboard, mouse hole, fountain, shed door), MouseNPC, WitchesDiaryBook, BallInteraction, WitchsExperimentNPC, NoraTHaggNPC; stages 0, 10, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Cheese",
+        "id": 1985,
+        "count": 3,
+        "note": "each try at the mouse costs one"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 50,
+        "note": "for more cheese at Wydin's if those run out"
+      },
+      {
+        "item": "Leather gloves",
+        "id": 1059,
+        "worn": true,
+        "note": "the cellar gate shocks bare hands"
+      }
+    ],
+    "notes": "Members. Bring cheese (a spare or two) for the mouse and food for the experiment's four forms. The garden belongs to Nora T. Hagg, who throws out anyone she sees."
+  },
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (melee 60, a scimitar, cheese and lobsters by the dev fixture): the boy, the potted plant and front door, the diary read to its end, the cellar boxes and gloves, the cupboard's magnet, cheese and magnet on the mouse, the back door, the fountain's key (going while Nora walked away), the shed and the experiment's four forms, the boy. Nora caught the account twice, losing the keys; the fixture put it back with the shed key at the shed and later with the ball by the boy, so the way out with the ball was not walked.",
+  "order": [
+    "start",
+    "diary",
+    "read",
+    "gloves",
+    "magnet",
+    "mouse_cheese",
+    "mouse_magnet",
+    "mouse",
+    "cheese",
+    "fountain",
+    "ball",
+    "give"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the boy crying by the fence in south-east Taverley: his ball went over the wall into the witch's garden.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/boy",
+        "name": "Boy",
+        "x": 2929,
+        "y": 3456,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's the matter?",
+        "Ok, I'll see what I can do."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "give",
+      "text": "Take the ball back to the boy, outside the garden south-east of the house.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Ball",
+            "id": 2407
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/boy",
+        "name": "Boy",
+        "x": 2929,
+        "y": 3456,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "Nora T. Hagg walks the garden path back and forth between x 2904 and 2930, looking the way she walks. If you are in front of her and within a few tiles east or west of her, she catches you, takes the ball and keys and throws you out of the garden. Move while she walks away from you; watch her with observe.",
+      "note": "Leaving the garden with the ball is the hard part: Nora must not see you, and the only way out is back west past her to the door at 2901,3465.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "ball",
+      "text": "In the shed at the east end of the garden, take the ball: the witch's experiment appears. Kill all four of its forms, then take the ball.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/ball",
+        "name": "Ball",
+        "x": 2935,
+        "y": 3460,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "The experiment's forms are levels 19, 30, 42 and 53 and it weakens you as it appears: an account with 60 melee lost 20 hitpoints. Nora T. Hagg walks the garden path back and forth between x 2904 and 2930, looking the way she walks. If you are in front of her and within a few tiles east or west of her, she catches you, takes the ball and keys and throws you out of the garden. Move while she walks away from you; watch her with observe.",
+      "route": [
+        {
+          "text": "Walk east through the garden to the shed door (2934,3463) and open it with the key, keeping behind Nora.",
+          "target": {
+            "name": "Shed door",
+            "x": 2934,
+            "y": 3463,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2934,
+              3457,
+              2940,
+              3462,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": {
+        "npc": "Witch's experiment",
+        "id": 897,
+        "x": 2936,
+        "y": 3463,
+        "z": 0,
+        "appears": "trying to take the ball",
+        "ends": {
+          "has": [
+            {
+              "item": "Ball",
+              "id": 2407
+            }
+          ]
+        },
+        "requires": {
+          "phases": 4,
+          "note": "The forms are NPCs 897 to 900, each taking the last one's place; the ball can be taken once the fourth is dead."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ball",
+            "id": 2407
+          }
+        ]
+      }
+    },
+    {
+      "id": "fountain",
+      "text": "Search (Check) the fountain in the witch's garden for the key the diary mentions.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "readWitchsBook": true
+        },
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ],
+        "area": [
+          2901,
+          3456,
+          2933,
+          3465,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/fountain-taverley",
+        "name": "Fountain",
+        "x": 2909,
+        "y": 3470,
+        "z": 0
+      },
+      "action": {
+        "option": "Check"
+      },
+      "combat": "Nora T. Hagg walks the garden path back and forth between x 2904 and 2930, looking the way she walks. If you are in front of her and within a few tiles east or west of her, she catches you, takes the ball and keys and throws you out of the garden. Move while she walks away from you; watch her with observe.",
+      "note": "Go while Nora walks east and is past x 2915: the fountain's sector is then behind her.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ]
+      }
+    },
+    {
+      "id": "mouse",
+      "text": "Open the back door (2901,3465) with the magnet attached and walk into the garden.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "attached_magnet": true
+        },
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2901,
+        "y": 3465,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2933,
+          3456,
+          2934,
+          3465,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are in the cellar, climb the ladder at 2907,9876 back up to the house.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2907,
+            "y": 9876,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2895,
+                9860,
+                2912,
+                9880,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Look under the potted plant by the front door (2900,3474) for the door key, then open the front door.",
+          "target": {
+            "loc": "loc/potted-plant",
+            "name": "Potted plant",
+            "x": 2900,
+            "y": 3474,
+            "z": 0
+          },
+          "action": {
+            "option": "Look-under"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Door key",
+                    "id": 2409
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2900,
+                  3466,
+                  2908,
+                  3475,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2895,
+                  9860,
+                  2912,
+                  9880,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cheese",
+      "text": "You need cheese for the mouse hole: buy some from Wydin's food store in Port Sarim (Trade), then come back to the witch's house.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "readWitchsBook": true
+        },
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ],
+        "has": [
+          {
+            "item": "Magnet",
+            "id": 2410
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Cheese",
+              "id": 1985
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/wydin",
+        "name": "Wydin",
+        "x": 3012,
+        "y": 3203,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "route": [
+        {
+          "text": "If you are in the cellar, climb the ladder at 2907,9876 back up to the house.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2907,
+            "y": 9876,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2895,
+                9860,
+                2912,
+                9880,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cheese",
+            "id": 1985
+          }
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the Diary in your inventory (its Read option; the diary still lying on the floor is not the one): the Witches' Diary opens at its first pages. Turn the page forward three times with press_button interface 49, component 53 (component 51 turns back); the fourth and last spread tells of the shed key hidden in the fountain, and reaching it counts as reading the diary.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Diary",
+            "id": 2408
+          }
+        ],
+        "attribute": {
+          "readWitchsBook": false
+        }
+      },
+      "action": {
+        "option": "Read",
+        "item": "Diary"
+      },
+      "items": [
+        {
+          "item": "Diary",
+          "id": 2408
+        }
+      ]
+    },
+    {
+      "id": "diary",
+      "text": "Inside the witch's house, pick up the diary from the floor of the front room.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "readWitchsBook": false
+        },
+        "lacks": [
+          {
+            "item": "Diary",
+            "id": 2408
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/diary",
+        "name": "Diary",
+        "x": 2903,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Look under the potted plant by the front door (2900,3474) for the door key, then open the front door.",
+          "target": {
+            "loc": "loc/potted-plant",
+            "name": "Potted plant",
+            "x": 2900,
+            "y": 3474,
+            "z": 0
+          },
+          "action": {
+            "option": "Look-under"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Door key",
+                    "id": 2409
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2900,
+                  3466,
+                  2908,
+                  3475,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2895,
+                  9860,
+                  2912,
+                  9880,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Diary",
+            "id": 2408
+          }
+        ]
+      }
+    },
+    {
+      "id": "gloves",
+      "text": "In the house's cellar (ladder at 2907,3476, through the door at 2902,3474) search the boxes until you find leather gloves, and wear them: the cellar gate shocks bare hands.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Leather gloves",
+            "id": 1059
+          },
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ]
+      },
+      "target": {
+        "name": "Boxes",
+        "x": 2908,
+        "y": 9873,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Look under the potted plant by the front door (2900,3474) for the door key, then open the front door.",
+          "target": {
+            "loc": "loc/potted-plant",
+            "name": "Potted plant",
+            "x": 2900,
+            "y": 3474,
+            "z": 0
+          },
+          "action": {
+            "option": "Look-under"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Door key",
+                    "id": 2409
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2900,
+                  3466,
+                  2908,
+                  3475,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2895,
+                  9860,
+                  2912,
+                  9880,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder at 2907,3476 into the cellar.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2907,
+            "y": 3476,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2895,
+              9860,
+              2912,
+              9880,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "The boxes give a needle first, then the gloves."
+    },
+    {
+      "id": "magnet",
+      "text": "Wearing the leather gloves, go through the cellar gate (2902,9873) and search the cupboard behind it (Open, then Search) for a magnet.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Magnet",
+            "id": 2410
+          },
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ],
+        "not": {
+          "area": [
+            2901,
+            3456,
+            2933,
+            3465,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Cupboard",
+        "x": 2898,
+        "y": 9873,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Look under the potted plant by the front door (2900,3474) for the door key, then open the front door.",
+          "target": {
+            "loc": "loc/potted-plant",
+            "name": "Potted plant",
+            "x": 2900,
+            "y": 3474,
+            "z": 0
+          },
+          "action": {
+            "option": "Look-under"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Door key",
+                    "id": 2409
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2900,
+                  3466,
+                  2908,
+                  3475,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2895,
+                  9860,
+                  2912,
+                  9880,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the ladder at 2907,3476 into the cellar.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 2907,
+            "y": 3476,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2895,
+              9860,
+              2912,
+              9880,
+              0
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Leather gloves",
+          "id": 1059,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Magnet",
+            "id": 2410
+          }
+        ]
+      }
+    },
+    {
+      "id": "mouse_cheese",
+      "text": "Use the cheese on the mouse hole (2903,3466) to lure out the mouse, and at once use the magnet on it: it runs back in soon.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "readWitchsBook": true
+        },
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ],
+        "has": [
+          {
+            "item": "Cheese",
+            "id": 1985
+          },
+          {
+            "item": "Magnet",
+            "id": 2410
+          }
+        ],
+        "not": {
+          "attribute": {
+            "mouse_out": true
+          }
+        }
+      },
+      "target": {
+        "name": "Mouse hole",
+        "x": 2903,
+        "y": 3466,
+        "z": 0
+      },
+      "action": {
+        "use": "Cheese"
+      },
+      "expect": {
+        "attribute": {
+          "attached_magnet": true
+        }
+      },
+      "clicks": [
+        {
+          "npc": "Mouse",
+          "use": "Magnet",
+          "x": 2903,
+          "y": 3466
+        }
+      ]
+    },
+    {
+      "id": "mouse_magnet",
+      "text": "Use the magnet on the mouse that runs out of the hole.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "mouse_out": true
+        },
+        "lacks": [
+          {
+            "item": "Key",
+            "id": 2411
+          }
+        ]
+      },
+      "target": {
+        "name": "Mouse",
+        "x": 2903,
+        "y": 3466,
+        "z": 0
+      },
+      "action": {
+        "use": "Magnet"
+      },
+      "expect": {
+        "attribute": {
+          "attached_magnet": true
+        }
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

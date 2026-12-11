@@ -1,0 +1,42 @@
+{{Academy note|Missing My Mummy is later content brought into this world: it reached RuneScape on 19 May 2009, after this world's February 2009 snapshot. Its dialogue, steps, floor puzzle and the restoration's 25 parts are 2009's.}}
+'''Missing My Mummy''' is the second of this world's four Mahjarrat quests. Leela, Osman's agent in [[Draynor Village]], sends you into a mastaba south of [[Uzer]] to reach the Pharaoh Queen Senliten buried there. The burial rites split her into body, body double, spirit, shadow, personality and name, and you put her back together.
+
+== Starting it ==
+Talk to '''Leela''' in Draynor Village (about 3108, 3264) and accept the quest.
+
+== Requirements ==
+* [[Construction]] 35, [[Cooking]] 35, [[Crafting]] 35, [[Magic]] 35 and [[Prayer]] 35.
+* [[Prince Ali Rescue]], [[The Golem]] and [[Icthlarin's Little Helper]].
+
+== Items ==
+* A hammer, a saw and a knife; willow logs; 20 fire runes.
+* Spice, a jug of wine, grain and an empty pot.
+* A glass of sq'irk juice of any season (spring's gives the most Thieving experience).
+* An Al Kharid flyer.
+* A crush weapon for the golem guard, which nothing else hurts.
+* A ring of charos (a), worn, only if you want the original name papyrus and so all of her restored.
+* Food and prayer potions.
+
+== Fights ==
+Skeleton looters, the golem guard (crush only), small scarabs, and Tumeken's shadow five times, stronger each time.
+
+== Restoring Senliten ==
+She has 25 parts, 4% each. The quest can be handed in to Leela once 19 of them are restored (76%); your journal then says how much of her is restored, and you can go back and restore the rest.
+
+== Rewards ==
+* 1 Quest Point
+* 5,000 coins
+* {{Quest XP here|7000}} Hitpoints experience
+* '''Amascut's altar''' in the tomb. The tomb's altars recharge your Prayer once every statue there is restored; after the quest, Amascut's instead raises your Prayer points to 4 above your level, and takes 3 life points for each point it adds ("Amascut fills you with power, taking life in return."). It never takes your last life point.
+* It is needed for [[The Curse of Arrav]].
+
+== Guide ==
+[[Missing My Mummy/Quick guide]] has every step: Leela, the mastaba's skeletons, golem guard and stairs, the tomb level's floor puzzle and Senliten's restoration, Ali Morrisane's and Reldo's papyri. On a world where quests are done for you ([[Worlds|Express]]) the quest is already complete.
+
+== The Mahjarrat quests ==
+# [[The Tale of the Muspah]]
+# '''Missing My Mummy'''
+# [[The Curse of Arrav]] (needs both of the above)
+# [[The Temple at Senntisten]], which gives the [[Ancient Curses]]
+
+[[Category:Academy pages]] [[Category:Quests]]

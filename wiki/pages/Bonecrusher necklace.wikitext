@@ -1,0 +1,23 @@
+{{Academy note|The [[bonecrusher]]'s third tier. It turns the same item into a necklace that you can wear in the amulet slot, and every bone it crushes also restores Prayer points.}}
+The '''bonecrusher necklace''' is the third tier of the [[bonecrusher]]. You unlock it for 400 Slayer or skilling points in a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]), after the bonecrusher and the ash sanctifier. Your bonecrusher becomes the necklace: it keeps its name and options, gains a necklace's look, and can be worn.
+
+== What it does ==
+* It crushes your kills' bones and scatters demons' ashes, as the bonecrusher and the ash sanctifier do, whether it is worn or carried.
+* Each bone it crushes restores Prayer points as well as giving XP. Better bones restore more:
+
+{| class="wikitable"
+! Bone's burying XP (before the world rate) !! Prayer points restored !! For example
+|-
+| under 15 || 1 || bones, bat bones, wolf bones
+|-
+| 15 to under 30 || 2 || big bones, jogre bones
+|-
+| 30 to under 72 || 3 || babydragon bones, wyvern bones
+|-
+| 72 or more || 4 || dragon bones, dagannoth bones
+|}
+
+== Stats ==
+Worn in the amulet slot: +2 to each defence bonus (stab, slash, crush, magic, ranged and summoning) and +8 Prayer. It has no requirements to wear.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Prayer]]

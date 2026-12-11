@@ -1,0 +1,371 @@
+{{Dialogue}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Guard (Courthouse){{!}}Guard|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury}}
+
+==Common dialogue across all cases==
+===Outside the courtroom===
+====Talking to the clerk====
+* {{tcond|If on the first case:}}
+** {{tact|continue|currentcase}}
+
+* {{tcond|If the player has just completed their fifth trial:}}
+** '''Clerk:''' Oh, hello Player. I'm glad you stopped by. I just realised I missed out one of your rewards. Now you've done 5 cases, the courthouse would like to give you a barrister wig!
+** {{Tact|receives=a [[barrister wig]]}}
+** '''Clerk:''' There you go! Now you'll look the part.
+** '''Player:''' Thanks!
+** '''Clerk:''' Now, what was it you wanted to talk to me about?
+** {{Tact|continue}}
+
+* {{tcond|If the player has just completed their sixteenth and final trial:}}
+** '''Clerk:''' Oh, hello Player. I'm glad you stopped by, I just realised I missed out one of your rewards. Now you've done 16 cases, the courthouse would like to give you a gavel!
+** {{Tact|receives=a [[gavel]]}}
+** {{RSFont|You have unlocked the title - {{Colour|#a4a4a4|the Detective}}!}}
+** '''Clerk:''' There you go! Now you'll look the part.
+** '''Player:''' Thanks!
+** '''Clerk:''' Now, what was it you wanted to talk to me about?
+** {{Tact|continue}}
+
+* {{tcond|If the player has rewards to be collected from a successful trial:}}
+** '''Clerk:''' Well, hello. I'm glad you stopped by, I have a reward for you from the last case you completed. You'll need to collect it before you can do any more cases.
+** '''Player:''' Great!
+** {{qact|Case complete window}}
+
+*{{tcond|Otherwise:}}
+* {{tselect|What do you want to talk about?}}
+** {{topt|Court summons.}}
+*** {{tcond|If a case is active:}}
+**** '''Clerk:''' How's the current case going? {{anchor|currentcase}}
+***** {{tselect|Select an option}}
+****** {{topt|It's going fine.}}
+******* '''Player:''' It's going fine.
+******* '''Clerk:''' That's good to hear.
+****** {{topt|It's not going so well.}}
+******* '''Player:''' It's not going so well
+******* '''Clerk:''' Well, make sure to research your case. Check the filing cabinet for details of your case.
+****** {{topt|I'd like some more information.}}
+******* '''Player:''' I'd like some more information.
+******* {{tact|below3|Court procedures}}
+****** {{topt|I'd like to give up the case.}}
+******* '''Player:''' I'd like to give up the case.
+******* '''Clerk:''' Hmm, too bad. Well, I'll take all those files off you. You can try again later, if you like.
+******* {{tact|Removes court documents and court summons, removes active case}}
+*** {{tcond|If the player has a court summons but no active case:}} {{Anchor|Case start}}
+**** '''Clerk:''' Would you like to defend or prosecute?
+**** {{tselect|Select an option}}
+***** {{topt|Defend.}} {{Anchor|Defend}}
+****** '''Clerk:''' You choose to defend.
+****** {{tcond|If this is the player's first case with viewing orb:}}
+******* '''Clerk:''' Ah, a viewing orb! This case has a crime scene that needs investigating. I see from your record that this is your first case with a viewing orb. I'll take you through the procedure.
+******* '''Player:''' Okay.
+******* '''Clerk:''' The viewing orb has a recording of the crime scene on it which you can step into and explore. Once you are in the recording of the crime scene, the orb will provide you with a magnifying glass. Use this on items in the scene to investigate them thoroughly, and whatever you find can be used in court to support your case. You won't be able to take anything from the crime scene, since it doesn't really exist. You can return at any time during the case to investigate further.
+******* '''Clerk:''' Look in the filing cabinet by my desk for more details on your case. When you feel prepared, use the stairs to enter the courtroom.
+****** {{tact|Activates the case}}
+***** {{topt|Prosecute.}}
+****** {{tcond|If the player has an Attack level of at least 65:}}
+******* '''Clerk:''' You choose to prosecute.
+******* {{tcond|If this is the player's first case with viewing orb:}}
+******** '''Clerk:''' Ah, a viewing orb! This case has a crime scene that needs investigating. I see from your record that this is your first case with a viewing orb. I'll take you through the procedure.
+******** '''Player:''' Okay.
+******** '''Clerk:''' The viewing orb has a recording of the crime scene on it which you can step into and explore. Once you are in the recording of the crime scene, the orb will provide you with a magnifying glass. Use this on items in the scene to investigate them thoroughly, and whatever you find can be used in court to support your case. You won't be able to take anything from the crime scene, since it doesn't really exist. You can return at any time during the case to investigate further.
+******** '''Clerk:''' Look in the filing cabinet by my desk for more details on your case. When you feel prepared, use the stairs to enter the courtroom.
+******* {{tact|Activates the case}}
+****** {{tcond|If the player does not have an Attack level of at least 65:}}
+******* '''Clerk:''' Ah, sorry. You can only prosecute if you have an Attack level of 65 or more. You could always defend them, instead. Would you like to do that?
+******* {{tselect|Select an option}}
+******** {{topt|Yes, I'll defend.}}
+********* '''Player:''' Yes, I'll defend.
+********* {{tact|above|Defend}}
+******** {{topt|No, I'd rather not.}}
+********* '''Player:''' No, I'd rather not.
+********* {{tact|end}}
+*** {{tcond|If the player starts a case but left before choosing to defend or prosecute:}}
+**** '''Clerk:''' Ah, so you have a case, but haven't picked a side.
+**** {{tact|continuea|Case start}}
+*** {{tcond|Otherwise:}}
+**** '''Clerk:''' Sorry, I can't give you any more cases. If we have need of you we'll get in touch by sending a court summons.
+**** '''Player:''' How will I get the summons?
+**** '''Clerk:''' We have ways. You might find one while fishing, completing treasure trails, fighting monsters, or pickpocketing. Although, if you're pickpocketing, I don't want to know about it!
+**** '''Player:''' Okay, I'll keep an eye out.
+**** {{tact|end}}
+** {{topt|cond=lost|Rewards.}}
+**** '''Player:''' I've lost a reward I got from a court case.
+**** '''Clerk:''' Really? Well, we cast a spell on them so they always return here if lost. Let's see if there is anything in the lost and found.
+**** {{tcond|If the player have the equipment in their inventory or in the bank:}}
+***** ''Note: The [equipment] here will be the equipement's name, that the player have already''
+***** '''Clerk:''' Hmm your [equipment] isn't here. You must have stored it some where.
+**** {{tcond|Otherwise:}}
+***** {{tcond|If the player's Barrister top is missing:}}
+****** '''Clerk:''' Ah ha! Here's your barrister's top. Try not to lose it this time.
+***** {{tcond|If the player's Barrister wig is missing:}}
+****** '''Clerk:''' Here's your wig. So be more careful with it.
+***** {{tcond|If the player's Gavel is missing:}}
+****** '''Clerk:''' Ah ha! Here's your gavel. Try not to lose it this time.
+***** {{tcond|If the player's Rainbow afro is missing:}}
+****** '''Clerk:''' Well, I'll be, here's your afro. Try to keep track of it.
+**** '''Player:''' Thanks for taking a look.
+**** {{tact|end}}
+** {{topt|Court procedures.}} {{Anchor|Court procedures}}
+*** '''Player:''' I'd like to ask about court procedures.
+*** '''Clerk:''' Well, ask away. Hopefully I can help.
+*** {{tselect|Choose an option:}}
+**** {{topt|Could you just run me through the whole process again?}}
+***** '''Player:''' Could you just run me through the whole process again?
+***** '''Clerk:''' I can, if you pay attention this time!
+***** '''Clerk:''' If you have received a court summons, or would like to do a simple case, speak to me and I'll get you squared away.
+***** '''Clerk:''' Once you have an active case, look in the filing cabinet next to my desk. In there, you'll find all the case reports and extra materials you'll need. Make sure you read through them before you start your investigation.
+***** '''Clerk:''' Some cases will require you to track down witnesses and suspects to conduct interviews. Check your case report to find out if you need to do this.
+***** '''Clerk:''' Finally, some cases will require you to investigate the crime scene. You'll get a viewing orb with your case reports if you need to do this.
+***** '''Player:''' Wow, that's going to be a lot of work!
+***** '''Clerk:''' That's not even the half of it!
+***** '''Clerk:''' Having investigated your case, you'll be ready for the trial. Head downstairs into the courtroom to begin.
+***** '''Clerk:''' Present your physical evidence, call witnesses to make statements, and present your arguments clearly.
+***** '''Clerk:''' Once you feel confident that you have made your case, summarise it to the Jury. I'd recommend trying to find a member of the Jury who looks sympathetic to your case. Then the Jury will pronounce their verdict.
+***** '''Player:''' Yikes, what have I got myself into?
+***** '''Clerk:''' Oh, don't worry about it too much. There's no time limit on how long it takes you to complete a case and we'll reward you well for your hard work.
+***** {{tact|previous}}
+**** {{topt|Where can I find people involved in the case?}}
+***** '''Player:''' Where can I find people involved in the case?
+***** '''Clerk:''' Defendants are held here, in the jail cells. You can speak to them at any time.
+***** '''Clerk:''' Witnesses are quite often still at their places of residence; your case report should indicate where.
+***** {{tact|previous}}
+**** {{topt|How do I get information about the case?}}
+***** '''Player:''' How do I get information about the case?
+***** '''Clerk:''' I'd start by looking in the filing cabinet next to me. All the case reports are in there. Once you have your reports, read through them to familiarise yourself with the case.
+***** '''Clerk:''' Sometimes a report will recommend interviewing witnesses or suspects. Defendants are held here, in the jail cells. You can speak to them any time.
+***** '''Clerk:''' Witnesses are quite often still at their places of residence; your case report should indicate where.
+***** '''Player:''' Okay, I'll get started.
+***** {{tact|previous}}
+**** {{topt|Actually, I don't have any questions.}}
+***** '''Player:''' Actually, I don't have any questions.
+***** '''Clerk:''' Well, I'll speak to you later.
+***** {{tact|end}}
+** {{topt|Check cases.}}
+*** '''Player:''' I'd like to see which cases I've completed.
+*** '''Clerk:''' Hmm, let's take a look.
+*** {{qact|Opens court history interface}}
+** {{topt|Nothing.}}
+*** {{tact|end}}
+
+====Talking to guard #1====
+* '''Player:''' What is this place?
+* '''Guard:''' The Seers' Village courthouse. We give all criminals a fair trial, by a jury of their peers. Or whoever we can round up from the pub.
+* {{tact|end}}
+
+====Talking to guard #2====
+* {{tcond|If a case is active:}}
+** '''Guard:''' Working hard on a case? Keep up the good work!
+** {{tact|end}}
+* {{tcond|Otherwise:}}
+** '''Guard:''' Welcome to the Seers' Village courthouse. Court is not in session today, so you're not allowed to go downstairs
+** {{RSFont|You need to collect and read a court summons.|shadow=no}}
+** {{tact|end}}
+
+====Trying to talk to a witness before picking your side====
+* '''Clerk:''' Hey! You need to speak to me before you can speak to the witnesses! We can't have you investigating a case you haven't started yet.
+
+====Searching the filing cabinet====
+* {{tcond|If a case is active:}}
+** {{tbox|pic=Case report 1 detail.png|You search the filing cabinet and find some information relevant to your case.}}
+** {{tact|Receive court documents}}
+* {{tcond|Otherwise:}}
+** '''Clerk:''' Hey! You need to speak to me before you can access case files! We can't have you investigating a case you haven't started yet.
+** {{tact|end}}
+
+====Entering the court room====
+* {{tcond|If a case is active:}}
+** {{tselect|Are you sure you're ready for court?}}
+*** {{topt|Yes}}
+**** {{qact|Screen fades out, and the trial begins}}
+*** {{topt|No}}
+**** {{tact|end}}
+* {{tcond|If the player has a court summons but no active case:}}
+** '''Clerk:''' Hey! You need to speak to me before you can go to court! We can't have you arguing a case you haven't started yet.
+** {{tact|end}}
+** {{RSFont|You need to collect and read a court summons.|shadow=no}}
+** {{tact|end}}
+* {{tcond|If you have a familiar or pet:}}
+** '''Clerk:''' Hey, we don't allow pets in the Court Room.
+** {{tact|end}}
+* {{tcond|Otherwise:}}
+** {{tbox|Court is not in session today.}}
+** {{RSFont|You need to collect and read a court summons.|shadow=no}}
+
+===Inside the courtroom===
+====Trial commencement====
+* '''Judge:''' The court is now in session.
+* {{Qact|Judge smacks his gavel on the bench}}
+* {{tcond|If Barbarians v. Wizards:}}
+** '''Judge:''' This trial is to determine if the barbarians must compensate the wizards for the destruction of the Mage Training Arena. It is a matter of historical fact that the Training Arena was destroyed by barbarians, but the Jury must decide if the current generation must pay for the transgression of their ancestors.
+* {{tcond|If H.A.M. v. Dorgeshuun:}}
+** '''Judge:''' This trial is a dispute between H.A.M. vs. Dorgeshuun, on allegations of Theft vs allegations of Abuse.
+* {{tcond|Otherwise:}}<br />
+:''[defendant] refers to the name of the defendant in the case.''<br />
+:''[crime] refers to the crime the defendant is accused of.''
+** '''Judge:''' This trial is to determine the guilt or innocence of [defendant] for [crime].
+* {{tcond|If defending:}}
+** '''Judge:''' Is the Prosecution ready?
+** '''Prosecutor:''' The Prosecution is ready, Your Honour.
+** '''Judge:''' Is the Defence ready?
+** '''Player:''' The Defence is ready, Your Honour.
+** '''Judge:''' Very well, the Prosecution may present its case.
+* {{tcond|If prosecuting:}}
+** '''Judge:''' Is the Prosecution ready?
+** '''Player:''' The Prosecution is ready, Your Honour.
+** '''Judge:''' Is the Defence ready?
+** '''Defender:''' The Defence is ready, Your Honour.
+** '''Judge:''' Very well, the Prosecution may present its case.
+
+====First Time====
+* '''Judge:''' Hmm, before we begin: Player, I haven't seen you in my court for quite some time. I think, for this first case, I'll step you through the process, but I swear upon my wig I will not influence the outcome.
+* '''Player:''' Thank you, Your Honour.
+* '''Judge:''' Well, let me begin by explaining the flow of a court case.
+* {{tcond|If defending:}}
+** '''Judge:''' The Prosecution - your opponent at the other desk there - always states their case first. Once their case is stated, it's your turn.
+** '''Judge:''' You should begin by presenting the physical evidence you have read about in the case reports. Once you have presented all the relevant physical evidence, convincing the Jury with your arguments, you should move on to
+** '''Judge:''' calling witnesses.
+** '''Player:''' How do I present physical evidence or call a witness?
+** '''Judge:''' That is what I'm here for! Simply speak to me and I will list the physical evidence or witnesses you can call upon. Choose carefully, though: you only want to present evidence to the Jury that helps your case.
+** '''Judge:''' The Jury will then decide on a verdict. As the Defence, you want the accused to receive a 'not-guilty' verdict.
+** '''Judge:''' If you ever need a reminder of what to do, just speak to me.
+** '''Player:''' Thank you, Your Honour.
+** '''Judge:''' Now, let's get started. The Prosecution may begin.
+* {{tcond|If prosecuting:}}
+** {{Transcript missing}}
+
+====Asking the judge for advice====
+* '''Player:''' Your Honour, could you remind me of what I need to do?
+* '''Judge:''' Of course.
+* '''Judge:''' You may leave at any time through the gate behind you. You'll have to start the trial from the beginning when you return. You may call witnesses by speaking to me and, when you are finished with a witness, simply talk to me
+* '''Judge:''' and call the next one.
+* '''Judge:''' Your job is to disprove the evidence presented by the [Prosecution/Defence] by cross-examining your witnesses and presenting evidence of your own. If you need to hear the [Prosecution/Defence]'s case again, just speak to them.
+
+====Pronouncing verdict====
+* '''Judge:''' I believe we've heard enough.
+* '''Judge:''' Would the Jury please pronounce their verdict?
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player successfully convinced the Jury:}}
+*** {{tbox|GUILTY}}
+*** {{RSFont|Verdict: GUILTY}}
+*** '''Judge:''' You are hereby declared guilty by a Jury of your peers. You will be sentenced in due course.
+*** '''Player:''' Hurray!
+*** {{RSFont|Verdict: GUILTY}}
+*** {{RSFont|Collect your reward from the court clerk when you leave the courtroom.|shadow=no}}
+** {{tcond|If the player did not convince the Jury:}}
+*** {{tbox|NOT GUILTY}}
+*** '''Judge:''' Perhaps you should have researched your case more thoroughly, Mr/Miss Player. You must present clear arguments for or against the defendant.
+*** '''Player:''' I guess I'll have to make an appeal and try again.
+* {{tcond|If defending:}}
+** {{tcond|If the player successfully convinced the Jury:}}
+*** {{tbox|NOT GUILTY}}
+*** {{tcond|If H.A.M. v. Dorgeshuun:}}
+*** '''Judge:''' The verdict of this court is that the cave goblin Gamdin knowingly entered a dangerous area and stole from the H.A.M. group. Gamdin will be made to compensate the H.A.M. group in due course.
+*** {{tcond|If Barbarians v. Wizards:}}
+**** '''Judge:''' The verdict of this court is that barbarians are not obliged to compensate the wizards for the actions of their ancestors.
+*** {{tcond|Otherwise:}}
+**** '''Judge:''' Very well. You are hereby declared 'not guilty' by a Jury of your peers. You are free to go.
+*** '''Player:''' Hurray!
+*** {{RSFont|Verdict: NOT GUILTY}}
+*** {{RSFont|Collect your reward from the court clerk when you leave the courtroom.|shadow=no}}
+** {{tcond|If the player did not convince the Jury:}}
+*** {{tbox|GUILTY}}
+*** {{RSFont|Verdict: GUILTY}}
+*** '''Judge:''' Perhaps you should have signed up as Prosecution instead of Defence, Mr/Miss [Player]. The idea is to disprove what the Prosecution presents, not confirm it.
+*** '''Player:''' I guess I'll have to make an appeal and try again.
+* {{tcond|If defending or prosecuting:}}
+** {{tcond|If the Jury can't decide based on the player's choices:}}
+*** {{tbox|UNDECIDED}}
+*** {{RSFont|Verdict: UNDECIDED}}
+*** '''Judge:''' Perhaps you should have researched your case more thoroughly, Mr/Miss Player. You must present clear arguments for or against the Defendant.
+*** '''Player:''' I guess I'll have to make an appeal and try again.
+
+====Jury reactions====
+=====Agreeing=====
+* {{qact|The Jury talk and nod their heads.}}
+* {{trandom}}
+* '''The Jury:''' {{RSChat|Hmmm. Yes, that seems logical.}}
+* '''The Jury:''' {{RSChat|*Whispers* That seems very likely.}}
+* '''The Jury:''' {{RSChat|Why, that's a very good argument.}}
+* '''The Jury:''' {{RSChat|By Jove, that's right!}}
+
+=====Bored=====
+* {{qact|The Jury talk and shake their heads.}}
+* {{trandom}}
+* '''The Jury:''' {{RSChat|I'm bored.}}
+* '''The Jury:''' {{RSChat|So, what did you have for lunch?}}
+* '''The Jury:''' {{RSChat|*Whispers* Guthix, my back hurts.}}
+* '''The Jury:''' {{RSChat|Zzz zzz zzzz.}}
+
+=====Disagreeing=====
+* {{qact|The Jury talk and shake their heads.}}
+* {{trandom}}
+* '''The Jury:''' {{RSChat|This [Prosecution/Defence] lawyer isn't very skilled.}}
+* {{tcond|If defending:}}
+** {{RSChat|*Whispers* Sounds guilty to me.}}
+** {{RSChat|Hmm, I think I'll vote guilty.}}
+
+====After a successful verdict====
+=====Talking to the judge=====
+* '''Judge:''' That was a well-presented case. You may leave when you like.
+
+=====Talking to the prosecutor/defender=====
+* '''Player:''' You presented a good case!
+* '''[Prosecutor/Defender]:''' Thank you.
+* '''Player:''' What's with the balloons?
+* '''[Prosecutor/Defender]:''' Ah, the courthouse was built over the old Party Room.
+* '''[Prosecutor/Defender]:''' Balloons we can handle; it's when the dancing knights show up that it gets troublesome.
+
+==Case-specific dialogue==
+
+===Mugger v. Roger Murray===
+{{Main|Transcript:Mugger v. Roger Murray}}
+
+===River troll v. The People===
+{{Main|Transcript:River troll v. The People}}
+
+===Drunken Dwarf v. The People===
+{{Main|Transcript:Drunken Dwarf v. The People}}
+
+===Evil Twin v. Good Twin===
+{{Main|Transcript:Evil Twin v. Good Twin}}
+
+===Rick Turpentine v. The (Rich) People===
+{{Main|Transcript:Rick Turpentine v. The (Rich) People}}
+
+===The Frog Prince v. The People===
+{{Main|Transcript:The Frog Prince v. The People}}
+
+===Sawmill Man v. The People===
+{{Main|Transcript:Sawmill Man v. The People}}
+
+===Party Pete v. His Neighbours===
+{{Main|Transcript:Party Pete v. His Neighbours}}
+
+===Ernest v. Professor Oddenstein===
+{{Main|Transcript:Ernest v. Professor Oddenstein}}
+
+===Miss Schism v. Draynor Village===
+{{Main|Transcript:Miss Schism v. Draynor Village}}
+
+===EVIL DAVE v. The People===
+{{Main|Transcript:EVIL DAVE v. The People}}
+
+===H.A.M. v. Dorgeshuun===
+{{Main|Transcript:H.A.M. v. Dorgeshuun}}
+
+===The Sandwich Lady v. The People===
+{{Main|Transcript:The Sandwich Lady v. The People}}
+
+===The Mime v. The People===
+{{Main|Transcript:The Mime v. The People}}
+
+===Barbarians v. Wizards===
+{{Main|Transcript:Barbarians v. Wizards}}
+
+===The Gravedigger v. The People===
+{{Main|Transcript:The Gravedigger v. The People}}
+
+==Reading a case report without an assigned court case==
+* {{Tact|removes=all case reports}}
+* '''Court clerk:''' Hey! You shouldn't have this. It's confidential material, and you'd be taken to court for stealing it.
+
+{{Court Cases}}
+[[Category:Court case transcripts| ]]

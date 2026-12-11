@@ -1,0 +1,131 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (level 50 is {{XP at level|50}} xp, 99 is {{XP at level|99}}). In combat that means '''every point of damage you deal pays {{XP here|4}} xp''' in the skill your attack style trains, and a kill pays about 100 xp per hitpoint the monster has. A cow is worth {{XP here|32}} xp. Quest rewards are paid {{World|quest_xp_paid}}, not at that rate, so fighting does the levelling and quests open gear and spells. This guide is the order to do things in; the tables at the bottom list every monster.}}
+'''Combat''' covers [[Attack]], [[Strength]], [[Defence]], [[Hitpoints]], [[Ranged]] and [[Magic]]. You train them by fighting; which skill gains depends on the attack style you pick in the combat tab.
+
+== Fastest route ==
+A combat skill's experience is 4 for each point of damage you deal in its style, so a level is a fixed amount of damage<ref>Experience between the levels on each world's curve over 4 a point of damage at the world's rate (25 times on Express, 1 on Normal).</ref>:
+{| class="wikitable"
+! Levels !! Express: damage to deal !! Normal: damage to deal
+|-
+| 1–20 || 32 || 1,118
+|-
+| 20–40 || 127 || 8,189
+|-
+| 40–60 || 505 || 59,130
+|-
+| 60–70 || 671 || 115,972
+|-
+| 70–80 || 1,340 || 312,111
+|-
+| 80–90 || 2,678 || 840,066
+|-
+| 90–99 || 4,636 || 1,922,025
+|-
+| '''1–99''' || '''9,985''' || '''3,258,608'''
+|}
+So the fastest training is the most damage an hour: the highest maximum hit you have (Strength first), a monster you hit often, and one with enough hitpoints that you spend your time hitting rather than walking. Hitpoints rises with every style.
+* '''Express''': you attack {{World|player_attack_speed}} times as fast as in 2009, so 9,985 damage is minutes once your hits are big, and every kill drops coins by the monster's level (see [[Money making guide#Express|money making]]). Train on what pays: [[Al-Kharid warrior]]s and Varrock's level 21 guards early, then Slayer tasks, whose monsters also give Slayer experience and points (see [[Slayer training]]).
+* '''Normal''': [[#Quests that unlock things for this skill|quests]] give the first 30 to 40 levels in Attack, Strength and Defence (Waterfall Quest alone takes Attack and Strength from 1 to 30 there); then monsters with many hitpoints and low defence, such as [[Experiment]]s (100 hitpoints, level 25) and [[Hill Giant]]s.
+* '''Gear''' is in [[#Gear|Gear]] below; a [[dragon scimitar]] at 60 and an [[abyssal whip]] at 70 are the big steps.
+
+== How combat experience works here ==
+{| class="wikitable"
+! Style !! Trains !! Per point of damage, here
+|-
+| Accurate (melee) || Attack || {{XP here|4}}
+|-
+| Aggressive (melee) || Strength || {{XP here|4}}
+|-
+| Defensive (melee) || Defence || {{XP here|4}}
+|-
+| Controlled (melee) || Attack, Strength and Defence, a third each || {{XP here|1.33}} each
+|-
+| Accurate or Rapid (ranged) || Ranged || {{XP here|4}}
+|-
+| Longrange (ranged) || Ranged and Defence, half each || {{XP here|2}} each
+|-
+| Defensive casting (magic) || Magic and Defence || Magic {{XP here|1.33}}, Defence {{XP here|1}}
+|-
+| Every style || Hitpoints || {{XP here|1.33}}
+|}
+* '''Attack speed''': this world's attack speed dial divides the time between your attacks by {{World|player_attack_speed}}, with every weapon and spell (never under one tick), so experience per hour goes up by as much. Monsters and bots attack at 2009's speed.
+* '''Strength first''' raises your maximum hit, so every later level of everything comes faster; Attack makes you hit more often; Defence makes you get hit less. Switch styles every 10 levels or so.
+* '''Pick high-hitpoint monsters you can hit often.''' A kill pays for the damage it takes, so a monster with many hitpoints and a low level pays most per minute. Avoid ones that attack on sight while you are weak.
+* '''[[Court Cases]]''' (after [[King's Ransom]]) pay 2,000 to 20,000 Defence experience a case when you defend, Attack when you prosecute (65 Attack): a won trial, no fighting.
+* '''Bury the bones''' as you go for [[Prayer training]]: big bones from giants pay {{World|bone_xp|15}} xp each.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[Waterfall Quest]]'s 13,750 Attack is worth about {{World|quest_worth|13750|444}} [[Fire giant]] kills here. Do these for what they open. The quest journal's own warning about the fight in each is in the second column; train to that before you start.
+{| class="wikitable"
+! Quest !! Fight the journal warns of !! Reward here !! Opens !! Needs
+|-
+| [[Dragon Slayer]] || a level 83 dragon || Strength and Defence, each {{Quest XP here|18650}} || wearing a rune platebody || 32 quest points
+|-
+| [[Lost City]] || a level 101 spirit, without weapons || none || Zanaris; the dragon longsword and dragon dagger || Crafting 31, Woodcutting 36
+|-
+| [[Desert Treasure]] || none listed || Magic {{Quest XP here|20000}} || Ancient Magicks || six quests; Thieving 53, Magic 50, Firemaking 50, Slayer 10
+|-
+| [[Death Plateau]] || none listed || Attack {{Quest XP here|3000}} || claws, and a pair of steel claws || nothing
+|-
+| [[Demon Slayer]] || a level 27 demon || none || Silverlight || nothing
+|-
+| [[Tree Gnome Village]] || none listed || Attack {{Quest XP here|11450}} || the gnome amulet of protection || nothing
+|-
+| [[Imp Catcher]] || none listed || Magic {{Quest XP here|875}} || the amulet of accuracy || nothing
+|-
+| [[Haunted Mine]] || a level 95 enemy || Strength {{Quest XP here|22000}} || Tarn's Lair (the Salve amulet) || Priest in Peril, Crafting 35, Agility 15
+|-
+| [[Animal Magnetism]] || none listed || none in combat || Ava's device (Ranged) || Slayer 18, Crafting 19, Ranged 30, Woodcutting 35 and three quests
+|-
+| [[Big Chompy Bird Hunting]] || level 64 wolves and level 70 ogres || Ranged {{Quest XP here|735}} || the ogre bow and ogre arrows || Fletching 5, Cooking 30, Ranged 30
+|-
+| [[Waterfall Quest]] || level 84 giants || Attack and Strength, each {{Quest XP here|13750}} || 2 diamonds, 2 gold bars, 40 mithril seeds || nothing
+|-
+| [[Fight Arena]] || a level 137 enemy || Attack {{Quest XP here|12175}} || 1,000 coins || nothing
+|-
+| [[Vampire Slayer]] || a level 34 vampire || Attack {{Quest XP here|4825}} || || nothing
+|-
+| [[Witch's House]] || a level 53 enemy || Hitpoints {{Quest XP here|6325}} || || nothing
+|-
+| [[The Grand Tree]] || a level 172 demon || Attack {{Quest XP here|18400}} || || Agility 25
+|}
+* Waterfall Quest, Fight Arena and Tree Gnome Village together take Attack from 1 to 51; Waterfall with Haunted Mine takes Strength to 51; Dragon Slayer alone takes Defence to 42. The higher the skill, the less they add: Waterfall takes 50 to 54, 70 to 71.
+* Smaller rewards: [[Scorpion Catcher]] (Prayer 31) Strength {{Quest XP here|6625}}; [[Nature Spirit]] Defence and Hitpoints {{Quest XP here|2000}} each; [[Horror from the Deep]] Ranged, Magic and Strength {{Quest XP here|4662}} each.
+* Ranged: [[Temple of Ikov]] (Thieving 42, Ranged 40) {{Quest XP here|10500}}. Magic: [[Witch's Potion]] {{Quest XP here|325}}.
+
+== Gear ==
+* '''Weapons''' by Attack level: iron and bronze 1, steel 5, black 10, mithril 20, adamant 30, rune 40, dragon 60; the [[abyssal whip]] 70. A scimitar is the usual choice.
+* '''Armour''' by Defence level: the same steps (rune 40). A rune platebody also needs [[Dragon Slayer]].
+* '''Quest locks''': the dragon dagger and dragon longsword need [[Lost City]]; the dragon scimitar needs [[Monkey Madness]] (done on Express).
+* '''Food''' (hitpoints healed): shrimps 3, trout 7, salmon 9, tuna 10, lobster 12, swordfish 14, monkfish 16, shark 20. Cook your own: see [[Cooking training]].
+
+== You at levels 1-20 ==
+Fight [[chicken]]s (3 hitpoints), [[cow]]s (8) or [[man|men]] (10, one north-east of Lumbridge 21 tiles from the castle bank). None attack on sight. A cow pays {{XP here|32}} xp in your style's skill, so level 20 in a skill is about {{Actions to level|1|20|32}} cows.
+* Kill enough to reach 20 in Attack, Strength and Defence, then [[Al-Kharid warrior]]s (level 9, 19 hitpoints, 9 of them 44 tiles from Al Kharid's bank) pay more than twice a cow.
+
+== You at levels 20-40 ==
+* [[Guard]]s (level 21, 18 hitpoints) south-west of Varrock, 17 tiles from the bank, do not attack on sight and drop arrows and runes.
+* [[Experiment]]s (level 25, 100 hitpoints) under Fenkenstrain's Castle pay {{XP here|400}} xp a kill but drop nothing, and no bank route was found from there.
+* At about 30 in each melee skill, [[Vampire Slayer]] is safe; at 40 or so, [[Witch's House]] and [[Tree Gnome Village]] (its amulet of protection).
+
+== You at levels 40-70 ==
+* [[Hill Giant]]s (level 28, 35 hitpoints) and [[Moss giant]]s (level 42, 60) attack on sight; both drop runes, and their bones are big bones (see [[Prayer training]]).
+* [[Ogre]]s (level 53, 60 hitpoints): 14 east of Castle Wars, 76 tiles from its bank.
+* With 50 or more in your melee skills, [[Waterfall Quest]] and [[Fight Arena]] are within reach; Waterfall's reward takes Attack and Strength from 50 to 54 each. [[Dragon Slayer]] (32 quest points) is the one to aim for: it lets you wear a rune platebody.
+
+== You at levels 70-99 ==
+* [[Fire giant]]s (level 86, 111 hitpoints) pay {{XP here|444}} xp a kill and drop rune items; they attack on sight.
+* [[Dagannoth]] (level 90, 120 hitpoints): 72 on [[Waterbirth Island]], all aggressive; bring a protection prayer.
+* [[Greater demon]]s (level 92) and [[Lesser demon]]s (level 82) drop rune armour pieces; some greater demons stand in the [[Wilderness]] (levels 24 and 46), so check the monster's page for a place outside it.
+
+== Ranged and Magic ==
+* '''Ranged''': shortbows need Ranged 5 (oak), 20 (willow), 30 (maple), 40 (yew) and 50 (magic). Train on the same monsters from a distance; Longrange also trains Defence. This world's ammo dial sends {{World|ammo_retention}}% of your arrows, bolts and thrown weapons straight back to the quiver, as if Ava's assembler were worn (0 here means 2009's: Ava's devices and picking ammo up); chinchompas and the bolt rack are always used up.
+* '''Magic''': {{World|rune_saving}}% of your casts use no runes here (the runes-saved dial). Combat spells train Magic in proportion to damage; defensive casting splits it with Defence. Imp Catcher (the amulet of accuracy) pays 875 Magic, level 9 from level 1; [[Desert Treasure]] opens Ancient Magicks, which here also hold Barrows Teleport (83 Magic, {{XP here|90}} xp a cast; see [[Barrows]]).
+
+== Monsters by level ==
+{{Combat training}}
+
+== Older guides (2009 rates) ==
+* [[Melee training]], [[Free-to-play melee training]], [[Pay-to-play melee training]]
+* [[Free-to-play Ranged training]], [[Pay-to-play Ranged training]], [[Slayer training]]
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

@@ -1,0 +1,2309 @@
+{{Academy note|A step guide for this world, written from its quest code (Larrissa, the broken bridge, Gunnjorn, the lighthouse and its light, the strange wall, Jossik and the dagannoths) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/horror-from-the-deep",
+  "name": "Horror from the Deep",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with two accounts, the second following quest_helper throughout. The dev fixture set Agility 35, Magic 75 and 75 combat stats and gave the planks, nails, hammer, swamp tar, tinderbox, molten glass, bronze sword and arrow, and later the runes, a magic shortbow, rune arrows, rune armour and sharks. Neither account had Alfred Grimhand's Barcrawl, so the fixture moved them to Gunnjorn and back to Larrissa. The bridge, Larrissa, the light, the ladder, the wall, Jossik, the dagannoth and its mother (Wind, Water, Earth and Fire Blast, the bow and the scimitar by colour) were done as written.",
+  "source": "2009scape's HorrorFromTheDeep, HorrorFromTheDeepListeners, LarrissaDialogue, GunnjornDialogue, StrangeWallDialogue, JossikLighthouseDialogue, DagonnothBabyNPC, DagannothMotherNPC and BarbarianOutpostCourse (stages 0-5, 100; varbits 34-48; the baby dagannoth attribute); places from the knowledge store and the world",
+  "requirements": {
+    "items": [
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 2
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 60
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Swamp tar",
+        "id": 1939
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Molten glass",
+        "id": 1775
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "count": 50,
+        "note": "one for the strange wall, the rest for Blast spells on the Dagannoth mother"
+      },
+      {
+        "item": "Water rune",
+        "id": 555,
+        "count": 50,
+        "note": "one for the strange wall, the rest for Blast spells on the Dagannoth mother"
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "count": 50,
+        "note": "one for the strange wall, the rest for Blast spells on the Dagannoth mother"
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 250,
+        "note": "one for the strange wall, the rest for Blast spells on the Dagannoth mother"
+      },
+      {
+        "item": "Bronze sword",
+        "id": 1277,
+        "note": "any sword"
+      },
+      {
+        "item": "Bronze arrow",
+        "id": 882,
+        "note": "any arrow"
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 50,
+        "note": "for Blast spells on the Dagannoth mother"
+      },
+      {
+        "item": "Magic shortbow",
+        "id": 861,
+        "note": "for the mother's green phase; any bow will do"
+      },
+      {
+        "item": "Rune arrow",
+        "id": 892,
+        "count": 100
+      },
+      {
+        "item": "Rune scimitar",
+        "id": 1333,
+        "note": "for the mother's orange phase; the bronze sword stays in the wall"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 10,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Agility": 35
+    },
+    "notes": "Gunnjorn is inside the Barbarian Outpost, whose gates here open only after Alfred Grimhand's Barcrawl. The Dagannoth mother changes which attack hurts her every 30 game ticks (⟦duration(30)⟧ on this world).",
+    "quests": [
+      "Alfred Grimhand's Barcrawl"
+    ]
+  },
+  "order": [
+    "start",
+    "materials",
+    "bridge-west",
+    "bridge-east",
+    "key",
+    "larrissa-2",
+    "enter",
+    "larrissa-in",
+    "light-items",
+    "tar",
+    "light",
+    "lens",
+    "wall-fire",
+    "wall-water",
+    "wall-earth",
+    "wall-air",
+    "wall-sword",
+    "wall-arrow",
+    "jossik",
+    "mother"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Larrissa outside the lighthouse north of the Barbarian Outpost and offer to help: she needs the bridge fixed and her spare key from her cousin Gunnjorn.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Larrissa",
+        "x": 2508,
+        "y": 3635,
+        "z": 0,
+        "npc": "npc/larrissa"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "With what?",
+        "But how can I help?",
+        "Okay, I'll help!",
+        "I'll see what I can do."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "materials",
+      "text": "Bring two planks, 60 steel nails and a hammer for the broken bridge on the coast path east of the lighthouse.",
+      "when": {
+        "stage": 1,
+        "not": {
+          "any": [
+            {
+              "varbit": {
+                "36": 1,
+                "37": 1
+              }
+            },
+            {
+              "has": [
+                {
+                  "item": "Plank",
+                  "id": 960
+                },
+                {
+                  "item": "Steel nails",
+                  "id": 1539,
+                  "count": 30
+                },
+                {
+                  "item": "Hammer",
+                  "id": 2347
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 2
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 60
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Plank",
+            "id": 960,
+            "count": 2
+          },
+          {
+            "item": "Steel nails",
+            "id": 1539,
+            "count": 60
+          },
+          {
+            "item": "Hammer",
+            "id": 2347
+          }
+        ]
+      }
+    },
+    {
+      "id": "bridge-west",
+      "text": "From the west end, use a plank on the west half of the broken bridge (30 nails, hammer in your inventory).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "36": 0
+        }
+      },
+      "target": {
+        "name": "Broken bridge",
+        "x": 2596,
+        "y": 3608,
+        "z": 0,
+        "loc": "loc/broken-bridge-4615"
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 30
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "note": "Stand at 2595,3608 first: from the far side the plank goes nowhere.",
+      "expect": {
+        "varbit": {
+          "36": 1
+        }
+      }
+    },
+    {
+      "id": "bridge-east",
+      "text": "Cross the mended half of the bridge and, from the east end, use a plank on the east half.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "37": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Cross the west half of the bridge (Cross on it at 2596,3608).",
+          "target": {
+            "name": "Broken bridge",
+            "x": 2596,
+            "y": 3608,
+            "z": 0,
+            "loc": "loc/broken-bridge-4615"
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "area": [
+              2598,
+              3590,
+              2640,
+              3630,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Broken bridge",
+        "x": 2598,
+        "y": 3608,
+        "z": 0,
+        "loc": "loc/broken-bridge-4615"
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 30
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "37": 1
+        }
+      }
+    },
+    {
+      "id": "key",
+      "text": "Get Larrissa's spare key from Gunnjorn at the end of the Barbarian Outpost's agility course (one free inventory slot).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "38": 0
+        }
+      },
+      "target": {
+        "name": "Gunnjorn",
+        "x": 2542,
+        "y": 3548,
+        "z": 0,
+        "npc": "npc/gunnjorn"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Horror from the Deep."
+      ],
+      "note": "In this world the Barbarian Outpost's gates open (both ways) only for players who have finished Alfred Grimhand's Barcrawl; without it there is no way in to Gunnjorn."
+    },
+    {
+      "id": "larrissa-2",
+      "text": "Tell Larrissa the bridge is fixed and you have her key.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Larrissa",
+        "x": 2508,
+        "y": 3635,
+        "z": 0,
+        "npc": "npc/larrissa"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Unlock the lighthouse's front door and walk through.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "39": 0
+        }
+      },
+      "target": {
+        "name": "Doorway",
+        "x": 2509,
+        "y": 3636,
+        "z": 0,
+        "loc": "loc/doorway-walk-through"
+      },
+      "action": {
+        "option": "Walk-through"
+      }
+    },
+    {
+      "id": "larrissa-in",
+      "text": "Inside the lighthouse, talk to Larrissa: the light must be fixed.",
+      "when": {
+        "stage": 2
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Larrissa",
+        "x": 2445,
+        "y": 4599,
+        "z": 0,
+        "npc": "npc/larrissa"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "light-items",
+      "text": "Bring swamp tar, a tinderbox and molten glass to fix the lighthouse's light.",
+      "when": {
+        "stage": 3,
+        "any": [
+          {
+            "varbit": {
+              "46": 0
+            },
+            "lacks": [
+              {
+                "item": "Swamp tar",
+                "id": 1939
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "48": 0
+            },
+            "lacks": [
+              {
+                "item": "Tinderbox",
+                "id": 590
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "47": 0
+            },
+            "lacks": [
+              {
+                "item": "Molten glass",
+                "id": 1775
+              }
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Swamp tar",
+          "id": 1939
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Swamp tar",
+            "id": 1939
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590
+          },
+          {
+            "item": "Molten glass",
+            "id": 1775
+          }
+        ]
+      }
+    },
+    {
+      "id": "tar",
+      "text": "On the lighthouse's top floor, use the swamp tar on the lighting mechanism.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "46": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the lighthouse's ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the first floor to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lighting mechanism",
+        "x": 2443,
+        "y": 4599,
+        "z": 2,
+        "loc": "loc/lighting-mechanism"
+      },
+      "action": {
+        "use": "Swamp tar"
+      },
+      "items": [
+        {
+          "item": "Swamp tar",
+          "id": 1939
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "48": 0
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the tarred torch: use the tinderbox on the lighting mechanism.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "48": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the lighthouse's ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the first floor to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lighting mechanism",
+        "x": 2443,
+        "y": 4599,
+        "z": 2,
+        "loc": "loc/lighting-mechanism"
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "47": 0
+        }
+      }
+    },
+    {
+      "id": "lens",
+      "text": "Repair the lens: use the molten glass on the lighting mechanism.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "47": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the lighthouse's ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase on the first floor to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lighting mechanism",
+        "x": 2443,
+        "y": 4599,
+        "z": 2,
+        "loc": "loc/lighting-mechanism"
+      },
+      "action": {
+        "use": "Molten glass"
+      },
+      "items": [
+        {
+          "item": "Molten glass",
+          "id": 1775
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "wall-fire",
+      "text": "In the cave under the lighthouse, use a fire rune on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "40": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Fire rune"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "varbit": {
+          "41": 0
+        }
+      }
+    },
+    {
+      "id": "wall-water",
+      "text": "In the cave under the lighthouse, use a water rune on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "41": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Water rune"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Water rune",
+          "id": 555
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "varbit": {
+          "42": 0
+        }
+      }
+    },
+    {
+      "id": "wall-earth",
+      "text": "In the cave under the lighthouse, use an earth rune on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "42": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Earth rune"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Earth rune",
+          "id": 557
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "varbit": {
+          "43": 0
+        }
+      }
+    },
+    {
+      "id": "wall-air",
+      "text": "In the cave under the lighthouse, use an air rune on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "43": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Air rune"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "varbit": {
+          "44": 0
+        }
+      }
+    },
+    {
+      "id": "wall-sword",
+      "text": "In the cave under the lighthouse, use a bronze sword (any sword from bronze to rune) on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "44": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Bronze sword"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Bronze sword",
+          "id": 1277
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "varbit": {
+          "45": 0
+        }
+      }
+    },
+    {
+      "id": "wall-arrow",
+      "text": "In the cave under the lighthouse, use a bronze arrow (any arrow) on the strange wall and place it in the slot.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "45": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase from the lighthouse's top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4601,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 2442,
+            "y": 4600,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2435,
+              4590,
+              2455,
+              4610,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Strange wall",
+        "x": 2514,
+        "y": 4627,
+        "z": 1,
+        "loc": "loc/strange-wall-study"
+      },
+      "action": {
+        "use": "Bronze arrow"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Bronze arrow",
+          "id": 882
+        }
+      ],
+      "note": "The wall takes one each of fire, water, earth and air runes, a sword and an arrow; when the last goes in, the wall opens. Use the items from 2514,4626.",
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "jossik",
+      "text": "Go through the strange wall, climb down to Jossik and talk to him: a dagannoth attacks. Kill it.",
+      "when": {
+        "stage": 5,
+        "attribute": {
+          "hftd:babyDag": false
+        }
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the right-hand part of the strange wall (2516,4627) and go through.",
+          "target": {
+            "name": "Strange wall",
+            "x": 2516,
+            "y": 4627,
+            "z": 1,
+            "loc": "loc/strange-wall-open"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4627,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder behind the wall.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2515,
+            "y": 4630,
+            "z": 1,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "area": [
+              2505,
+              4625,
+              2530,
+              4645,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Jossik",
+        "x": 2518,
+        "y": 4633,
+        "z": 0,
+        "npc": "npc/jossik-iron-ladder-lighthouse"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "The Dagannoth mother (120 hitpoints) changes colour every 30 game ticks (⟦duration(30)⟧ on this world), and only one attack hurts each colour: white, Air spells; blue, Water spells; red, Fire spells; brown, Earth spells; green, Ranged; orange, melee. Bring runes for all four elements, a bow with arrows and a melee weapon. Her baby (a dagannoth with 120 hitpoints) comes first and takes any attack.",
+      "fight": {
+        "npc": "Dagannoth",
+        "id": 1347,
+        "appears": "talking to Jossik (a cutscene)",
+        "ends": {
+          "attribute": {
+            "hftd:babyDag": true
+          }
+        }
+      }
+    },
+    {
+      "id": "mother",
+      "text": "Talk to Jossik again: the dagannoth's mother rises. Kill her, matching her colour; the quest is done when she dies.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Walk through the lighthouse's front door: inside, you are in the lighthouse as it is during the quest.",
+          "target": {
+            "name": "Doorway",
+            "x": 2509,
+            "y": 3636,
+            "z": 0,
+            "loc": "loc/doorway-walk-through"
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2435,
+                  4590,
+                  2455,
+                  4610
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder on the lighthouse's ground floor to the cave below.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2445,
+            "y": 4604,
+            "z": 0,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4610,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the right-hand part of the strange wall (2516,4627) and go through.",
+          "target": {
+            "name": "Strange wall",
+            "x": 2516,
+            "y": 4627,
+            "z": 1,
+            "loc": "loc/strange-wall-open"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  4627,
+                  2530,
+                  4640,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2505,
+                  4625,
+                  2530,
+                  4645,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the iron ladder behind the wall.",
+          "target": {
+            "name": "Iron ladder",
+            "x": 2515,
+            "y": 4630,
+            "z": 1,
+            "loc": "loc/iron-ladder"
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "area": [
+              2505,
+              4625,
+              2530,
+              4645,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Jossik",
+        "x": 2518,
+        "y": 4633,
+        "z": 0,
+        "npc": "npc/jossik-iron-ladder-lighthouse"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "combat": "The Dagannoth mother (120 hitpoints) changes colour every 30 game ticks (⟦duration(30)⟧ on this world), and only one attack hurts each colour: white, Air spells; blue, Water spells; red, Fire spells; brown, Earth spells; green, Ranged; orange, melee. Bring runes for all four elements, a bow with arrows and a melee weapon. Her baby (a dagannoth with 120 hitpoints) comes first and takes any attack.",
+      "note": "cast_spell with Wind, Water, Earth or Fire spells (strike to wave) for the four elemental colours.",
+      "fight": {
+        "npc": "Dagannoth mother",
+        "id": 1351,
+        "appears": "talking to Jossik again (a cutscene)",
+        "requires": {
+          "note": "Her colour (npc id) says the only attack that hurts her: white 1351 air spells, blue 1352 water spells, red 1353 fire spells, brown 1354 earth spells, green 1355 ranged, orange 1356 melee."
+        },
+        "ends": {
+          "stage": 100
+        }
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

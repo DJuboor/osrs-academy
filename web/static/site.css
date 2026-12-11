@@ -1,0 +1,399 @@
+/* The website's look is the game's: its fonts (RuneScape-Plain-12 and Bold-12, the orb renderer's), its stone tablet panels (499) and buttons
+   (818), its title art (1407), its skill icons and its interface colours (yellow titles, orange headings, white text
+   with a black shadow). Sprites come from the cache export at /sprite/ui/<id>.png, as the orb's do. */
+@font-face { font-family: RuneScape; src: url(/font/RuneScape-Plain-12.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: RuneScape; font-weight: 700; src: url(/font/RuneScape-Bold-12.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: RuneScapeSmall; src: url(/font/RuneScape-Plain-11.ttf) format('truetype'); font-display: swap; }
+:root {
+    --bg: #14110d; --line: #3b3124; --text: #ffffff; --dim: #c8bfa8;
+    --yellow: #ffff00; --orange: #ff981f; --green: #0dc10d; --red: #ff3030; --cyan: #00ffff;
+    --shadow: 1px 1px 0 #000;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--text); font: 400 16px/1.25 RuneScape, 'Trebuchet MS', Verdana, sans-serif; text-shadow: var(--shadow); -webkit-font-smoothing: none; font-smooth: never; min-height: 100vh; display: flex; flex-direction: column;
+    background: linear-gradient(rgba(20, 17, 13, 0.25), var(--bg) 620px), url(/sprite/ui/1407.png) top center / max(100%, 1100px) auto no-repeat var(--bg); }
+/* the game's fonts have a plain and a bold face and no italic: never slant or thicken one (a slanted pixel font
+   smears), and set off a quoted name in colour instead */
+body { font-synthesis: none; }
+i, em { font-style: normal; color: var(--yellow); }
+a { color: var(--orange); text-decoration: none; }
+a:hover { color: var(--yellow); }
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2 { margin: 0; font-weight: 700; }
+h1 { color: var(--yellow); font-size: 32px; line-height: 1.1; }
+h2 { color: var(--orange); font-size: 16px; }
+p { margin: 8px 0; }
+code { font: inherit; color: var(--cyan); }
+pre { margin: 8px 0; padding: 8px; font: inherit; white-space: pre-wrap; word-break: break-word; color: var(--cyan); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); }
+.sha { word-break: break-all; }
+.dim { color: var(--dim); }
+.good { color: var(--green); }
+
+/* ---- the bar ---- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px 16px; background: rgba(12, 10, 8, 0.82); border-bottom: 1px solid var(--line); }
+.brand { color: var(--yellow); font-weight: 700; font-size: 16px; white-space: nowrap; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 2px 16px; flex: 1; }
+.bar nav a { color: var(--text); padding: 6px 0; }
+.bar nav a:hover, .bar nav a.on { color: var(--yellow); }
+
+/* ---- the game's stone button, and its stone tablet (499) as a panel ---- */
+.btn { display: inline-block; padding: 4px 14px; background: none; color: var(--yellow); font: inherit; font-weight: 700; text-shadow: var(--shadow); cursor: pointer; white-space: nowrap;
+    border: 6px solid transparent; border-image: url(/sprite/ui/818.png) 6 fill / 6px stretch; image-rendering: pixelated; }
+.btn:hover { color: #fff; filter: brightness(1.25); }
+.btn.big { padding: 8px 22px; }
+.btn.quiet { color: var(--text); }
+/* The tablet's rim: its rounded corners reach 44 px along its top and 24 px down its side, so sliced at 48 and 28 they
+   are drawn whole at their own size on a card of any size, and only the straight rim stretches between them. The border
+   is the rim itself (4 px top and bottom, 11 at the sides); the corners lie over the padding as the game's do. Inside the
+   rim, the game's marble (461) is tiled at its own size, never stretched, and darkened to the tablet's blue grey: every
+   text colour the site sets on it, the form's red included, is at least 4.5:1 on its lightest pixel (WCAG AA). */
+.panel { display: block; position: relative; isolation: isolate; color: var(--text); padding: 10px 12px;
+    border-style: solid; border-color: transparent; border-width: 4px 11px; border-image: url(/sprite/ui/499.png) 28 48 fill / 28px 48px stretch; }
+.panel::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 34px / 18px; background: url(/sprite/ui/461.png) rgb(80, 84, 96); background-blend-mode: multiply; }
+a.panel:hover { color: var(--text); filter: brightness(1.2); }
+/* a link the config has not named yet (the repository, the write-up) is not offered */
+a[data-needs][href=""] { display: none !important; }
+
+main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 32px; display: grid; gap: 16px; align-content: start; }
+.narrow { width: 100%; max-width: 560px; margin: 24px auto 0; }
+.hero { text-align: center; padding: 72px 8px 40px; }
+.hero.small { padding: 48px 8px 16px; }
+.hero h1 { font-size: 48px; }
+.lead { font-size: 16px; max-width: 520px; margin: 12px auto; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 8px; }
+/* who is in the world now: a total, then each kind on its own line, its number lined up on the right */
+.online { width: max-content; min-width: 200px; margin: 12px auto 0; padding: 6px 12px; background: rgba(0, 0, 0, 0.55); border: 1px solid #6b6453; }
+.online p { margin: 0 0 4px; color: var(--green); }
+.online dl { display: grid; grid-template-columns: auto auto; gap: 1px 24px; margin: 0; }
+.online dt { color: var(--orange); text-align: left; }
+.online dd { margin: 0; color: var(--yellow); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---- a reel's slot ---- */
+.film { padding: 10px 3px; }
+.reel { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+
+.steps, .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.step b { display: grid; place-items: center; width: 40px; height: 40px; color: var(--yellow); font-size: 24px; line-height: 1; background: rgba(0, 0, 0, 0.55); border: 2px solid #6b6453; border-radius: 50%; }
+.step h2, .tile h2 { margin: 2px 0 0; }
+.tile img { width: 25px; height: 25px; image-rendering: pixelated; object-fit: contain; }
+.step p, .tile p { color: #ebe4d0; margin: 4px 0 0; }
+
+/* ---- forms: a label, its field, the field's hint (its rule, or what is wrong with it) right under it ---- */
+form label { display: block; margin-top: 14px; color: var(--orange); }
+form h2 + label { margin-top: 8px; }
+.opt { color: var(--dim); }
+input { width: 100%; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; border-radius: 0; }
+input:focus { outline: 0; border-color: var(--yellow); }
+input:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
+input[aria-invalid="true"] { border-color: var(--red); }
+.pw { display: flex; }
+.pw input { flex: 1; min-width: 0; }
+.pw .show { min-width: 64px; min-height: 44px; font: inherit; color: var(--yellow); text-shadow: var(--shadow); background: rgba(0, 0, 0, 0.75); border: 1px solid #8a826c; border-left: 0; cursor: pointer; }
+.pw .show:hover { color: #fff; }
+.hint { margin: 4px 0 0; color: #ebe4d0; min-height: 20px; }
+.account-form .hint, .account-form .terms, .account-form .msg { text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
+.hint.bad, .msg.bad { color: #ff5a4a; }
+.hint.ok { color: #2ee82e; }
+.hint button { min-height: 32px; font: inherit; color: var(--cyan); background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; padding: 2px 8px; margin: 2px 4px 0 0; cursor: pointer; text-shadow: var(--shadow); }
+.terms { margin: 16px 0 0; color: #ebe4d0; }
+form .btn.big { margin-top: 12px; }
+.btn.primary { min-height: 44px; }
+.btn:disabled { cursor: progress; filter: brightness(0.75); }
+.account-form .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
+.account-form + .account-form { margin-top: 24px; }
+.msg { min-height: 20px; }
+.aside { margin-top: 20px; padding-top: 12px; border-top: 1px solid rgba(0, 0, 0, 0.35); }
+h2.good { margin-top: 6px; color: #2ee82e; text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
+#made-get { margin: 12px 0; }
+#made-get .btn, .forgot-link a { display: flex; align-items: center; min-height: 44px; }
+#made-get .btn { justify-content: space-between; }
+.forgot-link a { display: inline-flex; }
+.staff-link a { display: inline-flex; align-items: center; min-height: 44px; }
+ol { padding-left: 24px; }
+li { margin: 6px 0; }
+
+/* ---- download ---- */
+.platforms { display: grid; gap: 10px; margin: 12px 0; }
+.platforms .btn { display: flex; justify-content: space-between; gap: 12px; }
+.platforms .btn span { color: var(--dim); font-weight: 400; }
+.how h2 { font-size: 1em; margin: 16px 0 4px; }
+.how ol { margin: 0; padding-left: 1.4em; }
+
+/* ---- hiscores: the skills down the side, the ranking beside them ---- */
+.hs { margin-top: 24px; }
+.hs-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0 12px; }
+.seg { display: inline-flex; flex-wrap: wrap; }
+.seg button { font: inherit; color: var(--dim); text-shadow: var(--shadow); padding: 4px 10px; background: rgba(0, 0, 0, 0.4); border: 1px solid #6b6453; margin-right: -1px; cursor: pointer; }
+.seg button.on { color: var(--yellow); background: rgba(0, 0, 0, 0.7); }
+#hs-search { display: flex; gap: 6px; margin-left: auto; }
+#hs-search input { width: 150px; }
+.hs-body { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; }
+.skills { display: grid; align-content: start; }
+.skills a { display: flex; align-items: center; gap: 8px; padding: 2px 6px; color: var(--text); }
+.skills a img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+.skills a.on { color: var(--yellow); background: rgba(0, 0, 0, 0.4); }
+.skills a:hover { color: var(--yellow); }
+.hs-body.one { grid-template-columns: minmax(0, 1fr); }
+[hidden] { display: none !important; }
+td small { font-size: inherit; color: var(--dim); }
+/* the speedrun records: the quest is the row's name, the holder beside its time */
+table.records th:first-child, table.records td:first-child { text-align: left; width: auto; }
+table.records th:nth-child(2), table.records td:nth-child(2) { text-align: right; }
+table { width: 100%; border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+th { color: var(--orange); white-space: nowrap; text-align: right; font-weight: 700; padding: 4px 8px; border-bottom: 1px solid #6b6453; }
+td { text-align: right; padding: 3px 8px; }
+th:nth-child(2), td:nth-child(2) { text-align: left; }
+th:first-child { width: 72px; }
+tbody tr:nth-child(odd) { background: rgba(0, 0, 0, 0.22); }
+tbody tr.hl td { color: var(--yellow); }
+/* an item as an inventory slot shows it: the picture, its stack's count in the corner (yellow, as the game's) */
+.items { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 4px 0 8px; }
+td .items { margin: 0; }
+table.wealth th:nth-child(4) { text-align: left; }
+table.wealth td:nth-child(3) { white-space: nowrap; }
+table.wealth .items { flex-wrap: nowrap; }
+.item { position: relative; display: inline-block; width: 36px; height: 32px; }
+/* an item with no icon (no model to draw) leaves its slot empty, its name on hover, rather than spilling its alt text */
+.item img { width: 36px; height: 32px; object-fit: contain; image-rendering: pixelated; font-size: 0; color: transparent; overflow: hidden; }
+.item i { position: absolute; left: 1px; top: 0; font: 16px/1 RuneScapeSmall, RuneScape, sans-serif; font-style: normal; color: var(--yellow); text-shadow: 1px 1px 0 #000; pointer-events: none; }
+.item i.k { color: #fff; }
+.item i.m { color: #00ff80; }
+/* ---- a player's page: the skills beside what the account holds, its log under both ---- */
+.pl h3 { margin: 10px 0 0; color: var(--orange); font-size: 16px; font-weight: 400; }
+.pl .back { margin: 0 0 4px; }
+.pl-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 12px; }
+#pl-skills td:first-child, #pl-skills th:first-child { text-align: left; width: auto; }
+#pl-skills td:nth-child(2), #pl-skills th:nth-child(2) { text-align: right; }
+/* a collection log item an AI obtained */
+.item.ai::after { content: 'AI'; position: absolute; right: 0; bottom: 0; font: 16px/1 RuneScapeSmall, RuneScape, sans-serif; color: var(--cyan); text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#pl-skills a { color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+#pl-skills a:hover { color: var(--yellow); }
+#pl-skills img { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; }
+.worth { font-size: 16px; margin: 4px 0; }
+.worth b { color: var(--yellow); }
+h2.gap { margin-top: 18px; }
+.cat h3 { margin-top: 8px; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.pager button { font: inherit; color: var(--orange); background: none; border: 0; cursor: pointer; text-shadow: var(--shadow); padding: 6px; }
+.pager button:disabled { color: #6b6453; cursor: default; }
+
+footer { padding: 20px 16px 28px; text-align: center; color: var(--dim); border-top: 1px solid var(--line); background: rgba(12, 10, 8, 0.82); }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-bottom: 8px; }
+
+/* ---- bring your own AI (home), and the plain pages (terms, privacy) ---- */
+.byo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; }
+.byo img { width: 50px; height: 50px; object-fit: contain; image-rendering: pixelated; }
+.byo h2 { font-size: 32px; color: var(--yellow); }
+.prose h2 { margin-top: 16px; }
+.prose ul { padding-left: 20px; margin: 6px 0; }
+
+/* ---- the bar's link to the source ---- */
+.gh { display: flex; color: var(--text); padding: 6px; }
+.gh:hover { color: var(--yellow); }
+.gh svg { filter: drop-shadow(1px 1px 0 #000); }
+
+/* ---- home: who is playing beside the hiscores, wiki and research ---- */
+.home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.home-grid .side { display: grid; gap: 12px; }
+.tile { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
+.tile img { margin-top: 2px; }
+.more { margin: 4px 0 0; text-align: right; }
+
+/* ---- the world list: who plays each world, by kind ---- */
+table.who { margin: 8px 0 4px; }
+table.who th, table.who td { text-align: right; padding: 6px 8px; }
+table.who th:first-child, table.who td:first-child { text-align: left; width: auto; }
+table.who td:first-child b { color: var(--yellow); }
+table.who td:first-child small { display: block; color: #ebe4d0; font-size: inherit; }
+table.who td:nth-child(2) { text-align: right; }
+table.who .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 1px #000; }
+table.who tr.off .dot { background: var(--red); }
+table.who tr.off td.n { color: var(--red); text-align: left; }
+table.who tfoot td { color: var(--yellow); border-top: 1px solid #6b6453; }
+table.who abbr { text-decoration: none; cursor: help; }
+.worlds-page { width: 100%; max-width: 760px; margin: 24px auto 0; }
+.legend { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; }
+.legend dt { color: var(--orange); font-weight: 700; }
+.legend dd { margin: 0; color: #ebe4d0; }
+
+/* ---- download: four ways in ---- */
+.dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dl-card h2 { font-size: 24px; color: var(--yellow); }
+.dl-card.mine { filter: brightness(1.12); }
+.dl-card .mine-tag { color: var(--green); font-size: 16px; font-weight: 400; margin-left: 8px; }
+.dl-card .get { margin: 12px 0; }
+.dl-card .get .btn { display: inline-flex; gap: 14px; }
+.dl-card .get .btn span { color: var(--dim); font-weight: 400; }
+.soon { color: var(--orange); font-weight: 700; }
+details.how summary { cursor: pointer; color: var(--orange); }
+details.how ol { margin: 6px 0; padding-left: 1.4em; }
+
+/* ---- copy buttons, a short hash, the model's card ---- */
+button.copy { font: inherit; color: var(--yellow); text-shadow: var(--shadow); padding: 2px 10px; min-height: 32px; background: rgba(0, 0, 0, 0.55); border: 1px solid #8a826c; cursor: pointer; }
+button.copy:hover { color: #fff; }
+.sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sum code { word-break: break-all; }
+.model { padding: 10px; margin: 10px 0; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); }
+.model-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0 0 10px; }
+.model-head b { color: var(--yellow); }
+.model .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+
+/* ---- research: the benchmark beside the repository; the model card a little wider than a form ---- */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* ---- bring your own AI ---- */
+.ai-connect, .ai-copilot, .ai-tools { width: 100%; max-width: 760px; margin: 0 auto; }
+.worlds-pick { border: 0; padding: 0; margin: 8px 0 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.worlds-pick legend { color: var(--orange); padding: 0; margin-bottom: 6px; }
+.pick { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; margin: 0; padding: 8px 12px; min-height: 44px; color: var(--text); background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; cursor: pointer; }
+.pick:has(input:checked) { border-color: var(--yellow); background: rgba(0, 0, 0, 0.7); }
+.pick input { width: auto; min-height: 0; margin: 0; accent-color: #ff981f; }
+.pick b { color: var(--yellow); }
+.pick small { grid-column: 2; color: var(--dim); font-size: inherit; }
+.setup-title { margin-top: 20px; }
+.tabs { margin: 8px 0 0; }
+.snippet { position: relative; }
+.snippet pre { margin-top: 4px; padding-right: 76px; min-height: 44px; }
+.snippet .copy { position: absolute; right: 6px; bottom: 6px; }
+.ai-copilot ol { margin: 8px 0; }
+.ai-tools h3 { margin: 16px 0 0; color: var(--orange); font-size: 16px; }
+.tools { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+.tools li { margin: 0; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.35); }
+.tools code { display: block; }
+.tools span { color: #ebe4d0; }
+
+/* ---- a phone ---- */
+@media (max-width: 720px) {
+    .byo { grid-template-columns: auto minmax(0, 1fr); }
+    .byo .btn { grid-column: 1 / -1; text-align: center; }
+    .byo h2 { font-size: 16px; }
+    .hero { padding: 40px 4px 24px; }
+    .hero h1 { font-size: 32px; }
+    .bar { padding: 8px 10px; }
+    .bar nav { order: 3; flex-basis: 100%; }
+    .bar .play { margin-left: auto; }
+    .bar .signin, .bar .acct { margin-left: auto; }
+    .bar .signin + .play, .bar .acct + .play { margin-left: 0; }
+    .steps, .tiles, .tiles.three { grid-template-columns: 1fr; }
+    .home-grid, .dl, .tools, .pair { grid-template-columns: 1fr; }
+    table.who th, table.who td { padding: 6px 4px; }
+    .panel { padding: 8px 6px; }
+    .hs-body, .pl-body { grid-template-columns: 1fr; }
+    .skills { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; }
+    .skills a { justify-content: center; padding: 8px 0; }
+    .skills a span { display: none; }
+    .skills.quests { grid-template-columns: 1fr 1fr; max-height: 170px; overflow-y: auto; }
+    .skills.quests a { justify-content: flex-start; padding: 4px 6px; }
+    .skills.quests a span { display: inline; }
+    #hs-search { margin-left: 0; width: 100%; }
+    #hs-search input { flex: 1; width: auto; }
+    th, td { padding: 4px 4px; }
+    /* a phone has room for the two most valuable stacks beside the wealth */
+    table.wealth .item:nth-child(n+3) { display: none; }
+    .account-form .btn.big, .account-form .row .btn { width: 100%; }
+    .hint button { min-height: 44px; }
+}
+
+/* a released file shown as a page (/research/view): text wraps, a wide table scrolls inside the panel */
+.doc { min-width: 0; overflow-wrap: anywhere; }
+.doc pre { white-space: pre-wrap; }
+.doc .wide { overflow-x: auto; }
+table.doc th, table.doc td { text-align: left; vertical-align: top; width: auto; white-space: normal; }
+table.doc th, table.doc td.n { white-space: nowrap; overflow-wrap: normal; }
+/* ---- the account page: who is signed in, then its sections folded, one open at a time (details of one name); a
+   character is one row of the table, and its button unfolds the worlds it is on, each with its own Delete ---- */
+.acct-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.acct-head p { display: flex; align-items: center; gap: 10px; margin: 0; }
+.acct-head .btn { padding: 0 10px; }
+#account-in { margin-top: 10px; }
+details.sec { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+details.sec[open] { padding-bottom: 12px; }
+details.sec > summary, details.act > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+details.sec > summary::-webkit-details-marker, details.act > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before, details.act > summary::before, table.chars .fold::before { content: "+"; flex: none; width: 10px; color: var(--yellow); font-weight: 700; }
+details.sec[open] > summary::before, details.act[open] > summary::before, table.chars .fold[aria-expanded="true"]::before { content: "-"; }
+details.sec > summary:hover h2, details.act > summary:hover { color: var(--yellow); }
+details.sec .state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--dim); }
+details.act > summary { color: var(--orange); }
+details.sec .hint:first-child, details.sec summary + .hint { margin-top: 0; }
+.acct-page .msg:empty { min-height: 0; margin: 0; }
+.agents { margin: 6px 0; padding-left: 20px; } .agents li { margin: 4px 0; }
+.agents .take, #account-give select { font: inherit; color: var(--yellow); background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; padding: 2px 8px; cursor: pointer; }
+#account-give select { width: 100%; min-height: 44px; color: var(--text); }
+.acct-page select { display: block; width: 100%; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; border-radius: 0; }
+.acct-page form.confirm { margin: 8px 0; padding: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); }
+table.chars th:first-child { width: 100%; }
+table.chars td:not(:first-child) { white-space: nowrap; }
+table.chars tbody tr { background: none; border-top: 1px solid rgba(0, 0, 0, 0.35); }
+table.chars tr.char td { padding-top: 2px; padding-bottom: 2px; }
+table.chars tbody tr.on { background: rgba(0, 0, 0, 0.22); border-top: 0; }
+table.chars tr.on td:first-child { padding-left: 26px; }
+table.chars tr.stub td { color: var(--dim); }
+table.chars tbody tr.delrow { border-top: 0; }
+table.chars tr.delrow td { padding: 0; text-align: left; }
+table.chars .fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0; font: inherit; color: inherit; text-align: left; text-shadow: inherit; background: none; border: 0; cursor: pointer; }
+table.chars .fold span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+table.chars .fold:hover small { color: var(--yellow); }
+table.chars .at { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
+table.chars .del { min-height: 28px; padding: 2px 8px; font: inherit; color: var(--text); text-shadow: var(--shadow); background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; cursor: pointer; }
+table.chars .del:hover, table.chars .del:focus-visible { color: var(--red); border-color: var(--red); }
+@media (max-width: 720px) {
+    table.chars .fold { min-height: 44px; }
+    table.chars .del { min-height: 36px; }
+    /* a world's name and its Delete on one line: the name without its number, a smaller indent */
+    table.chars tr.on td:first-child { padding-left: 14px; }
+    table.chars .at .n { display: none; }
+}
+/* the header's sign-in: "Sign in", or the account's name opening a small menu in the game's stone */
+.signin { color: var(--text); padding: 6px 8px; white-space: nowrap; }
+.signin:hover { color: var(--yellow); }
+.acct { position: relative; }
+.acct summary { list-style: none; cursor: pointer; color: var(--yellow); padding: 6px 8px; white-space: nowrap; }
+.acct summary::-webkit-details-marker { display: none; }
+.acct-menu { position: absolute; right: 0; top: 100%; z-index: 10; min-width: 170px; display: flex; flex-direction: column;
+    background: #2b251d; border: 2px solid #5d5447; box-shadow: 0 0 0 1px #000, 2px 2px 0 #000; padding: 4px 0; }
+.acct-menu a, .acct-menu button { display: block; text-align: left; padding: 6px 12px; color: var(--text); background: none; border: 0; font: inherit; text-shadow: var(--shadow); cursor: pointer; }
+.acct-menu a:hover, .acct-menu button:hover, .acct-menu a:focus-visible, .acct-menu button:focus-visible { color: var(--yellow); background: #3b3124; }
+
+/* ---- the staff portal (/admin) ---- */
+.admin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+.admin-head p { margin: 0; }
+.admin h2 { margin-top: 20px; }
+.admin-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.admin-row label { margin-top: 8px; }
+.admin-row .grow { flex: 1; min-width: 180px; }
+.admin-row .btn { min-height: 44px; }
+.admin select { display: block; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; }
+.admin .msg, .admin .hint { text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
+.admin-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.admin-table td small { display: block; }
+table.admin-table { margin: 8px 0 4px; }
+table.admin-table th, table.admin-table td { text-align: left; padding: 6px 8px; overflow-wrap: break-word; }
+#audit td:last-child, #history td:last-child { overflow-wrap: anywhere; }
+table.admin-table td b { color: var(--yellow); }
+#reports td:first-child, #history td:first-child, #audit td:first-child, #audit td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+table.admin-table th:first-child { width: auto; }
+.dials td:nth-child(n+2), .dials th:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.admin-table .btn { padding: 2px 8px; }
+.admin-table pre { margin: 4px 0 0; white-space: pre-wrap; }
+.admin #chat-lines { white-space: pre-wrap; }
+.admin #code, #staff-code .btn { margin-top: 4px; }
+table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-weight: normal; border-bottom: 0; }
+.controls td:first-child, .controls td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+.controls td:first-child small { white-space: normal; color: var(--dim); }
+#acct-log td:first-child, #acct-log td:nth-child(5) { white-space: nowrap; overflow-wrap: normal; }
+/* a phone: a control's name and who may use it wrap, and a table still too wide scrolls inside its tab, never the page */
+@media (max-width: 720px) {
+    .panel.admin { min-width: 0; }
+    .admin [data-pane] { overflow-x: auto; }
+    .controls td:first-child, .controls td:nth-child(2) { white-space: normal; }
+}
+#tf-secret { font-size: 18px; letter-spacing: 1px; word-break: break-all; }
+#tf-codes { columns: 2; max-width: 360px; }
+.dials input[type="number"] { width: 110px; min-height: 36px; }
+.dials input[type="checkbox"] { width: auto; min-height: 0; accent-color: #ff981f; }

@@ -1,0 +1,66 @@
+# One world: its server and its database, started by deploy/up.sh (`just up <world>`) as the compose project
+# academy-<world>, with WORLD_ID, ports, TICK_MS, HEAP, BIND, IMAGE and DB_PASSWORD from deploy/config.py and the host's
+# secrets.env. A world whose account group's home is another world adds world.group.yml.
+# Each container keeps at most three 50 MB log files: Docker's default keeps everything, and a world that logs a stack
+# trace every tick would fill the disk.
+# The server runs as the host's user (deploy/docker/Dockerfile), so ./data and ./config stay that user's; up.sh hands back
+# anything an older root image left there.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+services:
+  server:
+    image: ${IMAGE:-academy:dev}
+    restart: unless-stopped
+    # a stop (down, restart, a ship, `docker stop`: compose sets it on the container) waits this long for the shutdown's
+    # saves; Docker's 10 s killed a world before every player was saved, and a Grand Exchange trade then came back twice
+    stop_grace_period: 90s
+    cpu_shares: 8192   # the tick before any trainer or eval: CPU is shared by weight, never capped (research/rl/sched.py)
+    cpuset: "${CPUSET:-}"   # config.yaml worlds.<w>.cpuset: the world's own cores on a host that also runs the tests
+    logging: *logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - TICK_MS=${TICK_MS:-600}
+      - ACADEMY_WATCHDOG_S=${ACADEMY_WATCHDOG_S:-30}   # no tick completed for this many seconds: the world exits and Docker restarts it (server/src/main/platform/live/Health.kt); 0 is off
+      - AGENT_HTTP_PORT=${AGENT_PORT}
+      - LOGIN_KEY_REQUIRED=${LOGIN_KEY_REQUIRED:-}   # 1 off loopback (config.py env): no login opens with 2009scape's published key (platform.accounts.LoginKey)
+      - WIKI_URL=${WIKI_URL:-}   # the wiki the agents' wiki tool reads (wiki/); up.sh sets it
+      # bug reports wait in data/reports/ for deploy/host/reports.sh (platform.live.ReportOutbox); a world talks to GitHub not at
+      # all and holds no key for it
+      # ExitOnOutOfMemoryError: a world that runs out of heap exits, and `restart: unless-stopped` brings it back; without
+      # it the tick thread died and the process sat thrashing for 27 hours
+      # -Xlog:gc: each collection's pause, in data/logs/gc.log (four 10 MB files), to tell a slow tick's GC from its work
+      - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=/app/server/data/logs/gc.log:time,uptime:filecount=4,filesize=10m
+    volumes:
+      - ./data:/app/server/data   # the repo's data (cache, configs, botdata) copied per world by up.sh; players, eco and logs live here
+      - ./config:/app/server/worldprops
+      # the RL duel runs the orb's arena view reads (research/rl/pool.sh train, arena), read-only: the RL containers load checkpoints
+      # and written bots from here. The world writes only the wall run's match requests and stops
+      # (platform.live.Arena), each its own mount over the read-only one
+      - ../rl-runs:/app/server/data/rl-runs:ro
+      - ../rl-runs/${WALL_RUN:-wall}/matches/queue:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/queue
+      - ../rl-runs/${WALL_RUN:-wall}/matches/stop:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/stop
+    ports:
+      - "${BIND:-0.0.0.0}:${GAME_PORT}:${GAME_PORT}"      # 43594 + world id
+      # 53594 + world id, the browser transport (server.websocket_enabled), is not published while it is off
+      - "${AGENT_BIND:-0.0.0.0}:${AGENT_PORT}:${AGENT_PORT}"    # 7790 + world id: the agent layer's HTTP (MCP, live page, cache); config.yaml agent_bind
+  db:
+    image: mariadb:11.4-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476   # pinned: a bump is a new digest here
+    restart: unless-stopped
+    cpuset: "${CPUSET:-}"
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/mysql
+      - ./global.sql:/docker-entrypoint-initdb.d/global.sql:ro

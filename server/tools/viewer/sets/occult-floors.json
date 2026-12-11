@@ -1,0 +1,992 @@
+{
+ "outfits": [
+  {
+   "name": "skeletal_warrior_(protect_from_melee)",
+   "label": "Skeletal warrior (protect from melee)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146585
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13140
+    },
+    {
+     "name": "walk",
+     "seq": 13139
+    },
+    {
+     "name": "attack",
+     "seq": 451
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "skeletal_sorcerer_(protect_from_magic)",
+   "label": "Skeletal sorcerer (protect from magic)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146586
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13128
+    },
+    {
+     "name": "walk",
+     "seq": 13129
+    },
+    {
+     "name": "attack",
+     "seq": 711
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "skeletal_archer_(protect_from_missiles)",
+   "label": "Skeletal archer (protect from missiles)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146587
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12552
+    },
+    {
+     "name": "walk",
+     "seq": 12553
+    },
+    {
+     "name": "attack",
+     "seq": 12276
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "runebound_behemoth_(all_prayers)",
+   "label": "Runebound behemoth (all prayers)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146580
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13131
+    },
+    {
+     "name": "walk",
+     "seq": 13130
+    },
+    {
+     "name": "attack",
+     "seq": 13153
+    },
+    {
+     "name": "block",
+     "seq": 13158
+    },
+    {
+     "name": "death",
+     "seq": 13155
+    },
+    {
+     "name": "trample",
+     "seq": 13156
+    },
+    {
+     "name": "acid roar",
+     "seq": 13156,
+     "spot": {
+      "model": 146595,
+      "seq": 13216,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "ranged",
+     "seq": 13154,
+     "spot": {
+      "model": 132549,
+      "seq": 13507,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "magic",
+     "seq": 13157
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "runebound_behemoth_(no_prayers)",
+   "label": "Runebound behemoth (no prayers)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146580
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13131
+    },
+    {
+     "name": "walk",
+     "seq": 13130
+    },
+    {
+     "name": "attack",
+     "seq": 13153
+    },
+    {
+     "name": "block",
+     "seq": 13158
+    },
+    {
+     "name": "death",
+     "seq": 13155
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "gravecreeper",
+   "label": "Gravecreeper",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146571
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13119
+    },
+    {
+     "name": "walk",
+     "seq": 13120
+    },
+    {
+     "name": "attack",
+     "seq": 13146
+    },
+    {
+     "name": "block",
+     "seq": 13145
+    },
+    {
+     "name": "death",
+     "seq": 13144
+    },
+    {
+     "name": "ranged",
+     "seq": 13147
+    },
+    {
+     "name": "dig",
+     "seq": 13149
+    },
+    {
+     "name": "emerge",
+     "seq": 13148
+    }
+   ]
+  },
+  {
+   "name": "necrolord",
+   "label": "Necrolord",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146579
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13128
+    },
+    {
+     "name": "walk",
+     "seq": 13129
+    },
+    {
+     "name": "attack",
+     "seq": 13151
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    },
+    {
+     "name": "cast",
+     "seq": 13151,
+     "spot": {
+      "model": 146592,
+      "seq": 13213,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "skeletal_minion",
+   "label": "Skeletal minion",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146573,
+    146574,
+    146575,
+    146576,
+    146577,
+    21201,
+    146578
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13121
+    },
+    {
+     "name": "walk",
+     "seq": 13122
+    },
+    {
+     "name": "attack",
+     "seq": 13433
+    },
+    {
+     "name": "block",
+     "seq": 13434
+    },
+    {
+     "name": "death",
+     "seq": 13442
+    }
+   ]
+  },
+  {
+   "name": "flesh-spoiler_haasghenahk",
+   "label": "Flesh-Spoiler Haasghenahk",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146584
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13137
+    },
+    {
+     "name": "walk",
+     "seq": 13138
+    },
+    {
+     "name": "attack",
+     "seq": 13192
+    },
+    {
+     "name": "block",
+     "seq": 13193
+    },
+    {
+     "name": "death",
+     "seq": 13194
+    },
+    {
+     "name": "magic",
+     "seq": 13192
+    },
+    {
+     "name": "burst",
+     "seq": 13194,
+     "spot": {
+      "model": 146583,
+      "seq": 13203,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "flesh-spoiler_haasghenahk_(the_eye)",
+   "label": "Flesh-Spoiler Haasghenahk (the eye)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146582
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13134
+    },
+    {
+     "name": "attack",
+     "seq": 13197
+    },
+    {
+     "name": "block",
+     "seq": 13198
+    },
+    {
+     "name": "death",
+     "seq": 13195
+    },
+    {
+     "name": "pulse",
+     "seq": 13196,
+     "spot": {
+      "model": 146602,
+      "seq": 13226,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "flesh-spoiler_spawn",
+   "label": "Flesh-Spoiler spawn",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146583
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13135
+    },
+    {
+     "name": "walk",
+     "seq": 13136
+    },
+    {
+     "name": "attack",
+     "seq": 13199
+    },
+    {
+     "name": "block",
+     "seq": 13204
+    },
+    {
+     "name": "death",
+     "seq": 13209
+    }
+   ]
+  },
+  {
+   "name": "yklagor_the_thunderous",
+   "label": "Yk'Lagor the Thunderous",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146581
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "walk",
+     "seq": 13133
+    },
+    {
+     "name": "attack",
+     "seq": 13179
+    },
+    {
+     "name": "block",
+     "seq": 13180
+    },
+    {
+     "name": "death",
+     "seq": 13186
+    },
+    {
+     "name": "stand",
+     "seq": 13132
+    },
+    {
+     "name": "channel",
+     "seq": 13188
+    },
+    {
+     "name": "my turn",
+     "seq": 13189
+    },
+    {
+     "name": "pull",
+     "seq": 13178,
+     "spot": {
+      "model": 146596,
+      "seq": 13220,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "earthquake",
+     "seq": 13175,
+     "spot": {
+      "model": 146597,
+      "seq": 13221,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "magic",
+     "seq": 13191,
+     "spot": {
+      "model": 146598,
+      "seq": 13222,
+      "scale": 128,
+      "height": 0
+     }
+    }
+   ],
+   "view": {
+    "dist": 1800,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "mysterious_mage",
+   "label": "Mysterious mage",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    108141,
+    108142,
+    108143,
+    108144,
+    108145,
+    108146
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12552
+    },
+    {
+     "name": "walk",
+     "seq": 12553
+    },
+    {
+     "name": "attack",
+     "seq": 3645
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "hellhound",
+   "label": "Hellhound",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    26256
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12915
+    },
+    {
+     "name": "walk",
+     "seq": 13086
+    },
+    {
+     "name": "attack",
+     "seq": 13089
+    },
+    {
+     "name": "block",
+     "seq": 13090
+    },
+    {
+     "name": "death",
+     "seq": 13091
+    }
+   ]
+  },
+  {
+   "name": "necromancer",
+   "label": "Necromancer",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    230,
+    181,
+    250,
+    292,
+    170,
+    176,
+    260,
+    328
+   ],
+   "recol": {
+    "25238": 687,
+    "8741": 687,
+    "6798": 127
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12229
+    },
+    {
+     "name": "walk",
+     "seq": 12230
+    },
+    {
+     "name": "attack",
+     "seq": 711
+    },
+    {
+     "name": "block",
+     "seq": 12274
+    },
+    {
+     "name": "death",
+     "seq": 12275
+    }
+   ]
+  },
+  {
+   "name": "lesser_demon",
+   "label": "Lesser demon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    17375,
+    146456,
+    17384,
+    146457
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13087
+    },
+    {
+     "name": "walk",
+     "seq": 13088
+    },
+    {
+     "name": "attack",
+     "seq": 13092
+    },
+    {
+     "name": "block",
+     "seq": 13093
+    },
+    {
+     "name": "death",
+     "seq": 13094
+    }
+   ],
+   "scaleXZ": 86,
+   "scaleY": 86
+  },
+  {
+   "name": "greater_demon",
+   "label": "Greater demon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    17375,
+    146456,
+    17384,
+    17399
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13087
+    },
+    {
+     "name": "walk",
+     "seq": 13088
+    },
+    {
+     "name": "attack",
+     "seq": 13092
+    },
+    {
+     "name": "block",
+     "seq": 13093
+    },
+    {
+     "name": "death",
+     "seq": 13094
+    }
+   ],
+   "scaleXZ": 110,
+   "scaleY": 110
+  },
+  {
+   "name": "black_demon",
+   "label": "Black demon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    17375,
+    146456,
+    17384,
+    17399
+   ],
+   "recol": {
+    "910": 898,
+    "912": 4,
+    "1938": 8,
+    "1814": 12,
+    "1690": 16,
+    "0": 5206
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13087
+    },
+    {
+     "name": "walk",
+     "seq": 13088
+    },
+    {
+     "name": "attack",
+     "seq": 13092
+    },
+    {
+     "name": "block",
+     "seq": 13093
+    },
+    {
+     "name": "death",
+     "seq": 13094
+    }
+   ]
+  },
+  {
+   "name": "animated_book",
+   "label": "Animated book",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    10625
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 3023
+    },
+    {
+     "name": "walk",
+     "seq": 3023
+    },
+    {
+     "name": "attack",
+     "seq": 12949
+    },
+    {
+     "name": "block",
+     "seq": 12948
+    },
+    {
+     "name": "death",
+     "seq": 12951
+    }
+   ]
+  },
+  {
+   "name": "fire_giant",
+   "label": "Fire giant",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146466,
+    146467
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 4662
+    },
+    {
+     "name": "walk",
+     "seq": 4660
+    },
+    {
+     "name": "attack",
+     "seq": 4666
+    },
+    {
+     "name": "block",
+     "seq": 4664
+    },
+    {
+     "name": "death",
+     "seq": 4668
+    }
+   ]
+  },
+  {
+   "name": "red_dragon",
+   "label": "Red dragon",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146469,
+    90491
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12258
+    },
+    {
+     "name": "walk",
+     "seq": 12257
+    },
+    {
+     "name": "attack",
+     "seq": 12291
+    },
+    {
+     "name": "block",
+     "seq": 12292
+    },
+    {
+     "name": "death",
+     "seq": 12293
+    }
+   ]
+  },
+  {
+   "name": "ghost_(bas_73)",
+   "label": "Ghost (bas 73)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    21154
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 12522
+    },
+    {
+     "name": "walk",
+     "seq": 12523
+    },
+    {
+     "name": "attack",
+     "seq": 13095
+    },
+    {
+     "name": "block",
+     "seq": 12302
+    },
+    {
+     "name": "death",
+     "seq": 12303
+    }
+   ]
+  },
+  {
+   "name": "ghost",
+   "label": "Ghost",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    21143
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 5530
+    },
+    {
+     "name": "walk",
+     "seq": 5531
+    },
+    {
+     "name": "attack",
+     "seq": 13098
+    },
+    {
+     "name": "block",
+     "seq": 13099
+    },
+    {
+     "name": "death",
+     "seq": 5534
+    }
+   ]
+  },
+  {
+   "name": "monolith_(occult)",
+   "label": "Monolith (Occult)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146588
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "monolith_(occult,_awake)",
+   "label": "Monolith (Occult, awake)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    146589
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 13143
+    }
+   ]
+  }
+ ],
+ "extra": {
+  "title": "Daemonheim's Occult floors: bosses, their summons, monsters and puzzle npcs (634's bosses)",
+  "outfitSources": {
+   "gravecreeper": [
+    "src/dg-occult-gravecreeper.png"
+   ],
+   "necrolord": [
+    "src/dg-occult-necrolord.png"
+   ],
+   "runebound_behemoth_(all_prayers)": [
+    "src/dg-occult-runebound_behemoth.png"
+   ],
+   "flesh-spoiler_haasghenahk": [
+    "src/dg-occult-flesh-spoiler_haasghenahk.png"
+   ],
+   "yklagor_the_thunderous": [
+    "src/dg-occult-yklagor_the_thunderous.png"
+   ],
+   "skeletal_warrior_(protect_from_melee)": [
+    "src/dg-occult-skeletal_warrior.png"
+   ]
+  }
+ }
+}

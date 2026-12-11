@@ -1,0 +1,333 @@
+{{Academy note|A step guide for this world, written from its miniquest code (General Khazard's ghost, the Sin Seer, the four scouts, the severed leg and Bouncer's ghost behind the Goblin Cave's crack). Miniquests are not in the quest list, so each step's condition is the miniquest's saved stage.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+'''Before you start:''' Curse of the Empty Lord's six ghostly robes (hood, robe top, robe bottom, gloves, boots, cloak), the ring of visibility (Desert Treasure) and a ghostspeak amulet, all worn. Without the ring Khazard and his scouts cannot be seen; without the amulet or the full robes they will not talk. Bring 40 coins and a free inventory space. Bouncer's ghost is level 160, hits up to 15 and prayer does not work in his cavern; a death there is safe.
+
+<questhelper>
+{
+  "quest": "miniquest/the-generals-shadow",
+  "name": "The General's Shadow",
+  "complete": {
+    "attribute": {
+      "miniquest:generals-shadow": 100
+    }
+  },
+  "members": true,
+  "miniquest": true,
+  "drafted": "2026-11-11, written from the miniquest code as it was built; no account has walked it yet.",
+  "source": "This world's GeneralsShadow, GeneralsShadowListeners and GeneralsShadowDialogues (the OSRS transcript, word for word), with places from the OSRS NPC spawn list",
+  "requirements": {
+    "notes": "Curse of the Empty Lord for the robes; part of Desert Treasure for the ring of visibility. Combat gear and food for a level 160 ghost dog; prayer cannot be used.",
+    "items": [
+      {
+        "item": "Ghostly hood",
+        "id": 6109,
+        "worn": true
+      },
+      {
+        "item": "Ghostly robe",
+        "id": 6107,
+        "worn": true
+      },
+      {
+        "item": "Ghostly robe",
+        "id": 6108,
+        "worn": true
+      },
+      {
+        "item": "Ghostly gloves",
+        "id": 6110,
+        "worn": true
+      },
+      {
+        "item": "Ghostly boots",
+        "id": 6106,
+        "worn": true
+      },
+      {
+        "item": "Ghostly cloak",
+        "id": 6111,
+        "worn": true
+      },
+      {
+        "item": "Ring of visibility",
+        "id": 4657,
+        "worn": true
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true,
+        "note": "Khazard's ghost and the scouts speak only through it"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "note": "40, for the Sin Seer"
+      }
+    ],
+    "quests": [
+      "Desert Treasure"
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Wearing the robes, ring and amulet, talk to General Khazard's ghost south-east of Rellekka, north of the log balance. Tell him you are trustworthy.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 0
+        }
+      },
+      "target": {
+        "name": "General Khazard",
+        "x": 2723,
+        "y": 3622,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Uh, well, you don't really have eyes, so how can you tell?",
+        "I'm a very trustworthy person."
+      ],
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 10
+        }
+      }
+    },
+    {
+      "id": "seer",
+      "text": "Talk to the Sin Seer, upstairs in the spinning wheel house in Seers' Village. Bribe or plead, and pay her 40 coins for her note.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 10
+        }
+      },
+      "target": {
+        "npc": "npc/sin-seer",
+        "name": "Sin Seer",
+        "x": 2700,
+        "y": 3475,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Bribe",
+        "Here's the money."
+      ],
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 20
+        }
+      }
+    },
+    {
+      "id": "verdict",
+      "text": "Take the Sin Seer's note back to General Khazard. If you lost it, she gives you another.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 20
+        }
+      },
+      "target": {
+        "name": "General Khazard",
+        "x": 2723,
+        "y": 3622,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 30
+        }
+      }
+    },
+    {
+      "id": "scout-jungle",
+      "text": "Give Khazard's message to the ghostly scout east of Tai Bwo Wannai.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 30,
+          "miniquest:generals-shadow-scouts": 0
+        }
+      },
+      "target": {
+        "name": "Scout",
+        "x": 2835,
+        "y": 3053,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow-scouts": 1
+        }
+      }
+    },
+    {
+      "id": "scout-gnomes",
+      "text": "Give Khazard's message to the ghostly scout south of the Tree Gnome Stronghold's entrance.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 30,
+          "miniquest:generals-shadow-scouts": 1
+        }
+      },
+      "target": {
+        "name": "Scout",
+        "x": 2457,
+        "y": 3357,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow-scouts": 3
+        }
+      }
+    },
+    {
+      "id": "scout-knights",
+      "text": "Give Khazard's message to the ghostly scout between Falador and Draynor Manor.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 30,
+          "miniquest:generals-shadow-scouts": 3
+        }
+      },
+      "target": {
+        "name": "Scout",
+        "x": 3072,
+        "y": 3336,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow-scouts": 7
+        }
+      }
+    },
+    {
+      "id": "scout-desert",
+      "text": "Give Khazard's message to the ghostly scout south of the Shantay Pass.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 30,
+          "miniquest:generals-shadow-scouts": 7
+        }
+      },
+      "target": {
+        "name": "Scout",
+        "x": 3301,
+        "y": 3100,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 40
+        }
+      }
+    },
+    {
+      "id": "scouts",
+      "text": "Scouts found out of order: Find the four ghostly scouts and give each Khazard's message: east of Tai Bwo Wannai (2835,3053), south of the Tree Gnome Stronghold's entrance (2457,3357), between Falador and Draynor Manor (3072,3336), and south of the Shantay Pass (3301,3100). Khazard repeats where the unfound ones went.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 30
+        }
+      },
+      "target": {
+        "name": "Scout",
+        "x": 2835,
+        "y": 3053,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 40
+        }
+      }
+    },
+    {
+      "id": "report",
+      "text": "Return to General Khazard with the last scout's message. He gives you a severed leg, the key to your reward; keep a space free for it.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 40
+        }
+      },
+      "target": {
+        "name": "General Khazard",
+        "x": 2723,
+        "y": 3622,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "miniquest:generals-shadow": 50
+        }
+      }
+    },
+    {
+      "id": "cave",
+      "text": "With the severed leg in your inventory, go into the Goblin Cave east of the Fishing Guild, run to the north-east room and enter the crack in the southern wall. Bouncer's ghost attacks; when he is down to 10 hitpoints you throw the leg and finish him. Prayer does not work here.",
+      "when": {
+        "attribute": {
+          "miniquest:generals-shadow": 50
+        }
+      },
+      "target": {
+        "name": "Crack",
+        "x": 2617,
+        "y": 9827,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "dialogue": [
+        "Yes"
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "seer",
+    "verdict",
+    "scout-jungle",
+    "scout-gnomes",
+    "scout-knights",
+    "scout-desert",
+    "scouts",
+    "report",
+    "cave"
+  ],
+  "rewards": "The shadow sword and 2,000 Slayer experience. The ghost who appears in the cavern replaces a lost shadow sword.",
+  "differences": "The 2009 release, with the OSRS transcript's dialogue; the Song of the Elves line about Ardougne is not used."
+}
+</questhelper>
+
+[[Category:Quick guides]]

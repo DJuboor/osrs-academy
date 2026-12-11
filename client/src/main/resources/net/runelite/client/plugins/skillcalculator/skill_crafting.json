@@ -1,0 +1,616 @@
+{
+ "bonuses": [
+  {
+   "name": "Sacred clay tool (charged)",
+   "value": 2.0
+  }
+ ],
+ "actions": [
+  {
+   "name": "Ball of wool",
+   "level": 1,
+   "xp": 2.5,
+   "icon": 1759
+  },
+  {
+   "name": "Empty pot",
+   "level": 1,
+   "xp": 6.3,
+   "icon": 1931
+  },
+  {
+   "name": "Unfired pot",
+   "level": 1,
+   "xp": 6.3,
+   "icon": 1787
+  },
+  {
+   "name": "Opal",
+   "level": 1,
+   "xp": 10.0,
+   "icon": 1609
+  },
+  {
+   "name": "Leather gloves",
+   "level": 1,
+   "xp": 13.8,
+   "icon": 1059
+  },
+  {
+   "name": "Beer glass",
+   "level": 1,
+   "xp": 17.5,
+   "icon": 1919
+  },
+  {
+   "name": "Molten glass",
+   "level": 1,
+   "xp": 20.0,
+   "icon": 1775
+  },
+  {
+   "name": "Candle lantern",
+   "level": 4,
+   "xp": 19.0,
+   "icon": 4527
+  },
+  {
+   "name": "Gold ring",
+   "level": 5,
+   "xp": 15.0,
+   "icon": 1635
+  },
+  {
+   "name": "Gold necklace",
+   "level": 6,
+   "xp": 20.0,
+   "icon": 1654
+  },
+  {
+   "name": "Pie dish",
+   "level": 7,
+   "xp": 10.0,
+   "icon": 2313
+  },
+  {
+   "name": "Unfired pie dish",
+   "level": 7,
+   "xp": 15.0,
+   "icon": 1789
+  },
+  {
+   "name": "Leather boots",
+   "level": 7,
+   "xp": 16.3,
+   "icon": 1061
+  },
+  {
+   "name": "Gold bracelet",
+   "level": 7,
+   "xp": 25.0,
+   "icon": 11069
+  },
+  {
+   "name": "Bowl",
+   "level": 8,
+   "xp": 15.0,
+   "icon": 1923
+  },
+  {
+   "name": "Unfired bowl",
+   "level": 8,
+   "xp": 18.0,
+   "icon": 1791
+  },
+  {
+   "name": "Gold amulet",
+   "level": 8,
+   "xp": 30.0,
+   "icon": 1673
+  },
+  {
+   "name": "Leather cowl",
+   "level": 9,
+   "xp": 18.5,
+   "icon": 1167
+  },
+  {
+   "name": "Bow string",
+   "level": 10,
+   "xp": 15.0,
+   "icon": 1777
+  },
+  {
+   "name": "Crossbow string",
+   "level": 10,
+   "xp": 15.0,
+   "icon": 9438
+  },
+  {
+   "name": "Leather vambraces",
+   "level": 11,
+   "xp": 22.0,
+   "icon": 1063
+  },
+  {
+   "name": "Oil lamp",
+   "level": 12,
+   "xp": 25.0,
+   "icon": 4525
+  },
+  {
+   "name": "Jade",
+   "level": 13,
+   "xp": 20.0,
+   "icon": 1611
+  },
+  {
+   "name": "Leather body",
+   "level": 14,
+   "xp": 25.0,
+   "icon": 1129
+  },
+  {
+   "name": "Red topaz",
+   "level": 16,
+   "xp": 25.0,
+   "icon": 1613
+  },
+  {
+   "name": "Unstrung symbol",
+   "level": 16,
+   "xp": 50.0,
+   "icon": 1714
+  },
+  {
+   "name": "Unstrung emblem",
+   "level": 17,
+   "xp": 50.0,
+   "icon": 1720
+  },
+  {
+   "name": "Leather chaps",
+   "level": 18,
+   "xp": 27.0,
+   "icon": 1095
+  },
+  {
+   "name": "Silver sickle",
+   "level": 18,
+   "xp": 50.0,
+   "icon": 2961
+  },
+  {
+   "name": "Plant pot",
+   "level": 19,
+   "xp": 17.5,
+   "icon": 5350
+  },
+  {
+   "name": "Unfired plant pot",
+   "level": 19,
+   "xp": 20.0,
+   "icon": 5352
+  },
+  {
+   "name": "Magic string",
+   "level": 19,
+   "xp": 30.0,
+   "icon": 6038
+  },
+  {
+   "name": "Sapphire ring",
+   "level": 20,
+   "xp": 40.0,
+   "icon": 1637
+  },
+  {
+   "name": "Conductor",
+   "level": 20,
+   "xp": 50.0,
+   "icon": 4201
+  },
+  {
+   "name": "Sapphire",
+   "level": 20,
+   "xp": 50.0,
+   "icon": 1607
+  },
+  {
+   "name": "Silver bolts (unf)",
+   "level": 21,
+   "xp": 50.0,
+   "icon": 9382
+  },
+  {
+   "name": "Sapphire necklace",
+   "level": 22,
+   "xp": 55.0,
+   "icon": 1656
+  },
+  {
+   "name": "Tiara",
+   "level": 23,
+   "xp": 52.5,
+   "icon": 5525
+  },
+  {
+   "name": "Sapphire bracelet",
+   "level": 23,
+   "xp": 60.0,
+   "icon": 11072
+  },
+  {
+   "name": "Sapphire amulet",
+   "level": 24,
+   "xp": 63.0,
+   "icon": 1675
+  },
+  {
+   "name": "Pot lid",
+   "level": 25,
+   "xp": 20.0,
+   "icon": 4440
+  },
+  {
+   "name": "Unfired pot lid",
+   "level": 25,
+   "xp": 20.0,
+   "icon": 4438
+  },
+  {
+   "name": "Silvthrill rod",
+   "level": 25,
+   "xp": 55.0,
+   "icon": 7637
+  },
+  {
+   "name": "Emerald ring",
+   "level": 27,
+   "xp": 55.0,
+   "icon": 1639
+  },
+  {
+   "name": "Emerald",
+   "level": 27,
+   "xp": 67.0,
+   "icon": 1605
+  },
+  {
+   "name": "Hardleather body",
+   "level": 28,
+   "xp": 35.0,
+   "icon": 1131
+  },
+  {
+   "name": "Emerald necklace",
+   "level": 29,
+   "xp": 60.0,
+   "icon": 1658
+  },
+  {
+   "name": "Rope",
+   "level": 30,
+   "xp": 25.0,
+   "icon": 954
+  },
+  {
+   "name": "Emerald bracelet",
+   "level": 30,
+   "xp": 65.0,
+   "icon": 11076
+  },
+  {
+   "name": "Emerald amulet",
+   "level": 31,
+   "xp": 70.0,
+   "icon": 1677
+  },
+  {
+   "name": "Vial",
+   "level": 33,
+   "xp": 35.0,
+   "icon": 229
+  },
+  {
+   "name": "Ruby ring",
+   "level": 34,
+   "xp": 70.0,
+   "icon": 1641
+  },
+  {
+   "name": "Ruby",
+   "level": 34,
+   "xp": 85.0,
+   "icon": 1603
+  },
+  {
+   "name": "Coif",
+   "level": 38,
+   "xp": 37.0,
+   "icon": 1169
+  },
+  {
+   "name": "Ruby necklace",
+   "level": 40,
+   "xp": 75.0,
+   "icon": 1660
+  },
+  {
+   "name": "Studded body",
+   "level": 41,
+   "xp": 40.0,
+   "icon": 1133
+  },
+  {
+   "name": "Fishbowl",
+   "level": 42,
+   "xp": 42.5,
+   "icon": 6667
+  },
+  {
+   "name": "Ruby bracelet",
+   "level": 42,
+   "xp": 80.0,
+   "icon": 11085
+  },
+  {
+   "name": "Diamond ring",
+   "level": 43,
+   "xp": 85.0,
+   "icon": 1643
+  },
+  {
+   "name": "Diamond",
+   "level": 43,
+   "xp": 107.5,
+   "icon": 1601
+  },
+  {
+   "name": "Studded chaps",
+   "level": 44,
+   "xp": 42.0,
+   "icon": 1097
+  },
+  {
+   "name": "Snakeskin boots",
+   "level": 45,
+   "xp": 30.0,
+   "icon": 6328
+  },
+  {
+   "name": "Unpowered orb",
+   "level": 46,
+   "xp": 52.5,
+   "icon": 567
+  },
+  {
+   "name": "Snakeskin v'brace",
+   "level": 47,
+   "xp": 35.0,
+   "icon": 6330
+  },
+  {
+   "name": "Silvthril chain",
+   "level": 47,
+   "xp": 100.0,
+   "icon": 13154
+  },
+  {
+   "name": "Snakeskin bandana",
+   "level": 48,
+   "xp": 45.0,
+   "icon": 6326
+  },
+  {
+   "name": "Lantern lens",
+   "level": 49,
+   "xp": 55.0,
+   "icon": 4542
+  },
+  {
+   "name": "Ruby amulet",
+   "level": 50,
+   "xp": 85.0,
+   "icon": 1679
+  },
+  {
+   "name": "Snakeskin chaps",
+   "level": 51,
+   "xp": 50.0,
+   "icon": 6324
+  },
+  {
+   "name": "Snakeskin body",
+   "level": 53,
+   "xp": 55.0,
+   "icon": 6322
+  },
+  {
+   "name": "Water battlestaff",
+   "level": 54,
+   "xp": 100.0,
+   "icon": 1395
+  },
+  {
+   "name": "Dragonstone ring",
+   "level": 55,
+   "xp": 100.0,
+   "icon": 1645
+  },
+  {
+   "name": "Dragonstone",
+   "level": 55,
+   "xp": 137.5,
+   "icon": 1615
+  },
+  {
+   "name": "Diamond necklace",
+   "level": 56,
+   "xp": 90.0,
+   "icon": 1662
+  },
+  {
+   "name": "Green d'hide vamb",
+   "level": 57,
+   "xp": 62.0,
+   "icon": 1065
+  },
+  {
+   "name": "Diamond bracelet",
+   "level": 58,
+   "xp": 95.0,
+   "icon": 11092
+  },
+  {
+   "name": "Earth battlestaff",
+   "level": 58,
+   "xp": 112.5,
+   "icon": 1399
+  },
+  {
+   "name": "Green d'hide chaps",
+   "level": 60,
+   "xp": 124.0,
+   "icon": 1099
+  },
+  {
+   "name": "Fire battlestaff",
+   "level": 62,
+   "xp": 125.0,
+   "icon": 1393
+  },
+  {
+   "name": "Green d'hide body",
+   "level": 63,
+   "xp": 186.0,
+   "icon": 1135
+  },
+  {
+   "name": "Blue d'hide vamb",
+   "level": 66,
+   "xp": 70.0,
+   "icon": 2487
+  },
+  {
+   "name": "Air battlestaff",
+   "level": 66,
+   "xp": 137.5,
+   "icon": 1397
+  },
+  {
+   "name": "Onyx ring",
+   "level": 67,
+   "xp": 115.0,
+   "icon": 6575
+  },
+  {
+   "name": "Onyx",
+   "level": 67,
+   "xp": 168.0,
+   "icon": 6573
+  },
+  {
+   "name": "Blue d'hide chaps",
+   "level": 68,
+   "xp": 140.0,
+   "icon": 2493
+  },
+  {
+   "name": "Diamond amulet",
+   "level": 70,
+   "xp": 100.0,
+   "icon": 1681
+  },
+  {
+   "name": "Blue d'hide body",
+   "level": 71,
+   "xp": 210.0,
+   "icon": 2499
+  },
+  {
+   "name": "Dragon necklace",
+   "level": 72,
+   "xp": 105.0,
+   "icon": 1664
+  },
+  {
+   "name": "Red d'hide vamb",
+   "level": 73,
+   "xp": 78.0,
+   "icon": 2489
+  },
+  {
+   "name": "Dragon bracelet",
+   "level": 74,
+   "xp": 110.0,
+   "icon": 11115
+  },
+  {
+   "name": "Ring of slaying(8)",
+   "level": 75,
+   "xp": 15.0,
+   "icon": 13281
+  },
+  {
+   "name": "Red d'hide chaps",
+   "level": 75,
+   "xp": 156.0,
+   "icon": 2495
+  },
+  {
+   "name": "Red d'hide body",
+   "level": 77,
+   "xp": 234.0,
+   "icon": 2501
+  },
+  {
+   "name": "Black d'hide vamb",
+   "level": 79,
+   "xp": 86.0,
+   "icon": 2491
+  },
+  {
+   "name": "Dragonstone ammy",
+   "level": 80,
+   "xp": 150.0,
+   "icon": 1683
+  },
+  {
+   "name": "Onyx necklace",
+   "level": 82,
+   "xp": 120.0,
+   "icon": 6577
+  },
+  {
+   "name": "Black d'hide chaps",
+   "level": 82,
+   "xp": 172.0,
+   "icon": 2497
+  },
+  {
+   "name": "Onyx bracelet",
+   "level": 84,
+   "xp": 125.0,
+   "icon": 11130
+  },
+  {
+   "name": "Black d'hide body",
+   "level": 84,
+   "xp": 258.0,
+   "icon": 2503
+  },
+  {
+   "name": "Light orb",
+   "level": 87,
+   "xp": 70.0,
+   "icon": 10973
+  },
+  {
+   "name": "Onyx amulet",
+   "level": 90,
+   "xp": 165.0,
+   "icon": 6579
+  }
+ ]
+}

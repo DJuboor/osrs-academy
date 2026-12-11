@@ -1,0 +1,542 @@
+{{Academy note|A step guide for this world, written from its quest code: Leela, the mastaba's skeletons, golem guard and stairs, the tomb level's floor puzzle and Senliten's restoration, Ali Morrisane's and Reldo's papyri.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/missing-my-mummy",
+  "name": "Missing My Mummy",
+  "members": true,
+  "drafted": "2026-12-05, written from the quest's code; not yet walked by a resident.",
+  "source": "content/quest/missingmymummy (MissingMyMummy stages 0, 10, 20, 50, 100 on varbit 5827; the 25 parts on attribute mummy:parts; MummyTomb, MummyListeners, MummyCombat, MummyDialogues from the 2009 transcript); squares ported from 575",
+  "requirements": {
+    "items": [
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Saw",
+        "id": 8794
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Willow logs",
+        "id": 1519
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "count": 20
+      },
+      {
+        "item": "Spice",
+        "id": 2007
+      },
+      {
+        "item": "Jug of wine",
+        "id": 1993
+      },
+      {
+        "item": "Grain",
+        "id": 1947
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931
+      },
+      {
+        "item": "Winter sq'irkjuice",
+        "id": 10851,
+        "note": "any season's; Spring gives the most Thieving XP"
+      },
+      {
+        "item": "Al Kharid flyer",
+        "id": 7922
+      },
+      {
+        "item": "Ring of charos(a)",
+        "id": 6465,
+        "worn": true,
+        "note": "only for the original name papyrus (100%)"
+      },
+      {
+        "item": "Bronze mace",
+        "id": 1422,
+        "note": "a crush weapon for the golem guard"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "food": true
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "count": 2
+      }
+    ],
+    "skills": {
+      "Construction": 35,
+      "Cooking": 35,
+      "Crafting": 35,
+      "Magic": 35,
+      "Prayer": 35
+    },
+    "quests": [
+      "Prince Ali Rescue",
+      "The Golem",
+      "Icthlarin's Little Helper"
+    ],
+    "notes": "Fights: skeleton looters (41), the golem guard (crush only), small scarabs and Tumeken's shadow five times (41 to 72)."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Leela in Draynor Village and accept the quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Leela",
+        "x": 3108,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "skeleton-journal",
+      "text": "In the pyramid south of Uzer, rummage the skeleton at the entrance; kill the looter it becomes and take the pyramid journal.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Pyramid journal",
+            "id": 16341
+          }
+        ]
+      },
+      "target": {
+        "name": "Skeleton",
+        "x": 1506,
+        "y": 4945,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Rummage"
+      },
+      "fight": {
+        "npc": "Skeleton looter",
+        "id": 8822,
+        "appears": "rummaging the skeleton",
+        "ends": {
+          "has": [
+            {
+              "item": "Pyramid journal",
+              "id": 16341
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter the pyramid's passage on the coast south of Uzer.",
+          "target": {
+            "name": "Pyramid door",
+            "x": 3492,
+            "y": 3023,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              1472,
+              4928,
+              1535,
+              4991,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "skeleton-jar",
+      "text": "Rummage the skeleton in the east hall and take the canopic jar its looter drops.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Canopic jar",
+            "id": 16342
+          }
+        ]
+      },
+      "target": {
+        "name": "Skeleton",
+        "x": 1518,
+        "y": 4964,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Rummage"
+      },
+      "fight": {
+        "npc": "Skeleton looter",
+        "id": 8823,
+        "appears": "rummaging the skeleton",
+        "ends": {
+          "has": [
+            {
+              "item": "Canopic jar",
+              "id": 16342
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "skeleton-scroll",
+      "text": "Rummage the skeleton in the middle hall and take the scroll of the dead.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Scroll of the dead",
+            "id": 16334
+          }
+        ]
+      },
+      "target": {
+        "name": "Skeleton",
+        "x": 1499,
+        "y": 4958,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Rummage"
+      },
+      "fight": {
+        "npc": "Skeleton looter",
+        "id": 8825,
+        "appears": "rummaging the skeleton",
+        "ends": {
+          "has": [
+            {
+              "item": "Scroll of the dead",
+              "id": 16334
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "markings",
+      "text": "Search the odd markings by the north-east alcove to disable its wall trap.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Mummy's hand",
+            "id": 16348
+          }
+        ],
+        "attribute": {
+          "mummy:trap-off": null
+        }
+      },
+      "target": {
+        "name": "Odd markings",
+        "x": 1524,
+        "y": 4979,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "optional": true
+    },
+    {
+      "id": "skeleton-hand",
+      "text": "Rummage the skeleton in the north-east alcove and take the mummy's hand.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Mummy's hand",
+            "id": 16348
+          }
+        ]
+      },
+      "target": {
+        "name": "Skeleton",
+        "x": 1526,
+        "y": 4981,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Rummage"
+      },
+      "fight": {
+        "npc": "Skeleton looter",
+        "id": 8827,
+        "appears": "rummaging the skeleton",
+        "ends": {
+          "has": [
+            {
+              "item": "Mummy's hand",
+              "id": 16348
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "leela-scroll",
+      "text": "Take the hand, canopic jar, journal and scroll of the dead to Leela; she reads the scroll.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Leela",
+        "x": 3108,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Mummy's hand",
+          "id": 16348
+        },
+        {
+          "item": "Canopic jar",
+          "id": 16342
+        },
+        {
+          "item": "Scroll of the dead",
+          "id": 16334
+        }
+      ],
+      "dialogue": [
+        "I think I can deal with this myself."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "golem",
+      "text": "Kill the golem guard before the stairs down with a crushing weapon.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ],
+        "attribute": {
+          "mummy:golem": null
+        }
+      },
+      "target": {
+        "name": "Golem guard",
+        "x": 1482,
+        "y": 4949,
+        "z": 0,
+        "spawned": true
+      },
+      "fight": {
+        "npc": "Golem guard",
+        "id": 8913,
+        "x": 1482,
+        "y": 4949,
+        "z": 0,
+        "ends": {
+          "attribute": {
+            "mummy:golem": true
+          }
+        },
+        "requires": {
+          "weapon": "a crush weapon (mace, warhammer, maul)"
+        }
+      }
+    },
+    {
+      "id": "down",
+      "text": "Go down the stairs behind the golem guard to the tomb level.",
+      "when": {
+        "stage": [
+          20,
+          49
+        ],
+        "area": [
+          1472,
+          4928,
+          1535,
+          4991,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 1482,
+        "y": 4946,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Enter"
+      }
+    },
+    {
+      "id": "papyrus",
+      "text": "Ask Ali Morrisane in Al Kharid about the tomb and trade him sq'irk juice for the copied name papyrus.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Copied name papyrus",
+            "id": 16351
+          }
+        ],
+        "attribute": {
+          "mummy:ali-copy": null
+        }
+      },
+      "target": {
+        "name": "Ali Morrisane",
+        "x": 3304,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Winter sq'irkjuice",
+          "id": 10851
+        }
+      ],
+      "dialogue": [
+        "I have some questions about a tomb.",
+        "I'm after ways to reunite the mummy in the pyramid."
+      ]
+    },
+    {
+      "id": "praise",
+      "text": "Ask Reldo in Varrock Palace's library about the pyramid, twice, and give him an Al Kharid flyer for the scroll of praise.",
+      "when": {
+        "stage": [
+          20,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Scroll of praise",
+            "id": 16346
+          }
+        ],
+        "attribute": {
+          "mummy:reldo-praise": null
+        }
+      },
+      "target": {
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Al Kharid flyer",
+          "id": 7922
+        }
+      ],
+      "dialogue": [
+        "I'd like to talk about a pyramid."
+      ]
+    },
+    {
+      "id": "restore",
+      "text": "In the tomb: cross the floor puzzle on one safe pair of colours (blue with green, or red with yellow), then restore the chamber: the mummy (reattach the hand) and four jars, the furniture, wine, grain, the five statues by Prayer, the sconces and Tumeken's shadows, the ushabti statue; then give the Pharaoh Queen the papyri. Three quarters is enough for Leela; all of it for The Curse of Arrav.",
+      "when": {
+        "stage": [
+          20,
+          49
+        ]
+      },
+      "judgement": "the restoration is many independent tasks in any order; check progress on the journal",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "report",
+      "text": "Tell Leela the Pharaoh Queen is restored.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Leela",
+        "x": 3108,
+        "y": 3264,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "rewards": "1 Quest Point, 5,000 coins, 7,000 Hitpoints XP, access to Amascut's altar in the tomb (prayer above your level at a cost in life).",
+  "order": [
+    "start",
+    "skeleton-journal",
+    "skeleton-jar",
+    "skeleton-scroll",
+    "markings",
+    "skeleton-hand",
+    "leela-scroll",
+    "golem",
+    "down",
+    "papyrus",
+    "praise",
+    "restore",
+    "report"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

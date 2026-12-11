@@ -1,0 +1,2 @@
+{{Academy note|A random event, not a quest or an Agility test. Answer Mr. Mordaut's three questions, then leave by the door he names. The reward is a book of knowledge: read it and pick a skill for 15 experience per level you have in it, paid {{World|quest_xp_paid}}, not at this world's x{{World|xp_multiplier}} (level 60 gives {{World|quest_xp_here|900}}).}}
+{{2009 article}}

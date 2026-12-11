@@ -1,0 +1,30 @@
+#!/bin/bash
+# OSRS Academy.app's executable (client/justfile friends-zips). The app itself is never written to: macOS runs a
+# downloaded app from a read-only copy until it is moved, and a changed file would break its signature. What changes
+# (the jar the game updates, the saved logins, the settings) lives in the user's Application Support.
+res="$(cd "$(dirname "$0")/../Resources" && pwd)" || exit 1
+mkdir -p "$HOME/Library/Application Support/OSRS Academy" && cd "$HOME/Library/Application Support/OSRS Academy" || exit 1
+# an update the last game downloaded and checked but was closed before it started (it starts them itself, AcademyRelaunch)
+# starts now; else the app's own jar, when there is none here or the app is a newer download
+if [ -f client.jar.new ]; then mv -f client.jar.new client.jar; mv -f client.jar.new.sig client.jar.sig 2>/dev/null; fi
+if [ ! -f client.jar ] || [ "$res/client.jar" -nt client.jar ]; then cp "$res/client.jar" client.jar; fi
+# This folder is the user's to write, so whatever else runs as them could swap the jar: it runs only if it is the app's
+# own or carries a ships' signature that the app's own jar's key (academy-update-key.txt) takes, and its build stamp
+# (academy-stamp.txt, inside the signed jar) is no older than the app's own: an older signed jar put here is a rollback.
+# Else the app's own runs
+signed() {
+  local key; key=$(unzip -p "$res/client.jar" academy-update-key.txt 2>/dev/null | tr -d '[:space:]')
+  [ -n "$key" ] && [ -f client.jar.sig ] && /usr/bin/openssl dgst -sha256 \
+    -verify <(printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$(printf %s "$key" | fold -w 64)") \
+    -signature <(tr -d '[:space:]' < client.jar.sig | /usr/bin/base64 -D) client.jar >/dev/null 2>&1
+}
+stamp() { unzip -p "$1" academy-stamp.txt 2>/dev/null | tr -d '[:space:]'; }
+current() {
+  local s mine; s=$(stamp client.jar); mine=$(stamp "$res/client.jar")
+  [[ $s =~ ^[0-9]+$ && $mine =~ ^[0-9]+$ ]] && [ "$s" -ge "$mine" ]
+}
+if ! cmp -s client.jar "$res/client.jar" && ! { signed && current; }; then cp "$res/client.jar" client.jar; rm -f client.jar.sig; fi
+cp "$res/config.json" config.json
+for d in sprites title; do [ -d "$res/$d" ] && cp -R "$res/$d" .; done
+exec "$res/../runtime/Contents/Home/bin/java" -Xdock:name="OSRS Academy" -Xdock:icon="$res/AppIcon.icns" \
+  -jar client.jar --config config.json > client.log 2>&1

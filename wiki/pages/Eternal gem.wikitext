@@ -1,0 +1,38 @@
+{{Academy note|The eternal gem is a rare drop from [[Superior slayer monster]]s. It does everything an [[Enchanted gem]] does and also teleports you to the master who gave your task. Set it into a slayer helmet, and the helmet's '''Task master''' teleport loses its cooldown.}}
+The '''eternal gem''' is a teal enchanted gem dropped only by [[Superior slayer monster]]s.
+
+== Getting one ==
+Every superior has its own roll for an eternal gem or an [[Imbued heart]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials, unless the world's preset sets it outright: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
+
+== Options ==
+* '''Activate''': the enchanted gem's conversation with your Slayer master.
+* '''Check''': your task, how many are left and which master gave it (and your [[Skilling master]] task, if you have one).
+* '''Get new task''': a new task from your master, wherever you are. If you still have a task, the master offers to cancel it for {{World|point_price|30}} Slayer points and give you a new one.
+* '''Teleport''': to the master who gave your current task (or your last one). With no task ever taken, it goes to Sumona. After a teleport it needs 10 minutes before the next one.
+
+{| class="wikitable"
+! Master !! Where the teleport lands
+|-
+| Turael || Burthorpe
+|-
+| Mazchna || Canifis
+|-
+| Vannaka || Edgeville Dungeon
+|-
+| Chaeldar || Zanaris
+|-
+| Sumona || Pollnivneach
+|-
+| Duradel || Shilo Village, upstairs
+|}
+
+== Set into a slayer helmet ==
+Use the gem on a [[Slayer helmet]] (any kind, including the [[Slayer helmet (ring)]]) or on a skillcape or Max hood that holds one. The gem is then set for you, not in one helmet: every slayer helmet and helmet-holding hood you have gets '''Teleport > Task master''' with no cooldown, and '''Remove gem''' gives the gem back (it needs a free backpack slot). Only one gem can be set at a time. Without a gem, a helmet's Task master teleport has the same cooldown as the gem's own Teleport.
+
+== Made into a ring ==
+With [[Slayer rewards|Ring bling]] unlocked and Crafting 75, the gem, a gold bar and a ring mould at a furnace make the [[Slayer ring (eternal)]]: pick the slayer ring in the furnace's window while you carry no [[Enchanted gem]] (with both gems the window makes an ordinary [[Ring of slaying]]). The gem is used up and does not come back out of the ring.
+
+== Keeping it ==
+It can't be traded. It is always kept on death [[Death#Items always kept|outside player-versus-player]].
+
+[[Category:Academy pages]] [[Category:Slayer]]

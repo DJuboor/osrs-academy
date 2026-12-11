@@ -1,0 +1,567 @@
+{{Academy note|A step guide for this world, written from its quest code (Launa, the rope, the four rooms of Tolna's rift in the player's own copy, Tolna's three heads) and its map.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+<questhelper>
+{
+  "quest": "quest/a-souls-bane",
+  "name": "A Soul's Bane",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's ASoulsBane, ASoulsBaneListeners, TolnasRift, SoulsBaneDialogues and SoulsBaneCutscenes (stages from the cache's varbit 2011, the OSRS quest helper's order and tiles, dialogue from the OSRS transcript)",
+  "requirements": {
+    "notes": "The ability to defeat level 45 monsters: angry creatures (melee with the rack's weapons only), fear reapers (42), confusion beasts (43), hopeless creatures (40) and Tolna's three heads (46). Food and an antipoison help; Ranged or Magic helps from the fear room on. A death inside the rift is safe.",
+    "quests": [],
+    "items": [
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "tied to the rift; it stays there"
+      }
+    ],
+    "recommended": [
+      "Antipoison(4)"
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Launa by the rift east of Varrock (through the gate by the Earth altar). Agree to look for her husband and son.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/launa",
+        "name": "Launa",
+        "x": 3309,
+        "y": 3453,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "rope",
+      "text": "Use a rope on the rift beside Launa to tie it to the edge.",
+      "when": {
+        "stage": [
+          1,
+          11
+        ],
+        "varbit": {
+          "2032": 0
+        }
+      },
+      "target": {
+        "loc": "loc/rift",
+        "name": "Rift",
+        "x": 3310,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Enter the rift where the rope is tied and climb down. Tolna's voice speaks as you arrive in the room of anger.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "2032": 1
+        }
+      },
+      "target": {
+        "loc": "loc/rift",
+        "name": "Rift",
+        "x": 3310,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "rack",
+      "text": "Take a weapon from the weapon rack (unequip your own weapon and shield first). Each rack weapon hurts only one creature: sword - angry unicorn, spear - angry bear, mace - angry giant rat, battleaxe - angry goblin. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 2,
+        "varbit": {
+          "2029": 0
+        }
+      },
+      "target": {
+        "loc": "loc/weapon-rack",
+        "name": "Weapon rack",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take-from"
+      },
+      "dialogue": [
+        "The Sword"
+      ],
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "anger",
+      "text": "Wield the rack weapon and kill the creature it hurts; take another weapon from the rack to change prey. Eight kills fill the rage bar, and the rest of the room is swept away. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/angry-unicorn",
+        "name": "Angry unicorn",
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 3
+      },
+      "repeat": 120,
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Anger sword",
+          "id": 7806,
+          "worn": true,
+          "note": "only the rack weapon hurts its creature: the sword the unicorns"
+        }
+      ]
+    },
+    {
+      "id": "tofear",
+      "text": "Go through the exit at the east end of the cave, where the flames were.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "loc": "loc/exit",
+        "name": "Exit",
+        "spawned": true
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": 4
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fear",
+      "text": "Look inside the dark holes round the room. The reaper is in {attr:soulsbane:hole}; you can't search the same hole twice in a row. Kill the fear reaper that comes out; its hole moves after each kill. Five kills. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "loc": "loc/dark-hole",
+        "name": "Dark hole",
+        "spawned": true
+      },
+      "action": {
+        "option": "Look-inside"
+      },
+      "expect": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ],
+      "puzzle": "soulsbane-fear",
+      "repeat": 40
+    },
+    {
+      "id": "toconfusion",
+      "text": "Enter the black hole to the west, now lit.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "loc": "loc/black-hole",
+        "name": "Black hole",
+        "spawned": true
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "confusion",
+      "text": "Only one confusion beast is real: {attr:soulsbane:beast}. The others take no damage and vanish after eight swings. Kill the real one five times; a door vanishes each time. Ranged or Magic avoids their poison. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/confusion-beast",
+        "name": "Confusion beast",
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 7
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ],
+      "puzzle": "soulsbane-confusion",
+      "repeat": 100
+    },
+    {
+      "id": "tohopeless",
+      "text": "Enter the confusing door that is left, now open, on the west wall.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "loc": "loc/confusing-door",
+        "name": "Confusing door",
+        "spawned": true
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hopeless",
+      "text": "Kill each of the five hopeless creatures three times (each comes back smaller). Eating heals them, so eat only when you must. The bridge of hope appears when the last dies. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/hopeless-creature",
+        "name": "Hopeless creature",
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 9
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "totolna",
+      "text": "Cross the bridge of hope and use the exit beyond it.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "loc": "loc/exit",
+        "name": "Exit",
+        "spawned": true
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "If you are out of the rift, climb back down the rope at the rift east of Varrock.",
+          "target": {
+            "loc": "loc/rift",
+            "name": "Rift",
+            "x": 3310,
+            "y": 3452,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1500,
+                2500,
+                4000,
+                4000
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heads",
+      "text": "Watch Brana plead with Tolna, then kill Tolna's three heads (level 46, multicombat; they poison, and the northern head bites fast up close). Protect from Missiles helps at range. If you left the rift, climb down the rope at the rift east of Varrock again: a room you had not finished starts again.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/tolna-level-46",
+        "name": "Tolna",
+        "x": 2984,
+        "y": 5212,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "tolna",
+      "text": "Talk to Tolna, back in human form. He, Brana and you return to the surface.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/tolna-talk-to",
+        "name": "Tolna",
+        "x": 2984,
+        "y": 5212,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Tolna at the rift's entrance to finish the quest.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/tolna-talk-to",
+        "name": "Tolna",
+        "x": 3308,
+        "y": 3452,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

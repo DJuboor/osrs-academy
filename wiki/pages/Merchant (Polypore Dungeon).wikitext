@@ -1,0 +1,6 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+The '''Merchant''' keeps a stall on the top floor of the [[Polypore Dungeon]], a few steps from the way in. He works for "Ladyship", the [[Ramokee Skinweaver]].
+
+* '''Trade''': [[Polypore Dungeon Supplies]]: jugs, pestles and mortars, knives, needles, thread, tinderboxes, logs, vials and the three [[mycelium web armour|mycelium webs]].
+* '''Exchange''': he keeps your [[fungal flake|fungal]], [[grifolic flake|grifolic]] and [[ganodermic flake]]s, up to 8,191 [[polypore spore]]s, and one jug of [[neem oil]] (the fullest you carry, the first of them in your pack on a tie), and hands them back when you ask.
+* '''Talk-to''': ask him about himself and he tells of his little house in a warm land and his Darling, who fell ill and died, and how he wandered until he found Ladyship.

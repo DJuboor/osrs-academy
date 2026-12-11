@@ -1,0 +1,1190 @@
+{{Academy note|Tower of Life's step guide on this world, read by the quest_helper tool.}}
+<questhelper>
+{
+  "quest": "quest/tower-of-life",
+  "name": "Tower of Life",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's TowerOfLife, TowerOfLifeListeners, TowerOfLifePuzzles and TowerOfLifeDialogues (dialogue from the OSRS wiki transcript), with the step order of the OSRS quest helper",
+  "requirements": {
+    "notes": "Level 10 Construction (not boostable). Bring a hammer, a saw and a beer, and keep about 15 inventory spaces free for the tower's materials.",
+    "skills": {
+      "Construction": 10
+    },
+    "items": [
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Saw",
+        "id": 8794
+      },
+      {
+        "item": "Beer",
+        "id": 1917
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Effigy outside the tower south of East Ardougne (fairy ring DJP is just east) and agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/effigy",
+        "name": "Effigy",
+        "x": 2639,
+        "y": 3219,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "bonafido",
+      "text": "Talk to Bonafido, the head builder, by the tower door.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/bonafido",
+        "name": "Bonafido",
+        "x": 2650,
+        "y": 3227,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "hat",
+      "text": "Talk to 'Black-eye' and answer his three Construction questions for a hard hat.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Hard hat",
+            "id": 10862
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/black-eye",
+        "name": "'Black-eye'",
+        "x": 2645,
+        "y": 3229,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Three",
+        "Torn curtains",
+        "10 clay pieces"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Hard hat",
+            "id": 10862
+          }
+        ]
+      }
+    },
+    {
+      "id": "shirt",
+      "text": "Talk to 'The Guns' with a beer (not noted; the Yanille bar sells it) for his shirt.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Builder's shirt",
+            "id": 10863
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/the-guns",
+        "name": "'The Guns'",
+        "x": 2643,
+        "y": 3226,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Builder's shirt",
+            "id": 10863
+          }
+        ]
+      }
+    },
+    {
+      "id": "trousers",
+      "text": "Gummy's trousers are in one of the plants around the tower; yours are in the plant at {attr:tol:trousers-plant} (talk to Gummy first if that is blank). Search it, or search each plant in turn.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Builder's trousers",
+            "id": 10864
+          }
+        ]
+      },
+      "target": {
+        "name": "Tower of Life grounds",
+        "x": 2650,
+        "y": 3215,
+        "z": 0
+      },
+      "note": "Talking to 'Gummy' (2645,3230) chooses the plant if no search has yet.",
+      "expect": {
+        "has": [
+          {
+            "item": "Builder's trousers",
+            "id": 10864
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Plant",
+          "x": 2655,
+          "y": 3212,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2656,
+          "y": 3215,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2654,
+          "y": 3209,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2644,
+          "y": 3210,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2645,
+          "y": 3208,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2643,
+          "y": 3208,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2641,
+          "y": 3212,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2655,
+          "y": 3223,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2643,
+          "y": 3205,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2654,
+          "y": 3225,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2657,
+          "y": 3225,
+          "z": 0,
+          "option": "Search"
+        },
+        {
+          "object": "Plant",
+          "x": 2665,
+          "y": 3228,
+          "z": 0,
+          "option": "Search"
+        }
+      ]
+    },
+    {
+      "id": "boots-ask",
+      "text": "Ask 'No fingers' for his boots; he refuses.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ],
+        "varbit": {
+          "3376": 0
+        }
+      },
+      "target": {
+        "npc": "npc/no-fingers",
+        "name": "'No fingers'",
+        "x": 2645,
+        "y": 3224,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "3376": 1
+        }
+      }
+    },
+    {
+      "id": "boots",
+      "text": "Pickpocket 'No fingers' for the boots.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ],
+        "varbit": {
+          "3376": 1
+        }
+      },
+      "target": {
+        "npc": "npc/no-fingers",
+        "name": "'No fingers'",
+        "x": 2645,
+        "y": 3224,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-boots",
+      "text": "Put the builder's boots on.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Builder's boots",
+              "id": 10865
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Builder's boots"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-trousers",
+      "text": "Put the builder's trousers on.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Builder's trousers",
+            "id": 10864
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Builder's trousers",
+              "id": 10864
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Builder's trousers"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Builder's trousers",
+            "id": 10864
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-shirt",
+      "text": "Put the builder's shirt on.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Builder's shirt",
+            "id": 10863
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Builder's shirt",
+              "id": 10863
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Builder's shirt"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Builder's shirt",
+            "id": 10863
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-hat",
+      "text": "Put the hard hat on.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Hard hat",
+            "id": 10862
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Hard hat",
+              "id": 10862
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Hard hat"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Hard hat",
+            "id": 10862
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "text": "Wear all four pieces and talk to Bonafido; answer his questions like a builder.",
+      "when": {
+        "stage": 4,
+        "worn": [
+          {
+            "item": "Hard hat",
+            "id": 10862
+          },
+          {
+            "item": "Builder's shirt",
+            "id": 10863
+          },
+          {
+            "item": "Builder's trousers",
+            "id": 10864
+          },
+          {
+            "item": "Builder's boots",
+            "id": 10865
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bonafido",
+        "name": "Bonafido",
+        "x": 2650,
+        "y": 3227,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tea",
+        "Whistle for attention",
+        "Your legs are getting a bit cold",
+        "Carry on, it'll fix itself"
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Still in the full outfit, open the tower door and go in.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "loc": "loc/tower-door",
+        "name": "Tower door",
+        "x": 2649,
+        "y": 3225,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "pressure-coloured-ball",
+      "text": "Search the crate on the tower's ground floor until you hold 4 of: coloured ball.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Coloured ball",
+              "id": 10874,
+              "count": 4
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2644,
+        "y": 3216,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Coloured ball",
+            "id": 10874,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "pressure-metal-sheet",
+      "text": "Search the crate on the tower's ground floor until you hold 3 of: metal sheet.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Metal sheet",
+              "id": 10873,
+              "count": 3
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2643,
+        "y": 3219,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Metal sheet",
+            "id": 10873,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "pressure-valve-wheel",
+      "text": "Search the crate on the tower's ground floor until you hold 4 of: valve wheel.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Valve wheel",
+              "id": 10875,
+              "count": 4
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2655,
+        "y": 3217,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Valve wheel",
+            "id": 10875,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "pressure",
+      "text": "Take 4 coloured balls, 3 metal sheets and 4 valve wheels from the crates, go up the west stairs and Fix the pressure machine (hammer and saw in the inventory), then calibrate it: block each pipe's leak by turning its valve until the ball sits in the hole, then turn right until the pipe is full. The levers open the routes for pipes 2 and 4.",
+      "when": {
+        "stage": 8,
+        "not": {
+          "varbit": {
+            "3338": 2
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/pressure-machine",
+        "name": "Pressure machine",
+        "x": 2648,
+        "y": 3222,
+        "z": 1
+      },
+      "action": {
+        "option": "Fix"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "note": "Crates on the ground floor: metal sheets 2643,3219; coloured balls 2644,3216; valve wheels 2655,3217; pipes 2648,3222; pipe rings 2652,3222; rivets 2654,3220; metal bars 2650,3212; binding fluid 2651,3213. A search can come up empty: search again.",
+      "puzzle": "tol-pressure",
+      "expect": {
+        "varbit": {
+          "3338": 2
+        }
+      },
+      "repeat": 80
+    },
+    {
+      "id": "pipes-pipe",
+      "text": "Search the crate on the tower's ground floor until you hold 4 of: pipe.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Pipe",
+              "id": 10871,
+              "count": 4
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2648,
+        "y": 3222,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pipe",
+            "id": 10871,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipes-pipe-ring",
+      "text": "Search the crate on the tower's ground floor until you hold 5 of: pipe ring.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Pipe ring",
+              "id": 10872,
+              "count": 5
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2652,
+        "y": 3222,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pipe ring",
+            "id": 10872,
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipes-rivets",
+      "text": "Search the crate on the tower's ground floor until you hold 6 of: rivets.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rivets",
+              "id": 10866,
+              "count": 6
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2654,
+        "y": 3220,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rivets",
+            "id": 10866,
+            "count": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipes",
+      "text": "Take 4 pipes, 5 pipe rings and 6 rivets from the crates, go up two floors and Fix the pipe machine, then move each pipe piece into its place (it locks in); the largest piece has to be rotated as well.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2
+        },
+        "not": {
+          "varbit": {
+            "3339": 2
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/pipe-machine",
+        "name": "Pipe machine",
+        "x": 2649,
+        "y": 3214,
+        "z": 2
+      },
+      "action": {
+        "option": "Fix"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "note": "Crates on the ground floor: metal sheets 2643,3219; coloured balls 2644,3216; valve wheels 2655,3217; pipes 2648,3222; pipe rings 2652,3222; rivets 2654,3220; metal bars 2650,3212; binding fluid 2651,3213. A search can come up empty: search again.",
+      "puzzle": "tol-pipe",
+      "expect": {
+        "varbit": {
+          "3339": 2
+        }
+      },
+      "repeat": 60
+    },
+    {
+      "id": "cage-metal-bar",
+      "text": "Search the crate on the tower's ground floor until you hold 5 of: metal bar.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 2,
+          "3340": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Metal bar",
+              "id": 10876,
+              "count": 5
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2650,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Metal bar",
+            "id": 10876,
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "cage-binding-fluid",
+      "text": "Search the crate on the tower's ground floor until you hold 4 of: binding fluid.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 2,
+          "3340": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Binding fluid",
+              "id": 10870,
+              "count": 4
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2651,
+        "y": 3213,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Binding fluid",
+            "id": 10870,
+            "count": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "cage",
+      "text": "Take 5 metal bars and 4 binding fluids from the crates, climb to the top floor and Fix the cage, then fill each side's three gaps with a bar of the right direction and length. Side 1: horizontal 2, horizontal 3, vertical 2. Side 2: horizontal 2, vertical 2, vertical 4. Side 3: horizontal 4, vertical 2, vertical 3. Side 4: horizontal 2, horizontal 2, vertical 2.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 2
+        },
+        "not": {
+          "varbit": {
+            "3340": 2
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/cage-tower-of-life",
+        "name": "Cage",
+        "x": 2648,
+        "y": 3217,
+        "z": 3
+      },
+      "action": {
+        "option": "Fix"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "note": "Crates on the ground floor: metal sheets 2643,3219; coloured balls 2644,3216; valve wheels 2655,3217; pipes 2648,3222; pipe rings 2652,3222; rivets 2654,3220; metal bars 2650,3212; binding fluid 2651,3213. A search can come up empty: search again.",
+      "puzzle": "tol-cage",
+      "expect": {
+        "varbit": {
+          "3340": 2
+        }
+      },
+      "repeat": 60
+    },
+    {
+      "id": "tell-effigy",
+      "text": "All three machines work: tell Effigy outside.",
+      "when": {
+        "stage": 8,
+        "varbit": {
+          "3338": 2,
+          "3339": 2,
+          "3340": 2
+        }
+      },
+      "target": {
+        "npc": "npc/effigy",
+        "name": "Effigy",
+        "x": 2639,
+        "y": 3219,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "top",
+      "text": "Follow the alchemists to the top floor of the tower (in the builder's outfit); watch them create the Homunculus. Walk a step at the top: the alchemists are waiting there.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Top of the tower",
+        "x": 2648,
+        "y": 3219,
+        "z": 3
+      },
+      "expect": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "Climb the ladder to the top of the tower.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2647,
+            "y": 3221,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2640,
+              3210,
+              2660,
+              3230,
+              3
+            ]
+          }
+        }
+      ],
+      "action": {
+        "travel": true
+      }
+    },
+    {
+      "id": "confront",
+      "text": "Go back down and confront Effigy outside.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/effigy",
+        "name": "Effigy",
+        "x": 2639,
+        "y": 3219,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          12,
+          100
+        ]
+      }
+    },
+    {
+      "id": "homunculus",
+      "text": "Talk to the Homunculus in the cage at the top of the tower and settle its mind: seven magic answers (or seven logic ones) in a row.",
+      "when": {
+        "stage": [
+          12,
+          14
+        ]
+      },
+      "target": {
+        "npc": "npc/homunculus",
+        "name": "Homunculus",
+        "x": 2649,
+        "y": 3218,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "With the aid of 5 fire runes.",
+        "With the help of the magical dragonstones!",
+        "Runecraft, enchant jewellery, perform alchemy.",
+        "Turn them into bananas or peaches!",
+        "Depends where you are headed, but teleport spells are a safe bet.",
+        "Yes, you can make magic potions to boost your skills.",
+        "By harnessing the power of the gods!"
+      ],
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "scare",
+      "text": "Talk to Effigy outside; the Homunculus scares the alchemists away.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "npc": "npc/effigy",
+        "name": "Effigy",
+        "x": 2639,
+        "y": 3219,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "dungeon",
+      "text": "Open the trapdoor in the south of the tower's ground floor, climb down, and talk to the Homunculus in the north of the dungeon.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "npc": "npc/homunculus",
+        "name": "Homunculus",
+        "x": 3038,
+        "y": 4395,
+        "z": 0
+      },
+      "route": [
+        {
+          "text": "Open the trapdoor in the tower's ground floor.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 2647,
+            "y": 3213,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "3372": 1
+                }
+              },
+              {
+                "area": [
+                  3010,
+                  4354,
+                  3068,
+                  4413,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the trapdoor to the dungeon.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 2647,
+            "y": 3213,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3010,
+              4354,
+              3068,
+              4413,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "bonafido",
+    "hat",
+    "shirt",
+    "trousers",
+    "boots-ask",
+    "boots",
+    "wear-boots",
+    "wear-trousers",
+    "wear-shirt",
+    "wear-hat",
+    "quiz",
+    "enter",
+    "pressure-coloured-ball",
+    "pressure-metal-sheet",
+    "pressure-valve-wheel",
+    "pressure",
+    "pipes-pipe",
+    "pipes-pipe-ring",
+    "pipes-rivets",
+    "pipes",
+    "cage-metal-bar",
+    "cage-binding-fluid",
+    "cage",
+    "tell-effigy",
+    "top",
+    "confront",
+    "homunculus",
+    "scare",
+    "dungeon"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

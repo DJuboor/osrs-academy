@@ -1,0 +1,63 @@
+{
+ "outfits": [
+  {
+   "name": "korasi",
+   "label": "Korasi's sword, wielded",
+   "kits": [
+    0,
+    10,
+    18,
+    26,
+    33,
+    36,
+    42
+   ],
+   "items": [
+    16590
+   ],
+   "bas": 292,
+   "anims": [
+    {
+     "name": "slash",
+     "seq": 390
+    },
+    {
+     "name": "lunge",
+     "seq": 381
+    },
+    {
+     "name": "Disrupt",
+     "seq": 11880,
+     "spot": {
+      "model": 38114,
+      "seq": 9634,
+      "recol": {
+       "1984": 40896,
+       "2999": 38592,
+       "5047": 36413,
+       "7097": 33217,
+       "9149": 31947,
+       "8130": 47042
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "items": [
+  16590
+ ],
+ "extra": {
+  "title": "Korasi's sword (build 634, December 2010)",
+  "sources": {
+   "16590": {
+    "inv": "src/icon2010.png"
+   }
+  },
+  "outfitSources": {
+   "korasi": [
+    "src/detail2010.png"
+   ]
+  }
+ }
+}

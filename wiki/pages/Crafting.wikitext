@@ -1,0 +1,777 @@
+{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: its flake armour is made with Crafting (below, after the dragonhides). The 2009 article follows; for this world's rates see [[Crafting training]].}}
+:''For the skill of rune creation, see [[Runecrafting]].''
+
+{{topright|[[Image:Crafting.gif|Crafting]]}}
+
+[[Image:Crafting_detail.png|left|A detailed Crafting icon]]
+
+'''Crafting''' is a varied [[skill]] which enables players to produce items such as jewellery, armour, and pottery for use or trade. At level 40 Crafting, while wearing a [[brown apron]] obtained from the [[Varrock]] clothes store, a player can enter the [[Crafting Guild]]. Crafting is (along-side [[Runecrafting]]) 1 of the 2 [[Free-to-play]] skills not mentioned on [[Tutorial Island]]. {{Skill minimum rank|Crafting}}
+
+
+
+== Leather crafting ==
+=== Cowhide ===
+[[Image:Crafting_Leather.gif|right|frame|A player crafts leather into a piece of leather armour.]]
+To begin leather crafting, players need a needle and thread, normally purchased from the [[Al-Kharid]] or [[Rimmington]] craft shop, and some cowhide tanned into leather. In the [[free-to-play]] world, this means visiting the tanner in [[Al-Kharid]], until players are able to enter the guild. Tanning costs 1 coin per ordinary leather, and 3 coins for the hard leather used to make a hard leather body. There is also a more expensive tannery in [[Canifis]]. Note: You can also make easy money by buying cowhides from the [[Grand Exchange]] for around 130 gp each, going to [[al kharid]] and made in to leather or hard leather for 160+ each.
+
+The cattle field east of [[Lumbridge]] is a convenient spot for leather crafters, since it is normally largely populated and easy to get to. Since getting from the Al-Kharid tanner to the Lumbridge cow pens frequently requires players to cross the [[Al-Kharid]] toll gate, it is advisable for players to complete [[Prince Ali Rescue]] to reduce cost. Players can also head north from the gate until they get to Ali the leaflet dropper, where they can go south again on the other side of the fence. Another convenient location to obtain cowhide in a free-to-play world is near the gnome copters as there is a field with cows and a few deposit boxes nearby. This efficiency of this area is arguable, since the cows are widespread and the area contains many obstacles. The field just south of [[Falador]] is also convenient, since there are many more cows together in a smaller place, allowing faster kills. The distance to the bank for this field is longer than the gnome copters field, but shorter than field east of [[Lumbridge]].
+
+
+{| class="wikitable"
+!Image||Item||Level||Exp||Notes
+|-
+|<center>[[Image:Leather gloves.png]]</center>||[[Leather gloves]]||1||13.75||Can be worn in the handslot.
+|-
+|<center>[[Image:Leather boots.png]]</center>||[[Leather boots]]||7||16.25||Can be worn in the footslot.
+|-
+|<center>[[Image:Cowl.png]]</center>||[[Cowl]]||9||18.5||Can be worn in the headslot.
+|-
+|<center>[[Image:Leather vambraces.png]]</center>||[[Leather vambraces]]||11||22||Can be worn in the handslot.
+|-
+|<center>[[Image:Leather body.png]]</center>||[[Leather body]]||14||25||Can be worn in the torso slot.
+|-
+|<center>[[Image:Leather chaps.png]]</center>||[[Leather chaps]]||18||27||Best non-member's experience for soft leather. Can be worn in the legslot.
+|-
+|<center>[[Image:Hardleather body.png]]</center>||[[Hard leather body]]||28||35||As the name suggests, it is made from hard leather.
+|-
+|<center>[[Image:Spiky vambraces.PNG]]</center>||''[[Spiky vambraces]]''||32||6||Attach [[kebbit claws]] to any vambraces (normal or dragon).
+|-
+|<center>[[Image:Coif.png]]</center>||''[[Coif]]''||38||37||Can be worn in the headslot. Gives better ranged bonus than [[Cowl]]
+|-
+|<center>[[Image:Studded body.png]]</center>||''[[Studded body]]''||41||65||Can be worn in the torso slot. Gives better ranged bonus than [[Leather body]]
+|-
+|<center>[[Image:Studded chaps.png]]</center>||''[[Studded chaps]]''||44||69||Can be worn in the legslot. Gives better ranged bonus than [[Leather chaps]]
+|}
+
+Studded leather items are made by [[smithing]] steel studs (level 36) and adding them to the completed leather item.
+
+=== Snakeskin ===
+
+[[Snakeskin]]s are found by killing [[Snake (35)|Snakes]] on the island of [[Mos Le'Harmless]], during the Tai Bwo Wannai cleanup mini-game and during the Temple Trekking [[mini-game]].  They can be tanned for 15 [[coins]] each, and then crafted using a [[needle]] and [[thread]].  
+
+[[Snakeskin]]s are also used to make [[tribal mask]]s into [[Broodoo shield]]s. A [[Pay-to-play|member]] can make snakeskins into items of [[snakeskin armour]], as shown on the table below, if they have a [[needle]] and [[thread]]. However this method is quite rare as it doesn't give the desired amount of [[crafting]] with other things such as [[jewellery]] and it can be quite costly accumulating the large amount of [[snakeskin]]s required.
+<center>[[Image:Snakeskin_crafting.png]]</center>
+
+{| class="wikitable"
+!Image||Item||Level||Exp||Snakeskins||Average Exp<br/>per Snakeskin
+|-
+|<center>[[Image:Snakeskin boots.PNG]]</center>||[[Snakeskin boots]]||45||30||6||5
+|-
+|<center>[[Image:Snakeskin vambraces.PNG]]</center>||[[Snakeskin vambraces]]||47||35||8||4<sup>3</sup>/<sub>8</sub>
+|-
+|<center>[[Image:Snakeskin bandana.PNG]]</center>||[[Snakeskin bandana]]||48||45||5||9
+|-
+|<center>[[Image:Snakeskin chaps.PNG]]</center>||[[Snakeskin chaps]]||51||50||12||4<sup>1</sup>/<sub>6</sub>
+|-
+|<center>[[Image:Snakeskin body.PNG]]</center>||[[Snakeskin body]]||53||55||15||3<sup>2</sup>/<sub>3</sub>
+|}
+
+=== Yak hide ===
+
+After starting [[The Fremennik Isles]] quest, members can kill [[Yak]]s to obtain [[Yak-hide]]s and make them into Fremennik armour pieces. The Yak hides need to be [[cured yak-hide|cured]] for 5 coins to become craftable. It is not advised to make bodies for experience because you lose an extra hide in the process.
+
+{| class="wikitable"
+!Image||Item||Level||Exp||Yak-hides||Average Exp per Yak-hide ||High alchemy
+|-
+|<center>[[Image:Yak hide legs.png]]</center>||[[Yak-hide legs]]||43||32||1||32||300
+|-
+|<center>[[Image:Yak hide body.png]]</center>||[[Yak-hide body]]||46||32||2||16||300
+|}
+
+=== Dragonhides ===
+
+This is extremely similar to normal leather crafting, except that
+*It costs 20 coins to tan each leather.
+*Players can only make vambraces, chaps, and bodies.
+*It is generally a good idea to use [[high alchemy]] on dragonhide bodies or vambraces rather than chaps, as chaps get fewer coins per hide than vambraces.
+*Obtaining dragonhides is very slow, but good money.
+*Buying dragonhides is faster, but players tend to pay more than the high-alchemy value.
+*Players may also attach [[kebbit claws]] to any vambraces to make [[spiky vambraces]]; these add a +2 [[Strength]] bonus to the vambraces, and gives 6 crafting experience. This does not change the [[high alchemy]] value for the items.
+
+{| class="wikitable"
+!Image||Item||Level||Exp||Notes||High level alchemy price
+|-
+|<center>[[Image:Green dhide vambraces.png]]</center>||''[[Green d'hide vamb]]''||57||62||1 [[green d-leather]]||1500
+|-
+|<center>[[Image:Green dhide chaps.png]]</center>||''[[Green d'hide chaps]]''||60||124||2 green dragonleather||2340
+|-
+|<center>[[Image:Green dhide body.png]]</center>||''[[Green d'hide body]]''||63||186||3 green dragonleather||4680
+|-
+|<center>[[Image:Blue dhide vambraces.PNG]]</center>||''[[Blue d'hide vamb]]''||66||70||1 [[blue d-leather]] and members only.||1800
+|-
+|<center>[[Image:Blue dhide chaps.PNG]]</center>||''[[Blue d'hide chaps]]''||68||140||2 blue dragonleather and members only.||2592
+|-
+|<center>[[Image:Blue dhide body.PNG]]</center>||''[[Blue d'hide body]]''||71||210||3 blue dragonleather and members only.||5616
+|-
+|<center>[[Image:Red dhide vambraces.PNG]]</center>||''[[Red d'hide vamb]]''||73||78||1 [[red dragon leather]] and members only.||2160
+|-
+|<center>[[Image:Red dhide chaps.PNG]]</center>||''[[Red d'hide chaps]]''||75||156||2 red dragonleather and members only.||3108
+|-
+|<center>[[Image:Red dhide body.PNG]]</center>||''[[Red d'hide body]]''||77||234||3 red dragonleather and members only.||6738
+|-
+|<center>[[Image:Black dhide vambraces.PNG]]</center>||''[[Black d'hide vamb]]''||79||86||1 [[black d-leather]] and members only.||2592
+|-
+|<center>[[Image:Black dhide chaps.PNG]]</center>||''[[Black d'hide chaps]]''||82||172||2 black dragonleather and members only.||3012
+|-
+|<center>[[Image:Black dhide body.PNG]]</center>||''[[Black d'hide body]]''||84||258||3 black dragonleather and members only.||8088
+|-
+|}
+
+=== Fungal, grifolic and ganodermic armour ===
+Flakes from the [[Polypore Dungeon]]'s creatures, sewn onto the dungeon Merchant's mycelium webs with a needle and thread (the thread is used up), make magic armour that wears out in combat. See [[fungal armour]], [[grifolic armour]] and [[ganodermic armour]].
+{| class="wikitable"
+! Piece !! Level !! Flakes !! Experience
+|-
+| [[Fungal armour|Fungal visor]] || 3 || 300 fungal || 15
+|-
+| [[Fungal armour|Fungal leggings]] || 12 || 1,000 fungal || 50
+|-
+| [[Fungal armour|Fungal poncho]] || 21 || 2,500 fungal || 125
+|-
+| [[Grifolic armour|Grifolic visor]] || 65 || 400 grifolic || 40
+|-
+| [[Grifolic armour|Grifolic leggings]] || 72 || 1,200 grifolic || 120
+|-
+| [[Grifolic armour|Grifolic poncho]] || 78 || 3,500 grifolic || 350
+|-
+| [[Ganodermic armour|Ganodermic visor]] || 86 || 500 ganodermic || 100
+|-
+| [[Ganodermic armour|Ganodermic leggings]] || 92 || 1,500 ganodermic || 300
+|-
+| [[Ganodermic armour|Ganodermic poncho]] || 98 || 5,000 ganodermic || 1,000
+|}
+Mending a worn piece with flakes pays the share of its experience that the flakes are of the piece's.
+
+== Glass ==
+[[Image:Crafting_Glass.gif|right|frame|A player blowing glass.]]''Glass'' is a [[pay-to-play|members]] only part of the crafting skill.  You will need
+*A ''[[glassblowing pipe]]'' . They can be obtained from various places, including respawn points on [[Entrana]] and in Hemenster. They can also be purchased from Dorgesh-Kaan and the Piscatoris Fishing Colony.
+*''Buckets of sand''.  There are [[Sand pit|sand pits]] in [[Yanille]], on [[Entrana]], in Dorgesh-Kaan and in the [[Zanaris|Lost City]].  Use an empty bucket with a sand-pit to get a bucket of sand.  If you complete the [[Hand in the Sand]] quest, you can get 84 buckets of sand a day delivered to your bank free of charge if you talk to Bert in [[Yanille]] or contact him via the [[NPC Contact]] spell in the [[Lunar Spells|Lunar Magic Spell book]].
+*''[[Soda ash]]'', which is made by burning [[Seaweed|seaweed]] (or possibly [[swamp weed]]) on a [[Range|range]] or [[Fire|fire]] (Please note that burning seaweed into soda ash grants the player no experience in any skill and is very time consuming).  There are numerous seaweed spawns on [[Entrana]], on [[Karamja]], or it can be [[Fishing|fished]] through using a [[big net]]. There are 2 fairly quick spawns in the [[Piscatoris]] fishing colony. Arhein, the general store owner in Catherby, will sell eighty a day to each player. Simply talk to him and ask about buying seaweeds. They cost 2 gp each. If you do not buy your full allotment, then what ever amount remains from the eighty is all he will sell to you the next time.
+*When you have all of the ingredients, use a bucket of sand and soda ash in a furnace to create [[molten glass]]. The [[Lunar Spells|lunar spell]] [[Superglass Make]] also can be used to convert soda ashes and buckets of sand into molten glass. The spell also works with seaweed, saving the large amount time used on cooking it into soda ash.  Your buckets will be destroyed during this process.  You will get 10 Crafting experience for each molten glass created using this spell rather, than the normal 20 with a furnace, but you will also make between one and ten extra molten glass.
+*Use the glass-blowing pipe with the molten glass to blow various items.
+
+{| class="wikitable"
+!Image||Item||Level||Exp||Notes
+|-
+|<center>[[Image:Molten glass.PNG]]</center>||''[[Molten Glass]]''||1||20||Can be sold for 20 gold pieces to Fritz the Glassblower on Entrana.
+|-
+|<center>[[Image:Beer glass.png]]</center>||''[[Beer glass]]''||1||17.5||Can be filled by beer barrels.
+|-
+|<center>[[Image:Candle lantern.PNG]]</center>||''[[Candle lantern]]''||4||19||Can be lit to lighten dark areas.
+|-
+|<center>[[Image:Oil lamp.PNG]]</center> ||''[[Oil lamp]]''||12||25||Can be lit to lighten dark areas.
+|-
+|<center>[[Image:Empty Vial.png]]</center> ||''[[Vial]]''||33||35||Can be filled with liquid used in quests or [[Herblore]] skill.
+|-
+|<center>[[Image:Fishbowl.png]]</center> ||''[[Fishbowl]]''||42||42.5||Can be used to contain pet fish or in [[Recipe for Disaster#Pirate Pete|Recipe for Disaster Pirate Pete part]].
+|-
+|<center>[[Image:Unpowered orb.gif]]</center> ||''[[Unpowered orb]]''||46||52.5||Can be further powered into any four of the elemental orbs.
+|-
+|<center>[[Image:Lantern lens.png]] ||''[[Lantern lens]]''||49||55||Can be combined with lantern frames.
+|-
+|[[Image:Light Orb.PNG|center]]||''[[Dorgeshuun light orb]]''||87||70||Can be traded only after adding a [[Cave goblin wire]] to it.
+|-
+|}
+
+=== Locations ===
+[[Entrana]] is a perfect place to blow glass, as it has respawns for glassblowing pipe and seaweed and has a sand pit, range and furnace.
+Dorgesh-Kaan also has a sand pit next to a furnace. Molanisks, which can be found just south of the city, drop swamp weed, a suitable substitute for seaweed. There is also a range just to the east of the furnace, making Dorgesh-Kaan an effective place to blow glass.  For further crafting experience one can add a [[Cave goblin wire]] to a light orb.  Copper wire is thieved from a machine next to the furnace in Dorgesh-Kaan (level 22 thieving required and 22 Thieving experience gained).  Adding the wire gives 104 crafting experience (level 87 required).
+
+== Stills and Oil Lamps ==
+If you want to fill oil lamps with [[Lamp oil]], you need to use a piece of [[swamp tar]] on a [[lamp oil|still]] with an empty oil lamp in your inventory.  There are 2 stills in ''RuneScape''.  One is in the scientists house in [[Rimmington]] used during The [[Biohazard]] Quest, which was the only still in ''RuneScape'' for a majority of its history.  As a part of the [[Dorgesh-Kaan]] opening, a lamp stall was put in the Market place, with a still on a nearby table.
+
+== Battlestaves ==
+
+The orbs you create through glassblowing can be enchanted at various obelisks. You can then use them to create [[elemental staff|elemental battlestaves]] and make a nice profit with high-alchemy. An elemental battlestaff can be created by using a charged orb with a [[battlestaff]]. A battlestaff may be bought in [[Zaff's Superior Staffs!]] in [[Varrock]] or [[Baba Yaga]]'s Magic store on [[Lunar Isle]].  The stock at [[Zaff]]'s increases if you are wearing [[Varrock]] armour obtained by finishing sections of the [[Varrock Achievement Diary]].  Baba Yaga's shop stocks a maximum of 20 staves.  Blank staves cost 7000 coins at Zaff's,and the market price at Baba Yaga's, which is generally 8000-8300 coins and staves with orbs yield 9300 coins after high-alchemy.
+
+{| class="wikitable"
+!||Item||Level||Exp||Notes
+|-
+|[[Image:Staff of water.png]] || ''[[Water battlestaff]]''	||  54 ||	100	||	The [[water obelisk]] is located deep in [[Taverley Dungeon]] up a ladder by the [[Black Dragon]]s.  Having high [[Agility]] will give you access to shortcuts on your way to the obelisk.
+|-
+|[[Image:Staff of earth.png]]||''[[Earth battlestaff]]''	||  58||	112.5	||	The [[earth obelisk]] is located in the [[pay-to-play|members]] part of [[Edgeville Dungeon]], in level 2 [[wilderness]].  You will find it south of the [[Black Demon]]s, near Chronozon and some [[Poison Spider]]s.
+|-
+|[[Image:Staff of fire.png]]||''[[Fire battlestaff]]''	|| 62||	125	||	The [[fire obelisk]] is located deep in [[Taverley Dungeon]] west of the [[Black Dragon]]s.  Having high [[Agility]] will give you access to shortcuts on your way to the obelisk. 
+|-
+|[[Image:Staff of Air.png]]||''[[Air battlestaff]]''	|| 66 ||	137.5	||	The [[air obelisk]] is located in the [[pay-to-play|members]] part of [[Edgeville Dungeon]], in level 7 [[wilderness]].  You will find it north of the [[Black Demon]]s, up a ladder. 
+|-
+|}
+
+Battlestaves are one of the most profitable things you can make in ''RuneScape'' and give from 172 to 210 experience when you do all steps yourself, from making the glass, blowing the orbs, and attaching to staffs.
+
+*Buy lots of buckets! Another way of obtaining large numbers of buckets is by speaking to [[Bert]] in [[Yanille]]. If you have completed [[The Hand in the Sand]] [[quest]] he will offer to give you 84 buckets of sand every day. You will also save the chore of filling them with sand.  
+*Once you have about 500 buckets you can start making battlestaves, skills required:
+**[[Magic]]: 60 (66 highly recommended)
+**[[Runecrafting]]: 27 (44 highly recommended, 54 is even better)
+**Crafting: 58 (64 highly recommended)
+**[[Quests]] required: [[Lost City]] 
+**Items required: Buckets, glassblowing pipe
+*Collect seaweed on [[Entrana]] whilst law-crafting , and burn the [[seaweed]] on a range on the way to the bank. (Note that you can burn seaweed on a fire too.) You can sell the laws later.
+Arhein on the dock in Catherby will sell you 80 seaweed a day if you talk to him instead of trading him. He will also sell you 40 pineapples, great for supercompost.
+An alternative is to take charged amulets of glory and bank at [[Draynor]] instead. You'll get more laws and more seaweed this way, but you'll have to burn later, and plan a trip to the [[Heroes Guild]] to recharge your amulets.
+Another option is to collect it from people dropping in [[Catherby]], or simply buy it from the people doing big net fishing there, or collect in Piscatoris while catching [[monkfish]]. Seaweed and soda ash sell for 100-200 coins each.
+*Go to the Lost City of [[Zanaris]] and fill your buckets with sand. Alternatively, [[Yanille]] is a good place to get sand (see below). Whilst you're in the Lost City, talk to the Cosmic crafters there and try and buy some for 50-200 coins each. Alternatively, craft some cosmics yourself.
+*Go to [[Al-Kharid]] and make some [[molten glass]].
+*Make your glass into orbs.
+*Go to Edgeville and then charge your orbs.
+**For earth or air orbs: Take appropriate staff (wielded), your choice of armour (worn),fill inventory with uncharged orbs and 3 cosmics for each orb. The earth obelisk is south of the black demons next to [[Chronozon]] (part of the [[Family Crest]] quest), air obelisk is north of the demons up a ladder. When doing airs, bring a law for a quick tele. For earths, any one click tele will do.
+**Use an amulet of glory to teleport back to Edgeville to make faster round trips.
+**For water or fire orbs: Take a water (or fire) staff (wielded), your choice of armour (worn), dragonfire shield (worn), 1 anti-poison, a key to get through gate if player can not use either agility shortcut, a worn teleport, and fill rest of inventory with uncharged orbs and cosmic runes (3 per orb). The water obelisk is next to the black dragons, up a ladder and the fire obelisk is west of the black dragons. Note that making water and fire orbs is a really long trip and it's highly recommended that you make earth or air orbs instead. High agility gives a couple of possible shortcuts in the dungeon, as well as an escape from the water obelisk island using a mithril grapple & crossbow.
+*Once your cash is exhausted from buying staves, attach all the orbs to the battlestaves and make 9300 coins each with [[high alchemy]]. 
+*The most economical method is to have Varrock armour 3 to buy 64 staves daily from Zaff, talk to Bert to get your sand, and buy seaweed from from Arhein. This limits you to 64 a day at the highest profit margin. Collect materials for several days and then actually make and alch your staffs.
+
+==Silver==
+Silver items can be crafted by using a [[silver bar]] on a [[furnace]] while carrying the proper mould. The items you can make are displayed below.
+{{TableOfSilverItems}}
+
+== Gold jewellery and gems ==
+[[Image:Crafting_Gems.gif|right|frame|A player chisels at a sapphire, so that it can be used to make jewellery.]]
+For gold crafting, you need:
+*Gold bars. [[mining|Mine]] gold ore and [[smithing|smelt]] it into bars.
+*A ring, necklace, bracelet or amulet mould, purchased from a craft shop or Grand Exchange, or freely acquired from a [[Tool store 4]] in a [[player-owned house]].
+*You may include a cut gem. Cutting it with a chisel also provides significant crafting experience. Gems can be obtained while mining. They can also be bought in [[Keldagrim]], [[Falador]], [[Al-Kharid]], and [[East Ardougne#Marketplace|East Ardougne Market]].
+Gold items are made by using a gold bar with a furnace, while carrying a mould and any cut gems you wish to use. The items that you have the ingredients to make will be displayed by the resulting interface.
+
+Be aware that crafting jewellery without gems gives very little experience compared to [[#Clay Crafting|clay]] and [[#Silver|silver]].
+
+{| class="wikitable" style="text-align:center"
+|-
+! colspan=10|Crafting gold jewellery
+|-
+! colspan=2|Gemstone|| colspan=2| Ring|| colspan=2| Necklace|| colspan=2| ''Bracelet''|| colspan=2| Amulet
+|-
+| --- ||
+|| [[Image:Gold ring.png]] || [[Gold ring]] 
+|| [[Image:Gold necklace.PNG]] || [[Gold necklace]] 
+||[[Image:Gold bracelet.png]] || ''[[Gold bracelet]]'' 
+|| [[Image:Gold amulet (unstrung).PNG]][[Image:Ammy of Gold.gif]] || [[Gold amulet]]
+|-
+|[[Image:Sapphire.gif]] || [[Sapphire]]
+|| [[Image:Sapphire ring.png]] || [[Sapphire ring]]
+||[[Image:Sapphire necklace.PNG]] || [[Sapphire necklace]]
+||[[Image:Sapphire bracelet.png]] || ''[[Sapphire bracelet]]''
+||[[Image:Unstrung sapphire amulet.png]][[Image:Sapphire amulet.png]] || [[Sapphire amulet]]
+|-
+|[[Image:Emerald.gif]] || [[Emerald]]
+||[[Image:Emerald ring.png]] || [[Emerald ring]]
+||[[Image:Emerald necklace.png]] || [[Emerald necklace]]
+||[[Image:Emerald bracelet.png]] || ''[[Emerald bracelet]]''
+||[[Image:Unstrung emerald amulet.png]][[Image:Emerald amulet.png]] || [[Emerald amulet]]
+|-
+|[[Image:Ruby.gif]] || [[Ruby]]
+||[[Image:Ruby ring.png]] || [[Ruby ring]]
+||[[Image:Ruby necklace.PNG]] || [[Ruby necklace]]
+||[[Image:Ruby bracelet.png]] || ''[[Ruby bracelet]]''
+||[[Image:Unstrung ruby amulet.png]][[Image:Ruby amulet.png]] || [[Ruby amulet]]
+|-
+|[[Image:Diamond.gif]] || [[Diamond]]
+||[[Image:Diamond ring.png]] || [[Diamond ring]]
+||[[Image:Diamond necklace.png]] || [[Diamond necklace]]
+||[[Image:Diamond bracelet.png]] || ''[[Diamond bracelet]]''
+||[[Image:Unstrung diamond amulet.png]][[Image:Diamond amulet.png]] || [[Diamond amulet]]
+|-
+|[[Image:Dragonstone.gif]] || ''[[Dragonstone]]''
+||[[Image:Dragonstone ring.png]] || ''[[Dragonstone ring]]''
+||[[Image:Dragonstone necklace.gif]] || ''[[Dragon necklace]]''
+||[[Image:Dragonstone bracelet.png]] || ''[[Dragonstone bracelet]]''
+||[[Image:Unstrung dragonstone amulet.png]][[Image:Dragonstone amulet.png]] || ''[[Dragonstone amulet]]''
+|-
+|[[Image:Onyx.gif]] || ''[[Onyx]]''
+||[[Image:Onyx ring.png]] || ''[[Onyx ring]]''
+||[[Image:Onyx necklace.gif]] || ''[[Onyx necklace]]''
+||[[Image:Onyx bracelet.png]] || ''[[Onyx bracelet]]''
+||[[Image:Unstrung onyx amulet.png]][[Image:Onyx amulet.png]] || ''[[Onyx amulet]]''
+|}
+
+
+{| class="wikitable"
+!rowspan=2|Gemstone||colspan=2|Cutting||colspan=2|Ring||colspan=2|Necklace||colspan=2|Bracelet||colspan=2|Amulet
+|-
+!Level||exp.||Level||exp.||Level||exp.||Level||exp.||Level||exp.
+|-
+| None || || ||5||15||6||20||7||25||8||30
+|-
+|[[Sapphire]]||20||50||20||40||22||55||23||60||24||65
+|-
+|[[Emerald]]||27||67||27||55||29||60||30||65||31||70
+|-
+|[[Ruby]]||34||85||34||70||40||75||42||80||50||85
+|-
+|[[Diamond]]||43||107.5||43||85||56||90||58||95||70||100
+|-
+|''[[Dragonstone]]''||55||137.5||55||100||72||105||74||110||80||150
+|-
+|''[[Onyx]]''||67||167.5||67||115||82||120||84||125||90||165
+|}
+At 75, with the Ring bling unlock from a Slayer master, a gold bar and an enchanted gem make a [[ring of slaying]], and a gold bar and an [[eternal gem]] make a [[Slayer ring (eternal)]] (15 experience each).
+
+Unstrung amulets can be sold at a [[general store]]. In order to sell amulets at Grum's in [[Port Sarim]] or enchant them, they must be strung, using a [[ball of wool]].
+
+Stringing an amulet gives an additional 4 [[experience]] per amulet, and spinning the ball of [[wool]] is another 2.75.
+
+===High Alchemy versus Crafting Experience===
+[[Magic]] skills can be used on gold jewellery to be [[high alchemy|high alched]] into [[coins]]. 
+
+Amulets give more crafting experience, but bracelets pay more with high alchemy.
+{| class="wikitable"
+|-
+! colspan=11|Crafting experience versus high alchemy (coins)
+|-
+! colspan=3|Gemstone||colspan=2|Ring||colspan=2|Necklace||colspan=2|Bracelet||colspan=2|Amulet
+|-
+! || hi alch|| GE|| Exp||hi alch|| Exp||hi alch|| Exp||hi alch|| Exp||hi alch
+|- gold
+|[[Sapphire]]|| 150 || {{GEPrice|Sapphire}}|| 40||540|| 55||630|| 60||690|| 65||540
+|-
+|[[Emerald]]|| 300 || {{GEPrice|Emerald}}|| 55||765|| 60||855|| 65||915|| 70||765
+|-
+|[[Ruby]]|| 600 || {{GEPrice|Ruby}}|| 70|| 1215|| 75||1305|| 80||1395|| 85||1215
+|-
+|[[Diamond]]|| 1200 || {{GEPrice|Diamond}}|| 85||2115|| 90||2205|| 95||2295|| 100||2115
+|-
+|''[[Dragonstone]]''|| 6000 || {{GEPrice|Dragonstone}}|| 100||10575|| 105||10655|| 110||N/A || 150||10575
+|-
+|''[[Onyx]]''|| 120000 || {{GEPrice|Onyx}} || 115||120600 || 120||120,600 || 125|| N/A || 165||120600
+|}
+
+Magic can also be used to [[Magic#Enchanted_gold_jewellery|enchant gold jewellery]] into powerful equipment for adding combat bonuses, transportation, etc.
+
+===Shilo Village gems===
+Shilo Village gems are members only and cannot be used to make jewellery.  You receive experience only for cutting them. These gems may crush when you attempt to cut them.
+
+Shilo Village gems can be obtained from:
+*Gem mines in Shilo Village (after completing Shilo Village quest)
+**Underground Shilo Village gem mine using [[Karamja gloves 3]] after completing the hard tasks of the [[Karamja Diary]]
+*Gem mines in the dungeon on Lunar Isle
+*Cutting down "jungle" in [[Tai Bwo Wannai cleanup]] gives a small chance of a 3-gem mine
+*Opening Zogre tombs
+*Panning at the Digsite after the Panning instructor lets you
+*Taken from crate in [[Varrock Museum]] in exchange for uninteresting digsite specimens.
+*[[Thieving|Pickpocketed]] from [[HAM]] members
+{| class="wikitable"
+!Image||Item||Level||Experience
+|-
+|[[Image:Cutopal.PNG]] ||''[[Opal]]''||1||15
+|-
+|[[Image:Jade.png]] || ''[[Jade]]''||13||20
+|-
+|[[Image:Cut red topaz.PNG]] ||''[[Red Topaz]]''||16||25
+|}
+
+All gems, including the Shilo Village gems, can be used for making gem-tipped [[bolts]] for [[crossbows]] with the [[Fletching]] skill. These bolts can be enchanted with the [[Magic]] skill.
+Shilo village gems are also used for multiple purposes in the [[Tai Bwo Wannai cleanup]] minigame.
+===Rogue's Den===
+An often overlooked corner of the crafting (and sometimes thieving) world is the [[Rogue's Den]].  Crafting experience lies not in the course, but in the wall safes at the entrance.  Players looking to work multiple skills can crack the safes, which yield coins in 10, 20, or 40 increments or (the main lure to crafters) gems from sapphire to diamond.  These gems can be sold for profit or used to further train crafting through the crafting of jewelry.
+
+While a player may not receive a gem every time, it is efficient as it does not require but a second for a safe to respawn.  As well, unlike its thieving companion pickpocketing there is no stun period to deal with.  A major advantage is the extreme proximity of a bank to store ones ill gotten gains.  Unlike the gem rocks of the Shilo Village, a player doesn't have to deal with gems below sapphires which yield comparatively lower experience and can occasionally be crushed.  If a player pursues this crafting route, it is advised to have food stored in the nearby bank as failure to crack the wall safes can result in 2~6 damage (but no stun period).  It is also recommended that a player purchase a stethoscope in the Rogue's Den for use when cracking safes.  A stethoscope is sold for approximately 10 gp in the den.  The Rogue's Den is typically moderately populated, but this is not for the wall safes or agility/thieving course.  Instead, these players train the cooking skills since this area has one of the closest "everlasting" fires to a bank in all of Runescape.
+
+Note the wall safes do require 50 thieving.
+
+== Miscellaneous ==
+=== Prayer urns ===
+Two [[soft clay]] on a [[potter's wheel]] shape an urn (choose Urns): an [[accursed urn]] at 26 Crafting (25 xp, fired for 37.5) or an [[infernal urn]] at 62 (40 xp, fired for 60). An air rune readies it to catch accursed ashes for Prayer.
+
+===Coloured capes===
+Capes can be purchased from the [[Varrock]] clothes shop or collected by killing highwaymen south of [[Falador]]. [[Dyes]] are made for you by Aggie in [[Draynor Village]], at a cost of 5 coins plus the ingredients.  There is also a purple dye spawn south of [[Ardougne]].
+
+With just 2 [[experience]] for a single dye and 3 for a mixed dye, this is not good value, though many players like to wear a coloured cape to signify clan allegiance, or just because it looks good.
+
+{| class="wikitable"
+!Action||Unfinished Product||Level||Experience||Finished Product
+|-
+|Dyeing Cape||[[Cape]]||1||2||Cape
+|}
+
+<div align="center">[[Image:Cape_black.png|Cape]][[Image:Cape_blue.png|Cape]][[Image:Cape_green.png|Cape]][[Image:Cape orange.png]][[Image:Cape purple.png]][[Image:Cape pink.png]][[Image:Cape_red.png|Cape]][[Image:Cape_yellow.png|Cape]]</div>
+
+===Fremennik Roundshields===
+After the beginning of [[The Fremennik Isles]] quest, members can combine [[woodcutting]] with [[crafting]] by making [[Fremennik roundshield]]s. Making a roundshield requires 1 [[bronze nail]], 1 [[rope]] and 1 [[arctic pine log]]. The crafting of the shield gives 34 crafting experience.
+
+===Gloves of Silence===
+At level 64 [[crafting]], you can repair [[Gloves of silence]] with a [[dark kebbit fur]], [[needle]], and [[thread]]. Wearing [[Gloves of silence]] decreases the failing rate when pickpocketing NPCs.
+
+===Feather headdress===
+At level 79 [[crafting]] use 20 colored feathers on a [[coif]] to make a Feather headdress for 50 experience.
+
+==Shades of Mort'ton (minigame)==
+
+In the [[Shades of Mort'ton (minigame)]], building and repairing the [[Temple of Mort'ton]] requires 3 building resources.  
+
+{|class=wikitable
+|-
+!Building resource || price  || 5% || 100%
+|-
+| [[Limestone brick]] || 21 coins || 1 || 20
+|-
+| [[Timber beam]] or [[Plank]] || 1 or 100 coins, respectively || 1 || 20
+|-
+|[[Swamp paste]] || 31 coins || 5 || 100
+|}
+
+Using a [[Flamtaer hammer]] gives 3-30 Crafting experience per second.  An average of 12-15,000 xp per hour can be earned.
+
+== Spinning ==
+
+{| class="wikitable"
+!Action||colspan="2"|Raw Material||Level||Experience||colspan="2"|Finished Product
+|-
+|Spinning Wool||[[Image:Wool.gif]] ||[[Wool]]||1||2.75||[[Image:Ball of wool.png]]||[[Ball of wool]]
+|-
+|''Spinning Flax''||[[Image:Flax.png]]||[[Flax]]||10||15||[[Image:Bow string.png]]||[[Bow string]]
+|-
+|''Spinning Sinew''||[[Image:Sinew.png]]||[[Sinew]]||10||15||rowspan="2"|[[Image:Crossbow string.png]]||rowspan="2"|[[Crossbow string]]
+|-
+|''Spinning tree roots''||[[Image:Roots yew.png]]|| [[Roots]]||10||15
+|-
+|''Spinning magic roots''||[[Image:Magic roots.png]]||[[Magic roots]]||19||30||[[Image:Magic string.png]]||[[Magic string]]
+|-
+|''Spinning Yak hair''||[[Image:Yak hair.png]]||[[Yak hair]]||30||25||[[Image:Rope.PNG]]||[[Rope]]
+|}
+
+Note that it is a good idea to earn both experience and money with flax and the [[GEMW|Grand Exchange]] : Flaxes cost {{GEPrice|Flax}} coins each while bowstrings cost {{GEPrice|Bow string}}, which is double. So, it is suggested that players buy a large amount of flax in, then spin it in a convenient location, then sell the bowstrings to the Grand Exchange, which is a hot item among players.
+
+== Snelms ==
+
+In the Mort Myre swamp, there are snails that drop shells when killed. You can use a chisel with these shells to create snelms. Each snelm made gives 32.5 experience. Snelms come in two varieties - pointed and rounded.
+
+{| class="wikitable"
+!Action||Level||Experience||Finished Product
+|-
+|Cutting Snelm||15||32.5||[[Blood n' tar snelm]]
+|-
+|Cutting Snelm||15||32.5||[[Broken bark snelm]]
+|-
+|Cutting Snelm||15||32.5||[[Bruise blue snelm]]
+|-
+|Cutting Snelm||15||32.5||[[Myre snelm]]
+|-
+|Cutting Snelm||15||32.5||[[Ochre snelm]]
+|}
+
+== Crafting experience table ==
+This information is out of date and much of it may need to be rewritten.
+
+{| class="wikitable sortable"
+!Level||Item||Experience||Raw Materials Required
+|-
+|1	||	[[Pot]]		        ||	12.6	||	[[Clay]], [[Water]]
+|-
+|1	||	[[Gloves]]		||	13.8	||	[[Cowhide]]s -> [[Leather]]	
+|-
+|1	||	[[Ball of wool]]	||	2.75	||	[[Wool]]
+|-
+|1	||      [[Gold amulet]]         ||	4	||	[[Amulet]], [[Ball of wool]]
+|-
+|1	||	[[Dye|Dyed]] [[Cape|cape]]	||	2	||	[[Cape]], [[Dye]]
+|-
+|1 	||	Cut [[Opal]]	||	15	||	Uncut [[Opal|opal]]
+|-
+|1 	||	[[Limestone brick]]	||	6	||	[[Limestone]]
+|-
+|1	||	[[Molten glass]]	||	20	||	[[Seaweed]] -> [[Soda Ash]], [[Bucket of sand]]
+|-
+|1	||	[[Beer glass]]	||	17.5	||	[[Molten glass]]
+|-
+|4	||	[[Candle lantern]]	||	19	||	[[Molten glass]]
+|-
+|5	||	[[Gold ring]]	        ||	15	||	[[Gold bar]], [[Ring mould]]
+|-
+|6	||	[[Gold necklace]]	||	20	||	[[Gold bar]], [[Necklace mould]]
+|-
+|7	||	[[Pie dish]]	        ||	25	||	[[Water]], [[Clay]]
+|-
+|7	||	[[Gold bracelet]]	||	25	||	[[Gold bar]], [[Bracelet mould]]
+|-
+|7	||	[[Boots]]		||	16.3	||	[[Cow hide]]s -> [[Leather]]
+|-
+|8	||	[[Bowl]]		||	33	||	[[Clay]], [[Water]]
+|-
+|8	||	[[Gold amulet]]	        ||	30	||	[[Gold bar]], [[Amulet mould]]
+|-
+|8      ||      [[Clockwork|Clockwork Mechanism]]      ||     15     ||     [[steel bar]] and use of a [[Crafting table 2]] in a POH (yours or a friends)
+|-
+|9	||	[[Cowl]]		||	18.5	||	[[Cowhide]]s -> [[Leather]]
+|-
+|10	||      [[Strip of Cloth]]	||	12	||	[[Ball of wool|Balls of wool]] ''(Note: These are not the ''[[Bolt of Cloth]]'' used in [[Construction]], and are only used in the [[Regicide]] quest.)''
+|-
+|10	||      [[Bowstring]]	||	15	||	[[Flax]]
+|-
+|10     ||      [[Toy horsey]]  ||      15      ||      [[clockwork|Clockwork Mechanism]], 1 [[plank]], and use of any [[Crafting table]] in a POH (yours or a friends)
+|-
+|11	||	[[Vambraces]]	        ||	22	||	[[Cowhide]]s -> [[Leather]]
+|-
+|12     ||	[[Oil lamp]]	||	25	||	[[Molten glass]]
+|-
+|13	||	Cut [[Jade]]	||	20	||	Uncut [[Jade|jade]]
+|-
+|14	||	[[Leather Body]]	||	25	||	[[Cowhide]]s -> [[Leather]]
+|-
+|15	||	[[Snelm]]	        ||	32.5  	||	[[Snail shell]]
+|-
+|15     ||      [[Toy soldier]]         ||      15      ||      [[clockwork|Clockwork Mechanism]], 1 [[plank]], and use of a [[Crafting table 3]] in a POH (yours or a friends)
+|-
+|16	||	[[Holy symbol]]         ||	50	||	[[Silver bar]], [[Holy mould]]
+|-
+|16	||	Cut [[Topaz]]	||	25	||	Uncut [[Topaz|topaz]]
+|-
+|17	||	[[Unholy symbol]]	||	50	||	[[Silver bar]], [[Unholy mould]]
+|-
+|18	||	[[Leather chaps]] 	        ||	27	||	[[Cowhide]]s -> [[Leather]]
+|-
+|18	||	[[Silver sickle]]	||	50	||	[[Silver bar]], [[Sickle mould]]
+|-
+|18	||	[[Plant pot]]	||	33	||	[[Clay]]
+|-
+|18     ||      [[Toy doll]]    ||      15      ||      [[clockwork|Clockwork Mechanism]], 1 [[plank]], and use of a [[Crafting table 3]] in a POH (yours or a friends)
+|-
+|19	||	[[Magic string]]	||	30	||	[[Magic roots|Magic root]]
+|-
+|20	||	Cut [[Sapphire]]	||	50	||	Uncut [[Sapphire|sapphire]]
+|-
+|20	||	[[Sapphire ring]]	||	40	||	[[Sapphire]], [[Gold bar]], [[Ring mould]]
+|-
+|21	||	[[Sack|Vegetable sack]]	||	38	||	[[Jute fibre]]
+|-
+|22	||      [[Sapphire necklace]]	||	55	||	[[Sapphire]], [[Gold bar]], [[Necklace Mould]]
+|-
+|23	||      [[Sapphire bracelet]]	||	60	||      [[Sapphire]], [[Gold bar]], [[Bracelet mould]]
+|-
+|23	||	[[Tiara]]	                ||	52.5	||	[[Silver bar]], [[Tiara mould]]
+|-
+|24	||      [[Sapphire amulet]]	        ||	65	||	[[sapphire]], [[Gold bar]], [[Amulet mould]]
+|-
+|25     ||	[[Pot lid]]		        ||	40	||	[[Soft clay]]
+|-
+|27	||  	Cut [[Emerald]]	        ||	67.5	||	Uncut [[Emerald|emerald]]
+|-
+|27	||	[[Emerald ring]]	        ||	55	||	[[Emerald]], [[Gold bar]], [[Ring mould]]
+|-
+|28	||      [[Hard leather body]]	||	35	||	[[Cowhide]]s -> [[Hard leather]]
+|-
+|29	||      [[Emerald necklace]]	||	60	||	[[Emerald]], [[Gold bar]], [[Necklace mould]]
+|-
+|29	||      [[Emerald bracelet]]	||	65	||	[[Emerald]], [[Gold bar]], [[Bracelet mould]]
+|-
+|30     ||      [[Penguin suit]]        ||      15      ||      [[clockwork|Clockwork Mechanism]], 1 [[plank]], and use of a [[Crafting table 3]] in a POH (yours or a friends)
+|-
+|31	||      [[Emerald amulet]]	        ||	70	||	[[Emerald]], [[Gold bar]], [[Amulet mould]]
+|-
+|32     ||      [[Spiky vambraces]]         ||      6       ||      Any vambraces (leather or dragonhide) and [[Kebbit claws]]
+|-
+|33	||	[[Vial]]		||	35	||	[[Molten glass]]
+|-
+|33     ||      [[Toy mouse]]           ||      15      ||      [[clockwork|Clockwork Mechanism]], 1 [[plank]], and use of a [[Crafting table 4]] in a POH (yours or a friends)
+|-
+|34	||    	Cut [[ruby]]	        ||	85	||	Uncut [[Ruby|ruby]]
+|-
+|34	||	[[Ruby ring]]	        ||	70	||	[[Ruby]], [[Gold bar]], [[Ring mould]]
+|-
+|36	||    	[[Basket]]        ||	56	||	6 [[Willow branch|Willow branches]]
+|-
+|38	||	[[Coif]]		        ||	37	||	[[Cowhide]]s -> [[Leather]]
+|-
+|40	||    	[[Ruby necklace]]	        ||	75	||	[[Ruby]], [[Gold bar]], [[Necklace mould]]
+|-
+|41	||	[[Studded body]]	||	40	||	[[Leather body]], [[Steel studs]]
+|-
+|42	||    	[[Ruby bracelet]]	        ||	80	||	[[Ruby]], [[Gold bar]], [[Bracelet mould]]
+|-
+|43	||    	Cut [[Diamond]]	        ||	107.5	||	Uncut [[Diamond|diamond]]
+|-
+|43	||    	[[Diamond ring]]	        ||	85	||	[[Diamond]], [[Gold bar]], [[Ring mould]]
+|-
+|44	||	[[Studded chaps]]	||	42	||	[[Leather chaps]], [[Steel studs]]
+|-
+|45	||	[[Snakeskin boots]]	||	30	||	6 [[Snakeskin|Snakeskins]]
+|-
+|46	||	[[Unpowered orb]]	||	52.5	||	[[Molten glass]]
+|-
+|47	||	[[Snakeskin vambraces]]	||	38	||	8 [[Snakeskin|Snakeskins]]
+|-
+|48	||	[[Snakeskin bandana]]	||	44	||	5 [[Snakeskin|Snakeskins]]
+|-
+|49     ||	[[Lantern lens]]	||	55	||	[[Molten glass]]
+|-
+|50	||     	[[Ruby amulet]]	        ||	85	||	[[Ruby]], [[Gold bar]], [[Amulet mould]]
+|-
+|51 	||	[[Snakeskin chaps]]	||	47	||	12 [[Snakeskin|Snakeskins]]
+|-
+|53 	||	[[Snakeskin body]]	||	55	||	15 [[Snakeskin|Snakeskins]]
+|-
+|54	||      [[Water battlestaff]]	||	100	||	[[Battlestaff]], [[Runes]], [[Water obelisk]], [[Unpowered orb]]
+|-
+|55	||      [[Dragonstone ring]]	||	95	||	[[Dragonstone]], [[Gold bar]], [[Ring mould]]
+|-
+|55	||    	Cut [[Dragonstone]]	||	127.5	||	Uncut [[Dragonstone]]
+|-
+|56	||      [[Diamond necklace]]	||	90	||	[[Diamond]], [[Gold bar]], [[Necklace mould]]
+|-
+|57	||      [[Green d'hide vamb|Green dragonhide vambraces]]	||	62	||	1 [[Green d-leather]]
+|-
+|58	||      [[Diamond bracelet]]	||	95	||	[[Diamond]], [[Gold bar]], [[Bracelet mould]]
+|-
+|58	||      [[Earth battlestaff]]	||	112.5	||	[[Battlestaff]], [[Runes]], [[Earth obelisk]], [[Unpowered orb]]
+|-
+|60	||      [[Green d'hide chaps|Green dragonhide chaps]]		||	124	||	2 [[Green d-leather|Green dragonleathers]]
+|-
+|62	||      [[Fire battlestaff]]	||	125	||	[[Battlestaff]], [[Runes]], [[Fire obelisk]], [[Unpowered orb]]
+|-
+|63	||      [[Green d'hide body|Green dragonhide body]]		||	186	||	3 [[Green d-leather|Green dragonleathers]]
+|-
+|66	||      [[Air battlestaff]]	||	137.5	||	[[Battlestaff]],[[Runes]], [[Air obelisk]], [[Unpowered orb]]
+|-
+|66	||      [[Blue d'hide vamb|Blue dragonhide vambraces]]	||	70	||	1 [[Blue d-leather]]
+|-
+|67	||    	Cut [[Onyx]]	        ||	168	||	Uncut [[Onyx]]
+|-
+|67	||      [[Onyx ring]]	        ||	115	||	[[Onyx]], [[Gold bar]], [[Ring mould]]
+|-
+|68	||      [[Blue d'hide chaps|Blue dragonhide chaps]]		||	140	||	2 [[Blue d-leather|Blue dragonleathers]]
+|-
+|70	||      [[Diamond amulet]]         	||	100	||	[[Diamond]], [[Gold bar]], [[Amulet mould]]
+|-
+|71	||      [[Blue d'hide body|Blue dragonhide body]]		||	210	||	3 [[Blue d-leather|Blue dragonleathers]]
+|-
+|72	||      [[Dragon necklace]] ||	100	||	[[Dragonstone]], [[Gold bar]], [[Necklace mould]] 
+|-
+|73	||      [[Red d'hide vamb|Red dragonhide vambraces]]''	||	78	||	1 [[Red dragon leather]]
+|-
+|74	||      [[Dragonstone bracelet]] ||	110	||	[[Dragonstone]], [[Gold bar]], [[Bracelet mould]]
+|-
+|75	||      [[Red d'hide chaps]]		||	156	||	2 [[Red dragon leather|Red dragonleathers]]
+|-
+|77	||      [[Red d'hide body|Red dragonhide body]]''		||	234	||	3 [[Red dragon leather|Red dragonleathers]]
+|-
+|79	||      [[Black d'hide vamb|Black dragonhide vambraces]]	||	86	||	1 [[Black d-leather]]
+|-
+|79     ||      [[Feather headdress]]   ||      50      ||      Use 10 coloured [[Feather|feathers]] on a [[Coif]]
+|-
+|80	||      [[Dragonstone amulet]] 	||	150	||	[[Dragonstone]], [[Gold bar]], [[Amulet mould]]
+|-
+|82	||      [[Black d'hide chaps|Black dragonhide chaps]]''		||	172	||	2 [[Black d-leather|Black dragonleathers]]
+|-
+|82	||      [[Onyx necklace]]	||	120	||	[[Onyx]], [[Gold bar]], [[Necklace mould]]
+|-
+|84	||      [[Onyx bracelet]]	||	125	||	[[Onyx]], [[Gold bar]], [[Bracelet mould]]
+|-
+|84	||      [[Black d'hide body|Black dragonhide body]]		||	258	||	3 [[Black d-leather|Black dragonleathers]]
+|-
+|85     ||      [[Clockwork cat]]       ||      15      ||     [[clockwork|Clockwork Mechanism]], [[plank]], and use of a [[Crafting table 4]] in a POH (yours or a friends)
+|-
+|87	||      [[Empty light orb]]		||	70	||	[[Molten glass]]
+|-
+|87	||      [[Light orb]]	||	174	||	[[Light orb]], [[Cave goblin wire]]
+|-
+|90	||      [[Onyx amulet]]         ||	165	||	[[Onyx]], [[Gold bar]], [[Amulet mould]] 
+|-
+|}
+
+== Crafting materials ==
+{| class=wikitable
+!Item||Method||Recommended Locations
+|-
+|Clay||Mine||Southwest Varrock, Crafting Guild
+|-
+|Buckets||Buy||Any shop that sells buckets, especially [[general stores]]
+|-
+|Water||Use bucket, vial with||Varrock east bank, Lost City
+|-
+|Cow Hides||Kill cows||Lost City, Yanille, Lumbridge, Buy at bank in Al-Kharid
+|-
+|Leather||Take to tanners||Al-Kharid, Canifis, Craft Guild, the Ranging guild, and Neitiznot
+|-
+|Wool||Use shears on sheep||Lumbridge
+|-
+|Ball of wool||Use wool with spinning wheel||Buy from [[Keldagrim]] (100 in stock), [[Lletya]] or [[Ardougne]] shop, or use spinning wheel in [[Seers' Village]], [[Barbarian Village]], [[Lletya]], [[Sophanem]], [[Falador]], [[Witchaven]], [[Tree Gnome Stronghold]], [[Relleka]], [[Neitiznot]] or [[Lumbridge]] castle
+|-
+|Capes||Kill highwaymen, buy||[[ Draynor ]] [[ Varrock ]] Clothes Store.
+|-
+|Dye||Aggie in Draynor and Ali in Polnivneach make dye||Buy from crafting shop in [[Lletya]]. Redberries from S.E. Varrock, onions from west of Port Sarim, woad leaves from gardener in falador park. There's a purple dye spawn south of Ardougne too
+|-
+|Opals, Jade, Topaz||Mine||Shilo Village, [[Lunar Isle]]
+|-
+|[[Limestone]] ||Mine, Buy ||Mine at [[Quarry]] north of [[Varrock]] or  [[Tirannwn]]; buy in [[Mort'ton]]
+|-
+|Seaweed||Big Net Fishing/Collect||[[Catherby]] if fishing it, [[Entrana]], [[Shilo Village]] or the beach outside [[Keldagrim]] if collecting, [[Arhein]] sells 80 daily
+|-
+|Buckets of sand||Collect from sand pits (need bucket)||[[Zanaris]], [[Yanille]], [[Entrana]], [[Yanille]] 84 from [[Bert]] daily
+|-
+|Gold||Mine (and smelt)||[[Crafting Guild]], just outside of the [[Mining Guild]], Scorpion Pit Mine, [[Arzinian Mine]]
+|-
+|Moulds||Buy from craft shop or get spawns||Al-Kharid, Keldagrim, Rimmington, Crafting Guild, [[Tool store 4]] in a [[player-owned house]]
+|-
+|Sapphires, Emeralds, Rubies, Diamonds||Mine (some monsters drop too) and shops in Keldagrim, East Ardougne, Falador, and Al-Kharid sell them||Random event whilst mining (amulet of glory raises chance of mining a gem), [[Gem rock]]s in [[Shilo Village]]
+|-
+|Steel Studs||Smith [[steel bar]]s into studs||Keldagrim, Varrock, Yanille
+|-
+|Dragonstone||Open crystal chest in Taverley||[[Half of a key|Key halves]] are rare drops by most monsters
+|-
+|[[Green dragonhide]]||Kill [[Green dragon]]s||[[Wilderness]]: North of Goblin Village (level 13), East of [[Clan Wars]] (Level 19-24), South-east of [[Lava Maze]] (level 38); [[Chaos Tunnels]]
+|-
+|[[Blue dragonhide]]||Kill [[Blue dragon]]s||[[Ogre Enclave]], [[Taverley dungeon]], [[Heroes' Guild]]
+|-
+|[[Red dragonhide]]||Kill [[Red dragon]]s||[[Red Dragon Isle]], [[Brimhaven dungeon]]
+|-
+|[[Black dragonhide]]||Kill [[Black dragon]]s||Taverley dungeon, the [[Evil Chicken's Lair]] in [[Zanaris]] (requires a raw chicken and [[Sir Amik Varze]] part of [[Recipe for Disaster]] to enter)
+|-
+|}
+
+== Free To Play Training ==
+
+See [[Crafting Training]].
+
+==Member Training==
+
+===Bowstrings===
+As soon as your crafting is level 10 from crafting leather, the best way to level up and make a great profit is to go to the [[flax]] field southeast of [[Seers' Village]], pick flax, and then spin it into [[bow string]].  There is a [[spinning wheel]] in Seers' Village. Or, you can simply buy flax from the [[Grand Exchange]] and spin it in [[Lumbridge]]. Spinning the [[flax]] into [[bowstring]] provides 15 exp per bowstring.
+
+===Yaks===
+Another profitable way is to kill [[Yak]]s, if you have done [[The Fremennik Isles]] quest to an extent.  They are great combat experience as they yield 200 experience per kill, as well as dropping [[Yak hide]]s and [[Yak hair]], which provides better experience than [[cowhide]]s, and the hair can be spun into [[rope]].  The [[Yak-hide armour (legs)|Yak chap]]s also high-alch for exactly 300 coins, making it great for magic training as well.  (You get your money spent on nature runes back).  You could power-train crafting here, as the shop in the bank sells thread and needles, and there's a spinning wheel just a bit east of the bank.  (It is actually the nearest wheel in the game, as there is no need to climb up and down stairs to access it, and the bank is only one-click.)
+
+===Shades of Mort'ton===
+Another way to train that's cheap and requires little work is repairing the [[Temple of Mort'ton]] in the [[Shades of Mort'ton (minigame)]], you have to do almost nothing but stay logged in.  It is not the fastest experience in the game, but it is cheap.  If you plan to use this strategy, go to world 77. You must have at least started the [[Shades of Mort'ton]] quest to do this.  It is suggested that one uses a [[Flamtaer Hammer]], instead of a regular one. 3-30 Crafting experience per second is earned with between 12-15,000 per hour.
+
+===Dragonhides===
+It is recommended that you craft bodies instead of chaps or vambraces, as the net coin return is greater.  You can start at level 63 by making [[Green d'hide body|Green dragonhide bodies]]; at level 71, you can start on [[Blue d'hide body|Blue dragonhide bodies]]; at level 84, you can make the best experience in the game: [[Black d'hide body|Black dragonhide bodies]].
+At just level 57 crafting, you could also kill green dragons and take their green dragonhides, and then craft them into green dragonhide vambraces. Then, you could alchemize them for a 1.5k profit per pair of vambraces, thus giving you a decent amount of money, crafting experience, magic experience, and combat experience from killing the dragons. 
+:''For the cost calculations based on real-time market prices, see [[Calculators/Crafting dragonhide]].''
+
+===Pot Lids===
+Alternatively you can use a [[Bracelet of clay]] to mine clay, throw pot lids, and then fire them all in the crafting guild. This is somewhat of a slow process, but yields 1120 experience per bracelet used. This method is not recommended if you are not using enchanted sapphire bracelets, as manually making wet clay is an extremely time consuming process for large bulks. This method, however, will require the completion of the quest [[One Small Favour]].
+
+===Bracelets===
+Jeweled bracelets can be crafted starting from level 23, starting with the sapphire bracelet at 60 exp per bracelet. Supplies can be bought from the Grand Exchange, crafted, then sold back for minimal gold loss. Alternatively, bracelets can be enchanted, then alched. It is not recommended to craft anything beyond ruby bracelets, as gold loss per item becomes significantly higher, with only a marginal increase in experience rates.
+
+===Battlestaves===
+Making elemental battlestaves is by far one of the fastest, yet economical ways of training crafting. The end product can be alched for coins and magic experience, or sold to the GE instead.
+
+TIP: Due to comparatively lower exp/hr and higher gp/exp costs, players should buy charged orbs rather than crafting orbs themselves.
+
+:''For the cost calculations based on real-time market prices, see [[Calculators/Battlestaves]].''
+
+== Temporary boosts ==
+*An orange [[spicy stew]] can raise crafting temporarily by up to 6; however, it can also decrease it by up to 6.
+*A [[poison chalice]] may raise crafting temporarily by 1, though it may also cause up to 49 HP damage. It can be acquired freely from [[Stankers]], the Dwarven miner near the Coal Trucks west of [[Seers Village]].
+
+== Cape of Accomplishment ==
+[[Image:Runescape_controls_emotes_skillcape_crafting.gif‎|frame|The Crafting Skillcape emote.]]
+For players with level 99 Crafting, a [[Cape of Achievement]] can be bought from the Master Crafter in the Crafting Guild. The cape will cost 99,000 coins, just like all other capes of accomplishment.
+
+[[Image:Crafting cape.png]]
+
+== See also ==
+* [[Crafting Training]]
+* [[Free-to-play Crafting Training]]
+* [[Quest experience rewards#Crafting|Quest experience rewards - Crafting]]
+
+==References==
+*RuneScape [[Game Guide]]
+**[http://www.runescape.com/kbase/viewcategory.ws?cat_id=779 Crafting]
+
+{{wpalso}}
+{{skills}}
+
+
+[[Category:Skills]]
+
+[[Category:Crafting|*]]

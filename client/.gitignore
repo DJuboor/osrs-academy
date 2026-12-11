@@ -1,0 +1,19 @@
+.idea/
+.gradle/
+.vscode/
+
+bin/
+build/
+target/
+dump/
+
+/plugins/
+
+# per-machine settings (justfile, testclient/tc)
+
+# the commit a build stamps into the jar (AcademyBugReport reads it)
+/src/main/resources/academy-build.txt
+# its commit time: the stamp updates are ordered by (AcademyUpdate.newer)
+/src/main/resources/academy-stamp.txt
+# the world's login key's public half, which a build stamps into the jar (AcademyLoginKey reads it)
+/src/main/resources/academy-login-key.txt

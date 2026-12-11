@@ -1,0 +1,956 @@
+package core.agent
+
+import MockPlayer
+import TestUtils
+import content.interfaces.BankInterface
+import content.interfaces.StockMarket
+import content.interfaces.EmoteTabInterface
+import content.interfaces.EquipmentTabInterface
+import content.interfaces.PrayerTabInterface
+import content.minigame.duel.DuelArenaActivity
+import content.minigame.duel.DuelSession
+import content.minigame.pestcontrol.PestControlActivityPlugin
+import content.system.groupfinder.GroupFinder
+import core.api.setVarbit
+import core.game.component.Component
+import core.game.interaction.InteractionListener
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.link.HintIconManager
+import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.entity.player.link.request.RequestType
+import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
+import core.game.shops.Shops
+import core.game.system.config.ServerConfigParser
+import core.plugin.ClassScanner
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+
+import platform.agent.Agent
+import platform.agent.Agents
+import platform.agent.Character
+import platform.agent.Knowledge
+import platform.agent.ToolError
+import platform.agent.Tools
+/**
+ * The agent tools that show and click what a client's screen does (server/src/main/platform/agent/COVERAGE.md): each test puts a mock
+ * player in a state through the game's own code, then reads it and acts on it through the tools alone.
+ */
+@Suppress("UNCHECKED_CAST")
+class AgentToolGapsTest {
+    companion object {
+        private const val DB = "agent_tool_gaps_test.db"
+        @org.junit.jupiter.api.AfterAll @JvmStatic fun cleanup() { java.io.File(DB).delete() }
+        var unequipped = -1
+        var usedOn = ""
+        var wornOption = ""
+        /** The ring of kinship, ours (601's 15707): its worn options are the academy's (ItemOps.WORN). */
+        const val KINSHIP = 17107
+        init {
+            TestUtils.preTestSetup()
+            java.io.File(DB).delete(); core.game.ge.GEDB.init(DB)
+            Shops().defineInterfaceListeners()
+            PrayerTabInterface().defineInterfaceListeners()
+            EmoteTabInterface().defineInterfaceListeners()
+            EquipmentTabInterface().defineInterfaceListeners()
+            BankInterface().defineInterfaceListeners()
+            StockMarket().defineInterfaceListeners()
+            ClassScanner.definePlugin(content.interfaces.TradeInterfacePlugin())
+            ClassScanner.definePlugin(content.interfaces.CombatTabInterface())
+            ClassScanner.definePlugin(DuelSession(null, null, false)) // the duel screens' buttons
+            content.skill.prayer.BoneBuryListener().defineListeners() // the game's own bury: a stand-in here would replace it for every later test
+            object : InteractionListener {
+                override fun defineListeners() {
+                    onUnequip(Items.IRON_MED_HELM_1137) { _, node -> unequipped = node.id; true }
+                    onUseWithPlayer(Items.SPADE_952) { _, _, with -> usedOn = with.name; true }
+                    onUseWith(core.game.interaction.IntType.SCENERY, Items.SPADE_952, 23291) { _, _, _ -> usedOn = "scenery"; true }
+                    on(KINSHIP, core.game.interaction.IntType.ITEM, "teleport to daemonheim") { _, _ -> wornOption = "teleport"; true }
+                }
+            }.defineListeners()
+        }
+        private val pool = Executors.newCachedThreadPool { r -> Thread(r).also { it.isDaemon = true } }
+    }
+
+    /** A mock player an agent plays: what the server sends it reaches the agent's session, as a co-pilot's does. */
+    private fun agent(name: String): MockPlayer {
+        val p = TestUtils.getMockPlayer(name)
+        Agents.online[name] = Agent(name, live = true)
+        p.interfaceManager.openDefaultTabs()
+        return p
+    }
+
+    /** Calls a tool as the MCP does, off the game thread, while this thread runs the world's ticks. */
+    private fun call(tool: String, player: String, vararg args: Pair<String, Any?>): Map<String, Any?> {
+        val f = pool.submit<Any?> { Tools.all.first { it.name == tool }.run(mapOf("player" to player, *args)) }
+        while (!f.isDone) { Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5) }
+        return try { f.get() as Map<String, Any?> } catch (e: ExecutionException) { var c: Throwable = e; while (c is ExecutionException) c = c.cause!!; throw c }
+    }
+
+    private fun rows(m: Map<String, Any?>, key: String) = m[key] as List<Map<String, Any?>>
+    private fun screen(player: String, where: String, vararg args: Pair<String, Any?>) = rows(call("interface", player, *args), "interfaces").first { it["where"] == where }
+    private fun events(player: String, kind: String) = Agents.get(player)!!.log.since(0, setOf(kind)).map { it.data }
+
+    /** walk_to is a click's walk: onto a trap floor (the Underground Pass grid of stones) it is refused for travel_to,
+     *  which walks only that floor's safe tiles; elsewhere it walks. */
+    /** A player's AI asked for "Candle maker" beside the Candle-maker and was told nothing was there; and its
+     *  long calls outran its client's minute ("The operation timed out") while the trip went on. */
+    @Test fun namesMatchAsWrittenAndLongCallsEndBeforeAClientGivesUp() {
+        org.junit.jupiter.api.Assertions.assertEquals(platform.agent.Tools.nameKey("Candle-maker"), platform.agent.Tools.nameKey(" candle  maker"))
+        org.junit.jupiter.api.Assertions.assertEquals(platform.agent.Tools.nameKey("Barrel_of flour"), platform.agent.Tools.nameKey("barrel of flour"))
+        org.junit.jupiter.api.Assertions.assertNotEquals(platform.agent.Tools.nameKey("Candle"), platform.agent.Tools.nameKey("Candle-maker"))
+        org.junit.jupiter.api.Assertions.assertTrue(platform.agent.Tools.CALL_MS <= 45_000, "a call answers before a client's minute")
+    }
+
+    /** A co-pilot's call made as its player's client left read "NullPointerException: null". */
+    @Test fun aCallWhoseCharacterLeftTheWorldSaysSo() {
+        val t = platform.agent.Tool("t", "", emptyMap(), emptyList()) { throw NullPointerException() }
+        val e = org.junit.jupiter.api.assertThrows<platform.agent.ToolError> { t.run(mapOf("player" to "nobody_here")) }
+        org.junit.jupiter.api.Assertions.assertEquals("gone", e.code)
+        TestUtils.getMockPlayer("leaving_now").use { p ->
+            platform.agent.Agents.online["leaving_now"] = platform.agent.Agent("leaving_now", live = true)
+            core.game.world.repository.Repository.disconnectionQueue.add(p)
+            val l = org.junit.jupiter.api.assertThrows<platform.agent.ToolError> { t.run(mapOf("player" to "leaving_now")) }
+            org.junit.jupiter.api.Assertions.assertEquals("gone", l.code, "a character on its way out is gone too")
+            core.game.world.repository.Repository.disconnectionQueue.remove("leaving_now"); platform.agent.Agents.online.remove("leaving_now")
+        }
+        org.junit.jupiter.api.assertThrows<IllegalStateException> { platform.agent.Tool("u", "", emptyMap(), emptyList()) { throw IllegalStateException() }.run(mapOf("player" to "nobody_here")) }
+    }
+
+    @Test fun walkToKeepsOffTrapFloorsAndLeavesThemToTravelTo() {
+        agent("gapgrid").use { p ->
+            p.location = core.game.world.map.Location(2465, 9677, 0) // west of the grid
+            val e = assertThrows(ToolError::class.java) { call("walk_to", "gapgrid", "x" to 2471, "y" to 9677) }
+            assertTrue(e.message!!.contains("grid of stones") && e.message!!.contains("travel_to"), e.message)
+            p.location = core.game.world.map.Location(3222, 3218, 0)
+            call("walk_to", "gapgrid", "x" to 3224, "y" to 3218, "maxTicks" to 6)
+            assertEquals(3224, p.location.x)
+        }
+    }
+
+    /** A walk while a new character's designer is open says which button leaves it. */
+    @Test fun aWalkInTheCharacterDesignerSaysToPressAccept() {
+        agent("gapdesign").use { p ->
+            content.area.tutisland.CharacterDesign.open(p)
+            val e = assertThrows(ToolError::class.java) { call("walk_to", "gapdesign", "x" to p.location.x + 2, "y" to p.location.y) }
+            assertTrue(e.message!!.contains("press_button interface 771, component 362"), e.message)
+        }
+    }
+
+    @Test fun aShopsStockIsReadThroughInterfaceAndBoughtWithItsButton() {
+        agent("gapshop").use { p ->
+            p.inventory.add(Item(Items.COINS_995, 10000))
+            TestUtils.getMockShop("Gap shop", true, false, Item(Items.BRONZE_SWORD_1277, 5)).openFor(p)
+            val main = screen("gapshop", "main")
+            assertEquals(620, main["id"])
+            val grid = rows(main, "items").first { it["component"] == 23 }
+            val sword = rows(grid, "items").single()
+            assertEquals(listOf("Bronze sword", 5, 0), listOf(sword["name"], sword["count"], sword["slot"]))
+            val buy = (grid["options"] as List<String>).indexOf("Buy 1")
+            assertTrue(buy > 0, "options: ${grid["options"]}")
+            val r = call("press_button", "gapshop", "interface" to 620, "component" to 23, "option" to buy, "slot" to 0, "item" to sword["id"])
+            assertEquals(1, p.inventory.getAmount(Items.BRONZE_SWORD_1277))
+            assertEquals(621, (r["open"] as Map<String, Any?>)["tab"], "the backpack side beside the shop")
+            // the side it sells from: the backpack, with the shop's own options on it
+            assertTrue(rows(screen("gapshop", "tab"), "items").any { g -> rows(g, "items").any { it["name"] == "Coins" } })
+        }
+    }
+
+    /** A worn item's own options are listed on observe's equipment and clicked by name: the worn ring of kinship's
+     *  Teleport to Daemonheim, which 530's Operate does not run ("You can't operate that"). */
+    @Test fun aWornItemsOwnOptionsAreListedAndClicked() {
+        agent("gapworn").use { p ->
+            p.equipment.replace(Item(KINSHIP), core.api.EquipmentSlot.RING.ordinal)
+            val ring = rows(call("observe", "gapworn"), "equipment").first { it["id"] == KINSHIP }
+            assertTrue((ring["options"] as List<String>).contains("Teleport to Daemonheim"), "${ring["options"]}")
+            call("inventory_option", "gapworn", "item" to "Ring of kinship", "option" to "Teleport to Daemonheim")
+            assertEquals("teleport", wornOption)
+        }
+    }
+
+    /** Charge Water Orb found no "Obelisk of Water" beside it: the obelisk has no menu option, and the
+     *  spell's object lookup took only things with one. */
+    @Test fun aChargeOrbSpellIsCastOnItsObelisk() {
+        agent("gaporb").use { p ->
+            p.location = core.game.world.map.Location(2842, 3423, 0); TestUtils.advanceTicks(1, false)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.MAGIC, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.MAGIC, 99)
+            p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.UNPOWERED_ORB_567, 1), core.game.node.item.Item(org.rs09.consts.Items.COSMIC_RUNE_564, 3), core.game.node.item.Item(org.rs09.consts.Items.WATER_RUNE_555, 30))
+            call("cast_spell", "gaporb", "spell" to "Charge Water Orb", "target" to "Obelisk of Water")
+        }
+    }
+
+    /** Home Teleport's channel reads as busy "teleporting": cast_spell answered "idle" at once while the player still
+     *  stood at the Void Knights' Outpost, and the cast looked like nothing. */
+    @Test fun aHomeTeleportReadsAsTeleportingUntilItLands() {
+        agent("gaphome").use { p ->
+            p.location = core.game.world.map.Location(2660, 2660, 0); TestUtils.advanceTicks(1, false)
+            content.skill.magic.homeTeleport(p, core.game.world.map.Location(3222, 3218, 0))
+            TestUtils.advanceTicks(2, false)
+            assertEquals(listOf("teleporting"), Tools.busy(p))
+            TestUtils.advanceTicks(20, false)
+            assertEquals(core.game.world.map.Location(3222, 3218, 0), p.location)
+            assertTrue(Tools.busy(p).isEmpty(), "${Tools.busy(p)}")
+        }
+    }
+
+    /** A way to pass chat in bulk, as a person holding the continue, never faster: one line a tick, every
+     *  line read back, stopping at the question. */
+    @Test fun dialogueIsClickedThroughALineATickUpToItsQuestion() {
+        agent("gapbulk").use { p ->
+            val S = content.area.varrock.Say(org.rs09.consts.NPCs.ORLANDO_SMITH_5965, "")
+            core.api.openDialogue(p, content.area.varrock.Script(listOf(
+                content.area.varrock.Say(S.npcId, "One."), content.area.varrock.Say(S.npcId, "Two."), content.area.varrock.Say(S.npcId, "Three."),
+                content.area.varrock.Choose("Pick", listOf("Yes" to { emptyList<content.area.varrock.Step>() }, "No" to { emptyList<content.area.varrock.Step>() })))))
+            TestUtils.advanceTicks(1, false)
+            val start = core.game.world.GameWorld.ticks
+            val r = call("dialogue_continue", "gapbulk", "times" to 10)
+            assertEquals("question", r["stopped"])
+            assertEquals(3, (r["read"] as List<*>).size, "${r["read"]}")
+            assertTrue((r["read"] as List<*>)[0].toString().contains("One."))
+            assertTrue(core.game.world.GameWorld.ticks - start >= 3, "a line a tick at most")
+        }
+    }
+
+    /** A cutscene's player can't walk, so its dialogue isn't closed by a walk: closing it would strand the scene. */
+    @Test fun aCutscenesDialogueIsNotClosed() {
+        agent("gapscene").use { p ->
+            p.dialogueInterpreter.sendDialogue("Gigantic...")
+            p.lock()
+            val e = assertThrows(ToolError::class.java) { call("close_interface", "gapscene") }
+            assertTrue(e.message!!.contains("cutscene"), e.message)
+            assertTrue(p.dialogueInterpreter.dialogue != null || p.interfaceManager.chatbox != null, "the line stays open")
+            p.unlock()
+        }
+    }
+
+    @Test fun aDialoguesOptionsAreReadAndChosen() {
+        agent("gaptalk").use { p ->
+            var picked = -1
+            p.dialogueInterpreter.sendOptions("Pick one", "Alpha", "Beta")
+            p.dialogueInterpreter.addAction { _, button -> picked = button }
+            val text = rows(screen("gaptalk", "chatbox"), "text").map { it["text"] }
+            assertTrue(text.containsAll(listOf("Pick one", "Alpha", "Beta")), "$text")
+            call("dialogue_choose", "gaptalk", "option" to "Beta")
+            assertEquals(3, picked)
+        }
+    }
+
+    @Test fun anOptionWhoseTextIsANumberIsChosenByItsText() {
+        agent("gapnumber").use { p ->
+            var picked = -1
+            p.dialogueInterpreter.sendOptions("How many years?", "38", "36")
+            p.dialogueInterpreter.addAction { _, button -> picked = button }
+            call("dialogue_choose", "gapnumber", "option" to "36")
+            assertEquals(3, picked, "\"36\" was read as a place, not as the option's text")
+            p.dialogueInterpreter.sendOptions("Pick one", "Alpha", "Beta")
+            p.dialogueInterpreter.addAction { _, button -> picked = button }
+            call("dialogue_choose", "gapnumber", "option" to "1")
+            assertEquals(2, picked, "a number that is no option's text is still a place")
+        }
+    }
+
+    @Test fun aButtonPressCarriesItsItem() {
+        agent("gapitem").use { p ->
+            unequipped = -1
+            p.equipment.replace(Item(Items.IRON_MED_HELM_1137), 0)
+            p.interfaceManager.open(Component(667))
+            // the equipment screen's Remove runs the item's own unequip rule, found by the item id the click names
+            call("press_button", "gapitem", "interface" to 667, "component" to 14, "slot" to 0, "item" to Items.IRON_MED_HELM_1137)
+            assertEquals(Items.IRON_MED_HELM_1137, unequipped)
+            assertNull(p.equipment[0])
+        }
+    }
+
+    @Test fun observeShowsEquipmentBySlotBonusesAndPrayer() {
+        agent("gapgear").use { p ->
+            p.skills.setStaticLevel(Skills.PRAYER, 50); p.skills.setLevel(Skills.PRAYER, 50); p.skills.prayerPoints = 37.0
+            p.equipment.replace(Item(Items.RUNE_SCIMITAR_1333), 3)
+            core.game.container.impl.EquipmentContainer.updateBonuses(p)
+            p.inventory.add(Item(Items.LOBSTER_379), true, 5)
+            p.settings.specialEnergy = 60
+            val o = call("observe", "gapgear")
+            val worn = rows(o, "equipment").single()
+            assertEquals(listOf("Rune scimitar", 3, "weapon"), listOf(worn["name"], worn["slot"], worn["where"]))
+            assertTrue(((o["bonuses"] as Map<String, Int>)["attackSlash"] ?: 0) > 0, "${o["bonuses"]}")
+            val lobster = rows(o, "inventory").single()
+            assertEquals(5, lobster["slot"])
+            assertTrue((lobster["options"] as List<String>).contains("Eat"), "${lobster["options"]}")
+            assertEquals(37, (o["prayer"] as Map<String, Any?>)["points"])
+            assertEquals(60, (o["special"] as Map<String, Any?>)["energy"])
+            assertEquals("modern", o["spellbook"])
+
+            val on = call("prayer", "gapgear", "name" to "protect from melee")
+            assertEquals(true, on["on"])
+            assertEquals(listOf("Protect from melee"), (call("observe", "gapgear")["prayer"] as Map<String, Any?>)["active"])
+            assertEquals(false, call("prayer", "gapgear", "name" to "Protect from melee", "on" to false)["on"])
+            assertTrue(rows(call("prayer", "gapgear"), "prayers").any { it["name"] == "Piety" && it["usable"] == false })
+        }
+    }
+
+    @Test fun theStatusBlockSaysWhenThePlayerStandsInACopy() {
+        // a copy east of the map, where copies go once the west side is full: its tiles look like the overworld's
+        val east = core.game.world.map.build.DynamicRegion.copy(12850, core.game.world.map.Location.create(64 shl 6, 2 shl 6, 0))
+        agent("gapcopy").use { p ->
+            assertNull(call("observe", "gapcopy", "radius" to 1)["instance"])
+            p.location = east.baseLocation.transform(20, 20, 0)
+            assertEquals(true, call("observe", "gapcopy", "radius" to 1)["instance"])
+        }
+    }
+
+    /** In a copy, a trip that need not end on its tile stays when already beside it (onto a follower's tile it moved her
+     *  off it, round and round); one that must end there walks the step. */
+    @Test fun inACopyTravelToBesideTheTileStaysUnlessExact() {
+        val east = core.game.world.map.build.DynamicRegion.copy(12850, core.game.world.map.Location.create(65 shl 6, 2 shl 6, 0))
+        agent("gapbeside").use { p ->
+            val here = east.baseLocation.transform(20, 20, 0)
+            p.location = here
+            val goal = here.transform(1, 0, 0)
+            assertEquals("arrived", call("travel_to", "gapbeside", "x" to goal.x, "y" to goal.y, "budgetTicks" to 6)["result"])
+            assertEquals(here, p.location)
+            assertEquals("arrived", call("travel_to", "gapbeside", "x" to goal.x, "y" to goal.y, "exact" to true, "budgetTicks" to 6)["result"])
+            assertEquals(goal, p.location)
+        }
+    }
+
+    @Test fun aHintArrowOnABotNamesItAsPlayerOptionFindsIt() {
+        // a bot's name is its account's ("/aip12:Gap Foe"); player_option matches the username ("Gap Foe"), as Fist of Guthix's arrow needs
+        agent("gaphint").use { p ->
+            val bot = core.game.bots.AIPlayer(p.location.transform(1, 0, 0), "Gap Foe")
+            try {
+                bot.init()
+                HintIconManager.registerHintIcon(p, bot)
+                assertEquals(bot.username, (call("observe", "gaphint")["hintArrow"] as Map<String, Any?>)["on"])
+            } finally { core.game.bots.AIPlayer.deregister(bot.uid) }
+        }
+    }
+
+    @Test fun observeShowsEffectsHintArrowAndOverlay() {
+        agent("gapfx").use { p ->
+            p.skullManager.isSkulled = true
+            p.skills.setLevel(Skills.ATTACK, p.skills.getStaticLevel(Skills.ATTACK) + 3)
+            HintIconManager.registerHintIcon(p, p.location.transform(2, 0, 0))
+            PestControlActivityPlugin().openLanderInterface(p)
+            val o = call("observe", "gapfx")
+            val fx = o["effects"] as Map<String, Any?>
+            assertEquals(true, fx["skulled"])
+            assertEquals(mapOf("Attack" to 3), fx["boosts"])
+            assertEquals(p.location.x + 2, (o["hintArrow"] as Map<String, Any?>)["x"])
+            assertEquals(407, o["overlay"])
+            // a minigame's overlay is read like any interface: the lander's points and boat
+            val text = rows(screen("gapfx", "overlay"), "text").map { it["text"].toString() }
+            assertTrue(text.contains("Points: 0") && text.contains("Novice"), "$text")
+        }
+    }
+
+    /** A line for the clan, trade or assist channel carries the client's routing suffix; the agent reads it as drawn. */
+    @Test fun aChannelLineReachesTheAgentWithoutItsSuffix() {
+        agent("gapclan").use { p ->
+            p.packetDispatch.sendMessage("You leave the party.:clan:")
+            p.packetDispatch.sendMessage("Sending trade offer...:trade:")
+            assertEquals(listOf("You leave the party.", "Sending trade offer..."), events("gapclan", "message").map { it["text"] }.takeLast(2))
+        }
+    }
+
+    @Test fun aTradeIsReadFromBothSidesAndAccepted() {
+        agent("gaptrada").use { a -> agent("gaptradb").use { b ->
+            a.inventory.add(Item(Items.LOBSTER_379, 3))
+            a.requestManager.request(b, RequestType.TRADE)
+            assertEquals(listOf("gaptrada"), events("gaptradb", "trade_request").map { it["from"].toString().lowercase() })
+            b.requestManager.request(a, RequestType.TRADE)
+            assertEquals("offer", call("trade", "gaptrada")["screen"])
+
+            call("trade", "gaptrada", "action" to "offer", "item" to "Lobster", "amount" to "all")
+            val seen = call("trade", "gaptradb")
+            assertEquals("gaptrada", seen["partner"].toString().lowercase())
+            assertEquals(3, rows(seen, "theirOffer").filter { it["name"] == "Lobster" }.sumOf { it["count"] as Int })
+            // the same offer on the screen itself: the partner's side of interface 335
+            assertTrue(rows(screen("gaptradb", "main"), "items").any { g -> rows(g, "items").any { it["name"] == "Lobster" } })
+
+            call("trade", "gaptradb", "action" to "accept")
+            val waiting = call("trade", "gaptrada")
+            assertEquals(listOf(false, true), listOf(waiting["accepted"], waiting["theyAccepted"]))
+            assertEquals("confirm", call("trade", "gaptrada", "action" to "accept")["screen"])
+            call("trade", "gaptrada", "action" to "accept")
+            assertEquals(false, call("trade", "gaptradb", "action" to "accept")["open"])
+            assertEquals(3, b.inventory.getAmount(Items.LOBSTER_379))
+            assertEquals(0, a.inventory.getAmount(Items.LOBSTER_379))
+        } }
+    }
+
+    /** The duel screen lists every rule, ticked or not: each says whether it is on, so a challenge with none ticked is not
+     *  read as every rule on (thorn declined rook's duels as "Fun Weapons"); one ticked shows on both sides, and
+     *  with both accepting the duel goes on to its confirm screen. */
+    @Test fun aDuelsRulesScreenSaysWhichRulesAreOn() {
+        agent("gapduela").use { a -> agent("gapduelb").use { b ->
+            a.requestManager.request(b, DuelArenaActivity.FRIEND_REQUEST)
+            b.requestManager.request(a, DuelArenaActivity.FRIEND_REQUEST)
+            assertEquals(637, b.interfaceManager.opened?.id, "the rules screen")
+            fun rule(who: String, label: String) = rows(screen(who, "main"), "buttons").first { it["label"] == label }
+            for (label in listOf("No Ranged", "Fun Weapons", "No Movement")) assertEquals(false, rule("gapduelb", label)["on"], label)
+            call("press_button", "gapduela", "interface" to 637, "component" to 19)
+            assertEquals(true, rule("gapduelb", "No Ranged")["on"], "ticked by the other side")
+            assertEquals(false, rule("gapduelb", "Fun Weapons")["on"])
+            call("press_button", "gapduela", "interface" to 637, "component" to 83)
+            call("press_button", "gapduelb", "interface" to 637, "component" to 83)
+            assertEquals(639, a.interfaceManager.opened?.id, "both accepted: the confirm screen")
+        } }
+    }
+
+    /** The bank's potion storage is the AI's too: bank lists it, bank_withdraw takes from it when the bank's slots hold
+     *  none (a kind by name, one dose, or vials), bank_deposit puts potions and vials in with potion_storage. */
+    @Test fun theBanksPotionStorageIsTheAisToo() {
+        agent("gappots").use { p ->
+            val prayer = content.interfaces.PotionStore.kind(Items.PRAYER_POTION4_2434)!!
+            val store = content.interfaces.PotionStore.of(p)
+            store.doses[prayer.key] = 10; store.vials = 4
+            p.bank.open()
+            @Suppress("UNCHECKED_CAST") val storage = call("bank", "gappots")["potionStorage"] as Map<String, Any?>
+            val row = (storage["potions"] as List<Map<String, Any?>>).single()
+            assertEquals("Prayer potion", row["name"]); assertEquals(10, row["doses"]); assertEquals(2, row["potions"]); assertEquals(4, storage["vials"])
+
+            call("bank_withdraw", "gappots", "item" to "Prayer potion", "amount" to 1)
+            assertEquals(1, p.inventory.getAmount(Items.PRAYER_POTION4_2434), "a full-dose potion from the storage")
+            call("bank_withdraw", "gappots", "item" to "Prayer potion(2)", "amount" to 1)
+            assertEquals(1, p.inventory.getAmount(Items.PRAYER_POTION2_141), "one of the dose asked for")
+            assertEquals(4, store.doses[prayer.key]); assertEquals(2, store.vials)
+            assertEquals(4, store.dose(prayer), "the storage's own withdraw dose is left as it was")
+            call("bank_withdraw", "gappots", "item" to "Vial", "amount" to 1)
+            assertEquals(1, p.inventory.getAmount(Items.VIAL_229))
+
+            call("bank_deposit", "gappots", "item" to "Prayer potion(4)", "potion_storage" to true)
+            assertEquals(0, p.inventory.getAmount(Items.PRAYER_POTION4_2434))
+            assertEquals(8, store.doses[prayer.key], "back in as doses")
+            p.inventory.add(Item(Items.LOBSTER_379, 1))
+            assertThrows(ToolError::class.java) { call("bank_deposit", "gappots", "item" to "Lobster", "potion_storage" to true) }
+            assertThrows(ToolError::class.java) { call("bank_withdraw", "gappots", "item" to "Super attack", "amount" to 1) }
+        }
+    }
+
+    /** The rune pouch's runes are in observe while it is carried, and in bank wherever it is. */
+    @Test fun theRunePouchsRunesAreSeen() {
+        agent("gappouch").use { p ->
+            content.skill.slayer.SlayerRewards.of(p).pouch.contents[Items.FIRE_RUNE_554] = 300
+            p.bank.open()
+            @Suppress("UNCHECKED_CAST") assertEquals(mapOf("Fire rune" to 300), call("bank", "gappouch")["runePouch"])
+            assertNull(Character.state(Agents.get("gappouch"), p)["runePouch"], "a pouch not carried casts nothing")
+            p.inventory.add(Item(content.skill.slayer.RewardItems.RUNE_POUCH, 1))
+            assertEquals(mapOf("Fire rune" to 300), Character.state(Agents.get("gappouch"), p)["runePouch"])
+        }
+    }
+
+    /** bank_preset lists, saves, loads, renames and deletes the bank's presets as its tabs do. */
+    @Test fun theBanksPresetsAreTheAisToo() {
+        agent("gapset").use { p ->
+            p.bank.open()
+            p.inventory.add(Item(Items.LOBSTER_379, 3)); p.inventory.add(Item(Items.COINS_995, 50))
+            @Suppress("UNCHECKED_CAST") val saved = call("bank_preset", "gapset", "action" to "save", "preset" to "fishing")["saved"] as Map<String, Any?>
+            assertEquals(1, saved["slot"]); assertEquals("Fishing", saved["name"])
+            assertEquals(listOf(mapOf("name" to "Lobster", "count" to 3), mapOf("name" to "Coins", "count" to 50)), saved["inventory"])
+            call("bank_deposit", "gapset", "item" to "all")
+            assertEquals(28, p.inventory.freeSlots(), "all deposited")
+            @Suppress("UNCHECKED_CAST") val loaded = call("bank_preset", "gapset", "action" to "load", "preset" to "Fishing")
+            assertEquals(3, p.inventory.getAmount(Items.LOBSTER_379), "the preset's items are back: ${loaded["loaded"]}")
+            assertEquals(50, p.inventory.getAmount(Items.COINS_995))
+            call("bank_preset", "gapset", "action" to "rename", "preset" to "1", "name" to "lobsters")
+            @Suppress("UNCHECKED_CAST") val listed = call("bank_preset", "gapset")["presets"] as List<Map<String, Any?>>
+            assertEquals("Lobsters", listed.single()["name"])
+            assertEquals("Lobsters", call("bank_preset", "gapset", "action" to "delete", "preset" to "lobsters")["deleted"])
+            @Suppress("UNCHECKED_CAST") assertTrue((call("bank_preset", "gapset")["presets"] as List<*>).isEmpty())
+            assertThrows(ToolError::class.java) { call("bank_preset", "gapset", "action" to "load", "preset" to "nothing") }
+        }
+    }
+
+    @Test fun theBankShowsTabsAndPlaceholdersAndItsScreenWithdraws() {
+        agent("gapbank").use { p ->
+            for (id in listOf(Items.COINS_995, Items.DIAMOND_1601, Items.LOBSTER_379)) p.bank.add(Item(id, 5))
+            p.bank.replace(Item(Items.RUBY_1603, 0), 3, false) // a placeholder
+            val starts = p.bank.tabStartSlot
+            starts[1] = 0; for (t in 2..10) starts[t] = 2
+            p.bank.open()
+            val items = rows(call("bank", "gapbank"), "items").associateBy { it["name"] }
+            assertEquals(1, items["Diamond"]!!["tab"])
+            assertNull(items["Lobster"]!!["tab"])
+            assertEquals(2, items["Lobster"]!!["slot"])
+            assertEquals(true, items["Ruby"]!!["placeholder"])
+
+            // the bank's own screen: the grid is read with interface, an item withdrawn and a tab viewed with its buttons
+            val grid = rows(screen("gapbank", "main"), "items").first { it["component"] == 73 }
+            val lobster = rows(grid, "items").first { it["name"] == "Lobster" }
+            call("press_button", "gapbank", "interface" to 762, "component" to 73, "slot" to lobster["slot"], "item" to lobster["id"])
+            assertEquals(1, p.inventory.getAmount(Items.LOBSTER_379))
+            call("press_button", "gapbank", "interface" to 762, "component" to 39)
+            assertEquals(1, call("bank", "gapbank")["viewingTab"])
+        }
+    }
+
+    /** A walk that ends off its tile says so: "idle" is only for standing on it (residents read idle as arrived). */
+    @Test fun aWalkThatEndsOffItsTileIsNotIdle() {
+        agent("gapshort").use { p ->
+            p.location = core.game.world.map.Location(3222, 3218, 0)
+            val far = call("walk_to", "gapshort", "x" to 3222, "y" to 3290, "maxTicks" to 8)
+            assertTrue(far["result"] in setOf("stopped_short", "unreachable", "budget"), "${far["result"]}")
+            if (far["result"] != "budget") assertTrue(far["reason"].toString().contains("3222,3290"), "${far["reason"]}")
+        }
+    }
+
+    /** A stack of banknotes has no Eat: of two items with the name the one that takes the option is clicked, and with
+     *  only the notes the error says what they are. */
+    @Test fun anOptionGoesToTheItemThatTakesItAndBanknotesAreNamed() {
+        agent("gapnote").use { p ->
+            p.inventory.clear()
+            p.inventory.add(Item(Items.LOBSTER_380, 5))
+            val e = assertThrows(ToolError::class.java) { call("inventory_option", "gapnote", "item" to "Lobster", "option" to "Eat") }
+            assertTrue(e.message!!.contains("banknotes"), e.message)
+            p.inventory.add(Item(Items.LOBSTER_379))
+            call("inventory_option", "gapnote", "item" to "Lobster", "option" to "Eat", "maxTicks" to 3) // no refusal: the lobster takes it
+        }
+    }
+
+    /** Ladder 12389 is the goblin village's (Recipe for Disaster) and others': away from the village it climbs as any ladder. */
+    @Test fun aLadderSharingTheGoblinKitchensIdStillClimbs() {
+        content.quest.recipefordisaster.RfdGoblinListeners().defineListeners()
+        agent("gapladder").use { p ->
+            p.location = core.game.world.map.Location(3115, 3452, 0) // the brass-key shed over Edgeville Dungeon
+            call("interact", "gapladder", "target" to "Ladder", "option" to "Climb-down", "maxTicks" to 12)
+            assertTrue(p.location.y > 9000, "down in the dungeon, not ${p.location}")
+        }
+    }
+
+    /** The brass-key shed's door opens from inside without the key (2009's rule: the key is to get in, not out), and
+     *  stays locked to someone outside without it. */
+    @Test fun theBrassKeyShedLetsYouOutWithoutTheKey() {
+        content.area.varrock.VarrockInteractionListener().defineListeners()
+        agent("gapshed").use { p ->
+            p.inventory.clear()
+            p.location = core.game.world.map.Location(3115, 3449, 0) // outside, south of the door
+            call("interact", "gapshed", "target" to "Door", "option" to "Open", "x" to 3115, "y" to 3450, "maxTicks" to 6)
+            assertTrue(p.location.y <= 3449, "kept out without the key: ${p.location}")
+            p.location = core.game.world.map.Location(3115, 3451, 0) // inside, by the ladder up from the dungeon
+            call("interact", "gapshed", "target" to "Door", "option" to "Open", "x" to 3115, "y" to 3450, "maxTicks" to 8)
+            assertTrue(p.location.y <= 3450, "let out: ${p.location}")
+        }
+    }
+
+    /** make answers the anvil's own screen: a product by name, as a click on its cell does; noted bars do not count. */
+    @Test fun makeSmithsWhatIsAskedForOnTheAnvilsScreen() {
+        agent("gapanvil").use { p ->
+            p.inventory.clear()
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.SMITHING, 99)
+            p.inventory.add(Item(Items.HAMMER_2347), Item(Items.IRON_BAR_2351, 3))
+            content.skill.smithing.SmithingBuilder(Item(Items.IRON_BAR_2351)).build(p)
+            assertEquals(300, p.interfaceManager.opened?.id)
+            val e = assertThrows(ToolError::class.java) { call("make", "gapanvil", "item" to "dragon claws") }
+            assertTrue(e.message!!.contains("Iron 2h sword"), e.message)
+            call("make", "gapanvil", "item" to "2h sword", "amount" to "1", "maxTicks" to 20)
+            assertEquals(1, p.inventory.getAmount(Items.IRON_2H_SWORD_1309))
+            assertEquals(0, p.inventory.getAmount(Items.IRON_BAR_2351), "three bars for the sword")
+        }
+    }
+
+    /** A buy offer the inventory's coins do not cover says what it costs and what is carried. */
+    @Test fun anOfferRefusedForCoinsSaysWhatIsShort() {
+        agent("gapgecoins").use { p ->
+            p.inventory.clear()
+            p.inventory.add(Item(Items.COINS_995, 40))
+            p.location = core.game.world.map.Location(3164, 3485, 0) // by the Grand Exchange's booths
+            p.setAttribute("ge-records", core.game.ge.GrandExchangeRecords(p))
+            val e = assertThrows(ToolError::class.java) { call("ge_offer", "gapgecoins", "side" to "buy", "item" to "Lobster", "quantity" to 10, "price" to 100) }
+            assertTrue(e.message!!.contains("1000 coins") && e.message!!.contains("you carry 40"), e.message)
+        }
+    }
+
+    @Test fun theGrandExchangeScreenSetsUpAnOffer() {
+        agent("gapge").use { p ->
+            p.setAttribute("ge-records", core.game.ge.GrandExchangeRecords(p))
+            StockMarket.openFor(p)
+            call("press_button", "gapge", "interface" to 105, "component" to 30) // the first slot's Buy
+            val picked = call("ge_select", "gapge", "item" to "Lobster")
+            val first = picked["draft"] as Map<String, Any?>
+            assertEquals("Lobster", first["item"])
+            call("press_button", "gapge", "interface" to 105, "component" to 164) // +10
+            val draft = call("ge_status", "gapge")["draft"] as Map<String, Any?>
+            assertEquals(listOf("buy", 0, (first["quantity"] as Int) + 10), listOf(draft["side"], draft["slot"], draft["quantity"]))
+        }
+    }
+
+    @Test fun npcsCarryIndexAndHealthAndInteractTakesTheIndex() {
+        agent("gapnpc").use { p ->
+            val npc = NPC.create(1, p.location.transform(1, 0, 0)); npc.init()
+            val row = rows(call("observe", "gapnpc", "name" to npc.name, "kinds" to listOf("npcs"))["nearby"] as Map<String, Any?>, "npcs").first { it["index"] == npc.index }
+            assertEquals(npc.skills.lifepoints, row["hp"])
+            assertNotNull(call("interact", "gapnpc", "target" to npc.name, "option" to "Talk-to", "index" to npc.index, "maxTicks" to 5)["result"])
+            assertThrows(ToolError::class.java) { call("interact", "gapnpc", "target" to npc.name, "option" to "Talk-to", "index" to 32000) }
+            npc.clear()
+        }
+    }
+
+    @Test fun aFightTellsItsTargetDamageDealtAndTheKill() {
+        agent("gapfight").use { p ->
+            val npc = NPC.create(1, p.location.transform(1, 0, 0)); npc.init()
+            p.properties.combatPulse.attack(npc)
+            val target = (call("observe", "gapfight")["combat"] as Map<String, Any?>)["target"] as Map<String, Any?>
+            assertEquals(listOf(npc.name, npc.index, npc.skills.maximumLifepoints), listOf(target["name"], target["index"], target["maxHp"]))
+            npc.impactHandler.manualHit(p, 2, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            call("observe", "gapfight")
+            assertTrue(events("gapfight", "damage_dealt").sumOf { it["damage"] as Int } >= 2, "${events("gapfight", "damage_dealt")}") // its own punches land too
+            // what NPC.finalizeDeath tells the killer (its drops and kill counters need stores the test world doesn't have)
+            p.dispatch(core.game.event.NPCKillEvent(npc))
+            val w = call("wait_event", "gapfight", "kinds" to listOf("kill"), "since" to 0, "maxTicks" to 10)
+            assertEquals(listOf("event", npc.name), listOf(w["reason"], events("gapfight", "kill").single()["npc"]))
+        }
+    }
+
+    @Test fun anItemUsedAtATileGoesToTheThingThereNotACarriedNamesake() {
+        agent("gapnamesake").use { p ->
+            usedOn = ""
+            val at = p.location.transform(1, 0, 0)
+            core.game.node.scenery.SceneryBuilder.add(core.game.node.scenery.Scenery(23291, at, 10, 0)) // an "Artefact" dig spot
+            p.inventory.add(Item(Items.SPADE_952)); p.inventory.add(Item(11049)) // and an "Artefact" carried
+            call("use_item", "gapnamesake", "item" to "Spade", "target" to "Artefact", "x" to at.x, "y" to at.y, "maxTicks" to 10)
+            assertEquals("scenery", usedOn)
+        }
+    }
+
+    @Test fun anItemIsUsedOnAPlayerExaminedAndMoved() {
+        agent("gapuse").use { p -> agent("gapother").use { other ->
+            usedOn = ""
+            p.inventory.add(Item(Items.SPADE_952)); p.inventory.add(Item(Items.LOBSTER_379))
+            other.equipment.replace(Item(Items.IRON_MED_HELM_1137), 0)
+            call("use_item", "gapuse", "item" to "Spade", "target" to "gapother", "maxTicks" to 10)
+            assertEquals("gapother", usedOn)
+
+            assertEquals(core.cache.def.impl.ItemDefinition.forId(Items.SPADE_952).examine, call("examine", "gapuse", "target" to "Spade")["examine"])
+            val look = call("examine", "gapuse", "target" to "gapother")
+            assertEquals("Iron med helm", rows(look, "equipment").single()["name"])
+
+            val moved = call("move_item", "gapuse", "from" to 0, "to" to 5)
+            assertEquals(Items.SPADE_952, p.inventory[5]?.id)
+            assertEquals(5, rows(moved, "inventory").first { it["name"] == "Spade" }["slot"])
+        } }
+    }
+
+    @Test fun emotesSpecialAndDiaryAreReadAndClicked() {
+        agent("gapmisc").use { p ->
+            assertTrue((call("emote", "gapmisc")["emotes"] as List<String>).contains("Wave"))
+            call("emote", "gapmisc", "name" to "wave")
+            assertThrows(ToolError::class.java) { call("emote", "gapmisc", "name" to "moonwalk") }
+
+            assertThrows(ToolError::class.java) { call("special", "gapmisc", "on" to true) } // unarmed
+            p.equipment.replace(Item(Items.DRAGON_DAGGER_1215), 3)
+            p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java).updateInterface()
+            assertEquals(true, call("special", "gapmisc", "on" to true)["on"])
+
+            p.achievementDiaryManager.getDiary(DiaryType.LUMBRIDGE).finishTask(p, 0, 0)
+            val all = rows(call("diary", "gapmisc"), "diaries").first { it["diary"] == "Lumbridge" }
+            assertEquals(1, rows(all, "tiers")[0]["done"])
+            val tier = rows(call("diary", "gapmisc", "diary" to "lumbridge"), "tiers")[0]
+            assertEquals(listOf(true, false), rows(tier, "tasks").take(2).map { it["done"] })
+
+            assertNull(call("clan", "gapmisc")["clan"])
+            assertThrows(ToolError::class.java) { call("clan", "gapmisc", "action" to "say", "text" to "hello") }
+            assertThrows(ToolError::class.java) { call("clan", "gapmisc", "action" to "join", "name" to "nobody_here") } // a refused join is said
+            assertEquals(emptyList<Any>(), call("friends", "gapmisc")["friends"])
+            assertEquals(false, call("duel", "gapmisc")["open"])
+        }
+    }
+
+    @Test fun eventsTellXpAndInterfacesAndWaitEventTakesThem() {
+        agent("gapevent").use { p ->
+            call("observe", "gapevent") // a tick, so the watch has a baseline
+            p.skills.addExperience(Skills.MINING, 50.0)
+            p.interfaceManager.open(Component(275))
+            setVarbit(p, 2375, 7)
+            // the event first, then the condition: with both in one call the condition can hold before the tick that
+            // logs the xp, and the result had no xp to list (a race seen under the gate's load)
+            val w = call("wait_event", "gapevent", "kinds" to listOf("xp"), "since" to 0, "maxTicks" to 20)
+            assertEquals("event", w["reason"])
+            val c = call("wait_event", "gapevent", "until" to mapOf("interface" to 275, "varbit" to 2375, "value" to 7), "maxTicks" to 20)
+            assertEquals("condition", c["reason"])
+            assertEquals("Mining", events("gapevent", "xp").single()["skill"])
+            assertEquals(listOf(275 to "opened"), events("gapevent", "interface").map { it["id"] to it["state"] })
+            // xp is listed for the caller that named it, and left out of every other result
+            assertTrue(rows(w, "events").any { it["kind"] == "xp" })
+            assertFalse(rows(call("observe", "gapevent", "since" to 0), "events").any { it["kind"] == "xp" })
+        }
+    }
+
+    /** A speedrun's setup sets Hitpoints 40 to 10 with the level: no under_attack (Quest world); a hit at the same level is one. */
+    @Test fun hitpointsSetLowerWithTheirLevelAreNoHit() {
+        agent("gaphpset").use { p ->
+            p.skills.setStaticLevel(Skills.HITPOINTS, 40); p.skills.lifepoints = 40
+            Agents.tick() // the baseline
+            p.skills.setStaticLevel(Skills.HITPOINTS, 10); p.skills.lifepoints = 10
+            Agents.tick()
+            assertTrue(events("gaphpset", "under_attack").isEmpty(), "${events("gaphpset", "under_attack")}")
+            p.skills.lifepoints = 7
+            Agents.tick()
+            assertEquals(3, events("gaphpset", "under_attack").single()["damage"])
+        }
+    }
+
+    @Test fun fixturesSetPointsAndVarsReadThemBack() {
+        val conf = ServerConfigParser.tomlData
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        try {
+            agent("gapvars").use { p ->
+                p.skills.setStaticLevel(Skills.PRAYER, 40)
+                val set = call("setup", "gapvars", "prayerPoints" to 12, "runEnergy" to 30, "specialEnergy" to 50, "slayerPoints" to 150, "slayerTask" to "desert strykewyrms", "spellbook" to "lunar", "varps" to mapOf("1050" to 9), "attributes" to mapOf("gap:flag" to true, "petrate" to 0L))
+                assertEquals(listOf(12, 50, 430), listOf(p.skills.prayerPoints.toInt(), p.settings.specialEnergy, p.spellBookManager.spellBook))
+                assertEquals(150, content.skill.slayer.SlayerManager.getInstance(p).flags.getPoints())
+                assertEquals(content.skill.slayer.Tasks.DESERT_STRYKEWYRMS, content.skill.slayer.SlayerManager.getInstance(p).flags.getTask())
+                assertTrue((set["set"] as List<String>).contains("run energy 30"), "${set["set"]}") // it has refilled over the ticks the call waited
+                val v = call("vars", "gapvars", "varps" to listOf(1050), "attributes" to listOf("gap:flag", "gap:none"))
+                assertEquals(mapOf("1050" to 9), v["varps"])
+                assertEquals(mapOf("gap:flag" to true, "gap:none" to null), v["attributes"])
+                // a number as JSON gives it (a Long) is kept as the Int the content reads it as (Pet's petrate, once a crash every tick)
+                assertEquals(0, p.getAttribute("petrate", 1))
+            }
+        } finally { ServerConfigParser.tomlData = conf }
+    }
+
+    /** slot_floor puts the next logins at high indices of the player list (a fixture: refused on any other world) and puts the floor back. */
+    @Test fun slotFloorPutsTheNextLoginsAtHighIndices() {
+        val conf = ServerConfigParser.tomlData
+        assertThrows(ToolError::class.java) { call("slot_floor", "", "floor" to 3000) } // fixtures are off
+        assertEquals(1, core.game.world.repository.Repository.players.floor)
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        try {
+            assertEquals(3000, call("slot_floor", "", "floor" to 3000)["floor"])
+            TestUtils.getMockPlayer("gapfloor").use { p ->
+                assertEquals(3000, p.index)
+                assertEquals(mapOf(p.username to 3000), call("slot_floor", "")["high"])
+            }
+            assertEquals(1, core.game.world.repository.Repository.players.floor)
+        } finally { core.game.world.repository.Repository.players.floor = 1; ServerConfigParser.tomlData = conf }
+    }
+
+    /** world_dials lends another preset's dials (the tick kept, the engine's settings following) and puts the world's own back. */
+    @Test fun worldDialsLendAPresetAndPutTheWorldsOwnBack() {
+        val conf = ServerConfigParser.tomlData
+        val (name, dials) = platform.scaling.Preset.name to platform.scaling.Preset.dials
+        assertThrows(ToolError::class.java) { call("world_dials", "", "preset" to "express") } // fixtures are off
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        try {
+            val lent = call("world_dials", "", "preset" to "authentic", "overrides" to mapOf("xp_multiplier" to 7))
+            assertEquals("authentic", lent["preset"])
+            assertEquals(7.0, core.ServerConstants.XP_MULTIPLIER)
+            assertEquals(dials["tick_ms"], platform.scaling.Preset.dials["tick_ms"])
+            assertThrows(ToolError::class.java) { call("world_dials", "", "preset" to "nonesuch") }
+            call("world_dials", "")
+            assertEquals(name to dials, platform.scaling.Preset.name to platform.scaling.Preset.dials)
+            assertEquals((dials["xp_multiplier"] as Number).toDouble(), core.ServerConstants.XP_MULTIPLIER)
+        } finally { platform.scaling.Preset.unlend(); ServerConfigParser.tomlData = conf }
+    }
+
+    /** guide_draft puts a guide in front of quest_helper for one player, a rewrite is read at once, and null removes it. */
+    @Test fun aGuideDraftIsWrittenReadAtOnceListedAndRemoved() {
+        val conf = ServerConfigParser.tomlData
+        agent("gapdraft").use { _ ->
+            assertThrows(ToolError::class.java) { call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to mapOf("steps" to emptyList<Any>())) } // fixtures are off
+            ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+            try {
+                fun step() = (call("quest_helper", "gapdraft", "quest" to "Ernest the Chicken")["step"] as Map<*, *>?)?.get("id")
+                val wrote = call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to mapOf("steps" to listOf(mapOf("id" to "one", "text" to "A"))))
+                assertEquals("ernest-the-chicken", wrote["draft"])
+                assertEquals("one", step())
+                // the same file rewritten within one mtime tick, as the guide's text
+                call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to """{"steps": [{"id": "two", "text": "B"}]}""")
+                assertEquals("two", step())
+                assertEquals(listOf("ernest-the-chicken"), call("guide_draft", "gapdraft")["drafts"])
+                assertThrows(ToolError::class.java) { call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to "{not json") }
+                assertThrows(ToolError::class.java) { call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to mapOf("name" to "no steps")) }
+                assertEquals("two", step()) // a refused guide leaves the draft as it was
+                val gone = call("guide_draft", "gapdraft", "quest" to "Ernest the Chicken", "guide" to null)
+                assertEquals("ernest-the-chicken", gone["removed"])
+                assertEquals(emptyList<String>(), gone["drafts"])
+                assertFalse(step() == "two")
+            } finally { ServerConfigParser.tomlData = conf; java.io.File(core.ServerConstants.DATA_PATH, "academy/quest-helper/drafts/gapdraft").deleteRecursively() }
+        }
+    }
+
+    @Test fun fixturesGiveAPetWornItemsABankPinAndAHouse() {
+        val conf = ServerConfigParser.tomlData
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
+        try {
+            agent("gapstage").use { p ->
+                val set = call("setup", "gapstage", "pet" to "Pet kitten", "worn" to listOf(mapOf("item" to "Rune full helm")), "bankPin" to "1234", "house" to listOf("parlour"))
+                assertTrue(p.familiarManager.hasFamiliar(), "${set["set"]}")
+                assertEquals(Items.RUNE_FULL_HELM_1163, p.equipment[0]?.id) // worn at Defence 1: straight into its slot
+                assertTrue(p.bankPinManager.hasPin() && p.bankPinManager.pin == "1234" && !p.bankPinManager.isUnlocked)
+                assertTrue(p.houseManager.hasHouse() && p.houseManager.hasRoomAt(0, 5, 3))
+                // a staged quest shows its stage's varbits: Zanik waits in the cellar at Death to the Dorgeshuun's first stage
+                call("setup", "gapstage", "quests" to mapOf("Death to the Dorgeshuun" to 1))
+                assertEquals(1, core.api.getVarbit(p, content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.VB_IN_CELLAR))
+                call("setup", "gapstage", "pet" to "none", "bankPin" to "none")
+                assertFalse(p.familiarManager.hasFamiliar())
+                assertFalse(p.bankPinManager.hasPin())
+            }
+        } finally { ServerConfigParser.tomlData = conf }
+    }
+
+    /** The buttons a client's scripts label are named from the engine's own tables; an inventory item's option is pressed as its click. */
+    @Test fun scriptDrawnButtonsAreListedAndAnInventoryOptionIsPressed() {
+        agent("gapknown").use { p ->
+            val combat = screen("gapknown", "combat", "tab" to "combat")
+            assertTrue(rows(combat, "buttons").any { it["label"] == "Auto retaliate" }, "${combat["buttons"]}")
+            assertTrue(rows(combat, "buttons").any { it["component"] == 2 && it["label"].toString().contains("accurate") }, "${combat["buttons"]}")
+            val stats = screen("gapknown", "stats", "tab" to "stats", "find" to "Mining")
+            assertEquals(1, rows(stats, "buttons").size, "${stats["buttons"]}")
+            val prayer = screen("gapknown", "prayer", "tab" to "prayer", "find" to "Thick skin")
+            assertEquals(1, rows(prayer, "buttons").size, "${prayer["buttons"]}")
+            p.inventory.add(Item(Items.BONES_526))
+            val bury = p.inventory[0]!!.interaction.options.indexOfFirst { it != null && it.name.equals("Bury", true) }
+            call("press_button", "gapknown", "interface" to 149, "component" to 0, "slot" to 0, "item" to Items.BONES_526, "option" to bury)
+            TestUtils.advanceTicks(3, false)
+            assertEquals(0, p.inventory.getAmount(Items.BONES_526), "the press buried the bones")
+        }
+    }
+
+    /** A player's slash commands run as the client sends them; /copilot stays the person's, and an unknown one is refused. */
+    @Test fun aSlashCommandRunsAsTypedAndCopilotStaysThePersons() {
+        platform.live.HiscoresPrivacyCommands().defineCommands()
+        agent("gapslash").use { p ->
+            call("command", "gapslash", "line" to "/bankprivacy")
+            assertTrue(platform.live.Profiles.bankPrivate(p), "the command ran")
+            assertThrows(ToolError::class.java) { call("command", "gapslash", "line" to "/copilot stop") }
+            assertThrows(ToolError::class.java) { call("command", "gapslash", "line" to "/teleport") }
+        }
+    }
+
+    /** ge_modify changes a live offer as the screen's Modify offer does: the extra coins come from the pack. */
+    @Test fun aLiveOfferIsModified() {
+        agent("gapgemod").use { p ->
+            p.inventory.clear()
+            p.inventory.add(Item(Items.COINS_995, 5000))
+            p.location = core.game.world.map.Location(3164, 3485, 0)
+            p.setAttribute("ge-records", core.game.ge.GrandExchangeRecords(p))
+            core.game.ge.GrandExchangeOffer().also { // a buy for 10 at 1 each, as the exchange's thread records a placed one
+                it.player = p; it.playerUID = p.details.uid; it.index = 0; it.itemID = Items.LOBSTER_379; it.amount = 10
+                it.offeredValue = 1; it.sell = false; it.offerState = core.game.ge.OfferState.REGISTERED; it.timeStamp = platform.clock.GameClock.millis()
+                it.writeNew()
+            }
+            val slot = (call("ge_modify", "gapgemod", "slot" to 0, "quantity" to 20, "price" to 2)["slots"] as List<Map<String, Any?>>).first()
+            assertEquals(listOf(20, 2), listOf(slot["quantity"], slot["price"]), "$slot")
+            assertEquals(5000 - 30, p.inventory.getAmount(Items.COINS_995), "the 30 more the offer holds")
+        }
+    }
+
+    /** The Group Finder's leader invites a player beside them and sets the loot rule; a duel match search starts and leaves. */
+    @Test fun aGroupLeaderInvitesSetsTheLootAndADuelSearchIsLeft() {
+        val was = GroupFinder.agents to GroupFinder.idleBots
+        GroupFinder.agents = { emptyList() }; GroupFinder.idleBots = { emptyList() }
+        agent("gapgflead").use { lead -> TestUtils.getMockPlayer("gapgfguest", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { guest ->
+            try {
+                for (p in listOf(lead, guest)) { p.location = core.game.world.map.Location.create(3222, 3218, 0); p.skills.setStaticLevel(Skills.STRENGTH, 99) }
+                call("group", "gapgflead", "action" to "join", "activity" to "General Graardor")
+                val g = GroupFinder.groupOf(lead)!!
+                call("group", "gapgflead", "action" to "invite", "name" to "gapgfguest")
+                assertTrue(guest.name in g.asked || g.invited.containsKey(guest.name), "invited")
+                call("group", "gapgflead", "action" to "loot", "rule" to "lootshare")
+                assertEquals(GroupFinder.LOOT_SHARE, g.loot)
+                call("group", "gapgflead", "action" to "leave")
+                assertThrows(ToolError::class.java) { call("group", "gapgflead", "action" to "match", "kit" to "wizard") }
+            } finally { GroupFinder.clear(); content.system.groupfinder.Match.clear(); GroupFinder.agents = was.first; GroupFinder.idleBots = was.second }
+        } }
+    }
+
+    /** collection_log reads the log as its window does: the total, each category's count, and a category's items. */
+    @Test fun theCollectionLogIsRead() {
+        agent("gapclog").use { p ->
+            val c = content.system.CollectionLog.CATEGORIES.first()
+            content.system.CollectionLog.obtain(p, c.items.first())
+            val all = call("collection_log", "gapclog")
+            assertEquals(1, all["filled"])
+            assertEquals(1, (all["categories"] as List<Map<String, Any?>>).first { it["name"] == c.name }["have"])
+            val one = call("collection_log", "gapclog", "category" to c.name)["items"] as List<Map<String, Any?>>
+            assertEquals(1, one.first()["count"])
+        }
+    }
+
+    /** hiscores reads the website's table: a name finds its rank. */
+    @Test fun theHiscoresFindACharacter() {
+        val dir = kotlin.io.path.createTempDirectory("gap-hiscores").toFile().also { it.deleteOnExit() }
+        val n = core.game.node.entity.skill.Skills.SKILL_NAME.size
+        fun char(name: String, level: Int) = platform.live.Academy.Char(name, true, IntArray(n) { level }, DoubleArray(n) { level * 1e3 }, emptyList(), emptyList(), emptyList(), 0, 0, 0, 0, 0)
+        platform.live.Hiscores.refresh(java.io.File(dir, "none"), java.io.File(dir, "hiscores.tsv")) { listOf(char("gaphigh", 50), char("gaplow", 10)) }
+        val hiscores = Tools.all.first { it.name == "hiscores" }
+        fun rank(name: String) = ((hiscores.run(mapOf("name" to name)) as Map<String, Any?>)["found"] as Map<String, Any?>)["rank"] as Int
+        assertTrue(rank("gaplow") > rank("gaphigh"))
+        assertThrows(ToolError::class.java) { hiscores.run(mapOf("skill" to "Juggling")) }
+    }
+
+    /** The Questing Reward Shop is read and bought from with its window open; Diango hands back what was earned. */
+    @Test fun theQuestingShopSellsAndDiangoHandsBack() {
+        val db = java.io.File.createTempFile("gap-questing", ".db").also { it.deleteOnExit() }
+        val sql = { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        content.minigame.questing.QuestingStore.connect = sql
+        try {
+            agent("gapqshop").use { p ->
+                assertThrows(ToolError::class.java) { call("questing_shop", "gapqshop") }
+                content.minigame.questing.QuestingStore.balance("gapqshop")
+                sql().use { it.createStatement().executeUpdate("INSERT INTO ${content.minigame.questing.QuestingStore.POINTS} (account, earned, spent) VALUES ('gapqshop', 100000, 0)") }
+                content.minigame.questing.QuestingWindow.open(p, content.minigame.questing.QuestingWindow.SHOP_PAGE)
+                val e = content.minigame.questing.QuestingShop.HOLIDAY_ENTRIES.first { !core.cache.def.impl.ItemDefinition.forId(it.items[0]).isTradeable }
+                assertEquals(100000, call("questing_shop", "gapqshop")["balance"])
+                val after = call("questing_shop", "gapqshop", "buy" to e.id)
+                assertEquals(100000 - e.price, after["balance"])
+                assertEquals("Owned", (after["rewards"] as List<Map<String, Any?>>).first { it["id"] == e.id }["status"])
+                p.inventory.clear()
+                content.item.DiangoReclaimInterface.open(p)
+                assertTrue((call("reclaim", "gapqshop")["items"] as List<Map<String, Any?>>).any { it["item"] == e.name && it["take"] == true })
+                call("reclaim", "gapqshop", "item" to e.name)
+                assertEquals(1, p.inventory.getAmount(e.items[0]))
+            }
+        } finally { content.minigame.questing.QuestingStore.connect = null }
+    }
+
+    /** A boss door asks a player's own AI, as it would ask them (it may pay for an instance); a resident goes straight in. */
+    @Test fun aBossDoorAsksAPlayersOwnAi() {
+        agent("gapdoor").use { p ->
+            assertTrue(content.boss.instances.BossInstances.automatic(p))
+            platform.agent.PlayerMcp.clientless.add("gapdoor")
+            try { assertFalse(content.boss.instances.BossInstances.automatic(p)) } finally { platform.agent.PlayerMcp.clientless.remove("gapdoor") }
+        }
+    }
+
+    /** A fight session at an ordinary NPC attacks the next one in range when the last dies, until its kill count. The
+     *  engine's death path needs stores the test world lacks, so a cow the player attacks dies here as finalizeDeath
+     *  would tell the killer (NPCKillEvent) and leaves the world. */
+    @Test fun aFightSessionAtCowsTakesTheNextOneUntilItsKills() {
+        // the attack option as the engine's own NPC handler starts it (the test world loads none: "Nothing interesting happens")
+        object : InteractionListener {
+            override fun defineListeners() { on(org.rs09.consts.NPCs.COW_81, core.game.interaction.IntType.NPC, "attack") { pl, n -> pl.properties.combatPulse.attack(n); true } }
+        }.defineListeners()
+        agent("gapcows").use { p ->
+            val cows = (1..3).map { NPC.create(org.rs09.consts.NPCs.COW_81, p.location.transform(it, 0, 0)).also { c -> c.init() } }
+            val s = platform.agent.Fights.start("gapcows", "Cow", platform.agent.Fights.Until(2, null, null, false))
+            val dead = HashSet<NPC>()
+            val end = System.currentTimeMillis() + 60_000
+            while (s.ended == null && System.currentTimeMillis() < end) {
+                Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5)
+                val victim = (p.properties.combatPulse.getVictim() as? NPC) ?: cows.firstOrNull { it.getAttribute<Any?>("combat-attacker", null) === p }
+                if (victim != null && victim in cows && dead.add(victim)) {
+                    p.properties.combatPulse.stop(); victim.clear(); p.dispatch(core.game.event.NPCKillEvent(victim))
+                }
+            }
+            assertEquals("2 kills", s.ended, "${s.view()} at ${p.location}, cows ${cows.map { it.location }}, events ${Agents.get("gapcows")!!.log.since(0).takeLast(12).map { it.kind + " " + it.data }}")
+            assertEquals(2, s.kills)
+            assertEquals(2, dead.size, "a second cow was engaged after the first")
+            while (!s.done.isDone && System.currentTimeMillis() < end + 5000) { Agents.tick(); Thread.sleep(5) } // its record is written on the game thread
+            assertEquals(1L, platform.agent.Fights.record(p)["Cow"]?.get("sessions"))
+        }
+    }
+
+    /** places lists a bank only where the bank opens: Draynor's east wall has a booth with no option. */
+    @Test fun aBankIsWhereTheBankOpens() {
+        assertTrue(Knowledge.bankOpensAt(3091, 3243, 0))
+        assertFalse(Knowledge.bankOpensAt(3096, 3242, 0))
+    }
+}

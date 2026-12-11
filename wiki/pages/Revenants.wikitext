@@ -1,0 +1,113 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None.
+|-
+| Where || The Wilderness only. Thirty revenants roam it at a time, each a random kind from imp to dragon.
+|-
+| Levels || A revenant and you can fight only when your combat levels differ by no more than the Wilderness level (the lower of yours and its). Deeper in, bigger gaps are allowed.
+|-
+| Items to enter || None. Anything you carry can be lost: other players can attack you here and a Wilderness death leaves no grave.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| Your best gear of one style || They use all three styles, so no one defence covers them.
+|-
+| [[Shark]] || Heals 20. Revenants eat too: below half hitpoints one heals a sixth of its hitpoints, up to 20 times, so burst damage wins.
+|-
+| [[Super antipoison(4)]] || Revenant dragons poison on every hit, and every other kind does at level 50 Wilderness or deeper.
+|-
+| Prayer potions || Protect from Magic halves the teleblock their Magic puts on you.
+|}
+
+== Route ==
+From [[Edgeville]] bank.
+# Bank at Edgeville bank (3094, 3491).
+# Walk to the Wilderness Ditch at 3082, 3520.
+# Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
+# Walk north. They appear at twenty spots between 3075, 3553 (level 5) and 3004, 3816 (level 37), including 3077, 3563; 3093, 3581; 3030, 3596; 2982, 3689; 2966, 3759 and 2969, 3808, then wander set routes.
+
+They cannot enter, or attack you in, the stretch from 3083 to 3194 east and 3650 to 3762 north (its south-east edge steps inward), the Stealing Creation area (3120–3148, 3613–3640), the Clan Wars lobby, or the Mage Arena. '''Leaving:''' walk back below level 20 Wilderness (south of 3680) before you teleport.
+
+== What kills you ==
+Each revenant picks melee, Ranged or Magic each swing. Every style is stopped by the matching Protect prayer.
+
+{| class="wikitable"
+! Attack !! Effect
+|-
+| Melee || None
+|-
+| Ranged || Freezes you for 16 ticks (unless you are already frozen or just were)
+|-
+| Magic || Teleblocks you for 500 ticks, or 250 with Protect from Magic on
+|}
+
+{| class="wikitable"
+! Revenant !! Combat !! Hitpoints !! Max hit
+|-
+| Imp || 7 || 20 || 8
+|-
+| Goblin || 15 || 24 || 12
+|-
+| Icefiend || 45 || 40 || 20
+|-
+| Pyrefiend || 52 || 48 || 20
+|-
+| Hobgoblin || 60 || 72 || 20
+|-
+| Vampire || 68 || 60 || 22
+|-
+| Werewolf || 75 || 65 || 23
+|-
+| Cyclops || 82 || 110 || 24
+|-
+| Hellhound || 90 || 80 || 25
+|-
+| Demon || 98 || 80 || 25
+|-
+| Ork || 105 || 105 || 31
+|-
+| Dark beast || 120 || 140 || 36
+|-
+| Knight || 126 || 143 || 42
+|-
+| Dragon || 135 || 155 || 60
+|}
+
+== Drops worth having ==
+Every revenant rolls its own table, then two extra rolls of its own: brawling gloves (one of 13 kinds) and each of 17 PvP items (Vesta's, Statius's, Zuriel's and Morrigan's equipment), each at the rate for its combat level below.
+
+{| class="wikitable"
+! Revenant !! Brawling gloves !! Each PvP item !! Any PvP item
+|-
+| Imp (7) || 1 in 1,548 || 1 in 29,722 || 1 in 1,748
+|-
+| Goblin (15) || 1 in 1,256 || 1 in 24,112 || 1 in 1,418
+|-
+| Icefiend (45) || 1 in 835 || 1 in 16,026 || 1 in 943
+|-
+| Hobgoblin (60) || 1 in 724 || 1 in 13,909 || 1 in 818
+|-
+| Werewolf (75) || 1 in 639 || 1 in 12,266 || 1 in 722
+|-
+| Hellhound (90) || 1 in 569 || 1 in 10,925 || 1 in 643
+|-
+| Ork (105) || 1 in 510 || 1 in 9,790 || 1 in 576
+|-
+| Dark beast (120) || 1 in 459 || 1 in 8,807 || 1 in 518
+|-
+| Knight (126) || 1 in 440 || 1 in 8,448 || 1 in 497
+|-
+| Dragon (135) || 1 in 413 || 1 in 7,940 || 1 in 467
+|}
+
+From a revenant dragon's own table: [[Dragon dagger]] and [[Amulet of glory]] 1 in 240 each; rune armour and weapons 1 in 24 to 1 in 48 each.
+
+== Strategy ==
+Pick kinds within your level range and hit hard before they start eating. Keep Protect from Magic up when you plan to leave by teleport: a teleblock stops every teleport, including levers. The bigger kinds (dark beast, knight, dragon) have the best extra-loot odds per kill.
+
+[[Category:Academy pages]] [[Category:Bosses]]

@@ -1,0 +1,213 @@
+{{Academy note|This world adds February 2010's [[Strykewyrms]] and November 2011's [[Polypore Dungeon]] creatures (with 60 [[Magic]]) to the list below.}}
+<!-- Please leave the grammer in PRESENT tense. He is still alive to those who have not completed While Guthix Sleeps. Thank you. -->
+{{Infobox non-player character 
+|name           = Duradel
+|image          = [[Image:Duradel.png|Duradel]]
+|race           = Human
+|members        = Yes
+|quest          = [[Shilo Village (quest)|Shilo Village]] - for access in Shilo Village. [[While Guthix Sleeps]].
+|location       = [[Shilo Village (city)|Shilo Village]]
+|shop           = Yes - [[Slayer]] items
+|skillrequired  = 50 [[Slayer]] and level 100 combat
+|questrequired  = Yes - [[Shilo Village]]
+|examine        = He looks dangerous!
+|features       = Top slayer master, Slayer Skill Cape seller. Killed by [[Lucien]] in While Guthix Sleeps.
+}}
+
+'''Duradel''' is the highest level [[Slayer master]], for players who have not completed the quest [[While Guthix Sleeps]].  Players must have at least level 50 in the [[Slayer]] skill and 100 combat before they may receive Slayer assignments from him.  Duradel is found upstairs from the fishing shop in [[Shilo Village]]. To have him assign you a task, players have to have completed the [[Shilo Village (quest)|Shilo Village]] quest. During the cutscene of the battle between the heroes and Lucien in While Guthix Sleeps, it is revealed that Duradel has a combat level of 197.
+
+Once the player has completed the quest [[Smoking Kills]], they are rewarded with 15 [[Slayer reward point]]s for completing a task assigned by Duradel, assuming that they haven't switched tasks with [[Turael]]/[[Spria]]. This makes Duradel the most rewarding in terms of reward points. He also gives 75 points for every 10th task, and 225 points for every 50th task completed.
+
+== In [[While Guthix Sleeps]] ==
+
+He has a small role in the While Guthix Sleeps quest, belonging to a collection of eight warriors that attempted to save the player from the fortress of [[Lucien]].  He is one of the six soldiers that perished in the ensuing battle. After the battle [[Lapalok]] replaces him as the highest-level Slayer master.
+
+Upon questioning him in the [[White Knight's Castle]] as he prepares for his fight, he reveals he was being kept in Shilo Village by an unknown higher authority, and required special permission from them (he seemed to communicate telepathically with them) to leave for his part in the quest. Apparently, he took several shortcuts and 'trod on very important toes', as he puts it, to become the greatest Slayer master. Unfortunately, he will not reveal any more information to the player, and states that he will take this secret to the grave to avoid tempting others. He does just that.
+
+Also after this quest, a statue of Duradel is fittingly placed next to a statue of [[Turael]] at the entrance to the [[Slayer Tower]] near [[Canifis]], and another statue  can be found around the lake in [[Falador Park]] along with the other 5 heroes.
+
+== Assignments ==
+
+Once a player has earned the right to use Duradel as a Slayer master, he may have assigned any of the following [[monster]]s:
+
+{| class="wikitable"
+|-
+! Monster name
+! Possible amount per task
+! Combat level
+! Slayer exp
+|-
+|[[Aberrant spectres]]
+|<center>130-200</center>
+|<center>96</center>
+|<center>90</center>
+|-
+|[[Abyssal demon]]
+|<center>130-200</center>
+|<center>124</center>
+|<center>150</center>
+|-
+|[[Black demon]]
+|<center>130-200</center>
+|<center>172</center>
+|<center>157</center>
+|-
+|[[Black dragon]] 
+|<center>40-80</center>
+|<center>227</center>
+|<center>199.4</center>
+|-
+|[[Bloodveld]]
+|<center>130-200</center>
+|<center>76, 81</center>
+|<center>120, 134</center>
+|-
+|[[Dagannoth]] 
+|<center>130-200</center>
+|<center>74, 88, 90, 92, 303</center>
+|<center>71, 86, 97, 120, 331</center>
+|-
+|[[Dark beast]]
+|<center>130-200</center>
+|<center>182</center>
+|<center>220 </center>
+|-
+|[[Strykewyrms|Desert strykewyrm]]
+|<center>90-140</center>
+|<center>130</center>
+|<center>120</center>
+|-
+|[[Strykewyrms|Ice strykewyrm]]
+|<center>90-140</center>
+|<center>210</center>
+|<center>300</center>
+|-
+|[[Strykewyrms|Jungle strykewyrm]]
+|<center>90-140</center>
+|<center>110</center>
+|<center>110</center>
+|-
+|[[Dust devil]]
+|<center>130-200</center>
+|<center>93</center>
+|<center>105 </center>
+|-
+|[[Fire giant]]
+|<center>130-200</center>
+|<center>86</center>
+|<center>111 </center>
+|-
+|[[Ganodermic beast|Ganodermic creatures]] (runts and beasts)
+|<center>70-263</center>
+|<center>140, 280</center>
+|<center>125, 263</center>
+|-
+|[[Grifolapine]]
+|<center>70-78</center>
+|<center>200</center>
+|<center>205</center>
+|-
+|[[Grifolaroo]]
+|<center>65-75</center>
+|<center>180</center>
+|<center>184.5</center>
+|-
+|[[Gargoyle]]
+|<center>130-200</center>
+|<center>111</center>
+|<center>105 </center>
+|-
+|[[Gorak]]
+|<center>40-80</center>
+|<center>145, 149</center>
+|<center>112 </center>
+|-
+|[[Greater demon]]
+|<center>130-200</center>
+|<center>92</center>
+|<center> 87 </center>
+|-
+|[[Hellhound]]
+|<center>130-200</center>
+|<center>122, 127</center>
+|<center>116</center>
+|-
+|[[Iron dragon]]
+|<center>40-80</center>
+|<center>189</center>
+|<center>173.2</center>
+|-
+|[[Kalphite]]
+|<center>130-200</center>
+|<center>28, 85, 141, 333</center>
+|<center>40, 90, 170, {{#expr: 267.8*2 }} </center>
+|-
+|[[Mithril Dragon]]
+|<center>4-8</center>
+|<center>304</center>
+|<center>273</center>
+|-
+|[[Nechryael]]
+|<center>130-200</center>
+|<center>115</center>
+|<center>105</center>
+|-
+|[[Scabarites]]  
+|<center>40-80</center>
+|<center></center>
+|<center></center>
+|-
+|[[Skeletal Wyvern]]
+|<center>40-80</center>
+|<center>140</center>
+|<center>210</center>
+|-
+|[[Spiritual Mage]]
+|<center>130-200</center>
+|<center>120, 122</center>
+|<center>85</center>
+|-
+|[[Steel dragon]] 
+|<center>40-80</center>
+|<center>246</center>
+|<center>220.4 </center>
+|-
+|[[Suqah]]  
+|<center>40-80</center>
+|<center>111</center>
+|<center>106 </center>
+|-
+|[[Warped terrorbird]]
+|<center>130-200</center>
+|<center>81, 143</center>
+|<center>154 </center>
+|-
+|[[Waterfiend]] 
+|<center>130-200</center>
+|<center>115</center>
+|<center>128 </center>
+|}
+
+== Cape of Achievement ==
+
+Duradel sells the [[Slayer cape]] to any player with level 99 Slayer for 99,000 coins. After his demise in While Guthix Sleeps, he is replaced by Lapalok, who will still sell a player with 99 Slayer the Slayer cape.
+
+== Trivia ==
+
+There is a glitch, if assigned a task, and asked "Got any tips for me?" Instead of Duradel, the game shows slayer_master_5_multi. This glitch cannot be seen if using an [[Enchanted gem]] or a [[Slayer ring]]. [[NPC Contact]] will not work either. It can only be seen if talking personally to Duradel.
+
+
+
+[[Image:Duradel_glitch.png‎]]
+
+
+
+{{Slayer Master}}
+
+
+[[Category:Non-player characters]]
+[[Category:Slayer]]
+[[Category:Karamja]]
+[[Category:NPC Contact characters]]
+[[Category:Deceased Characters]]
+[[Category:Protagonists]]

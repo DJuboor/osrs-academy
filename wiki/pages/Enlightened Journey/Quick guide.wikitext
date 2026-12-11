@@ -1,0 +1,840 @@
+{{Academy note|A step guide for this world, written from its quest code (Auguste's experiments, the balloon materials, the willow basket and the maiden flight's control puzzle).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/enlightened-journey",
+  "name": "Enlightened Journey",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's EnlightenedJourney, AugusteDialogue, EnlightenedJourneyListeners and the balloon package (ported from upstream merge request 2388 and checked line by line against the OSRS wiki transcript); ids and tiles from this world's cache and map.",
+  "requirements": {
+    "questPoints": 20,
+    "notes": "20 quest points, 36 Crafting, 30 Farming, 20 Firemaking. No combat.",
+    "quests": [],
+    "items": [
+      {
+        "item": "Papyrus",
+        "id": 970,
+        "count": 5
+      },
+      {
+        "item": "Ball of wool",
+        "id": 1759
+      },
+      {
+        "item": "Potatoes(10)",
+        "id": 5438,
+        "count": 2
+      },
+      {
+        "item": "Candle",
+        "id": 36
+      },
+      {
+        "item": "Yellow dye",
+        "id": 1765
+      },
+      {
+        "item": "Red dye",
+        "id": 1763
+      },
+      {
+        "item": "Silk",
+        "id": 950,
+        "count": 10
+      },
+      {
+        "item": "Bowl",
+        "id": 1923
+      },
+      {
+        "item": "Empty sack",
+        "id": 5418,
+        "count": 8
+      },
+      {
+        "item": "Bucket of sand",
+        "id": 1783,
+        "count": 8
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 10
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Secateurs",
+        "id": 5329
+      },
+      {
+        "item": "Rake",
+        "id": 5341
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "On Entrana (no weapons or armour on the boat from Port Sarim), talk to Auguste by the balloon platform north of the monastery and agree to be his assistant. He shows you the balloon diagram; close it and talk again: show him the ashes rising from a fire.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Umm, yes. What's your point?"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "explain",
+      "text": "Talk to Auguste again to hear the plan and the first list of materials.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      },
+      "dialogue": [
+        "Umm, yes. What's your point?"
+      ]
+    },
+    {
+      "id": "materials",
+      "text": "Bring Auguste three sheets of papyrus, a ball of wool, a full sack of potatoes and an unlit candle, then talk to him.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Papyrus",
+          "id": 970,
+          "count": 3
+        },
+        {
+          "item": "Ball of wool",
+          "id": 1759
+        },
+        {
+          "item": "Potatoes(10)",
+          "id": 5438
+        },
+        {
+          "item": "Candle",
+          "id": 36
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "origami-structure",
+      "text": "Use a papyrus on the ball of wool to make a balloon structure.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Origami balloon",
+                  "id": 9934
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Balloon structure",
+                  "id": 9933
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Papyrus",
+        "on": "Ball of wool"
+      },
+      "items": [
+        {
+          "item": "Papyrus",
+          "id": 970
+        },
+        {
+          "item": "Ball of wool",
+          "id": 1759
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Balloon structure",
+            "id": 9933
+          }
+        ]
+      }
+    },
+    {
+      "id": "origami-candle",
+      "text": "Use the unlit candle on the balloon structure: an origami balloon (35 Crafting xp).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Balloon structure",
+            "id": 9933
+          }
+        ]
+      },
+      "action": {
+        "use": "Candle",
+        "on": "Balloon structure"
+      },
+      "items": [
+        {
+          "item": "Candle",
+          "id": 36
+        },
+        {
+          "item": "Balloon structure",
+          "id": 9933
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Origami balloon",
+            "id": 9934
+          }
+        ]
+      }
+    },
+    {
+      "id": "origami",
+      "text": "Give the plain origami balloon to Auguste (a dyed one is refused): the first experiment plays.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Origami balloon",
+          "id": 9934
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "second",
+      "text": "Give Auguste the other two sheets of papyrus and the sack of potatoes for the second experiment (a flash mob appears).",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I have them here."
+      ],
+      "items": [
+        {
+          "item": "Papyrus",
+          "id": 970,
+          "count": 2
+        },
+        {
+          "item": "Potatoes(10)",
+          "id": 5438
+        }
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "sapling",
+      "text": "Talk to Auguste after the experiments: he lists the balloon's materials and gives you Auguste's sapling and a basket of apples.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Plant Auguste's sapling in the tree patch in Falador park (Heskel looks after it): rake it clear of weeds first.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Auguste's sapling",
+            "id": 9932
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Rake the tree patch clear of weeds.",
+          "target": {
+            "name": "Tree patch",
+            "x": 3004,
+            "y": 3373,
+            "z": 0
+          },
+          "action": {
+            "option": "Rake"
+          },
+          "done": {
+            "varbit": {
+              "701": [
+                3,
+                255
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Tree patch",
+        "x": 3004,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "use": "Auguste's sapling"
+      },
+      "items": [
+        {
+          "item": "Auguste's sapling",
+          "id": 9932
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "lacks": [
+          {
+            "item": "Auguste's sapling",
+            "id": 9932
+          }
+        ]
+      }
+    },
+    {
+      "id": "protect",
+      "text": "Pay Heskel the basket of apples to look after the sapling: unprotected, it can sicken and die before it grows.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "enlightenedjourney_sapling_planted": true
+        },
+        "has": [
+          {
+            "item": "Apples(5)",
+            "id": 5386
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/heskel",
+        "name": "Heskel",
+        "x": 3007,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "option": "Pay"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Apples(5)",
+          "id": 5386
+        }
+      ],
+      "expect": {
+        "lacks": [
+          {
+            "item": "Apples(5)",
+            "id": 5386
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandbags",
+      "text": "Fill the eight empty sacks with sand: use a sack on a bucket of sand for each.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "enlightenedjourney_sandbags_delivered": false
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Sandbag",
+              "id": 9943,
+              "count": 8
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Empty sack",
+        "on": "Bucket of sand"
+      },
+      "items": [
+        {
+          "item": "Empty sack",
+          "id": 5418,
+          "count": 8
+        },
+        {
+          "item": "Bucket of sand",
+          "id": 1783,
+          "count": 8
+        }
+      ],
+      "repeat": 10,
+      "expect": {
+        "has": [
+          {
+            "item": "Sandbag",
+            "id": 9943,
+            "count": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-sandbags",
+      "text": "Hand Auguste the eight sandbags. With his sapling planted and everything in, the quest moves on.",
+      "when": {
+        "stage": 50,
+        "any": [
+          {
+            "attribute": {
+              "enlightenedjourney_sandbags_delivered": false
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I want to give you some items.",
+        "Sandbags."
+      ],
+      "items": [
+        {
+          "item": "Sandbag",
+          "id": 9943,
+          "count": 8
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "stage": 60
+          },
+          {
+            "attribute": {
+              "enlightenedjourney_sandbags_delivered": true
+            }
+          }
+        ]
+      },
+      "note": "A lost sapling costs 30,000 coins from Auguste until one is planted. Noted items are refused."
+    },
+    {
+      "id": "give-dyes",
+      "text": "Hand Auguste the yellow and red dyes. With his sapling planted and everything in, the quest moves on.",
+      "when": {
+        "stage": 50,
+        "any": [
+          {
+            "attribute": {
+              "enlightenedjourney_yellow_dye_delivered": false
+            }
+          },
+          {
+            "attribute": {
+              "enlightenedjourney_red_dye_delivered": false
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I want to give you some items.",
+        "Dye."
+      ],
+      "items": [
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Red dye",
+          "id": 1763
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "stage": 60
+          },
+          {
+            "attribute": {
+              "enlightenedjourney_yellow_dye_delivered": true,
+              "enlightenedjourney_red_dye_delivered": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-silk",
+      "text": "Hand Auguste ten pieces of silk. With his sapling planted and everything in, the quest moves on.",
+      "when": {
+        "stage": 50,
+        "any": [
+          {
+            "attribute": {
+              "enlightenedjourney_silk_delivered": false
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I want to give you some items.",
+        "Silk."
+      ],
+      "items": [
+        {
+          "item": "Silk",
+          "id": 950,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "stage": 60
+          },
+          {
+            "attribute": {
+              "enlightenedjourney_silk_delivered": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-bowl",
+      "text": "Hand Auguste a clay bowl. With his sapling planted and everything in, the quest moves on.",
+      "when": {
+        "stage": 50,
+        "any": [
+          {
+            "attribute": {
+              "enlightenedjourney_bowl_delivered": false
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I want to give you some items.",
+        "Bowl."
+      ],
+      "items": [
+        {
+          "item": "Bowl",
+          "id": 1923
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "stage": 60
+          },
+          {
+            "attribute": {
+              "enlightenedjourney_bowl_delivered": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "branches",
+      "text": "Once the willow has grown in the Falador park tree patch, cut twelve willow branches from it with secateurs (a branch grows back every few minutes).",
+      "when": {
+        "stage": 60,
+        "not": {
+          "has": [
+            {
+              "item": "Willow branch",
+              "id": 5933,
+              "count": 12
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Willow Tree",
+        "x": 3004,
+        "y": 3373,
+        "z": 0
+      },
+      "action": {
+        "use": "Secateurs"
+      },
+      "items": [
+        {
+          "item": "Secateurs",
+          "id": 5329
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Willow branch",
+            "id": 5933,
+            "count": 12
+          }
+        ]
+      },
+      "repeat": 90
+    },
+    {
+      "id": "basket",
+      "text": "Use the twelve willow branches on the basket frame on the balloon platform; Auguste builds the balloon.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/basket",
+        "name": "Basket",
+        "x": 2806,
+        "y": 3355,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Willow branch"
+      },
+      "items": [
+        {
+          "item": "Willow branch",
+          "id": 5933,
+          "count": 12
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "flight",
+      "text": "With ten normal logs, a tinderbox, no pet out and no more than 40 kg carried, talk to Auguste and take off. Fly the balloon to the target in Taverley: each control moves one column east (sandbag up two, log up one, relax level, rope down one, red rope down two). A collision over Entrana lands you back there; past the island it crashes (the sea: use the plank; woodland: leave by the dirt) and you start again with new logs.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2808,
+        "y": 3355,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay."
+      ],
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 10
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "puzzle": "balloon-flight",
+      "note": "quest_helper lists the next control to press as clicks (interface 471) from the route's known answer.",
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "finish",
+      "text": "In Taverley, talk to Auguste beside the balloon to finish the quest: a bomber jacket and cap, and the balloon network.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "npc": "npc/auguste",
+        "name": "Auguste",
+        "x": 2938,
+        "y": 3421,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "explain",
+    "materials",
+    "origami-structure",
+    "origami-candle",
+    "origami",
+    "second",
+    "sapling",
+    "sandbags",
+    "plant",
+    "protect",
+    "give-sandbags",
+    "give-dyes",
+    "give-silk",
+    "give-bowl",
+    "branches",
+    "basket",
+    "flight",
+    "finish"
+  ],
+  "differences": "Dialogue is the OSRS wiki transcript's, verbatim. Post-quest, each new route is opened from Entrana by flying it (10 oak, willow or yew logs or 3 magic logs, with the Firemaking level of the route) for 2,000 Firemaking xp; after that a trip costs one log of the route's kind. OSRS's log storage crates are not in this world (they came after 2009)."
+}
+</questhelper>
+
+[[Category:Quick guides]]

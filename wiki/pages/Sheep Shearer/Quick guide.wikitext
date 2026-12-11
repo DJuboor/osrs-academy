@@ -1,0 +1,530 @@
+{{Academy note|A step guide for this world, written from its quest code (Fred the Farmer's dialogue, shearing and the spinning wheel) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/sheep-shearer",
+  "name": "Sheep Shearer",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper: shears from Fred's table, starter pack banked at Lumbridge Castle, 20 wool sheared (the penguin 'sheep' was clipped twice and Fred's \"I'm back!\" greeting followed), spun at the castle wheel, handed in. travel_to to the wheel's own tile lands behind its room's wall, hence the exact-tile leg; that leg and the spin-and-deliver end were walked again with a second account given the shears and 20 wool by the dev fixture.",
+  "source": "2009scape's FredTheFarmerDialogue, SSFredTheFarmerDialogue and SheepShearer (stages 0, 10, 90, 100; balls handed in kept in the sheep-shearer:num-balls-of-wool-delivered attribute), SheepBehavior (shearing) and SpinningInterface (interface 459); places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 4.0 minutes with no deaths (run 20261107-082441-copilot-qfz3x2wx-rs09dev-quest-sheep-shearer).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Ball of wool",
+        "id": 1759,
+        "count": 20,
+        "alt": [
+          {
+            "item": "Wool",
+            "id": 1737
+          }
+        ]
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Shears",
+        "id": 1735,
+        "consumed": false,
+        "note": "on the table in Fred's house, or from the Lumbridge general store"
+      }
+    ],
+    "notes": "No levels or quests. The shears and 20 wool need 21 free inventory slots; a fresh account's starter pack leaves 9 once the shears are in, so bank it first."
+  },
+  "order": [
+    "start",
+    "shears",
+    "bank",
+    "shear",
+    "spin",
+    "deliver",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Fred the Farmer at his farm north-west of Lumbridge and ask for a quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/fred-the-farmer",
+        "name": "Fred the Farmer",
+        "x": 3189,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a quest.",
+        "Yes okay. I can do that.",
+        "Of course!",
+        "I'm something of an expert actually!"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Fred the Farmer again to be paid.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "npc": "npc/fred-the-farmer",
+        "name": "Fred the Farmer",
+        "x": 3189,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Give Fred the 20 balls of wool: talking to him hands over every ball you carry.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Ball of wool",
+            "id": 1759,
+            "count": 20
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/fred-the-farmer",
+        "name": "Fred the Farmer",
+        "x": 3189,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ball of wool",
+          "id": 1759,
+          "count": 20
+        }
+      ],
+      "dialogue": [
+        "I'm back!"
+      ],
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3205,
+                3230,
+                3232,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down Lumbridge Castle's south staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "spin",
+      "text": "Spin the wool into balls of wool at the spinning wheel on the first floor of Lumbridge Castle.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Wool",
+            "id": 1737,
+            "count": 20,
+            "alt": [
+              {
+                "item": "Ball of wool",
+                "id": 1759
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/spinning-wheel",
+        "name": "Spinning wheel",
+        "x": 3209,
+        "y": 3212,
+        "z": 1
+      },
+      "action": {
+        "option": "Spin"
+      },
+      "items": [
+        {
+          "item": "Wool",
+          "id": 1737
+        }
+      ],
+      "note": "Spin opens a menu: choose Ball of wool, Make All (interface 459, component 19, option 2).",
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3205,
+                3230,
+                3232,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb up Lumbridge Castle's south staircase to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3205,
+              3230,
+              3232,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the castle's south staircase to the first floor and enter the spinning wheel's room by its west door. Travel to the tile exactly (3209,3213,1): the tile south of the wheel is behind a wall.",
+          "target": {
+            "name": "Spinning wheel room",
+            "x": 3209,
+            "y": 3213,
+            "z": 1
+          },
+          "done": {
+            "area": [
+              3208,
+              3213,
+              3212,
+              3216,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ball of wool",
+            "id": 1759,
+            "count": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "shears",
+      "text": "Take the shears from the table in Fred's house.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Shears",
+            "id": 1735
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/shears",
+        "name": "Shears",
+        "x": 3192,
+        "y": 3272,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "The Lumbridge general store sells them too.",
+      "expect": {
+        "has": [
+          {
+            "item": "Shears",
+            "id": 1735
+          }
+        ]
+      }
+    },
+    {
+      "id": "bank",
+      "optional": true,
+      "text": "Make room first: the shears and 20 wool need 21 free inventory slots. Bank everything but the shears at Lumbridge Castle's bank on the top floor.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Shears",
+            "id": 1735
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Wool",
+            "id": 1737
+          },
+          {
+            "item": "Ball of wool",
+            "id": 1759
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bank-booth",
+        "name": "Bank booth",
+        "x": 3208,
+        "y": 3221,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Skip this if 21 slots are already free.",
+      "route": [
+        {
+          "text": "Climb up Lumbridge Castle's south staircase to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3205,
+              3230,
+              3232,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3200,
+              3205,
+              3230,
+              3232,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shear",
+      "text": "Shear the sheep in Fred's field, east of his house, until you have 20 wool (counting balls already spun).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Shears",
+            "id": 1735
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sheep",
+        "name": "Sheep",
+        "x": 3201,
+        "y": 3265,
+        "z": 0
+      },
+      "action": {
+        "option": "Shear"
+      },
+      "items": [
+        {
+          "item": "Shears",
+          "id": 1735
+        }
+      ],
+      "note": "A sheep sometimes gets away: shear another. One \"Sheep\" in the field is not quite a sheep and always escapes (Fred then greets you differently; answer \"I'm back!\"). Each shear needs a free inventory slot.",
+      "route": [
+        {
+          "text": "Climb down the staircase from the top floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                3205,
+                3230,
+                3232,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down Lumbridge Castle's south staircase to the ground floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3204,
+            "y": 3207,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3200,
+                    3205,
+                    3230,
+                    3232,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Wool",
+            "id": 1737,
+            "count": 20,
+            "alt": [
+              {
+                "item": "Ball of wool",
+                "id": 1759
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "differences": "Fred takes balls of wool in any number and remembers how many he has; this guide counts only what you carry, so if you handed some in already, talk to him with what you have: he says how many more he needs."
+}
+</questhelper>
+
+[[Category:Quick guides]]

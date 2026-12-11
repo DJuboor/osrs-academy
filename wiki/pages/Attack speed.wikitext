@@ -1,0 +1,37 @@
+{{Academy note|How often each weapon attacks in this world, in game ticks, from the engine and the item data. A tick is {{World|seconds|1}} s on this world; RuneScape in 2009 used 0.6 s.}}
+'''Attack speed''' is the number of game ticks between one attack and the next. Lower is faster. A weapon's speed matters as much as its maximum hit: a 4-tick weapon that hits 20 does more damage over time than a 6-tick weapon that hits 25.
+
+== How the delay is worked out ==
+* The weapon you wield sets the speed. With no weapon you punch every 4 ticks.
+* '''Rapid''' style (bows, crossbows, thrown weapons) takes 1 tick off.
+* '''Magic:''' every combat spell a player casts, by hand or by autocast, takes 5 ticks, whatever staff you hold.
+* '''Eating''' a piece of food pushes your next attack back by 3 ticks. Drinking a potion does not.
+* The Ancient Magicks spell Miasmic slows a victim's melee and ranged attacks by half again (x1.5).
+* '''Monsters''' use their own listed speed; a monster with none attacks every 5 ticks.
+
+== Weapon speeds ==
+{| class="wikitable"
+! Ticks !! Seconds here !! Weapons
+|-
+| 3 || {{World|seconds|3}} || darts, throwing knives (2 with Rapid)
+|-
+| 4 || {{World|seconds|4}} || daggers, swords, scimitars, claws, the [[Abyssal whip]], the [[Saradomin sword]], the [[Zamorakian spear]], shortbows including the [[Magic shortbow]], unarmed
+|-
+| 5 || {{World|seconds|5}} || longswords, maces, spears, hastas, flails, thrownaxes, most staves, the [[Seercull]], the [[Dorgeshuun crossbow]], the crystal bow; all player spells
+|-
+| 6 || {{World|seconds|6}} || battleaxes, warhammers, godswords, longbows, most crossbows, javelins
+|-
+| 7 || {{World|seconds|7}} || two-handed swords, halberds, the [[Granite maul]], [[Tzhaar-ket-om]]
+|-
+| 9 || {{World|seconds|9}} || the [[Dark bow]]
+|}
+
+Each item page also shows its own attack speed in the "In this world" box. Exceptions to the families above: the god staves, the [[Ancient staff]], the [[Dramen staff]] and the Slayer's staff are 4 ticks; [[Ahrim's staff]] and Zuriel's staff are 6; the Hunters' crossbow and [[Karil's crossbow]] are 4.
+
+== Why it matters ==
+* '''Damage over time''' is roughly (hit chance x max hit / 2) divided by the attack delay. Compare weapons that way, not by max hit alone.
+* '''Rapid''' turns a 4-tick shortbow into a 3-tick one: 33% more shots for the same experience per shot.
+* '''Eating costs attacks.''' Every bite costs 3 ticks of attacking, so eating one big food is better than two small ones in a fight.
+* '''Hit delay.''' Arrows and spells take time to fly: a ranged hit lands 1 tick plus about a third of a tick per tile after the shot, a spell 2 ticks plus half a tick per tile. Melee lands at once.
+
+[[Category:Academy pages]] [[Category:Combat]]

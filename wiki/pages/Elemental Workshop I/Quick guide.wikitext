@@ -1,0 +1,890 @@
+{{Academy note|A step guide for this world, written from its quest code (the battered book, the Seers' Village smithy's odd looking wall, and the workshop's water controls, wheel, bellows, furnace, elemental rocks and workbench) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/elemental-workshop-i",
+  "name": "Elemental Workshop I",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper, the guide corrected on the way: the bookcase, the book (paged with the interface button), the knife, the odd looking wall and staircase, the water controls (the right one must go first, which the walk found), the water wheel lever, the leather crate, the bellows and their lever, the stone bowl, lava trough and furnace, an elemental rock and its earth elemental, the smelting and the workbench. The dev fixture gave Mining, Smithing and Crafting 20, combat 40, a rune scimitar, a knife, hammer, thread, 4 coal, a pickaxe and lobsters, and later a needle (the needle crate was not found) together with the items already held.",
+  "source": "2009scape's ElementalWorkshopQuest, BatteredBookHandler, EWListeners (bookcase, book and knife, odd-looking wall, staircase, water controls, levers, bellows, crates, stone bowl, lava trough, furnace, workbench), EWUtils (the varbits 2058-2063) and ElementalRockNPC (stages 0, 1, 3, 5, 7, 100); places from the knowledge store and the dev world",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 18.3 minutes with no deaths (run 20261107-091551-copilot-qfz6adk5-rs09dev-quest-elemental-workshop-i).",
+  "requirements": {
+    "skills": {
+      "Mining": 20,
+      "Smithing": 20,
+      "Crafting": 20
+    },
+    "recommended": [
+      {
+        "item": "Needle",
+        "id": 1733
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Thread",
+        "id": 1734
+      },
+      {
+        "item": "Coal",
+        "id": 453,
+        "count": 4
+      }
+    ],
+    "notes": "Mining the elemental rock wakes it into an earth elemental that fights you; other earth elementals in that room attack. Leather is in a workshop crate; bring a needle.",
+    "items": [
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "or any pickaxe"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "book",
+      "text": "Search the bookcase in the house at the east of Seers' Village (by 2716,3481; enter by its door at 2713,3483) for a battered book.",
+      "when": {
+        "stage": 0,
+        "lacks": [
+          {
+            "item": "Battered book",
+            "id": 2886
+          },
+          {
+            "item": "Slashed book",
+            "id": 9715
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 2716,
+        "y": 3481,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the battered book to its last page: that starts the quest.",
+      "when": {
+        "stage": 0
+      },
+      "action": {
+        "option": "Read",
+        "item": "Battered book"
+      },
+      "items": [
+        {
+          "item": "Battered book",
+          "id": 2886
+        }
+      ],
+      "note": "The book opens on interface 49; turn the page with its next-page button (component 53) until the last page.",
+      "expect": {
+        "not": {
+          "stage": 0
+        }
+      }
+    },
+    {
+      "id": "slash",
+      "text": "Use a knife on the battered book: a key falls out of its spine.",
+      "when": {
+        "stage": 1
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Battered book"
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Battered book",
+          "id": 2886
+        }
+      ],
+      "expect": {
+        "stage": [
+          3,
+          100
+        ]
+      }
+    },
+    {
+      "id": "key-again",
+      "kind": "recovery",
+      "text": "You have lost the battered key: the bookcase gives you another.",
+      "when": {
+        "stage": [
+          3,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Battered key",
+            "id": 2887
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 2716,
+        "y": 3481,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "wall",
+      "text": "With the battered key, open the odd looking wall in the Seers' Village smithy.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ]
+      },
+      "target": {
+        "loc": "loc/odd-looking-wall",
+        "name": "Odd looking wall",
+        "x": 2709,
+        "y": 3495,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Battered key",
+          "id": 2887
+        }
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "down",
+      "text": "Climb down the staircase behind the odd looking wall into the elemental workshop.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ]
+      },
+      "target": {
+        "loc": "loc/staircase",
+        "name": "Staircase",
+        "x": 2710,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "right-water",
+      "text": "Turn the right water controls in the workshop's north room first: they only open while the left ones are shut.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2060": 0,
+          "2059": 0,
+          "2058": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Water controls",
+        "x": 2726,
+        "y": 9908,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn"
+      }
+    },
+    {
+      "id": "left-water",
+      "text": "Now turn the left water controls in the north room.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2060": 0,
+          "2058": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Water controls",
+        "x": 2713,
+        "y": 9908,
+        "z": 0
+      },
+      "action": {
+        "option": "Turn"
+      }
+    },
+    {
+      "id": "wheel",
+      "text": "Pull the lever in the north room: with both water controls open the water wheel starts; otherwise the lever just closes both controls again, so turn the right one, then the left one, and pull again.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2060": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2722,
+        "y": 9906,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "attribute": {
+          "ew1:bellows_fixed": false
+        }
+      }
+    },
+    {
+      "id": "needle",
+      "text": "Search the crate at 2717,9894 in the workshop for leather. The needle's crate could not be found in this world: bring a needle.",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "ew1:bellows_fixed": false
+        },
+        "lacks": [
+          {
+            "item": "Leather",
+            "id": 1741
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2717,
+        "y": 9894,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Needle",
+          "id": 1733
+        }
+      ]
+    },
+    {
+      "id": "bellows",
+      "text": "Fix the bellows in the east room with the needle, thread and leather (Crafting 20).",
+      "when": {
+        "stage": 7,
+        "attribute": {
+          "ew1:bellows_fixed": false
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/bellows",
+        "name": "Bellows",
+        "x": 2734,
+        "y": 9882,
+        "z": 0
+      },
+      "action": {
+        "option": "Fix"
+      },
+      "items": [
+        {
+          "item": "Needle",
+          "id": 1733
+        },
+        {
+          "item": "Thread",
+          "id": 1734
+        },
+        {
+          "item": "Leather",
+          "id": 1741
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2063": 0
+        }
+      }
+    },
+    {
+      "id": "bellows-lever",
+      "text": "Pull the lever by the bellows: they start pumping.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2063": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2734,
+        "y": 9887,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "A stone bowl",
+            "id": 2889
+          }
+        ],
+        "varbit": {
+          "2062": 0
+        }
+      }
+    },
+    {
+      "id": "lava",
+      "text": "Use the stone bowl on the lava trough in the south-west room, then the full bowl on the furnace: the furnace lights.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2062": 0
+        },
+        "has": [
+          {
+            "item": "A stone bowl",
+            "id": 2889
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Furnace",
+        "x": 2725,
+        "y": 9874,
+        "z": 0
+      },
+      "action": {
+        "use": "A stone bowl"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "A stone bowl",
+            "id": 2888
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Use the stone bowl on the lava trough in the south-west room.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2062": 0
+        },
+        "has": [
+          {
+            "item": "A stone bowl",
+            "id": 2888
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lava trough",
+        "x": 2706,
+        "y": 9877,
+        "z": 0
+      },
+      "action": {
+        "use": "A stone bowl"
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "Search the boxes in the workshop for a stone bowl.",
+      "when": {
+        "stage": 7,
+        "varbit": {
+          "2062": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/boxes",
+        "name": "Boxes",
+        "x": 2724,
+        "y": 9894,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ]
+      }
+    },
+    {
+      "id": "shield",
+      "text": "Use the elemental metal on the workbench, with the slashed book and a hammer: you make the elemental shield.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Workbench",
+        "x": 2722,
+        "y": 9887,
+        "z": 0
+      },
+      "action": {
+        "use": "Elemental metal"
+      },
+      "items": [
+        {
+          "item": "Slashed book",
+          "id": 9715
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ]
+      }
+    },
+    {
+      "id": "smelt",
+      "text": "Use the elemental ore on the lit furnace with 4 coal in your inventory (Smithing 20).",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Furnace",
+        "x": 2725,
+        "y": 9874,
+        "z": 0
+      },
+      "action": {
+        "use": "Elemental ore"
+      },
+      "items": [
+        {
+          "item": "Coal",
+          "id": 453,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ore",
+      "text": "Mine an elemental rock in the workshop's west room (Mining 20): it wakes up as an earth elemental. Kill it and take the elemental ore it leaves straight away.",
+      "when": {
+        "stage": 7
+      },
+      "route": [
+        {
+          "text": "Open the odd-looking wall in the Seers' Village smithy (by 2709,3495) and climb down the staircase behind it into the workshop.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 2710,
+            "y": 3497,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2690,
+              9860,
+              2760,
+              9920,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/elemental-rock",
+        "name": "Elemental rock",
+        "x": 2695,
+        "y": 9889,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "combat": "The rock becomes an earth elemental, and the room's other earth elementals attack too: the walking account (combat 40s) dropped from 40 to 27 hitpoints.",
+      "fight": {
+        "npc": "Earth elemental",
+        "id": 4910,
+        "appears": "mining the elemental rock wakes it as an earth elemental",
+        "ends": {
+          "has": [
+            {
+              "item": "Elemental ore",
+              "id": 2892
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "note": "or any pickaxe"
+        }
+      ]
+    }
+  ],
+  "order": [
+    "book",
+    "read",
+    "slash",
+    "wall",
+    "down",
+    "right-water",
+    "left-water",
+    "wheel",
+    "needle",
+    "bellows",
+    "bellows-lever",
+    "lava",
+    "fill",
+    "bowl",
+    "shield",
+    "smelt",
+    "ore"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

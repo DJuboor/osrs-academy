@@ -1,0 +1,174 @@
+# Agent configuration. ${VAR:-default} reads the environment; the stack passes them (deploy/docker/services.yml).
+worlds:
+  # the machine the worlds run on: a world's agent layer answers at http://<host>:<7790 + world id>/mcp
+  host: ${OSRS_WORLD_HOST:-localhost}
+  # a world's own address, when it is not on that machine or that port (a compose service, a second host)
+  urls:
+    express: ${OSRS_MCP_URL_EXPRESS:-}
+    dev: ${OSRS_MCP_URL_DEV:-}
+    beta: ${OSRS_MCP_URL_BETA:-}
+  # the world's wiki (wiki/), which questcheck reads the guides from
+  wiki_url: ${WIKI_URL:-http://localhost:7810}
+
+mcp:
+  # Which world: the justfile maps WORLD (dev | express) to OSRS_MCP_URL and the run directory is tagged with it.
+  #   dev      port 7797  2009scape world 7, 100 ms ticks, fixtures (iterate here; the default)
+  #   express  port 7796  2009scape world 6, 400 ms ticks (the human world)
+  #   beta     port 7799  2009scape world 9, 400 ms ticks: Beta, the manual-test world (no residents)
+  world: ${WORLD:-}
+  url: ${OSRS_MCP_URL:-http://localhost:7797/mcp}
+  timeout_s: 180
+  # Player-facing tools only: no map editing, packets, commands, server internals or harness fixtures (setup,
+  # state_*). The agent gets what a human player has, walkthroughs included (wiki, lookup, quest_helper, the Grand
+  # Exchange). A tool the world does not offer yet is skipped.
+  tools:
+    - observe
+    - wait_event
+    - walk_to
+    - travel_to
+    - run  # the run orb: on until switched or out of energy; walk_to and travel_to follow it
+    - interact
+    - inventory_option
+    - use_item
+    - player_option  # with combat_style, cast_spell, close_interface and places: requested from the world
+    - combat_style  # the wielded weapon's attack styles with their XP; select one by a word of its label or xp
+    - cast_spell
+    - dialogue_choose
+    - dialogue_continue
+    - close_interface
+    - input  # an "Enter amount" box (Death Plateau's dice, Recruitment Drive)
+    - familiar_special  # a familiar's special move, on a target (Wolf Whistle's Howl)
+    - press_button
+    - interface  # what an open screen shows (its text, items and buttons): press_button's ids come from it
+    - make  # a make menu's answer (smelting, cooking, fletching): observe's hint names it
+    - prayer
+    - special
+    - duel  # the Duel Arena's challenge, rules and stake screens
+    - bank
+    - bank_deposit
+    - bank_withdraw
+    - shop
+    - shop_buy
+    - shop_sell
+    - chat
+    - pm
+    - find
+    - places
+    - wiki
+    - lookup
+    - quests
+    - quest_helper
+    - solve_puzzle  # a puzzle the server knows the answer to (Monkey Madness's sliding panel), as Quest Helper's solver
+    - ge_offer
+    - ge_status
+    - ge_abort
+    - ge_collect
+    - ge_book
+    - ge_history
+    - duel_standings  # the Duel Arena's champions, each duel's best and your own rating and rank
+    - trade  # the trade screen with another player (alt_give drives both sides of an alt's delivery)
+    - price  # the GE's prices for an item (guide, what the bots pay and sell for, the best open offers)
+    - value  # what the inventory and bank are worth at guide prices
+    - examine
+    - report_bug  # a world that misbehaves is written down for its owner (B6): text, the character's state, the world's view
+  # the observation and tool results are cut to this many characters before the model sees them
+  result_max_chars: 6000
+
+llm:
+  # Any OpenAI-compatible endpoint; none is configured in the repo, and a run without one stops with the variable to
+  # set. The services' model (model.selfhost) serves Qwen4-35B-A3B NVFP4 with MTP speculative decoding as
+  # qwen4-35b-nvfp4 on the host's port 8001 (OSRS_LLM_URL=http://<that host>:8001/v1).
+  base_url: ${OSRS_LLM_URL:-}
+  api_key: ${OSRS_LLM_KEY:-none}
+  model: ${OSRS_LLM_MODEL:-}
+  thinking: ${OSRS_LLM_THINKING:-false}
+  # requests to the model at once, over every agent process on this machine; set it to what the endpoint serves in
+  # parallel (vLLM's --max-num-seqs): more only queue there, slowing every decision
+  max_concurrency: ${OSRS_LLM_MAX_CONCURRENCY:-8}
+  max_tokens: 1200
+  # with reasoning on, the thinking shares this budget; too small and the model never reaches a tool call
+  max_tokens_thinking: 6000
+  # the conversation is kept under this many characters by eliding the oldest tool results (about 40k tokens)
+  context_max_chars: 150000
+  temperature: 0.3
+  timeout_s: 300
+
+episode:
+  max_steps: 60
+  max_seconds: 1500
+  # the password of every account the agents make (episodes, residents without their own, alts): no default in the
+  # repo; a world registers an account at its first login and checks the password after that
+  player_password: ${OSRS_PLAYER_PASSWORD:-}
+  # the player whose in-game chat the agent treats as instructions (empty: nobody)
+  owner: ${OSRS_OWNER:-}
+  runs_dir: runs
+  # switches the dev trials compare (agent/trials.py): the loop breakers, and tools taken away by name
+  breakers: ${OSRS_BREAKERS:-true}
+  tools_drop: ${OSRS_TOOLS_DROP:-}
+
+copilot:
+  # a co-pilot session (`::mcp <task>` at a live client) runs as long as the owner lets it
+  max_steps: 2000
+  max_seconds: 21600
+
+skills:
+  # The save gate's near-duplicate threshold: Jaccard overlap of the words of name, description, tags and argument
+  # names. A draft at or above it against a kept skill is rejected with "improve <that one> instead".
+  duplicate_threshold: 0.3
+  # run_code's budget when the model gives none (seconds)
+  run_code_budget_s: 120
+
+curator:
+  # The library curator (`just skill curate [--apply]`, agent/skills/curate.py) and its metrics (`just skill stats`,
+  # a line per call in runs/library-stats.jsonl). The daemon that runs dev runs a pass there every every_h hours
+  # (0: never), a dry run (proposals only, in runs/<time>-curate-scratch/) until apply is true.
+  every_h: 24
+  # the actions a pass performs (true: all; false or []: none, a dry run): improves and retires; tunes
+  # wait until XP a minute is measured right (registry.RATE_MIN_S), merges until the owner says
+  apply: [improve, retire]
+  window_days: 7  # the metrics' window, and the window "in use" is measured over
+  reuse_min: 3  # uses in the window that make a skill reused (and in use); the save gate's own runs are not use
+  unused_days: 14  # retire a skill nobody used or called for this long
+  fail_k: 5  # failing: fewer than fail_rate of its last fail_k runs verified
+  fail_rate: 0.4
+  # merge: a cluster linked by the save gate's similarity (skills.duplicate_threshold), or by the same argument
+  # names plus a shared tag at this lower similarity
+  shape_similarity: 0.15
+  iterations: 2  # model answers per merge or improve
+  budget_s: 240  # seconds per verification run
+  # tune: can a skill that works work better? Healthy, in use, with this many measured runs; at most this often; a
+  # revision stays only if it earns this many times what the old source does, head-to-head
+  tune_days: 7
+  tune_min_runs: 3
+  tune_margin: 1.1
+
+resident:
+  # a character's own password, as name:password pairs separated by commas; a character without one (and every alt
+  # and episode account) uses episode.player_password. A password line in character.yaml wins over both.
+  passwords: ${OSRS_PASSWORDS:-}
+  # the fight tool's policy server: POST <url>/fight {world, player, key, target, policy, max_ticks} -> {result, kills,
+  # damage_dealt, damage_taken, ticks}; it steps the character with the env tools until the fight ends. Unset: no
+  # fight tool. fight_policy names the policy asked for when the model names none; empty, the server's own default
+  # (the PvM league's champion: the combat network once it holds that place).
+  fight_url: ${OSRS_FIGHT_URL:-}
+  fight_policy: ${OSRS_FIGHT_POLICY:-}
+  # Added to the player tools under mcp.tools: the resident acts directly with those (code-only residents made no
+  # progress), and run_code, skills and alts come on top as daemon tools.
+  tools: [observe, find, places, lookup, wiki, quests, quest_helper, ge_status, ge_book, ge_history, duel_standings, chat,
+    price, value, examine]
+  # `just resident-readiness <name>` / `just resident-promote <name>`: a dev character moves to prod when all hold,
+  # measured from its state on the worlds' host (journal, goals.json, its registry, trajectories)
+  promote:
+    # Dev proves that an agent works (it runs, acts through code, does not crash, stays in its token cap), not
+    # that it has grown: characters grow long-form on prod. Progress thresholds stay 0 unless an experiment needs them.
+    window_hours: 2         # crashes and tokens/hour are counted over the last this many hours
+    min_dev_hours: 1        # since its first session on dev
+    min_goals_done: 1       # goal-tree nodes done (one leaf proves the tree works end to end)
+    min_objectives_done: 0  # top-level objectives done
+    min_own_skills: 0       # verified skills in its own library, or promoted from it to the commons
+    max_crashes: 2          # restarts after a crash, in the window
+
+seed:
+  # the world's own scripted bots, read as references by the seed bank (agent/skills/seed.py) until the world serves
+  # them through a tool. Unset: the server tree of this monorepo (../../server/...)
+  bots_dir: ${OSRS_WORLD_BOTS:-}

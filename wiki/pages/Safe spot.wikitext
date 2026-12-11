@@ -1,0 +1,29 @@
+{{Academy note|Why safespotting works in this world and how to find a safe spot, from the engine's movement and combat-range code. Monsters walk straight at you and cannot melee diagonally, so the classic 2009 safe spots work here. Two monsters push back.}}
+A '''safe spot''' is a tile from which you can attack a monster while it cannot attack you. It lets a low-level ranger or mage kill monsters far above their level without taking damage, at the cost of a slower kill.
+
+== Why it works ==
+Three rules in this world's engine make safe spots possible:
+
+# '''Monsters walk in a straight line.''' A monster chasing you takes the direct step towards you each tick. It does not plan a route around a fence, a rock or a table. If the direct step is blocked, it stays stuck behind the obstacle.
+# '''Melee needs a clear, square-on tile.''' A melee attack only reaches a target directly north, south, east or west, never diagonally, and nothing may stand in between. A monster stuck on the other side of a fence, or one diagonal tile away across a corner, cannot hit you.
+# '''Arrows and spells fly over low obstacles.''' Ranged (7 tiles, 9 on Long range) and Magic (10 tiles) only need a clear line of flight, and many fences, tables and rocks block walking but not projectiles.
+
+So the recipe: put something that blocks walking but not projectiles between you and a melee monster, and attack from range.
+
+== Kinds of safe spot ==
+* '''Behind an obstacle.''' A fence, a low wall, a table, a log or a rock between you and the monster. The monster walks up to the far side and stays there.
+* '''Diagonal past a corner.''' Stand so the monster can only reach the tile diagonal to you. It cannot step around the corner (it walks straight) and cannot hit diagonally.
+* '''Halberd over an obstacle.''' A halberd reaches 2 tiles in a clear line, so a melee player can sometimes hit over a gap the monster cannot cross.
+
+Safe spots only help against '''melee''' monsters. A monster that uses ranged or magic attacks can hit you from range just as you hit it.
+
+== Monsters that push back ==
+The [[Chaos Elemental]] and the [[Tormented demon]] are marked in the game data as anti-safespot. If one of them takes hits while it has not attacked for more than 10 ticks, the game walks you and it towards each other; after 40 ticks without an attack, both of you are stepped and the fight is broken off.
+
+== Tips ==
+* Bring enough ammunition or runes: a safespotted kill takes longer because you have no melee to fall back on.
+* If the monster stops chasing (it has not reached you for 10 ticks and gives up), attacking it again brings it back to the obstacle.
+* In a [[Multicombat area]], other monsters may still reach you from another side.
+* Long range style adds 2 tiles of reach and +3 Defence, useful when the safe spot is a few tiles from the monster.
+
+[[Category:Academy pages]] [[Category:Combat]]

@@ -1,0 +1,249 @@
+{
+ "outfits": [
+  {
+   "name": "desert-mound",
+   "label": "Mound (desert strykewyrm)",
+   "kits": [],
+   "items": [],
+   "models": [
+    69515
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11856
+    },
+    {
+     "name": "walk",
+     "seq": 11857
+    }
+   ]
+  },
+  {
+   "name": "desert",
+   "label": "Desert strykewyrm",
+   "kits": [],
+   "items": [],
+   "models": [
+    69518,
+    69519
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11858
+    },
+    {
+     "name": "burst out",
+     "seq": 11854
+    },
+    {
+     "name": "burrow",
+     "seq": 11855
+    },
+    {
+     "name": "bite",
+     "seq": 11850
+    },
+    {
+     "name": "shot",
+     "seq": 11853,
+     "spot": {
+      "model": 69523,
+      "seq": 11860,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "block",
+     "seq": 11851
+    },
+    {
+     "name": "death",
+     "seq": 11852
+    }
+   ]
+  },
+  {
+   "name": "jungle-mound",
+   "label": "Mound (jungle strykewyrm)",
+   "kits": [],
+   "items": [],
+   "models": [
+    69515
+   ],
+   "recol": {
+    "7482": 6542,
+    "7630": 6548,
+    "7634": 6552,
+    "7638": 6556,
+    "7642": 6560
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11856
+    },
+    {
+     "name": "walk",
+     "seq": 11857
+    }
+   ]
+  },
+  {
+   "name": "jungle",
+   "label": "Jungle strykewyrm",
+   "kits": [],
+   "items": [],
+   "models": [
+    69520,
+    69521
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11858
+    },
+    {
+     "name": "burst out",
+     "seq": 11854
+    },
+    {
+     "name": "burrow",
+     "seq": 11855
+    },
+    {
+     "name": "bite",
+     "seq": 11850
+    },
+    {
+     "name": "spell",
+     "seq": 11853,
+     "spot": {
+      "model": 69525,
+      "seq": 11862,
+      "scale": 128,
+      "height": 0
+     }
+    },
+    {
+     "name": "block",
+     "seq": 11851
+    },
+    {
+     "name": "death",
+     "seq": 11852
+    }
+   ]
+  },
+  {
+   "name": "ice-mound",
+   "label": "Mound (ice strykewyrm)",
+   "kits": [],
+   "items": [],
+   "models": [
+    69515
+   ],
+   "recol": {
+    "7482": 43097,
+    "7630": 43120,
+    "7634": 43124,
+    "7638": 43128,
+    "7642": 43132
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11856
+    },
+    {
+     "name": "walk",
+     "seq": 11857
+    }
+   ]
+  },
+  {
+   "name": "ice",
+   "label": "Ice strykewyrm",
+   "kits": [],
+   "items": [],
+   "models": [
+    69516,
+    69517
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11858
+    },
+    {
+     "name": "burst out",
+     "seq": 11854
+    },
+    {
+     "name": "burrow",
+     "seq": 11855
+    },
+    {
+     "name": "bite",
+     "seq": 11850
+    },
+    {
+     "name": "spell",
+     "seq": 11853
+    },
+    {
+     "name": "block",
+     "seq": 11851
+    },
+    {
+     "name": "death",
+     "seq": 11852
+    }
+   ]
+  }
+ ],
+ "items": [
+  16550,
+  16551,
+  16552,
+  16553,
+  16554
+ ],
+ "extra": {
+  "title": "Strykewyrms and the full slayer helmet (601, April 2010)",
+  "sources": {
+   "16550": {
+    "inv": "src/Hexcrest.png"
+   },
+   "16551": {
+    "inv": "src/Focus_sight.png"
+   },
+   "16552": {
+    "inv": "src/Full_slayer_helmet.png"
+   },
+   "16553": {
+    "inv": "src/Full_slayer_helmet_(e).png"
+   },
+   "16554": {
+    "inv": "src/Full_slayer_helmet_(charged).png"
+   }
+  },
+  "outfitSources": {
+   "desert": [
+    "src/desert_strykewyrm.png"
+   ],
+   "jungle": [
+    "src/jungle_strykewyrm.png"
+   ],
+   "ice": [
+    "src/ice_strykewyrm.png"
+   ]
+  }
+ }
+}

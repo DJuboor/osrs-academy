@@ -1,0 +1,616 @@
+{{Academy note|A step guide for this world, written from its quest code (the Priest of Guthix, the five caves and their trees, the pyre in the roost, the reborn phoenix) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/in-pyre-need",
+  "name": "In Pyre Need",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's InPyreNeed, PhoenixLair and InPyreNeedListeners, built from the 2009 wiki's walkthrough and the cache's own lair map, objects and varbits (the quest never reached OSRS, so there is no quest helper for it)",
+  "requirements": {
+    "notes": "No combat during the quest: the reborn only plead. The whole walk through the lair is one visit: do not teleport out with twigs. The priest gives all three tools. The track The Phoenix unlocks inside.",
+    "skills": {
+      "Firemaking": 55,
+      "Fletching": 53,
+      "Crafting": 52
+    },
+    "items": [
+      {
+        "item": "Secateurs",
+        "id": 5329,
+        "alt": [
+          {
+            "item": "Magic secateurs",
+            "id": 7409
+          }
+        ],
+        "consumed": false,
+        "note": "the priest has a pair"
+      },
+      {
+        "item": "Knife",
+        "id": 946,
+        "consumed": false,
+        "note": "the priest has one"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false,
+        "note": "the priest has one"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Priest of Guthix at the cave mouth south-west of the Piscatoris Fishing Colony (just north-west of fairy ring AKQ) and offer to help the phoenix. You need 55 Firemaking, 53 Fletching and 52 Crafting.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brian-twitcher",
+        "name": "Priest of Guthix",
+        "x": 2291,
+        "y": 3624,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll help the phoenix."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "tools",
+      "text": "Ask the priest for the tools you lack: he hands out secateurs, a knife and a tinderbox.",
+      "when": {
+        "stage": 1,
+        "area": [
+          2270,
+          3600,
+          2320,
+          3650
+        ],
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Secateurs",
+                "id": 5329,
+                "alt": [
+                  {
+                    "item": "Magic secateurs",
+                    "id": 7409
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Knife",
+                "id": 946
+              }
+            ]
+          },
+          {
+            "lacks": [
+              {
+                "item": "Tinderbox",
+                "id": 590
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brian-twitcher",
+        "name": "Priest of Guthix",
+        "x": 2291,
+        "y": 3624,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have the tools I need?"
+      ]
+    },
+    {
+      "id": "enter",
+      "text": "Enter the cave. The lair is your own copy: its five caves come in a different order each visit, the trees always in the same order. The reborn inside will not attack during the quest. Leaving the lair (or logging out) loses your twigs and ribbons.",
+      "when": {
+        "stage": 1,
+        "area": [
+          2270,
+          3600,
+          2320,
+          3650
+        ]
+      },
+      "target": {
+        "name": "Cave entrance",
+        "x": 2293,
+        "y": 3627,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "expect": {
+        "varbit": {
+          "5774": 0
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Use your tinderbox on the pyre. The phoenix burns and is reborn.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 2
+        }
+      },
+      "target": {
+        "name": "Pyre",
+        "spawned": true
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "stage": 20
+      },
+      "puzzle": "phoenix-roost"
+    },
+    {
+      "id": "weave",
+      "text": "In the roost (the sixth chamber), use a weaving ribbon on the pyre: all five are woven on and the phoenix climbs onto it.",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Cinnamon weaving ribbon",
+            "id": 14611
+          },
+          {
+            "item": "Sassafras weaving ribbon",
+            "id": 14612
+          },
+          {
+            "item": "Ailanthus weaving ribbon",
+            "id": 14613
+          },
+          {
+            "item": "Cedar weaving ribbon",
+            "id": 14614
+          },
+          {
+            "item": "Mastic weaving ribbon",
+            "id": 14615
+          }
+        ]
+      },
+      "target": {
+        "name": "Pyre",
+        "spawned": true
+      },
+      "action": {
+        "use": "Cinnamon weaving ribbon"
+      },
+      "expect": {
+        "varbit": {
+          "5774": 2
+        }
+      },
+      "puzzle": "phoenix-roost"
+    },
+    {
+      "id": "cinnamon",
+      "text": "Cave 1: find the Cinnamon tree and Harvest-twigs with your secateurs, then go on through the cave entrance marked Enter (it stays shut until you have this cave's twigs).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "lacks": [
+          {
+            "item": "Cinnamon twigs",
+            "id": 14606
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Cinnamon weaving ribbon",
+              "id": 14611
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Cinnamon tree",
+        "spawned": true
+      },
+      "action": {
+        "option": "Harvest-twigs"
+      },
+      "puzzle": "phoenix-cinnamon"
+    },
+    {
+      "id": "sassafras",
+      "text": "Cave 2: find the Sassafras tree and Harvest-twigs with your secateurs, then go on through the cave entrance marked Enter (it stays shut until you have this cave's twigs).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "lacks": [
+          {
+            "item": "Sassafras twigs",
+            "id": 14607
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Sassafras weaving ribbon",
+              "id": 14612
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Sassafras tree",
+        "spawned": true
+      },
+      "action": {
+        "option": "Harvest-twigs"
+      },
+      "puzzle": "phoenix-sassafras"
+    },
+    {
+      "id": "ailanthus",
+      "text": "Cave 3: find the Ailanthus tree and Harvest-twigs with your secateurs, then go on through the cave entrance marked Enter (it stays shut until you have this cave's twigs).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "lacks": [
+          {
+            "item": "Ailanthus twigs",
+            "id": 14608
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Ailanthus weaving ribbon",
+              "id": 14613
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Ailanthus tree",
+        "spawned": true
+      },
+      "action": {
+        "option": "Harvest-twigs"
+      },
+      "puzzle": "phoenix-ailanthus"
+    },
+    {
+      "id": "cedar",
+      "text": "Cave 4: find the Cedar tree and Harvest-twigs with your secateurs, then go on through the cave entrance marked Enter (it stays shut until you have this cave's twigs).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "lacks": [
+          {
+            "item": "Cedar twigs",
+            "id": 14609
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Cedar weaving ribbon",
+              "id": 14614
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Cedar tree",
+        "spawned": true
+      },
+      "action": {
+        "option": "Harvest-twigs"
+      },
+      "puzzle": "phoenix-cedar"
+    },
+    {
+      "id": "mastic",
+      "text": "Cave 5: find the Mastic tree and Harvest-twigs with your secateurs, then go on through the cave entrance marked Enter (it stays shut until you have this cave's twigs).",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "lacks": [
+          {
+            "item": "Mastic twigs",
+            "id": 14610
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Mastic weaving ribbon",
+              "id": 14615
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Mastic tree",
+        "spawned": true
+      },
+      "action": {
+        "option": "Harvest-twigs"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Mastic twigs",
+            "id": 14610
+          }
+        ]
+      },
+      "puzzle": "phoenix-mastic"
+    },
+    {
+      "id": "fletch-cinnamon",
+      "text": "Use your knife on the cinnamon twigs to fletch them into a weaving ribbon.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "has": [
+          {
+            "item": "Cinnamon twigs",
+            "id": 14606
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Cinnamon twigs"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Cinnamon twigs",
+              "id": 14606
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fletch-sassafras",
+      "text": "Use your knife on the sassafras twigs to fletch them into a weaving ribbon.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "has": [
+          {
+            "item": "Sassafras twigs",
+            "id": 14607
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Sassafras twigs"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Sassafras twigs",
+              "id": 14607
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fletch-ailanthus",
+      "text": "Use your knife on the ailanthus twigs to fletch them into a weaving ribbon.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "has": [
+          {
+            "item": "Ailanthus twigs",
+            "id": 14608
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Ailanthus twigs"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Ailanthus twigs",
+              "id": 14608
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fletch-cedar",
+      "text": "Use your knife on the cedar twigs to fletch them into a weaving ribbon.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "has": [
+          {
+            "item": "Cedar twigs",
+            "id": 14609
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Cedar twigs"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Cedar twigs",
+              "id": 14609
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fletch-mastic",
+      "text": "Use your knife on the mastic twigs to fletch them into a weaving ribbon.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "5774": 0
+        },
+        "has": [
+          {
+            "item": "Mastic twigs",
+            "id": 14610
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Mastic twigs"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Mastic twigs",
+              "id": 14610
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "phoenix",
+      "text": "Talk to the reborn phoenix in her roost for five phoenix quills. If you are outside, enter the cave again: it leads straight to her.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Phoenix",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Leave by any cave entrance (Escape) and tell the priest. He turns out to be Brian Twitcher, who wrote the book on the shrine.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/brian-twitcher",
+        "name": "Priest of Guthix",
+        "x": 2291,
+        "y": 3624,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      },
+      "route": [
+        {
+          "text": "Out of the Phoenix's lair: Escape by the cave entrance beside her.",
+          "target": {
+            "name": "Cave entrance (41902)"
+          },
+          "action": {
+            "option": "Escape"
+          },
+          "done": {
+            "area": [
+              2200,
+              3550,
+              2400,
+              3700,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "tools",
+    "enter",
+    "cinnamon",
+    "sassafras",
+    "ailanthus",
+    "cedar",
+    "mastic",
+    "fletch-cinnamon",
+    "fletch-sassafras",
+    "fletch-ailanthus",
+    "fletch-cedar",
+    "fletch-mastic",
+    "weave",
+    "light",
+    "phoenix",
+    "priest"
+  ],
+  "differences": "The lair is a private copy for each visitor, as in 2009: caves in a random order, each tree under its cave's shaft of light. The quest's dialogue is this world's own wording of the 2009 walkthrough (no transcript survives). Afterwards the Phoenix Lair can be fought through once a day (51 Slayer), and two things there are this world's design, not 2009's: the reborn rise again from their ashes (2009's never came back) until the twigs in their cave are cut, dropping loot only the first time; and the reward's Slayer XP is 5,000 every time (2009 gave 5,000 the first time and 500 after). An egg can be had two ways after a first victory: 2009's (escaping the lair has a 1 in 10 chance of losing the way into the egg chamber) and this world's (asking the reborn phoenix in place of the day's quills and XP). One eggling of each kind. A phoenix familiar may not be taken into the lair; any other familiar may."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,70 @@
+{{Academy note|Players fight each other in the open [[Wilderness]] on this world, under 2009's rules: from level 1, between players whose combat levels are within the Wilderness level, with a skull only for whoever strikes first. Residents and bots can be attacked like anyone. The player-versus-player minigames ([[Duel Arena]], [[Clan Wars]], [[Bounty Hunter]], the [[TzHaar Fight Pit]], [[Castle Wars]], [[Stealing Creation]], [[Fist of Guthix]]) each run their own rules. A death in a PvP zone, or to another player anywhere, keeps only your most valuable items, the rewards that are always kept elsewhere included.}}
+'''Player killing''' ('''PKing''') is fighting other players for their items. It belongs to the [[Wilderness]]: outside it, players cannot be attacked at all ("You can only attack other players in the wilderness."). For the account builds people make for it, see [[Pure]]; for how combat level is worked out, see [[Combat level]].
+
+== Who can attack whom ==
+Two checks must both pass before one player can hit another:
+# '''Both players are in the Wilderness.''' Any depth counts, from level 1.
+# '''Combat levels are close enough.''' Take the lower of the two players' Wilderness levels. The two [[combat level]]s may differ by at most that much ("The level difference between you and your opponent is too great."). At level 5 a level 80 player can fight anyone from 75 to 85; at level 30, anyone from 50 to 110; at level 56, anyone from 24 to 136. Stepping back toward the ditch narrows the range, and can take you out of reach of someone deeper.
+
+The combat level used is your normal one, without Summoning, unless you are carrying a Summoning pouch or have a familiar out (then floor(Summoning / 8) is added as usual).
+
+'''Residents and bots''' are players to the game: they can be attacked on the same terms and fight back. Bots do not start fights in the open Wilderness; a green dragon killer attacked by a player breaks off and flees. A bot killed by a player drops its bones and what a shop or smith supplies, as a person would lose it: metal gear and ammunition up to rune, d'hide, mystic, and the food, potions and runes it carried; never whips, Barrows, godswords, dragon claws, defenders or other rares it wears for the look. A bot killed by a monster drops only its bones. Either way it comes back with its kit and carries on. If a bot kills you, your dropped items are yours alone for the usual private time, then everyone's; no bot picks up anything a person dropped or lost.
+
+'''Kill credit''' goes by damage: a monster's kill and its drop go to whoever did the most damage to it, even when a bot lands the last hit.
+
+== Skulls and retaliation ==
+Attacking another player in the Wilderness gives you a white skull for 2,000 game ticks ({{World|duration|2000}} on this world), unless that player attacked you first: hitting back never skulls you. Depth does not skull anyone. A skulled player keeps no items on death (one with [[Protect Item]]). Full details: [[Skulled]].
+
+== Single and multi combat ==
+In single-combat areas a player or monster that was hit in the last '''10 seconds''' (real time, not ticks) can only be attacked by whoever is already fighting it ("Someone else is already fighting this player."), and you cannot attack someone new while something else is attacking you ("You're already under attack!"). In [[Multicombat area|multi-combat areas]] anyone can pile in. The Wilderness multi-combat boxes are listed on the [[Wilderness#Multi-combat areas|Wilderness]] page: most of the east side from the ditch north, and much of the deep north-east.
+
+You cannot log out until 10 seconds after combat ends.
+
+== Death ==
+* '''Kept items.''' You keep your 3 most valuable items, ranked by high alchemy value, one of each; a skulled player keeps 0. Praying [[Protect Item]] (Prayer 25) keeps one more. In a PvP zone, or when a player lands the killing blow anywhere, nothing is kept outside that count: the [[Max cape]], skillcapes, slayer helmets, defenders, the imbued heart, the eternal gem and the Skilling master's outfit and satchel compete for the 3 (or 4) by value like everything else. See [[Death#Items always kept]].
+* '''No gravestone.''' Dying in the Wilderness or while skulled leaves no [[gravestone]]. Everything else drops where you died, with your bones. Items dropped by a player kill go to the killer.
+* '''Untradeable items''' (other than Barrows armour) are not dropped when a player kills you: the killer gets coins instead, the item's high alchemy value minus 250, halved if the killer's Magic is below 55. A lost Max cape, skillcape or defender goes this way; you buy or earn it again where it came from. Barrows armour drops in its broken form.
+* '''Containers.''' A carried [[looting bag]] is lost and its contents drop for the killer. A rune pouch, herb sack, seed box, mining bag or charm collector drops what it holds for the killer, as notes where the items have them; so does one you dropped within the last 60 seconds. One dropped inside the Wilderness spills its contents on the spot, yours alone at first, then anyone's.
+* Dying removes your skull, turns your prayers off and refills your special attack energy.
+
+== Effects that stop where players fight ==
+In a PvP zone (the Wilderness, the PvP minigames, a Castle Wars game, a house's combat ring):
+* The Defence cape's and Max cape's ring-of-life effect does nothing. Elsewhere it saves you at most once every 5 minutes.
+* The Magic cape's and Max cape's spellbook swap is refused (in every minigame too).
+* The [[imbued heart]] cannot be used, and an [[Overload]] is refused, and ends if you walk in with one running.
+* A house's rejuvenation pool does nothing for 60 seconds after you last fought another player.
+
+== Fighting: what the engine supports ==
+* '''Protection prayers''' ([[Protect from Magic]] 37, [[Protect from Missiles]] 40, [[Protect from Melee]] 43) cut a player's hits of that style by 40%. Against monsters they block the hit completely. A Verac's set effect ignores them. Because each prayer covers one style, carrying a second attack style to switch to hits through it.
+* '''[[Smite]]''' (Prayer 52) drains the target's Prayer points by a quarter of the damage you deal.
+* '''Freezing.''' [[Ice Rush]], Burst, Blitz and [[Ice Barrage]] freeze for 8, 16, 24 and 32 ticks; in multi-combat, Burst and Barrage also hit the players and monsters around the target. After a freeze ends the target cannot be frozen again for 7 ticks. [[Bind]], [[Snare]] and [[Entangle]] hold a target in place for 9, 17 and 25 ticks (Bind does no damage).
+* '''[[Teleport Block]]''' (Magic 85) works only when both players are in the Wilderness and lasts 500 ticks, or 250 if the target is praying Protect from Magic. Teleport-blocked players cannot use spells, obelisks or levers.
+* '''Eating.''' One piece of food per 3 ticks, and eating delays your next attack by 3 ticks. Drinking a potion does not delay your attack. A [[Cooked karambwan]] has its own timer: food, then a potion, then a karambwan can all be taken in the same tick.
+* '''Escaping.''' Teleports work only up to level 20 (30 for an [[Amulet of glory]] or [[Ring of slaying]]); see [[Wilderness#Wilderness levels]]. Past level 30 the only ways out are on foot, an obelisk or a lever.
+
+== Revenants ==
+[[Revenants]] are the Wilderness's other player killers: 30 roam it at a time. They attack only players whose combat level is within the lower of the two Wilderness levels of their own, the same rule players use, so a low combat level keeps the strongest revenants off you in the shallow Wilderness. Their ranged attack freezes you for 16 ticks, their magic attack teleport-blocks you for 500 ticks (250 with Protect from Magic), and at level 50 and deeper their hits poison. They do not enter the area around the Wilderness volcano, the [[Stealing Creation]] lobby, the [[Clan Wars]] hall or the [[Mage Arena]]. Revenants and the [[Chaos Elemental]] are where the Wilderness's PvP equipment drops come from.
+
+== The minigames ==
+{| class="wikitable"
+! Minigame !! What the engine has
+|-
+| [[Duel Arena]] || Friendly and staked duels with rules
+|-
+| [[Clan Wars]] || Clan against clan; the dead watch from a viewing room, nothing is lost
+|-
+| [[Bounty Hunter]] || Craters by combat level: low 3–55, middle 50–100; the high crater is walled off as unimplemented
+|-
+| [[TzHaar Fight Pit]] || Free-for-all rounds; the winner is named champion and paid in Tokkul
+|-
+| [[Castle Wars]] || Saradomin against Zamorak, capture the flag
+|-
+| [[Stealing Creation]] || Two teams gather, craft and fight
+|-
+| [[Fist of Guthix]] || One player holds the stone, the other hunts them; then they swap
+|}
+
+== What to bring ==
+Assume you lose everything you carry but your 3 most valuable items (4 with Protect Item), and if you strike first you are skulled and keep at most one. Leave at home any reward you do not want to buy or earn again: in the Wilderness a Max cape or defender is just another item. Bring food (sharks or karambwans), the potions for your style, a second style to switch to, runes for a freeze or [[Teleport Block]] if you have the Magic, and nothing you cannot afford to lose. Your value comes from the fight, not the gear: see [[Pure]] for why people build low-Defence accounts.
+
+[[Category:Academy pages]]

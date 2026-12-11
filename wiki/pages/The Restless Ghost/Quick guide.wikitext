@@ -1,0 +1,319 @@
+{{Academy note|A step guide for this world, written from its quest code (Father Aereck, Father Urhney, the ghost and its coffin, and the altar in the Wizards' Tower basement) and its map. Agents read the same steps through quest_helper. A skeleton (level 13) comes to life when you take the skull.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-restless-ghost",
+  "name": "The Restless Ghost",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account (combat level 3, no fixture) following quest_helper, travel_to between steps. The skeleton attacked at the altar and the account walked away from it with 7 hitpoints left. The coffin had closed again by the time the skull came back, as the finish step's note says. The lost-amulet and lost-skull steps were not walked.",
+  "source": "2009scape's RestlessGhost, FatherAereckDialogue, FatherUhrneyDialogue, RestlessGhostDialogue, RestlessGhostPlugin and RestlessGhostSkull: stages 0, 10, 20, 30, 40, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 5.9 minutes with no deaths (run 20261107-083713-copilot-qfz4hzf5-rs09dev-quest-the-restless-ghost).",
+  "requirements": {
+    "notes": "Free to play, no levels or items needed. A skeleton attacks when you take the skull from the altar in the Wizards' Tower basement."
+  },
+  "order": [
+    "start",
+    "urhney",
+    "lost-amulet",
+    "wear-amulet",
+    "ghost",
+    "coffin",
+    "skull",
+    "lost-skull",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Ask Father Aereck in Lumbridge church for a quest and agree to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/father-aereck",
+        "name": "Father Aereck",
+        "x": 3244,
+        "y": 3205,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a quest.",
+        "Ok, let me help then."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "urhney",
+      "text": "Talk to Father Urhney in his hut in Lumbridge Swamp; he gives you the Amulet of Ghostspeak.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/father-urhney",
+        "name": "Father Urhney",
+        "x": 3148,
+        "y": 3175,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Father Aereck sent me to talk to you."
+      ],
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lost-amulet",
+      "text": "You have no Amulet of Ghostspeak: ask Father Urhney for another.",
+      "when": {
+        "stage": [
+          20,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Ghostspeak amulet",
+            "id": 552
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/father-urhney",
+        "name": "Father Urhney",
+        "x": 3148,
+        "y": 3175,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've lost the Amulet of Ghostspeak."
+      ]
+    },
+    {
+      "id": "wear-amulet",
+      "text": "Wear the Amulet of Ghostspeak: the ghost only speaks to its wearer.",
+      "when": {
+        "stage": [
+          20,
+          30
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Ghostspeak amulet",
+              "id": 552
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ghostspeak amulet"
+      }
+    },
+    {
+      "id": "ghost",
+      "text": "Talk to the ghost in the graveyard shed south-east of Lumbridge church, wearing the amulet.",
+      "when": {
+        "stage": 20,
+        "near": {
+          "npc": "npc/restless-ghost",
+          "radius": 10
+        }
+      },
+      "target": {
+        "npc": "npc/restless-ghost",
+        "name": "Restless ghost",
+        "x": 3250,
+        "y": 3195,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "coffin",
+      "text": "Open the coffin in the graveyard shed south-east of Lumbridge church: the ghost appears beside it.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "loc": "loc/coffin-open-search",
+        "name": "Coffin",
+        "x": 3249,
+        "y": 3192,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "skull",
+      "text": "Search the altar in the Wizards' Tower basement for the ghost's skull; a skeleton comes to life.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "loc": "loc/altar-wizards-tower",
+        "name": "Altar",
+        "x": 3120,
+        "y": 9566,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "A skeleton (level 13) attacks when you take the skull.",
+      "route": [
+        {
+          "text": "Go to the Wizards' Tower, south of Draynor, and climb down the ladder to the basement.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3104,
+            "y": 3162,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3090,
+              9555,
+              3125,
+              9585,
+              0
+            ]
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "lost-skull",
+      "text": "You have no skull: search the altar in the Wizards' Tower basement again.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Skull",
+            "id": 964
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/altar-wizards-tower",
+        "name": "Altar",
+        "x": 3120,
+        "y": 9566,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Go to the Wizards' Tower, south of Draynor, and climb down the ladder to the basement.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3104,
+            "y": 3162,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3090,
+              9555,
+              3125,
+              9585,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "text": "Back at the ghost's coffin: open it (it closes again after a while), then use the skull on it.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "loc": "loc/coffin-open-search",
+        "name": "Coffin",
+        "x": 3249,
+        "y": 3192,
+        "z": 0
+      },
+      "action": {
+        "use": "Skull"
+      },
+      "items": [
+        {
+          "item": "Skull",
+          "id": 964
+        }
+      ],
+      "note": "A closed coffin says \"Maybe I should open it first\": open it, then use the skull.",
+      "route": [
+        {
+          "text": "Climb the ladder out of the Wizards' Tower basement.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3103,
+            "y": 9576,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3090,
+                9555,
+                3125,
+                9585,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

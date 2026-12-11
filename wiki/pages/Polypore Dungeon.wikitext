@@ -1,0 +1,46 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Polypore Dungeon''' is a [[Slayer]] dungeon of four floors under a small island in the [[River Salve]], between the [[Mage Training Arena]] and [[Morytania]]. A [[Ramokee Skinweaver]] made it, and its fungal creatures, out of the local fungi. Its creatures are hard to hurt with melee or ranged and weak to magic, so it is a mage's dungeon.
+
+== Getting there ==
+* '''On foot''': from [[Al Kharid]] or the [[Duel Arena]] (a [[ring of duelling]] puts you there), leave by the arena's north gate and run north up the [[River Salve]]'s bank, east of the [[Mage Training Arena]], then cross the bridge onto the little island. The cave is on the island.
+* '''Fairy ring''': dial '''B-I-P''' (Islands: River Salve). It stands just south of the cave.
+* '''Enter''' the cave on the island. The '''steps''' by the [[Merchant (Polypore Dungeon)|Merchant]], on the top floor, lead back out.
+
+== Inside ==
+* The four floors are joined by '''vines''': climb down one and you land beside a vine up. Creatures get stronger the deeper you go: the [[Ramokee Skinweaver]] sits on her throne on the bottom floor.
+* '''Agility shortcut''': east of the top floor's platforms, two gaps need '''73 [[Agility]]''' to jump. Past them is an extra part of the dungeon, its own vines going down.
+* '''Resource dungeon''': the mysterious entrance north-east of the way in, on the top floor, needs '''82 [[Dungeoneering]]''' and pays {{XP here|13500|Dungeoneering}} Dungeoneering experience the first time you go in. Inside, its own floors are joined by vines.
+* Neem '''vines''' grow on the floors: '''Pick''' one for a [[neem drupe]] (six a vine, and they grow back).
+* The [[Merchant (Polypore Dungeon)|Merchant]] near the way in sells jugs, a pestle and mortar, needles, thread and the [[mycelium web armour|mycelium webs]], and keeps your flakes, spores and a jug of neem oil for you (''Exchange'').
+
+== Creatures ==
+None attacks on sight, all are immune to poison, and melee and arrows barely hurt them: use [[Magic]]. Every one drops [[neem drupe]]s.
+{| class="wikitable"
+! Creature !! Level !! Life points !! Slayer !! Floors !! Attacks !! Assigned by
+|-
+| [[Fungal rodent]] || 9 || 10 || || top two || magic || no one
+|-
+| [[Infested axe]] || 41 || 41 || || top three || melee || no one
+|-
+| [[Fungal mage]] || 120 || 120 || || top three || magic || [[Chaeldar]] (87-99), [[Sumona]] (120-150): with 50 [[Magic]]
+|-
+| [[Grifolaroo]] || 180 || 180 || 82 || top three || magic and ranged || [[Duradel]] (65-75): with 60 Magic
+|-
+| [[Grifolapine]] || 200 || 200 || 88 || third || magic and ranged || [[Duradel]] (70-78): with 60 Magic
+|-
+| [[Ganodermic runt]] || 140 || 125 || 95 || bottom two || magic || [[Duradel]] (ganodermic creatures, 70-263): with 60 Magic
+|-
+| [[Ganodermic beast]] || 280 || 250 || 95 || bottom || magic || [[Duradel]] (ganodermic creatures, 70-263): with 60 Magic
+|}
+* '''Infestation''': a creature you are fighting hurts you every 2 ticks while you stand beside it, for 1 (1 or 2 from the runts and beasts), and one time in three drains a prayer point. Keep a tile away.
+* The part past the Agility gaps and the resource dungeon are multi-combat; the rest is single combat. The resource dungeon holds fungal magi on its top floor, grifolapines on its middle floor and ganodermic beasts on its bottom floor.
+* '''[[Neem oil]]''': sprinkled on a creature within six tiles, it weakens it for 20 seconds: it can't move, its defence drops, it attacks more slowly and it doesn't infest. A weakened runt or beast stops casting and swings, and a weakened grifolaroo or grifolapine shoots; the fungal rodents and magi still cast. Half the time a sprinkle makes it shed one or two things: its own flakes (1 to 10), polypore spores (1 to 10), a neem drupe, a grimy herb, a snapdragon seed or a Herblore secondary.
+* The grifolic and ganodermic creatures can only be hurt with their [[Slayer]] level, and shed their flakes only for someone who has it.
+
+== What it gives ==
+* '''[[Fungal flake|Fungal]]''', '''[[Grifolic flake|grifolic]]''' and '''[[Ganodermic flake|ganodermic flakes]]''': sewn onto the Merchant's webs they make the [[fungal armour|fungal]], [[grifolic armour|grifolic]] and [[ganodermic armour]], magic armour that wears out in combat.
+* '''[[Polypore spore]]s''': 3,000 of them grown on a [[polypore stick]] (from the ganodermic beasts) with 80 [[Farming]] make the [[polypore staff]].
+* '''[[Gorajian mushroom]]s''' heal when eaten; '''[[accursed ashes]]''' (every fungal mage drops them) are scattered for [[Prayer]].
+* Seeds, herbs, runes, and from the beasts the [[rare drop table]].
+* Gold, green, crimson and blue [[charms]], at the rates the wiki's charm log gives each creature.
+* [[Starved ancient effigy|Starved ancient effigies]] (see [[Ancient effigies]]), rarely, from every creature but the fungal rodent; and from the ganodermic beasts [[fellstalk]] seeds and, very rarely, a [[court summons]] for [[Court Cases]].

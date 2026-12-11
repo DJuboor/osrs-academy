@@ -1,0 +1,2207 @@
+{{Academy note|A step guide for this world, written from its quest code (Edmond and Alrena, the sewer, Jethick, the Rehnisons, Bravek and his clerk, the plague house's mourners and Elena) and its map. Agents read the same steps through quest_helper. A good part of the way is underground and through the sewer; the gas mask has to be worn before going up the pipe.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/plague-city",
+  "name": "Plague City",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev with one account from stage 0 to 100 following quest_helper except at the grill: Edmond, the dwellberries (guard dogs killed the account on the way out, and the fixture gave the lost items back), Alrena, Edmond's plan, the four buckets, the spade, then from the pipe on Jethick, Ted, Milli, the mourner, the clerk, Bravek, the cure, the warrant, the house, the key, Elena, the manhole, the mud pile and the reward. NOT walked: the grill, the rope and pulling it with Edmond (stages 4 to 7): the grill at 2514,9739 is listed by find but invisible to interact and use_item, so the dev fixture set stage 6 and then 7, and a redeploy's relog had removed Edmond and the dug hole, so the account was also teleported to the pipe. The fixture gave Hitpoints 40, Cooking 10, the buckets, spade, rope, milk, chocolate, snape grass and a pestle and mortar. The steps were corrected from the walk afterwards.",
+  "source": "2009scape's PlagueCity, PlagueCityListeners (the manhole, mud patch, grill, pipe, doors, barrel, stairs and scroll), UndergroundCutscene, and the dialogues of Edmond, Alrena, Jethick, the Rehnisons, the clerk, Bravek, the mourners and Elena (stages 0 to 7, 9, 11 to 17, 99, 100); places from the knowledge store",
+  "requirements": {
+    "notes": "Nothing to fight on the way except the guard dogs of McGrubor's Wood. Cooking 4 is needed to stir the chocolate into the milk, and a pestle and mortar to grind it. Snape grass grows on the coast south-west of Falador and at Waterbirth.",
+    "skills": {
+      "Cooking": 4
+    },
+    "items": [
+      {
+        "item": "Dwellberries",
+        "id": 2126
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "count": 4,
+        "alt": [
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ],
+        "note": "filled with water for the mud patch (the sink in Edmond's house fills them)"
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Bucket of milk",
+        "id": 1927
+      },
+      {
+        "item": "Chocolate bar",
+        "id": 1973
+      },
+      {
+        "item": "Snape grass",
+        "id": 231
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Edmond in the garden north of East Ardougne's market: his daughter Elena is missing in West Ardougne. He asks for dwellberries so that his wife can make you a gas mask.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/edmond",
+        "name": "Edmond",
+        "x": 2568,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's happened to her?",
+        "Can I help find her?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "berries",
+      "text": "Pick dwellberries lying on the ground in McGrubor's Wood, north of the Rangers' Guild.",
+      "when": {
+        "stage": 1,
+        "lacks": [
+          {
+            "item": "Dwellberries",
+            "id": 2126
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/dwellberries",
+        "name": "Dwellberries",
+        "x": 2638,
+        "y": 3480,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Guard dogs in McGrubor's Wood killed a 10-hitpoint account on its way out: come with some hitpoints or food.",
+      "fight": "ambient"
+    },
+    {
+      "id": "alrena",
+      "text": "Give the dwellberries to Alrena in the house next to Edmond's garden: she makes the gas mask.",
+      "when": {
+        "stage": 1
+      },
+      "route": [
+        {
+          "text": "Open the east door of Edmond's house (2578,3333), reached round the house inside the garden fence: it opens into the east room, where Alrena, the table and the wardrobe are.",
+          "target": {
+            "name": "Door",
+            "x": 2578,
+            "y": 3333,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2574,
+              3331,
+              2577,
+              3335,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/alrena",
+        "name": "Alrena",
+        "x": 2575,
+        "y": 3333,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Dwellberries",
+          "id": 2126
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "mask-again",
+      "kind": "recovery",
+      "text": "No gas mask in your inventory: if it is in your bank, withdraw it. Otherwise Alrena hid a spare in the wardrobe in the house (2574,3335): Open it, then Search it.",
+      "when": {
+        "stage": [
+          3,
+          98
+        ],
+        "lacks": [
+          {
+            "item": "Gas mask",
+            "id": 1506
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the east door of Edmond's house (2578,3333), reached round the house inside the garden fence: it opens into the east room, where Alrena, the table and the wardrobe are.",
+          "target": {
+            "name": "Door",
+            "x": 2578,
+            "y": 3333,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2574,
+              3331,
+              2577,
+              3335,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/wardrobe",
+        "name": "Wardrobe",
+        "x": 2574,
+        "y": 3335,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "The wardrobe gives a mask only to a player who has none anywhere (bank included) and has a free inventory slot."
+    },
+    {
+      "id": "edmond-plan",
+      "text": "Talk to Edmond again: he plans to tunnel under the wall from the garden. You will need four buckets of water and a spade.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/edmond",
+        "name": "Edmond",
+        "x": 2568,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "dig",
+      "text": "With the soil soft, dig the mud patch with the spade: you fall through into the sewer, and Edmond follows.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "elena:dig": true
+        }
+      },
+      "target": {
+        "loc": "loc/mud-patch",
+        "name": "Mud patch",
+        "x": 2566,
+        "y": 3332,
+        "z": 0
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Fill your empty buckets with water at the sink in Edmond's house (use a bucket on it): the mud patch takes four buckets of water.",
+      "when": {
+        "stage": 3,
+        "lacks": [
+          {
+            "item": "Bucket of water",
+            "id": 1929
+          }
+        ],
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      },
+      "target": {
+        "name": "Sink",
+        "x": 2573,
+        "y": 3334,
+        "z": 0,
+        "loc": "loc/sink"
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "route": [
+        {
+          "text": "Open the east door of Edmond's house (2578,3333), reached round the house inside the garden fence: it opens into the east room, where Alrena, the table and the wardrobe are.",
+          "target": {
+            "name": "Door",
+            "x": 2578,
+            "y": 3333,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2574,
+              3331,
+              2577,
+              3335,
+              0
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "text": "Use a bucket of water on the mud patch in Edmond's garden, four times in all.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "loc": "loc/mud-patch",
+        "name": "Mud patch",
+        "x": 2566,
+        "y": 3332,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket of water"
+      },
+      "items": [
+        {
+          "item": "Bucket of water",
+          "id": 1929
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "grill",
+      "text": "Try the grill on the pipe in the sewer: it is too secure to pull off alone.",
+      "when": {
+        "stage": 4
+      },
+      "route": [
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/grill",
+        "name": "Grill",
+        "x": 2514,
+        "y": 9739,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "rope",
+      "text": "Use a rope on the grill: Edmond says the two of you could pull it off together.",
+      "when": {
+        "stage": 5
+      },
+      "route": [
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/grill",
+        "name": "Grill",
+        "x": 2514,
+        "y": 9739,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "pull",
+      "text": "Talk to Edmond in the sewer: together you pull the grill off.",
+      "when": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/edmond",
+        "name": "Edmond",
+        "x": 2517,
+        "y": 9755,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Edmond stays in the sewer only until a relog in this world (and the dug hole in the garden goes with him): stay logged in from the digging until the grill is off.",
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "picture",
+      "text": "Take the picture of Elena from the table in the east room of Edmond's house (2576,3334): Jethick won't help without it.",
+      "when": {
+        "stage": 7,
+        "lacks": [
+          {
+            "item": "Picture",
+            "id": 1510
+          },
+          {
+            "item": "Book",
+            "id": 1509
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the east door of Edmond's house (2578,3333), reached round the house inside the garden fence: it opens into the east room, where Alrena, the table and the wardrobe are.",
+          "target": {
+            "name": "Door",
+            "x": 2578,
+            "y": 3333,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2574,
+              3331,
+              2577,
+              3335,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/picture",
+        "name": "Picture",
+        "x": 2576,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "wear-mask",
+      "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+      "when": {
+        "stage": [
+          7,
+          99
+        ],
+        "has": [
+          {
+            "item": "Gas mask",
+            "id": 1506
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Gas mask"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Gas mask",
+            "id": 1506
+          }
+        ]
+      }
+    },
+    {
+      "id": "jethick",
+      "text": "Wear the gas mask, go up the pipe into West Ardougne and show the picture to Jethick: he remembers Elena and gives you a book to take to the Rehnisons.",
+      "when": {
+        "stage": 7,
+        "lacks": [
+          {
+            "item": "Book",
+            "id": 1509
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/jethick",
+        "name": "Jethick",
+        "x": 2540,
+        "y": 3305,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hi, I'm looking for a woman from East Ardougne.",
+        "Yes, I'll return it for you."
+      ],
+      "items": [
+        {
+          "item": "Picture",
+          "id": 1510
+        },
+        {
+          "item": "Gas mask",
+          "id": 1506
+        }
+      ]
+    },
+    {
+      "id": "ted",
+      "text": "Open the door of the Rehnisons' house: Ted lets you in when you say you are returning Jethick's book.",
+      "when": {
+        "stage": 7
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door",
+        "x": 2531,
+        "y": 3328,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Book",
+          "id": 1509
+        }
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "milli",
+      "text": "Talk to Milli upstairs in the Rehnisons' house: she saw Elena dragged into the boarded-up building in the south-east corner.",
+      "when": {
+        "stage": 9
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Walk up the stairs in the Rehnisons' house.",
+          "target": {
+            "name": "Stairs",
+            "x": 2527,
+            "y": 3331,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "area": [
+              2520,
+              3325,
+              2540,
+              3340,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/milli-rehnison",
+        "name": "Milli Rehnison",
+        "x": 2531,
+        "y": 3331,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "mourner",
+      "text": "Open the door of the boarded-up house with the black cross, in the south of the city: the mourner guarding it refuses you and says to get clearance from the city warder.",
+      "when": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Walk down the stairs of the Rehnisons' house.",
+          "target": {
+            "name": "Stairs",
+            "x": 2527,
+            "y": 3331,
+            "z": 1
+          },
+          "action": {
+            "option": "Walk-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2520,
+                3325,
+                2540,
+                3340,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2540,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "But I think a kidnap victim is in here.",
+        "I want to check anyway."
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "clerk",
+      "text": "Ask the clerk at the Civic Office for permission to enter a plague house, and press him: he lets you see Bravek.",
+      "when": {
+        "stage": 12
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/clerk",
+        "name": "Clerk",
+        "x": 2526,
+        "y": 3319,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need permission to enter a plague house.",
+        "This is urgent though!"
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "bravek-note",
+      "text": "Go through the door behind the clerk and upstairs to Bravek: he has a hangover. Ask what's in the cure: he gives you a scruffy note.",
+      "when": {
+        "stage": 13
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase in the Civic Office to Bravek's floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2528,
+            "y": 3316,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2518,
+              3305,
+              2545,
+              3324,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/bravek",
+        "name": "Bravek",
+        "x": 2536,
+        "y": 3314,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "This is really important though!",
+        "Do you know what's in the cure?"
+      ],
+      "expect": {
+        "stage": [
+          14,
+          100
+        ]
+      }
+    },
+    {
+      "id": "cure-bravek",
+      "text": "Give the hangover cure to Bravek (talk to him), and when he talks of the mourners say they won't listen: he hands you a warrant.",
+      "when": {
+        "stage": [
+          14,
+          15
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Hangover cure",
+                "id": 1504
+              }
+            ]
+          },
+          {
+            "stage": 15
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Climb the staircase in the Civic Office to Bravek's floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2528,
+            "y": 3316,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2518,
+              3305,
+              2545,
+              3324,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/bravek",
+        "name": "Bravek",
+        "x": 2536,
+        "y": 3314,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "They won't listen to me!"
+      ]
+    },
+    {
+      "id": "cure-grass",
+      "text": "Use the snape grass on the chocolatey milk: that is the hangover cure.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Chocolatey milk",
+            "id": 1977
+          },
+          {
+            "item": "Snape grass",
+            "id": 231
+          }
+        ]
+      },
+      "action": {
+        "use": "Snape grass",
+        "on": "Chocolatey milk"
+      },
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Chocolate dust",
+            "id": 1975
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      }
+    },
+    {
+      "id": "cure-milk",
+      "text": "Use the chocolate dust on the bucket of milk: this needs Cooking 4.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Chocolate dust",
+            "id": 1975
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          }
+        ]
+      },
+      "action": {
+        "use": "Chocolate dust",
+        "on": "Bucket of milk"
+      },
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          },
+          {
+            "item": "Chocolate bar",
+            "id": 1973
+          }
+        ]
+      }
+    },
+    {
+      "id": "cure-dust",
+      "text": "Use the pestle and mortar on the chocolate bar to make chocolate dust.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          },
+          {
+            "item": "Chocolate bar",
+            "id": 1973
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Chocolate bar"
+      },
+      "note": "Inventory items only; a small menu opens: pick Chocolate dust."
+    },
+    {
+      "id": "pestle",
+      "text": "Get a pestle and mortar (Jatix's herblore shop in Taverley sells one), a bucket of milk, a chocolate bar and snape grass (the coast south-west of Falador): the note lists them. Alrena offers her pestle and mortar only after the cure is given, too late to help.",
+      "when": {
+        "stage": 14
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Bucket of milk",
+          "id": 1927
+        },
+        {
+          "item": "Chocolate bar",
+          "id": 1973
+        },
+        {
+          "item": "Snape grass",
+          "id": 231
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pestle and mortar",
+            "id": 233
+          },
+          {
+            "item": "Bucket of milk",
+            "id": 1927
+          },
+          {
+            "item": "Chocolate bar",
+            "id": 1973
+          },
+          {
+            "item": "Snape grass",
+            "id": 231
+          }
+        ]
+      }
+    },
+    {
+      "id": "warrant",
+      "text": "Take the warrant to the mourner at the boarded-up house and open its door: he reluctantly lets you in.",
+      "when": {
+        "stage": 16
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Climb down the Civic Office staircase.",
+          "target": {
+            "name": "Staircase",
+            "x": 2528,
+            "y": 3316,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2518,
+                3305,
+                2545,
+                3324,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2540,
+        "y": 3273,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Warrant",
+          "id": 1503
+        }
+      ],
+      "expect": {
+        "stage": [
+          17,
+          100
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "text": "Inside the boarded-up house, search the barrel for a small key.",
+      "when": {
+        "stage": [
+          17,
+          98
+        ],
+        "lacks": [
+          {
+            "item": "A small key",
+            "id": 1507
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/barrel",
+        "name": "Barrel",
+        "x": 2534,
+        "y": 3268,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "elena",
+      "text": "Walk down the spooky stairs in the house and unlock the door with the small key: talk to Elena behind it.",
+      "when": {
+        "stage": [
+          17,
+          98
+        ]
+      },
+      "route": [
+        {
+          "text": "Wear the gas mask: Edmond won't let you into the city without it.",
+          "action": {
+            "option": "Wear",
+            "item": "Gas mask"
+          },
+          "items": [
+            {
+              "item": "Gas mask",
+              "id": 1506
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "worn": [
+                  {
+                    "item": "Gas mask",
+                    "id": 1506
+                  }
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the dug hole in Edmond's garden into the sewer.",
+          "target": {
+            "loc": "loc/dug-hole",
+            "name": "Dug hole",
+            "x": 2566,
+            "y": 3332,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2505,
+                  9730,
+                  2530,
+                  9770,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2460,
+                  3254,
+                  2557,
+                  3340
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb up the sewer pipe with the gas mask on: you come out in West Ardougne.",
+          "target": {
+            "loc": "loc/pipe-west-ardougne",
+            "name": "Pipe",
+            "x": 2514,
+            "y": 9737,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2460,
+              3254,
+              2557,
+              3340
+            ]
+          }
+        },
+        {
+          "text": "Walk down the spooky stairs.",
+          "target": {
+            "loc": "loc/spooky-stairs-west-ardougne",
+            "name": "Spooky stairs",
+            "x": 2536,
+            "y": 3268,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-down"
+          },
+          "done": {
+            "area": [
+              2530,
+              9665,
+              2545,
+              9680,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the small key on the cell door.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2539,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "use": "A small key"
+          },
+          "done": {
+            "area": [
+              2540,
+              9665,
+              2545,
+              9680,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/elena",
+        "name": "Elena",
+        "x": 2541,
+        "y": 9672,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "A small key",
+          "id": 1507
+        }
+      ],
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Go back to Edmond in his garden for the reward: leave West Ardougne by the manhole near the gate, walk through the sewer and climb the mud pile.",
+      "when": {
+        "stage": 99
+      },
+      "route": [
+        {
+          "text": "If you are in the cellar of the boarded-up house, walk up the spooky stairs.",
+          "target": {
+            "loc": "loc/spooky-stairs",
+            "name": "Spooky stairs",
+            "x": 2536,
+            "y": 9672,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2530,
+                9665,
+                2545,
+                9680,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the manhole at 2529,3303, right by where the pipe let you out (open its cover first if it is shut).",
+          "target": {
+            "loc": "loc/manhole",
+            "name": "Manhole",
+            "x": 2529,
+            "y": 3303,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2460,
+                    3254,
+                    2557,
+                    3340
+                  ]
+                },
+                {
+                  "area": [
+                    2530,
+                    9665,
+                    2545,
+                    9680,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk to the sewer's north end and climb the mud pile.",
+          "target": {
+            "loc": "loc/mud-pile-combat-training-camp",
+            "name": "Mud pile",
+            "x": 2519,
+            "y": 9759,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2505,
+                    9730,
+                    2530,
+                    9770,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2460,
+                    3254,
+                    2557,
+                    3340
+                  ]
+                },
+                {
+                  "area": [
+                    2530,
+                    9665,
+                    2545,
+                    9680,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/edmond",
+        "name": "Edmond",
+        "x": 2568,
+        "y": 3334,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "berries",
+    "alrena",
+    "edmond-plan",
+    "dig",
+    "fill",
+    "water",
+    "grill",
+    "rope",
+    "pull",
+    "picture",
+    "wear-mask",
+    "jethick",
+    "ted",
+    "milli",
+    "mourner",
+    "clerk",
+    "bravek-note",
+    "cure-bravek",
+    "cure-grass",
+    "cure-milk",
+    "cure-dust",
+    "pestle",
+    "warrant",
+    "key",
+    "elena",
+    "finish"
+  ],
+  "differences": "Alrena hands out the pestle and mortar only after Bravek has his cure, which is too late to be of use, so bring your own."
+}
+</questhelper>
+
+[[Category:Quick guides]]

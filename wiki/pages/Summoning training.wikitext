@@ -1,0 +1,269 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). [[Wolf Whistle]] opens the skill; its reward is paid {{World|quest_xp_paid}} (level {{World|quest_level|276}}), but its 275 gold charms carry you into the 20s, and pouches pay their experience at the obelisk with no failure. A few pouches here cost a single spirit shard (spirit mosquito, war tortoise, spirit dagannoth and the rune minotaur), which makes the rune minotaur at 86 the cheapest high-level pouch. Numbers on this page are computed from the engine.}}
+'''Summoning''' is trained by infusing pouches at a summoning obelisk: each pouch takes a charm, spirit shards, an empty pouch and a secondary item, and pays its experience when made. Summoning the familiar from a pouch pays a little more and costs Summoning points, which an obelisk renews.
+
+== Fastest route ==
+Summoning is limited by charms: an infusion makes every pouch your backpack has materials for at once, so the time is in getting the charms. The route spends blue charms on minotaurs from 36<ref>XP each is the game's listed figure for a pouch. Counts are the experience between the levels on each world's curve over a pouch's experience there (25 times on Express, 1 on Normal); one charm makes a batch of pouches on Express for one pouch's experience.</ref>:
+{| class="wikitable"
+! Levels !! Pouch !! XP a charm (as listed) !! Express: charms !! Normal: charms
+|-
+| 4–16 || Dreadfowl (gold) || 9.3 || 8 || 266
+|-
+| 16–29 || Granite crab (gold) || 21.6 || 9 || 430
+|-
+| 29–36 || Giant chinchompa (blue) || 255.2 || 1 || 51
+|-
+| 36–46 || Bronze minotaur (blue) || 316.8 || 2 || 137
+|-
+| 46–56 || Iron minotaur (blue) || 404.8 || 3 || 287
+|-
+| 56–66 || Steel minotaur (blue) || 492.8 || 5 || 634
+|-
+| 66–76 || Mithril minotaur (blue) || 580.8 || 7 || 1,447
+|-
+| 76–86 || Adamant minotaur (blue) || 668.8 || 13 || 3,382
+|-
+| 86–99 || Rune minotaur (blue) || 756.8 || 32 || 12,470
+|}
+* '''Express: 63 blue charms from 29 to 99''', and the minotaurs' bars are cheap here ([[runite bar]] {{Price|bot sells|Runite bar}} from the bots). The [[Charm collector]]'s charm converter can instead turn charms into Summoning experience as they drop, {{World|charm_xp}} times the charming imp's.
+* '''Normal''': about 18,400 blue charms from 36, so the route is whatever charms your Slayer and combat bring; gold charms (dreadfowl, granite crabs) carry the first levels.
+
+== How summoning works here ==
+* '''Infusing''': use the obelisk's Infuse-pouch option and pick a pouch; after 4 ticks all the pouches you asked for (as many as your backpack has materials for) are made at once, each paying its experience. You need the Summoning level; there is no roll.
+* '''Charms''' drop from monsters, separately from their normal drops: gold, green, crimson and blue, roughly in that order of rarity. A [[charm collector]] gathers them, and at its top tier can turn them into Summoning XP, {{World|charm_xp}} times the charming imp's here.
+* '''A batch of pouches''': each pouch infused from one charm and one set of shards comes as {{World|batch}} pouches: one in your backpack, the rest noted. The experience is for the one infusion.
+* '''Shards and pouches''': Pikkupstix in Taverley and Bogrog in Gu'Tanoth sell spirit shards and empty pouches; Bogrog also swaps pouches back for 70% of their shards. Where a world makes pouches a batch at a time, that is 70% of the shards for the whole batch one set of shards makes, so each pouch returns its share, and he quotes his offer "for" a batch of them; scrolls likewise.
+* '''Summoning''' a familiar needs [[Wolf Whistle]] finished and Summoning points (1 to 10 per familiar); it pays a small amount of experience (0.1 to 8.9 per summon).
+* '''In [[Dungeoneering|Daemonheim]]''' (complexity 5 and 6 floors): the start room's obelisk infuses Daemonheim's own pouches from a charm and a material found on the floor, and makes a pouch into ten scrolls. Their familiars (bloodragers, deathslingers, stormbringers, hoardstalkers, worldbearers and skinweavers, ten tiers each) work only inside the dungeon; see [[Dungeoneering]].
+* '''Obelisks''': the one to infuse at is under Pikkupstix's house in Taverley (the trapdoor at 2927, 3444) or beside Bogrog in Gu'Tanoth (2521, 3055); small obelisks across the map only renew points.
+
+== Beasts of burden and Call follower ==
+* '''The beast of burden window''' looks like OSRS's bank. The familiar's name is the title, and the corner shows how many items it carries over its capacity. The items sit eight to a row, with as many rows as the beast has room for. A strip under the title shows the special move's name and its points bar, your Summoning points and the time left, and a '''Cast''' button on the special move's scroll. Along the bottom are the bank's 1 / 5 / 10 / X / All buttons, which set the left click: Withdraw-N on the familiar's items and Store-N on yours, with Shift doing the reverse. Beside them are '''Take all''' and '''Deposit inventory'''.
+* '''Call follower''' is a whistle button on the worn equipment tab. It calls your familiar or pet to your side, as the summoning orb's Call Follower does. With none out, you get "You don't have a follower."
+* '''Renewing''': summoning a second pouch of the familiar you have out renews it at any time ("You renew your familiar."): its timer starts again and it keeps what it carries. The orb's Renew Familiar does the same.
+* '''The summoning orb''' right-click has Follower Details, Cast (the special move), Attack, Call Follower, Dismiss, Take BoB, Renew Familiar and Select left-click option, which makes any of them the orb's left click. A targeted special or Attack picks its target with the cursor, or goes straight at your opponent while you're fighting.
+* Familiars and pets path round walls, and appear at your side when stuck, out of sight, on another floor or more than 12 tiles away.
+
+== Quests that unlock things for this skill ==
+* [[Wolf Whistle]] (no requirements, start with Pikkupstix in Taverley): it opens the skill and summoning familiars, and gives 275 gold charms. Its reward is paid {{World|quest_xp_paid}} (other experience at x{{World|xp_multiplier}}): {{Quest XP here|276}}. Spend the charms on dreadfowl (4) and granite crab (16) pouches to reach the 20s.
+
+== Where charms come from ==
+Rates are per kill, from this world's drop tables; every monster's page lists its charms.
+{| class="wikitable"
+! Charm !! Good sources (level, chance a kill)
+|-
+| Gold || ice giant (53, 45%), ice warrior (57, 42%), jogre (53, 36%), moss giant (42, 33%), giant bat (27, 19%), goblin (2, 10%)
+|-
+| Green || bloodveld (76, 31%), wild dog (63, 16%), green dragon (79, 16%), black unicorn (27, 10%)
+|-
+| Crimson || white wolf (25, 13%), cockroach worker (56, 17%), greater demon (92, 26%), dagannoth (90, 25%), black demon (172, 44%)
+|-
+| Blue || Black Guard (48, 11%), wallasalki (98, 12%), kalphite guardian (141, 9%), tormented demon (450, 37%)
+|}
+
+== You at levels 29-99 with blue charms: minotaurs ==
+From the 20s, the minotaurs pay the most per charm, each needing a blue charm and a metal bar:
+* Bronze minotaur (36, bronze bar, 102 shards, {{XP here|316.8}} xp): 36 to 46 is {{Actions to level|36|46|316.8}} pouches. Before 36, albino rats (23, raw rat meat) or giant chinchompas (29, a chinchompa).
+* Iron (46, {{XP here|404.8}}), steel (56, {{XP here|492.8}}), mithril (66, {{XP here|580.8}}) and adamant (76, {{XP here|668.8}}) minotaurs: about {{Actions to level|46|56|404.8}}, {{Actions to level|56|66|492.8}}, {{Actions to level|66|76|580.8}} and {{Actions to level|76|86|668.8}} pouches for each ten levels.
+* Rune minotaur (86, runite bar, 1 shard, {{XP here|756.8}} xp): 86 to 99 is {{Actions to level|86|99|756.8}} pouches.
+* Blue charms are the scarce part: from about 10% of Black Guard kills.
+
+== You at levels 29-99 with gold charms ==
+Gold charms are the common ones; these pouches use only gold:
+* Bull ant (40, marigolds, 11 shards, {{XP here|52.8}}) to 52: {{Actions to level|40|52|52.8}} pouches; before 40, granite crabs (16, iron ore, {{XP here|21.6}}).
+* Spirit terrorbird (52, raw bird meat, 12 shards, {{XP here|68.4}}) to 66: {{Actions to level|52|66|68.4}}.
+* Barker toad (66, swamp toad, 11 shards, {{XP here|87}}) to 71: {{Actions to level|66|71|87}}.
+* Arctic bear (71, polar kebbit fur, 14 shards, {{XP here|93.2}}) to 99: {{Actions to level|71|99|93.2}}.
+* Crimson and green charm pouches fall between: talon beasts (77, crimson, {{XP here|1015.2}}) pay the most of any pouch, if you have talon beast charms.
+
+== Plan at a glance ==
+{| class="wikitable"
+! Levels !! Pouch !! Charm and secondary !! XP each here !! How many
+|-
+| 1-4 || [[Wolf Whistle]] || the quest, which also gives 275 gold charms || {{Quest XP here|276}} || one quest
+|-
+| 4-16 || Dreadfowl || gold, raw chicken || {{XP here|9.3}} || {{Actions to level|4|16|9.3}}
+|-
+| 16-29 || Granite crab || gold, iron ore || {{XP here|21.6}} || {{Actions to level|16|29|21.6}}
+|-
+| 29-36 || Giant chinchompa || blue, chinchompa || {{XP here|255.2}} || {{Actions to level|29|36|255.2}}
+|-
+| 36-46 || Bronze minotaur || blue, bronze bar || {{XP here|316.8}} || {{Actions to level|36|46|316.8}}
+|-
+| 46-56 || Iron minotaur || blue, iron bar || {{XP here|404.8}} || {{Actions to level|46|56|404.8}}
+|-
+| 56-66 || Steel minotaur || blue, steel bar || {{XP here|492.8}} || {{Actions to level|56|66|492.8}}
+|-
+| 66-76 || Mithril minotaur || blue, mithril bar || {{XP here|580.8}} || {{Actions to level|66|76|580.8}}
+|-
+| 76-86 || Adamant minotaur || blue, adamantite bar || {{XP here|668.8}} || {{Actions to level|76|86|668.8}}
+|-
+| 86-99 || Rune minotaur || blue, runite bar || {{XP here|756.8}} || {{Actions to level|86|99|756.8}}
+|}
+
+== Pouches, levels 1-45 ==
+{| class="wikitable"
+! Pouch !! Level !! Charm !! Shards !! Secondary !! XP here
+|-
+| Spirit wolf || 1 || gold || 7 || Wolf bones || {{XP here|4.8}}
+|-
+| Dreadfowl || 4 || gold || 8 || Raw chicken || {{XP here|9.3}}
+|-
+| Spirit spider || 10 || gold || 8 || Spider carcass || {{XP here|12.6}}
+|-
+| Thorny snail || 13 || gold || 9 || Thin snail || {{XP here|12.6}}
+|-
+| Granite crab || 16 || gold || 7 || Iron ore || {{XP here|21.6}}
+|-
+| Spirit mosquito || 17 || gold || 1 || Proboscis || {{XP here|46.5}}
+|-
+| Desert wyrm || 18 || green || 45 || Bucket of sand || {{XP here|31.2}}
+|-
+| Spirit scorpion || 19 || crimson || 57 || Bronze claws || {{XP here|83.2}}
+|-
+| Spirit tz-kih || 22 || crimson || 64 || Obsidian charm || {{XP here|96.8}}
+|-
+| Albino rat || 23 || blue || 75 || Raw rat meat || {{XP here|202.4}}
+|-
+| Spirit kalphite || 25 || blue || 51 || Potato cactus || {{XP here|220}}
+|-
+| Compost mound || 28 || green || 47 || Compost || {{XP here|49.8}}
+|-
+| Giant chinchompa || 29 || blue || 84 || Chinchompa || {{XP here|255.2}}
+|-
+| Vampire bat || 31 || crimson || 81 || Vampire dust || {{XP here|136}}
+|-
+| Honey badger || 32 || crimson || 84 || Honeycomb || {{XP here|140.8}}
+|-
+| Beaver || 33 || green || 72 || Willow logs || {{XP here|57.6}}
+|-
+| Void ravager || 34 || green || 74 || Ravager charm || {{XP here|59.6}}
+|-
+| Void shifter || 34 || blue || 74 || Shifter charm || {{XP here|59.6}}
+|-
+| Void spinner || 34 || blue || 74 || Spinner charm || {{XP here|59.6}}
+|-
+| Void torcher || 34 || blue || 74 || Torcher charm || {{XP here|59.6}}
+|-
+| Bronze minotaur || 36 || blue || 102 || Bronze bar || {{XP here|316.8}}
+|-
+| Bull ant || 40 || gold || 11 || Marigolds || {{XP here|52.8}}
+|-
+| Macaw || 41 || green || 78 || Clean guam || {{XP here|72.4}}
+|-
+| Evil turnip || 42 || crimson || 104 || Carved evil turnip || {{XP here|184.8}}
+|-
+| Sp. cockatrice || 43 || green || 88 || Cockatrice egg || {{XP here|75.2}}
+|-
+| Sp. coraxatrice || 43 || green || 88 || Coraxatrice egg || {{XP here|75.2}}
+|-
+| Sp. guthatrice || 43 || green || 88 || Guthatrice egg || {{XP here|75.2}}
+|-
+| Sp. pengatrice || 43 || green || 88 || Pengatrice egg || {{XP here|75.2}}
+|-
+| Sp. saratrice || 43 || green || 88 || Saratrice egg || {{XP here|75.2}}
+|-
+| Sp. vulatrice || 43 || green || 88 || Vulatrice egg || {{XP here|75.2}}
+|-
+| Sp. zamatrice || 43 || green || 88 || Zamatrice egg || {{XP here|75.2}}
+|}
+
+== Pouches, levels 46-99 ==
+{| class="wikitable"
+! Pouch !! Level !! Charm !! Shards !! Secondary !! XP here
+|-
+| Iron minotaur || 46 || blue || 125 || Iron bar || {{XP here|404.8}}
+|-
+| Pyrelord || 46 || crimson || 111 || Tinderbox || {{XP here|202.4}}
+|-
+| Magpie || 47 || green || 88 || Gold ring || {{XP here|83.2}}
+|-
+| Bloated leech || 49 || crimson || 117 || Raw beef || {{XP here|215.2}}
+|-
+| Spirit terrorbird || 52 || gold || 12 || Raw bird meat || {{XP here|68.4}}
+|-
+| Abyssal parasite || 54 || green || 106 || Abyssal charm || {{XP here|94.8}}
+|-
+| Spirit jelly || 55 || blue || 151 || Jug of water || {{XP here|484}}
+|-
+| Ibis || 56 || green || 109 || Harpoon || {{XP here|98.8}}
+|-
+| Steel minotaur || 56 || blue || 141 || Steel bar || {{XP here|492.8}}
+|-
+| Spirit graahk || 57 || blue || 154 || Graahk fur || {{XP here|501.6}}
+|-
+| Spirit kyatt || 57 || blue || 153 || Kyatt fur || {{XP here|501.6}}
+|-
+| Spirit larupia || 57 || blue || 155 || Larupia fur || {{XP here|501.6}}
+|-
+| Karam. overlord || 58 || blue || 144 || Fishbowl || {{XP here|510.4}}
+|-
+| Smoke devil || 61 || crimson || 141 || Goat horn dust || {{XP here|268}}
+|-
+| Abyssal lurker || 62 || green || 119 || Abyssal charm || {{XP here|109.6}}
+|-
+| Spirit cobra || 63 || crimson || 116 || Snake hide || {{XP here|276.8}}
+|-
+| Stranger plant || 64 || crimson || 128 || Bagged plant 1 || {{XP here|281.6}}
+|-
+| Barker toad || 66 || gold || 11 || Swamp toad || {{XP here|87}}
+|-
+| Mithril minotaur || 66 || blue || 152 || Mithril bar || {{XP here|580.8}}
+|-
+| War tortoise || 67 || gold || 1 || Tortoise shell || {{XP here|58.6}}
+|-
+| Bunyip || 68 || green || 110 || Raw shark || {{XP here|119.2}}
+|-
+| Fruit bat || 69 || green || 130 || Banana || {{XP here|121.2}}
+|-
+| Ravenous locust || 70 || crimson || 79 || Pot of flour || {{XP here|132}}
+|-
+| Arctic bear || 71 || gold || 14 || Polar kebbit fur || {{XP here|93.2}}
+|-
+| Phoenix || 72 || crimson || 165 || Phoenix quill || {{XP here|93.2}}
+|-
+| Obsidian golem || 73 || blue || 195 || Obsidian charm || {{XP here|642.4}}
+|-
+| Granite lobster || 74 || crimson || 166 || Granite (500g) || {{XP here|325.6}}
+|-
+| Praying mantis || 75 || crimson || 168 || Flowers || {{XP here|329.6}}
+|-
+| Adamant minotaur || 76 || blue || 144 || Adamantite bar || {{XP here|668.8}}
+|-
+| Forge regent || 76 || green || 141 || Ruby harvest || {{XP here|134}}
+|-
+| Talon beast || 77 || crimson || 174 || Talon beast charm || {{XP here|1015.2}}
+|-
+| Giant ent || 78 || green || 124 || Willow branch || {{XP here|136.8}}
+|-
+| Fire titan || 79 || blue || 198 || Fire talisman || {{XP here|695.2}}
+|-
+| Ice titan || 79 || blue || 198 || Air talisman, Water talisman || {{XP here|695.2}}
+|-
+| Moss titan || 79 || blue || 198 || Earth talisman || {{XP here|695.2}}
+|-
+| Hydra || 80 || green || 128 || Water orb || {{XP here|140.8}}
+|-
+| Lava titan || 83 || blue || 219 || Obsidian charm || {{XP here|730.4}}
+|-
+| Spirit dagannoth || 83 || crimson || 1 || Dagannoth hide || {{XP here|364.8}}
+|-
+| Swamp titan || 85 || crimson || 150 || Swamp lizard || {{XP here|373.6}}
+|-
+| Rune minotaur || 86 || blue || 1 || Runite bar || {{XP here|756.8}}
+|-
+| Unicorn stallion || 88 || green || 140 || Unicorn horn || {{XP here|154.4}}
+|-
+| Geyser titan || 89 || blue || 222 || Water talisman || {{XP here|783.2}}
+|-
+| Wolpertinger || 92 || crimson || 203 || Wolf bones, Raw rabbit || {{XP here|404.8}}
+|-
+| Abyssal titan || 93 || green || 113 || Abyssal charm || {{XP here|163.2}}
+|-
+| Iron titan || 95 || crimson || 198 || Iron platebody || {{XP here|417.6}}
+|-
+| Pack yak || 96 || crimson || 211 || Yak-hide || {{XP here|422.4}}
+|-
+| Steel titan || 99 || crimson || 178 || Steel platebody || {{XP here|435.2}}
+|}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

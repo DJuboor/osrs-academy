@@ -1,0 +1,158 @@
+# Notice
+
+This repository is a modified version of several open-source projects, published under the GNU Affero General Public
+License, version 3 (`LICENSE`). The complete corresponding source is this repository. A world run from it for other
+people must offer them that source (AGPL section 13).
+
+## What this is built from
+
+| Part | Upstream | Licence | Forked at |
+|---|---|---|---|
+| Server (`server/`) | 2009scape, https://gitlab.com/2009scape/2009scape | AGPL-3.0 (`LICENSE`, unchanged) | `4082f9d19`, 2026-11-05 |
+| Client (`client/`, with `client/lib/`) | 2009scape's rt4-client, https://gitlab.com/2009scape/rt4-client, itself a fork of Pazaz's RT4-Client, https://github.com/Pazaz/RT4-Client | AGPL-3.0 (`LICENSE`, unchanged) | `61b952d2`, 2026-09-17 |
+| Client plugin layer and plugins (`client/src/main/java/net/runelite/`, `client/src/main/resources/net/runelite/`) | RuneLite, https://github.com/runelite/runelite | BSD 2-Clause (text below; each ported file keeps its own header) | |
+| Map renderer (`research/orb/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`research/orb/renderer/LICENSE`) | |
+| Agents (`research/agents/`) | original work | AGPL-3.0 (`research/agents/LICENSE`) | |
+
+## What was changed
+
+- **Server.** Everything under `server/src/main/platform/`, `wiki/` and `research/orb/web/` is new: the agent layer (an MCP
+  server inside the world), world presets and dials, scripted bots for minigames and the market, the route planner,
+  quest helper, account groups, the live page's API, the deploy scripts and the wiki. Changes to inherited 2009scape
+  files are marked in place with a `// academy:` comment. Quests, minigames and other game content were added under
+  `server/src/main/content/`. The game cache (`server/data/cache`) is built by `server/tools/cache` from the first commit's (`server/tools/cache/base`).
+- **Client.** Files named `Academy*.java` under `client/src/main/java/rt4/` are new; changes to inherited files are marked
+  `// academy:`. RuneLite's plugin API was re-implemented on this client (the files under `net/runelite/` that begin
+  `academy:` and carry no RuneLite header), and RuneLite plugins were ported onto it with their headers kept.
+- **Map renderer.** `research/orb/renderer/src/academy/` and the build configuration were added to rs-map-viewer; the rest is as
+  upstream.
+
+How much is new, measured: each `.kt`/`.java` file under `server/src/main/` matched by name against 2009scape at the
+fork commit `4082f9d19`; a line counts as new when the upstream file lacks it, `package` and `import` lines left out.
+
+| Part | Origin | New in this repository |
+|---|---|---|
+| `server/src/main/platform/` | new | 97% of 17.7k code lines |
+| `server/src/main/content/` | 2009scape, extended | 38%: 665 new files (181k lines), 596 edited, 2,117 as upstream |
+| `server/src/main/core/` (engine) | 2009scape | 1%: 153 files edited in place, marked `// academy:` |
+| `research/agents/`, `research/harness/`, `research/rl/`, `deploy/`, `research/orb/web/`, `wiki/site/`, `web/` | new | all |
+| `research/orb/renderer/` | rs-map-viewer | `src/academy/` (1.4k lines) |
+| `client/` | rt4-client + RuneLite API | `Academy*.java` and `// academy:` edits |
+
+## Content that is not under the AGPL
+
+- **Game data and art** (`server/tools/cache/base`, `server/data/academy/sprites`, `server/tools/cache/osrs`,
+  `server/tools/cache/rs575`, `rs601`, `rs634`, `rs699` and `rs2013`, `server/tools/cache/models`, `client/sprites/`,
+  `client/title/`, the RuneScape fonts): RuneScape and Old School RuneScape are
+  Jagex Ltd's. These files are Jagex's game assets or are drawn from them; no licence to them is granted here.
+- **Wiki text** (`wiki/data/snapshot-2009-02-01.jsonl.gz`, `wiki/data/ge-prices-2009.json`, `wiki/data/moves-2009.json`,
+  `server/data/academy/transcripts`): from the RuneScape Wiki (runescape.wiki), CC BY-NC-SA 3.0; each page keeps its
+  source revision. `wiki/data/2009scape-wiki.jsonl.gz`: from the 2009scape community wiki, CC BY-SA 4.0; each page links
+  its original.
+
+Assets, below, lists every bundled directory of third-party code and assets with its recorded origin.
+
+## RuneLite
+
+The files ported from RuneLite carry headers of this form, each with its own copyright holders:
+
+```
+Copyright (c) <year>, <RuneLite contributor>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+The client jar bundles these files in binary form, so this notice ships with it.
+
+## Libraries
+
+Bundled as files: JOGL and GlueGen (`client/lib/jogl-all*.jar`, `client/lib/gluegen-rt*.jar`; JogAmp, BSD 2-Clause with
+third-party notices inside the jars), Gson (`client/lib/gson.jar`; Google, Apache-2.0), ConstLib
+(`server/libs/repo/`; 2009scape's own). Fetched at build time and packed into the client jar: FlatLaf (Apache-2.0), Guava
+(Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0). The server's
+dependencies are fetched by Maven (`server/pom.xml`), the wiki's and the agents' by uv (`pyproject.toml`), the map
+renderer's by npm (`research/orb/renderer/package.json`).
+
+## Assets
+
+A record of provenance for review, taken from the trees and from the commit that added each path
+(`git log --diff-filter=A -- <path>`; "first" is the earliest adding commit). Nothing here was fetched, judged or
+removed. "unknown" means neither the tree nor its history states it. In the client's table a path without `client/`
+is under it.
+
+## Server, wiki and orb
+
+| Path | What it is | Origin as recorded | Licence |
+|---|---|---|---|
+| `server/tools/cache/base/` (31 files, Git LFS) | The game cache, RuneScape build 530, as this tree's first commit had it; `server/data/cache` is built from it | Upstream 2009scape: first `ab4b0c12e` 2021-12-20 ceikry "Re-add cache via git LFS". Edited since by `server/tools/cache` (`just server cache-edit`) | Jagex game data; no licence stated |
+| `server/data/academy/sprites/item/` (9,479), `ui/` (6,515) | Every item icon and interface sprite as PNG | Exported from the cache: every item icon drawn the way the client does, and the sprite archive | Jagex game art; no licence stated |
+| `server/data/academy/sprites/map/` (1,231) | The world map as images per map square | Drawn from the cache, as the minimap draws it | Jagex game art; no licence stated |
+| `server/tools/cache/osrs/` (5,041 files) | Old School RuneScape cache entries (items, objects, interfaces, models, and the map squares of the Ancient Prison, Zulrah's shrine and Zul-Andra with their loc and floor definitions) imported into the 530 cache | Where the files were taken from: not recorded | Jagex game data; no licence stated |
+| `server/tools/cache/models/` (159) | Models imported into the cache (cape emblem, minigame pieces and others) | Source of each model: unknown | unknown |
+| `server/tools/cache/rs575/` (22,710), `rs601/` (66,702), `rs634/` (1,715), `rs699/` (5,149) | Entries of later RuneScape caches (definitions, models, animations, sprites, map squares) that the cache tool ports into the 530 cache: Soul Wars and the curses (build 575), Dungeoneering (601), Korasi's sword (634), the Polypore Dungeon (699) and others | Exported by `server/tools/cache/rs575_cache.py`, `rs601_cache.py` and `rs699_cache.py` from OpenRS2's archive: caches 2269 (9 December 2009), 263 (14 April 2010), 283 (9 December 2010) and 1610 (21 January 2012), as each script and `server/tools/cache/src/Rs575.kt` state | Jagex game data; no licence stated |
+| `server/tools/cache/rs2013/` (2,080) | Models, animations and interface entries of RuneScape's December 2013 cache (build 788): the Kalphite King, Rise of the Six, tier-90 gear | OpenRS2 cache 465 | Jagex game data; no licence stated |
+| `server/data/configs/` (25), `server/data/botdata/` (7), `deploy/docker/global.sql` | Item, NPC, object, shop and drop tables; bot names and dialogue; the database schema | Upstream 2009scape, `b452bd670` 2021-03-07 onward; edited here | AGPL-3.0 with the server |
+| `server/data/academy/item-values.json`, `wiki/data/ge-prices-2009.json` | Item values; Grand Exchange prices of 1 February 2009 | 2009 GE prices for 2,311 items from the RuneScape Wiki's Exchange pages; OSRS prices for 254 | RuneScape Wiki text and data: CC BY-NC-SA 3.0 (`wiki/tools/exchange.py`) |
+| `server/tools/market/osrs-ge.json` | A market price snapshot of Old School RuneScape | Item values remapped from a market snapshot; which service it was read from: unknown | unknown |
+| `server/data/academy/transcripts/` (5) | Quest dialogue transcripts as wikitext (King's Ransom, While Guthix Sleeps and others) | The wiki's transcript pages | RuneScape Wiki: CC BY-NC-SA 3.0; the dialogue itself is Jagex's |
+| `server/data/academy/familiar-chat.json`, `collection_log.json` | Familiar dialogue; collection log layout | Built by `server/tools/familiar_chat.py`, `server/tools/collection_log.py` | Sources named in those scripts; licence not stated |
+| `server/data/academy/transports.json`, `crossings.json`, `presets.json` | Travel links, crossings, world presets | Written here | AGPL-3.0 with the server |
+| `wiki/data/snapshot-2009-02-01.jsonl.gz` | The RuneScape Wiki as it stood on 1 February 2009 | Fetched by `wiki/tools/snapshot.py` from runescape.wiki, per-page revision ids kept | CC BY-NC-SA 3.0 (`wiki/tools/snapshot.py`, the site footer in `wiki/site/serve.py`) |
+| `wiki/data/moves-2009.json` | Page renames since 2009 | From runescape.wiki's move log by `wiki/tools/moves.py` | CC BY-NC-SA 3.0 |
+| `wiki/data/2009scape-wiki.jsonl.gz` | 164 pages of the 2009scape community wiki | 216 pages fetched by hand, 164 kept (`wiki/data/import-audit.md`) | CC BY-SA 4.0 |
+| `wiki/pages/` (585) | The wiki's own pages and quest guides | Written here; `server/src/main/content/README.md` names LostCity's 2004 scripts and the Quest Helper plugin's sources as references for quests. Whether any text was carried over: to be confirmed | Own text: with the repository. Any carried-over text: unknown |
+| `wiki/static/` | The wiki's stylesheet and scripts, "in the OSRS wiki's skin" | Written here after the OSRS wiki's class names; whether any CSS was copied: unknown | unknown |
+| `research/orb/renderer/` (319) | rs-map-viewer, a WebGL map renderer, with `src/academy/` added | https://github.com/dennisdev/rs-map-viewer (`research/orb/README.md`) | BSD 2-Clause, `research/orb/renderer/LICENSE`, Copyright (c) 2022-2023 dennisdev |
+| `research/orb/renderer/src/media/RuneScape-*.ttf` (3), copied to `server/data/academy/fonts/` for the website | RuneScape fonts as TrueType | Came with rs-map-viewer | unknown (Jagex's typeface; the conversion's author is not stated) |
+| `research/orb/renderer/src/media/*.png`, `src/components/rs/**/*.png` (12), `public/favicon.*` | Interface art for the renderer's minimap and world map | Came with rs-map-viewer | unknown (game art) |
+| `research/orb/renderer/src/mapviewer/data/npc/npc-spawns-2009.json` | The 2009 world's NPC spawn list | Origin not recorded here; its licence file sits beside it | AGPL-3.0 (`npc-spawns-2009.json.LICENSE.txt`) |
+| `server/libs/repo/` (ConstLib 1.4.34) | A small constants library of 2009scape's | Upstream: `efaf44fee` 2021-12-19 Woahscam | not stated; 2009scape's own |
+| `server/mvnw`, `server/.mvn/wrapper/` | The Maven wrapper 3.3.4 | Maven Central (`org.apache.maven.wrapper:maven-wrapper-distribution:3.3.4`, sha1-checked); the jar and Maven 3.6.3 pinned by SHA-256 in `maven-wrapper.properties` | Apache-2.0 |
+| `server/src/main/core/game/system/security/` (BCrypt) | Password hashing | Upstream; the file names its authors (jBCrypt) | ISC-style, in the file header |
+| `server/data/botdata/botnames.txt`, `namesandarmor.txt`'s names | 64,494 made-up player-style names for bots | Generated here by a character model of upstream's list of real player names, every one checked to match no real name; the real names are not in this tree | this project's |
+
+## Client
+
+| Path | What it is | Origin as recorded | Licence |
+|---|---|---|---|
+| `client/src/main/java/rt4/` (non-`Academy*` files) | The deobfuscated build-530 client | Upstream: `e2d5c0a1` 2022-04-19 Pazaz "Initial deob and project structure" | AGPL-3.0 as published (`LICENSE`; `21576a7b` 2025-05-21 "Clarify license"); the client it was decompiled from is Jagex's |
+| `client/src/main/java/net/runelite/` (432 main files; 362 with a RuneLite header) | RuneLite's plugin API and 37 plugins: agility, barrows, blastfurnace, boosts, cannon, cluescrolls, entityhider, fairyring, fishing, grounditems, groundmarkers, idlenotifier, interacthighlight, inventorytags, itemcharges, itemprices, itemstats, keyremapping, loottracker, mining, npchighlight, npcunaggroarea, objectindicators, opponentinfo, pestcontrol, playerindicators, regenmeter, runecraft, skillcalculator, slayer, statusbars, tileindicators, timersandbuffs, woodcutting, worldhopper, xpdrop, xptracker | Ported from RuneLite, each file with its header | BSD 2-Clause, header in each ported file |
+| The 70 main files there without a header (and 30 tests) | The plugin layer re-implemented for this client (`RuneLite.java`, `PluginManager`, `EventBus`, `ConfigManager`, `ItemManager`, ...), the `droptable` and `questhelper` plugins, small event classes | Written here; 54 say so in an `academy:` comment. None had a header when added (checked against each file's adding commit). Sixteen say nothing: `api/Menu.java`, six `api/events/*`, three `client/events/*`, four `plugins/droptable/*`, `http/api/loottracker/GameItem.java` and `LootRecordType.java`; those that mirror RuneLite's classes by name are to be confirmed | With the repository, unless confirmed copied (then BSD 2-Clause) |
+| `client/src/main/resources/net/runelite/` (67) | RuneLite's interface resources: icons, the look-and-feel properties, `runescape.ttf`, `runescape_bold.ttf` | From RuneLite | BSD 2-Clause (RuneLite); the fonts carry their own copyright string inside the file |
+| `client/src/main/resources/skill_icons/` (26), `util/` (4), `saradomin.png` | Skill icons and small interface images | From RuneLite's resources | RuneLite ships them under BSD 2-Clause; the art is Jagex's |
+| `sprites/osrs/` (274), `sprites/skills/` (23), `sprites/sprites.json` | Old School RuneScape item, boss and interface icons | Where each image was taken from (the OSRS wiki or the OSRS cache): not recorded | unknown (Jagex game art; OSRS wiki images are CC BY-NC-SA 3.0 if that is the source) |
+| `sprites/academy/` (20) | The co-pilot tab's and quest tab's images | Laid out from OSRS's screen | unknown (made here or cut from screenshots: to be confirmed) |
+| `src/main/resources/.../skillcalculator/skill_*.json` | The Skill Calculator's data, made from the world's own tables by a script since removed (it read paths the content has left) | Written here | With the repository |
+| `lib/jogl-all*.jar`, `lib/gluegen-rt*.jar` (16) | JOGL 2.4.0 and GlueGen with natives | Upstream: `c97bf0d4` 2022-04-20 Pazaz "Upgrade to JOGL 2.4.0"; `ff4f4893` 2023-01-21 downthecrop "Add arm64 linux natives" | BSD 2-Clause (JogAmp), notices inside the jars |
+| `lib/gson.jar` | Gson | Upstream | Apache-2.0 |
+| `src/main/java/net/runelite/client/plugins/{bettershiftdrop,escclose,interfacedebug,overheaddebug,varplog}/` (5) | 2009scape's own client plugins Better Shift Drop, Esc Close, Interface Debug, Overhead Debug and Varp Log, rewritten as RuneLite plugins (the rest of `plugin-playground/` was removed) | Upstream: `a6577064` 2022-07-10 ceikry onward; rewritten 2026-12-10 | AGPL-3.0 with the client |
+| `title/` (7) | The title screen's art: the background, logo, login box and button as PNG | Taken from an installed client's files | unknown (Jagex game art) |
+
+## Agents
+
+No vendored code or art. `examples/skills/` (two skills and their `registry.json`) were written by a model run
+(`registry.json` names the model). Python
+dependencies are fetched by uv from `pyproject.toml` and `uv.lock`.
+
+## No sound or music directories
+
+The tree holds no sound or music files outside the game cache (`server/tools/cache/base`), which carries the game's own.

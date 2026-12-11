@@ -1,0 +1,49 @@
+{{Academy note|Two things make Cooking unlike the 2009 guides here. This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp), so about {{Actions to level|30|99|120}} lobsters take you from 30 to 99. And this world multiplies every skilling success chance by {{World|skill_success_multiplier}}, which in Cooking means food almost never burns: worked through the engine's burn table, every fish and meat stops burning at the level it unlocks, except sardines and bread (stop at 4), herring (7) and karambwan (32).}}
+'''Cooking''' turns raw food into food that heals. Use the raw food on a fire or a range; each piece cooked pays its experience, a burnt one pays nothing.
+
+== Fastest route ==
+{| class="wikitable"
+! Levels !! Cook !! XP each (as listed) !! Express: cooked (time) !! Normal: cooked (time)
+|-
+| 1–32 || [[Raw shrimps|Shrimps]] or meat on a fire || 30 || 12 (19 s) || 549 (22 min)
+|-
+| 32–99 || [[Raw karambwan|Karambwan]] on a fire || 190 || 209 (6 min) || 68,516 (45.7 h)
+|}
+Counts are food cooked without burning; the time is one every 4 ticks on a fire, the engine's pace, with no bank trips<ref>XP each is the game's listed figure; the world's rate multiplies it. Counts are the experience between the levels on each world's curve divided by the experience a cook pays there. Times are the counts at one cook every 4 ticks (400 ms ticks on Express, 600 on Normal), with no bank trips and nothing burnt: the least the route can take.</ref>.
+* '''Karambwan''' (level 30, needs [[Tai Bwo Wannai Trio]], done on Express) pays 190, more than a lobster or swordfish and close to a shark's 210, and on Express it stops burning at 32. That makes it the route from 32 to 99 here; the burn table's other fish come after it.
+* '''Cost on Express''': 221 cooks from 1 to 99, about 209 raw karambwan at {{Price|bot sells|Raw karambwan}} each from the bots, and each comes back as 5 cooked ({{Price|bot buys|Cooked karambwan}} each to the bots). Catch them yourself from Fishing 65 (see [[Fishing training]]).
+* '''Normal''': burning matters at 2009's odds; the [[Cooking cape]] stops it at 99, and [[cooking gauntlets]] help with lobsters, swordfish, monkfish and sharks.
+
+== How cooking works here ==
+* '''A fire is faster than a range''': one item every 4 game ticks on a fire, 5 on a range ({{World|duration|4}} and {{World|duration|5}} on this world). Bread and cakes need a range.
+* '''Burning''': each food has a chance to burn that falls with your level. With this world's success multiplier (x{{World|skill_success_multiplier}}), the levels above are where burning ends; the [[Lumbridge Castle]] range and [[cooking gauntlets]] (lobster, swordfish, monkfish, shark) make no difference once you are at those levels.
+* '''A batch of food''': every piece you cook without burning comes as {{World|batch}}: one in your backpack, the rest noted beside it. The experience is for the one piece, and only the raw piece you cooked is used.
+* '''Skilling tasks''': with the [[Skilling master]]'s Broader horizons unlock (250 skilling points) he also gives Cooking tasks, a number of one food cooked and not burnt (shrimps at 1 up to sharks at 80), paying skilling points on top of the experience.
+* The '''Lumbridge Castle range''' can only be used after [[Cook's Assistant]].
+* Heals (cooked): shrimps 3, sardine 4, herring and bread 5, trout and cod 7, pike 8, salmon 9, tuna 10, lobster 12, bass 13, swordfish 14, monkfish 16, shark 20, [[cavefish]] 20 (and 2 to a combat skill), [[rocktail]] 23 (up to 10 past your life points).
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: Gertrude's Cat's 1,525 Cooking is about {{World|quest_worth|1525|30}} cooked shrimps' worth here.
+* [[Cook's Assistant]] (no requirements): the Lumbridge Castle range. {{Quest XP here|300}}.
+* [[Gertrude's Cat]] (no requirements): a kitten, the ability to raise cats, a chocolate cake and a bowl of stew. {{Quest XP here|1525}}.
+* [[Rag and Bone Man]]: {{Quest XP here|500}}. [[Big Chompy Bird Hunting]] (Fletching 5, Cooking 30, Ranged 30): the ogre bow and ogre arrows, and {{Quest XP here|1470}}.
+* [[Heroes' Quest]] needs Cooking 53; it opens the Heroes' Guild and pays {{Quest XP here|2825}}.
+
+== You at levels 1-30 ==
+With or without Cook's Assistant: shrimps, chicken or beef (level 1, {{XP here|30}} xp each) never burn here. {{Actions to level|1|30|30}} of them reach 30. Chickens and cows are the [[Combat training]] starters, so cook what you kill.
+
+== You at levels 30-45: tuna, salmon, lobster ==
+* [[Raw tuna]] (30, {{XP here|100}} xp) and [[raw salmon]] (25, {{XP here|90}} xp): 30 to 40 is about {{Actions to level|30|40|100}} tuna.
+* [[Raw lobster]] (40, {{XP here|120}} xp): 40 to 45 is about {{Actions to level|40|45|120}}.
+* [[Cake]] (40, {{XP here|180}} xp, range only) pays more per item if you make your own.
+
+== You at levels 45-99: swordfish, monkfish, sharks ==
+* [[Raw swordfish]] (45, {{XP here|140}} xp): 45 to 62 is about {{Actions to level|45|62|140}}.
+* [[Raw monkfish]] (62, {{XP here|150}} xp): 62 to 80 is about {{Actions to level|62|80|150}}.
+* [[Raw shark]] (80, {{XP here|210}} xp): 80 to 99 is about {{Actions to level|80|99|210}}. Sharks heal the most of any food here, so they sell and they keep you alive.
+* Fish where you cook: [[Catherby]] has lobster, swordfish and shark spots and a range 17 tiles from its bank (see [[Fishing training]]).
+
+== Ranges ==
+{{Stations|range}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

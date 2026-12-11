@@ -1,0 +1,30 @@
+{{Academy note|How to play this world from your own computer: the download, your account, and how the game keeps itself up to date.}}
+You can play this world from any '''Windows''' PC or '''Apple silicon Mac''' (M1 or newer). The download has the game, its plugins and its own Java, so there is nothing else to install.
+
+== 1. Download the game ==
+* '''Windows:''' [https://downloads.invalid/windows osrs-academy-windows-x64.zip]
+* '''Mac:''' [https://downloads.invalid/mac osrs-academy-mac-arm64.zip]
+
+A friend who already plays can send you both links: the '''Share''' button at the top of the in-game Friends list copies them.
+
+A private world is reached over Tailscale: if its owner sent you a Tailscale share link, install Tailscale from [https://tailscale.com/download tailscale.com/download], sign in and accept the link first. The download links, this wiki and the game then open, and Tailscale has to be on whenever you play.
+
+== 2. Unzip and run ==
+Unzip the folder somewhere you will keep it, such as Documents or the Desktop, then start the game:
+* '''Windows:''' double-click '''OSRS Academy'''. Windows says ''Windows protected your PC'': choose ''More info'', then ''Run anyway''. It asks once.
+* '''Mac:''' drag '''OSRS Academy''' into Applications and double-click it. macOS says it could not verify the app: click ''Done'', open ''System Settings'', ''Privacy & Security'', scroll to Security and click ''Open Anyway''. It asks once.
+
+The folder's <code>README.txt</code> has the same steps.
+
+== 3. Make your account ==
+At the login screen, click '''New User'''. Type a name, a password (5 to 20 letters and numbers) and the password again, then click '''Create'''. If someone has the name already, the box offers similar free names you can click. Your character starts on Tutorial Island. Next time, '''Existing User''' logs you in, or with '''Remember me''' ticked, one click on your name does (see [[Game client]]).
+
+== Keeping up to date ==
+The game updates itself: there is nothing to close or reopen. On the login screen a new version downloads (the screen says "Updating" with its progress), the game restarts itself in the same place and the login screen is back a few seconds later. While you play it never interrupts: a chat line says an update is ready, and it starts when you log out. A ''What's new'' message lists the changes. If the world needs the new version, the game updates as soon as the world has restarted and, with '''Remember me''' ticked, logs you back in by itself.
+
+When the world itself updates while you play, the game's update timer counts down two minutes and a chat line says what is coming ("Update in 2:00: ..."). Your character is saved when it reaches zero; the world restarts, and you log in again a moment later.
+
+== Something wrong? ==
+Press F12 in the game to send a bug report (see [[Game client]]). If the game cannot connect at all, check your connection, and on a private world that Tailscale is on.
+
+[[Category:Academy pages]]

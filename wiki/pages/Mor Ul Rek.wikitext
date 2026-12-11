@@ -1,0 +1,33 @@
+{{Academy note|Mor Ul Rek is later content brought into this world, from Old School RuneScape: the TzHaar's inner city, with the way down to [[The Inferno]].}}
+'''Mor Ul Rek''' is the inner city of the TzHaar, south and east of [[TzHaar City]] under the Karamja Volcano. A wall of rock shuts it off from the outer city, and the only ways through are its '''hot vent doors''', which need a [[Fire cape]] or an [[Infernal cape]].
+
+== Getting there ==
+# Climb to the top of the '''Karamja Volcano''', west of Musa Point's banana plantation, and ''Climb-down'' the '''rocks''' at its rim (about 2858, 3168) into the volcano's dungeon.
+# The TzHaar's '''cave entrance''' is seven tiles east of where you land (about 2865, 9572). ''Enter'' it: you come out at the north end of TzHaar City (about 2480, 5175).
+# Walk south through the city, about forty tiles, past the TzHaar-Hur's shops. The nearest '''hot vent door''' is in the rock wall at about 2474, 5137.
+# ''Pass'' the door with a fire cape or an infernal cape, worn or carried. It puts you on its far side. If you have never shown one: "The heat coming from the vent is too much to bear without a fire cape."
+
+There are three hot vent doors along the wall: the one above, one to the west of it (about 2457, 5119) and one further west (about 2436, 5120). All three lead into the inner city and all three ask for the cape the first time.
+
+'''A cape shown once is enough.''' After your first pass with a cape the doors let you through from then on, both ways, so giving your only fire cape to TzHaar-Ket-Keh does not lock you in.
+
+The TzHaar you pass in the outer city (TzHaar-Hur, TzHaar-Mej, TzHaar-Xil and TzHaar-Ket) do not attack first.
+
+== What is there ==
+{| class="wikitable"
+! What !! Where !! Notes
+|-
+| TzHaar-Ket-Keh || About 2496, 5115, south-east of the nearest door: on a spit of rock that runs north into the lava pool from the pool's south side || The keeper of [[The Inferno]]. ''Talk-to'' him and choose "Here, take my fire cape." to give him a fire cape from your backpack, once: "The sacrifice is accepted. Jump into the Inferno when you are ready, JalYt. Few come back." Later, ''Exchange'' gives him an infernal cape for a 1 in 100 chance at the pet Jal-Nib-Rek.
+|-
+| The Inferno's mouth || In the lava pool, north of TzHaar-Ket-Keh (about 2493, 5124) || The way down to [[The Inferno]].
+|-
+| Bank || TzHaar-Ket-Yil, in the east of the inner city (about 2542, 5142) || The banker (''Bank''), a bank chest (''Use'', and ''Collect'' for the [[Grand Exchange]]) and a bank deposit box (''Deposit'')
+|-
+| TzHaar-Hur-Rin's Ore and Gem Store || In the south (about 2524, 5075) || Ores from copper to runite, uncut gems, an uncut onyx and onyx bolt tips, for Tokkul. Silver and gold rocks stand just west of it.
+|-
+| TzHaar-Hur-Zal's Equipment Store || In the south (about 2491, 5071) || Obsidian weapons, the Toktz-ket-xil shield and the Obsidian cape, for Tokkul. Coal, iron, adamantite and runite rocks stand south-east of it.
+|}
+
+Tokkul comes from the [[TzHaar Fight Cave]] and the Inferno.
+
+[[Category:Academy pages]]

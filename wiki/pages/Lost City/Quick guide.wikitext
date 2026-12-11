@@ -1,0 +1,1044 @@
+{{Academy note|A step guide for this world, written from its quest code (the Warrior's and Shamus's dialogue, Shamus's tree, the Entrana monks' search, the cave monk and the one-way ladder, the Dramen tree and its Tree Spirit, the knife on the branch and the shed door) and its map. Agents read the same steps through quest_helper. Entrana refuses every item with combat bonuses, axes and pickaxes included, so bank your gear first and get the axe for the Dramen tree from the zombies in the Entrana dungeon; the Tree Spirit (level 101) and the dungeon's demons can kill an unprepared player.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/lost-city",
+  "name": "Lost City",
+  "members": true,
+  "drafted": "2026-11-07, walked twice on dev following quest_helper. First from stage 0 to 100 with a fresh account (the dev fixture set Woodcutting 40, Crafting 35, Attack and Strength 70, Defence 60, Hitpoints 70, and swapped the inventory for a knife, lobsters and runes before the boat): Warrior, Shamus's tree and talk, the knife, the boat, gangplank, ladder, zombies until an iron axe dropped, the Tree Spirit, the branch, carving, Home Teleport, the shed door with the staff wielded. Second from stage 20 by the fixture with a starter inventory: the monk refused the boat while it carried the starter gear, then bank-gear (axe, pickaxe, dagger, sword, shield, bow deposited at Draynor), the monk let it board, a level 25 zombie dropped a bronze axe within a few kills, the tree, the spirit and on to stage 100.",
+  "source": "2009scape's LostCity, WarriorDialogue, ShamusDialogue, ShamusTreeListener, TreeSpiritNPC, LostCityListeners (shed door, knife on branch), MonkOfEntranaDialogue and ItemDefinition.canEnterEntrana, CaveMonk, EntranaObjectPlugin, WoodcuttingListener (the Dramen tree); stages 0, 10, 20, 21, 100; places from the knowledge store and its spawns",
+  "requirements": {
+    "items": [
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "note": "for Shamus's tree; bank it before Entrana"
+      }
+    ],
+    "skills": {
+      "Crafting": 31,
+      "Woodcutting": 36
+    },
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "note": "food",
+        "food": true
+      },
+      {
+        "item": "Mind rune",
+        "id": 558,
+        "count": 100,
+        "note": "with air runes, for combat spells"
+      }
+    ],
+    "notes": "Members. You must kill a level 101 Tree Spirit with no weapon or armour (Entrana allows none): combat spells or high Strength. Bring an axe for the leprechaun's tree, then bank it before Entrana; in the Entrana dungeon an axe comes from the zombies."
+  },
+  "order": [
+    "start",
+    "axe-shamus",
+    "shamus",
+    "knife",
+    "bank-gear",
+    "entrana",
+    "ladder",
+    "dungeon-axe",
+    "spirit",
+    "branch",
+    "carve",
+    "leave",
+    "zanaris"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Warrior at the adventurers' camp in the north-west of Lumbridge Swamp, south of Lumbridge.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/warrior-jail",
+        "name": "Warrior",
+        "x": 3148,
+        "y": 3205,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What are you camped out here for?",
+        "Who's Zanaris?",
+        "If it's hidden how are you planning to find it?",
+        "Looks like you don't know either."
+      ],
+      "note": "The Warrior you want stands at the adventurers' camp in Lumbridge Swamp (3148,3205); other NPCs share the name, so go by the tile. Later steps (Entrana, the zombies) come only after he has talked.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "axe-shamus",
+      "text": "You need an axe to make the leprechaun show himself: buy a bronze axe from Bob in Lumbridge.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bob-lumbridge",
+        "name": "Bob",
+        "x": 3228,
+        "y": 3203,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 16
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shamus",
+      "text": "Chop the tree just west of the camp (the one with only a Chop option): Shamus the leprechaun pops out. Then talk to Shamus and hear him out; he tells you the shed in the swamp leads to Zanaris if you carry a Dramen staff, and vanishes.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tree-jail",
+        "name": "Tree",
+        "x": 3138,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop"
+      },
+      "note": "After the chop, Talk-to Shamus (he stands by the tree for a while); his talk is one long speech with no choices.",
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      },
+      "clicks": [
+        {
+          "npc": "Shamus",
+          "option": "Talk-to"
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "text": "Leave the Entrana dungeon: the ladder does not go back up. Cast Home Teleport (or walk to the portal, which drops you in the deep Wilderness).",
+      "when": {
+        "stage": 21,
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Dramen staff",
+                "id": 772
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Dramen branch",
+                "id": 771
+              }
+            ],
+            "lacks": [
+              {
+                "item": "Knife",
+                "id": 946
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "spell": "Home Teleport"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            2800,
+            9700,
+            2880,
+            9788,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "zanaris",
+      "text": "Wield the Dramen staff and open the door of the shed in Lumbridge Swamp from outside (west of it): you are taken to Zanaris and the quest completes.",
+      "when": {
+        "stage": 21,
+        "has": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 3202,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "note": "The staff must be wielded, not just carried, and you must open the door from the west side.",
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "carve",
+      "text": "Use a knife on the Dramen branch to carve a Dramen staff (needs Crafting 31).",
+      "when": {
+        "stage": 21,
+        "has": [
+          {
+            "item": "Dramen branch",
+            "id": 771
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Dramen branch"
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Dramen branch",
+          "id": 771
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ]
+      }
+    },
+    {
+      "id": "knife",
+      "text": "Pick up the knife on the table in Lumbridge Castle's kitchen (it respawns); you need it to carve the branch.",
+      "when": {
+        "stage": [
+          20,
+          21
+        ],
+        "lacks": [
+          {
+            "item": "Knife",
+            "id": 946
+          },
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2800,
+                9700,
+                2880,
+                9788,
+                0
+              ]
+            },
+            {
+              "area": [
+                2800,
+                3320,
+                2880,
+                3400
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/knife",
+        "name": "Knife",
+        "x": 3205,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "branch",
+      "text": "With the Tree Spirit dead, chop the Dramen tree again: one chop gives a Dramen branch (needs Woodcutting 36).",
+      "when": {
+        "stage": 21,
+        "lacks": [
+          {
+            "item": "Dramen branch",
+            "id": 771
+          },
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ],
+        "has": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ],
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/dramen-tree",
+        "name": "Dramen tree",
+        "x": 2860,
+        "y": 9734,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop down"
+      },
+      "route": [
+        {
+          "text": "Go south through the cave, past the zombies and then the demons, to the small cave in the south with the Dramen tree.",
+          "target": {
+            "name": "By the Dramen tree",
+            "x": 2860,
+            "y": 9737,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2855,
+              9730,
+              2866,
+              9740,
+              0
+            ]
+          }
+        }
+      ],
+      "combat": "Greater demons (level 92) and black demons (level 172) roam the middle of the cave on the way to the tree: run past them, and bring food. You cannot wear armour or wield weapons here, so combat spells are the usual answer.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Dramen branch",
+            "id": 771
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit",
+      "text": "Chop the Dramen tree: a level 101 Tree Spirit appears and attacks. Kill it (bare hands or combat spells; it has 64 hitpoints).",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ],
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/dramen-tree",
+        "name": "Dramen tree",
+        "x": 2860,
+        "y": 9734,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop down"
+      },
+      "route": [
+        {
+          "text": "Go south through the cave, past the zombies and then the demons, to the small cave in the south with the Dramen tree.",
+          "target": {
+            "name": "By the Dramen tree",
+            "x": 2860,
+            "y": 9737,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2855,
+              9730,
+              2866,
+              9740,
+              0
+            ]
+          }
+        }
+      ],
+      "combat": "The Tree Spirit is level 101 and you have no armour or weapon: bring plenty of food and runes, and leave the cave (more than 15 tiles) to reset it. It hits hard against an unarmoured player: eat during the fight. Greater demons (level 92) and black demons (level 172) roam the middle of the cave on the way to the tree: run past them, and bring food. You cannot wear armour or wield weapons here, so combat spells are the usual answer.",
+      "note": "Woodcutting 36 is needed before the tree lets you swing at it.",
+      "fight": {
+        "npc": "Tree spirit",
+        "id": 655,
+        "x": 2862,
+        "y": 9734,
+        "z": 0,
+        "appears": "chopping the Dramen tree",
+        "ends": {
+          "stage": 21
+        },
+        "requires": {
+          "note": "No weapon or armour comes to Entrana: fight with spells or bare hands. It leaves if you go more than 15 tiles from it."
+        }
+      },
+      "expect": {
+        "stage": 21
+      }
+    },
+    {
+      "id": "dungeon-axe",
+      "text": "Kill the zombies near the foot of the ladder until one drops an axe (the level 25 zombies drop a bronze axe often).",
+      "when": {
+        "stage": [
+          20,
+          21
+        ],
+        "lacks": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Bronze axe",
+              "id": 1351,
+              "alt": [
+                {
+                  "item": "Iron axe",
+                  "id": 1349
+                },
+                {
+                  "item": "Steel axe",
+                  "id": 1353
+                },
+                {
+                  "item": "Black axe",
+                  "id": 1361
+                },
+                {
+                  "item": "Mithril axe",
+                  "id": 1355
+                },
+                {
+                  "item": "Adamant axe",
+                  "id": 1357
+                },
+                {
+                  "item": "Rune axe",
+                  "id": 1359
+                },
+                {
+                  "item": "Dragon axe",
+                  "id": 6739
+                }
+              ],
+              "note": "any axe you can use"
+            }
+          ]
+        },
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/zombie-level-25",
+        "name": "Zombie",
+        "x": 2843,
+        "y": 9774,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Zombies (levels 18 to 25) are aggressive and you have no armour: fight one at a time and eat.",
+      "note": "Any axe will do (the Dramen tree refuses you without one): level 25 zombies drop a bronze axe about 2 kills in 5, and an iron axe rarely. Pick it up from the ground (Take).",
+      "fight": {
+        "npc": "Zombie",
+        "id": 76,
+        "x": 2843,
+        "y": 9774,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Bronze axe",
+              "id": 1351,
+              "alt": [
+                {
+                  "item": "Iron axe",
+                  "id": 1349
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bronze axe",
+            "id": 1351,
+            "alt": [
+              {
+                "item": "Iron axe",
+                "id": 1349
+              },
+              {
+                "item": "Steel axe",
+                "id": 1353
+              },
+              {
+                "item": "Black axe",
+                "id": 1361
+              },
+              {
+                "item": "Mithril axe",
+                "id": 1355
+              },
+              {
+                "item": "Adamant axe",
+                "id": 1357
+              },
+              {
+                "item": "Rune axe",
+                "id": 1359
+              },
+              {
+                "item": "Dragon axe",
+                "id": 6739
+              }
+            ],
+            "note": "any axe you can use"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ladder",
+      "text": "Climb down the ladder in the small building north-west of the Entrana church; the cave monk warns you it only goes one way.",
+      "when": {
+        "stage": [
+          20,
+          21
+        ],
+        "lacks": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ],
+        "area": [
+          2800,
+          3320,
+          2880,
+          3400
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder-climb-down",
+        "name": "Ladder",
+        "x": 2820,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "dialogue": [
+        "Well that is a risk I will have to take."
+      ],
+      "note": "Going down drains your Prayer points.",
+      "route": [
+        {
+          "text": "The boat leaves you on its deck: cross the gangplank to the shore first.",
+          "target": {
+            "name": "Gangplank",
+            "x": 2834,
+            "y": 3333,
+            "z": 1
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "area": [
+              2800,
+              3320,
+              2880,
+              3400,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "area": [
+          2800,
+          9700,
+          2880,
+          9788,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bank-gear",
+      "text": "Bank your weapons and armour before Entrana: the Monk of Entrana searches you and refuses anything with combat bonuses, and an axe or pickaxe counts. Keep the knife, food and runes for combat spells (Fire Strike or better). You get an axe again from the zombies in the Entrana dungeon.",
+      "when": {
+        "stage": [
+          20,
+          21
+        ],
+        "lacks": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2800,
+                9700,
+                2880,
+                9788,
+                0
+              ]
+            },
+            {
+              "area": [
+                2800,
+                3320,
+                2880,
+                3400
+              ]
+            }
+          ]
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Bronze axe",
+                "id": 1351,
+                "alt": [
+                  {
+                    "item": "Iron axe",
+                    "id": 1349
+                  },
+                  {
+                    "item": "Steel axe",
+                    "id": 1353
+                  },
+                  {
+                    "item": "Black axe",
+                    "id": 1361
+                  },
+                  {
+                    "item": "Mithril axe",
+                    "id": 1355
+                  },
+                  {
+                    "item": "Adamant axe",
+                    "id": 1357
+                  },
+                  {
+                    "item": "Rune axe",
+                    "id": 1359
+                  },
+                  {
+                    "item": "Dragon axe",
+                    "id": 6739
+                  }
+                ],
+                "note": "any axe you can use"
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bronze pickaxe",
+                "id": 1265,
+                "alt": [
+                  {
+                    "item": "Iron pickaxe",
+                    "id": 1267
+                  },
+                  {
+                    "item": "Steel pickaxe",
+                    "id": 1269
+                  },
+                  {
+                    "item": "Mithril pickaxe",
+                    "id": 1273
+                  },
+                  {
+                    "item": "Adamant pickaxe",
+                    "id": 1271
+                  },
+                  {
+                    "item": "Rune pickaxe",
+                    "id": 1275
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bronze dagger",
+                "id": 1205
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bronze sword",
+                "id": 1277
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Wooden shield",
+                "id": 1171
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Shortbow",
+                "id": 841
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/banker",
+        "name": "Banker",
+        "x": 3090,
+        "y": 3243,
+        "z": 0
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "note": "Draynor Village bank is on the way to Port Sarim. Wielded gear counts too: take it off and bank it (bank_deposit). Rings, amulets, arrows and capes without bonuses may stay.",
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Food (Lobster or better)"
+        }
+      ]
+    },
+    {
+      "id": "entrana",
+      "text": "With no weapon or armour on you (bank them; the axe too), talk to a Monk of Entrana on the Port Sarim docks and take the boat to Entrana; they search you and refuse anything with combat bonuses.",
+      "when": {
+        "stage": [
+          20,
+          21
+        ],
+        "lacks": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/monk-of-entrana",
+        "name": "Monk of Entrana",
+        "x": 3047,
+        "y": 3234,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-boat"
+      },
+      "note": "Woodcutting 36 and Crafting 31 are needed at the tree; take a knife, but no axe: one comes from the zombies below.",
+      "expect": {
+        "area": [
+          2800,
+          3320,
+          2880,
+          3400
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

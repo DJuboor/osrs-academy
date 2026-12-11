@@ -1,0 +1,33 @@
+{{Academy note|Har'Lakk the Riftsplitter is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Har'Lakk the Riftsplitter''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. He can guard any of floors 18 to 29 of [[Dungeoneering]]; floor 18 asks Dungeoneering level 35. These floors are free to play.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He swings in melee, and every 6 to 10 ticks he fights he does one of two things: three times in four his magic, one time in four a portal.
+* '''Magic''': a bolt at the player he fights, for up to his usual magic hit. If you pray Protect from Magic and have prayer points left, it does no damage and instead takes prayer points: half his usual magic hit, at least 1 ("Your prayer points feel drained.").
+* '''Portals''': he opens a portal over the three by three tiles round his target. It stays for 35 ticks and works every second tick on everyone standing in it, harder each time: the first time at full strength, then half as much again more for each time it has worked on a player (1, 1.5, 2, 2.5 times ...). The measure below is a quarter of his combat level.
+** '''Fire''' ("A flame portal will flush you out!"): burns for 35% to 55% of the measure, times the portal's strength, through prayer.
+** '''Miasma''' ("Taste miasma!"): poisons for 10% to 30% of the measure, times the portal's strength.
+** '''Draining''' ("This will cut you down to size!"): takes 2 or 3 levels, times the portal's strength, off one of your Attack, Defence, Strength, Ranged or Magic, chosen anew each time.
+* He doesn't open a portal over tiles another portal already covers: he casts his magic instead.
+* '''Smash''': every fifth tick, anyone standing under him has their protection prayers turned off and takes two hits, each up to three quarters of his usual melee hit.
+* His death closes the portals and cures the poison of everyone his miasma poisoned.
+
+== Killing it ==
+* Step out of a portal at once: it works every second tick and grows with each working, so the first two or three are light and the later ones are not. With two players inside it grows twice as fast.
+* A portal opens where his target stands. Keep moving the fight to clear floor and don't stand under him.
+* Protect from Magic turns his bolt into a prayer drain, not damage. Bring prayer points for it, or take the hit.
+
+== Drops ==
+* One '''rapier''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Novite below level 26, then one tier for every 13 levels (Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium), and Primal from level 143.
+* One kill in ten, the rapier is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Primal rapier.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Rammernaut]], [[Stomp]], [[Lexicus Runewright]], [[Sagittare]], [[Night-gazer Khighorahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

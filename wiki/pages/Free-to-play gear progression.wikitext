@@ -1,0 +1,61 @@
+{{Academy note|What a free-to-play player can wear at each level in this world, and what members add at the same levels. Every table is drawn from the game's item data, so the levels and bonuses are this world's. Why one weapon or armour over another is on [[Melee weapons]], [[Melee armour]], [[Ranged equipment]] and [[Magic equipment]]; full sets for each style up to the best are on [[Gear loadouts]].}}
+Gear is gated by level: Attack for melee weapons, Defence for armour, Ranged for bows, arrows and leather, Magic (and sometimes Defence) for robes and staves. Move up a tier as soon as the level allows. Members-only items are marked in every table; on a free-to-play account they can't be worn.
+
+== Levels 1 to 4 ==
+Bronze and iron need no levels; take iron. A free-to-play caster starts with an elemental staff (no level needed) and wizard robes.
+{{Gear table|melee weapon|Iron scimitar|Iron 2h sword}}
+{{Gear table|melee armour|Iron full helm|Iron platebody|Iron platelegs|Iron kiteshield}}
+{{Gear table|ranged weapon|Shortbow}}
+{{Gear table|magic armour|Staff of fire|Wizard hat|Wizard robe|Blue skirt|Amulet of magic}}
+A plain shortbow fires bronze and iron arrows; leather armour needs no level.
+
+== Levels 5 to 19 ==
+Steel at 5 Attack and Defence; black at 10. The black scimitar has no source in this world, so keep the steel scimitar, or use a black longsword for more Strength at one tick slower.
+{{Gear table|melee weapon|Steel scimitar|Black longsword|Black 2h sword}}
+{{Gear table|melee armour|Steel full helm|Steel platebody|Black platebody|Black platelegs|Black kiteshield}}
+{{Gear table|ranged weapon|Oak shortbow}}
+{{Gear table|ammunition|Steel arrow}}
+{{Gear table|ranged armour|Hardleather body|Leather chaps|Leather vambraces}}
+
+== Levels 20 to 29 ==
+Mithril at 20. Rangers get the willow shortbow, mithril arrows and studded leather (20 Ranged, and 20 Defence for the body).
+{{Gear table|melee weapon|Mithril scimitar|Mithril longsword|Mithril 2h sword}}
+{{Gear table|melee armour|Mithril full helm|Mithril platebody|Mithril platelegs|Mithril kiteshield}}
+{{Gear table|ranged weapon|Willow shortbow}}
+{{Gear table|ammunition|Mithril arrow}}
+{{Gear table|ranged armour|Coif|Studded body|Studded chaps}}
+
+== Levels 30 to 39 ==
+Adamant at 30, and the best free-to-play bow: the maple shortbow with adamant arrows.
+{{Gear table|melee weapon|Adamant scimitar|Adamant longsword|Adamant 2h sword}}
+{{Gear table|melee armour|Adamant full helm|Adamant platebody|Adamant platelegs|Adamant kiteshield}}
+{{Gear table|ranged weapon|Maple shortbow|Maple longbow}}
+{{Gear table|ammunition|Adamant arrow}}
+
+== Level 40 and up ==
+Rune is the top free-to-play tier. The rune platebody and the green d'hide body can't be worn before [[Dragon Slayer]]; until then wear the rune chainbody, or studded leather for Ranged.
+{{Gear table|melee weapon|Rune scimitar|Rune longsword|Rune battleaxe|Rune 2h sword}}
+{{Gear table|melee armour|Rune full helm|Rune chainbody|Rune platebody|Rune platelegs|Rune kiteshield}}
+{{Gear table|ranged armour|Green d'hide body|Green d'hide chaps|Green d'hide vamb}}
+
+== Jewellery and the other slots ==
+{{Gear table|all|Amulet of strength|Amulet of power|Amulet of defence|Amulet of magic|Holy symbol|Adamant gauntlets|Leather boots}}
+The amulet of strength (+10 Strength) is the best free-to-play amulet for melee damage; the amulet of power gives a little of everything. Adamant gauntlets (30 Defence) are free-to-play in this world and the best free-to-play gloves for defence. Free-to-play capes (plain and team capes) add +1 or +2 defence at most, and free-to-play rings almost nothing.
+
+== What members add at the same levels ==
+{| class="wikitable"
+! Level !! Members-only in this world
+|-
+| 30 || battlestaves (30 Attack, 30 Magic); adamant crossbow at 46 Ranged
+|-
+| 40 || yew bows and rune arrows (40 Ranged); mystic robes and staves (40 Magic, 20 Defence); Fremennik helms at 45 Defence
+|-
+| 50 || magic bows (50 Ranged); blue d'hide; granite armour (50 Defence, 50 Strength); infinity robes
+|-
+| 60 || dragon weapons, armour and boots (several weapons need a quest); red d'hide; rune crossbow at 61
+|-
+| 70 || abyssal whip, Saradomin sword, Barrows sets, black d'hide, Karil's crossbow
+|}
+Every metal crossbow, dart, knife, throwing axe and javelin is members-only here too, so free-to-play Ranged is bows and arrows alone.
+
+[[Category:Academy pages]] [[Category:Equipment]]

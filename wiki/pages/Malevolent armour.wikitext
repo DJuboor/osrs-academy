@@ -1,0 +1,23 @@
+{{Academy note|Malevolent armour is a 2013 reward brought into this world. Its energy comes only from [[Rise of the Six]].}}
+'''Malevolent armour''' is tier-90 melee armour that you smith yourself from malevolent energy and reinforcing plates. Each piece needs 90 Defence.
+
+{| class="wikitable"
+! Piece !! Smithing !! Energy !! Plates !! Smithing xp
+|-
+| Malevolent helm || 91 || 14 || 1 || 500
+|-
+| Malevolent greaves || 92 || 28 || 2 || 1,000
+|-
+| Malevolent cuirass || 93 || 42 || 3 || 1,500
+|}
+Use malevolent energy or a reinforcing plate on an anvil with a hammer in your pack, then choose the piece.
+
+== Materials ==
+* '''Unstable malevolent energy''': 1-2 from every [[Rise of the Six]] chest.
+* '''Malevolent energy''': use the unstable energy on a [[Barrows totem]] and it settles. The totem is not used up.
+* '''Reinforcing plate''': Saro sells them in his Quality Armour Shop in [[Keldagrim]] for 500,000 coins each, 10 in stock.
+
+== Wear and mending ==
+An armour stand in a [[player-owned house]] workshop mends a piece for Bob's price less half your Smithing level in percent.
+
+Each piece wears as you are hit and breaks after about 15,000 hits. Bob in [[Lumbridge]] mends a broken piece for coins (helm 150,000, greaves 225,000, cuirass 300,000). With 90 Smithing you can mend one yourself with a reinforcing plate.

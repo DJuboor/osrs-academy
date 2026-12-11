@@ -1,0 +1,30 @@
+{{Academy note|The skeletal trio is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''The skeletal trio''' is one of the six bosses of [[Daemonheim]]'s Occult floors: a '''skeletal warrior''', a '''skeletal sorcerer''' and a '''skeletal archer''' who fight together. They can guard any of floors 36 to 47 of [[Dungeoneering]]; floor 36 asks Dungeoneering level 71. The Occult floors are for members.
+
+== Getting there ==
+* They wait behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* The warrior's combat level is one and a half times the level of the floor's monsters, and the sorcerer and the archer come at the same step as the warrior. The monsters' level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+* All three fight at once, each in its own style.
+* Each prays against one of melee, ranged and magic, and the icon over its head shows which. A hit on it in that style does nothing.
+* Each starts on a prayer chosen at random and changes it every 25 to 50 ticks to one of the other two, each as likely. Its life points stay as they were.
+* The three change on their own clocks, so at any time they may pray alike or differently.
+* The boss is beaten when the last of the three dies. The ladder and the drop come then, not before.
+
+== Killing it ==
+* Look at the icon over the one you fight and use a style it doesn't show. With two styles to hand you can always hurt each of them; with one, change target when your target's prayer turns against you.
+* A change is never to the same prayer, so the style a skeleton has just stopped praying against stays good for at least 25 ticks.
+
+== Drops ==
+* One '''shortbow''' from the last of the three to die, left where it died (or at the feet of whoever killed it, if that tile can't be walked to) for anyone in the party to take. Its tier follows that skeleton's combat level: Tangle gum below level 26, then one tier for every 13 levels (Seeping elm, Blood spindle, Utuku, Spinebeam, Bovistrangler, Thigat, Corpsethorn, Entgallow, Grave creeper), and Sagittarian from level 143.
+* One time in ten, the shortbow is of any of the eleven tiers instead, each as likely, so every floor has a chance at the Sagittarian shortbow.
+* One time in two, '''125 arrows''' of the shortbow's tier come with it: Novite, Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite or Promethium arrows, or Sagittarian arrows with the Sagittarian shortbow.
+* The first two to die drop nothing.
+* A '''ladder''' out of the dungeon appears on the wall when the last one dies ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Occult's other bosses: [[Runebound behemoth]], [[Gravecreeper]], [[Necrolord]], [[Flesh-Spoiler Haasghenahk]], [[Yk'Lagor the Thunderous]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

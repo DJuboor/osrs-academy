@@ -1,0 +1,40 @@
+{
+ "bonuses": [
+  {
+   "name": "Brawling gloves",
+   "value": 1.5,
+   "group": "brawling"
+  },
+  {
+   "name": "Brawling gloves (Wilderness)",
+   "value": 4.0,
+   "group": "brawling"
+  }
+ ],
+ "actions": [
+  {
+   "name": "Gnome Stronghold",
+   "level": 1,
+   "xp": 86.5,
+   "icon": 2150
+  },
+  {
+   "name": "Barbarian Outpost",
+   "level": 35,
+   "xp": 152.2,
+   "icon": 1365
+  },
+  {
+   "name": "Ape Atoll",
+   "level": 48,
+   "xp": 580.0,
+   "icon": 4024
+  },
+  {
+   "name": "Wilderness Agility Course",
+   "level": 52,
+   "xp": 571.5,
+   "icon": 964
+  }
+ ]
+}

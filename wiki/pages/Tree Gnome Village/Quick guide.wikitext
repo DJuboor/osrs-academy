@@ -1,0 +1,777 @@
+{{Academy note|A step guide for this world, written from its quest code (King Bolren, Elkoy, Commander Montai, the three tracker gnomes, the ballista, the Khazard stronghold's crumbled wall and chest, and the Khazard warlord) and its map. Agents read the same steps through quest_helper. Khazard commanders guard the orb inside the stronghold and the Khazard warlord (level 112) carries the other orbs: bring food and armour.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/tree-gnome-village",
+  "name": "Tree Gnome Village",
+  "members": true,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, travel_to between steps, the logs cut by the account itself. The account was given Attack, Strength and Defence 75, Hitpoints 80, rune armour, a rune scimitar, a bronze axe and lobsters with the dev fixture; at that level the warlord died at once and no commander fought back. The Elkoy and loose-railing legs were rewritten from the walk and walked in their final form both times back to Bolren; the stronghold areas of the wall and ladder steps were widened after the walk showed the ladder tile (2503,3251) outside them, and were not walked again. Talking to Bolren with the orbs runs the ceremony and the reward in one dialogue, so the reward step is only for a dialogue closed early.",
+  "source": "2009scape's TreeGnomeVillage, TreeGnomeVillageListeners, KingBolrenDialogue, ElkoyDialogue, CommanderMontaiDialogue, TrackerGnomeOne/Two/ThreeDialogue, BallistaDialogue, KhazardWarlordDialogue and KhazardWarlordNPC: stages 0, 10, 20, 25, 30, 31, 40, 99, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a868f8a8f, in 27.3 minutes with no deaths (run 20261107-124000-copilot-qfzfqmh0-rs09dev-quest-tree-gnome-village).",
+  "requirements": {
+    "recommended": [
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "note": "to cut the logs by the battlefield"
+      },
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "food": true
+      }
+    ],
+    "notes": "Members only, no levels needed, but Khazard commanders guard the orb and the Khazard warlord (level 112) carries the other orbs.",
+    "items": [
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 6,
+        "note": "normal logs, for Commander Montai"
+      }
+    ]
+  },
+  "order": [
+    "start",
+    "montai",
+    "logs",
+    "give-logs",
+    "montai-25",
+    "tracker-1",
+    "tracker-2",
+    "tracker-3",
+    "ballista-1",
+    "ballista-2",
+    "ballista-3",
+    "ballista-4",
+    "wall",
+    "ladder",
+    "chest",
+    "orb-return",
+    "warlord",
+    "orbs-return",
+    "reward"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Bolren in Tree Gnome Village, past the maze, and offer to help; his assistant then leads you out of the maze.",
+      "when": {
+        "stage": 0
+      },
+      "route": [
+        {
+          "text": "Walk the maze from its entrance to the loose railing in the south of the village, then squeeze through it yourself.",
+          "target": {
+            "loc": "loc/loose-railing",
+            "name": "Loose Railing",
+            "x": 2515,
+            "y": 3160,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2510,
+              3161,
+              2550,
+              3175,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I help at all?",
+        "I would be glad to help."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "montai",
+      "text": "Talk to Commander Montai on the battlefield north of the maze and agree to gather wood.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/commander-montai",
+        "name": "Commander Montai",
+        "x": 2519,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'll gather some wood."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "logs",
+      "text": "Get six normal logs: cut the trees around the battlefield (any axe).",
+      "when": {
+        "stage": 20,
+        "not": {
+          "has": [
+            {
+              "item": "Logs",
+              "id": 1511,
+              "count": 6
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tree",
+        "name": "Tree",
+        "x": 2551,
+        "y": 3213,
+        "z": 0
+      },
+      "action": {
+        "option": "Chop down"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "give-logs",
+      "text": "Give Commander Montai the six logs.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/commander-montai",
+        "name": "Commander Montai",
+        "x": 2519,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511,
+          "count": 6
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "montai-25",
+      "text": "Talk to Commander Montai again for the next phase of the attack.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/commander-montai",
+        "name": "Commander Montai",
+        "x": 2519,
+        "y": 3212,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll try my best."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "tracker-1",
+      "text": "Talk to tracker gnome 1, north of the stronghold.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker1": false
+        }
+      },
+      "target": {
+        "npc": "npc/tracker-gnome-1",
+        "name": "Tracker gnome 1",
+        "x": 2499,
+        "y": 3266,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:tracker1": true
+        }
+      }
+    },
+    {
+      "id": "tracker-2",
+      "text": "Talk to tracker gnome 2, in the pen east of the stronghold: talk through the fence.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker2": false
+        }
+      },
+      "target": {
+        "npc": "npc/tracker-gnome-2",
+        "name": "Tracker gnome 2",
+        "x": 2524,
+        "y": 3259,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:tracker2": true
+        }
+      }
+    },
+    {
+      "id": "tracker-3",
+      "text": "Talk to tracker gnome 3, west of the battlefield; his x coordinate is a riddle.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker3": false
+        }
+      },
+      "target": {
+        "npc": "npc/tracker-gnome-3",
+        "name": "Tracker gnome 3",
+        "x": 2501,
+        "y": 3234,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "treegnome:tracker3": true
+        }
+      }
+    },
+    {
+      "id": "ballista-1",
+      "text": "Fire the ballista beside Montai and enter the x coordinate 0001 (tracker 3's riddle was \"Less than my hands\").",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker1": true,
+          "treegnome:tracker2": true,
+          "treegnome:tracker3": true,
+          "treegnome:xcoord": 1
+        }
+      },
+      "target": {
+        "loc": "loc/ballista",
+        "name": "Ballista",
+        "x": 2508,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire"
+      },
+      "expect": {
+        "stage": 31
+      },
+      "dialogue": [
+        "0001"
+      ]
+    },
+    {
+      "id": "ballista-2",
+      "text": "Fire the ballista beside Montai and enter the x coordinate 0002 (tracker 3's riddle was \"More than my head, less than my fingers\").",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker1": true,
+          "treegnome:tracker2": true,
+          "treegnome:tracker3": true,
+          "treegnome:xcoord": 2
+        }
+      },
+      "target": {
+        "loc": "loc/ballista",
+        "name": "Ballista",
+        "x": 2508,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire"
+      },
+      "expect": {
+        "stage": 31
+      },
+      "dialogue": [
+        "0002"
+      ]
+    },
+    {
+      "id": "ballista-3",
+      "text": "Fire the ballista beside Montai and enter the x coordinate 0003 (tracker 3's riddle was \"More than we but less than our feet\").",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker1": true,
+          "treegnome:tracker2": true,
+          "treegnome:tracker3": true,
+          "treegnome:xcoord": 3
+        }
+      },
+      "target": {
+        "loc": "loc/ballista",
+        "name": "Ballista",
+        "x": 2508,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire"
+      },
+      "expect": {
+        "stage": 31
+      },
+      "dialogue": [
+        "0003"
+      ]
+    },
+    {
+      "id": "ballista-4",
+      "text": "Fire the ballista beside Montai and enter the x coordinate 0004 (tracker 3's riddle was \"My legs and your legs\").",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "treegnome:tracker1": true,
+          "treegnome:tracker2": true,
+          "treegnome:tracker3": true,
+          "treegnome:xcoord": 4
+        }
+      },
+      "target": {
+        "loc": "loc/ballista",
+        "name": "Ballista",
+        "x": 2508,
+        "y": 3210,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire"
+      },
+      "expect": {
+        "stage": 31
+      },
+      "dialogue": [
+        "0004"
+      ]
+    },
+    {
+      "id": "wall",
+      "text": "Climb over the crumbled wall into the Khazard stronghold.",
+      "when": {
+        "stage": 31,
+        "lacks": [
+          {
+            "item": "Orb of protection",
+            "id": 587
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2499,
+                3251,
+                2505,
+                3265,
+                0
+              ]
+            },
+            {
+              "area": [
+                2499,
+                3254,
+                2515,
+                3265,
+                0
+              ]
+            },
+            {
+              "area": [
+                2499,
+                3250,
+                2515,
+                3265,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/crumbled-wall",
+        "name": "Crumbled wall",
+        "x": 2509,
+        "y": 3253,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-over"
+      },
+      "note": "Climb from the south side (2509,3252).",
+      "combat": "A Khazard commander inside may attack.",
+      "fight": "ambient"
+    },
+    {
+      "id": "ladder",
+      "text": "Climb the ladder in the stronghold.",
+      "when": {
+        "stage": 31,
+        "lacks": [
+          {
+            "item": "Orb of protection",
+            "id": 587
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2499,
+              3251,
+              2505,
+              3265,
+              0
+            ]
+          },
+          {
+            "area": [
+              2499,
+              3254,
+              2515,
+              3265,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 2503,
+        "y": 3252,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Open the chest upstairs, then search it for the orb of protection.",
+      "when": {
+        "stage": 31,
+        "lacks": [
+          {
+            "item": "Orb of protection",
+            "id": 587
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/closed-chest",
+        "name": "Closed chest",
+        "x": 2506,
+        "y": 3259,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Once open it is an Open chest with the option Search.",
+      "combat": "Opening the chest calls the Khazard commander upstairs, if he is near, on you.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Orb of protection",
+            "id": 587
+          }
+        ]
+      }
+    },
+    {
+      "id": "orb-return",
+      "text": "Take the orb back to King Bolren and promise to find the warlord.",
+      "when": {
+        "stage": 31,
+        "has": [
+          {
+            "item": "Orb of protection",
+            "id": 587
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the stronghold.",
+          "target": {
+            "name": "Ladder",
+            "x": 2503,
+            "y": 3252,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2499,
+                3250,
+                2515,
+                3265,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "At the maze entrance, ask Elkoy to show you the way to the village; he leads you through the maze.",
+          "target": {
+            "npc": "npc/elkoy-talk-to-follow",
+            "name": "Elkoy",
+            "x": 2503,
+            "y": 3192,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes please."
+          ],
+          "done": {
+            "area": [
+              2505,
+              3140,
+              2560,
+              3175,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the loose railing (stand on its south side, 2515,3160, and use its option yourself).",
+          "target": {
+            "loc": "loc/loose-railing",
+            "name": "Loose Railing",
+            "x": 2515,
+            "y": 3160,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2510,
+              3161,
+              2550,
+              3175,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I will find the warlord and bring back the orbs."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "warlord",
+      "text": "Kill the Khazard warlord, north-west of the battlefield, for the orbs of protection.",
+      "when": {
+        "stage": 40,
+        "lacks": [
+          {
+            "item": "Orbs of protection",
+            "id": 588
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/khazard-warlord",
+        "name": "Khazard warlord",
+        "x": 2455,
+        "y": 3301,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Khazard warlord, level 112.",
+      "fight": {
+        "npc": "Khazard warlord",
+        "id": 477,
+        "x": 2455,
+        "y": 3301,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Orbs of protection",
+              "id": 588
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "orbs-return",
+      "text": "Take the orbs back to King Bolren; he holds the ceremony.",
+      "when": {
+        "stage": 40
+      },
+      "route": [
+        {
+          "text": "At the maze entrance, ask Elkoy to show you the way to the village; he leads you through the maze.",
+          "target": {
+            "npc": "npc/elkoy-talk-to-follow",
+            "name": "Elkoy",
+            "x": 2503,
+            "y": 3192,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes please."
+          ],
+          "done": {
+            "area": [
+              2505,
+              3140,
+              2560,
+              3175,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the loose railing (stand on its south side, 2515,3160, and use its option yourself).",
+          "target": {
+            "loc": "loc/loose-railing",
+            "name": "Loose Railing",
+            "x": 2515,
+            "y": 3160,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2510,
+              3161,
+              2550,
+              3175,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Orbs of protection",
+          "id": 588
+        }
+      ],
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "reward",
+      "text": "Talk to King Bolren once more for your reward.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "npc": "npc/king-bolren",
+        "name": "King Bolren",
+        "x": 2542,
+        "y": 3169,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

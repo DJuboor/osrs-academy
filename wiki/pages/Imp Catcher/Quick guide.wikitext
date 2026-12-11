@@ -1,0 +1,299 @@
+{{Academy note|A step guide for this world, written from its quest code (Wizard Mizgog's dialogue) and the imps' drop table. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/imp-catcher",
+  "name": "Imp Catcher",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev with a fresh account following quest_helper: the start at Mizgog (travel_to up the Wizards' Tower), then 29 imp kills south of Falador and around Lumbridge Castle that dropped a black bead and three red ones; the account died twice on the way and lost the black bead. The missing beads were then given by the dev fixture and the hand-in walked to stage 100.",
+  "source": "2009scape's ImpCatcher and WizardTowerPlugin's WizardMizgogDialogue (stages 0, 10, 100); imp drops from the knowledge store (each bead 50/780 per kill); places from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build b5e565a59, in 19.4 minutes with no deaths (run 20261107-111040-copilot-qfzblolg-rs09dev-quest-imp-catcher).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Black bead",
+        "id": 1474
+      },
+      {
+        "item": "Red bead",
+        "id": 1470
+      },
+      {
+        "item": "White bead",
+        "id": 1476
+      },
+      {
+        "item": "Yellow bead",
+        "id": 1472
+      }
+    ],
+    "notes": "No levels or quests. Imps (level 2) drop each bead about one kill in sixteen, so expect thirty or more kills; the beads can be bought from other players instead."
+  },
+  "order": [
+    "start",
+    "beads",
+    "deliver"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Wizard Mizgog on the top floor of the Wizards' Tower, south of Draynor Village, and ask for a quest.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/wizard-mizgog",
+        "name": "Wizard Mizgog",
+        "x": 3103,
+        "y": 3163,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Give me a quest please.",
+        "I'll try"
+      ],
+      "route": [
+        {
+          "text": "Climb up the staircase in the Wizards' Tower to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3103,
+            "y": 3159,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3095,
+              3150,
+              3120,
+              3175,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3103,
+            "y": 3159,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3095,
+              3150,
+              3120,
+              3175,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Bring Wizard Mizgog all four beads; he takes them and gives you an amulet of accuracy.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Black bead",
+            "id": 1474
+          },
+          {
+            "item": "Red bead",
+            "id": 1470
+          },
+          {
+            "item": "White bead",
+            "id": 1476
+          },
+          {
+            "item": "Yellow bead",
+            "id": 1472
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/wizard-mizgog",
+        "name": "Wizard Mizgog",
+        "x": 3103,
+        "y": 3163,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Black bead",
+          "id": 1474
+        },
+        {
+          "item": "Red bead",
+          "id": 1470
+        },
+        {
+          "item": "White bead",
+          "id": 1476
+        },
+        {
+          "item": "Yellow bead",
+          "id": 1472
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb up the staircase in the Wizards' Tower to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3103,
+            "y": 3159,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3095,
+              3150,
+              3120,
+              3175,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the staircase to the top floor.",
+          "target": {
+            "loc": "loc/staircase-climb-climb-up-climb-down",
+            "name": "Staircase",
+            "x": 3103,
+            "y": 3159,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3095,
+              3150,
+              3120,
+              3175,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "beads",
+      "text": "Kill imps for the beads you still lack (the list below shows which) and pick them up. Imps wander and teleport; the grounds of Lumbridge Castle had a steady supply, and a few live south of Falador.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/imp",
+        "name": "Imp",
+        "x": 3219,
+        "y": 3221,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Black bead",
+          "id": 1474
+        },
+        {
+          "item": "Red bead",
+          "id": 1470
+        },
+        {
+          "item": "White bead",
+          "id": 1476
+        },
+        {
+          "item": "Yellow bead",
+          "id": 1472
+        }
+      ],
+      "combat": "Imps are level 2 but hit often; over a few dozen kills a fresh account lost all its hitpoints twice, and dying drops the beads you carry. Eat, or bank the beads and heal between rounds.",
+      "note": "Mizgog wants them all at once: keep the ones you find. A bead lands under the imp a moment after it dies: wait for the drop, then take it before moving on.",
+      "fight": {
+        "npc": "Imp",
+        "id": 708,
+        "x": 3219,
+        "y": 3221,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Red bead",
+              "id": 1470
+            },
+            {
+              "item": "Yellow bead",
+              "id": 1472
+            },
+            {
+              "item": "Black bead",
+              "id": 1474
+            },
+            {
+              "item": "White bead",
+              "id": 1476
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Black bead",
+            "id": 1474
+          },
+          {
+            "item": "Red bead",
+            "id": 1470
+          },
+          {
+            "item": "White bead",
+            "id": 1476
+          },
+          {
+            "item": "Yellow bead",
+            "id": 1472
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

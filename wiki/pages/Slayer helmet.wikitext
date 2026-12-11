@@ -1,0 +1,11 @@
+{{Academy note|The Slayer helmet as this world's code runs it. It protects as the earmuffs, nose peg, face mask, spiny helmet and black mask do, and it raises your melee accuracy and damage against your task by the [[Black mask]]'s ×1.1667. On top of the 2009 helmet it has these extras:
+* '''Check''' (your task, kills left and the master who gave it) and '''Get new task''' (a new task from that master; if you still have one, they offer to cancel it for {{World|point_price|30}} Slayer points).
+* '''Teleport > Task master''': to the master who gave your task, or Sumona if you've never had one. There is a 10-minute cooldown unless you have set an [[Eternal gem]] into it; '''Remove gem''' gives the gem back.
+* Use a [[Ring of slaying]] on a plain helmet to make the [[Slayer helmet (ring)]], which adds the ring's teleports and holds up to 100 charges.
+* Use any slayer helmet on a skillcape hood or a Max hood to fit it in. The hood then works as the helmet when worn, with all of the above, and keeps its own look. '''Remove helmet''' gives the helmet back.
+* Learning to make it costs 400 points (Malevolent masquerade, [[Slayer rewards]]). Wearing it needs Defence 10 and [[Smoking Kills]]. That quest isn't in this world, so it counts as done once you meet its own requirements: [[The Restless Ghost]], [[Gertrude's Cat]], Crafting 25 and Slayer 35.
+* Slayer helmets of every kind are always kept on death [[Death#Items always kept|outside player-versus-player]]; black masks drop like any item.
+The 2009 article follows; where it disagrees, this note is right.}}
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Slayer]]

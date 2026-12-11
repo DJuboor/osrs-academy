@@ -1,0 +1,31 @@
+{{Academy note|Lexicus Runewright is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Lexicus Runewright''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. He can guard any of floors 20 to 29 of [[Dungeoneering]]; floor 20 asks Dungeoneering level 39. These floors are free to play.
+
+== Getting there ==
+* He waits in his library behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He swings in melee, ranged and magic. A third of every melee hit you land on him comes back at you.
+
+Every 5 to 8 ticks he fights, he takes the next step of a fixed round: his army first, then the barrage, then a teleport. The army comes at once; the barrage and the teleport each have a one in four chance at every step until they happen.
+* '''"Almanac Army, attack!"''': two tomes rise near the middle of the room and attack the player he fights. Each is a '''Tome of Strength''', '''Tome of Ranging''' or '''Tome of Magic''', of a level up to the floor's monsters', with 1 life point. There are never more than three tomes for each player of the party, counting at most four players.
+* '''"Book barrage!"''': three books fly from the shelves to the tile where each player stands. Four ticks later they burst, and whoever stands on that tile then takes 60% to 90% of their life points, through prayer.
+* '''Teleport''': he vanishes and lands two ticks later at the middle of the room or by one of its four corners. After it the round starts again with the army, or with the barrage if the tomes are already at their most.
+* His death takes the tomes with him.
+
+== Killing it ==
+* Walk off your tile when he calls the barrage: only that one tile bursts, four ticks on.
+* The tomes have 1 life point: any hit that lands kills one.
+* Magic or ranged costs you nothing; melee hurts you for a third of what it does to him.
+
+== Drops ==
+* One '''hood''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Salve below level 26, then one tier for every 13 levels (Wildercress, Blightleaf, Roseblood, Bryll, Duskweed, Soulbell, Ecto, Runic, Spiritbloom), and Celestial from level 143.
+* One kill in ten, the hood is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Celestial hood.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Rammernaut]], [[Stomp]], [[Har'Lakk the Riftsplitter]], [[Sagittare]], [[Night-gazer Khighorahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

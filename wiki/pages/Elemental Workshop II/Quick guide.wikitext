@@ -1,0 +1,1810 @@
+{{Academy note|A step guide for this world, written from its quest code (the Dig Site bookcase and beaten book, the scroll and the workshop machinery, the hatch, and the lower workshop's crane, press and junction box, water tank, wind tunnel and mind extractor). Agents read the same steps through quest_helper; the junction box step carries the pipe ends to click.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/elemental-workshop-ii",
+  "name": "Elemental Workshop II",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code; not yet walked.",
+  "source": "This world's ElementalWorkshop2, EW2Listeners (bookcase, scroll, machinery, hatch, schematic crate, crates, crane levers, press lever, junction box, piping, tank lever, corkscrew, valves, cog pins, fan lever, extractor), JunctionBoxInterface, EWListeners (workbench), and the quest's transcript.",
+  "verified": false,
+  "requirements": {
+    "skills": {
+      "Magic": 20,
+      "Smithing": 30
+    },
+    "quests": [
+      "Elemental Workshop I"
+    ],
+    "items": [
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Battered key",
+        "id": 2887,
+        "note": "from Elemental Workshop I: the odd looking wall into the workshop opens only with it"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Elemental metal",
+        "id": 2893,
+        "count": 2,
+        "note": "or elemental ore and 4 coal for each"
+      },
+      {
+        "item": "Coal",
+        "id": 453,
+        "count": 8,
+        "note": "if smelting the bars here"
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "or any pickaxe, to mine elemental ore"
+      }
+    ],
+    "notes": "The lower workshop is your own copy: the machines keep their state for you. Extracting the mind lowers Magic by 20 for a while. The workbench and furnace are in the first workshop, up the stairs."
+  },
+  "steps": [
+    {
+      "id": "helm",
+      "text": "Climb back up to the first workshop (the stairs by the hatch) and use the elemental mind bar on a workbench, with the beaten book and a hammer (Smithing 30): you make the mind helmet and the quest is complete.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Elemental mind bar",
+            "id": 9728
+          }
+        ]
+      },
+      "target": {
+        "name": "Workbench",
+        "x": 2722,
+        "y": 9887,
+        "z": 0
+      },
+      "action": {
+        "use": "Elemental mind bar"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "take-mind-bar",
+      "text": "Take the elemental mind bar from the extractor gun.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "varbit": {
+          "2662": 2
+        }
+      },
+      "target": {
+        "name": "Extractor gun",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take-from"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental mind bar",
+            "id": 9728
+          }
+        ]
+      }
+    },
+    {
+      "id": "extract",
+      "text": "Operate the extractor hat beside the gun: it draws some of your mind into the primed bar (Magic drops by 20 for a while).",
+      "when": {
+        "stage": [
+          9,
+          99
+        ],
+        "varbit": {
+          "2662": 1
+        }
+      },
+      "target": {
+        "name": "Extractor hat",
+        "spawned": true
+      },
+      "action": {
+        "option": "Operate"
+      }
+    },
+    {
+      "id": "place-bar",
+      "text": "Take the stairwell in the workshop's north-west corner down to the lowest level, open the Mind Door (the nearer of the two; the body door stays locked) and use the primed bar on the extractor gun.",
+      "when": {
+        "has": [
+          {
+            "item": "Primed bar",
+            "id": 9727
+          }
+        ]
+      },
+      "target": {
+        "name": "Extractor gun",
+        "spawned": true
+      },
+      "action": {
+        "use": "Primed bar"
+      }
+    },
+    {
+      "id": "down",
+      "text": "Climb down the hatch in the middle of the workshop into the workshop below.",
+      "when": {
+        "stage": [
+          5,
+          9
+        ],
+        "area": [
+          2690,
+          9860,
+          2750,
+          9915,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "stage": [
+                5,
+                6
+              ],
+              "varbit": {
+                "2644": 0
+              },
+              "lacks": [
+                {
+                  "item": "Crane claw",
+                  "id": 9720
+                }
+              ]
+            },
+            {
+              "stage": [
+                5,
+                6
+              ],
+              "varbit": {
+                "2643": 0,
+                "2644": [
+                  0,
+                  1
+                ]
+              },
+              "lacks": [
+                {
+                  "item": "Elemental metal",
+                  "id": 2893
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Hatch",
+        "x": 2719,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "fan-stop",
+      "text": "Pull the old lever by the wind tunnel again to stop the fan (a fan that sucks means the cogs are on the wrong pins).",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2659": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever beside the wind tunnel on the east side",
+      "expect": {
+        "varbit": {
+          "2643": 5,
+          "2642": [
+            1,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "take-primed",
+      "text": "Take the primed bar from the jig cart.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 5,
+          "2642": 0
+        }
+      },
+      "target": {
+        "name": "Jig cart",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take-from"
+      }
+    },
+    {
+      "id": "cart-home",
+      "text": "Pull the lever by the track to send the jig cart round to its start.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 5,
+          "2642": [
+            1,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2642": 0
+        }
+      }
+    },
+    {
+      "id": "fan-on",
+      "text": "Pull the old lever by the wind tunnel: the fan blows the wet bar dry and the bar is primed.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 4,
+          "2642": 3
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever beside the wind tunnel on the east side",
+      "expect": {
+        "varbit": {
+          "2659": 1
+        }
+      }
+    },
+    {
+      "id": "tank-out-2",
+      "text": "Turn the corkscrew lever again: the rack sets the cart back on the track.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 8
+        }
+      },
+      "target": {
+        "name": "Corkscrew lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "varbit": {
+          "2653": 5
+        }
+      }
+    },
+    {
+      "id": "tank-out-1",
+      "text": "Turn the corkscrew lever: the rack brings the cooled bar out of the tank.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 7
+        }
+      },
+      "target": {
+        "name": "Corkscrew lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "varbit": {
+          "2653": 8
+        }
+      }
+    },
+    {
+      "id": "tank-open-2",
+      "text": "Pull the old lever by the tank to open its door.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 6,
+          "2652": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever at the tank's west end; if it says the tank must be empty, wait a moment for it to drain",
+      "expect": {
+        "varbit": {
+          "2653": 7
+        }
+      }
+    },
+    {
+      "id": "tank-shut-fill",
+      "text": "Turn the west water valve again to shut it.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 6,
+          "2651": 1
+        }
+      },
+      "target": {
+        "name": "Water valve",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "note": "the west valve"
+    },
+    {
+      "id": "tank-drain",
+      "text": "Turn the east water valve: the tank drains.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 6
+        }
+      },
+      "target": {
+        "name": "Water valve",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "note": "the east valve",
+      "expect": {
+        "varbit": {
+          "2652": 1
+        }
+      }
+    },
+    {
+      "id": "tank-shut-drain",
+      "text": "Turn the east water valve to shut it before filling the tank.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 3,
+          "2652": 1
+        }
+      },
+      "target": {
+        "name": "Water valve",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "note": "the east valve"
+    },
+    {
+      "id": "tank-fill",
+      "text": "Turn the west water valve: the tank fills and cools the hot bar.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 3
+        }
+      },
+      "target": {
+        "name": "Water valve",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "note": "the west valve",
+      "expect": {
+        "varbit": {
+          "2653": 6,
+          "2651": 1
+        }
+      }
+    },
+    {
+      "id": "tank-close",
+      "text": "Pull the old lever by the tank to close its door on the bar.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 4
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever at the tank's west end",
+      "expect": {
+        "varbit": {
+          "2653": 3,
+          "2652": 1
+        }
+      }
+    },
+    {
+      "id": "tank-in",
+      "text": "Turn the corkscrew lever: the rack reaches out and draws the jig cart into the tank.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": [
+            1,
+            2
+          ],
+          "2643": 3
+        }
+      },
+      "target": {
+        "name": "Corkscrew lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "varbit": {
+          "2653": 4
+        }
+      }
+    },
+    {
+      "id": "tank-retract",
+      "text": "Turn the corkscrew lever to draw the rack back in.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 5
+        }
+      },
+      "target": {
+        "name": "Corkscrew lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "expect": {
+        "varbit": {
+          "2653": 1,
+          "2643": 4
+        }
+      }
+    },
+    {
+      "id": "tank-done",
+      "text": "Pull the old lever by the tank to close the door again.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2653": 1,
+          "2643": 4
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever at the tank's west end",
+      "expect": {
+        "varbit": {
+          "2642": 2,
+          "2653": 0
+        }
+      }
+    },
+    {
+      "id": "cart-fan",
+      "text": "Pull the lever by the track: the jig cart rolls on to the wind tunnel.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 4,
+          "2642": 2,
+          "2653": 0
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2642": 3
+        }
+      }
+    },
+    {
+      "id": "tank-shut-west",
+      "text": "Turn the west water valve to shut it: the tank door only opens on an empty tank.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 3,
+          "2642": 2,
+          "2653": 0,
+          "2651": 1
+        }
+      },
+      "target": {
+        "name": "Water valve",
+        "spawned": true
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "note": "the west valve"
+    },
+    {
+      "id": "tank-open",
+      "text": "Pull the old lever by the tank to open its door.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 3,
+          "2642": 2,
+          "2653": 0
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever at the tank's west end",
+      "expect": {
+        "varbit": {
+          "2653": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "cart-tank",
+      "text": "Pull the lever by the track: the jig cart rolls on to the water tank.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 3,
+          "2642": 1
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2642": 2,
+          "2653": 0,
+          "2651": 1
+        }
+      }
+    },
+    {
+      "id": "pipes",
+      "text": "Open the junction box upstairs at the west end and connect the pipes: top right to top middle, bottom right to top left, bottom middle to bottom left. Clicking a connected end takes that pipe off.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "attribute": {
+          "quest:ew2-press-fixed": false
+        }
+      },
+      "target": {
+        "loc": "loc/junction-box",
+        "name": "Junction box",
+        "x": 1943,
+        "y": 5153,
+        "z": 3
+      },
+      "action": {
+        "option": "Open"
+      },
+      "puzzle": "ew2-junction-box",
+      "expect": {
+        "attribute": {
+          "quest:ew2-press-fixed": true
+        }
+      }
+    },
+    {
+      "id": "press",
+      "text": "Pull the old lever in front of the press: the hardy flattens the hot bar.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 2,
+          "2642": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the lever by the press on the west side",
+      "expect": {
+        "varbit": {
+          "2643": 3
+        }
+      }
+    },
+    {
+      "id": "cart-press",
+      "text": "Pull the lever by the track: the jig cart rolls on to the press.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 2,
+          "2642": 0,
+          "2645": 3
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2642": 1
+        }
+      }
+    },
+    {
+      "id": "crane-raise",
+      "text": "Pull the old lever by the crane (the one that raises and lowers the claw) to lift the claw.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "any": [
+          {
+            "varbit": {
+              "2645": 0
+            }
+          },
+          {
+            "varbit": {
+              "2645": 2,
+              "2644": [
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2645": 2,
+              "2643": 2
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the western of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2644": 2,
+          "2645": 3
+        }
+      }
+    },
+    {
+      "id": "crane-drop",
+      "text": "Pull the raise-and-lower lever: the claw sets the glowing bar back on the jig cart.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 3,
+          "2645": 3,
+          "2643": 0,
+          "2642": 0
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the western of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2643": 2
+        }
+      }
+    },
+    {
+      "id": "crane-north",
+      "text": "Pull the crane's other lever to swing the arm back over the track.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 3,
+          "2645": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the eastern of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2645": 3,
+          "2643": 0,
+          "2642": 0
+        }
+      }
+    },
+    {
+      "id": "crane-dip",
+      "text": "Pull the raise-and-lower lever: the claw dips the bar into the lava.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 2,
+          "2645": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the western of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2644": 3
+        }
+      }
+    },
+    {
+      "id": "crane-south",
+      "text": "Pull the crane's other lever to swing the arm over the lava.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 2,
+          "2645": 3
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the eastern of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2645": 1
+        }
+      }
+    },
+    {
+      "id": "crane-grab",
+      "text": "Pull the raise-and-lower lever: the claw picks the bar off the jig cart.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 1,
+          "2643": 1,
+          "2642": 0,
+          "2645": 3
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the western of the two levers by the crane"
+    },
+    {
+      "id": "crane-over-track",
+      "text": "Pull the crane's other lever to swing the arm over the track.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 1,
+          "2643": 1,
+          "2645": 1
+        }
+      },
+      "target": {
+        "name": "An old lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "the eastern of the two levers by the crane",
+      "expect": {
+        "varbit": {
+          "2642": 0,
+          "2645": 3
+        }
+      }
+    },
+    {
+      "id": "claw-schematic",
+      "text": "Take the crane schematic from the schematic crate on the ground floor.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 0
+        },
+        "lacks": [
+          {
+            "item": "Crane schematic",
+            "id": 9718
+          },
+          {
+            "item": "Crane claw",
+            "id": 9720
+          }
+        ]
+      },
+      "target": {
+        "name": "Schematic crate",
+        "x": 1952,
+        "y": 5148,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take-from"
+      },
+      "dialogue": [
+        "Crane schematic"
+      ]
+    },
+    {
+      "id": "claw-fit",
+      "text": "Use the crane claw on the old crane in the workshop below.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 0
+        },
+        "has": [
+          {
+            "item": "Crane claw",
+            "id": 9720
+          }
+        ]
+      },
+      "target": {
+        "name": "Old crane",
+        "x": 1952,
+        "y": 5143,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Crane claw"
+      },
+      "expect": {
+        "attribute": {
+          "quest:ew2-press-fixed": false
+        }
+      }
+    },
+    {
+      "id": "claw-make",
+      "text": "Climb back up to the first workshop and use an elemental metal bar on a workbench, with the crane schematic and a hammer: choose the elemental claw.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2644": 0
+        },
+        "has": [
+          {
+            "item": "Crane schematic",
+            "id": 9718
+          },
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Crane claw",
+            "id": 9720
+          }
+        ]
+      },
+      "target": {
+        "name": "Workbench",
+        "x": 2722,
+        "y": 9887,
+        "z": 0
+      },
+      "action": {
+        "use": "Elemental metal"
+      },
+      "dialogue": [
+        "An elemental claw."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Crane claw",
+            "id": 9720
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipe-fit",
+      "text": "Use the pipe on the broken piping at the north end of the upper level.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2650": 0
+        },
+        "has": [
+          {
+            "item": "Pipe",
+            "id": 9723
+          }
+        ]
+      },
+      "target": {
+        "name": "Piping",
+        "x": 1953,
+        "y": 5168,
+        "z": 3,
+        "spawned": true
+      },
+      "action": {
+        "use": "Pipe"
+      },
+      "expect": {
+        "varbit": {
+          "2650": 1
+        }
+      }
+    },
+    {
+      "id": "pipe",
+      "text": "Search the crate by the stairwell in the north-west of the ground floor for a pipe.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2650": 0
+        },
+        "lacks": [
+          {
+            "item": "Pipe",
+            "id": 9723
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 1947,
+        "y": 5160,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "the crate at the stairwell",
+      "expect": {
+        "has": [
+          {
+            "item": "Pipe",
+            "id": 9723
+          }
+        ]
+      }
+    },
+    {
+      "id": "cog-off",
+      "text": "A cog is on the wrong pin: take it off the wind tunnel's shaft.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "any": [
+          {
+            "varbit": {
+              "2655": [
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2656": 1
+            }
+          },
+          {
+            "varbit": {
+              "2656": 3
+            }
+          },
+          {
+            "varbit": {
+              "2657": [
+                1,
+                2
+              ]
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Cog",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Small cog",
+            "id": 9726
+          }
+        ],
+        "varbit": {
+          "2655": 0
+        }
+      }
+    },
+    {
+      "id": "cog-small",
+      "text": "Use the small cog on the upper left pin on the side of the wind tunnel.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2655": 0
+        },
+        "has": [
+          {
+            "item": "Small cog",
+            "id": 9726
+          }
+        ]
+      },
+      "target": {
+        "name": "Pin",
+        "spawned": true
+      },
+      "action": {
+        "use": "Small cog"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Medium cog",
+            "id": 9725
+          }
+        ],
+        "varbit": {
+          "2656": 0
+        }
+      }
+    },
+    {
+      "id": "cog-medium",
+      "text": "Use the medium cog on the lower left pin on the side of the wind tunnel.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2656": 0
+        },
+        "has": [
+          {
+            "item": "Medium cog",
+            "id": 9725
+          }
+        ]
+      },
+      "target": {
+        "name": "Pin",
+        "spawned": true
+      },
+      "action": {
+        "use": "Medium cog"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Large cog",
+            "id": 9724
+          }
+        ],
+        "varbit": {
+          "2657": 0
+        }
+      }
+    },
+    {
+      "id": "cog-large",
+      "text": "Use the large cog on the right-hand pin on the side of the wind tunnel.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2657": 0
+        },
+        "has": [
+          {
+            "item": "Large cog",
+            "id": 9724
+          }
+        ]
+      },
+      "target": {
+        "name": "Pin",
+        "spawned": true
+      },
+      "action": {
+        "use": "Large cog"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ],
+        "varbit": {
+          "2643": 0,
+          "2642": 0
+        }
+      }
+    },
+    {
+      "id": "crate-small",
+      "text": "Search the crate in the south-east of the upper level for the small cog.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2655": 0
+        },
+        "lacks": [
+          {
+            "item": "Small cog",
+            "id": 9726
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "upper level, south-east, above the old crane",
+      "expect": {
+        "varbit": {
+          "2656": 0
+        }
+      }
+    },
+    {
+      "id": "crate-medium",
+      "text": "Search the stacked crates north-west of the junction box on the upper level for the medium cog.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2656": 0
+        },
+        "lacks": [
+          {
+            "item": "Medium cog",
+            "id": 9725
+          }
+        ]
+      },
+      "target": {
+        "name": "Crates",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "upper level, north-west",
+      "expect": {
+        "varbit": {
+          "2657": 0
+        }
+      }
+    },
+    {
+      "id": "crate-large",
+      "text": "Search the crate in the south-east of the ground floor for the large cog.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2657": 0
+        },
+        "lacks": [
+          {
+            "item": "Large cog",
+            "id": 9724
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "ground floor, south-east"
+    },
+    {
+      "id": "jig",
+      "text": "Use an elemental metal bar on the empty jig cart at the start of the track, south of the crane.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 0,
+          "2642": 0
+        },
+        "has": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ]
+      },
+      "target": {
+        "name": "Jig cart",
+        "spawned": true
+      },
+      "action": {
+        "use": "Elemental metal"
+      },
+      "expect": {
+        "varbit": {
+          "2642": [
+            1,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "cart-start",
+      "text": "Pull the lever by the track until the empty jig cart is back at its start by the crane.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "varbit": {
+          "2643": 0,
+          "2642": [
+            1,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "spawned": true
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2644": 1,
+          "2643": 1,
+          "2645": 1
+        }
+      }
+    },
+    {
+      "id": "smelt",
+      "text": "Climb back up to the first workshop and use the elemental ore on its lit furnace with 4 coal in your inventory.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "has": [
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ]
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 2725,
+        "y": 9874,
+        "z": 0
+      },
+      "action": {
+        "use": "Elemental ore"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Crane schematic",
+            "id": 9718
+          },
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          }
+        ],
+        "varbit": {
+          "2644": 0
+        }
+      }
+    },
+    {
+      "id": "ore",
+      "text": "You need an elemental metal bar (two in all: one for the claw, one to prime). Mine an elemental rock in the first workshop's west room: it wakes as an earth elemental; kill it for its ore.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "lacks": [
+          {
+            "item": "Elemental metal",
+            "id": 2893
+          },
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/elemental-rock",
+        "name": "Elemental rock",
+        "x": 2695,
+        "y": 9889,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Elemental ore",
+            "id": 2892
+          }
+        ]
+      }
+    },
+    {
+      "id": "hatch-down",
+      "text": "Climb down the unlocked hatch in the middle of the elemental workshop.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "2641": 1
+        }
+      },
+      "target": {
+        "name": "Hatch",
+        "x": 2719,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "hatch",
+      "text": "Use the key on the locked hatch in the middle of the elemental workshop (below the Seers' Village smithy).",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Key",
+            "id": 9722
+          }
+        ]
+      },
+      "target": {
+        "name": "Hatch",
+        "x": 2719,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "use": "Key"
+      },
+      "expect": {
+        "varbit": {
+          "2641": 1
+        }
+      }
+    },
+    {
+      "id": "machinery",
+      "text": "Follow the scroll from the workshop's foot of the stairs (2 N, 2 E, 2 N, 2 E, 10 N, 4 W): search the machinery there; the key is in the third pipe.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ]
+      },
+      "target": {
+        "name": "Machinery",
+        "x": 2715,
+        "y": 9902,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "scroll",
+      "text": "Read the scroll that was the book's bookmark.",
+      "when": {
+        "stage": 2,
+        "has": [
+          {
+            "item": "Scroll",
+            "id": 9721
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Scroll"
+      },
+      "expect": {
+        "stage": [
+          3,
+          100
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the beaten book.",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Beaten book",
+            "id": 9717
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Beaten book"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "book",
+      "text": "Search the bookcase in the north-west of the Dig Site's Exam Centre library and agree to start the quest: you find the beaten book with a scroll in it.",
+      "when": {
+        "stage": [
+          0,
+          2
+        ],
+        "lacks": [
+          {
+            "item": "Beaten book",
+            "id": 9717
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bookcase",
+        "name": "Bookcase",
+        "x": 3366,
+        "y": 3335,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ]
+    }
+  ],
+  "order": [
+    "book",
+    "read",
+    "scroll",
+    "machinery",
+    "hatch",
+    "hatch-down",
+    "down",
+    "claw-schematic",
+    "ore",
+    "smelt",
+    "claw-make",
+    "claw-fit",
+    "pipes",
+    "pipe",
+    "pipe-fit",
+    "crate-small",
+    "crate-medium",
+    "crate-large",
+    "cog-off",
+    "cog-small",
+    "cog-medium",
+    "cog-large",
+    "jig",
+    "cart-start",
+    "crane-over-track",
+    "crane-grab",
+    "crane-raise",
+    "crane-south",
+    "crane-dip",
+    "crane-north",
+    "crane-drop",
+    "cart-press",
+    "press",
+    "cart-tank",
+    "tank-shut-west",
+    "tank-open",
+    "tank-in",
+    "tank-close",
+    "tank-shut-drain",
+    "tank-fill",
+    "tank-shut-fill",
+    "tank-drain",
+    "tank-open-2",
+    "tank-out-1",
+    "tank-out-2",
+    "tank-retract",
+    "tank-done",
+    "cart-fan",
+    "fan-on",
+    "fan-stop",
+    "cart-home",
+    "take-primed",
+    "place-bar",
+    "extract",
+    "take-mind-bar",
+    "helm"
+  ]
+}
+</questhelper>

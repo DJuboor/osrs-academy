@@ -1,0 +1,59 @@
+{{Academy note|How this world's Grand Exchange trades, from its exchange code. The short version: scripted bots both sell and buy, by what the item is. Skilling goods, food, potions, runes, ammunition and gear up to rune they always sell at 1.25 times the guide price; gear you earn from drops and rewards they sell only at {{World|ge_bot_premium}} times it; both they buy at {{World|ge_bot_bid}} of the guide, a capped amount an hour. Untradeables they don't touch, and anything with a guide over 1,000,000 they never sell: earned gear over that they only buy, one an hour from each account. The offer screen's guide shows the price that fills at once for your side. The 2009 article follows below; where it disagrees, these sections are right.}}
+The '''Grand Exchange''' in north-west [[Varrock]] is this world's market. Trade at its clerks in the central building, or at the counter in front of them (its north and south sides; the west and east sides, before the bankers, open your bank); the [[Grand Exchange Tutor]] stands just south of it. You get eight offer slots, each with '''Buy''' and '''Sell'''. If you have a [[Bank PIN]], the exchange asks for it first.
+
+== The window ==
+* '''Setting up an offer:''' Buy opens an item search that searches as you type and lists only items the exchange trades (it has a guide price and a buy limit). Sell, or clicking an item in your inventory, which stays open beside the window, starts a sell offer for it. The setup screen shows the item's examine text and guide price, quantity buttons (+1, +10, +100, +1K, All when selling, or a custom amount) and price buttons: −X%, −5%, the guide price, a custom price, +5% and +X% (right-click −X% or +X% and Customise to set X).
+* '''A placed offer''' shows its progress; open it to abort it, collect from it, or '''Modify offer''' (also on the slot's right-click) to change its price or amount.
+* '''Repeat Offer''' sets up the last offer you placed again, in a free slot.
+* '''History''' shows your last 40 trades, with Buy-offer and Examine on each; the clerks' and booths' History opens it too.
+
+== What the bots trade ==
+Every tradeable item is one of three kinds to the bots. The GE's price buttons and the Bot Price and Bot Bid lines in the item's info show their prices (Bot Bid reads "-" where they don't buy).
+* '''Tax.''' A sale loses 2% of its price on Express, Quest and Beta (nothing on Normal), to players and to the bots alike: nothing on an item sold under 50 coins, and never more than 5,000,000 an item.
+* '''Later items.''' Items added after 2009 are on the exchange exactly when their own game traded them, with that game's buy limits. Kept off: untradeables and quest items, the [[extreme potions]] and [[super prayer]], the [[Dungeoneering]] rewards and unstable malevolent energy. The bots buy [[drygore weapons]], [[malevolent armour]], malevolent energy and the [[Barrows totem]] but never sell them: those come only from their bosses or from other players.
+{| class="wikitable"
+! Kind !! What !! Bots sell at !! Bots pay
+|-
+| '''Commodity''' || Anything a coin shop sells; anything you can't wear (ores, bars, logs, herbs, fish, food, potions, runes, seeds, bones); arrows, bolts and other ammunition; bronze to rune weapons and armour; worn things a skill makes or catches (dragonhide, bows, battlestaves, tiaras, gem jewellery, snakeskin, splitbark, hunter gear) || 1.25 × the guide, always, in any amount; what they hold sells first at the guide || {{World|ge_bot_bid}} of the guide
+|-
+| '''Earned gear''' || Rare drops (whip, dark bow, granite maul, Barrows, God Wars), dragon gear no shop sells, godsword shards and blade, the shield left half, god book pages, firelighters, purple sweets, treasure trail rewards, minigame and quest-reward gear, any other tradeable you can wear || {{World|ge_bot_premium}} × the guide, always; they keep no stock of it || {{World|ge_bot_bid}} of the guide
+|-
+| '''Earned gear over 1,000,000''' || Boss and rare drops whose guide is over 1,000,000 (a whip, a godsword) || only what players sold them, at the guide || {{World|ge_bot_bid}} of the guide, one an hour from each account, so a spare drop still turns into coins
+|-
+| '''Not traded''' || Untradeables, coins, the discontinued holiday rares (partyhats, cracker, santa hat, hallowe'en masks and the like), Stealing Creation's gear, Fist of Guthix's uncharged ("… 0") items, and anything else whose guide is over 1,000,000 || — || —
+|}
+Where a shop you can open sells a commodity, the bots never sell it under 1.25 times the shop's price or pay over {{World|ge_bot_bid}} of it, so the shop is always the better buy and nothing bought there sells on at a profit. An exchange set (armour sets and the like) is its parts: the bots sell it at the sum of its parts' prices and pay the sum of what they pay for the parts, and don't trade it at all if they don't trade one of its parts.
+
+== Buying ==
+Choose the item, the quantity and the price you will pay each. The guide price on the setup screen (and its 5% buttons) is the price that buys at once. A new offer takes the best price first: sell offers at or under the guide, then what the bots hold (at the guide), then sell offers at or under the bots' own price, then the bots' endless supply. At the same price a player's offer is taken before a resident's, and both before the bots. You pay the price of the offer that was waiting first and get any difference back with your items.
+* '''What the bots hold:''' whatever players sold them, of any kind, sells at the guide price (at most 5,000 for one offer) until it is gone.
+* '''A commodity:''' past their stock, any amount at 1.25 times the guide. Example: [[yew logs]], {{Price|bot sells|Yew logs}} past their stock; [[coal]], which shops stock, {{Price|bot sells|Coal}}.
+* '''Earned gear:''' past what players sold them, the bots always have it at {{World|ge_bot_premium}} times the guide, so the drop is the better way to get it. Over 1,000,000 they have only what players sold them. Example: a [[granite maul]], {{Price|bot sells|Granite maul}}.
+* '''Not traded:''' only other players sell it.
+An open offer meets the bots again each minute.
+
+== Selling ==
+Your sell offer takes the best price first too: buy offers from players and residents paying at least what the bots pay (a player's before a resident's at the same price), then the bots, if your price is at or under what they pay, then the rest. The bots pay their own price, not yours, so a low offer loses nothing against them. The guide price on the sell side shows what the bots pay.
+* '''Commodities and earned gear:''' the bots pay {{World|ge_bot_bid}} of the guide price. Example: yew logs, {{Price|bot buys|Yew logs}}; coal, {{Price|bot buys|Coal}}.
+* '''The hourly cap:''' from each account, the bots buy up to {{World|ge_bot_hourly_cap}} coins' worth of one item an hour at its guide (at most 5,000 items), a shop's stock included. Of an item dearer than that they buy one an hour while what they pay for it is within the cap, and none past that. Example: yew logs, {{Price|bot cap|Yew logs}} an hour. The whole world also has a budget for each item, 20 accounts' caps an hour; once it is spent the bots buy no more of that item from anyone until the hour is up. What is left waits in the offer and meets the bots again each minute, as your hour renews. The counts survive a restart.
+* '''Not traded:''' the bots don't buy it. Rares trade between players.
+Everything the bots buy from players goes into their stock, on sale at the guide price to the next buyer: earned gear, a whip or godsword over 1,000,000 and shop stock too, and a set as its parts. A few items sell for more at a shop or through alchemy; see [[Money making guide#Who pays for what]].
+Placing a sell offer announces it to the world: ''(your name) just offered (amount) (item) on the GE.'' You can sell noted items. Items that cannot be traded cannot be offered.
+
+== Prices ==
+Every item's '''guide price''' was set to its value when the world's values were last set, from 2009 exchange prices where they exist, and counts as 1,000 trades. After that it is the running average of trades between players, with limits so nobody can steer it:
+* a trade counts only at a price within 0.8 to 1.25 times the current guide;
+* both accounts need an hour of play, and two accounts that traded that item with each other in the last hour don't count again;
+* a guide ends a day at most 5% (at least 1 coin) from where it began it.
+The bots' own trades don't count, and their stock sells at the guide, so they don't move it. The bots always pay under the guide and charge at or over it, so buying from them to sell back loses. Every item's starting guide and the bots' prices are listed on the [[Grand Exchange Database]].
+
+== Where the bots' stock comes from ==
+What they buy from players. Scripted bots also gather and sell: coal, raw lobsters and sharks, magic logs, bow strings, cannonballs, pure essence, cowhides and the drops of their slayer and dragon trips. So common skilling goods are usually there, at the guide.
+
+== Collecting ==
+Bought items and coins from sales wait in the offer's slot until you collect them. Each slot's two boxes collect on their own (as items, as notes or to the bank), and '''Collect''' at the top takes every finished slot to your inventory or your bank. A bank booth's '''Collect''' opens the collection box, away from the exchange: its Inventory and Bank buttons collect every slot, and each slot's boxes collect on their own. You can abort an offer that has not finished; what was not traded comes back to the slot.
+
+== The 2009 article ==
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Guides]]

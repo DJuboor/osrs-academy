@@ -1,0 +1,56 @@
+{{Academy note|Slash commands are this game's own; in 2009's RuneScape a slash only started a clan chat line.}}
+'''Commands''' are typed in the chat box, each starting with a slash. Type '''/''' and a list of the commands opens above the chat line, narrowing as you type: Tab completes the highlighted one (Tab again moves to the next), Up and Down move the highlight, Enter or a click (a tap on a phone) takes it, and Esc closes the list. A command that needs more, such as '''/wiki''', waits on the line for you to type it. '''/help''' lists every command in the chat.
+
+A line whose first word after the slash is a command runs that command, in a clan chat channel or not. Any other line starting with a slash goes to your clan chat channel if you are in one, as in 2009 ("/hello everyone"); otherwise the game answers "Unknown command" and nobody else sees it. To say something in your channel that starts with a command's word, use '''/clan'''. A [[Group Finder]] group talks in its clan chat channel, so '''/''' and '''/clan''' reach the group too.
+
+== Chat ==
+The chat commands name the channel outright. Old School's habits work too: '''/c''' is /clan, '''/p''' is /all and '''/r''' is /reply. There is no friends or trade channel: in this game the clan chat channel is what Old School calls friends chat, and the Trade and Assist tabs only filter what you see.
+{| class="wikitable"
+! Command !! Does
+|-
+| /all ''message'' || Says it in public chat, exactly as typed (even a line that starts with a slash)
+|-
+| /clan ''message'' || Says it in your clan chat channel, exactly as typed
+|-
+| /private ''name'' ''message'' || Sends a private message; Tab after a few letters completes a friend's name. A name with spaces is typed with _ (Bob_Smith)
+|-
+| /reply ''message'' || Replies to the last player who sent you a private message
+|}
+
+== Game ==
+{| class="wikitable"
+! Command !! Does
+|-
+| /help || Lists every command with what it does
+|-
+| /bankprivacy || Hides your bank from the hiscores, or shows it again (see [[Bank]])
+|-
+| /bug ''what went wrong'' || Reports a bug with a picture of your screen and your character's state (see [[Game client]])
+|-
+| /groupfinder || Opens the Group Finder
+|-
+| /settings || Opens All Settings
+|-
+| /swap ''target''=''option'' || Makes that option the left click on that target; with no option, takes the swap away
+|-
+| /swaps || Lists your left-click swaps
+|-
+| /wiki ''page'' || Opens that page of this wiki
+|-
+| /zoom ''250-1200'' || Sets the camera's zoom (600 is the original)
+|}
+
+== Co-pilot ==
+{| class="wikitable"
+! Command !! Does
+|-
+| /copilot ''goal or message'' || Hands your character to your [[Game client#Co-pilot|co-pilot]] with that goal, or tells it something while it plays
+|-
+| /copilot status || Shows what the co-pilot is doing
+|-
+| /copilot pause || Pauses the co-pilot
+|-
+| /copilot resume || Gives the controls back to the co-pilot; it carries on where it left off
+|-
+| /copilot stop || Stops the co-pilot; you have the controls
+|}

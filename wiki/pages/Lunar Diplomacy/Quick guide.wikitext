@@ -1,0 +1,2022 @@
+{{Academy note|A step guide for this world, written from its quest code (Lokar and the seal of passage, the Lady Zay's crew and five jinxes, the Oneiromancer's potion, staff and ceremonial clothes, the brazier, the Dream World's six challenges and Me) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/lunar-diplomacy",
+  "name": "Lunar Diplomacy",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code; walked on dev 2026-11-11 by hand with the agent layer's tools (the woodcutting contest and the fight with Me were set by fixture there).",
+  "source": "This world's LunarDiplomacy, LunarDiplomacyListeners, LunarDiplomacyDialogues and LunarDreamWorld, with the step order of the OSRS quest helper, places from the knowledge store and requirements and rewards from the 2009 wiki",
+  "requirements": {
+    "notes": "Crafting 61, Defence 40, Firemaking 49, Herblore 5, Magic 65, Mining 60, Woodcutting 55. Fights: several level 111 suqah, Me (level 79). Access to the air, fire, water and earth altars.",
+    "quests": [
+      "The Fremennik Trials",
+      "Lost City",
+      "Rune Mysteries",
+      "Shilo Village"
+    ],
+    "skills": {
+      "Crafting": 61,
+      "Defence": 40,
+      "Firemaking": 49,
+      "Herblore": 5,
+      "Magic": 65,
+      "Mining": 60,
+      "Woodcutting": 55
+    },
+    "items": [
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Dramen staff",
+        "id": 772
+      },
+      {
+        "item": "Clean guam",
+        "id": 249
+      },
+      {
+        "item": "Clean marrentill",
+        "id": 251
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Needle",
+        "id": 1733
+      },
+      {
+        "item": "Thread",
+        "id": 1734,
+        "count": 4
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 400
+      },
+      {
+        "item": "Air talisman",
+        "id": 1438
+      },
+      {
+        "item": "Fire talisman",
+        "id": 1442
+      },
+      {
+        "item": "Water talisman",
+        "id": 1444
+      },
+      {
+        "item": "Earth talisman",
+        "id": 1440
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "any pickaxe"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Lokar Searunner on the westernmost dock of Rellekka and agree to go to Lunar Isle.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Lokar Searunner",
+        "x": 2621,
+        "y": 3688,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You've been away from these parts a while?",
+        "Why did you leave?",
+        "Why not, I've always wondered what the state of my innards are!"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "seal",
+      "text": "Ask Brundt the Chieftain in the Rellekka longhall for a seal of passage.",
+      "when": {
+        "stage": 5,
+        "lacks": [
+          {
+            "item": "Seal of passage",
+            "id": 9083
+          }
+        ]
+      },
+      "target": {
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I have a seal of passage?"
+      ],
+      "note": "Keep the seal with you everywhere on Lunar Isle until the quest is over: without it the Moon Clan send you back to Rellekka."
+    },
+    {
+      "id": "lokar",
+      "text": "Go back to Lokar with the seal and sail to Pirates' Cove.",
+      "when": {
+        "stage": [
+          5,
+          10
+        ]
+      },
+      "target": {
+        "name": "Lokar Searunner",
+        "x": 2621,
+        "y": 3688,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Arrr! Yar! Let's be on our way, yar!"
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "bentley",
+      "text": "At Pirates' Cove climb the ladders onto the Lady Zay and ask Captain Bentley on the main deck to sail. The ship goes in a circle.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Captain Bentley",
+        "x": 2221,
+        "y": 3797,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can we sail to Lunar Isle now?"
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "note": "If you leave the cove, Lokar at Rellekka takes you back.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "jack",
+      "text": "Go down the south stairs and talk to 'Bird's-Eye' Jack, the navigator.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "'Bird's-Eye' Jack",
+        "x": 2222,
+        "y": 3788,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "bentley2",
+      "text": "Go back up and tell Captain Bentley.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Captain Bentley",
+        "x": 2221,
+        "y": 3797,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Perhaps it's the Navigator's fault?"
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "jack2",
+      "text": "Talk to 'Bird's-Eye' Jack again: the ship is jinxed.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "'Bird's-Eye' Jack",
+        "x": 2222,
+        "y": 3788,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "shultz",
+      "text": "Talk to 'Eagle-eye' Shultz at the north end of the main deck.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "'Eagle-eye' Shultz",
+        "x": 2224,
+        "y": 3813,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "burns",
+      "text": "Talk to 'Beefy' Burns at the south end of the bottom deck.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "'Beefy' Burns",
+        "x": 2221,
+        "y": 3788,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "lee",
+      "text": "Talk to 'Lecherous' Lee on the top deck.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "'Lecherous' Lee",
+        "x": 2224,
+        "y": 3788,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "davey",
+      "text": "Talk to First mate 'Davey-boy' on the main deck.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "name": "First mate 'Davey-boy'",
+        "x": 2223,
+        "y": 3791,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "cabin-boy",
+      "text": "Talk to the Cabin boy on the top deck: he gives an emerald lens (and a bullseye lantern if you carry none).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Cabin boy",
+        "x": 2225,
+        "y": 3789,
+        "z": 3
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "lens",
+      "text": "Use the emerald lens on an unlit bullseye lantern.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lens",
+            "id": 9066
+          }
+        ]
+      },
+      "action": {
+        "use": "Emerald lens",
+        "on": "Bullseye lantern"
+      },
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4548
+        }
+      ],
+      "note": "A lost lens is replaced by the Cabin boy.",
+      "expect": {
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9064
+          }
+        ]
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the emerald lantern with a tinderbox.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9064
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "action": {
+        "use": "Tinderbox",
+        "on": "Emerald lantern"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ]
+      }
+    },
+    {
+      "id": "cannon",
+      "text": "Use the lit emerald lantern on the east cannon on the top deck.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ],
+        "varbit": {
+          "2448": 110
+        }
+      },
+      "target": {
+        "name": "Cannon",
+        "x": 2227,
+        "y": 3785,
+        "z": 3
+      },
+      "action": {
+        "use": "Emerald lantern"
+      },
+      "note": "Five jinxes; each is rubbed away as the light shows it. The steps take them in this order: cannon, wallchart, chest, support, crate.",
+      "expect": {
+        "varbit": {
+          "2448": 112
+        }
+      }
+    },
+    {
+      "id": "wallchart",
+      "text": "Use the lit emerald lantern on the wallchart inside the south cabin of the main deck (open the cabin door first: from outside the wall it cannot be reached).",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ],
+        "varbit": {
+          "2448": 112
+        }
+      },
+      "target": {
+        "name": "Wallchart",
+        "x": 2222,
+        "y": 3790,
+        "z": 2
+      },
+      "action": {
+        "use": "Emerald lantern"
+      },
+      "expect": {
+        "varbit": {
+          "2448": 114
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Use the lit emerald lantern on the chest at the north end of the bottom deck.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ],
+        "varbit": {
+          "2448": 114
+        }
+      },
+      "target": {
+        "name": "Chest",
+        "x": 2223,
+        "y": 3811,
+        "z": 0
+      },
+      "action": {
+        "use": "Emerald lantern"
+      },
+      "expect": {
+        "varbit": {
+          "2448": 116
+        }
+      }
+    },
+    {
+      "id": "support",
+      "text": "Use the lit emerald lantern on the support by the kitchen on the bottom deck.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ],
+        "varbit": {
+          "2448": 116
+        }
+      },
+      "target": {
+        "name": "Support",
+        "x": 2224,
+        "y": 3793,
+        "z": 0
+      },
+      "action": {
+        "use": "Emerald lantern"
+      },
+      "expect": {
+        "varbit": {
+          "2448": 118
+        }
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Use the lit emerald lantern on the crate in the kitchen on the bottom deck.",
+      "when": {
+        "stage": 55,
+        "has": [
+          {
+            "item": "Emerald lantern",
+            "id": 9065
+          }
+        ],
+        "varbit": {
+          "2448": 118
+        }
+      },
+      "target": {
+        "name": "Crate",
+        "x": 2226,
+        "y": 3790,
+        "z": 0
+      },
+      "action": {
+        "use": "Emerald lantern"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "sail",
+      "text": "Tell Captain Bentley the jinxes are gone and sail to Lunar Isle.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Captain Bentley",
+        "x": 2221,
+        "y": 3797,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can we sail to Lunar Isle now?"
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": [
+          62,
+          100
+        ]
+      }
+    },
+    {
+      "id": "oneiromancer",
+      "text": "Leave the ship by the pier ladders and talk to the Oneiromancer by the astral altar in the south-east of the isle. Level 111 suqah roam outside the village.",
+      "when": {
+        "stage": [
+          62,
+          65
+        ]
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "note": "To leave the isle later: Captain Bentley on the ship sails back to Pirates' Cove, and Lokar there rows to Rellekka.",
+      "expect": {
+        "stage": 67
+      }
+    },
+    {
+      "id": "yaga-house",
+      "text": "Go-inside the House on chicken legs in the north of the village (2091, 3930).",
+      "when": {
+        "stage": 67,
+        "not": {
+          "area": [
+            2444,
+            4638,
+            2458,
+            4652,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "House",
+        "x": 2091,
+        "y": 3930,
+        "z": 0
+      },
+      "action": {
+        "option": "Go-inside"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "area": [
+          2444,
+          4638,
+          2458,
+          4652,
+          0
+        ]
+      }
+    },
+    {
+      "id": "yaga",
+      "text": "Inside the house, ask Baba Yaga for help: she gives a special empty vial. There is a sink in her house.",
+      "when": {
+        "stage": 67
+      },
+      "target": {
+        "name": "Baba Yaga",
+        "x": 2451,
+        "y": 4646,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The Oneiromancer told me you may be able to help..."
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "yaga-leave",
+      "text": "Leave Baba Yaga's house by its door; you come out in the north of the village.",
+      "when": {
+        "stage": 70,
+        "area": [
+          2444,
+          4638,
+          2458,
+          4652,
+          0
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2451,
+        "y": 4644,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            2444,
+            4638,
+            2458,
+            4652,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Fill Baba Yaga's vial at a sink: the one in her house, or one in the village.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Empty vial",
+            "id": 9085
+          }
+        ]
+      },
+      "target": {
+        "name": "Sink",
+        "x": 2090,
+        "y": 3922,
+        "z": 0
+      },
+      "action": {
+        "use": "Empty vial"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vial of water",
+            "id": 9086
+          }
+        ]
+      }
+    },
+    {
+      "id": "herbs",
+      "text": "Add a clean guam to the vial of water.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          },
+          {
+            "item": "Waking sleep vial",
+            "id": 9087
+          }
+        ],
+        "has": [
+          {
+            "item": "Vial of water",
+            "id": 9086
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Clean guam",
+          "id": 249
+        },
+        {
+          "item": "Clean marrentill",
+          "id": 251
+        }
+      ],
+      "note": "Herblore 5. Suqah drop both herbs grimy.",
+      "action": {
+        "use": "Clean guam",
+        "on": "Vial of water"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Guam vial",
+            "id": 9088
+          }
+        ]
+      }
+    },
+    {
+      "id": "herbs-marr",
+      "text": "Add a clean marrentill to the guam vial.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          },
+          {
+            "item": "Waking sleep vial",
+            "id": 9087
+          }
+        ],
+        "has": [
+          {
+            "item": "Guam vial",
+            "id": 9088
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Clean guam",
+          "id": 249
+        },
+        {
+          "item": "Clean marrentill",
+          "id": 251
+        }
+      ],
+      "note": "Herblore 5. Suqah drop both herbs grimy.",
+      "action": {
+        "use": "Clean marrentill",
+        "on": "Guam vial"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          }
+        ]
+      }
+    },
+    {
+      "id": "herbs-guam",
+      "text": "Add a clean guam to the marr vial.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          },
+          {
+            "item": "Waking sleep vial",
+            "id": 9087
+          }
+        ],
+        "has": [
+          {
+            "item": "Marr vial",
+            "id": 9089
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Clean guam",
+          "id": 249
+        },
+        {
+          "item": "Clean marrentill",
+          "id": 251
+        }
+      ],
+      "note": "Herblore 5. Suqah drop both herbs grimy.",
+      "action": {
+        "use": "Clean guam",
+        "on": "Marr vial"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooth-add",
+      "text": "Add the ground tooth to the guam-marr vial: it becomes the waking sleep vial.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          },
+          {
+            "item": "Ground tooth",
+            "id": 9082
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground tooth",
+        "on": "Guam-marr vial"
+      },
+      "items": [
+        {
+          "item": "Ground tooth",
+          "id": 9082
+        },
+        {
+          "item": "Guam-marr vial",
+          "id": 9090
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Waking sleep vial",
+            "id": 9087
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooth-grind",
+      "text": "Grind the suqah tooth with a pestle and mortar.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          },
+          {
+            "item": "Suqah tooth",
+            "id": 9079
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Suqah tooth"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Suqah tooth",
+          "id": 9079
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ground tooth",
+            "id": 9082
+          }
+        ]
+      }
+    },
+    {
+      "id": "tooth",
+      "text": "Kill suqah outside the village until one drops a suqah tooth (keep four hides for later).",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Guam-marr vial",
+            "id": 9090
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Suqah tooth",
+                  "id": 9079
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Ground tooth",
+                  "id": 9082
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Suqah",
+        "x": 2084,
+        "y": 3868,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Suqah tooth",
+            "id": 9079
+          }
+        ]
+      },
+      "fight": {
+        "npc": "Suqah",
+        "id": 4527,
+        "x": 2084,
+        "y": 3868,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Suqah tooth",
+              "id": 9079
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "potion",
+      "text": "Show the waking sleep vial to the Oneiromancer and keep it.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Waking sleep vial",
+            "id": 9087
+          }
+        ]
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": 72
+      }
+    },
+    {
+      "id": "staff-air",
+      "text": "Leave the isle (Captain Bentley, then Lokar) and use a dramen staff on the Air Altar: enter the mysterious ruins south of Falador with the air talisman.",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Dramen staff",
+            "id": 772
+          }
+        ]
+      },
+      "target": {
+        "name": "Altar",
+        "x": 2844,
+        "y": 4834,
+        "z": 0
+      },
+      "action": {
+        "use": "Dramen staff"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar staff - pt1",
+            "id": 9091
+          }
+        ]
+      }
+    },
+    {
+      "id": "staff-fire",
+      "text": "Use the lunar staff - pt1 on the Fire Altar (ruins north of Al Kharid's duel arena, fire talisman).",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Lunar staff - pt1",
+            "id": 9091
+          }
+        ]
+      },
+      "target": {
+        "name": "Altar",
+        "x": 2585,
+        "y": 4838,
+        "z": 0
+      },
+      "action": {
+        "use": "Lunar staff - pt1"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar staff - pt2",
+            "id": 9092
+          }
+        ]
+      }
+    },
+    {
+      "id": "staff-water",
+      "text": "Use the lunar staff - pt2 on the Water Altar (ruins in Lumbridge Swamp, water talisman).",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Lunar staff - pt2",
+            "id": 9092
+          }
+        ]
+      },
+      "target": {
+        "name": "Altar",
+        "x": 3484,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "use": "Lunar staff - pt2"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar staff - pt3",
+            "id": 9093
+          }
+        ]
+      }
+    },
+    {
+      "id": "staff-earth",
+      "text": "Use the lunar staff - pt3 on the Earth Altar (ruins north-east of Varrock, earth talisman).",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Lunar staff - pt3",
+            "id": 9093
+          }
+        ]
+      },
+      "target": {
+        "name": "Altar",
+        "x": 2658,
+        "y": 4841,
+        "z": 0
+      },
+      "action": {
+        "use": "Lunar staff - pt3"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar staff",
+            "id": 9084
+          }
+        ]
+      }
+    },
+    {
+      "id": "staff",
+      "text": "Bring the lunar staff to the Oneiromancer.",
+      "when": {
+        "stage": 72,
+        "has": [
+          {
+            "item": "Lunar staff",
+            "id": 9084
+          }
+        ]
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": 77
+      }
+    },
+    {
+      "id": "helm-smith",
+      "text": "Use the lunar bar on an anvil with a hammer in your inventory.",
+      "when": {
+        "stage": 77,
+        "has": [
+          {
+            "item": "Lunar bar",
+            "id": 9077
+          }
+        ]
+      },
+      "action": {
+        "use": "Lunar bar"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "target": {
+        "loc": "loc/anvil",
+        "name": "Anvil",
+        "x": 2620,
+        "y": 3663,
+        "z": 0
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar ore",
+            "id": 9076
+          }
+        ]
+      }
+    },
+    {
+      "id": "helm-smelt",
+      "text": "Use the lunar ore on a furnace (Rellekka's is nearest).",
+      "when": {
+        "stage": 77,
+        "has": [
+          {
+            "item": "Lunar ore",
+            "id": 9076
+          }
+        ]
+      },
+      "action": {
+        "use": "Lunar ore"
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 2616,
+        "y": 3666,
+        "z": 0
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Lunar bar",
+            "id": 9077
+          }
+        ]
+      }
+    },
+    {
+      "id": "helm-mine",
+      "text": "Climb down the ladder in the north-east of the isle and mine a stalagmite for lunar ore (Mining 60, any pickaxe).",
+      "when": {
+        "stage": 77,
+        "lacks": [
+          {
+            "item": "Lunar helm",
+            "id": 9096
+          }
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2142,
+        "y": 3944,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "cape",
+      "text": "Talk to Pauline Polaris in the west of the village and guess her name.",
+      "when": {
+        "stage": 77,
+        "lacks": [
+          {
+            "item": "Lunar cape",
+            "id": 9101
+          }
+        ]
+      },
+      "target": {
+        "name": "Pauline Polaris",
+        "x": 2079,
+        "y": 3923,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Pauline?",
+        "Jane Blud-Hagic-Maid"
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "A special tiara",
+            "id": 9103
+          }
+        ]
+      }
+    },
+    {
+      "id": "amulet-return",
+      "text": "Give Meteora her tiara for the lunar amulet.",
+      "when": {
+        "stage": 77,
+        "has": [
+          {
+            "item": "A special tiara",
+            "id": 9103
+          }
+        ]
+      },
+      "target": {
+        "name": "Meteora",
+        "x": 2081,
+        "y": 3899,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ]
+    },
+    {
+      "id": "amulet",
+      "text": "Talk to Meteora in the south of the village, then kill suqah until one drops her tiara (about one kill in three).",
+      "when": {
+        "stage": 77,
+        "lacks": [
+          {
+            "item": "Lunar amulet",
+            "id": 9102
+          }
+        ]
+      },
+      "target": {
+        "name": "Meteora",
+        "x": 2081,
+        "y": 3899,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ]
+    },
+    {
+      "id": "ring",
+      "text": "Ask Selene near the middle of the village about a ring, then dig on the blue flowers south-west of the bridge outside the south wall.",
+      "when": {
+        "stage": 77,
+        "lacks": [
+          {
+            "item": "Lunar ring",
+            "id": 9104
+          }
+        ]
+      },
+      "target": {
+        "name": "Selene",
+        "x": 2086,
+        "y": 3915,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm looking for a ring."
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "note": "Dig at 2078, 3863 after hearing the riddle, with a free inventory space.",
+      "expect": {
+        "has": [
+          {
+            "item": "Suqah leather",
+            "id": 9081
+          }
+        ]
+      }
+    },
+    {
+      "id": "sew",
+      "text": "Use a needle on each suqah leather: torso, legs, gloves, boots in turn (Crafting 61, one thread each).",
+      "when": {
+        "stage": 77,
+        "has": [
+          {
+            "item": "Suqah leather",
+            "id": 9081
+          }
+        ]
+      },
+      "action": {
+        "use": "Needle",
+        "on": "Suqah leather"
+      },
+      "items": [
+        {
+          "item": "Needle",
+          "id": 1733
+        },
+        {
+          "item": "Thread",
+          "id": 1734,
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "tan",
+      "text": "Bring four suqah hides and 400 coins to Rimae Sirsalis in the clothes shop in the east of the village and have them tanned.",
+      "when": {
+        "stage": 77,
+        "lacks": [
+          {
+            "item": "Lunar boots",
+            "id": 9100
+          }
+        ]
+      },
+      "target": {
+        "name": "Rimae Sirsalis",
+        "x": 2106,
+        "y": 3907,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You know the ceremonial clothes?",
+        "That seems like a fair deal."
+      ],
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        },
+        {
+          "item": "Suqah hide",
+          "id": 9080,
+          "count": 4
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 400
+        }
+      ]
+    },
+    {
+      "id": "clothes",
+      "text": "Show the Oneiromancer all eight ceremonial clothes (carried or worn): she gives kindling.",
+      "when": {
+        "stage": 77
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        },
+        {
+          "item": "Lunar helm",
+          "id": 9096
+        },
+        {
+          "item": "Lunar cape",
+          "id": 9101
+        },
+        {
+          "item": "Lunar amulet",
+          "id": 9102
+        },
+        {
+          "item": "Lunar ring",
+          "id": 9104
+        },
+        {
+          "item": "Lunar torso",
+          "id": 9097
+        },
+        {
+          "item": "Lunar legs",
+          "id": 9098
+        },
+        {
+          "item": "Lunar gloves",
+          "id": 9099
+        },
+        {
+          "item": "Lunar boots",
+          "id": 9100
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "soak",
+      "text": "Use the waking sleep vial on the kindling.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Kindling",
+            "id": 9094
+          }
+        ]
+      },
+      "action": {
+        "use": "Waking sleep vial",
+        "on": "Kindling"
+      },
+      "note": "The Oneiromancer replaces lost kindling and Baba Yaga a lost vial; the potion has to be made again for every trip into the Dream World."
+    },
+    {
+      "id": "brazier",
+      "text": "Wear all eight ceremonial clothes, wield the lunar staff, keep the seal, light the ceremonial brazier in the west of the village with a tinderbox, then use the soaked kindling on it.",
+      "when": {
+        "stage": [
+          80,
+          90
+        ],
+        "has": [
+          {
+            "item": "Soaked kindling",
+            "id": 9095
+          }
+        ],
+        "not": {
+          "area": [
+            1720,
+            5050,
+            1845,
+            5120
+          ]
+        }
+      },
+      "target": {
+        "name": "Ceremonial Brazier",
+        "x": 2072,
+        "y": 3911,
+        "z": 0
+      },
+      "action": {
+        "use": "Soaked kindling"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        },
+        {
+          "item": "Lunar staff",
+          "id": 9084,
+          "worn": true
+        },
+        {
+          "item": "Lunar helm",
+          "id": 9096,
+          "worn": true
+        },
+        {
+          "item": "Lunar cape",
+          "id": 9101,
+          "worn": true
+        },
+        {
+          "item": "Lunar amulet",
+          "id": 9102,
+          "worn": true
+        },
+        {
+          "item": "Lunar ring",
+          "id": 9104,
+          "worn": true
+        },
+        {
+          "item": "Lunar torso",
+          "id": 9097,
+          "worn": true
+        },
+        {
+          "item": "Lunar legs",
+          "id": 9098,
+          "worn": true
+        },
+        {
+          "item": "Lunar gloves",
+          "id": 9099,
+          "worn": true
+        },
+        {
+          "item": "Lunar boots",
+          "id": 9100,
+          "worn": true
+        }
+      ],
+      "note": "Firemaking 49. Bring food and a weapon or runes for the fight at the end."
+    },
+    {
+      "id": "ethereal",
+      "text": "Talk to the Ethereal Man in the centre of the Dream World.",
+      "when": {
+        "stage": 82
+      },
+      "target": {
+        "name": "Ethereal Man",
+        "x": 1762,
+        "y": 5088,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "race",
+      "text": "Step on the east platform, tell the Ethereal Expert 'Ok.' and jump the four hurdles before he finishes (75 ticks from his 'Ok'). A trip costs 8 hitpoints. Winning sets you back by the platform.",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:race": false
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1770,
+        "y": 5088,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "dialogue": [
+        "Ok."
+      ],
+      "expect": {
+        "attribute": {
+          "lunar:numbers": [
+            0,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "numbers",
+      "text": "Step on the south-east platform, talk to the Ethereal Numerator and press the two numbers that continue each sequence, six times. The sequence is repeated in the chat box.",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:numbers": [
+            0,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1768,
+        "y": 5080,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "note": "Answers: 1,3,5 -> 7,9; 1,9,2,8 -> 3,7; 0,1,3,4 -> 6,7; 1,1,1,2,1,3,1,4 -> 1,5; 8,6,4 -> 2,0; 1,2,3 -> 4,5; 3,4,2,5 -> 1,6; 1,1,2,2,3 -> 3,4; 1,6,2,5 -> 3,4; 1,4,2,5 -> 3,6; 9,7,5 -> 3,1; 2,6,3,7 -> 4,8.",
+      "expect": {
+        "attribute": {
+          "lunar:mimic": [
+            0,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "mimic",
+      "text": "Step on the south platform, talk to the Ethereal Mimic and copy his emote from the emote tab, five times. The chat box names each emote.",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:mimic": [
+            0,
+            4
+          ]
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1765,
+        "y": 5079,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "dialogue": [
+        "Suppose I may as well have a go."
+      ],
+      "expect": {
+        "attribute": {
+          "lunar:chance": [
+            0,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "chance",
+      "text": "Step on the south-west platform, talk to the Ethereal Fluke and roll dice until they add up to his number, five times. Each roll flips one die between its two faces (1/6, 2/5, 3/4); the chat box gives the total.",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:chance": [
+            0,
+            4
+          ]
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1751,
+        "y": 5080,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "dialogue": [
+        "Suppose I may as well have a go."
+      ],
+      "expect": {
+        "attribute": {
+          "lunar:memory": false
+        }
+      }
+    },
+    {
+      "id": "memory",
+      "text": "Step on the north-west platform and cross the clouds: jump to a puff in the first row, then forward or sideways one puff at a time. A wrong puff returns you to the start; the path does not change. From the last row jump to the far platform edge.",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:memory": false
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1751,
+        "y": 5095,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "expect": {
+        "attribute": {
+          "lunar:trees": false
+        }
+      }
+    },
+    {
+      "id": "trees",
+      "text": "Step on the north platform, tell the Ethereal Perceptive 'Ok, let's go!', chop dream trees and deposit 20 dream logs on a log pile before he does (he piles one every 9 ticks, so keep 20 inventory spaces free and deposit once).",
+      "when": {
+        "stage": 85,
+        "attribute": {
+          "lunar:trees": false
+        }
+      },
+      "target": {
+        "name": "Platform",
+        "x": 1764,
+        "y": 5098,
+        "z": 2
+      },
+      "action": {
+        "option": "Step-on"
+      },
+      "dialogue": [
+        "Ok, let's go!"
+      ]
+    },
+    {
+      "id": "fight",
+      "text": "With all six done, talk to the Ethereal Man and fight Me (level 79).",
+      "when": {
+        "stage": [
+          85,
+          87
+        ]
+      },
+      "target": {
+        "name": "Ethereal Man",
+        "x": 1762,
+        "y": 5088,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course. I'm ready."
+      ],
+      "note": "A death anywhere in the Dream World is safe: you wake beside the brazier with everything, and need a new potion and kindling to return.",
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "wake",
+      "text": "Read My life on the lectern in the centre to wake by the brazier.",
+      "when": {
+        "stage": 90,
+        "area": [
+          1720,
+          5050,
+          1845,
+          5120
+        ]
+      },
+      "target": {
+        "name": "My life",
+        "x": 1759,
+        "y": 5087,
+        "z": 2
+      },
+      "action": {
+        "option": "Read"
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to the Oneiromancer to finish the quest.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Seal of passage",
+          "id": 9083
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "seal",
+    "lokar",
+    "bentley",
+    "jack",
+    "bentley2",
+    "jack2",
+    "shultz",
+    "burns",
+    "lee",
+    "davey",
+    "cabin-boy",
+    "lens",
+    "light",
+    "cannon",
+    "wallchart",
+    "chest",
+    "support",
+    "crate",
+    "sail",
+    "oneiromancer",
+    "yaga-house",
+    "yaga",
+    "yaga-leave",
+    "fill",
+    "herbs",
+    "herbs-marr",
+    "herbs-guam",
+    "tooth-add",
+    "tooth-grind",
+    "tooth",
+    "potion",
+    "staff-air",
+    "staff-fire",
+    "staff-water",
+    "staff-earth",
+    "staff",
+    "helm-smith",
+    "helm-smelt",
+    "helm-mine",
+    "cape",
+    "amulet-return",
+    "amulet",
+    "ring",
+    "sew",
+    "tan",
+    "clothes",
+    "soak",
+    "brazier",
+    "ethereal",
+    "race",
+    "numbers",
+    "mimic",
+    "chance",
+    "memory",
+    "trees",
+    "fight",
+    "wake",
+    "finish"
+  ],
+  "differences": "A stage here is half the quest's own config value (config 145 is stage 72) because this engine reads 100 or more as complete; complete is 100. Dialogue is written for this world, not the original's wording. Each jinx is rubbed away by the same use of the lantern that shows it. The ship's circle and the voyages are a fade, not a cutscene. The Oneiromancer wants to see all eight clothes at once and replaces lost lunar pieces free. Dream World: every challenge reports its state in the chat box; dice flip rather than roll at random; the rivals in the race and the woodcutting are timers (75 ticks; a log every 9 ticks), not walking figures; crossing the clouds returns you to the centre; Me does not teleport the dreamer about. Rewards: 2 quest points, 5,000 Magic XP, 5,000 Runecrafting XP, 50 astral runes, the Lunar spellbook, the astral altar, Lunar Isle."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

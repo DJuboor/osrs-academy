@@ -1,0 +1,8 @@
+{{Academy note|The [[rune pouch]] after its second tier, the divine rune pouch. It holds four rune types instead of three, or five once it becomes a rune collector. Everything else about it is the same as the rune pouch.}}
+The '''enhanced rune pouch''' is the item your [[rune pouch]] turns into when you unlock its second tier (300 Slayer or skilling points; see [[Slayer rewards]]). The pouch changes wherever it is, in your inventory or your bank, and keeps the runes it held. It holds 16,000 each of four rune types. At the third tier, the rune collector, it holds five types and collects runes of the types already in it.
+
+'''How to get it''': unlock the rune pouch's second tier in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window, with a [[rune pouch]] in your inventory or bank.
+
+It has the same options as the rune pouch (Open, Empty, Configure) and the same rules on death and for Reclaim. If you lose it, Reclaim gives you an enhanced pouch back.
+
+[[Category:Academy pages]] [[Category:Containers]]

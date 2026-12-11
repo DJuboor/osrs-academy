@@ -1,0 +1,1889 @@
+{{Academy note|A step guide for this world, written from its quest code (the zealot, the abandoned mine's levels, the water valve and lift, the glowing fungus and the mine-cart points, Treus Dayth and the crystal outcrop). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/haunted-mine",
+  "name": "Haunted Mine",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture set Priest in Peril done, Agility 15, Crafting 35, combat stats and food, and placed the account by the zealot (travel_to's search from Lumbridge hit its cap). The account died to Treus Dayth at 80 combat stats; it was given 99s, a whip and a kiteshield and put back by the key, and won. The descent, valve key, fungus, cart, levers, points, lift, stairs, key and outcrop were done as written; the lever steps were checked after a dev restart reset them.",
+  "source": "2009scape's HauntedMine, HauntedMineListeners, PointsSettingsInterface, AbandonedMineZones, ZealotDialogue, TreusDaythNPC and MischievousGhostNPC (stages 0-8, 100; the valve, fungus and cart attributes; varbits 2060 and 2385-2392)",
+  "requirements": {
+    "items": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Agility": 15,
+      "Crafting": 35
+    },
+    "quests": [
+      "Priest in Peril"
+    ],
+    "notes": "Treus Dayth is level 95. Glowing fungus crumbles to dust if you leave the mine. Light sources go out and tinderboxes get damp on the lower levels."
+  },
+  "order": [
+    "dark-left",
+    "dark-right",
+    "start",
+    "key-ask",
+    "key",
+    "unlock-valve",
+    "fungus",
+    "cart-in",
+    "lever-a",
+    "lever-b",
+    "lever-c",
+    "lever-d",
+    "lever-e",
+    "lever-i",
+    "lever-j",
+    "points",
+    "cart-out",
+    "valve",
+    "lift",
+    "dayth-stairs",
+    "take-key",
+    "crystal-stairs",
+    "cut",
+    "fungus-again"
+  ],
+  "steps": [
+    {
+      "id": "dark-left",
+      "kind": "recovery",
+      "text": "It is too dark here without a glowing fungus: walk back up the stairs you came down, standing on their east side (x 2712, where you arrived).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2695,
+          4580,
+          2725,
+          4609,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 2709,
+        "y": 4591,
+        "z": 0,
+        "loc": "loc/stairs-walk-up"
+      },
+      "action": {
+        "option": "Walk-up"
+      },
+      "note": "The stairs take you up only from x 2712: walk to 2712,4593 first."
+    },
+    {
+      "id": "dark-right",
+      "kind": "recovery",
+      "text": "It is too dark here without a glowing fungus: walk back up the stairs you came down, from their west side (x 2730, where you arrived).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "area": [
+          2720,
+          4550,
+          2745,
+          4579,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 2731,
+        "y": 4561,
+        "z": 0,
+        "loc": "loc/stairs-walk-up"
+      },
+      "action": {
+        "option": "Walk-up"
+      },
+      "note": "The stairs take you up only from x 2730: walk to 2730,4563 first."
+    },
+    {
+      "id": "start",
+      "text": "Talk to the Saradominist zealot outside the abandoned mine, south-east of Canifis, and hear the mine's history.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Zealot",
+        "x": 3443,
+        "y": 3256,
+        "z": 0,
+        "npc": "npc/zealot"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I follow the path of Saradomin.",
+        "I come seeking challenges and quests.",
+        "What quest is that then?",
+        "Is there any other way into the mines?",
+        "I didn't want that key anyway."
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "key-ask",
+      "text": "Ask the zealot whether there is any other way into the mines: he mentions his key.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "lacks": [
+          {
+            "item": "Zealot's key",
+            "id": 4078
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "attribute": {
+                "quest:hauntedmine-valveunlocked": true
+              }
+            },
+            {
+              "attribute": {
+                "quest:hauntedmine-keymentioned": true
+              }
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Zealot",
+        "x": 3443,
+        "y": 3256,
+        "z": 0,
+        "npc": "npc/zealot"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there any other way into the mines?"
+      ]
+    },
+    {
+      "id": "key",
+      "text": "Pickpocket the zealot for his key: he stands outside the abandoned mine in southern Morytania (3443,3256), south of the Mort Myre swamp, not near Canifis.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "lacks": [
+          {
+            "item": "Zealot's key",
+            "id": 4078
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:hauntedmine-valveunlocked": true
+          }
+        }
+      },
+      "target": {
+        "name": "Zealot",
+        "x": 3443,
+        "y": 3256,
+        "z": 0,
+        "npc": "npc/zealot"
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "note": "Go straight to him: nothing on the way needs fighting, so walk past ghouls and other monsters rather than attacking them.",
+      "expect": {
+        "has": [
+          {
+            "item": "Zealot's key",
+            "id": 4078
+          }
+        ]
+      }
+    },
+    {
+      "id": "unlock-valve",
+      "text": "On mine level 4, use the zealot's key on the water valve beside the lift to unlock it.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "has": [
+          {
+            "item": "Zealot's key",
+            "id": 4078
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:hauntedmine-valveunlocked": true
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Climb over the mine cart at the abandoned mine's entrance (Agility 15).",
+          "target": {
+            "name": "Mine cart",
+            "x": 3445,
+            "y": 3236,
+            "z": 0,
+            "loc": "loc/mine-cart-abandoned-mine"
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  3225,
+                  3444,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Crawl down the cart tunnel at 3440,3232 (not the stairs, which lead to a locked shortcut).",
+          "target": {
+            "name": "Cart tunnel",
+            "x": 3440,
+            "y": 3232,
+            "z": 0,
+            "loc": "loc/cart-tunnel-abandoned-mine"
+          },
+          "action": {
+            "option": "Crawl-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On mine level 1, climb down the ladder at 3422,9625.",
+          "target": {
+            "name": "Ladder",
+            "x": 3422,
+            "y": 9625,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2680,
+              4415,
+              2820,
+              4609,
+              0
+            ]
+          }
+        },
+        {
+          "text": "On level 2, climb down the ladder at 2798,4567.",
+          "target": {
+            "name": "Ladder",
+            "x": 2798,
+            "y": 4567,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  4480,
+                  2745,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On level 3, climb down the ladder at 2725,4486 to level 4.",
+          "target": {
+            "name": "Ladder",
+            "x": 2725,
+            "y": 4486,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Water valve",
+        "x": 2808,
+        "y": 4496,
+        "z": 0,
+        "loc": "loc/water-valve"
+      },
+      "action": {
+        "use": "Zealot's key"
+      },
+      "expect": {
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": false
+        }
+      }
+    },
+    {
+      "id": "fungus",
+      "text": "Pick a glowing fungus on mine level 4: they grow on the tiles from 2793,4493 west to the pool at 2782,4493. The lower levels are too dark without it.",
+      "note": "Each fungus stands on its own tile, so you cannot walk onto it: Pick it with interact and its x,y (for example 2793,4493 from the ladder's landing at 2790,4486).",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "lacks": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": false
+        }
+      },
+      "route": [
+        {
+          "text": "Climb over the mine cart at the abandoned mine's entrance (Agility 15).",
+          "target": {
+            "name": "Mine cart",
+            "x": 3445,
+            "y": 3236,
+            "z": 0,
+            "loc": "loc/mine-cart-abandoned-mine"
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  3225,
+                  3444,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Crawl down the cart tunnel at 3440,3232 (not the stairs, which lead to a locked shortcut).",
+          "target": {
+            "name": "Cart tunnel",
+            "x": 3440,
+            "y": 3232,
+            "z": 0,
+            "loc": "loc/cart-tunnel-abandoned-mine"
+          },
+          "action": {
+            "option": "Crawl-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On mine level 1, climb down the ladder at 3422,9625.",
+          "target": {
+            "name": "Ladder",
+            "x": 3422,
+            "y": 9625,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2680,
+              4415,
+              2820,
+              4609,
+              0
+            ]
+          }
+        },
+        {
+          "text": "On level 2, climb down the ladder at 2798,4567.",
+          "target": {
+            "name": "Ladder",
+            "x": 2798,
+            "y": 4567,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  4480,
+                  2745,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On level 3, climb down the ladder at 2725,4486 to level 4.",
+          "target": {
+            "name": "Ladder",
+            "x": 2725,
+            "y": 4486,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Glowing fungus",
+        "x": 2793,
+        "y": 4493,
+        "z": 0,
+        "loc": "loc/glowing-fungus"
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "area": [
+          2770,
+          4484,
+          2800,
+          4512,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cart-in",
+      "text": "Put the glowing fungus into the mine cart at the south end of the tracks.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "has": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": false
+        },
+        "area": [
+          2770,
+          4484,
+          2800,
+          4512,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb over the mine cart at the abandoned mine's entrance (Agility 15).",
+          "target": {
+            "name": "Mine cart",
+            "x": 3445,
+            "y": 3236,
+            "z": 0,
+            "loc": "loc/mine-cart-abandoned-mine"
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  3225,
+                  3444,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Crawl down the cart tunnel at 3440,3232 (not the stairs, which lead to a locked shortcut).",
+          "target": {
+            "name": "Cart tunnel",
+            "x": 3440,
+            "y": 3232,
+            "z": 0,
+            "loc": "loc/cart-tunnel-abandoned-mine"
+          },
+          "action": {
+            "option": "Crawl-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On mine level 1, climb down the ladder at 3422,9625.",
+          "target": {
+            "name": "Ladder",
+            "x": 3422,
+            "y": 9625,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2680,
+              4415,
+              2820,
+              4609,
+              0
+            ]
+          }
+        },
+        {
+          "text": "On level 2, climb down the ladder at 2798,4567.",
+          "target": {
+            "name": "Ladder",
+            "x": 2798,
+            "y": 4567,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  4480,
+                  2745,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On level 3, climb down the ladder at 2725,4486 to level 4.",
+          "target": {
+            "name": "Ladder",
+            "x": 2725,
+            "y": 4486,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Mine cart",
+        "x": 2778,
+        "y": 4506,
+        "z": 0,
+        "loc": "loc/mine-cart-4974"
+      },
+      "action": {
+        "use": "Glowing fungus"
+      },
+      "expect": {
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2386": 0
+        }
+      }
+    },
+    {
+      "id": "lever-a",
+      "text": "Pull lever A at 2784,4517 (on the level 4 tracks): it has to be pulled for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2386": 0
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2784,
+        "y": 4517,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2385": 0
+        }
+      }
+    },
+    {
+      "id": "lever-b",
+      "text": "Pull lever B at 2785,4517 (on the level 4 tracks): it has to be pulled for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2385": 0
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2785,
+        "y": 4517,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2387": 1
+        }
+      }
+    },
+    {
+      "id": "lever-c",
+      "text": "Pull lever C at 2786,4517 (on the level 4 tracks): it has to be back in place for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2387": 1
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2786,
+        "y": 4517,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2388": 1
+        }
+      }
+    },
+    {
+      "id": "lever-d",
+      "text": "Pull lever D at 2786,4515 (on the level 4 tracks): it has to be back in place for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2388": 1
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2786,
+        "y": 4515,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2389": 0
+        }
+      }
+    },
+    {
+      "id": "lever-e",
+      "text": "Pull lever E at 2785,4515 (on the level 4 tracks): it has to be pulled for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2389": 0
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2785,
+        "y": 4515,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2390": 0
+        }
+      }
+    },
+    {
+      "id": "lever-i",
+      "text": "Pull lever I at 2768,4533 (on the level 4 tracks): it has to be pulled for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2390": 0
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2768,
+        "y": 4533,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "varbit": {
+          "2391": 1
+        }
+      }
+    },
+    {
+      "id": "lever-j",
+      "text": "Pull lever J at 2769,4533 (on the level 4 tracks): it has to be back in place for the cart to reach the north end.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        },
+        "varbit": {
+          "2391": 1
+        }
+      },
+      "target": {
+        "name": "Lever",
+        "x": 2769,
+        "y": 4533,
+        "z": 0,
+        "loc": "loc/lever"
+      },
+      "action": {
+        "option": "Pull"
+      }
+    },
+    {
+      "id": "points",
+      "text": "With the levers set, check the points settings and press START: the cart runs to the north end of the tracks.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-fungusplaced": true,
+          "quest:hauntedmine-cartsent": false
+        }
+      },
+      "target": {
+        "name": "Points settings",
+        "x": 2769,
+        "y": 4522,
+        "z": 0,
+        "loc": "loc/points-settings"
+      },
+      "action": {
+        "option": "Check"
+      },
+      "note": "Check the Points settings at 2769,4522 and press START (press_button interface 144, button 147). The levers must stand: A pulled, B pulled, C back, D back, E pulled, I pulled, J back (F, G and H do not move; K either way). The cart is not shown moving: the line \"I wonder if that cart is anywhere useful now?\" means it has gone. Go straight to the mine cart at the north end (2774,4537) and Search it; pressing START again only repeats the line.",
+      "expect": {
+        "attribute": {
+          "quest:hauntedmine-cartsent": true
+        }
+      },
+      "clicks": [
+        {
+          "interface": 144,
+          "component": 147
+        }
+      ]
+    },
+    {
+      "id": "cart-out",
+      "text": "Search the mine cart at the north end of the tracks and take the glowing fungus.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "attribute": {
+          "quest:hauntedmine-cartsent": true
+        }
+      },
+      "target": {
+        "name": "Mine cart",
+        "x": 2774,
+        "y": 4537,
+        "z": 0,
+        "loc": "loc/mine-cart-4974"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Take it."
+      ]
+    },
+    {
+      "id": "valve",
+      "text": "With the glowing fungus from the north cart, turn the water valve and go straight down in the lift beside it: the water powers the lift, and a mischievous ghost appears a few game ticks later to turn the valve off again whenever you come back near it.",
+      "when": {
+        "stage": [
+          1,
+          3
+        ],
+        "has": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "not": {
+          "varbit": {
+            "2060": 1
+          }
+        },
+        "attribute": {
+          "quest:hauntedmine-valveunlocked": true
+        }
+      },
+      "route": [
+        {
+          "text": "Climb over the mine cart at the abandoned mine's entrance (Agility 15).",
+          "target": {
+            "name": "Mine cart",
+            "x": 3445,
+            "y": 3236,
+            "z": 0,
+            "loc": "loc/mine-cart-abandoned-mine"
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  3225,
+                  3444,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Crawl down the cart tunnel at 3440,3232 (not the stairs, which lead to a locked shortcut).",
+          "target": {
+            "name": "Cart tunnel",
+            "x": 3440,
+            "y": 3232,
+            "z": 0,
+            "loc": "loc/cart-tunnel-abandoned-mine"
+          },
+          "action": {
+            "option": "Crawl-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On mine level 1, climb down the ladder at 3422,9625.",
+          "target": {
+            "name": "Ladder",
+            "x": 3422,
+            "y": 9625,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2680,
+              4415,
+              2820,
+              4609,
+              0
+            ]
+          }
+        },
+        {
+          "text": "On level 2, climb down the ladder at 2798,4567.",
+          "target": {
+            "name": "Ladder",
+            "x": 2798,
+            "y": 4567,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  4480,
+                  2745,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On level 3, climb down the ladder at 2725,4486 to level 4.",
+          "target": {
+            "name": "Ladder",
+            "x": 2725,
+            "y": 4486,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Water valve",
+        "x": 2808,
+        "y": 4496,
+        "z": 0,
+        "loc": "loc/water-valve"
+      },
+      "action": {
+        "option": "Turn"
+      },
+      "combat": "Treus Dayth (level 95) rises when you take the key, with melee and thrown pickaxes. An account with 80 Attack, Strength and Defence, 85 Hitpoints, a rune scimitar, helm and legs and 20 sharks died to him; with 99s, a whip and a kiteshield it took eight sharks.",
+      "fight": "ambient"
+    },
+    {
+      "id": "lift",
+      "text": "Go down in the lift, carrying the glowing fungus.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "has": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2680,
+                4430,
+                2760,
+                4460,
+                0
+              ]
+            },
+            {
+              "area": [
+                2780,
+                4440,
+                2830,
+                4470,
+                0
+              ]
+            },
+            {
+              "area": [
+                2750,
+                4420,
+                2810,
+                4460,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Lift",
+        "x": 2807,
+        "y": 4493,
+        "z": 0,
+        "loc": "loc/lift"
+      },
+      "action": {
+        "option": "Go-down"
+      },
+      "expect": {
+        "area": [
+          2680,
+          4430,
+          2760,
+          4460,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dayth-stairs",
+      "text": "Walk down the right-hand stairs on mine level 5, holding the glowing fungus.",
+      "when": {
+        "stage": [
+          1,
+          6
+        ],
+        "has": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "area": [
+          2680,
+          4430,
+          2760,
+          4460,
+          0
+        ]
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 2746,
+        "y": 4436,
+        "z": 0,
+        "loc": "loc/stairs-walk-down"
+      },
+      "action": {
+        "option": "Walk-down"
+      }
+    },
+    {
+      "id": "take-key",
+      "text": "Take the innocent-looking key: Treus Dayth rises to guard it. Kill him, then take the key.",
+      "when": {
+        "stage": [
+          1,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Crystal-mine key",
+            "id": 4077
+          }
+        ],
+        "area": [
+          2780,
+          4440,
+          2830,
+          4470,
+          0
+        ]
+      },
+      "target": {
+        "name": "Innocent-looking key",
+        "x": 2788,
+        "y": 4455,
+        "z": 0,
+        "npc": "npc/innocent-looking-key"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "combat": "Treus Dayth (level 95) rises when you take the key, with melee and thrown pickaxes. An account with 80 Attack, Strength and Defence, 85 Hitpoints, a rune scimitar, helm and legs and 20 sharks died to him; with 99s, a whip and a kiteshield it took eight sharks.",
+      "fight": {
+        "npc": "Treus Dayth",
+        "id": 1540,
+        "appears": "taking the innocent-looking key (a cutscene)",
+        "requires": {
+          "note": "He flees through the walls after about one hit in three and throws pickaxes from range; he vanishes if you go more than 32 tiles from him."
+        },
+        "ends": {
+          "stage": 7
+        }
+      }
+    },
+    {
+      "id": "crystal-stairs",
+      "text": "With the crystal-mine key, walk down the left-hand stairs on mine level 5 (holding the glowing fungus), open the large doors and cut a salve shard from the crystal outcrop (Crafting 35): the quest is done.",
+      "when": {
+        "stage": [
+          7,
+          99
+        ],
+        "has": [
+          {
+            "item": "Crystal-mine key",
+            "id": 4077
+          },
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ],
+        "not": {
+          "area": [
+            2750,
+            4420,
+            2810,
+            4460,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Stairs",
+        "x": 2692,
+        "y": 4436,
+        "z": 0,
+        "loc": "loc/stairs-walk-down"
+      },
+      "action": {
+        "option": "Walk-down"
+      },
+      "route": [
+        {
+          "text": "If you are on mine level 4, go down in the lift beside the water valve.",
+          "target": {
+            "name": "Lift",
+            "x": 2807,
+            "y": 4493,
+            "z": 0,
+            "loc": "loc/lift"
+          },
+          "action": {
+            "option": "Go-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2750,
+                4480,
+                2820,
+                4545,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Crystal-mine key",
+          "id": 4077
+        },
+        {
+          "item": "Glowing fungus",
+          "id": 4075
+        }
+      ],
+      "expect": {
+        "area": [
+          2750,
+          4420,
+          2810,
+          4460,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cut",
+      "text": "Open the large door with the crystal-mine key and cut a salve shard from the crystal outcrop (Crafting 35).",
+      "when": {
+        "stage": [
+          7,
+          99
+        ],
+        "area": [
+          2750,
+          4420,
+          2810,
+          4460,
+          0
+        ]
+      },
+      "target": {
+        "name": "Crystal outcrop",
+        "x": 2800,
+        "y": 4430,
+        "z": 0,
+        "loc": "loc/crystal-outcrop"
+      },
+      "action": {
+        "option": "Cut"
+      },
+      "items": [
+        {
+          "item": "Crystal-mine key",
+          "id": 4077
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Crystal-mine key",
+            "id": 4077
+          }
+        ]
+      }
+    },
+    {
+      "id": "fungus-again",
+      "text": "Pick a glowing fungus on mine level 4 (the tiles from 2793,4493 west to 2782,4493): the stairs to the crystals lead there only while you hold one, and it crumbles if you leave the mine.",
+      "when": {
+        "stage": [
+          7,
+          99
+        ],
+        "has": [
+          {
+            "item": "Crystal-mine key",
+            "id": 4077
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Glowing fungus",
+            "id": 4075
+          }
+        ]
+      },
+      "note": "Each fungus stands on its own tile, so you cannot walk onto it: Pick it with interact and its x,y (for example 2793,4493 from the ladder's landing at 2790,4486).",
+      "route": [
+        {
+          "text": "Climb over the mine cart at the abandoned mine's entrance (Agility 15).",
+          "target": {
+            "name": "Mine cart",
+            "x": 3445,
+            "y": 3236,
+            "z": 0,
+            "loc": "loc/mine-cart-abandoned-mine"
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3430,
+                  3225,
+                  3444,
+                  3240,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Crawl down the cart tunnel at 3440,3232 (not the stairs, which lead to a locked shortcut).",
+          "target": {
+            "name": "Cart tunnel",
+            "x": 3440,
+            "y": 3232,
+            "z": 0,
+            "loc": "loc/cart-tunnel-abandoned-mine"
+          },
+          "action": {
+            "option": "Crawl-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3395,
+                  9609,
+                  3448,
+                  9664,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4415,
+                  2820,
+                  4609,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On mine level 1, climb down the ladder at 3422,9625.",
+          "target": {
+            "name": "Ladder",
+            "x": 3422,
+            "y": 9625,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2680,
+              4415,
+              2820,
+              4609,
+              0
+            ]
+          }
+        },
+        {
+          "text": "On level 2, climb down the ladder at 2798,4567.",
+          "target": {
+            "name": "Ladder",
+            "x": 2798,
+            "y": 4567,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2690,
+                  4480,
+                  2745,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "On level 3, climb down the ladder at 2725,4486 to level 4.",
+          "target": {
+            "name": "Ladder",
+            "x": 2725,
+            "y": 4486,
+            "z": 0,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  4480,
+                  2820,
+                  4545,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2680,
+                  4430,
+                  2760,
+                  4460,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Glowing fungus",
+        "x": 2793,
+        "y": 4493,
+        "z": 0,
+        "loc": "loc/glowing-fungus"
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

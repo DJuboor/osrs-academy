@@ -1,0 +1,864 @@
+{{Academy note|A step guide for this world, written from its quest code (Maggie's caravan, Aggie's sand pattern, Betty's menagerie, Hetty's crates and Gus, the cauldron of goulash).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/swept-away",
+  "name": "Swept Away",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SweptAway, SweptAwayListeners and SweptAwayDialogues (dialogue from the RuneScape wiki's transcript), places from the cache and the knowledge store",
+  "requirements": {
+    "notes": "No skills or quests. Four places: Maggie's caravan west of the Legends' Guild, Aggie in Draynor Village, Betty in Port Sarim and Hetty in Rimmington; the witches can be visited in any order.",
+    "quests": [],
+    "items": []
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Maggie the travelling witch at her caravan west of the Legends' Guild. Ask about the oxen (or anything), then ask how you could help and accept: she gives you her broom.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/maggie",
+        "name": "Maggie",
+        "x": 2701,
+        "y": 3383,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So, about those oxen.",
+        "Is there any way I could help?",
+        "Accept quest",
+        "Sure, I can do that for you."
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "lost-broom",
+      "text": "You need Maggie's broom for every enchantment. Ask Maggie for another.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "lacks": [
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/maggie",
+        "name": "Maggie",
+        "x": 2701,
+        "y": 3383,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've lost your broom."
+      ],
+      "expect": {
+        "attribute": {
+          "swept:in-clearing": true,
+          "swept:aggie": false
+        }
+      }
+    },
+    {
+      "id": "sweep",
+      "text": "In the witches' clearing, sweep away four of the sixteen sand lines so that exactly four small triangles are left and nothing else. The helper marks the lines; if a wrong line goes, ask Aggie to lay the pattern out again.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:in-clearing": true,
+          "swept:aggie": false
+        }
+      },
+      "puzzle": "swept-sand"
+    },
+    {
+      "id": "leave-clearing",
+      "text": "Ask Aggie to take you back to Draynor.",
+      "when": {
+        "attribute": {
+          "swept:in-clearing": true,
+          "swept:aggie": true
+        }
+      },
+      "target": {
+        "name": "Aggie",
+        "x": 3296,
+        "y": 4507,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd like to go back to Draynor please."
+      ]
+    },
+    {
+      "id": "aggie",
+      "text": "Talk to Aggie in her house in Draynor Village about brooms and let her teleport you to the witches' clearing.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ],
+        "attribute": {
+          "swept:aggie": false
+        }
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Swept Away",
+        "Yes, I'm ready to go now."
+      ],
+      "expect": {
+        "attribute": {
+          "swept:betty": false,
+          "swept:betty-asked": false
+        }
+      }
+    },
+    {
+      "id": "betty",
+      "text": "Talk to Betty in her Magic Emporium in Port Sarim about Swept Away: her wand is locked in a chest in her cellar.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:betty": false,
+          "swept:betty-asked": false
+        }
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to Betty about Swept Away."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          }
+        ],
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ]
+      }
+    },
+    {
+      "id": "wand-up",
+      "text": "Climb the ladder out of Betty's cellar.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          }
+        ],
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3220,
+        "y": 4522,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      }
+    },
+    {
+      "id": "wand",
+      "text": "Give Betty her wand: she enchants the broom.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          },
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk to Betty about Swept Away."
+      ],
+      "expect": {
+        "attribute": {
+          "swept:betty": false,
+          "swept:betty-asked": true
+        }
+      }
+    },
+    {
+      "id": "betty-cellar",
+      "text": "Open the trapdoor in Betty's shop and climb down to her cellar.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:betty": false,
+          "swept:betty-asked": true
+        },
+        "lacks": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          }
+        ],
+        "not": {
+          "area": [
+            3214,
+            4498,
+            3246,
+            4528
+          ]
+        }
+      },
+      "target": {
+        "name": "Trapdoor",
+        "x": 3015,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "swept:lottie": false
+        },
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ]
+      }
+    },
+    {
+      "id": "lottie",
+      "text": "Tell Lottie that Betty sent you for her wand. She explains the menagerie and gives you a magic slate.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ],
+        "attribute": {
+          "swept:betty": false,
+          "swept:lottie": false
+        }
+      },
+      "target": {
+        "npc": "npc/lottie",
+        "name": "Lottie",
+        "x": 3225,
+        "y": 4520,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to retrieve Betty's wand."
+      ],
+      "expect": {
+        "attribute": {
+          "swept:lottie": true
+        }
+      }
+    },
+    {
+      "id": "menagerie",
+      "text": "Put every creature in its own pen, one at a time: no creature may be carried into a chamber that holds another. Blackbird to the holding pen, rat to the blackbird pen, spider to the spider pen, lizard to the reptile pen, rat to the rat pen, blackbird back to its pen. Lottie resets them if you get stuck.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ],
+        "attribute": {
+          "swept:betty": false,
+          "swept:lottie": true
+        },
+        "not": {
+          "varbit": {
+            "5471": 1,
+            "5472": 2,
+            "5473": 6,
+            "5474": 5,
+            "5475": 4,
+            "5476": 3
+          }
+        },
+        "lacks": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          }
+        ]
+      },
+      "target": {
+        "name": "Holding pen",
+        "x": 3230,
+        "y": 4522,
+        "z": 0
+      },
+      "puzzle": "swept-menagerie",
+      "expect": {
+        "varbit": {
+          "5471": 1,
+          "5472": 2,
+          "5473": 6,
+          "5474": 5,
+          "5475": 4,
+          "5476": 3
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Open the chest by the ladder, then Search it for Betty's wand.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          3214,
+          4498,
+          3246,
+          4528
+        ],
+        "attribute": {
+          "swept:betty": false
+        },
+        "varbit": {
+          "5471": 1,
+          "5472": 2,
+          "5473": 6,
+          "5474": 5,
+          "5475": 4,
+          "5476": 3
+        },
+        "lacks": [
+          {
+            "item": "Betty's wand",
+            "id": 14068
+          }
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 3220,
+        "y": 4525,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "swept:hetty": false,
+          "swept:hetty-asked": false
+        }
+      }
+    },
+    {
+      "id": "hetty",
+      "text": "Talk to Hetty in her house in Rimmington: she will make an ointment for the broom from a newt.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:hetty": false,
+          "swept:hetty-asked": false
+        }
+      },
+      "target": {
+        "npc": "npc/hetty",
+        "name": "Hetty",
+        "x": 2968,
+        "y": 3206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Broom ointment",
+            "id": 14062
+          },
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      }
+    },
+    {
+      "id": "ointment",
+      "text": "Use Hetty's broom ointment on the broom.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Broom ointment",
+            "id": 14062
+          },
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      },
+      "action": {
+        "use": "Broom ointment",
+        "on": "Broomstick"
+      },
+      "items": [
+        {
+          "item": "Broom ointment",
+          "id": 14062
+        },
+        {
+          "item": "Broomstick",
+          "id": 14057
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "swept:hetty": true
+        }
+      }
+    },
+    {
+      "id": "newt-up",
+      "text": "Climb the ladder out of Hetty's cellar.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Newt",
+            "id": 14064
+          }
+        ],
+        "area": [
+          3158,
+          4510,
+          3178,
+          4528
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3165,
+        "y": 4514,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "newt",
+      "text": "Give Hetty the newt; she gives you the broom ointment.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "has": [
+          {
+            "item": "Newt",
+            "id": 14064
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hetty",
+        "name": "Hetty",
+        "x": 2968,
+        "y": 3206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "swept:hetty": false,
+          "swept:newt-given": true
+        }
+      }
+    },
+    {
+      "id": "hetty-again",
+      "text": "Hetty will give you more ointment if you lost it.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:hetty": false,
+          "swept:newt-given": true
+        },
+        "lacks": [
+          {
+            "item": "Broom ointment",
+            "id": 14062
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hetty",
+        "name": "Hetty",
+        "x": 2968,
+        "y": 3206,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "swept:hetty-asked": true
+        }
+      }
+    },
+    {
+      "id": "hetty-cellar",
+      "text": "Open the trapdoor behind Hetty's house and climb down to her cellar.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "attribute": {
+          "swept:hetty": false,
+          "swept:hetty-asked": true
+        },
+        "not": {
+          "area": [
+            3158,
+            4510,
+            3178,
+            4528
+          ]
+        }
+      },
+      "target": {
+        "name": "Trapdoor",
+        "x": 2968,
+        "y": 3201,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "swept:gus": 0
+        },
+        "area": [
+          3158,
+          4510,
+          3178,
+          4528
+        ]
+      }
+    },
+    {
+      "id": "gus",
+      "text": "Talk to Gus the delivery ghoul and agree to sort out his crates' labels; he gives you three labels.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          3158,
+          4510,
+          3178,
+          4528
+        ],
+        "attribute": {
+          "swept:gus": 0
+        }
+      },
+      "target": {
+        "npc": "npc/gus",
+        "name": "Gus",
+        "x": 3167,
+        "y": 4517,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It's a deal"
+      ],
+      "expect": {
+        "attribute": {
+          "swept:gus": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "crates",
+      "text": "Every label is wrong. Take one creature from the crate labelled newts and toads: it holds only that creature, so label it so; the crate labelled with that creature holds both; the last label goes on the last crate. Then take a newt from the newts-only crate.",
+      "when": {
+        "stage": [
+          10,
+          19
+        ],
+        "area": [
+          3158,
+          4510,
+          3178,
+          4528
+        ],
+        "attribute": {
+          "swept:gus": [
+            1,
+            2
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Newt",
+            "id": 14064
+          }
+        ]
+      },
+      "target": {
+        "name": "Wrongly labelled crate (newts and toads)",
+        "x": 3171,
+        "y": 4520,
+        "z": 0
+      },
+      "puzzle": "swept-crates",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "good-news",
+      "text": "All three witches have enchanted the broom: take it back to Maggie and agree to stir her cauldron.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/maggie",
+        "name": "Maggie",
+        "x": 2701,
+        "y": 3383,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course I could."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "stir",
+      "text": "Stir Maggie's cauldron with the enchanted broom.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Broomstick",
+            "id": 14057
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/maggies-cauldron-stir",
+        "name": "Maggie's cauldron",
+        "x": 2702,
+        "y": 3382,
+        "z": 0
+      },
+      "action": {
+        "option": "Stir"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell Maggie you stirred the cauldron. She gives you a bowl and ten bowlfuls of goulash: Fill-bowl at the cauldron and Drink each for experience in a skill of your choice (ten times its level).",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/maggie",
+        "name": "Maggie",
+        "x": 2701,
+        "y": 3383,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've stirred the cauldron for you."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "lost-broom",
+    "sweep",
+    "leave-clearing",
+    "aggie",
+    "betty",
+    "wand-up",
+    "wand",
+    "betty-cellar",
+    "lottie",
+    "menagerie",
+    "chest",
+    "hetty",
+    "ointment",
+    "newt-up",
+    "newt",
+    "hetty-again",
+    "hetty-cellar",
+    "gus",
+    "crates",
+    "good-news",
+    "stir",
+    "finish"
+  ],
+  "differences": "Maggie camps west of the Legends' Guild, where the 2009 wiki has her after the 2008 Hallowe'en event. The broom-wielding Magic experience from Maysa, Netty, Baba Yaga and Kardia came after 2009 and is not here."
+}
+</questhelper>
+
+[[Category:Quick guides]]

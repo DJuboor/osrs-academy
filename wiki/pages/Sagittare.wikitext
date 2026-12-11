@@ -1,0 +1,32 @@
+{{Academy note|Sagittare is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''Sagittare''' is one of the six bosses of [[Daemonheim]]'s Furnished floors. He can guard any of floors 23 to 29 of [[Dungeoneering]]; floor 23 asks Dungeoneering level 45. These floors are free to play.
+
+== Getting there ==
+* He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
+* His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+
+== The fight ==
+He stands where he is and never walks. He shoots in ranged and magic, and his own protection from missiles is up all fight: a ranged hit on him does only 40% of its damage.
+* '''Binds''': every 5 to 8 ticks he fights, he fires a bind at the player he fights, a magic one or a ranged one, each as likely. Either hits for up to his usual magic hit, and Protect from Magic stops that damage whole.
+** The magic bind holds you unless you pray Protect from Magic.
+** The ranged bind holds you one time in two, whatever you pray.
+** Held, you can't move for 8 ticks and your run is turned off.
+* '''Arrow rain''': when his life points fall to three quarters, to a half and to a quarter, he says "Back off!" and stops shooting. Two ticks later he calls "Arrow-rain!"; after seven he vanishes and lands on a tile at the edge of the room; after eight the arrows land on the three by three tiles round where he stood. Anyone there takes from 1 up to his usual ranged hit, through prayer, and is held for 8 ticks with their run off ("You have been injured and can't move.").
+
+== Killing it ==
+* Melee or magic: ranged does two fifths of its damage to him.
+* Pray Protect from Magic: it stops both binds' damage and the magic bind's hold.
+* When he says "Back off!", get more than one tile away from where he stands: you have eight ticks. A bind that holds you beside him just before can keep you under the rain.
+* After each rain he is at the room's edge. Turn your run back on before you follow.
+
+== Drops ==
+* One '''longbow''' every kill, left where he died (or at the feet of whoever killed him, if that tile can't be walked to) for anyone in the party to take. Its tier follows his combat level: Tangle gum below level 26, then one tier for every 13 levels (Seeping elm, Blood spindle, Utuku, Spinebeam, Bovistrangler, Thigat, Corpsethorn, Entgallow, Grave creeper), and Sagittarian from level 143.
+* One kill in ten, the longbow is of any of the eleven tiers instead, each as likely, so every kill has a chance at the Sagittarian longbow.
+* One kill in two, '''125 arrows''' of the longbow's tier come with it: Novite, Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite or Promethium arrows, or Sagittarian arrows with the Sagittarian longbow.
+* A '''ladder''' out of the dungeon appears on the wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* Furnished's other bosses: [[Rammernaut]], [[Stomp]], [[Har'Lakk the Riftsplitter]], [[Lexicus Runewright]], [[Night-gazer Khighorahk]]
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

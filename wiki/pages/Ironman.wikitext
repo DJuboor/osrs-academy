@@ -1,0 +1,22 @@
+{{Academy note|Ironman mode as this world's engine runs it. 2009's RuneScape had no ironmen; the modes come from Old School RuneScape, and the rules below are what this game enforces.}}
+An '''ironman''' plays self-sufficient: everything they own, they gathered, made or won themselves. A mode belongs to one character on one [[Worlds|world]], so an ironman on Normal can be an ordinary character on Express.
+
+An ironman's name shows the mode's helm in chat and in the right-click menu: grey for Standard, red for Hardcore, white for Ultimate (see [[Name icons]]).
+
+== Choosing it ==
+A mode is chosen only as Tutorial Island ends, on Express and Normal: before you leave, the Magic Tutor asks whether you would like to be an Iron Man. Pick '''I'd like to be an Iron Man''', then '''Iron Man''', '''Hardcore Iron Man (one life)''' or '''Ultimate Iron Man (no bank)''', or '''No Iron Man''' to stay an ordinary character; you can change your pick until you leave the island. A warning reminds you that the mode stops all trading and may leave some content, quests among it, out of reach.
+
+Nobody makes an ironman later: Hans, in the [[Lumbridge]] castle courtyard, explains the modes ("About Iron Man mode...") but tells an ordinary character that modes are chosen as you leave Tutorial Island.
+
+== The modes ==
+* '''Standard.''' You cannot trade, use the [[Grand Exchange]] (item sets excepted), stake or be staked at the [[Duel Arena]], or be assisted. You cannot pick up what another player dropped, and a monster that someone else also damaged drops nothing for you. Bounty Hunter's craters are closed to you.
+* '''Ultimate.''' The Standard rules, and no bank: bank booths, bankers, deposit boxes and the services that reach a bank all refuse you. On death you keep nothing but the [[Death#Items always kept|items always kept]].
+* '''Hardcore.''' The Standard rules, and one life. A death outside a safe area makes the character a Standard ironman for good: a news line announces it ("Hardcore Ironman ''name'' has fallen. Total Level: ..."), and the death is otherwise an ordinary one: the usual items are kept and the rest go to a [[gravestone]] where one is allowed. Skills, items, bank and quests are untouched. Deaths in safe minigames and areas do not count.
+
+== Stepping down ==
+A mode can only go down, never up, and leaving it is for good: a character that gives up its status can never be an ironman again, and the Magic Tutor no longer offers the choice to it.
+* '''Hans''' (About Iron Man mode...): '''I no longer want to be an Iron Man''' removes any mode after a warning that it is gone for good. '''I'd like to change my Iron Man mode''' steps a Hardcore or Ultimate ironman down to Standard; a Standard can only leave, and a Hardcore who has already fallen is told so.
+* '''The Lumbridge Guide''' (More Options..., I would like to de-iron.) removes a Standard or Ultimate mode for good, after the same warning. He turns a Hardcore ironman away.
+There is no level or quest limit on stepping down.
+
+[[Category:Academy pages]]

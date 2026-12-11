@@ -1,0 +1,18 @@
+{{Academy note|The collection log records the unique items you have obtained from bosses, clue scrolls, minigames and other sources, with your kill and completion counts.}}
+The '''collection log''' opens from the Collections Logged box on the [[Quest]] tab's Character Summary, the first of its three tabs (Character Summary, quest list, Achievement Diaries).
+
+== The window ==
+* Tabs: '''Bosses''', '''Clues''', '''Minigames''' and '''Other''', each with its categories down the left (green when complete).
+* A category shows "Obtained: ''n''/''m''" (red with none, yellow with some, green with all), its kill or completion counts, and its items: faded until obtained, with a count when you have had more than one. Check on an item says how many you have obtained.
+* The first time you get an item, the chat says "New item added to your collection log: ''item''". All Settings, Chat, "Collection log - New addition notification" turns this off.
+* The first time you open the log, the items you already hold (bank, inventory, worn) count as obtained, once.
+
+== Categories ==
+* '''Bosses:''' [[Barrows]] chests, [[Chaos Elemental]], Commander Zilyana, [[Corporeal Beast]], [[Dagannoth Kings]], [[TzHaar Fight Cave|The Fight Caves]], General Graardor, [[Giant mole|Giant Mole]], K'ril Tsutsaroth, [[Kalphite Queen]], [[King Black Dragon]], Kree'arra, [[Nex]], Phoenix, [[Tormented Demon|Tormented Demons]], [[Zulrah]].
+* '''Clues:''' easy, medium and hard [[Treasure Trails]], and the rewards they share.
+* '''Minigames:''' [[Barbarian Assault]], [[Castle Wars]] (with the [[Castle Wars halos|halos]]), [[Fist of Guthix]], [[Mage Training Arena|Magic Training Arena]], [[Pest Control]], Pyramid Plunder, [[Stealing Creation]].
+* '''Other:''' Skilling (the [[Skilling master]]'s rewards; skilling tasks completed), Slayer (the [[Imbued heart]], [[Eternal gem]] and the slayer monsters' uniques, the [[strykewyrms]]' included; tasks completed), Holiday (the holiday items), [[Warriors' Guild]] (bronze to [[Avernic defender|avernic]] defenders).
+
+An item counts each time it is handed to you from its source: a drop to the killer, a chest or casket opened, a reward bought. An item listed in more than one category shares one count.
+
+[[Category:Academy pages]] [[Category:Guides]]

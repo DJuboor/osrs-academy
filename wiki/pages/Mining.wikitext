@@ -1,0 +1,350 @@
+{{Academy note|This world adds the [[Living Rock Caverns]] of September 2009 (concentrated coal at 77 and gold at 80, and [[living minerals]] from the creatures' remains at 73) and OSRS's [[dragon pickaxe]] (61 Mining, from the [[Kalphite Queen]]). The 2009 article follows, with them added to its pickaxe and minable-item tables and its members' mines; for this world's rates and sites see [[Mining training]].}}
+{{topright|[[Image:Mining.gif|Mining]]}}
+
+{{cleanup|Needs more information about Shooting Stars.}}
+
+[[Image:Runescape skills mining-updated.gif|right|frame|A player mining for [[gold ore]] using the Mining skill.]]
+'''Mining''' is a [[skill]] that allows players to obtain [[ores]] and [[gems]] from rocks. With ores, a player can then either smelt [[bars]] and make [[equipment]] using the [[Smithing]] skill or sell them for profit. Mining is also one of the most popular skills in ''[[RuneScape]]'' as many players try to earn a profit from the skill. On the [[map]], mining areas are identified with a regular pickaxe [[Image:Miningicon.PNG]] [[icon]] and the mining shop with a gold pickaxe [[Image:Mining shop icon.png]] icon. {{Skill minimum rank|Mining}}
+
+== How to mine ==
+[[Image:Mining_Detail.PNG|left|A pickaxe, the tool used to mine.]]
+
+To mine, a player will first need a [[pickaxe]]. Pickaxes are sold by [[Nurmof]] in the [[Dwarven Mines]], [[Tati]] in [[Keldagrim]], Bob at Lumbridge,  the Grand Exchange, or can be made at the appropriate smithing level for players that have completed [[Perils of Ice Mountain]]. New players are given a [[bronze pickaxe]] when they complete [[learning the ropes]] quest. Players should then choose where to mine taking into account nearness to a bank as well as ore types available. Players only need to click once on any rock containing ore to mine it (provided they have the level needed for that ore type). Players can determine what ore is in a rock by right clicking and choosing '''Prospect'''. Most higher level miners do not need to prospect every rock as they recognize the colour of the rock and know what it contains. The obtained ores, gems, or essence can then either be sold or used by the player for the smithing skill. Selling ores and essence can be very profitable. 
+
+Luck will play a certain factor in how quickly ores are obtained from mining. While the players level and pickaxe type also have an influence, there remains a certain randomness that determines when the ore is finally mined. When two players of different levels both attempt to mine the same rock it is very unlikely for the lower levelled player to get the ore.
+
+*Some players believe that they can get ores faster by repeatedly clicking on the rock until they get an ore because by clicking a rock, it will reset the "luck" timer so players will just have to click until they get an ore in one stroke of the pickaxe.
+
+[[Image:Rimrock3.png|frame|right|Recently, [[Jagex]] has reformatted all the rocks to look similar to these ones seen in [[Rimmington Mine]]. However, the veins can be hard to see from some angles.]]
+
+== Pickaxes ==
+
+The pickaxes used in mining can also be equipped as a weapon, giving players one more space in their inventory. A player's Mining level determines the type of pickaxe they can mine with (while their Attack level determines if they can wield it and save that inventory space). As with all weapons, as the pickaxe type progresses so to does its effectiveness. The higher a level needed to use a pickaxe, the better it is than the ones below it. 
+
+The prices in the table below are those from Nurmof's shop. The shop in Keldagrim is slightly more expensive. If a player damages the pickaxe's head from [[Exploding Rock]] random event they will have to bring their pickaxe to Nurmof or Bob in [[Lumbridge]] and use the pickaxe on him to get it fixed for a cost of about 1/30th of buying the pickaxe.
+
+A good trick to save money is go to the [[Grand Exchange]] buy a broken pickaxe then go to [[Bob_(smith)|Bob]] in [[Lumbridge]] and get him to fix it for you.
+
+{| class="wikitable"
+! Pickaxe || Mining Level || Attack Level || Current Average GE Price || Repair cost
+|-
+| [[Image:Bronze Pickaxe.PNG]] [[Bronze pickaxe|Bronze]] || 1 || 1 || 12 gp || Free
+|-
+| [[Image:Iron Pickaxe.PNG]] [[Iron pickaxe|Iron]] || 1 || 1 || 190 gp || Free
+|-
+| [[Image:Steel Pickaxe.PNG]] [[Steel pickaxe|Steel]] || 6 || 5 || 585 coins || 17 coins
+|-
+| [[Image:Mithril Pickaxe.PNG]] [[Mithril pickaxe|Mithril]] || 21 || 20 || 652 coins || 43 coins
+|-
+| [[Image:Adamant Pickaxe.PNG]] [[Adamant pickaxe|Adamant]] || 31 || 30 || 1,807 coins || 107 coins
+|-
+| [[Image:Rune Pickaxe.PNG]] [[Rune pickaxe|Rune]] || 41 || 40 || 19,109 coins || 1,100 coins 
+|-
+| [[Dragon pickaxe|Dragon]] || 61 || 60 || Traded on the [[Grand Exchange]] || None (dropped by the [[Kalphite Queen]])
+|-
+| [[Image:Volatile pickaxe.png]] [[Sacred clay pickaxe|Sacred Clay]] || 41 || 40 || 20 [[Stealing Creation]] points || None (cannot be broken)
+|-
+| [[Image:Infernoadze.png]] [[Inferno Adze]] || 41 (and 92 Firemaking) || 1 || Reward from [[All Fired Up (minigame)]] || None (cannot be broken)
+|}
+
+==Minable items==
+[[Image:Mining_ess.gif|frame|right|This player mines rune essence used in the Runecrafting skill.]]
+Ores are obtained from the different types of rocks. These rocks can be found in mines. On the mini-map, mines are labelled with a grey pickaxe. The colour of a rock corresponds to the ore's colour, so a black rock will yield coal ore, a blue rock will yield mithril ore, etc. Players can identify what kind of ore a rock is via [[Prospecting]].
+
+When players click on a rock, they will hit it with their pickaxe and try to get the ore out. The higher level rocks, such as mithril and adamant, take longer for players to mine an ore out of them, making the player require patience.
+
+After the ore has been mined, the rock will turn grey (or brown, depending on its original colour) for a while. Eventually another ore will respawn and the rock will regain its vein of colour. Players can only mine a rock when ore is available. Ore respawn times differ with the difficulty of the rock and the amount of people on the server. For example, rune rocks can take over 20 minutes to respawn while iron rocks take about 3 seconds. [[Rune essence]] is an exception to this, as there is no respawn time and you can get a full inventory without stopping.  
+
+* You can sometimes get uncut gems (from sapphire to diamond) while mining.  Although it is a rare occurrence, the odds increase when wearing a charged [[amulet of glory]] or mining [[coal]].
+
+
+{| class="wikitable"
+|-
+! Image !! Ore !! Level !! Xp !! Notes
+|-
+| [[image:Clay.PNG]] || [[Clay]] || 1 || 5 || Clay is used in [[Crafting]] to make small items such as [[pots]].
+|-
+| [[image:Rune Essence.PNG]] || [[Rune essence]] || 1 || 5 || To mine rune essence, players will need to complete the [[Rune Mysteries]] quest. It is used in the [[Runecrafting]] [[skill]]. Rune essence does not have a respawn time, allowing players to click once on the rock and wait until their inventory is full.
+|-
+| [[image:Copper Ore.PNG]] || [[Copper ore|Copper]] || 1 || 17.5 || Players can use the [[Smithing]] skill to smelt a [[copper ore]] with a [[tin ore]] to make a [[bronze bar]].
+|-
+| [[image:Tin Ore.PNG]] || [[Tin ore|Tin]] || 1 || 17.5 || Players can use the [[Smithing]] skill to smelt a [[copper ore]] with a [[tin ore]] to make a [[bronze bar]].
+|-
+| [[image:Limestone.PNG]] || ''[[Limestone]]'' || 10 || 26.5 || [[Members]] only. Limestone is needed in the members quest [[Regicide]]. It can be crafted into [[limestone brick]]s, which are used in the [[Construction]] skill. It is also used to smelt less hp.
+|-
+| [[image:Blurite Ore.PNG]] || [[Blurite ore|Blurite]] || 10 || 17.5 || Blurite is needed in the quest [[The Knight's Sword]]. It is also a crucial component for smelting blurite bars, used to create blurite crossbows and [[blurite bolts]].
+|-
+| [[image:Iron Ore.PNG]] || [[Iron ore|Iron]] || 15 || 35 || Players can use the [[Smithing]] skill to smelt an [[iron ore]] to make an [[iron bar]] or smelt it with 2 [[Coal]] to make a [[steel bar]].
+|-
+| [[Image:Elemental ore.png]] || ''[[Elemental ore|Elemental]]'' || 20 || 0 || [[Members]] only. Elemental ore can only be mined during and after the [[Elemental Workshop]] quest, and is smelted with 4 [[coal]] into an [[elemental bar]] which is used in making [[Elemental shield]]s and [[Elemental helmet]]s.
+|-
+| [[image:Daeyalt ore.png]] || ''[[Daeyalt ore|Daeyalt]]'' || 20 || 17.5 || [[Members]] only. Daeyalt ore can only be mined from the Meiyerditch mines during and after the [[Darkness of Hallowvale]] quest. Mining 15 ores is required before being released from the mine. It is nontradeable.
+|-
+| [[image:Silver Ore.PNG]] || [[Silver]] || 20 || 40 || Silver is used in the [[Crafting]] skill to make items, such as [[tiara]]s.
+|-
+| [[image:Pure Essence.PNG]] || ''[[Pure essence]]'' || 30 || 5 || [[Members]] only. To mine pure essence, players will need to complete the [[Rune Mysteries]] [[quest]]. It is used in the [[Runecrafting]] [[skill]]. Pure essence does not have a respawn time, allowing players to click once on the rock and wait until their inventory is full.
+|-
+| [[image:Coal.gif]] || [[Coal]] || 30 || 50 || Players can use the [[Smithing]] skill to smelt [[Coal]] with other ores as follows: 2 [[Coal]] and an [[iron ore]] to make a [[steel bar]], 4 [[Coal]] and a [[mithril ore]] to make a [[mithril bar]], 6 [[Coal]] and an [[adamant ore]] to make an [[adamant bar]], or 8 [[Coal]] and a [[rune ore]] to make a [[rune bar]].
+|-
+| [[image:Sandstone.PNG]] || ''[[Sandstone]]'' || 35 || 30, 40, 50 or 60 || [[Members]] only. Available at the [[quarry]] south of the [[bandit camp]] in the [[Kharidian Desert]]. Used in Enakhra's Lament quest.
+|-
+| [[image:Uncut opal.gif]]<br/>[[image:Uncut jade.png]]<br/>[[image:Uncut red topaz.gif]]<br/>[[image:Uncut sapphire.gif]]*<br/>[[image:Uncut emerald.gif]]*<br/>[[image:Uncut ruby.gif]]*<br/>[[image:Uncut diamond.gif]]* || ''[[Gem Rock]]'' || 40 || 65 || [[Members]] only. Gem rocks are only available to members who have completed the [[Shilo Village]] quest or [[Lunar Diplomacy]] quest, there are gem rocks in the lunar mine as well as in [[Shilo Village]]. Gem rocks can also be found randomly during the [[Tai Bwo Wannai Cleanup]] minigame. Mining a gem rock gives a player a gem ranging from opal to diamond, which can be used in [[Crafting]].
+|-
+| [[image:Gold Ore.PNG]] || [[Gold]] || 40 || 65 || Gold is used in the [[Crafting]] skill to make items, such as jewellery.
+|-
+| [[image:Perfect_gold_ore.png]] || [['Perfect' gold ore]] || 40 || - || 'Perfect' gold ore is used on [[Family Crest]] to make Ruby ring and Ruby necklace.
+|-
+| [[image:Granite.PNG]] || ''[[Granite]]'' || 45 || 50, 60 or 75 || [[Members]] only.  Available at the [[quarry]] south of the [[bandit camp]] in the [[Kharidian Desert]].  Used in [[Enakhra's Lament]] and [[King's Ransom]].
+|-
+| [[Image:Rubium.png]] || ''[[Rubium]]'' || 46 || 17.5 || [[Members]] only.  Found on the walls deep within the [[Witchaven]] dungeon. Used in [[Kennith's Concerns]].
+|-
+| [[image:Mithril Ore.PNG]] || [[Mithril ore|Mithril]] || 55 || 80 || Players can use the [[Smithing]] skill to smelt a [[Mithril ore]] with four [[coal]] to make a [[mithril bar]].
+|-
+| [[image:lunarore.gif]] || ''[[Lunar ore|Lunar]]'' || 60 || ? || [[Members]] only. Used during the [[Lunar Diplomacy]] quest to make a [[lunar helm]].
+|-
+| [[image:Adamant Ore.PNG]] || [[Adamant ore|Adamant]] || 70 || 95 || Players can use the [[Smithing]] skill to smelt an [[Adamant ore]] with six [[coal]] to make an [[adamant bar]].
+|-
+| [[Living minerals]] || ''[[Living rock remains]]'' || 73 || 25 || [[Members]] only. The remains a Living Rock Creature leaves in the [[Living Rock Caverns]]: 5 to 24 [[living minerals]], the bait for [[rocktail]].
+|-
+| || ''Concentrated coal deposit'' || 77 || 50 || [[Members]] only. In the [[Living Rock Caverns]]: [[coal]], until the deposit collapses for a while.
+|-
+| [[image:Gold Ore.PNG]] || ''Concentrated gold deposit'' || 80 || 65 || [[Members]] only. In the [[Living Rock Caverns]]: [[gold]] ore, until the deposit collapses for a while.
+|-
+| [[image:Rune Ore.PNG]] || [[Rune ore|Rune]] || 85 || 125 || Players can use the [[Smithing]] skill to smelt a [[Rune ore]] with eight [[coal]] to make a [[rune bar]]. Also, this ore can take up to 25 minutes to respawn and as short as 12 minutes. You can only mine runite ore as a non-member in the wilderness where there are only two rocks, but as a member there are many more areas in which you may find it.
+|-|}
+
+== Mine table ==
+{| class="wikitable sortable"
+! Mine || [[Clay]] || [[Copper]] || [[Tin]] || [[Iron]] || [[Silver]] || [[Coal]] || [[Gold]] || [[Mithril]] || [[Adamantite]] || [[Runite]] || Notes and hazards
+|-
+<!--                    Cla  Cop  Tin  Iro  Sil   Coa  Gol  Mit  Ada  Run -->
+|-
+|[[Al-Kharid]]       || - || 3 || 1 || 9 || 5 || 3 || 2 || 2 || 2 || - || Chasm Mine / Scorpion pit has a rock slope that's climbable with the proper [[Agility]] level
+|-
+|[[Arzinian Mine]]     || - || - || - || - || - || - || 143 || - || - || - || Accessible after the [[Between a Rock...]] [[quest]]. Contains lots of gold veins, and a local dwarf to transport the gold ores to the bank (for a small fee of gold ores).
+|-
+|[[Barbarian Village]]|| - || - || 5 || - || - || 4 || - || - || - || - || Very few safe spots for low level miners, lacks [[copper ore]] needed for [[bronze]]
+|-
+|''[[Brimhaven]] South''  || - || - || - || - || - || - || 6 || - || - || - || On members side of [[Karamja]] island
+|-
+|''[[Coal Trucks]]''      || - || - || - || - || - || 18 || - || - || - || - || Coal trucks can hold up to 120 coal
+|-
+|[[Crafting Guild]]   || 6 || - || - || - || 6 || - || 7 || - || - || - || Level 40 [[Crafting]] & [[brown apron]] required.
+|-
+|[[Crandor Isle]]     || - || - || - || - || - || 10 || 3 || 8 || 3 || - || Accessible during and after the [[Dragon Slayer]] [[Quest]]
+|-
+|[[Dorgeshuun Mine]]     || - || - || - || 9 || 12 || - || - || - || - || - || Accessible during and after the [[Lost Tribe]] [[quest]]. Is a good place to power mine without losing a lot of money, as Mistag (at the southern end of the mine) will buy your iron and silver ores. Requires a light source.
+|-
+|[[Dwarven Mine]]     || 5 ||11 ||10 || 9 || - || 11 || 2 || 2 || 3 || - || [[Scorpion]]s & [[King Scorpion]]s at the south-eastern section. [[Nurmof]] at the east of the mine can repair broken pickaxes.
+|-
+|[[Edgeville Dungeon]]|| - || 2 || 2 || 3 || 3 ||  6 || - || 1 || 2 || - || [[Skeleton]]s, [[Hobgoblin]]s, and more
+|-
+|South of Falador|| - || 2 || 6 || 3 || - ||  2 || - || - || - || - || Very Safe, with mobility can get into Falador to smelt.
+|-
+|Excavation Site      || - || - || - || - || - || - || - || - || - || 1 || [[Dark Beast]]s, only accessible during and after [[Mourning's Ends Part 2]]
+|-
+|[[Grand Tree]]       || 9 || - || - || 8 || 4 || 11 || 4 || 4 || 3 || - || Only accessible after [[The Grand Tree]] quest
+|-
+|''[[Hero's Guild Mine]]''|| - || - || - || - || - ||  11 || - || 2 || 2 || 2  || Prerequisite - Hero's Quest
+|-
+|[[Hobgoblin Mine]] (W)||   || - || - ||21 || - || 27 || - ||19 || 8 || - || [[Hobgoblin]]s, Level 32 [[Wilderness]]. Beware of the [[Revenants]].
+|-
+|[[Karamja]] Volcano      || - || - || - || - || - || - || 4 || - || - || - || [[Skeleton]]s
+|-
+|[[Lumbridge Swamp]] South-East  || - || 5 || 5 || - || - || -  || - || - || - || - || Safe place for low level miners. You can find the Mining Tutor there.
+|-
+|[[Lumbridge Swamp]] South-West  || - || - || - || - || - || 7 || - || 5 || 2 || - || Good for high level miners, especially those who can [[superheat]] ores, as there's coal, mithril, and adamantite.
+|-
+|[[Mining Guild]]     || - || - || - || - || - || 37 || - || 5 || - || - || Need level 60 Mining to enter
+|-
+|[[Neitiznot Runite Mine]]|| - || - || - || - || - || 7 || - || - || - || 1 || Need [[The Fremennik Isles]] Quest
+|-
+|[[Rimmington]]       || 2 || 5 || 2 || 6 || - || - || 2 || - || - || - ||
+|-
+|[[Steel Mine]] (W)   || - || - || - || 2 || - || 3 || - || - || - || - || [[Skeleton]]s, Level 6 [[Wilderness]]
+|-
+|[[Varrock]] East     || - || 9 || 6 || 4 || - || - || - || - || - || - ||
+|-
+|[[Varrock]] West     || 3 || - || 8 || 3 || 3 || -  || - || - || - || - ||
+|-
+|[[Wilderness]] [[Coal]]  || - || - || - || - || - || 34 || - || - || - ||   || [[Skeleton]]s, Level 9 [[Wilderness]]
+|-
+|[[Wilderness]] [[Runite]]|| - || - || - || - || - || -  || - || - || - || 2 || Level 46 [[Wilderness]]. Beware of the [[Revenants]]. 
+|}
+
+See [[Mines]] for a more detailed listing of mines.
+
+== [[Free-to-play]] mines ==
+
+All players have access to these mines. See [[Mines]] for a more detailed listing of mines.
+
+=== Misthalin mines ===
+
+*[[Al Kharid Mine]]
+*[[Barbarian Village Mine]]
+*[[East Varrock Mine]]
+*[[West Varrock Mine]]
+*[[Edgeville Dungeon Mine]]
+*[[Lumbridge Swamp]] South-East and South-West mine
+
+=== Asgarnia mines ===
+
+*[[Asgarnian Ice Caves]] mine
+*[[Crafting Guild Mine]]
+*[[Dwarven Mine]]
+*[[Mining Guild]]
+*[[Rimmington Mine]]
+
+=== Island mines ===
+
+*[[Crandor Mine]]
+*[[Karamja Volcano Mine]]
+
+=== Wilderness mines ===
+
+*[[Hobgoblin Mine]]
+*[[Steel Mine]]
+*[[Wilderness Rune Mine]]
+*[[Wilderness Skeleton Mine]]
+
+== ''[[Members]] mines'' ==
+
+Only members can access these mines. See [[Mines]] for a more detailed listing of mines.
+
+=== Asgarnia mines ===
+
+*''[[Hero's Guild Mine]]''
+
+=== Others ===
+
+*''[[Keldagrim]] mines''
+*''[[Arzinian Mine]] (within / near Keldagrim)''
+*''[[Fremennik Province]] mine''
+*''[[Jatizso mine]]
+*''[[Coal Trucks]]''
+*''Gold & Silver in [[Tzhaar]]''
+*''[[Grand Tree]] mines''
+*'' Dorgeshun mines''
+*'' Runite vein in [[Neitiznot]]''
+*'' The mine under the city, in [[Jatiszo]]''
+*''[[Abandoned Mine]], in [[Morytania]]''
+*''[[Living Rock Caverns]], under the [[Dwarven Mine]]''
+
+== Random events ==
+
+[[Random events]] are events that happen at random times. They were introduced to stop [[macro]]ers, or people who use programs to play ''RuneScape'' automatically for them. Some random events include [[non-player character]]s asking players to do a task for them and rewarding them if they are successful or monsters that appear and attack the player. In Mining, there are quite a few random events.
+
+=== Rock golem === 
+[[Image:Rock Golem.png|right|frame|A player attacking a rock golem.]]
+While mining, a [[Rock Golem]] may appear and begin attacking the player. 
+
+The combat level of the golem depends on the player's combat level, but it will always be stronger. The Rock Golem's combat level varies from level 14 to 159. Players may either attempt to kill it, or run away. The Rock Golem also has a [[ranged]] attack. If a player kills the golem, it can drop ores, stouts, pickaxes, uncut gems or nothing.
+
+Rock Golems are especially vulnerable to pick axes.
+<br clear="all" />
+
+=== Gems ===
+When mining your player may find a gem in the rock.
+
+=== Exploding rock ===
+The [[Exploding rock]] event can occur when a player mines a rock that has smoke or gas bubbling out of it. If a player continues mining this rock once it starts smoking, it will explode, dealing minor damage to the player and destroying the head of the player's pickaxe. The player can get it repaired, for a price, by [[Nurmof]], the dwarf who sells pickaxes in the [[Dwarven Mine]], or by [[Bob (smith)|Bob]] in [[Lumbridge]].
+
+=== Pickaxe head ===
+While mining, the player's [[Pickaxe head]] may fly off. The head lands somewhere nearby, usually 3 to 10 squares away. When this occurs, the player has to find the pickaxe head quickly before it disappears or before someone else sees and grabs it (and some would try to [[Cheats and scams#Extortion scam|extort]] money from the player to return the pickaxe head). Once retrieved, the player can use the pickaxe head on the handle to to put the pickaxe back together.
+
+==Tips==
+Here are some tips to help a player mine.
+
+===Power mining===
+Also known as '''drop mining''', this is where a player fills their inventory with ores, drops them all, and repeats. While this method of mining allows players to raise their Mining level quickly, dropping a whole inventory of ores can take some time. Also, by using this method, a player would be missing out on [[Smithing]] experience or money from selling the ore. Another method of power mining is to drop an ore just as another ore is mined, allowing players to mine while dropping ores at nearly the same speed as mining without dropping ores. Some mining spots for:<BR>
+*[[Free-to-play]] iron - The Hobgoblin Mine (located in levels 29-31 wilderness) and the Al-Kharid (Scorpion) Mine. Also in the Rimmington Mine, powermining iron works well as this area is usually deserted. Mining and dropping iron can lead to around 37000/hour. However, the Dwarven Mine is not as good for lower leveled players, as there are level 14 Scorpions and two level 32 King Scorpions which are aggressive towards lower leveled players. <BR>
+*''[[Members]]'' - The Granite Quarry in the Al-Kharid desert. This requires the player to carry [[Waterskin]]s or an [[Enchanted water tiara]] to avoid the effects of the desert heat, but Granite provides better experience than iron. You can also cast the Lunar Spell "[[Humidify]]" to keep your water skins filled. You can get around 49,000 experience an hour doing granite. The mine south of [[Piscatoris Fishing Colony]] is another good place to power mine iron.
+
+===Magic Mining===
+This term refers to the use of the Superheat Item spell, available to players with 43 or higher magic. Using this technique allows players to emerge from a mine with an inventory full of bars instead of ores, at the cost of one nature rune per bar (with a fire staff equipped). Players should enter the mine with an equipped [[fire staff]], a stack of nature runes, and a pickaxe in their inventory. After mining the appropriate ore and coal, the player casts the spell, which frees up extra inventory space so the process can continue. This allows players to spend far longer in a mine before returning to a bank, and streamlines the smelting process. Using this technique to create mithril bars in the [[Mining Guild]] is one of the most effective ways to gain mining and smithing experience in the game.
+
+===Busy world vs. empty world===
+The rate of ore respawn for each rock is proportional to the number of players logged in that world. This means that the same rock will respawn quicker in a busy world like World 1 or World 2 than it would in a quieter world such as World 127. This is especially important to consider when power mining (see above).
+
+For general mining, it is slightly more advisable that players go to a quieter trading world such as World 127. Although it has a slower rate of rock respawn, there are much less players in the world and therefore less competition for the rocks. As for selling the ores, the new method of trading in the [[Grand Exchange]] allows the player to make offers with players in all servers. The only disadvantage, as mentioned before, is the ore respawn rate plus the disadvantage of the traditional method of trading as there would be very few people wishing to purchase your ore.
+
+===Wield the pickaxe===
+Players are strongly recommended to wield their pickaxe. This way, they have more inventory space to allow them to carry ores. To wield picks players must have the appropriate [[Attack]] level, as the pickaxe is considered a weapon.<BR>
+
+===Wear light items===
+Players are strongly recommended to wear few items or nothing at all other than their pickaxe. ''[[Members]]'' are advised to wear the [[boots of lightness]], obtained in the [[Temple of Ikov (quest)|Temple of Ikov]] quest, so that their weight is lower.  Also, wearing the [[Spotted Cape]] or [[Spottier Cape]] from the [[Hunter]] Skill can be very useful, as well as [[Penance gloves]] from the [[Barbarian Assault]] mini-game.  Wearing fewer items allows a player to run longer. If they are wearing armour, then their weight would be quite large, making them lose a large amount of energy in a short amount of time.
+
+===Wear Varrock armour===
+
+Among other benefits, the [[Varrock armour]] (obtained from completing the different levels of difficulty of the [[Varrock Diary]]) offers a small chance of obtaining two ores at the same time from one rock. The player will get experience for both ores. As the Varrock armour is upgraded upon completing the tasks of the diary, this unique effect will be available for rocks up to [[adamantite]].
+
+===Wilderness mine tips===
+In the [[Wilderness]], players can be attacked by dangerous [[Revenants]], all of whom can hit very high in any attack style, and can freeze and/or [[teleblock]]. (note: Revenants are far fewer on [[PvP worlds]] at around 1 for every Pvp world)They can even steal players out of combat with another monster. Before you  begin mining, check which attack you are weakest to in terms of equipment bonus ([[Magic]] or [[Ranged]]. [[Melee]] doesn't matter since you'll be running and will not be next to the Revenant), as revenants primarily attack with whatever you are weakest to. If a Revenant does attack you, the best thing to do is to use the Wolf Howl scroll (while you have a spirit wolf around) to make it flee; or if you don't have a wolf, turn on the protection prayer of which attack you are weakest to if you can, run away (preferably south, in hopes that they won't be able to attack you in a lower level of the wilderness), and switch worlds as soon as you're out of range.
+
+===Switch worlds===
+For higher level ores such as [[adamantite]] or [[runite]], it is sometimes faster to switch between [[servers]] rather than wait for the rocks to respawn. This is not recommended for any lower level ores.
+
+== Training ==
+
+Here are some suggested training methods for a player to raise their Mining level. 
+
+* Level 1 to 15: Mine [[clay]], and sell it for 92gp, or use it for [[crafting]]. An alternative which also levels [[Runecrafting]] or provides income is [[rune essence]]. Rune essence is easier to mine because only one click is required and a full inventory is mined in one go. Rune essence can be mined, after completing the [[Rune Mysteries]] quest, by talking to Sedridor in the basement of the [[wizard's tower]], or Aubury in Varrock (recommended, as it is close to Varrock east bank).
+* Level 15 to 40: Mine [[iron]] rocks. Iron can be obtained quickly, making it a valuable rock to use when levelling up. Iron is the best ore to gain experience all the way to level 99. If coins are needed coal can be mined, but it's better to wait until access to the guild has been granted. From level 41 onwards the player can equip a [[rune pickaxe]] and mine iron in one hit. 
+* Level 40 to 85: Mine [[coal]] rocks in the Mining Guild or gold rocks in the crafting guild if coins are needed, otherwise continue with iron. Getting up these levels will take much longer and players should be prepared to put in some time. Power mining iron as recommended for the previous levels will take about 84 hours of work. Putting in an hour a day it could be done in about 3 months. 
+* Level 85 to 99: To continue leveling the player should now mine coal in the guild. If coins are wanted mine [[Runite (metal)]] ore, which can be found in the wilderness of both free-to-play and members worlds. There are also 2 rocks in the ''[[Heroes Guild]]'' for members.
+
+== Member Training ==
+Members have some additional training options. 
+* Similar to non-members, training at iron ores still is very good experience per hour. There is an additional 3 iron rock formation east of Ardougne, and another south of [[Piscatoris Fishing Colony]]. The closest iron mine to a bank is north of [[Yanille]]. 
+* Members also have the option to combine mining with very fast banking trips. The [[Ring of duelling]] and some of the dragonstone equipment allow players to teleport to a bank and quickly get back to the mining area. Slower teleport options involve using a house portal.
+** The [[Shilo_Village|Shilo]] gem rock mine is easily reached by activating the [[Karamja gloves 3]]. The gloves teleport ends at the gem mine. Mining the gems rocks on the group and the ones below allows continuous mining. With a [[Ring of duelling|duel ring]] based bank trip, this gives very fast mining experience.
+** The [[Crafting guild]] gold rock mine are within easy reach using a [[Skill necklace]] teleport. After mining the gold ores, use a [[Ring of duelling]] to Castle wars bank.
+* Another decent mining option is to drop mine granite rock. With the [[Enchanted water tiara]] players can stay at the mines for extended periods of time. This yields better experience than the iron ores.
+*A very good way to powermine is iron mining in the Dorgeshuun Mines (requires [[Lost Tribe]] quest. This has the advantage that you can quickly sell all your ores to Mistag to get some money (albeit not much, but more than most powermining).
+*Mining [[Shooting Star|Shooting Stars]] gives the fastest experience and does not require banking, however only one appears every two hours, making it difficult to mine for long periods of time. See [[Distractions and Diversions]].
+
+== Temporary boosts ==
+[[Image:Runescape controls emotes skillcape mining.gif|frame|right|A player wearing the [[Mining cape]] while performing the emote.]]
+*[[Dwarven Stout]] - Drinking this will raise a player's Mining and [[Smithing]] levels by 1 for a short time. Dwarven stouts can be bought in [[Falador]] one at a time, or [[members]] can buy them in bulk in ''[[Burthorpe]]''. They are also a common drop from [[Dwarf|dwarves]], and can be bought in several places in [[members]] areas, as well as brewed using the ''[[Cooking]]'' skill. There are several re-spawns in the dwarf tavern along the shortcut under [[White Wolf Mountain]] (you need to complete [[Fishing Contest]] to go there).
+*''[[Mature dwarven stout]]'' - [[Members]] only. Drinking this will raise a player's Mining and [[Smithing]] by level 2 for a short time. Players receive two mature dwarven stouts as a reward for completing the quest ''[[Forgettable Tale of a Drunken Dwarf]]'', but they can also be brewed using the ''[[Cooking]]'' skill.
+*A brown ''[[spicy stew]]'' can raise mining temporarily by up to 6; however, it can also decrease it by up to 6.
+*''[[Desert wyrm]]''s summoned with the ''[[Summoning]]'' skill will give the player's mining a boost of 1 level.
+*''[[Void ravager]]''s summoned with the ''[[Summoning]]'' skill will give the player's mining a boost of 1 level. + 1 visible boost.
+*''[[Obsidian golem]]''s summoned with the ''[[Summoning]]'' skill will give the player's mining a boost of 7 level.
+*''[[Lava titan]]''s summoned with the ''[[Summoning]]'' skill will give the player's mining a boost of 10 level.
+*''[[Star sprite]]''s from a ''[[Shooting Star]]'' will reward you with being able to mine 2 ores at once (25% Chance), lasting for the amount of [[stardust]] you collected (200 stardust-15 minute boost).
+
+==Special Mining Areas==
+
+*''[[Coal Trucks]]'' -  The coal trucks are located west from [[Seers' Village]] and north from Ardougne. There are 18 coal rocks and handy carts for storing coal in. The carts can store 120 at a time and it is also recommended to take 28 coal when leaving as well. There is a quick way or a slow way to get to and from the coal trucks.
+:Quick Way: With 20 Agility go across the log that is on the east side of the coal trucks. The Camelot teleport spell can also be used for quick access to the Seers' bank<BR>
+:Slow Way: To walk all the way around the lake, past the fishing guild, to Seers' Village.<BR>
+:Once in Seers' Village go north-west from Seers' Village bank and there are more coal trucks in the shed. Remove all the coal and bank, repeating the process until all the ore has been taken.
+
+*[[Mining Guild]] - In the Mining Guild there are 37 coal and 5 mithril rocks. It is close to a bank (just climb the ladders to the west and head north). Level 60 Mining is required to enter (level 59 miners can achieve this by drinking a Dwarven Stout just before entering the guild). There is one especially efficient place to mine, in the north-east corner, where there are 6 coal in very close proximity. Mining mithril is not recommended in the guild unless there is no-one else at the rocks.  An anvil is available outside of the guild in the North end of the mines. The anvil, in combination with the [[superheat]] spell, allows the player to smith the ores they mine.  The smithed items can be turned into coins with the [[high alchemy]] spell or sold at the nearby shop avoiding trips to the bank.
+
+*[[Crafting Guild]] - The Crafting Guild is the best place in free play to mine gold, silver, and clay. 40 crafting and a [[Brown apron]] are required to enter. Members can easily teleport there by use of a ''[[Skills necklace]]'' or the ''[[balloon transport system]]''. [[Gold ore]] is very valuable and in high demand by members using the [[Goldsmith Gauntlets]] for quick smithing experience, so free players hoping to make money mining would benefit greatly by training their Crafting level to 40.
+
+*''[[Arzinian Mine]]'' - After completing the [[Between a Rock...]] quest, members can access the largest gold mine in the game, with over 100 gold rocks. Players must talk to [[Dondakan]] while wearing a [[Gold helmet]] in order to access it. To leave the mine, simply remove the helmet or log off and log in again. The mine is very far from a bank; however, a short ways away, there is a dwarf who will deliver [[Gold ore]] to the bank for you in exchange for a 20% cut of the profits, rounded up. The fee is halved if the player is wearing a [[Ring of Charos]] (a).
+
+*[[Shooting Star]] - A shooting star can be seen through a telescope in a [[Player-owned house]] every two hours. Details will be given, such as the location of impact site and time remaining until impact. Once a shooting star has crashed onto [[Gielinor]], a player may search it out and mine it. Mining the star will give the player stardust, which can be exchanged for a certain amount of rewards from a [[Star sprite]] at the middle of the star. The sprite will also give the player an ability to mine more than one ore per rock. Only 200 stardust pieces can be mined from the rock. After that, the player can continue to mine the star and get experience (amount of experience depends on the level of star, or the amount of outer shell of the star still intact.). This can be helpful to assist people in breaking the star apart so they can get their reward. Also, a star sprite can only reward a player once per day. It is recommended that the player exchanges a full 200 stardust pieces, for a larger reward.
+
+==Did you know...?==
+[[Image:Runescape_skills_mining.gif|right|thumb|Mining used to look and sound quite different.]]
+On [[3 July]] [[2007]] the mining animation was dramatically changed. The change initially irked some players likely because they had become accustomed to the very steady pace and sound of the prior animation.
+
+== See also ==
+* [[Mining sites]]
+* [[Quest experience rewards#Mining|Quest experience rewards - Mining]]
+
+
+{{wpalso}}
+{{skills}}
+
+{{featured article|April 2007}}
+
+[[Category:Skills]]
+[[Category:Mining|*]]
+
+[[zh-tw:採礦]]
+[[de:Bergbau]]

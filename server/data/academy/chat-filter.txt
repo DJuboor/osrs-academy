@@ -1,0 +1,63 @@
+# The world's chat filter (platform.live.ChatFilter). One word a line; the world reads this file again within a few
+# seconds of a change. Chat holding a word is delivered with it starred out; a username or clan name holding one is
+# refused.
+#
+#   word    matches as a whole word ("ass" stars "ass", not "class")
+#   *word   matches inside longer words too ("*shit" stars "bullshit"). Not for a word innocent ones contain
+#           ("*rape" would star "grapes", "*coon" "raccoon", "*cock" "cockatrice").
+#
+# Seen through: look-alike numbers and signs (4 @ for a, 3 for e, 1 ! for i, 0 for o, 5 $ for s, 7 for t, v for u),
+# repeated letters, and a word spelled out letter by letter with spaces or signs between. List each word once.
+
+# slurs
+*nigger
+*nigga
+*faggot
+*retard
+*tranny
+*wetback
+nig
+nigg
+fag
+fags
+gook
+dyke
+kike
+chink
+spic
+paki
+coon
+
+# sexual
+*fuck
+*cunt
+*whore
+*slut
+pussy
+rape
+raped
+raping
+rapist
+cock
+cocks
+dick
+dicks
+cum
+porn
+tits
+anal
+penis
+vagina
+
+# abuse
+*bastard
+*bitch
+*asshole
+*shit
+ass
+arse
+piss
+wank
+wanker
+twat
+kys

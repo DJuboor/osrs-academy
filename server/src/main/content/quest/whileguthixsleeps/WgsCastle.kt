@@ -1,0 +1,228 @@
+package content.quest.whileguthixsleeps
+
+import content.quest.whileguthixsleeps.WhileGuthixSleeps.Companion as Q
+import core.api.*
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.TeleportManager
+import core.game.node.entity.skill.Skills
+import core.game.node.scenery.Scenery
+import core.game.world.map.Location
+
+/** The White Knights' Castle, Draynor's spy and Betty's counter: the teleorb, the serum, the seed and the sketch. */
+object WgsCastle {
+    private const val SPY = "Forming a fellowship/Capturing a spy"
+    private const val SER = "Forming a fellowship/Making a replacement serum"
+    private const val USE = "Forming a fellowship/Using the serum"
+
+    /** The cell north of Thaerisk: the spy is kept here from his capture to the end of the quest. */
+    fun cellDoor(p: Player) {
+        val s = Q.stage(p)
+        val inside = p.location.y >= 3344
+        when {
+            inside -> teleport(p, W.CELL_OUTSIDE)
+            s == Q.MAKE_SERUM && inInventory(p, W.SUPER_SERUM) || s == Q.SKETCH -> teleport(p, W.CELL_INSIDE)
+            s == Q.SQUALL_DISGUISE && WgsTalk.wearingSquall(p) -> squallTrip(p)
+            else -> sendDialogue(p, WgsTranscript.box("$SPY/Trying to open the cell gate").ifEmpty { "The gate is securely locked." })
+        }
+    }
+
+    fun drawers(p: Player) {
+        if (freeSlots(p) < 2) { sendMessage(p, "You need two free spaces."); return }
+        if (!inInventory(p, W.CHARCOAL)) addItemOrDrop(p, W.CHARCOAL)
+        if (!inInventory(p, W.PAPYRUS)) addItemOrDrop(p, W.PAPYRUS)
+        sendDialogue(p, WgsTranscript.box("$USE/Searching the drawer for papyrus and charcoal").ifEmpty { "You find some charcoal and papyrus." })
+    }
+
+    fun plantOrb(p: Player, npc: NPC) {
+        if (Q.stage(p) != Q.PLANT_TELEORB) { sendMessage(p, "You have no reason to do that."); return }
+        if (npc.id == W.OUTSIDER) {
+            WgsTalk.play(p, "$SPY/Talking to a suspicious outsider/Planting a teleorb on him", W.OUTSIDER); return
+        }
+        WgsTalk.play(p, "$SPY/Talking to a shady stranger/Planting a teleorb on him", W.SPY_DRAYNOR)
+        removeItem(p, W.TELEORB)
+        Q.setStage(p, Q.SERUM_BROKE)
+        runTask(p, 3) { sendMessage(p, "The teleorb pulls the stranger away. You should return to the castle.") }
+    }
+
+    /** The druid's juice breaks; the cutscene is the transcript's group conversation. */
+    fun lensOnCounter(p: Player) {
+        if (Q.flag(p, "seed-on-counter") == 0) { sendMessage(p, "There's nothing on the counter to focus the light on."); return }
+        if (p.location != Location.create(3016, 3259, 0)) { sendMessage(p, "You need to stand in the doorway so the sunlight passes through the lens."); return }
+        Q.setFlag(p, "seed-enriched")
+        sendDialogue(p, WgsTranscript.box("$SER/Creating the enriched seed").ifEmpty { "You focus the light through the lens onto the seed." })
+    }
+
+    fun takeSeed(p: Player) {
+        if (Q.flag(p, "seed-enriched") == 0) { sendMessage(p, "You find nothing of interest."); return }
+        if (!inInventory(p, W.ENRICHED_SEED)) addItemOrDrop(p, W.ENRICHED_SEED)
+        sendDialogue(p, WgsTranscript.box("$SER/Taking the enriched seed").ifEmpty { "You take the enriched seed." })
+    }
+
+    fun plant(p: Player) {
+        if (Q.stage(p) != Q.PLANT_SEED || !removeItem(p, W.ENRICHED_SEED)) { sendMessage(p, "You have no reason to plant that here."); return }
+        if (!hasLevelStat(p, Skills.FARMING, 65)) { addItemOrDrop(p, W.ENRICHED_SEED); sendMessage(p, "You need a Farming level of 65 to plant this."); return }
+        animate(p, 2291)
+        rewardXP(p, Skills.FARMING, 50.0)
+        sendDialogue(p, WgsTranscript.box("$SER/Planting the seed").ifEmpty { "You plant the enriched snapdragon seed." })
+        Q.setStage(p, Q.RECRUIT_ONE)
+    }
+
+    fun harvest(p: Player) {
+        if (Q.stage(p) != Q.HARVEST) { sendMessage(p, "It isn't ready yet."); return }
+        if (p.spellBookManager.spellBook != core.game.node.entity.player.link.SpellBookManager.SpellBook.MODERN.getInterfaceId()) {
+            sendMessage(p, "The herb withers at your touch. Perhaps the druid's magic only answers a standard spellbook."); return
+        }
+        animate(p, 2282)
+        addItemOrDrop(p, W.ENRICHED_SNAPDRAGON)
+        sendDialogue(p, WgsTranscript.box("$USE/Harvesting the enriched snapdragon").ifEmpty { "You pick the enriched snapdragon." })
+    }
+
+    fun mixSerum(p: Player) {
+        if (!hasLevelStat(p, Skills.HERBLORE, 65)) { sendMessage(p, "You need a Herblore level of 65 to make that."); return }
+        if (!removeItem(p, W.ENRICHED_SNAPDRAGON) || !removeItem(p, W.TRUTH_SERUM)) return
+        addItemOrDrop(p, W.SUPER_SERUM)
+        rewardXP(p, Skills.HERBLORE, 100.0)
+        sendDialogue(p, WgsTranscript.box("$USE/Mixing the truth serum").ifEmpty { "You mix the enriched snapdragon into the truth serum." })
+    }
+
+    fun serumOnSpy(p: Player) {
+        if (Q.stage(p) != Q.MAKE_SERUM || !removeItem(p, W.SUPER_SERUM)) { sendMessage(p, "Nothing interesting happens."); return }
+        Q.setStage(p, Q.SKETCH)
+        WgsTalk.play(p, "$USE/Talking to the shady stranger while inside the cell with the serum", W.SPY_CELL_TALK)
+    }
+
+    /** Charcoal on papyrus is this quest's sketch now: asked by Darkness of Hallowvale's listener, which owns the pair. */
+    fun sketching(p: Player) = Q.stage(p) == Q.SKETCH && p.location.y >= 3344
+
+    fun sketch(p: Player) {
+        if (!sketching(p)) { sendMessage(p, "You have nothing to sketch."); return }
+        if (!removeItem(p, W.PAPYRUS)) return
+        addItemOrDrop(p, W.SKETCH)
+        Q.setStage(p, Q.SKETCH_TO_IDRIA)
+        sendItemDialogue(p, W.SKETCH, "You sketch the suspect from the stranger's description.")
+    }
+
+    /**
+     * Dressed as the Dark Squall, through the cell: the teleswitch takes the player to Lucien's camp, where the roof of
+     * the Chaos Temple overlooks the heroes' last stand ([WgsCatacombs.ledge]).
+     */
+    fun squallTrip(p: Player) {
+        teleport(p, W.LUCIEN_CAMP, TeleportManager.TeleportType.NORMAL)
+        sendMessage(p, "The teleorb's magic wrenches you north, into Lucien's camp.")
+    }
+}
+
+/** Under the Black Knights' Fortress: the carved tile, the catacombs, Silif's cell and the Dark Squall's rooms. */
+object WgsCatacombs {
+    private const val SQ = "The Dark Squall"
+    private val CHARGE_SPELLS = setOf(63, 65, 67, 70) // charge water, earth, fire, air orb (modern spellbook buttons)
+
+    fun searchTile(p: Player) {
+        if (Q.stage(p) < Q.CHARGE_TILE && Q.stage(p) < Q.COMPLETE) { sendMessage(p, "You find nothing of interest."); return }
+        if (Q.flag(p, "tile-open") != 0 || Q.stage(p) >= Q.COMPLETE) { enter(p); return }
+        sendMessage(p, "The carved orb on the tile looks as though it could hold a charge. Perhaps a charge orb spell, cast on it...")
+    }
+
+    /** Called by the charge orb spells when cast on the carved tile (see the `// academy:` line in the spell). */
+    @JvmStatic
+    fun charged(p: Player): Boolean {
+        if (Q.stage(p) != Q.CHARGE_TILE) return false
+        Q.setFlag(p, "tile-open")
+        Q.setStage(p, Q.CATACOMBS)
+        sendDialogue(p, WgsTranscript.box("$SQ/Opening the trapdoor to the Black Knight Catacombs"))
+        return true
+    }
+
+    fun enter(p: Player) {
+        if (Q.stage(p) < Q.CATACOMBS && Q.stage(p) < Q.COMPLETE) { sendMessage(p, "The tile won't budge."); return }
+        teleport(p, W.CATACOMBS_ARRIVAL)
+        sendMessage(p, "You climb down into the catacombs.")
+    }
+
+    fun leave(p: Player) {
+        if (Q.flag(p, "silif-following") != 0 && Q.stage(p) == Q.CATACOMBS) {
+            WgsTalk.play(p, "$SQ/Leaving the Black Knight Catacombs while Silif is following the player", W.SILIF_ARMOUR)
+            Q.setFlag(p, "silif-following", 0)
+        }
+        teleport(p, Location.create(1868, 4237, 0))
+    }
+
+    fun cell(p: Player) {
+        if (Q.stage(p) != Q.CATACOMBS) { sendMessage(p, "The cell door is locked."); return }
+        if (!inInventory(p, W.CELL_KEY)) { sendMessage(p, "The cell door is locked."); return }
+        Q.setFlag(p, "silif-cell")
+        teleport(p, if (p.location.y >= 10039) Location.create(3044, 10040, 2) else Location.create(3044, 10038, 2))
+        sendMessage(p, "You unlock the cell door.")
+    }
+
+    fun hqDoor(p: Player, door: Scenery) {
+        val inside = p.location.y >= 10090 && p.location.z == 1
+        if (!inside && Q.stage(p) < Q.CATACOMBS) { sendMessage(p, "The door is locked from the other side."); return }
+        teleport(p, if (inside) Location.create(3016, 10046, 2) else W.HQ_ENTRY)
+    }
+
+    fun keyRack(p: Player) {
+        if (Q.stage(p) != Q.CATACOMBS || inInventory(p, W.CELL_KEY)) { sendMessage(p, "There's nothing here you need."); return }
+        addItemOrDrop(p, W.CELL_KEY)
+        sendDialogue(p, WgsTranscript.box("$SQ/Searching the key rack in the Dark Squall inner base"))
+    }
+
+    fun desk(p: Player, desk: Scenery) {
+        val key = when {
+            desk.location.x <= 3025 -> "$SQ/Searching the western table in the Dark Squall inner base"
+            desk.location.y <= 10094 -> "$SQ/Searching the desk in the Dark Squall inner base"
+            else -> "$SQ/Searching the eastern table in the Dark Squall inner base"
+        }
+        when {
+            key.contains("western") -> { addItemOrDrop(p, W.LAW); addItemOrDrop(p, W.DEATH) }
+            key.contains("eastern") -> { addItemOrDrop(p, W.LOBSTER); addItemOrDrop(p, W.RESTORE) }
+            else -> if (Q.stage(p) >= Q.SQUALL_DISGUISE && !inInventory(p, W.STRANGE_TELEORB)) { addItemOrDrop(p, W.STRANGE_TELEORB); Q.setFlag(p, "strange-orb") }
+        }
+        WgsTalk.play(p, key, W.SILIF_JAIL)
+    }
+
+    fun useOnSilif(p: Player, item: Int) {
+        if (Q.flag(p, "silif-cell") == 0) { sendMessage(p, "You can't reach him through the bars."); return }
+        if (item in W.RESTORES) WgsTalk.play(p, "$SQ/Using the restoration potion on Silif directly", W.SILIF_JAIL)
+        else WgsTalk.play(p, "$SQ/Using food on Silif directly", W.SILIF_JAIL)
+    }
+
+    /** The Dark Squall's room, up the ladder: Silif must be by the map and the player disguised. */
+    fun ladderUp(p: Player) {
+        val s = Q.stage(p)
+        when {
+            s >= Q.COMPLETE -> teleport(p, W.SQUALL_ROOM)
+            s == Q.CATACOMBS && Q.flag(p, "surok-beaten") != 0 -> WgsTalk.play(p, "$SQ/Attempting to climb the ladder to Surok after defeating him", W.SILIF_ARMOUR)
+            s == Q.CATACOMBS && Q.flag(p, "silif-map") != 0 && WgsTalk.wearingElite(p) -> {
+                teleport(p, W.SQUALL_ROOM)
+                WgsTalk.play(p, "$SQ/Climbing up the ladder in the inner base", W.DARK_SQUALL)
+                runTask(p, 4) { WgsFights.surok(p) }
+            }
+            s == Q.CATACOMBS -> WgsTalk.play(p, "$SQ/Talking to the Elite Black Knight by the ladder", W.ELITE_KNIGHT_LADDER)
+            s == Q.SQUALL_DISGUISE && inInventory(p, W.STRANGE_TELEORB) -> strangeOrb(p)
+            else -> sendMessage(p, "An elite black knight blocks the way.")
+        }
+    }
+
+    fun strangeOrb(p: Player) {
+        if (Q.stage(p) != Q.SQUALL_DISGUISE) { sendMessage(p, "The orb is dark."); return }
+        if (!WgsTalk.wearingSquall(p)) { sendMessage(p, "You had better be wearing the Dark Squall's robes when this takes you wherever it goes."); return }
+        removeItem(p, W.STRANGE_TELEORB)
+        WgsCastle.squallTrip(p)
+    }
+
+    /** The roof of the Chaos Temple: the heroes' last stand plays out below (the transcript's "Lucien's wrath"). */
+    fun ledge(p: Player) {
+        teleport(p, W.TEMPLE_ROOF)
+        if (Q.stage(p) != Q.SQUALL_DISGUISE) return
+        lock(p, 6)
+        val heroes = W.UNDEAD_HEROES.mapIndexed { i, id -> WgsFights.spawn(p, id, Location.create(2944 + i, 3812, 0), attack = false) }
+        val lucien = WgsFights.spawn(p, W.LUCIEN, Location.create(2946, 3815, 0), attack = false)
+        runTask(p, 2) { WgsTalk.play(p, "$SQ/Lucien's wrath", W.LUCIEN) }
+        runWorldTask(40) {
+            (heroes + lucien).forEach { if (it.isActive) it.clear() }
+            Q.setStage(p, Q.AFTER_TEMPLE)
+        }
+    }
+}

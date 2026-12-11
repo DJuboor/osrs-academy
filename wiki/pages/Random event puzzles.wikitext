@@ -1,0 +1,34 @@
+{{Academy note|How to finish each random event that takes you somewhere or asks something of you. Every event here returns you where it found you. The instanced ones (Gravedigger, Pinball, Beekeeper, Evil Twin) are your own copy of the area: logging out puts you back where you were, and logging in takes you straight back in. A death inside one is a safe death. Random events roll only on worlds whose preset turns them on.}}
+
+== Talk to them ==
+* '''Cap'n Hand''' takes you for one of his shipmates. Talk to him for a share of the loot: a spinach roll, a kebab, an uncut gem, a cosmic talisman, 20 to 640 coins or a half key. Ignore him and he shoots at you with his crossbow.
+* '''Security Guard''' gives you a security book (not a second one) and a small reward. He can be fought, but he has 250 hitpoints and gives a quarter of the usual experience.
+* '''Dr Jekyll''' asks for the best clean herb you carry, or guam leaf if you have none. Hand it over for a potion (guam: strength, marrentill: antipoison, tarromin: attack, harralander: restore, ranarr: energy, toadflax: defence, irit: agility, avantoe: super attack, kwuarm: super energy, snapdragon: super strength, cadantine: super restore, lantadyme: super defence, dwarf weed: magic). Torstol is ignored. With no herb, or if you keep it, you get a strength potion (2). Ignore him and he turns into Mr Hyde (level 14 to 159, by your combat level), who drops that potion or an empty vial.
+* '''Mysterious Old Man (present)''' greets you over and over. Talk to him for a present. Ignore him and he teleports you away.
+
+== Strange box ==
+The Mysterious Old Man hands you a strange box. Open it: the box shows shapes with numbers on them and asks which shape holds a number, or which number is in a shape. Pick the right answer for coins, an uncut gem, a cosmic talisman or a half key. A wrong answer, dropping the box, or ignoring it makes more boxes appear. If your inventory is full when he comes, he sends you to the [[Maze random event|maze]] instead.
+
+== Ent ==
+While you chop, the tree can come alive as an Ent. Its "Chop down" option shows in yellow and it has a yellow dot on the minimap. Stop chopping: an axe that strikes an Ent breaks (Bob in Lumbridge repairs broken axes, free up to steel). After a minute it is a tree again.
+
+== Gravedigger ==
+Leo takes you to a graveyard with five graves, each with the wrong coffin. Take each coffin, Check it to see its owner's tools, Read the gravestones to see whose grave each is, and put every coffin in the matching grave. The mausoleum banks items you don't need. Talk to Leo. Reward: one zombie outfit piece or one of the Zombie Walk and Zombie Dance emotes you don't have yet; 500 coins once you have all seven.
+
+== Pinball ==
+Tag the pillar with the glowing rings around its base: one point. Tagging any other pillar resets your score. At 10 points, leave by the cave exit for 5 noted sapphires, emeralds or rubies, or 2 or 3 noted diamonds, and the Pinball Wizard tune. Try to leave early and the trolls Tilt and Flippa knock you back.
+
+== Beekeeper ==
+Say you'll help ("Ooh, a bee hive. I'll help you.") and the bee keeper takes you to his field. On the beehive screen, click a part of the hive, move it with the arrows, and stack the four parts in the middle of the screen in the order the EXAMPLE box shows (lid at the top, legs at the bottom). Then press Build. Get it right for some flax. You have six tries; on the sixth wrong one the bees chase you off with nothing.
+
+== Grab the Evil Twin ==
+Molly takes you to her room. Look at her carefully: her twin is dressed exactly the same. Go through the door, use the control panel, move the claw with the arrows until the glowing mark is under the girl who looks like Molly, and press Grab. You have two tries. Catch the twin and talk to Molly for 1 to 5 noted uncut gems. Catch two innocent girls and Molly teleports you away.
+
+== Kiss the Frog ==
+A frog herald and a ring of frogs appear: the royal frog wants a kiss. Talk to the herald, then talk to the royal frog (the one with the crown) and kiss it. The prince or princess gives you a frog token: Thessalia in Varrock trades it for a frog mask or the royal frog outfit. Ignore the herald and you are sent to Frogland instead, with no token (you do unlock the Frogland tune); talk to the royal frog there to leave.
+
+== Prison Pete ==
+Evil Bob locks you in his prison. Pull the lever to see the balloon animal Prison Pete wants, pop that balloon animal for a key and give the key to Pete. Three keys open the door and send you home with a reward. Your sentence is 15 minutes of real time, counted while you are logged out too: Pete and the locked door say how many minutes are left. Once it is served, Pete says you can walk out, and the door lets you go home, without his reward.
+
+== Capt' Arnav's chest ==
+Turn the three columns of the chest's lock until the middle picture of each column matches the word underneath, then press Unlock.

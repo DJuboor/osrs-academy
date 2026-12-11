@@ -1,0 +1,258 @@
+{{Academy note|In this world every skillcape has OSRS's Boost (except Agility's), and the capes whose place or item exists here also have their OSRS function: guild and house teleports, the Magic cape's spellbook swap, the Defence cape's ring of life, the Ranging cape's accumulator, the Runecraft cape as a tiara for every altar, faster Hitpoints regeneration, better pickpocketing, food that never burns, The Summoning cape stores summoning scrolls. On top of those, every cape has an extra effect of this world's own (see [[#Extra effects]]), every hood holds a slayer helmet, and every cape and hood is always kept on death. Everything below is read from the engine; where the 2009 article at the end differs, this page is how the world works.}}
+A '''skillcape''' (Cape of Accomplishment) is the cape for level 99 in a skill. Each skill has one, a trimmed version and a hood.
+
+== Getting and wearing one ==
+* '''The [[Dungeoneering]] cape is apart.''' Thok at [[Daemonheim]] sells it at 99 (and the master cape at 120). It is always untrimmed and has no Boost, emote or extra effect, its hood holds no slayer helmet, and it is not kept on death for free. The rest of this page is about the other skills' capes.
+* '''Buying.''' The skill's master sells the cape with its hood for 99,000 coins, once your level in that skill is 99. You need two free inventory slots. The sellers are listed in the 2009 article below.
+* '''Trimmed.''' With more than one 99 the master sells the trimmed cape. Reaching any 99 turns every skillcape you own (inventory, worn, bank and the cape rack in your house) into its trimmed version.
+* '''Wearing.''' The cape and the hood each need 99 in their skill. The hood holds a slayer helmet (see [[#Hoods]]).
+* '''Bonuses.''' Every skillcape gives +9 to all six defence bonuses (stab, slash, crush, magic, ranged, summoning); the trimmed cape adds +4 Prayer. See [[Equipment bonuses]].
+* '''Emote.''' Worn, any skillcape (or the Quest point cape) plays its own Skillcape emote. The [[Max cape]] plays a montage of the Attack, Magic, Fishing and Agility capes' emotes.
+* '''Death.''' Every skillcape, trimmed cape and hood (and the Quest point cape and hood) is always kept on death [[Death#Items always kept|outside player-versus-player]], on top of the usual 3 items. See [[Death#Items always kept]].
+
+== Using a cape ==
+A cape's right-click menu is laid out like the [[Max cape]]'s, and is the same in the inventory and worn (worn, ''Boost'' comes first; there is no Operate):
+* A cape with one teleport lists it as its own option, named for the place (the Attack cape's ''Cyclopes''); a cape with two or more has a '''Teleport >''' sub-menu.
+* Each other function is its own option (''Spellbook'', ''Ring of Life'', ''Restore'' and so on), or a small sub-menu (the Summoning cape's ''Scrolls >'').
+The options of each cape are in the table at the end. Passive effects work while the cape (or a Max cape) is worn, with nothing to click; the Herblore and Fletching capes' work while carried too.
+
+== Boost ==
+''Boost'' (worn) raises the cape's skill to one above your base level: 100 for a 99. It does nothing if the skill is already boosted that far or further, so it never lowers a bigger boost such as a potion's. There is no daily limit and no cooldown, the Prayer and Hitpoints capes included, and it works on every skillcape but Agility's. The extra level fades like any boost, one level per restore interval of 100 ticks (about {{World|duration|100}}).
+
+== Cape functions ==
+=== Teleports ===
+{| class="wikitable"
+! Cape !! Option !! Destination
+|-
+| [[Attack cape]] || Cyclopes || the top floor of the [[Warriors' Guild]], outside the cyclopes' door
+|-
+| [[Strength cape]] || Warriors' Guild || outside the [[Warriors' Guild]]
+|-
+| [[Magic cape]] || Mage Training Arena, Wizards' Tower || inside the [[Mage Training Arena]]; by the [[Wizards' Tower]]
+|-
+| [[Cooking cape]] || Cooking Guild || outside the [[Cooking Guild]]
+|-
+| [[Fletching cape]] || Seers' Village || [[Seers' Village]]
+|-
+| [[Crafting cape]] || Crafting Guild || outside the [[Crafting Guild]]
+|-
+| [[Fishing cape]] || Fishing Guild, Otto's Grotto || outside the [[Fishing Guild]]; outside Otto Godblessed's hut, by [[Baxtorian Falls]]
+|-
+| [[Mining cape]] || Mining Guild || outside the [[Mining Guild]]
+|-
+| [[Agility cape]] || Gnome Course, Brimhaven Arena || the [[Gnome Stronghold Agility Course]]'s log balance; the [[Brimhaven Agility Arena]]'s hut
+|-
+| [[Thieving cape]] || Ardougne Market, Rogues' Den || [[Ardougne]] market; the Toad and Chicken in [[Burthorpe]], by the [[Rogues' Den]] trapdoor
+|-
+| [[Slayer cape]] || Sumona, Slayer Tower, Fremennik Dungeon, Tarn's Lair || the [[ring of slaying]]'s places
+|-
+| [[Farming cape]] || Catherby patches || the [[Catherby]] allotments
+|-
+| [[Runecrafting cape]] || Mage of Zamorak, Wizards' Tower || beside the [[Mage of Zamorak]] in level 5 Wilderness, who takes you into the [[Abyss]]; by the [[Wizards' Tower]]
+|-
+| [[Hunter cape]] || Carnivorous chinchompas || the [[Feldip Hills]] hunting area, where carnivorous chinchompas live
+|}
+These are ordinary teleports with no charges or daily limit. They do not work above level 20 [[Wilderness]] or while teleblocked.
+
+=== Construction cape ===
+* '''Teleport > Home''' teleports you into your house, as the Teleport to House spell does. It needs a house.
+* '''Teleport > Rimmington''', Taverley, Pollnivneach, Rellekka, Brimhaven or Yanille lands outside that house portal.
+No limit on either.
+
+=== Magic cape ===
+* '''Spellbook''' switches your spellbook to one of the other two (standard, Ancient, Lunar). Ancient needs [[Desert Treasure]] and Lunar needs [[Lunar Diplomacy]]; picking a book you cannot use does nothing and costs no swap. A swap clears any autocast spell. The new book stays until you change it again.
+* '''Check''' tells you how many swaps you have left.
+* '''Limit: 5 swaps a day''' per account, counted until the daily reset.
+
+=== Defence cape ===
+Worn outside a safe area and outside player-versus-player zones, the cape acts as a [[ring of life]], at most once every 5 minutes: when a hit leaves you at 10% of your Hitpoints level or less, it teleports you to Lumbridge. Unlike the ring, the cape is kept, so it saves you every time. One save starts per 6 ticks however many hits land meanwhile, and you take no damage while the teleport plays. The teleport follows the ring's rules: not above level 20 Wilderness, not while teleblocked. If you also wear a ring of life, the ring goes off first and is destroyed.
+
+'''Ring of Life''' turns the save off or back on (it starts on). The setting is kept when you log out.
+
+=== Ranging cape ===
+Worn, the cape works as Ava's accumulator: each shot has an 80% chance to come back to your quiver; when it does not, the ammunition lands on the ground less often than without the cape. As with Ava's devices, it does not work with bolt racks or chinchompas, and some metal body armour interferes with it.
+
+=== Runecraft cape ===
+Worn, the cape is a tiara for every altar: Enter works on every mysterious ruins without a talisman or tiara. The altars' own quest requirements still apply.
+
+=== Hitpoints cape ===
+Worn, it doubles natural Hitpoints regeneration: 2 hitpoints per restore instead of 1 (4 with a regen bracelet). A restore comes every 100 ticks (about {{World|duration|100}}), or every 50 with Rapid Heal.
+
+=== Thieving cape ===
+Worn, it raises your chance to pickpocket successfully by 10% of itself (a 60% chance becomes 66%).
+
+=== Cooking cape ===
+Worn, food cooked on a fire or range never burns.
+
+=== Herblore and Fletching capes ===
+Worn or just carried in the backpack (a Max cape too), each saves materials 10% of the time, rolled per item used. "Your cape saves you ..." and the saved items go back to your inventory (or the floor if it is full).
+* '''Herblore cape:''' mixing a finished potion keeps the secondary ingredient. Mixing an [[Overload]] keeps one of the five potions that went into it.
+* '''Fletching cape:''' keeps the feathers when making headless arrows, ogre arrows, bolts and darts; the arrowheads when tipping arrows; the gem tips when tipping bolts; the bowstring (or crossbow string) when stringing.
+Neither cape has an option of its own.
+
+=== Smithing cape ===
+Worn, the [[mining bag]] holds 36 coal instead of 27.
+
+=== Summoning cape: the scroll store ===
+The Summoning cape holds summoning scrolls: every scroll type, up to '''1,000 of each'''. The store belongs to your account and is kept when you log out; it is the same whichever of your Summoning capes you hold.
+* '''Scrolls > Fill''' moves every scroll in your inventory into the store. Anything over 1,000 of a type stays in your inventory.
+* '''Use a scroll on the cape''' to store that stack.
+* '''Scrolls > Check''' opens the store in the beast-of-burden window, titled ''Summoning cape''. Click a scroll in the store to withdraw it (1, 5, 10, All or X) and one in your inventory to store it the same way. ''Take BoB'' withdraws everything that fits. With more than 30 scroll types stored, the last slot is ''More'', which shows the next page.
+Scrolls are cast from the inventory as usual; withdraw them before a familiar's special move.
+
+== Extra effects ==
+Every cape has one more effect of this world's own. Passive ones work while the cape is worn (Herblore and Fletching: worn or carried); the [[Max cape]] has every passive and every cape's options except Boost.
+{| class="wikitable"
+! Cape !! Effect
+|-
+| Attack || A cyclops is twice as likely to drop your next [[defender]].
+|-
+| Strength || Warriors' Guild tokens earned are half again (a fraction is a chance of one more).
+|-
+| Defence || '''Search''' gives an [[anti-dragon shield]], once a day, if you have none (bank included).
+|-
+| Ranged || '''Grapple''' gives a [[mithril grapple]] and a [[mithril crossbow]], once a day, if you have no grapple (bank included) and two free slots.
+|-
+| Prayer || '''Restore''' fills your prayer points, once a day.
+|-
+| Hitpoints || Food heals 10% more.
+|-
+| Agility || Run energy comes back 30% faster.
+|-
+| Herblore || Mixing a potion keeps the secondary ingredient 10% of the time (an Overload: one of its five potions), worn or carried.
+|-
+| Crafting || Cutting a gem keeps the uncut gem 10% of the time.
+|-
+| Fletching || Each feather, arrowhead, bolt tip or bowstring used is kept 10% of the time, worn or carried.
+|-
+| Slayer || '''Check''' and '''Get new task''' as the [[enchanted gem]]'s.
+|-
+| Hunter || Traps catch 10% more often.
+|-
+| Mining || 5% of ores mined come with a second.
+|-
+| Smithing || Counts as [[goldsmith gauntlets]] when smelting gold; the mining bag holds 36 coal.
+|-
+| Fishing || 5% of catches come with a second fish.
+|-
+| Firemaking || Logs always light on the first try.
+|-
+| Woodcutting || Each chop is 10% more likely to get a log.
+|-
+| Farming || Each crop harvested has a 5% chance of a second.
+|-
+| Construction || 5% of builds give one plank back.
+|-
+| Summoning || '''Renew''' restores your summoning points and refreshes your familiar's timer, once a day.
+|}
+The rest are teleports, in the table above. A day runs to midnight server time.
+
+=== Effect: a 2009scape perk instead ===
+Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps the cape's extra effect above for the perk 2009scape gave it, and back; the choice is kept when you log out. While a cape has its perk, its extra is off, and an option that is its extra (Search, Grapple, Restore, Check, Get new task, Renew) says so. The [[Max cape]] always has this world's extras.
+{| class="wikitable"
+! Cape !! Its 2009scape perk
+|-
+| Attack || Your melee attacks are more accurate.
+|-
+| Strength || Your weapon's strength bonus is a fifth higher.
+|-
+| Defence || With a shield, your defence bonuses are a fifth higher.
+|-
+| Ranged || Your ranged accuracy is a tenth higher.
+|-
+| Prayer || One prayer drain in ten costs nothing.
+|-
+| Hitpoints || Your hitpoints are 11 higher.
+|-
+| Agility || Running drains your energy a quarter more slowly.
+|-
+| Herblore || Some of the potions you mix come out with four doses.
+|-
+| Slayer || A slayer helmet stored in it protects you as one worn.
+|-
+| Mining || You mine ore more often.
+|-
+| Smithing || You smith without a hammer.
+|-
+| Fishing || You sometimes catch a second fish.
+|-
+| Firemaking || It lights dark places.
+|-
+| Woodcutting || Birds' nests go straight into your pack.
+|-
+| Summoning || Your pets never grow hungry.
+|}
+The first five (Attack, Strength, Defence, Ranged and Hitpoints) do nothing in player-versus-player zones and minigames. The Farming cape's 2009scape perk, ten free seeds a day, and the Magic and Runecraft capes' (spellbook swaps and a way into the Abyss, which they already have) are not offered.
+
+== Not in this world ==
+OSRS cape functions that need a place or item this 2009 world does not have:
+* Magic cape: the Arceuus spellbook, which does not exist here.
+* Construction cape: the house portals at Hosidius, Aldarin and Prifddinas, places that do not exist here.
+* Farming cape: the Farming Guild, which does not exist here; the cape teleports to the Catherby allotments instead.
+* Agility cape: counting as part of the Graceful outfit, which does not exist here.
+* Mining cape: extra ore in the Motherlode Mine, which does not exist here.
+
+== All capes ==
+{| class="wikitable sortable"
+! Skill !! Cape !! Options (inventory and worn; worn adds Boost first) !! Passive
+|-
+| Attack || [[Attack cape]] || Cyclopes, Effect || defenders twice as likely
+|-
+| Strength || [[Strength cape]] || Warriors' Guild, Effect || tokens ×1.5
+|-
+| Defence || [[Defence cape]] || Ring of Life, Search, Effect || ring of life effect, cape kept
+|-
+| Ranged || [[Ranging cape]] || Grapple, Effect || Ava's accumulator
+|-
+| Prayer || [[Prayer cape]] || Restore, Effect || none
+|-
+| Magic || [[Magic cape]] || Spellbook, Check, Teleport > (2) || none
+|-
+| Hitpoints || [[Hitpoints cape]] || Effect || double regeneration; food heals 10% more
+|-
+| Agility || [[Agility cape]] || Teleport > (2), Effect; no Boost || run energy back 30% faster
+|-
+| Herblore || [[Herblore cape]] || Effect || secondary kept 10%, worn or carried
+|-
+| Thieving || [[Thieving cape]] || Teleport > (2) || pickpocket success ×1.1
+|-
+| Crafting || [[Crafting cape]] || Crafting Guild || uncut gem kept 10%
+|-
+| Fletching || [[Fletching cape]] || Seers' Village || feathers, tips and bowstrings kept 10%, worn or carried
+|-
+| Slayer || [[Slayer cape]] || Check, Get new task, Teleport > (4), Effect || none
+|-
+| Construction || [[Construction cape]] || Teleport > Home and six house portals || plank back 5%
+|-
+| Mining || [[Mining cape]] || Mining Guild, Effect || extra ore 5%
+|-
+| Smithing || [[Smithing cape]] || Effect || goldsmith gauntlets; mining bag holds 36 coal
+|-
+| Fishing || [[Fishing cape]] || Teleport > (2), Effect || extra fish 5%
+|-
+| Cooking || [[Cooking cape]] || Cooking Guild || food never burns
+|-
+| Firemaking || [[Firemaking cape]] || Effect || lights first try
+|-
+| Woodcutting || [[Woodcutting cape]] || Effect || chopping 10% faster
+|-
+| Runecrafting || [[Runecrafting cape]] || Teleport > (2) || enter every altar's ruins
+|-
+| Farming || [[Farming cape]] || Catherby patches || yield +5%
+|-
+| Hunter || [[Hunter cape]] || Carnivorous chinchompas || traps +10%
+|-
+| Summoning || [[Summoning cape]] || Scrolls > Fill, Check; Renew; Effect || scroll store
+|}
+''Teleport rules'': not above level 20 Wilderness, not while teleblocked. The trimmed cape of each skill has the same options and functions.
+
+== Hoods ==
+Every skillcape's hood, like the [[Max cape|Max hood]], holds a slayer helmet. Use a slayer helmet (plain, (e), (charged) or a [[Slayer helmet (ring)]]) on the hood to fit it in. Worn, the hood then counts as that helmet (its damage and accuracy on task, its protection) and keeps the hood's look. Its options become the helmet's: worn, ''Check'', ''Get new task'', ''Task master'', ''Slayer Tower'', ''Fremennik Dungeon'', ''Tarn's Lair'' and ''Remove helmet''; in the backpack, the teleports in a ''Teleport >'' sub-menu. The three places need a ring of slaying in the helmet. ''Remove helmet'' gives the helmet back with its ring and charges, worn or carried. A hood that holds no helmet says so. How the helmet's options work: [[Slayer helmet (ring)]] and [[Slayer rewards]].
+
+== Quest point cape ==
+The [[Quest point cape]] has '''Teleport''', in the backpack and worn (in place of Operate): an ordinary teleport to just south of the [[Legends' Guild]] gates, with no limit. The hood has no teleport. Both are always kept on death.
+
+== The 2009 article ==
+{{2009 article|Capes of Accomplishment}}
+
+[[Category:Academy pages]] [[Category:Equipment]]

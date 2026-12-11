@@ -1,0 +1,82 @@
+{{Academy note|Tai Bwo Wannai Cleanup as this world's code runs it: starting with Murcaily, the three jungles and what jumps out of them, the fence, favour, the ten villagers who pay trading sticks, and what the sticks buy (Gabooty's co-op, Safta Doc's gem machetes, the hardwood grove, Rionasta's parcel service). The 2009 article below describes the original; where they differ, this note is right.}}
+'''Tai Bwo Wannai Cleanup''' is a members' minigame round [[Tai Bwo Wannai]] on western [[Karamja]]. You hack back the jungle and mend the village fence; the villagers repay your favour in [[trading sticks]].
+
+== Starting ==
+* Complete [[Jungle Potion]]: the villagers only come home after it.
+* Talk to '''Murcaily''', outside the [[hardwood grove]] east of the village (by its doors at 2817,3083), and ask ''"Is there anything interesting to do here?"''. Until he has explained the cleanup, the jungle and the fence can't be worked.
+* Bring a [[machete]] (60 coins at [[Jiminua's Jungle Store]]), antipoison, food and decent armour against magic.
+
+== Hacking the jungle ==
+Each jungle is cut in four sections; when the last falls you get a thatch spar, the Woodcutting XP and the favour, and the stub grows back in about 90 seconds. A missed swing gives {{XP here|1}}.
+{| class="wikitable"
+! Jungle !! Woodcutting !! XP !! Spar !! Favour
+|-
+| Light || 10 || {{XP here|32}} || Thatch spar light || 0.3%
+|-
+| Medium || 20 || {{XP here|55}} || Thatch spar med || 0.5%
+|-
+| Dense || 35 || {{XP here|80}} || Thatch spar dense || 1%
+|}
+A swing cycle is 16 ticks at level 10 and one tick shorter every ten levels, down to 8 ticks at 90. Better machetes cut more often: opal, then jade, then red topaz.
+
+== What jumps out ==
+Every swing raises the chance of an event (up to 7 in 101 per tick); it resets once one happens or you log out. First a 1 in 100 roll for a '''gout tuber plant''' (use a [[spade]] on it for a [[gout tuber]]); otherwise, out of 99:
+{| class="wikitable"
+! Event !! Chance !! Favour when killed !! Notes
+|-
+| Jungle spider (44) || 22 || 1-2% || Drops a spider carcass
+|-
+| Tribesman (32) || 21 || 1-2% || Poisons; drops only bones
+|-
+| Bush snake (35) || 21 || 1% || Poisons; drops a snake hide
+|-
+| Large mosquito (13) || 8 || 1% || 1 proboscis, {{XP here|17.5}} Agility
+|-
+| Mosquito swarm (17) || 7 || 1% || 3 proboscis, {{XP here|35}} Agility
+|-
+| Mosquito swarm (20) || 6 || 1% || 5 proboscis, {{XP here|75}} Agility
+|-
+| Gem rock || 5 || – || Mining 40 and a pickaxe: three uncut gems, opal to diamond
+|-
+| Broodoo victim (white) || 4 || 3% || Hurt by food
+|-
+| Broodoo victim (green) || 3 || 3% || Hurt by antipoison potions
+|-
+| Broodoo victim (yellow) || 2 || 3% || Hurt by Relicym's balm or sanfew serum
+|}
+Whoever kills a creature gets its favour. Unfought creatures leave after a while; broodoo victims linger up to 50 minutes.
+
+'''Broodoo victims''' take at most 3 from ordinary hits and now and then drain a combat stat with their magic. Use the right item on one instead: food (fruit and vegetables hit hardest, 10-35) gives Cooking XP of twice the damage; antipoison (up to 20), superantipoison or sanfew (30), antipoison+ (40) or antipoison++ (50) on the green one and Relicym's balm or sanfew (up to 30) on the yellow one give Herblore XP of twice the damage after [[Druidic Ritual]]. Each drops its [[tribal mask]]: a hammer on a mask with two snakeskins and eight nails makes a broodoo shield at Crafting 35. Insect repellent on a mosquito daze it.
+
+Once Murcaily has paid you once, the jungle spiders that roam round the village are worth 1-2% favour each too.
+
+== The fence ==
+Use a machete and spars on the rotten village fence (''Repair''), or a finished fence (''Reinforce''). A light spar mends one stage, a medium two, a dense one all four; the fence rots back after a while.
+{| class="wikitable"
+! Spar !! Favour !! Woodcutting XP
+|-
+| Light || 0.1% || {{XP here|28.1}}
+|-
+| Medium || 0.3% || {{XP here|42.1}}
+|-
+| Dense || 0.5% || {{XP here|65.1}}
+|}
+
+== Favour and trading sticks ==
+Favour runs from 0 to 100% and shows while you are in the village. Tell a villager ''"I've been doing some work around the village"'' (or just talk to one holding trading sticks) and they pay ten sticks for every 1% of favour, up to 10% at a time, 2% more for each piece of the villager outfit you wear. A villager who has paid you has no sticks for you again for 15 to 18 minutes of play; one holding sticks for you has them in hand.
+* Nobody pays until you have mended the fence once, and the first payment must come from Murcaily.
+* Nobody pays while you wear a tribal mask (they take you for a broodoo), nor in [[My Arm's Big Adventure]] between asking Murcaily for hardy gout tubers and getting them.
+* The ten who pay: Murcaily, Gabooty, Sharimika, Mamma Bufetta and Layleen (the house before the statue), Karaday, Safta Doc (by the anvil), Fanellaman (the west beach), Jagbakoba (by the fires to the south) and Rionasta.
+* Reaching 100% completes the Karamja Medium task ''Earn 100% favour in the village of Tai Bwo Wannai''.
+
+== Spending trading sticks ==
+* '''Gabooty's co-op''' (Trade-Co-op) and '''drinks store''' (Trade-Drinks), in the middle of the enclosure: villager clothes, gem machetes, gnome cocktails; he buys the semi-precious gems and gout tubers.
+* '''Safta Doc''' makes a gem machete for three of the gem (cut or uncut), a gout tuber and 300 (opal), 600 (jade) or 1,200 (red topaz) sticks. This completes the Karamja Medium task ''Exchange gems, a gout tuber and trading sticks for a machete''.
+* '''The hardwood grove''': 100 sticks to Murcaily each time you go in (or ''Quick-pay(100)'' on the doors). Nine teaks and four mahoganies, three snakes, two bronze axes and an iron axe. To chop there you need Jungle Potion and to have been paid by Murcaily once. Murcaily warns you if you leave without logs.
+* '''Rionasta's parcel service''' (Send-parcel): sends items from your inventory to your bank for 10 sticks an item; a stack costs 10 whatever its size. Coins and trading sticks don't travel.
+
+== Other uses of the spoils ==
+* A machete on any thatch spar carves 3-6 skewer sticks; a spider carcass on a skewer stick or an arrow shaft is ready to roast (Cooking 16).
+* A gout tuber can be eaten for full run energy, grown in a herb patch, or used for [[My Arm's Big Adventure]]'s goutweed.
+
+{{2009 article}}

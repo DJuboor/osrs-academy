@@ -1,0 +1,83 @@
+{{Academy note|The Mage Training Arena as this world's code runs it. Come here for the magic gear no monster drops: the [[Infinity top|Infinity robes]], the four wands up to the [[Master wand]], the [[Mage's book]], and the Bones to Peaches spell, paid for in Pizazz Points earned in four rooms that also give Magic XP. Everything here is safe and solo.}}
+The '''Mage Training Arena''' is a magic minigame north-east of the [[Duel Arena]]. Four rooms each pay their own kind of Pizazz Points; the Rewards Guardian upstairs sells items for a price in all four kinds.
+
+== Why play ==
+* '''Infinity robes''' (Magic attack and defence on all five pieces; need 25 Defence and 50 Magic to wear).
+* '''Wands''': Beginner (+5 Magic attack, Magic 45), Apprentice (+10, Magic 50), Teacher (+15, Magic 55), Master (+20, Magic 60). Each upgrade takes the previous wand in part-exchange.
+* '''Mage's book''': +15 Magic attack and defence in the shield slot; Magic 60.
+* '''Bones to Peaches''', a spell learned once.
+* '''Magic XP''' from the rooms themselves, multiplied by the world's experience rate like all XP here.
+* The arena is a safe zone: you keep your items if you die (the Graveyard costs points instead).
+
+== Getting there ==
+The arena is north-east of the Duel Arena, at about 3363, 3304. You need Magic 7 to go in. Talk to the Entrance Guardian on the ground floor for a Progress hat: talk to the hat to hear your point totals. The four room portals are on the ground floor; the Rewards Guardian is on the floor above (about 3362, 3318).
+
+Leaving a room any way but its exit portal (or logging out inside) returns you to the entrance and takes away anything you picked up in the room.
+
+== The rooms ==
+{| class="wikitable"
+! Room !! Magic to enter !! Spells used !! Points
+|-
+| Enchanting Chamber || 7 || Enchant spells || Every 10 shapes enchanted pay the spell's tier in points (Lvl-1 enchant {{World|minigame_points|1}} up to Lvl-6 {{World|minigame_points|6}}); the room's bonus shape pays {{World|minigame_points|1}} extra; enchanting a dragonstone pays twice the tier. Depositing 20 orbs gives a random rune reward.
+|-
+| Creature Graveyard || 15 || Bones to Bananas (Bones to Peaches once bought) || Every 16 bananas or peaches put in the chute pay points ({{World|minigame_points|1}}), 50 Magic XP and a random rune. Dying costs 10 points. No bananas or peaches may be taken in.
+|-
+| Alchemists' Playground || 21 || Low and High Alchemy || Alch the room's items, then deposit the coins: points ({{World|minigame_points|1}}) and 2 Magic XP for each 100 coins deposited, and 10 coins of every 100 are banked for you when you leave. No coins may be taken in; depositing 12,000 or more at once throws you out.
+|-
+| Telekinetic Theatre || 33 || Telekinetic Grab || Guide the statue through the maze: {{World|minigame_points|2}} points per maze. Every fifth maze pays {{World|minigame_points|10}} points instead, with 1,000 Magic XP and 10 law runes.
+|}
+
+== Rewards ==
+Prices are Telekinetic / Alchemist / Enchantment / Graveyard points, and you must have all four.
+
+{| class="wikitable"
+! Item !! Tele !! Alch !! Ench !! Grave !! Notes
+|-
+| Beginner wand || 30 || 30 || 300 || 30 || Magic 45
+|-
+| Apprentice wand || 60 || 60 || 600 || 60 || hand in a Beginner wand; Magic 50
+|-
+| Teacher wand || 150 || 200 || 1,500 || 150 || hand in an Apprentice wand; Magic 55
+|-
+| Master wand || 240 || 240 || 2,400 || 240 || hand in a Teacher wand; Magic 60
+|-
+| Infinity hat || 350 || 400 || 3,000 || 350 || Defence 25, Magic 50
+|-
+| Infinity top || 400 || 450 || 4,000 || 400 || Defence 25, Magic 50
+|-
+| Infinity bottoms || 450 || 500 || 5,000 || 450 || Defence 25, Magic 50
+|-
+| Infinity gloves || 175 || 225 || 1,500 || 175 || Defence 25, Magic 50
+|-
+| Infinity boots || 120 || 120 || 1,200 || 120 || Defence 25, Magic 50
+|-
+| Mage's book || 500 || 550 || 6,000 || 500 || Magic 60
+|-
+| Bones to Peaches (spell) || 200 || 300 || 2,000 || 200 || learned once
+|-
+| Mist, dust, mud, smoke, steam or lava rune || 1 || 1 || 15 || 1 || each
+|-
+| Cosmic rune || 0 || 0 || 5 || 0 ||
+|-
+| Chaos rune || 0 || 1 || 5 || 1 ||
+|-
+| Nature rune || 0 || 1 || 0 || 1 ||
+|-
+| Death rune || 2 || 1 || 20 || 1 ||
+|-
+| Law rune || 2 || 0 || 0 || 0 ||
+|-
+| Soul rune || 2 || 2 || 25 || 2 ||
+|-
+| Blood rune || 2 || 2 || 25 || 2 ||
+|}
+
+The whole Infinity set costs 1,495 Telekinetic, 1,695 Alchemist, 14,700 Enchantment and 1,495 Graveyard points; the wands from Beginner to Master cost 480 / 530 / 4,800 / 480 in total. Enchantment points are the bottleneck in both, so plan to spend most of your time in the Enchanting Chamber with the highest enchant spell you can cast.
+
+== Tips ==
+* The highest enchant spell you can cast pays the most per shape, and the bonus shape adds {{World|minigame_points|1}} each time.
+* In the Alchemists' Playground, deposit before you reach 12,000 coins. The room announces one item that is "free to convert": alching that item costs no runes.
+* Never die in the Graveyard: it costs 10 points.
+* Points are kept per room, so collect all four kinds as you go rather than one at a time.
+
+[[Category:Academy pages]] [[Category:Minigames]]

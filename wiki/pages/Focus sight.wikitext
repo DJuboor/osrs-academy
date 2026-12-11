@@ -1,0 +1,9 @@
+{{Academy note|February 2010's focus sight, as the wiki gave it that year.}}
+The '''focus sight''' is a headband with a sighting lens, dropped now and then by desert [[strykewyrms]].
+
+* '''Where to get it''': a drop of the desert [[strykewyrms]] east of Al Kharid, or the [[Grand Exchange]].
+* Worn against your Slayer task it adds 15% to your Ranged accuracy and damage.
+* With a [[slayer helmet]] and a [[hexcrest]] it makes the [[full slayer helmet]].
+* Bonuses: Ranged attack +3; defence stab, slash and crush -5, Magic and Ranged +5. Needs Ranged 20 and Defence 10. It can be traded but not lent.
+
+[[Category:Academy pages]] [[Category:Slayer]]

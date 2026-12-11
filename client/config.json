@@ -1,0 +1,10 @@
+{
+    "ip_management": "127.0.0.1",
+    "ip_address": "127.0.0.1",
+    "world": 6,
+    "server_port": 43594,
+    "wl_port": 43600,
+    "js5_port": 43600,
+    "mouseWheelZoom": true,
+    "pluginsFolder": "plugins"
+}

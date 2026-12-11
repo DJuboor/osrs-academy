@@ -1,0 +1,1306 @@
+{{Academy note|A step guide for this world, written from its quest code and its map: Mosol Rei, Trufitus, Rashiliyia's tomb and Bervirius's tomb. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/shilo-village",
+  "name": "Shilo Village",
+  "members": true,
+  "drafted": "2026-11-08, from the quest's code on next at 1ede29cb3 (ShiloVillage, ShiloVillageListeners, AhZaRhoonListeners, AhZaRhoonArea, BerviriusTombListeners, RashiliyiaTombListeners, the Shilo dialogues, TrufitusHandler, the NPC and ground spawns and data/academy/crossings.json), with every object target checked against the server cache's map. Not yet walked.",
+  "source": "2009scape academy: ShiloVillage (varp 116 stages 0-14 and 100; varbit 4882 for the tomb door; the saved attributes quest:zombiequeen-buried, -rashitomb, -bonesindoor, -defeatednaza), ShiloVillageListeners, AhZaRhoonListeners, BerviriusTombListeners, RashiliyiaTombListeners, MosolReiDialogue, TrufitusWampumDialogue, ZadimusDialogue, NazastaroolDialogue, RashiliyiaDialogue; travel over data/academy/crossings.json",
+  "requirements": {
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false,
+        "note": "digs the mound, every time you go down the fissure, and buries Zadimus"
+      },
+      {
+        "item": "Lit candle",
+        "id": 33,
+        "alt": [
+          {
+            "item": "Lit black candle",
+            "id": 32
+          },
+          {
+            "item": "Lit torch",
+            "id": 594
+          }
+        ],
+        "note": "dropped into the fissure"
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Chisel",
+        "id": 1755,
+        "consumed": false,
+        "note": "carves the pommel into beads and the bone shard into a key"
+      },
+      {
+        "item": "Bronze wire",
+        "id": 1794,
+        "note": "strings the bone beads"
+      },
+      {
+        "item": "Bones",
+        "id": 526,
+        "count": 3,
+        "note": "for the tomb doors; skeleton undead ones in the tomb drop more"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 15,
+        "note": "or any food: Nazastarool's three forms come one after another"
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "count": 2
+      }
+    ],
+    "skills": {
+      "Agility": 32,
+      "Crafting": 20
+    },
+    "quests": [
+      "Jungle Potion"
+    ],
+    "notes": "Members. You must be able to kill Nazastarool three times in a row (zombie, skeleton and ghost; the journal calls him a level 86 monster). Undead ones haunt Ah Za Rhoon and Rashiliyia's tomb. The Wampum belt, the bone shard and the bone key are given once: keep them. Bronze wire is smithed from a bronze bar (Smithing 4)."
+  },
+  "order": [
+    "start",
+    "belt",
+    "mound-search",
+    "mound-dig",
+    "fissure-light",
+    "fissure-rope",
+    "fissure-enter",
+    "gallows",
+    "cavern-exit",
+    "bury",
+    "to-bervirius",
+    "bervirius-dolmen",
+    "carve-beads",
+    "string-beads",
+    "foliage",
+    "door-search",
+    "make-key",
+    "door-key",
+    "wear-beads",
+    "door-enter",
+    "gate",
+    "bone-doors",
+    "bone-doors-open",
+    "nazastarool",
+    "take-remains",
+    "tomb-leave",
+    "rest-rashiliyia"
+  ],
+  "steps": [
+    {
+      "id": "belt-lost",
+      "kind": "recovery",
+      "text": "The Wampum belt is gone. Mosol Rei hands it over only when you first agree to help, and no one gives another, so the quest cannot go on past this point without it.",
+      "when": {
+        "stage": 1,
+        "lacks": [
+          {
+            "item": "Wampum belt",
+            "id": 625
+          }
+        ]
+      },
+      "judgement": "a dead end: the item is given once and nothing in the game gives another"
+    },
+    {
+      "id": "key-lost",
+      "kind": "recovery",
+      "text": "Both the bone shard and the bone key are gone. Zadimus gives the shard once, when his corpse is buried, so the tomb door can no longer be unlocked.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "attribute": {
+          "quest:zombiequeen-buried": true
+        },
+        "lacks": [
+          {
+            "item": "Bone shard",
+            "id": 604
+          },
+          {
+            "item": "Bone key",
+            "id": 605
+          }
+        ],
+        "varbit": {
+          "4882": [
+            0,
+            1
+          ]
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                2880,
+                9472,
+                2943,
+                9535,
+                0
+              ]
+            },
+            {
+              "stage": 14,
+              "has": [
+                {
+                  "item": "Rashiliyia corpse",
+                  "id": 609
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "judgement": "a dead end: the item is given once and nothing in the game gives another"
+    },
+    {
+      "id": "start",
+      "text": "Talk to Mosol Rei, east of the gates of Shilo Village in south Karamja, and agree to take his Wampum belt to Trufitus.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/mosol-rei",
+        "name": "Mosol Rei",
+        "x": 2880,
+        "y": 2951,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why do I need to run?",
+        "Rashiliyia? Who is she?",
+        "What can we do?",
+        "I'll go see the Shaman.",
+        "Yes, I'm sure and I'll take the Wampum belt to Trufitus."
+      ],
+      "note": "Mosol Rei only talks about the quest once Jungle Potion is done.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "belt",
+      "text": "Use the Wampum belt on Trufitus in his hut in Tai Bwo Wannai, and agree to search for Ah Za Rhoon.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "use": "Wampum belt"
+      },
+      "dialogue": [
+        "Mosol Rei said something about a legend?",
+        "Why was it called Ah Za Rhoon?",
+        "I am going to search for Ah Za Rhoon!",
+        "Yes, I will seriously look for Ah Za Rhoon and I'd appreciate your help."
+      ],
+      "items": [
+        {
+          "item": "Wampum belt",
+          "id": 625
+        }
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "mound-search",
+      "text": "Search the mound of earth at 2921,2999, between the river and the lake north-east of Shilo Village.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "loc": "loc/mound-of-earth",
+        "name": "Mound of earth",
+        "x": 2921,
+        "y": 2999,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "mound-dig",
+      "text": "Use a spade on the mound of earth: after a few digs it opens into a fissure.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "loc": "loc/mound-of-earth",
+        "name": "Mound of earth",
+        "x": 2921,
+        "y": 2999,
+        "z": 0
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "fissure-light",
+      "text": "Use a lit candle (or a lit black candle or lit torch) on the fissure to see down it; the light is used up. If a mound of earth stands there instead (the dug fissure fills back in after 100 ticks), use the spade on the mound again first.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "loc": "loc/fissure",
+        "name": "Fissure",
+        "x": 2921,
+        "y": 2999,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Lit candle"
+      },
+      "items": [
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "alt": [
+            {
+              "item": "Lit black candle",
+              "id": 32
+            },
+            {
+              "item": "Lit torch",
+              "id": 594
+            }
+          ]
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "fissure-rope",
+      "text": "Use a rope on the fissure to tie it to the anchor point; the rope is used up. If a mound of earth stands there instead (the dug fissure fills back in after 100 ticks), use the spade on the mound again first.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "loc": "loc/fissure",
+        "name": "Fissure",
+        "x": 2921,
+        "y": 2999,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "fissure-enter",
+      "text": "Search the roped fissure and answer \"Yes, I'll give it a go!\": you climb down the rope into the ruins of Ah Za Rhoon (2898,9401). Needs Agility 32. If a mound of earth stands there instead (the dug fissure fills back in after 100 ticks), use the spade on the mound again first. Once the rope is tied, digging the mound always uncovers the roped fissure.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "loc": "loc/fissure",
+        "name": "Fissure",
+        "x": 2921,
+        "y": 2999,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I'll give it a go!"
+      ],
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": [
+          7,
+          100
+        ]
+      }
+    },
+    {
+      "id": "gallows",
+      "text": "Search the ancient gallows in Ah Za Rhoon and answer \"Yes, I may find something else on the corpse.\": you take Zadimus's corpse.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "area": [
+          2880,
+          9280,
+          2943,
+          9407,
+          0
+        ],
+        "attribute": {
+          "quest:zombiequeen-buried": false
+        },
+        "lacks": [
+          {
+            "item": "Zadimus corpse",
+            "id": 610
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/ancient-gallows",
+        "name": "Ancient gallows",
+        "x": 2934,
+        "y": 9325,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I may find something else on the corpse."
+      ],
+      "note": "The gallows stand in the southern part of the ruins: from where the rope lands, go south and Search the cave-in at 2886,9371, answering \"Yes, I'll wriggle through.\", to come out at 2888,9282."
+    },
+    {
+      "id": "cavern-exit",
+      "text": "Leave Ah Za Rhoon: Craft the smashed table at 2896,9377 and choose \"A crude raft\" (the other choices waste the table); the raft carries you out over the waterfall to the river bank at 2931,2953. The waterfall rocks at 2940,9349 (Search, \"Yes, I'll follow the path.\") lead to the same bank.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "area": [
+          2880,
+          9280,
+          2943,
+          9407,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/smashed-table-shilo-village",
+        "name": "Smashed table",
+        "x": 2896,
+        "y": 9377,
+        "z": 0
+      },
+      "action": {
+        "option": "Craft"
+      },
+      "dialogue": [
+        "A crude raft"
+      ],
+      "note": "The stone plaque, the tattered scroll in the loose rocks and the crumpled scroll in the old sacks tell the story of Rashiliyia; none of them is needed to go on."
+    },
+    {
+      "id": "bury",
+      "text": "Stand by the tribal statue in the middle of Tai Bwo Wannai, on 2795,3089 or 2796,3089 exactly, and Bury Zadimus's corpse with a spade in your pack. His spirit appears: talk through it and he leaves a bone shard.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Zadimus corpse",
+            "id": 610
+          }
+        ]
+      },
+      "target": {
+        "name": "Tai Bwo Wannai statue",
+        "x": 2795,
+        "y": 3089,
+        "z": 0
+      },
+      "action": {
+        "option": "Bury",
+        "item": "Zadimus corpse"
+      },
+      "items": [
+        {
+          "item": "Zadimus corpse",
+          "id": 610
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "note": "Burying anywhere else only brings a whisper from the corpse. Keep the bone shard: no one gives another."
+    },
+    {
+      "id": "corpse-again",
+      "text": "Go back into Ah Za Rhoon for Zadimus's corpse: use the spade on the mound of earth at 2921,2999 to uncover the roped fissure, then Search the fissure and answer \"Yes, I'll give it a go!\".",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "quest:zombiequeen-buried": false
+        }
+      },
+      "target": {
+        "loc": "loc/fissure",
+        "name": "Fissure",
+        "x": 2921,
+        "y": 2999,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I'll give it a go!"
+      ],
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "to-bervirius",
+      "text": "Go into Bervirius's tomb on Cairn Isle: Search the well-stacked rocks (2762,2990) and answer \"Yes please, I can think of nothing nicer!\". An Agility check: a failed squeeze costs a little hitpoints, so Search again.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "loc": "loc/well-stacked-rocks",
+        "name": "Well stacked rocks",
+        "x": 2762,
+        "y": 2990,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes please, I can think of nothing nicer!"
+      ],
+      "note": "Cairn Isle is reached over the rockslide at 2795,2979 (Climb, Agility 32). The rocks show only a scary hole until Zadimus's corpse is buried.",
+      "expect": {
+        "stage": [
+          9,
+          100
+        ]
+      }
+    },
+    {
+      "id": "rest-rashiliyia",
+      "text": "Use Rashiliyia's corpse on the tomb dolmen in Bervirius's tomb: her spirit rises; talk through her thanks and the quest is complete.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Rashiliyia corpse",
+            "id": 609
+          }
+        ],
+        "not": {
+          "area": [
+            2880,
+            9472,
+            2943,
+            9535,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tomb-dolmen-cairn-isle",
+        "name": "Tomb dolmen",
+        "x": 2766,
+        "y": 9364,
+        "z": 0
+      },
+      "action": {
+        "use": "Rashiliyia corpse"
+      },
+      "items": [
+        {
+          "item": "Rashiliyia corpse",
+          "id": 609
+        }
+      ],
+      "route": [
+        {
+          "text": "Go into Bervirius's tomb on Cairn Isle: Search the well-stacked rocks (2762,2990) and answer \"Yes please, I can think of nothing nicer!\". An Agility check: a failed squeeze costs a little hitpoints, so Search again.",
+          "target": {
+            "loc": "loc/well-stacked-rocks",
+            "name": "Well-stacked rocks",
+            "x": 2762,
+            "y": 2990,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes please, I can think of nothing nicer!"
+          ],
+          "done": {
+            "area": [
+              2752,
+              9344,
+              2815,
+              9407,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "tomb-leave",
+      "text": "Leave Rashiliyia's tomb with her corpse: go back up through the ancient metal gate (beads of the dead worn) and use the bone key on the tomb exit, or teleport out.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Rashiliyia corpse",
+            "id": 609
+          }
+        ],
+        "area": [
+          2880,
+          9472,
+          2943,
+          9535,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/tomb-exit",
+        "name": "Tomb exit",
+        "x": 2928,
+        "y": 9526,
+        "z": 0
+      },
+      "action": {
+        "use": "Bone key"
+      },
+      "items": [
+        {
+          "item": "Bone key",
+          "id": 605
+        },
+        {
+          "item": "Rashiliyia corpse",
+          "id": 609
+        }
+      ]
+    },
+    {
+      "id": "bervirius-dolmen",
+      "text": "Search the tomb dolmen in Bervirius's tomb: you take the sword pommel, a locating crystal and Bervirius's notes.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "lacks": [
+          {
+            "item": "Beads of the dead",
+            "id": 616
+          },
+          {
+            "item": "Bone beads",
+            "id": 618
+          },
+          {
+            "item": "Sword pommel",
+            "id": 623
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tomb-dolmen-cairn-isle",
+        "name": "Tomb dolmen",
+        "x": 2766,
+        "y": 9364,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Go into Bervirius's tomb on Cairn Isle: Search the well-stacked rocks (2762,2990) and answer \"Yes please, I can think of nothing nicer!\". An Agility check: a failed squeeze costs a little hitpoints, so Search again.",
+          "target": {
+            "loc": "loc/well-stacked-rocks",
+            "name": "Well-stacked rocks",
+            "x": 2762,
+            "y": 2990,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes please, I can think of nothing nicer!"
+          ],
+          "done": {
+            "area": [
+              2752,
+              9344,
+              2815,
+              9407,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "Only the pommel is needed; searching again gives another pommel whenever you carry none.",
+      "expect": {
+        "has": [
+          {
+            "item": "Sword pommel",
+            "id": 623
+          }
+        ]
+      }
+    },
+    {
+      "id": "carve-beads",
+      "text": "Use a chisel on the sword pommel to carve bone beads (Crafting 20).",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "has": [
+          {
+            "item": "Sword pommel",
+            "id": 623
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Beads of the dead",
+            "id": 616
+          },
+          {
+            "item": "Bone beads",
+            "id": 618
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Sword pommel"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Sword pommel",
+          "id": 623
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bone beads",
+            "id": 618
+          }
+        ]
+      }
+    },
+    {
+      "id": "string-beads",
+      "text": "Use bronze wire on the bone beads to make the Beads of the dead.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "has": [
+          {
+            "item": "Bone beads",
+            "id": 618
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Beads of the dead",
+            "id": 616
+          }
+        ]
+      },
+      "action": {
+        "use": "Bronze wire",
+        "on": "Bone beads"
+      },
+      "items": [
+        {
+          "item": "Bronze wire",
+          "id": 1794
+        },
+        {
+          "item": "Bone beads",
+          "id": 618
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4882": 0
+        }
+      }
+    },
+    {
+      "id": "wear-beads",
+      "text": "Wear the Beads of the dead: Rashiliyia's tomb ambushes anyone who enters without them, and its metal gate opens only for the wearer.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "has": [
+          {
+            "item": "Beads of the dead",
+            "id": 616
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Beads of the dead",
+              "id": 616
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Beads of the dead"
+      },
+      "items": [
+        {
+          "item": "Beads of the dead",
+          "id": 616
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4882": 2
+        }
+      }
+    },
+    {
+      "id": "foliage",
+      "text": "Search the foliage on the hillside at Rashiliyia's tomb, in the jungle north of Ah Za Rhoon (2916,3091): an ancient doorway is uncovered.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "varbit": {
+          "4882": 0
+        },
+        "not": {
+          "area": [
+            2880,
+            9472,
+            2943,
+            9535,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/foliage",
+        "name": "Foliage",
+        "x": 2916,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Climb the granite rocks out of Bervirius's tomb (an Agility roll: try again after a fall).",
+          "target": {
+            "name": "Climbing rocks",
+            "x": 2764,
+            "y": 9376,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2740,
+                9350,
+                2790,
+                9400,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "door-search",
+      "text": "Search the ancient door of Rashiliyia's tomb: its lock is made of bone.",
+      "when": {
+        "stage": 9,
+        "varbit": {
+          "4882": 1
+        },
+        "attribute": {
+          "quest:zombiequeen-rashitomb": false
+        }
+      },
+      "target": {
+        "loc": "loc/ancient-door-enter",
+        "name": "Ancient door",
+        "x": 2916,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "make-key",
+      "text": "Use a chisel on the bone shard to carve a bone key (Crafting 20).",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "has": [
+          {
+            "item": "Bone shard",
+            "id": 604
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bone key",
+            "id": 605
+          }
+        ],
+        "attribute": {
+          "quest:zombiequeen-rashitomb": true
+        }
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Bone shard"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Bone shard",
+          "id": 604
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4882": 1
+        }
+      }
+    },
+    {
+      "id": "door-key",
+      "text": "Use the bone key on the ancient door of Rashiliyia's tomb: the doors creak open.",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "varbit": {
+          "4882": 1
+        },
+        "not": {
+          "area": [
+            2880,
+            9472,
+            2943,
+            9535,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/ancient-door-enter",
+        "name": "Ancient door",
+        "x": 2916,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "use": "Bone key"
+      },
+      "items": [
+        {
+          "item": "Bone key",
+          "id": 605
+        },
+        {
+          "item": "Beads of the dead",
+          "id": 616
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Beads of the dead",
+            "id": 616
+          }
+        ]
+      }
+    },
+    {
+      "id": "door-enter",
+      "text": "Enter the open ancient door, wearing the Beads of the dead: the doors close behind you at the top of the tomb (2929,9525).",
+      "when": {
+        "stage": [
+          9,
+          14
+        ],
+        "varbit": {
+          "4882": 2
+        },
+        "not": {
+          "area": [
+            2880,
+            9472,
+            2943,
+            9535,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/ancient-door-enter",
+        "name": "Ancient door",
+        "x": 2916,
+        "y": 3091,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "items": [
+        {
+          "item": "Beads of the dead",
+          "id": 616,
+          "worn": true
+        },
+        {
+          "item": "Bone key",
+          "id": 605
+        }
+      ],
+      "note": "The doors lock again behind you: to leave, use the bone key on the tomb exit inside, then use it on the outer door again to come back in."
+    },
+    {
+      "id": "gate",
+      "text": "Open the ancient metal gate down the tunnel (2928,9516) while wearing the Beads of the dead.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2880,
+          9472,
+          2943,
+          9535,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ancient-metal-gate",
+        "name": "Ancient metal gate",
+        "x": 2928,
+        "y": 9516,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Beads of the dead",
+          "id": 616,
+          "worn": true
+        }
+      ],
+      "combat": "Undead ones (zombies and skeletons, level about 45) wander the tomb; a zombie's death leaves a cloud of gas that hits anyone standing next to it.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "bone-doors-open",
+      "text": "All three recesses are filled: Open the tomb doors (2892,9480) from the south and walk through.",
+      "when": {
+        "stage": 11,
+        "area": [
+          2880,
+          9472,
+          2943,
+          9535,
+          0
+        ],
+        "attribute": {
+          "quest:zombiequeen-bonesindoor": 3
+        }
+      },
+      "target": {
+        "loc": "loc/tomb-doors",
+        "name": "Tomb doors",
+        "x": 2892,
+        "y": 9480,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "bone-doors",
+      "text": "Use bones on the tomb doors (2892,9480), from the tile south of them (2892,9479), until all three recesses are filled: one bone each time.",
+      "when": {
+        "stage": 11,
+        "area": [
+          2880,
+          9472,
+          2943,
+          9535,
+          0
+        ],
+        "has": [
+          {
+            "item": "Bones",
+            "id": 526
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tomb-doors",
+        "name": "Tomb doors",
+        "x": 2892,
+        "y": 9480,
+        "z": 0
+      },
+      "action": {
+        "use": "Bones"
+      },
+      "items": [
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 3,
+          "note": "one per recess still empty"
+        }
+      ],
+      "note": "Climb down the rock slope just past the metal gate (2928,9515) first. Bones placed stay placed.",
+      "expect": {
+        "attribute": {
+          "quest:zombiequeen-bonesindoor": 3
+        }
+      }
+    },
+    {
+      "id": "get-bones",
+      "text": "You need bones for the tomb doors: kill skeleton undead ones in the tomb, each drops bones, and pick them up.",
+      "when": {
+        "stage": 11,
+        "area": [
+          2880,
+          9472,
+          2943,
+          9535,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/undead-one",
+        "name": "Undead one",
+        "x": 2899,
+        "y": 9478,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      }
+    },
+    {
+      "id": "nazastarool",
+      "text": "Search the tomb dolmen past the bone doors: Nazastarool rises. Kill him three times, as a zombie, a skeleton and a ghost; each form appears as the last dies (press continue through each message).",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "loc": "loc/tomb-dolmen-karamja",
+        "name": "Tomb dolmen",
+        "x": 2892,
+        "y": 9487,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Nazastarool's three forms come one after another with no pause (about 100, 75 and 110 hitpoints). Bring food. If you die or leave, Search the dolmen again: the next unbeaten form appears.",
+      "note": "Wear the Beads of the dead to pass the metal gate; the bone doors stay open for you.",
+      "fight": {
+        "npc": "Nazastarool",
+        "id": 507,
+        "appears": "searching the tomb dolmen",
+        "ends": {
+          "stage": 13
+        },
+        "requires": {
+          "phases": 3,
+          "note": "The forms are NPCs 507, 508 and 509; each rises when the dialogue after the last one's death is continued."
+        }
+      },
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "take-remains",
+      "text": "Take Rashiliyia's corpse from the dolmen (2893,9487). If it is not there, Search the dolmen: Nazastarool rises again, and the ghost's death leaves the corpse again.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "obj": "item/rashiliyia-corpse",
+        "name": "Rashiliyia corpse",
+        "x": 2893,
+        "y": 9487,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "remains-again",
+      "text": "Rashiliyia's corpse is gone: go back into her tomb and Search the dolmen past the bone doors. Nazastarool rises and must be killed in all three forms again; the ghost leaves her corpse on the dolmen.",
+      "when": {
+        "stage": 14,
+        "lacks": [
+          {
+            "item": "Rashiliyia corpse",
+            "id": 609
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tomb-dolmen-karamja",
+        "name": "Tomb dolmen",
+        "x": 2892,
+        "y": 9487,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Nazastarool: three forms in a row, about 100, 75 and 110 hitpoints.",
+      "fight": {
+        "npc": "Nazastarool",
+        "id": 507,
+        "appears": "searching the tomb dolmen",
+        "ends": {
+          "has": [
+            {
+              "item": "Rashiliyia corpse",
+              "id": 609
+            }
+          ]
+        },
+        "requires": {
+          "phases": 3,
+          "note": "The forms are NPCs 507, 508 and 509; the last leaves the corpse on the ground by the dolmen."
+        }
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

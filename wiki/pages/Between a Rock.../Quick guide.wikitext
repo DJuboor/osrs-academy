@@ -1,0 +1,970 @@
+{{Academy note|A step guide for this world, written from its quest code (Dondakan and his cannon, the Dwarven Engineer, Rolad's pages, Khorvak, the schematics, the gold helmet, the inside of the rock) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/between-a-rock",
+  "name": "Between a Rock...",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's BetweenARock, BetweenARockListeners and BetweenARockDialogues, with the step order and option labels of the OSRS quest helper, dialogue from the OSRS transcript, ids, varbits, interfaces and tiles from this cache and the mine's rules from the 2009 wiki",
+  "requirements": {
+    "notes": "One fight: the Arzinian avatar, level 75 with 15 gold ore in the pack or 125 with 5 to 14, in the style that beats your best combat skill. A death inside the rock costs nothing but the gold mined there.",
+    "quests": [
+      "Dwarf Cannon",
+      "Fishing Contest"
+    ],
+    "skills": {
+      "Defence": 30,
+      "Mining": 40,
+      "Smithing": 50
+    },
+    "items": [
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Gold bar",
+        "id": 2357,
+        "count": 4
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Ammo mould",
+        "id": 4,
+        "consumed": false,
+        "note": "5 coins from Nulodion beside Rolad"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 1000,
+        "note": "mine carts and the ferry"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Ring of charos(a)",
+        "id": 6465,
+        "note": "free ferry"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Go to the Keldagrim mines east of Rellekka: through the tunnel between the dwarven statues, pay the Dwarven Ferryman 2 coins (free with a ring of charos (a)) to cross the river, then walk east and round the rock wall to Dondakan the Dwarf, north of the landing. Ask him about the rock and accept.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why are you firing a cannon at a wall?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "engineer",
+      "text": "Cross back with the ferryman, ride with the Dwarven Boatman to Keldagrim, and talk to the Dwarven Engineer in the west of the Consortium's palace (ground floor, by the anvil).",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Dwarven Engineer",
+        "x": 2870,
+        "y": 10199,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "That's a deal!"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "rolad",
+      "text": "Take a mine cart from Keldagrim-East to the Dwarven Mine under Ice Mountain (150 coins), climb to the surface south of Ice Mountain and talk to Rolad in the eastern hut. Nulodion in the other hut sells an ammo mould.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Rolad",
+        "x": 3020,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "page-cart",
+      "text": "In the Dwarven Mine, search the mine carts until one holds page 2 of Rolad's book (one search in three finds it).",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "rock:pages": [
+            0,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Mine cart",
+        "x": 3020,
+        "y": 9817,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Book page 2",
+            "id": 4570
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-scorpion",
+      "text": "Kill scorpions in the Dwarven Mine until one has page 1 (one in two).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Pages",
+            "id": 4573
+          }
+        ],
+        "has": [
+          {
+            "item": "Book page 2",
+            "id": 4570
+          }
+        ]
+      },
+      "target": {
+        "name": "Scorpion",
+        "x": 3043,
+        "y": 9796,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pages",
+            "id": 4572
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-rock",
+      "text": "Mine any rocks in the Dwarven Mine until page 3 turns up behind one (one in four).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Pages",
+            "id": 4573
+          }
+        ],
+        "has": [
+          {
+            "item": "Pages",
+            "id": 4572
+          }
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 3035,
+        "y": 9780,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pages",
+            "id": 4573
+          }
+        ]
+      }
+    },
+    {
+      "id": "pages",
+      "text": "Take the three pages back up to Rolad. He binds them into the book of dwarven lore.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Pages",
+            "id": 4573
+          }
+        ]
+      },
+      "target": {
+        "name": "Rolad",
+        "x": 3020,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "read",
+      "text": "Read the dwarven lore book to its last page.",
+      "when": {
+        "stage": 40
+      },
+      "action": {
+        "option": "Read",
+        "item": "Dwarven lore"
+      },
+      "clicks": [
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        }
+      ],
+      "items": [
+        {
+          "item": "Dwarven lore",
+          "id": 4568
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "tell",
+      "text": "Return to Dondakan with the book and at least one gold bar, and tell him what it says.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "gold-bar",
+      "text": "Use a gold bar on Dondakan.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "301": 0
+        }
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "use": "Gold bar"
+      },
+      "expect": {
+        "varbit": {
+          "301": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Gold bar",
+          "id": 2357
+        }
+      ]
+    },
+    {
+      "id": "cannonball",
+      "text": "Use a gold bar on any furnace with an ammo mould in your pack and choose to make a golden cannonball (Rellekka's furnace is nearest).",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "301": 1
+        },
+        "lacks": [
+          {
+            "item": "Cannon ball",
+            "id": 4579
+          }
+        ]
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 2616,
+        "y": 3666,
+        "z": 0
+      },
+      "action": {
+        "use": "Gold bar"
+      },
+      "items": [
+        {
+          "item": "Gold bar",
+          "id": 2357
+        },
+        {
+          "item": "Ammo mould",
+          "id": 4
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cannon ball",
+            "id": 4579
+          }
+        ]
+      }
+    },
+    {
+      "id": "shoot",
+      "text": "Use the golden cannon ball on Dondakan and let him fire it.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Cannon ball",
+            "id": 4579
+          }
+        ]
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "use": "Cannon ball (4579)"
+      },
+      "dialogue": [
+        "Yes, I'm sure this will crack open the rock."
+      ],
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "agree",
+      "text": "Talk to Dondakan and agree to be fired into the rock. He gives you a schematic.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So you want to... fire me into the rock?",
+        "I can't argue with that, shoot me in!"
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "base",
+      "text": "Read the dwarven lore book to its last page again and tear the page out: it is the base schematics. The book is destroyed.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "305": 0
+        },
+        "lacks": [
+          {
+            "item": "Base schematics",
+            "id": 4574
+          }
+        ]
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "action": {
+        "option": "Read",
+        "item": "Dwarven lore"
+      },
+      "clicks": [
+        {
+          "interface": 49,
+          "component": 53
+        },
+        {
+          "interface": 49,
+          "component": 53
+        }
+      ],
+      "items": [
+        {
+          "item": "Dwarven lore",
+          "id": 4568
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Base schematics",
+            "id": 4574
+          }
+        ]
+      }
+    },
+    {
+      "id": "engineer-schematic",
+      "text": "Talk to the Dwarven Engineer in Keldagrim-West for his schematics. The anvil beside him will do for the helmet.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "305": 0
+        },
+        "lacks": [
+          {
+            "item": "Schematics",
+            "id": 4576
+          }
+        ]
+      },
+      "target": {
+        "name": "Dwarven Engineer",
+        "x": 2870,
+        "y": 10199,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "helmet",
+      "text": "Use a gold bar on an anvil with three gold bars and a hammer (50 Smithing) and make the golden helmet.",
+      "when": {
+        "stage": 80,
+        "lacks": [
+          {
+            "item": "Gold helmet",
+            "id": 4567
+          }
+        ]
+      },
+      "target": {
+        "name": "Anvil",
+        "x": 2869,
+        "y": 10202,
+        "z": 0
+      },
+      "action": {
+        "use": "Gold bar"
+      },
+      "dialogue": [
+        "Golden helmet.",
+        "Yes."
+      ],
+      "expect": {
+        "varbit": {
+          "305": 0
+        }
+      }
+    },
+    {
+      "id": "khorvak",
+      "text": "Ride a mine cart to White Wolf Mountain (100 coins) and talk to Khorvak in the bar of the dwarven tunnel. Refuse to buy him a drink, or use a dwarven stout from the tables on him: either way he hands over his schematics.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "305": 0
+        },
+        "lacks": [
+          {
+            "item": "Schematics",
+            "id": 4577
+          }
+        ]
+      },
+      "target": {
+        "name": "Khorvak, a dwarven engineer",
+        "x": 2867,
+        "y": 9876,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "No, I've had enough of buying drinks for people!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Base schematics",
+            "id": 4574
+          },
+          {
+            "item": "Schematic",
+            "id": 4575
+          },
+          {
+            "item": "Schematics",
+            "id": 4576
+          },
+          {
+            "item": "Schematics",
+            "id": 4577
+          }
+        ]
+      }
+    },
+    {
+      "id": "assemble",
+      "text": "With all four schematics, choose Assemble on any of them. On the controls, tick one schematic's Select box at a time, Rotate it until it sits the right way up and move it until it lies over the base drawing. Next press: {attr:rock:puzzle-next}.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "305": 0
+        },
+        "has": [
+          {
+            "item": "Base schematics",
+            "id": 4574
+          },
+          {
+            "item": "Schematic",
+            "id": 4575
+          },
+          {
+            "item": "Schematics",
+            "id": 4576
+          },
+          {
+            "item": "Schematics",
+            "id": 4577
+          }
+        ]
+      },
+      "action": {
+        "option": "Assemble",
+        "item": "Base schematics"
+      },
+      "clicks": [
+        {
+          "interface": 114,
+          "component": 24
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 32
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 24
+        },
+        {
+          "interface": 114,
+          "component": 25
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 34
+        },
+        {
+          "interface": 114,
+          "component": 34
+        },
+        {
+          "interface": 114,
+          "component": 34
+        },
+        {
+          "interface": 114,
+          "component": 34
+        },
+        {
+          "interface": 114,
+          "component": 25
+        },
+        {
+          "interface": 114,
+          "component": 26
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 30
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 33
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        },
+        {
+          "interface": 114,
+          "component": 31
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "305": 1
+        }
+      }
+    },
+    {
+      "id": "fire",
+      "text": "Bank, then return to Dondakan wearing the gold helmet, with the assembled schematic, a pickaxe, combat gear and food. A melee fighter meets a magic avatar, a ranger a melee one and a mage a ranged one: bring the matching protection prayer.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "305": 1
+        },
+        "has": [
+          {
+            "item": "Gold helmet",
+            "id": 4567
+          }
+        ]
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You may fire when ready!"
+      ],
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "refire",
+      "text": "Wear the gold helmet and have Dondakan fire you into the rock.",
+      "when": {
+        "stage": 90,
+        "area": [
+          2812,
+          10112,
+          2879,
+          10175
+        ]
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ready as I'll ever be."
+      ],
+      "expect": {
+        "area": [
+          2304,
+          4928,
+          2431,
+          4991
+        ]
+      }
+    },
+    {
+      "id": "mine",
+      "text": "Inside the rock, mine gold ore and keep it in your pack: 15 makes the avatar level 75, 5 to 14 level 125, and with fewer it cannot be harmed. The helmet lasts 800 ticks; taking it off, or leaving, loses the gold.",
+      "when": {
+        "stage": 90,
+        "area": [
+          2304,
+          4928,
+          2431,
+          4991
+        ],
+        "lacks": [
+          {
+            "item": "Gold ore",
+            "id": 444,
+            "count": 15
+          }
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 2329,
+        "y": 4962,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      }
+    },
+    {
+      "id": "flames",
+      "text": "Jump through a wall of flame towards the centre of the rock (it burns a little, and so does standing between the walls), then Talk-to the inner wall of flame. Kill the avatar that comes.",
+      "when": {
+        "stage": 90,
+        "area": [
+          2304,
+          4928,
+          2431,
+          4991
+        ]
+      },
+      "target": {
+        "name": "Wall of flame",
+        "x": 2373,
+        "y": 4956,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Dondakan to finish the quest.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "name": "Dondakan the Dwarf",
+        "x": 2825,
+        "y": 10167,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "engineer",
+    "rolad",
+    "page-cart",
+    "page-scorpion",
+    "page-rock",
+    "pages",
+    "read",
+    "tell",
+    "gold-bar",
+    "cannonball",
+    "shoot",
+    "agree",
+    "base",
+    "engineer-schematic",
+    "helmet",
+    "khorvak",
+    "assemble",
+    "fire",
+    "refire",
+    "mine",
+    "flames",
+    "finish"
+  ],
+  "differences": "The book opens in the standard 11-line book rather than its own screen (interface 111). Firing the gold cannon ball swaps the bouncing cannonball for the gold one without a camera move. The avatar's ranged and magic attacks use stock projectiles. Engine stage 95 is the quest varbit's 100 and stage 100 its 110."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

@@ -1,0 +1,80 @@
+{{Academy note|The Warriors' Guild as this world's code runs it. Come for the defenders: off-hand items that add attack bonuses and Strength as well as defence, up to the [[Dragon defender]] (Defence 60) from the cyclopes and the [[Avernic defender]] (Attack and Defence 70) from the [[Cyclops warlord]]s in their pen. You earn tokens in the guild's rooms, then spend them on time in the cyclops room, where the cyclopes drop defenders.}}
+The '''Warriors' Guild''' in [[Burthorpe]] is a combat guild with training rooms that pay Warrior Guild tokens, and a top-floor cyclops room where tokens buy the chance at a defender.
+
+== Why play ==
+* '''Defenders.''' A shield-slot item with attack bonuses and Strength, which a normal shield does not have:
+
+{| class="wikitable"
+! Defender !! Stab / Slash / Crush attack !! Strength !! Stab / Slash / Crush defence !! Needs
+|-
+| Bronze defender || +3 / +2 / +1 || 0 || +3 / +2 / +1 || none
+|-
+| Iron defender || +5 / +4 / +3 || 0 || +5 / +4 / +3 || none
+|-
+| Steel defender || +7 / +6 / +5 || +1 || +7 / +6 / +5 || Attack and Defence 5
+|-
+| Black defender || +9 / +8 / +7 || +2 || +9 / +8 / +7 || Attack and Defence 10
+|-
+| Mithril defender || +10 / +9 / +8 || +3 || +10 / +9 / +8 || Attack and Defence 20
+|-
+| Adamant defender || +13 / +12 / +11 || +4 || +13 / +12 / +11 || Attack and Defence 30
+|-
+| Rune defender || +20 / +19 / +18 || +5 || +20 / +19 / +18 || Attack and Defence 40
+|-
+| [[Dragon defender]] || +25 / +24 / +23 || +6 || +25 / +24 / +23 || Defence 60
+|-
+| [[Avernic defender]] || +30 / +29 / +28 || +8 || +30 / +29 / +28 || Attack and Defence 70
+|}
+Bronze to dragon have −3 Magic and −2 Ranged attack and defence; the avernic has −5 and −4. None can be traded, and every defender is always kept on death, on top of the items you would keep anyway.
+* Small amounts of Attack, Strength and Defence XP from the token rooms.
+
+== Getting in ==
+Ghommal at the door (about 2880, 3546) lets you in if your Attack and Strength levels add up to 130 or more, or either one is 99. Otherwise: "You not pass. You too weedy."
+
+== Earning tokens ==
+Tokens earned in the rooms are kept on your account; claim them as items from any guild NPC with a Claim-Tokens option (Kamfreena on the top floor has one).
+
+{| class="wikitable"
+! Room !! What you do !! Tokens !! XP (before the world rate)
+|-
+| Animation room || Put a full helm, platebody and platelegs of one metal on the Animator and kill the armour that comes to life || Bronze 5, iron 10, steel 15, black 20, mithril 25, adamant 30, rune 40 per kill || combat XP from the fight
+|-
+| Dummy room || Hit each dummy that appears with the attack style it asks for (once per dummy) || 2 per correct hit || 15 Attack
+|-
+| Shot put || Throw the shot; longer throws pay more || 1 per tile thrown, +2 with the heavy shot || Strength equal to the tiles
+|-
+| Catapult (Gamfred) || Stand on the target wearing the defensive shield and pick the defence that matches the incoming attack || 1 per correct block; a wrong one hits you for 3 || 10 Defence
+|-
+| Barrel balancing || Carry a stack of barrels on your head || Paid repeatedly per barrel carried until they fall; more barrels and less run energy make them fall sooner || none
+|}
+
+The Animation room is the fastest if you own the armour: each rune armour kill pays 40 tokens, enough for four of the cyclops room's 100-tick charges.
+
+== The cyclops room ==
+* Talk to Kamfreena on the top floor. You need at least 100 tokens in your inventory to go in; 10 are taken as you enter.
+* While you are inside, 10 more tokens crumble every minute of real time, whatever the world's tick. With fewer than 10 left you are walked out.
+* Both cyclopes in the room (levels 56 and 76) can drop a defender. The drop is always '''the next defender above the best one you have''' (worn in the shield slot or in your inventory): bronze with none, then iron, steel and so on up to rune, then dragon. The cyclopes go no higher: with a dragon or avernic defender they keep dropping dragon.
+* So bring your current best defender with you, or the cyclopes will drop a lower one.
+
+{| class="wikitable"
+! Defender dropped !! Chance per kill here !! With the Attack cape worn
+|-
+| Bronze to rune || 1 in {{World|rare_one_in|50}} || 1 in {{World|rare_one_in|25}}
+|-
+| Dragon || 1 in {{World|rare_one_in|100}} || 1 in {{World|rare_one_in|50}}
+|}
+The chances are 1 in 50 and 1 in 100 in the real game's terms, raised by this world's rare drop dials. A worn [[Attack cape]] (or a Max cape, which has every cape's effects) halves the 1-in-N before the dials, for every defender including the avernic.
+
+== The warlords' pen ==
+The east end of the cyclops room is walled off into a pen, with a double door at about 2867, 3545 on the top floor. Inside stand three [[Cyclops warlord]]s (level 200, 250 hitpoints, not aggressive), the only source of the [[Avernic defender]].
+* '''Entry:''' only with a dragon defender (or an avernic) worn or in your inventory. Without one, Kamfreena stops you: "Only a warrior who has earned a dragon defender may face the warlords."
+* '''Tokens:''' the pen costs nothing extra to enter, but while you are in it 20 tokens crumble each minute instead of 10. When you can't pay, Kamfreena calls you out of the pen into the cyclops room, where the usual 10 a minute applies.
+* '''The drop:''' a warlord killed by a player showing a dragon (or avernic) defender drops the avernic 1 in {{World|avernic_one_in}} here, on top of its normal drop. The worn Attack cape doubles that chance before the world's drop dials.
+* How they fight and what else they drop: [[Cyclops warlord]].
+
+== What to bring ==
+* Your best defender, worn or carried (a dragon defender to get into the warlords' pen).
+* Food: the guild's food shop (Lidio) and potion shop (Lilly) sell food and Attack, Strength and Defence potions for coins, and Anton's armoury sells weapons.
+* Enough tokens for the time you plan to spend: 10 a minute in the cyclops room, 20 a minute in the pen.
+
+[[Category:Academy pages]] [[Category:Minigames]]

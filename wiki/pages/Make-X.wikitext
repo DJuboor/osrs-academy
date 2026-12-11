@@ -1,0 +1,39 @@
+{{Academy note|In this world, most production windows look like Old School RuneScape's. Furnaces, leather, spinning, glassblowing, fletching, gem cutting, pottery, cooking and the rest open one Make-X menu in the chat box, and anvils open OSRS's smithing window. Both grey out what you can't make yet and show what it needs when you hover over it. Experience, rates and requirements are those of the 2009 game; only the windows change.}}
+'''Make-X''' is the chat box menu that opens when you make something in bulk. You pick a quantity, then click the item you want. This world uses OSRS's version of the menu, and OSRS's anvil window for smithing.
+
+== The Make-X menu ==
+The menu asks "What would you like to make?" (or smelt, spin or cook), with up to ten items in a row below it.
+* '''Quantity buttons''': 1, 5, 10, the last custom amount you entered, X and All. A button only chooses the quantity. Clicking an item makes that many. X asks for an amount (5k and 2m work), which becomes the custom button and is chosen. All makes as many as your materials allow. The chosen quantity and the custom amount are kept on your account.
+* '''Keys''': 1-9 make the item in that place and Space makes the first, at the chosen quantity.
+* '''Greyed items''': an item you can't make yet (too low a level, or missing materials) has a darker card and a faded icon. Hover over it to see what it needs: a row for each material with how many you have and how many it takes, and the level, with what's short in red. Clicking it or pressing its key makes nothing and pins that list until your next click.
+* '''Toolbelt''': a material that the [[Toolbelt]] holds counts as carried. Thread on the belt is never short in a leather recipe, and it doesn't grey the item.
+
+Windows that open Make-X:
+{| class="wikitable"
+! Where !! What it lists
+|-
+| A furnace || The bars. Blurite appears once The Knight's Sword is done. All makes as many bars as your ores allow.
+|-
+| Leather and a needle || Gloves, boots, cowl, vambraces, body, chaps and coif. Hard leather body, and each colour of dragonhide's vambraces, chaps and body.
+|-
+| A spinning wheel || Ball of wool, bow string, magic string, crossbow string (from sinew if you carry it, otherwise from tree roots) and rope (from yak hair).
+|-
+| Glassblowing || The molten glass items.
+|-
+| A dairy churn || Cream, butter and cheese. Each product can be made from any dairy before it, and the menu uses the first one you carry.
+|-
+| Skill menus || Fletching (logs, stringing, arrows, bolts, darts, gem bolt tips, crossbow limbs), gem cutting, pottery, weaving, snakeskin, studded and yak-hide armour, herb tar, potion mixing and [[Overload]]s.
+|-
+| A range or fire || Cooking a stack of one food.
+|}
+A few simple menus, cooking among them, don't send their requirements, so they never grey an item. The skill still checks when you start.
+
+== The anvil ==
+Using a bar on an anvil opens OSRS's smithing window, titled "What would you like to make?". It has a grid of five rows of six, one kind per row: blades, then axes and hammers, then body armour, then helms and shields, then ammunition. Each cell shows the item, its name and how many bars it takes. The bar count is green when you have enough. Items you can't make are greyed and show what they need on hover, as on Make-X. The quantity buttons 1, 5, 10, custom, X and All run down the right and share Make-X's choice. All makes as many as your bars allow.
+
+Anvils also have a '''Smith''' option. It opens the window for the best bar you carry that your Smithing level allows. If you carry none, you get "Nothing interesting happens." You still need a hammer, carried or on the [[Toolbelt]].
+
+== Windows kept as in 2009 ==
+These keep the 2009 game's windows on purpose: jewellery at a furnace (gold and gems with a mould), silver at a furnace, the tanner, and the sawmill operator.
+
+[[Category:Academy pages]] [[Category:Guides]]

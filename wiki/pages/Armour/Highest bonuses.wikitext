@@ -1,0 +1,194 @@
+{{Academy note|Generated from this world's item data: for every slot, the ten items a player can get that give the most of one bonus, best first. Copies with identical bonuses (trimmed, gilded, poisoned, Barrows pieces at each charge) are listed once. Items the knowledge store finds no source for are left out; that removes Statius's and Vesta's armour and some items that are in game but handed out by code it can't read, such as the [[Warriors' Guild]] defenders. Zuriel's robes do appear: the store counts an item as obtainable when any content code names it, and no drop, shop or spawn gives them. Weapons are on [[Weapons/Highest bonuses]]; what each bonus does is on [[Equipment bonuses]].}}
+'''Melee defence''' below is the average of Stab, Slash and Crush defence. ''Members'' marks members-only items; for free-to-play only, see [[Free-to-play gear progression]].
+
+== Head ==
+=== Head: melee defence ===
+{{Highest bonuses|Head|melee defence}}
+
+=== Head: ranged defence ===
+{{Highest bonuses|Head|ranged defence}}
+
+=== Head: magic defence ===
+{{Highest bonuses|Head|magic defence}}
+
+=== Head: strength ===
+{{Highest bonuses|Head|strength}}
+
+=== Head: ranged attack ===
+{{Highest bonuses|Head|ranged attack}}
+
+=== Head: magic attack ===
+{{Highest bonuses|Head|magic attack}}
+
+=== Head: prayer ===
+{{Highest bonuses|Head|prayer}}
+
+== Cape ==
+=== Cape: melee defence ===
+{{Highest bonuses|Cape|melee defence}}
+
+=== Cape: ranged defence ===
+{{Highest bonuses|Cape|ranged defence}}
+
+=== Cape: magic defence ===
+{{Highest bonuses|Cape|magic defence}}
+
+=== Cape: strength ===
+{{Highest bonuses|Cape|strength}}
+
+=== Cape: ranged attack ===
+{{Highest bonuses|Cape|ranged attack}}
+
+=== Cape: magic attack ===
+{{Highest bonuses|Cape|magic attack}}
+
+=== Cape: prayer ===
+{{Highest bonuses|Cape|prayer}}
+
+== Neck ==
+=== Neck: melee attack ===
+{{Highest bonuses|Neck|melee attack}}
+
+=== Neck: melee defence ===
+{{Highest bonuses|Neck|melee defence}}
+
+=== Neck: strength ===
+{{Highest bonuses|Neck|strength}}
+
+=== Neck: ranged attack ===
+{{Highest bonuses|Neck|ranged attack}}
+
+=== Neck: magic attack ===
+{{Highest bonuses|Neck|magic attack}}
+
+=== Neck: prayer ===
+{{Highest bonuses|Neck|prayer}}
+
+== Body ==
+=== Body: melee defence ===
+{{Highest bonuses|Body|melee defence}}
+
+=== Body: ranged defence ===
+{{Highest bonuses|Body|ranged defence}}
+
+=== Body: magic defence ===
+{{Highest bonuses|Body|magic defence}}
+
+=== Body: strength ===
+{{Highest bonuses|Body|strength}}
+
+=== Body: ranged attack ===
+{{Highest bonuses|Body|ranged attack}}
+
+=== Body: magic attack ===
+{{Highest bonuses|Body|magic attack}}
+
+=== Body: prayer ===
+{{Highest bonuses|Body|prayer}}
+
+== Shield ==
+=== Shield: melee defence ===
+{{Highest bonuses|Shield|melee defence}}
+
+=== Shield: ranged defence ===
+{{Highest bonuses|Shield|ranged defence}}
+
+=== Shield: magic defence ===
+{{Highest bonuses|Shield|magic defence}}
+
+=== Shield: strength ===
+{{Highest bonuses|Shield|strength}}
+
+=== Shield: magic attack ===
+{{Highest bonuses|Shield|magic attack}}
+
+=== Shield: prayer ===
+{{Highest bonuses|Shield|prayer}}
+
+== Legs ==
+=== Legs: melee defence ===
+{{Highest bonuses|Legs|melee defence}}
+
+=== Legs: ranged defence ===
+{{Highest bonuses|Legs|ranged defence}}
+
+=== Legs: magic defence ===
+{{Highest bonuses|Legs|magic defence}}
+
+=== Legs: strength ===
+{{Highest bonuses|Legs|strength}}
+
+=== Legs: ranged attack ===
+{{Highest bonuses|Legs|ranged attack}}
+
+=== Legs: magic attack ===
+{{Highest bonuses|Legs|magic attack}}
+
+=== Legs: prayer ===
+{{Highest bonuses|Legs|prayer}}
+
+== Hands ==
+=== Hands: melee attack ===
+{{Highest bonuses|Hands|melee attack}}
+
+=== Hands: melee defence ===
+{{Highest bonuses|Hands|melee defence}}
+
+=== Hands: ranged defence ===
+{{Highest bonuses|Hands|ranged defence}}
+
+=== Hands: strength ===
+{{Highest bonuses|Hands|strength}}
+
+=== Hands: ranged attack ===
+{{Highest bonuses|Hands|ranged attack}}
+
+=== Hands: magic attack ===
+{{Highest bonuses|Hands|magic attack}}
+
+=== Hands: prayer ===
+{{Highest bonuses|Hands|prayer}}
+
+== Feet ==
+=== Feet: melee defence ===
+{{Highest bonuses|Feet|melee defence}}
+
+=== Feet: ranged defence ===
+{{Highest bonuses|Feet|ranged defence}}
+
+=== Feet: magic defence ===
+{{Highest bonuses|Feet|magic defence}}
+
+=== Feet: strength ===
+{{Highest bonuses|Feet|strength}}
+
+=== Feet: ranged attack ===
+{{Highest bonuses|Feet|ranged attack}}
+
+=== Feet: magic attack ===
+{{Highest bonuses|Feet|magic attack}}
+
+=== Feet: prayer ===
+{{Highest bonuses|Feet|prayer}}
+
+== Ring ==
+=== Ring: melee attack ===
+{{Highest bonuses|Ring|melee attack}}
+
+=== Ring: strength ===
+{{Highest bonuses|Ring|strength}}
+
+=== Ring: ranged attack ===
+{{Highest bonuses|Ring|ranged attack}}
+
+=== Ring: magic attack ===
+{{Highest bonuses|Ring|magic attack}}
+
+=== Ring: melee defence ===
+{{Highest bonuses|Ring|melee defence}}
+
+== Ammunition ==
+=== Ammunition: ranged strength ===
+{{Highest bonuses|Ammunition|ranged strength}}
+
+[[Category:Academy pages]] [[Category:Equipment]]

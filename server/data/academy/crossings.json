@@ -1,0 +1,14554 @@
+[
+ {
+  "name": "Cave entrance",
+  "kind": "other",
+  "from": [
+   2438,
+   3315,
+   0
+  ],
+  "to": [
+   2495,
+   9715,
+   0
+  ],
+  "click": {
+   "id": 36000,
+   "x": 2433,
+   "y": 3313,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 10
+   }
+  ]
+ },
+ {
+  "name": "Underground pass exit",
+  "kind": "other",
+  "from": [
+   2495,
+   9715,
+   0
+  ],
+  "to": [
+   2438,
+   3315,
+   0
+  ],
+  "click": {
+   "id": 3214,
+   "x": 2497,
+   "y": 9714,
+   "z": 0,
+   "option": "Leave"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Underground Pass grid of stones",
+  "kind": "other",
+  "from": [
+   2476,
+   9678,
+   0
+  ],
+  "to": [
+   2467,
+   9678,
+   0
+  ],
+  "both": true,
+  "ticks": 60,
+  "manual": "crossing the grid of stones yourself: the inner stones (x 2468-2475) trap and drop you back on 2478,9678, and your own safe path is the same every time. Stand on the east column (x 2476), walk_to ONE tile west at a time, and from the last safe tile try north or south when a tile traps; the west column (x 2467) leads to the lever at 2466,9672. The Underground Pass guide's \"grid\" step has the method."
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2454,
+   9647,
+   0
+  ],
+  "to": [
+   2456,
+   9647,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2455,
+   "y": 9647,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2447,
+   9650,
+   0
+  ],
+  "to": [
+   2449,
+   9650,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2448,
+   "y": 9650,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2455,
+   9633,
+   0
+  ],
+  "to": [
+   2457,
+   9633,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2456,
+   "y": 9633,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2466,
+   9646,
+   0
+  ],
+  "to": [
+   2468,
+   9646,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2467,
+   "y": 9646,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2478,
+   9629,
+   0
+  ],
+  "to": [
+   2480,
+   9629,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2479,
+   "y": 9629,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2458,
+   9711,
+   0
+  ],
+  "to": [
+   2458,
+   9713,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2458,
+   "y": 9712,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2460,
+   9719,
+   0
+  ],
+  "to": [
+   2460,
+   9721,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2460,
+   "y": 9720,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2470,
+   9706,
+   0
+  ],
+  "to": [
+   2472,
+   9706,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2471,
+   "y": 9706,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2466,
+   9723,
+   0
+  ],
+  "to": [
+   2468,
+   9723,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2467,
+   "y": 9723,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2477,
+   9721,
+   0
+  ],
+  "to": [
+   2479,
+   9721,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2478,
+   "y": 9721,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2477,
+   9724,
+   0
+  ],
+  "to": [
+   2479,
+   9724,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2478,
+   "y": 9724,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2481,
+   9679,
+   0
+  ],
+  "to": [
+   2483,
+   9679,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2482,
+   "y": 9679,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2480,
+   9712,
+   0
+  ],
+  "to": [
+   2480,
+   9714,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2480,
+   "y": 9713,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2485,
+   9720,
+   0
+  ],
+  "to": [
+   2485,
+   9722,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2485,
+   "y": 9721,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockslide",
+  "kind": "shortcut",
+  "from": [
+   2491,
+   9690,
+   0
+  ],
+  "to": [
+   2491,
+   9692,
+   0
+  ],
+  "click": {
+   "id": 3309,
+   "x": 2491,
+   "y": 9691,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Rockpile",
+  "kind": "shortcut",
+  "from": [
+   2422,
+   9661,
+   0
+  ],
+  "to": [
+   2425,
+   9661,
+   0
+  ],
+  "click": {
+   "id": 3307,
+   "x": 2423,
+   "y": 9661,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 8
+ },
+ {
+  "name": "Guide rope (lit arrow)",
+  "kind": "other",
+  "from": [
+   2447,
+   9722,
+   0
+  ],
+  "to": [
+   2441,
+   9716,
+   0
+  ],
+  "click": {
+   "id": 3340,
+   "x": 2443,
+   "y": 9718,
+   "z": 0,
+   "option": "Fire-at"
+  },
+  "both": false,
+  "ticks": 20,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 30
+   },
+   {
+    "item": [
+     942,
+     2533,
+     2535,
+     2537,
+     2539,
+     2541
+    ],
+    "label": "a lit fire arrow and a bow"
+   }
+  ]
+ },
+ {
+  "name": "Bridge lever",
+  "kind": "other",
+  "from": [
+   2435,
+   9716,
+   0
+  ],
+  "to": [
+   2447,
+   9716,
+   0
+  ],
+  "click": {
+   "id": 3241,
+   "x": 2436,
+   "y": 9716,
+   "z": 0,
+   "option": "Pull"
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 40
+   }
+  ]
+ },
+ {
+  "name": "Rope swing",
+  "kind": "shortcut",
+  "from": [
+   2460,
+   9692,
+   0
+  ],
+  "to": [
+   2465,
+   9692,
+   0
+  ],
+  "click": {
+   "id": 36746,
+   "x": 2461,
+   "y": 9692,
+   "z": 0,
+   "option": "Swing-on"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Portcullis lever",
+  "kind": "other",
+  "from": [
+   2466,
+   9673,
+   0
+  ],
+  "to": [
+   2463,
+   9677,
+   0
+  ],
+  "click": {
+   "id": 3337,
+   "x": 2466,
+   "y": 9672,
+   "z": 0,
+   "option": "Pull"
+  },
+  "both": false,
+  "ticks": 10
+ },
+ {
+  "name": "Obstacle pipe (one way)",
+  "kind": "shortcut",
+  "from": [
+   2451,
+   9688,
+   0
+  ],
+  "to": [
+   2451,
+   9694,
+   0
+  ],
+  "click": {
+   "id": 3235,
+   "x": 2451,
+   "y": 9689,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 10
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2392,
+   9676,
+   0
+  ],
+  "to": [
+   2394,
+   9676,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2393,
+   "y": 9676,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2395,
+   9677,
+   0
+  ],
+  "to": [
+   2397,
+   9677,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2396,
+   "y": 9677,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2400,
+   9675,
+   0
+  ],
+  "to": [
+   2402,
+   9675,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2401,
+   "y": 9675,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2403,
+   9675,
+   0
+  ],
+  "to": [
+   2405,
+   9675,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2404,
+   "y": 9675,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2405,
+   9719,
+   0
+  ],
+  "to": [
+   2407,
+   9719,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2406,
+   "y": 9719,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2405,
+   9725,
+   0
+  ],
+  "to": [
+   2407,
+   9725,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2406,
+   "y": 9725,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2407,
+   9674,
+   0
+  ],
+  "to": [
+   2409,
+   9674,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2408,
+   "y": 9674,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2418,
+   9680,
+   0
+  ],
+  "to": [
+   2418,
+   9682,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2418,
+   "y": 9681,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2418,
+   9684,
+   0
+  ],
+  "to": [
+   2418,
+   9686,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2418,
+   "y": 9685,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Flat rock (trap)",
+  "kind": "shortcut",
+  "from": [
+   2416,
+   9688,
+   0
+  ],
+  "to": [
+   2416,
+   9690,
+   0
+  ],
+  "click": {
+   "id": 3230,
+   "x": 2416,
+   "y": 9689,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 40
+   }
+  ]
+ },
+ {
+  "name": "Well of Iban",
+  "kind": "other",
+  "from": [
+   2415,
+   9674,
+   0
+  ],
+  "to": [
+   2419,
+   9657,
+   0
+  ],
+  "click": {
+   "id": 32024,
+   "x": 2416,
+   "y": 9674,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 60
+   }
+  ]
+ },
+ {
+  "name": "Cell door",
+  "kind": "shortcut",
+  "from": [
+   2394,
+   9656,
+   0
+  ],
+  "to": [
+   2393,
+   9652,
+   0
+  ],
+  "click": {
+   "id": 3266,
+   "x": 2393,
+   "y": 9656,
+   "z": 0,
+   "option": "Pick-lock"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Cave (dug tunnel)",
+  "kind": "other",
+  "from": [
+   2393,
+   9652,
+   0
+  ],
+  "to": [
+   2371,
+   9646,
+   0
+  ],
+  "click": {
+   "id": 3217,
+   "x": 2392,
+   "y": 9647,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "item": [
+     952
+    ],
+    "label": "a spade"
+   }
+  ]
+ },
+ {
+  "name": "Ledge",
+  "kind": "shortcut",
+  "from": [
+   2373,
+   9644,
+   0
+  ],
+  "to": [
+   2373,
+   9638,
+   0
+  ],
+  "click": {
+   "id": 3238,
+   "x": 2374,
+   "y": 9642,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 20,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2379,
+   9634,
+   0
+  ],
+  "to": [
+   2381,
+   9634,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2380,
+   "y": 9634,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2386,
+   9631,
+   0
+  ],
+  "to": [
+   2388,
+   9631,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2387,
+   "y": 9631,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2391,
+   9627,
+   0
+  ],
+  "to": [
+   2393,
+   9627,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2392,
+   "y": 9627,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2395,
+   9636,
+   0
+  ],
+  "to": [
+   2397,
+   9636,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2396,
+   "y": 9636,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2398,
+   9632,
+   0
+  ],
+  "to": [
+   2400,
+   9632,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2399,
+   "y": 9632,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2405,
+   9632,
+   0
+  ],
+  "to": [
+   2407,
+   9632,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2406,
+   "y": 9632,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Stone bridge",
+  "kind": "shortcut",
+  "from": [
+   2405,
+   9637,
+   0
+  ],
+  "to": [
+   2407,
+   9637,
+   0
+  ],
+  "click": {
+   "id": 3276,
+   "x": 2406,
+   "y": 9637,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Cage door (thief)",
+  "kind": "shortcut",
+  "from": [
+   2379,
+   9619,
+   0
+  ],
+  "to": [
+   2381,
+   9619,
+   0
+  ],
+  "click": {
+   "id": 3268,
+   "x": 2380,
+   "y": 9619,
+   "z": 0,
+   "option": "Pick-lock"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Cage door (thief)",
+  "kind": "shortcut",
+  "from": [
+   2403,
+   9620,
+   0
+  ],
+  "to": [
+   2405,
+   9620,
+   0
+  ],
+  "click": {
+   "id": 3268,
+   "x": 2404,
+   "y": 9620,
+   "z": 0,
+   "option": "Pick-lock"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Obstacle pipe",
+  "kind": "shortcut",
+  "from": [
+   2387,
+   9605,
+   0
+  ],
+  "to": [
+   2395,
+   9605,
+   0
+  ],
+  "click": {
+   "id": 3237,
+   "x": 2388,
+   "y": 9605,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": true,
+  "ticks": 12
+ },
+ {
+  "name": "Obstacle pipe",
+  "kind": "shortcut",
+  "from": [
+   2412,
+   9605,
+   0
+  ],
+  "to": [
+   2419,
+   9605,
+   0
+  ],
+  "click": {
+   "id": 3237,
+   "x": 2413,
+   "y": 9605,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": true,
+  "ticks": 12
+ },
+ {
+  "name": "Tunnel",
+  "kind": "other",
+  "from": [
+   2375,
+   9610,
+   0
+  ],
+  "to": [
+   2375,
+   9617,
+   0
+  ],
+  "click": {
+   "id": 3219,
+   "x": 2375,
+   "y": 9611,
+   "z": 0,
+   "option": "Pass-through"
+  },
+  "both": true,
+  "ticks": 12
+ },
+ {
+  "name": "Tunnel",
+  "kind": "other",
+  "from": [
+   2400,
+   9610,
+   0
+  ],
+  "to": [
+   2400,
+   9619,
+   0
+  ],
+  "click": {
+   "id": 3219,
+   "x": 2400,
+   "y": 9611,
+   "z": 0,
+   "option": "Pass-through"
+  },
+  "both": true,
+  "ticks": 12
+ },
+ {
+  "name": "Tunnel",
+  "kind": "other",
+  "from": [
+   2372,
+   9659,
+   0
+  ],
+  "to": [
+   2371,
+   9667,
+   0
+  ],
+  "click": {
+   "id": 3219,
+   "x": 2371,
+   "y": 9665,
+   "z": 0,
+   "option": "Pass-through"
+  },
+  "both": true,
+  "ticks": 12
+ },
+ {
+  "name": "Great doors",
+  "kind": "other",
+  "from": [
+   2369,
+   9718,
+   0
+  ],
+  "to": [
+   2172,
+   4725,
+   1
+  ],
+  "click": {
+   "id": 3220,
+   "x": 2368,
+   "y": 9717,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 70
+   }
+  ]
+ },
+ {
+  "name": "Lair doors",
+  "kind": "other",
+  "from": [
+   2173,
+   4725,
+   1
+  ],
+  "to": [
+   2369,
+   9718,
+   0
+  ],
+  "click": {
+   "id": 34288,
+   "x": 2174,
+   "y": 4726,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Cave stairs (south)",
+  "kind": "other",
+  "from": [
+   2150,
+   4546,
+   1
+  ],
+  "to": [
+   2336,
+   9796,
+   0
+  ],
+  "click": {
+   "id": 3222,
+   "x": 2150,
+   "y": 4545,
+   "z": 1,
+   "option": "Descend"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cave stairs (south)",
+  "kind": "other",
+  "from": [
+   2336,
+   9795,
+   0
+  ],
+  "to": [
+   2150,
+   4546,
+   1
+  ],
+  "click": {
+   "id": 3223,
+   "x": 2336,
+   "y": 9793,
+   "z": 0,
+   "option": "Ascend"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cave stairs (north-west)",
+  "kind": "other",
+  "from": [
+   2114,
+   4729,
+   1
+  ],
+  "to": [
+   2308,
+   9915,
+   0
+  ],
+  "click": {
+   "id": 3222,
+   "x": 2112,
+   "y": 4729,
+   "z": 1,
+   "option": "Descend"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cave stairs (north-west)",
+  "kind": "other",
+  "from": [
+   2308,
+   9915,
+   0
+  ],
+  "to": [
+   2114,
+   4729,
+   1
+  ],
+  "click": {
+   "id": 3223,
+   "x": 2304,
+   "y": 9915,
+   "z": 0,
+   "option": "Ascend"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2127,
+   4591,
+   1
+  ],
+  "to": [
+   2127,
+   4595,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2127,
+   "y": 4592,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2142,
+   4561,
+   1
+  ],
+  "to": [
+   2142,
+   4565,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2142,
+   "y": 4562,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2135,
+   4584,
+   1
+  ],
+  "to": [
+   2139,
+   4584,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2136,
+   "y": 4584,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2126,
+   4610,
+   1
+  ],
+  "to": [
+   2130,
+   4610,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2127,
+   "y": 4610,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2147,
+   4614,
+   1
+  ],
+  "to": [
+   2151,
+   4614,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2148,
+   "y": 4614,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2161,
+   4636,
+   1
+  ],
+  "to": [
+   2161,
+   4640,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2161,
+   "y": 4637,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2162,
+   4662,
+   1
+  ],
+  "to": [
+   2162,
+   4666,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2162,
+   "y": 4663,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2145,
+   4716,
+   1
+  ],
+  "to": [
+   2145,
+   4720,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2145,
+   "y": 4717,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2154,
+   4689,
+   1
+  ],
+  "to": [
+   2154,
+   4693,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2154,
+   "y": 4690,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2155,
+   4717,
+   1
+  ],
+  "to": [
+   2155,
+   4721,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2155,
+   "y": 4718,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2157,
+   4724,
+   1
+  ],
+  "to": [
+   2161,
+   4724,
+   1
+  ],
+  "click": {
+   "id": 3254,
+   "x": 2158,
+   "y": 4724,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2125,
+   4566,
+   1
+  ],
+  "to": [
+   2129,
+   4566,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2126,
+   "y": 4566,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2123,
+   4581,
+   1
+  ],
+  "to": [
+   2123,
+   4585,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2123,
+   "y": 4582,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2142,
+   4604,
+   1
+  ],
+  "to": [
+   2146,
+   4604,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2143,
+   "y": 4604,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2146,
+   4583,
+   1
+  ],
+  "to": [
+   2150,
+   4583,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2147,
+   "y": 4583,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2155,
+   4582,
+   1
+  ],
+  "to": [
+   2159,
+   4582,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2156,
+   "y": 4582,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2161,
+   4598,
+   1
+  ],
+  "to": [
+   2161,
+   4602,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2161,
+   "y": 4599,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2123,
+   4615,
+   1
+  ],
+  "to": [
+   2123,
+   4619,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2123,
+   "y": 4616,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2160,
+   4624,
+   1
+  ],
+  "to": [
+   2160,
+   4628,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2160,
+   "y": 4625,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2161,
+   4653,
+   1
+  ],
+  "to": [
+   2161,
+   4657,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2161,
+   "y": 4654,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2120,
+   4686,
+   1
+  ],
+  "to": [
+   2124,
+   4686,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2121,
+   "y": 4686,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2155,
+   4703,
+   1
+  ],
+  "to": [
+   2155,
+   4707,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2155,
+   "y": 4704,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Walkway bridge",
+  "kind": "shortcut",
+  "from": [
+   2163,
+   4686,
+   1
+  ],
+  "to": [
+   2167,
+   4686,
+   1
+  ],
+  "click": {
+   "id": 3255,
+   "x": 2164,
+   "y": 4686,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 1
+   }
+  ]
+ },
+ {
+  "name": "Temple doors",
+  "kind": "other",
+  "from": [
+   2145,
+   4647,
+   1
+  ],
+  "to": [
+   2142,
+   4647,
+   1
+  ],
+  "click": {
+   "id": 3334,
+   "x": 2143,
+   "y": 4647,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Underground Pass",
+    "stage": 95
+   },
+   {
+    "item": [
+     1033
+    ],
+    "label": "Zamorak robe (top)"
+   },
+   {
+    "item": [
+     1035
+    ],
+    "label": "Zamorak robe (bottom)"
+   }
+  ]
+ },
+ {
+  "name": "Shilo Village gates",
+  "kind": "other",
+  "from": [
+   2876,
+   2952,
+   0
+  ],
+  "to": [
+   2874,
+   2952,
+   0
+  ],
+  "click": {
+   "id": 2259,
+   "x": 2875,
+   "y": 2952,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 100
+   }
+  ]
+ },
+ {
+  "name": "Cairn Isle rockslide",
+  "kind": "shortcut",
+  "from": [
+   2795,
+   2979,
+   0
+  ],
+  "to": [
+   2791,
+   2979,
+   0
+  ],
+  "click": {
+   "id": 2231,
+   "x": 2794,
+   "y": 2979,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 32
+   }
+  ]
+ },
+ {
+  "name": "Cairn Isle rockslide",
+  "kind": "shortcut",
+  "from": [
+   2791,
+   2979,
+   0
+  ],
+  "to": [
+   2795,
+   2979,
+   0
+  ],
+  "click": {
+   "id": 2231,
+   "x": 2792,
+   "y": 2979,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 32
+   }
+  ]
+ },
+ {
+  "name": "Ah Za Rhoon fissure (dig the mound with a spade first; the rope stays tied)",
+  "kind": "other",
+  "from": [
+   2921,
+   2998,
+   0
+  ],
+  "to": [
+   2898,
+   9401,
+   0
+  ],
+  "click": {
+   "id": 2219,
+   "x": 2921,
+   "y": 2999,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 6
+   },
+   {
+    "skill": "Agility",
+    "level": 32
+   },
+   {
+    "item": [
+     952
+    ],
+    "label": "Spade"
+   }
+  ],
+  "answer": "Yes, I'll give it a go!"
+ },
+ {
+  "name": "Ah Za Rhoon cave in",
+  "kind": "other",
+  "from": [
+   2888,
+   9373,
+   0
+  ],
+  "to": [
+   2888,
+   9282,
+   0
+  ],
+  "click": {
+   "id": 2220,
+   "x": 2886,
+   "y": 9371,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 6,
+  "answer": "Yes, I'll wriggle through."
+ },
+ {
+  "name": "Ah Za Rhoon waterfall rocks (exit)",
+  "kind": "other",
+  "from": [
+   2939,
+   9349,
+   0
+  ],
+  "to": [
+   2931,
+   2953,
+   0
+  ],
+  "click": {
+   "id": 2225,
+   "x": 2940,
+   "y": 9349,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 8,
+  "answer": "Yes, I'll follow the path."
+ },
+ {
+  "name": "Ah Za Rhoon smashed table (raft out)",
+  "kind": "other",
+  "from": [
+   2895,
+   9377,
+   0
+  ],
+  "to": [
+   2931,
+   2953,
+   0
+  ],
+  "click": {
+   "id": 2226,
+   "x": 2896,
+   "y": 9377,
+   "z": 0,
+   "option": "Craft"
+  },
+  "both": false,
+  "ticks": 30,
+  "answer": "A crude raft"
+ },
+ {
+  "name": "Bervirius's tomb (needs Zadimus buried: his bone shard in hand)",
+  "kind": "other",
+  "from": [
+   2762,
+   2989,
+   0
+  ],
+  "to": [
+   2760,
+   9388,
+   0
+  ],
+  "click": {
+   "id": 2234,
+   "x": 2762,
+   "y": 2990,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 8
+   },
+   {
+    "item": [
+     604,
+     605
+    ],
+    "label": "Bone shard or bone key"
+   }
+  ],
+  "answer": "Yes please, I can think of nothing nicer!"
+ },
+ {
+  "name": "Bervirius's tomb climbing rocks (exit)",
+  "kind": "other",
+  "from": [
+   2764,
+   9376,
+   0
+  ],
+  "to": [
+   2765,
+   2976,
+   0
+  ],
+  "click": {
+   "id": 2236,
+   "x": 2765,
+   "y": 9376,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Rashiliyia's tomb door (search the foliage, then the bone key on the door)",
+  "kind": "other",
+  "from": [
+   2917,
+   3092,
+   0
+  ],
+  "to": [
+   2929,
+   9525,
+   0
+  ],
+  "click": {
+   "id": 37442,
+   "x": 2917,
+   "y": 3091,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 9
+   },
+   {
+    "varbit": 4882,
+    "op": "=",
+    "value": 2
+   },
+   {
+    "item": [
+     616
+    ],
+    "label": "Beads of the dead (worn)"
+   }
+  ]
+ },
+ {
+  "name": "Rashiliyia's tomb exit (use the bone key on it)",
+  "kind": "other",
+  "from": [
+   2929,
+   9525,
+   0
+  ],
+  "to": [
+   2917,
+   3092,
+   0
+  ],
+  "click": {
+   "id": 2243,
+   "x": 2928,
+   "y": 9526,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "item": [
+     605
+    ],
+    "label": "Bone key"
+   }
+  ]
+ },
+ {
+  "name": "Rashiliyia's tomb ancient gate",
+  "kind": "other",
+  "from": [
+   2929,
+   9517,
+   0
+  ],
+  "to": [
+   2929,
+   9515,
+   0
+  ],
+  "click": {
+   "id": 2255,
+   "x": 2928,
+   "y": 9516,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 10
+   },
+   {
+    "item": [
+     616
+    ],
+    "label": "Beads of the dead (worn)"
+   }
+  ]
+ },
+ {
+  "name": "Rashiliyia's tomb rock slope",
+  "kind": "shortcut",
+  "from": [
+   2928,
+   9515,
+   0
+  ],
+  "to": [
+   2928,
+   9511,
+   0
+  ],
+  "click": {
+   "id": 2257,
+   "x": 2928,
+   "y": 9515,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10
+ },
+ {
+  "name": "Rashiliyia's tomb bone doors (three bones placed)",
+  "kind": "other",
+  "from": [
+   2892,
+   9479,
+   0
+  ],
+  "to": [
+   2892,
+   9481,
+   0
+  ],
+  "click": {
+   "id": 2246,
+   "x": 2892,
+   "y": 9480,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 12
+   }
+  ]
+ },
+ {
+  "name": "Shilo Village cart to Brimhaven",
+  "kind": "other",
+  "from": [
+   2834,
+   2954,
+   0
+  ],
+  "to": [
+   2780,
+   3212,
+   0
+  ],
+  "click": {
+   "id": 511,
+   "x": 2834,
+   "y": 2956,
+   "z": 0,
+   "option": "Pay-fare",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 20,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 100
+   },
+   {
+    "item": [
+     995
+    ],
+    "label": "10 coins"
+   }
+  ]
+ },
+ {
+  "name": "Brimhaven cart to Shilo Village",
+  "kind": "other",
+  "from": [
+   2780,
+   3212,
+   0
+  ],
+  "to": [
+   2834,
+   2951,
+   0
+  ],
+  "click": {
+   "id": 510,
+   "x": 2780,
+   "y": 3211,
+   "z": 0,
+   "option": "Pay-fare",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 20,
+  "reqs": [
+   {
+    "quest": "Shilo Village",
+    "stage": 100
+   },
+   {
+    "item": [
+     995
+    ],
+    "label": "10 coins"
+   }
+  ]
+ },
+ {
+  "name": "Ah Za Rhoon cave in (back)",
+  "kind": "other",
+  "from": [
+   2888,
+   9282,
+   0
+  ],
+  "to": [
+   2888,
+   9373,
+   0
+  ],
+  "click": {
+   "id": 2220,
+   "x": 2885,
+   "y": 9281,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 6,
+  "answer": "Yes, I'll wriggle through."
+ },
+ {
+  "name": "Temple doors to the Well of Voyage",
+  "kind": "other",
+  "from": [
+   2145,
+   4647,
+   1
+  ],
+  "to": [
+   2014,
+   4712,
+   1
+  ],
+  "click": {
+   "id": 3334,
+   "x": 2143,
+   "y": 4647,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 10
+   }
+  ]
+ },
+ {
+  "name": "Well of Voyage room doors",
+  "kind": "other",
+  "from": [
+   2014,
+   4712,
+   1
+  ],
+  "to": [
+   2145,
+   4647,
+   1
+  ],
+  "click": {
+   "id": 3333,
+   "x": 2015,
+   "y": 4712,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Well of Voyage",
+  "kind": "other",
+  "from": [
+   2010,
+   4711,
+   1
+  ],
+  "to": [
+   2340,
+   9622,
+   0
+  ],
+  "click": {
+   "id": 4004,
+   "x": 2008,
+   "y": 4711,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 10
+   }
+  ]
+ },
+ {
+  "name": "Well up to the Well of Voyage",
+  "kind": "other",
+  "from": [
+   2340,
+   9622,
+   0
+  ],
+  "to": [
+   2010,
+   4711,
+   1
+  ],
+  "click": {
+   "id": 4005,
+   "x": 2341,
+   "y": 9622,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cave exit to Isafdar",
+  "kind": "other",
+  "from": [
+   2314,
+   9624,
+   0
+  ],
+  "to": [
+   2312,
+   3217,
+   0
+  ],
+  "click": {
+   "id": 4007,
+   "x": 2312,
+   "y": 9623,
+   "z": 0,
+   "option": "Exit"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cave entrance from Isafdar",
+  "kind": "other",
+  "from": [
+   2312,
+   3217,
+   0
+  ],
+  "to": [
+   2314,
+   9624,
+   0
+  ],
+  "click": {
+   "id": 4006,
+   "x": 2313,
+   "y": 3215,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2164,
+   3190,
+   0
+  ],
+  "to": [
+   2167,
+   3189,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2165,
+   "y": 3189,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2173,
+   3155,
+   0
+  ],
+  "to": [
+   2173,
+   3158,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2173,
+   "y": 3156,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2188,
+   3165,
+   0
+  ],
+  "to": [
+   2188,
+   3168,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2187,
+   "y": 3166,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2188,
+   3168,
+   0
+  ],
+  "to": [
+   2188,
+   3171,
+   0
+  ],
+  "click": {
+   "id": 3998,
+   "x": 2187,
+   "y": 3169,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2188,
+   3162,
+   0
+  ],
+  "to": [
+   2188,
+   3165,
+   0
+  ],
+  "click": {
+   "id": 3999,
+   "x": 2187,
+   "y": 3163,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2217,
+   3163,
+   0
+  ],
+  "to": [
+   2217,
+   3166,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2216,
+   "y": 3164,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2217,
+   3160,
+   0
+  ],
+  "to": [
+   2217,
+   3163,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2216,
+   "y": 3161,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2217,
+   3166,
+   0
+  ],
+  "to": [
+   2217,
+   3169,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2216,
+   "y": 3167,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2226,
+   3219,
+   0
+  ],
+  "to": [
+   2229,
+   3219,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2227,
+   "y": 3218,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2229,
+   3219,
+   0
+  ],
+  "to": [
+   2232,
+   3219,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2230,
+   "y": 3218,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2230,
+   3249,
+   0
+  ],
+  "to": [
+   2233,
+   3249,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2231,
+   "y": 3248,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2231,
+   3149,
+   0
+  ],
+  "to": [
+   2234,
+   3149,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2232,
+   "y": 3148,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2232,
+   3219,
+   0
+  ],
+  "to": [
+   2235,
+   3219,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2233,
+   "y": 3218,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2233,
+   3249,
+   0
+  ],
+  "to": [
+   2236,
+   3249,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2234,
+   "y": 3248,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2234,
+   3149,
+   0
+  ],
+  "to": [
+   2237,
+   3149,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2235,
+   "y": 3148,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2235,
+   3219,
+   0
+  ],
+  "to": [
+   2238,
+   3219,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2236,
+   "y": 3218,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2236,
+   3249,
+   0
+  ],
+  "to": [
+   2239,
+   3249,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2237,
+   "y": 3248,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2237,
+   3149,
+   0
+  ],
+  "to": [
+   2240,
+   3149,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2238,
+   "y": 3148,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2265,
+   3192,
+   0
+  ],
+  "to": [
+   2268,
+   3192,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2266,
+   "y": 3191,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2268,
+   3192,
+   0
+  ],
+  "to": [
+   2271,
+   3192,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2269,
+   "y": 3191,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2271,
+   3192,
+   0
+  ],
+  "to": [
+   2274,
+   3192,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2272,
+   "y": 3191,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2279,
+   3225,
+   0
+  ],
+  "to": [
+   2279,
+   3228,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2278,
+   "y": 3226,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2279,
+   3222,
+   0
+  ],
+  "to": [
+   2279,
+   3225,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2278,
+   "y": 3223,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2279,
+   3228,
+   0
+  ],
+  "to": [
+   2279,
+   3231,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2278,
+   "y": 3229,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2303,
+   3213,
+   0
+  ],
+  "to": [
+   2303,
+   3216,
+   0
+  ],
+  "click": {
+   "id": 3937,
+   "x": 2302,
+   "y": 3214,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2303,
+   3216,
+   0
+  ],
+  "to": [
+   2303,
+   3219,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2302,
+   "y": 3217,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2303,
+   3222,
+   0
+  ],
+  "to": [
+   2303,
+   3225,
+   0
+  ],
+  "click": {
+   "id": 3938,
+   "x": 2302,
+   "y": 3223,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Dense forest",
+  "kind": "shortcut",
+  "from": [
+   2303,
+   3219,
+   0
+  ],
+  "to": [
+   2303,
+   3222,
+   0
+  ],
+  "click": {
+   "id": 3939,
+   "x": 2302,
+   "y": 3220,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 45
+   },
+   {
+    "skill": "Agility",
+    "level": 56
+   }
+  ]
+ },
+ {
+  "name": "Tripwire",
+  "kind": "shortcut",
+  "from": [
+   2215,
+   3153,
+   0
+  ],
+  "to": [
+   2215,
+   3156,
+   0
+  ],
+  "click": {
+   "id": 3921,
+   "x": 2215,
+   "y": 3154,
+   "z": 0,
+   "option": "Step-over"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Tripwire",
+  "kind": "shortcut",
+  "from": [
+   2220,
+   3152,
+   0
+  ],
+  "to": [
+   2220,
+   3155,
+   0
+  ],
+  "click": {
+   "id": 3921,
+   "x": 2220,
+   "y": 3153,
+   "z": 0,
+   "option": "Step-over"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Tripwire",
+  "kind": "shortcut",
+  "from": [
+   2250,
+   3168,
+   0
+  ],
+  "to": [
+   2253,
+   3168,
+   0
+  ],
+  "click": {
+   "id": 3921,
+   "x": 2251,
+   "y": 3168,
+   "z": 0,
+   "option": "Step-over"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Tripwire",
+  "kind": "shortcut",
+  "from": [
+   2284,
+   3188,
+   0
+  ],
+  "to": [
+   2287,
+   3188,
+   0
+  ],
+  "click": {
+   "id": 3921,
+   "x": 2285,
+   "y": 3188,
+   "z": 0,
+   "option": "Step-over"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Tripwire",
+  "kind": "shortcut",
+  "from": [
+   2294,
+   3242,
+   0
+  ],
+  "to": [
+   2294,
+   3245,
+   0
+  ],
+  "click": {
+   "id": 3921,
+   "x": 2294,
+   "y": 3243,
+   "z": 0,
+   "option": "Step-over"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2181,
+   3208,
+   0
+  ],
+  "to": [
+   2181,
+   3211,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2181,
+   "y": 3209,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2199,
+   3169,
+   0
+  ],
+  "to": [
+   2202,
+   3169,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2200,
+   "y": 3169,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2234,
+   3181,
+   0
+  ],
+  "to": [
+   2237,
+   3181,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2235,
+   "y": 3181,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2256,
+   3227,
+   0
+  ],
+  "to": [
+   2259,
+   3227,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2257,
+   "y": 3227,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2274,
+   3163,
+   0
+  ],
+  "to": [
+   2277,
+   3163,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2275,
+   "y": 3163,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Stick trap",
+  "kind": "shortcut",
+  "from": [
+   2295,
+   3213,
+   0
+  ],
+  "to": [
+   2295,
+   3216,
+   0
+  ],
+  "click": {
+   "id": 3922,
+   "x": 2295,
+   "y": 3214,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2209,
+   3201,
+   0
+  ],
+  "to": [
+   2209,
+   3205,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2209,
+   "y": 3202,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2209,
+   3205,
+   0
+  ],
+  "to": [
+   2209,
+   3201,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2209,
+   "y": 3204,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2267,
+   3201,
+   0
+  ],
+  "to": [
+   2267,
+   3205,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2267,
+   "y": 3202,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2267,
+   3205,
+   0
+  ],
+  "to": [
+   2267,
+   3201,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2267,
+   "y": 3204,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2274,
+   3172,
+   0
+  ],
+  "to": [
+   2274,
+   3176,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2274,
+   "y": 3173,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Leaf trap",
+  "kind": "shortcut",
+  "from": [
+   2274,
+   3176,
+   0
+  ],
+  "to": [
+   2274,
+   3172,
+   0
+  ],
+  "click": {
+   "id": 3925,
+   "x": 2274,
+   "y": 3175,
+   "z": 0,
+   "option": "Jump"
+  },
+  "ticks": 5
+ },
+ {
+  "name": "Log balance",
+  "kind": "shortcut",
+  "from": [
+   2202,
+   3237,
+   0
+  ],
+  "to": [
+   2196,
+   3237,
+   0
+  ],
+  "click": {
+   "id": 3931,
+   "x": 2201,
+   "y": 3237,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 45
+   }
+  ]
+ },
+ {
+  "name": "Log balance",
+  "kind": "shortcut",
+  "from": [
+   2258,
+   3250,
+   0
+  ],
+  "to": [
+   2264,
+   3250,
+   0
+  ],
+  "click": {
+   "id": 3932,
+   "x": 2259,
+   "y": 3250,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 45
+   }
+  ]
+ },
+ {
+  "name": "Log balance",
+  "kind": "shortcut",
+  "from": [
+   2290,
+   3232,
+   0
+  ],
+  "to": [
+   2290,
+   3239,
+   0
+  ],
+  "click": {
+   "id": 3933,
+   "x": 2290,
+   "y": 3233,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 45
+   }
+  ]
+ },
+ {
+  "name": "Arandar gate",
+  "kind": "other",
+  "from": [
+   2385,
+   3333,
+   0
+  ],
+  "to": [
+   2385,
+   3335,
+   0
+  ],
+  "click": {
+   "id": 3945,
+   "x": 2384,
+   "y": 3334,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Regicide",
+    "stage": 80
+   }
+  ]
+ },
+ {
+  "name": "Rashiliyia's tomb rocks",
+  "kind": "shortcut",
+  "from": [
+   2928,
+   9515,
+   0
+  ],
+  "to": [
+   2928,
+   9511,
+   0
+  ],
+  "click": {
+   "id": 2257,
+   "x": 2928,
+   "y": 9513,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 8,
+  "scripted": true
+ },
+ {
+  "name": "Rashiliyia's tomb gate",
+  "kind": "other",
+  "from": [
+   2929,
+   9517,
+   0
+  ],
+  "to": [
+   2929,
+   9515,
+   0
+  ],
+  "click": {
+   "id": 2256,
+   "x": 2929,
+   "y": 9516,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 3,
+  "reqs": [
+   {
+    "item": [
+     616
+    ],
+    "label": "Beads of the dead worn"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Lumbridge Castle dining room doors (frozen in time)",
+  "kind": "other",
+  "from": [
+   3214,
+   3221,
+   0
+  ],
+  "to": [
+   1866,
+   5324,
+   0
+  ],
+  "click": {
+   "id": 12349,
+   "x": 3213,
+   "y": 3221,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Recipe for Disaster",
+    "stage": 30
+   }
+  ]
+ },
+ {
+  "name": "Frozen dining room barrier",
+  "kind": "other",
+  "from": [
+   1866,
+   5324,
+   0
+  ],
+  "to": [
+   3214,
+   3222,
+   0
+  ],
+  "click": {
+   "id": 12352,
+   "x": 1867,
+   "y": 5324,
+   "z": 0,
+   "option": "Pass-through"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Goblin Village cellar ladder",
+  "kind": "other",
+  "from": [
+   2960,
+   3506,
+   0
+  ],
+  "to": [
+   2980,
+   9914,
+   0
+  ],
+  "click": {
+   "id": 12389,
+   "x": 2960,
+   "y": 3507,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Goblin Village cellar ladder up",
+  "kind": "other",
+  "from": [
+   2980,
+   9914,
+   0
+  ],
+  "to": [
+   2960,
+   3506,
+   0
+  ],
+  "click": {
+   "id": 12390,
+   "x": 2981,
+   "y": 9916,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Mudskipper cavern entrance",
+  "kind": "other",
+  "from": [
+   2950,
+   9515,
+   1
+  ],
+  "to": [
+   2950,
+   9520,
+   1
+  ],
+  "click": {
+   "id": 12461,
+   "x": 2950,
+   "y": 9516,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Recipe for Disaster",
+    "stage": 30
+   }
+  ]
+ },
+ {
+  "name": "Mudskipper cavern exit",
+  "kind": "other",
+  "from": [
+   2950,
+   9520,
+   1
+  ],
+  "to": [
+   2950,
+   9515,
+   1
+  ],
+  "click": {
+   "id": 12462,
+   "x": 2950,
+   "y": 9519,
+   "z": 1,
+   "option": "Exit"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Murphy's anchor chain (back to Port Khazard)",
+  "kind": "other",
+  "from": [
+   2964,
+   9479,
+   1
+  ],
+  "to": [
+   2667,
+   3161,
+   0
+  ],
+  "click": {
+   "id": 12475,
+   "x": 2963,
+   "y": 9477,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 5
+ },
+ {
+  "name": "Culinaromancer's portal exit",
+  "kind": "other",
+  "from": [
+   1890,
+   5355,
+   2
+  ],
+  "to": [
+   3210,
+   3221,
+   0
+  ],
+  "click": {
+   "id": 12356,
+   "x": 1889,
+   "y": 5355,
+   "z": 2,
+   "option": "Use"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Daero's blindfold to the glider hangar",
+  "kind": "other",
+  "from": [
+   2485,
+   3488,
+   1
+  ],
+  "to": [
+   2390,
+   9886,
+   0
+  ],
+  "click": {
+   "id": 1407,
+   "x": 2486,
+   "y": 3488,
+   "z": 1,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 14,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 20
+   }
+  ],
+  "answer": "talk through Daero's briefing: Leave..., Who is it? (the first time); afterwards answer Yes to return to the hangar"
+ },
+ {
+  "name": "Hangar teleporter to the stronghold",
+  "kind": "other",
+  "from": [
+   2398,
+   9873,
+   0
+  ],
+  "to": [
+   2391,
+   3482,
+   0
+  ],
+  "click": {
+   "id": 4869,
+   "x": 2397,
+   "y": 9871,
+   "z": 0,
+   "option": "Operate"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 25
+   }
+  ]
+ },
+ {
+  "name": "Waydar's glider to Crash Island",
+  "kind": "other",
+  "from": [
+   2390,
+   9888,
+   0
+  ],
+  "to": [
+   2894,
+   2726,
+   0
+  ],
+  "click": {
+   "id": 1408,
+   "x": 2389,
+   "y": 9888,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 35
+   }
+  ],
+  "answer": "answer Waydar: Yes"
+ },
+ {
+  "name": "Waydar's glider back to the stronghold",
+  "kind": "other",
+  "from": [
+   2894,
+   2728,
+   0
+  ],
+  "to": [
+   2391,
+   3482,
+   0
+  ],
+  "click": {
+   "id": 1409,
+   "x": 2893,
+   "y": 2728,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 40
+   }
+  ],
+  "answer": "answer Waydar: Can you take me back to your kingdom? (or I need to return to your kingdom)"
+ },
+ {
+  "name": "Lumdo's boat to Ape Atoll",
+  "kind": "other",
+  "from": [
+   2897,
+   2724,
+   0
+  ],
+  "to": [
+   2802,
+   2707,
+   0
+  ],
+  "click": {
+   "id": 1419,
+   "x": 2896,
+   "y": 2724,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 50
+   }
+  ],
+  "answer": "continue through Lumdo's lines; he rows you to Ape Atoll"
+ },
+ {
+  "name": "Lumdo's boat to Crash Island",
+  "kind": "other",
+  "from": [
+   2802,
+   2707,
+   0
+  ],
+  "to": [
+   2894,
+   2726,
+   0
+  ],
+  "click": {
+   "id": 1788,
+   "x": 2803,
+   "y": 2706,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 50
+   }
+  ],
+  "answer": "continue through Lumdo's lines; he rows you back to Crash Island"
+ },
+ {
+  "name": "Marim's bamboo gate (monkeys only)",
+  "kind": "other",
+  "from": [
+   2721,
+   2765,
+   0
+  ],
+  "to": [
+   2721,
+   2767,
+   0
+  ],
+  "click": {
+   "id": 4788,
+   "x": 2721,
+   "y": 2766,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 3,
+  "reqs": [
+   {
+    "item": [
+     4024,
+     4025,
+     4026,
+     4027,
+     4028,
+     4029,
+     4030,
+     4031
+    ],
+    "label": "a monkey greegree, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Jail cell door",
+  "kind": "other",
+  "from": [
+   2771,
+   2795,
+   0
+  ],
+  "to": [
+   2771,
+   2796,
+   0
+  ],
+  "click": {
+   "id": 4799,
+   "x": 2771,
+   "y": 2795,
+   "z": 0,
+   "option": "Pick-lock"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 50
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll dungeon ladder down",
+  "kind": "other",
+  "from": [
+   2763,
+   2704,
+   0
+  ],
+  "to": [
+   2764,
+   9103,
+   0
+  ],
+  "click": {
+   "id": 4780,
+   "x": 2763,
+   "y": 2703,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Ape Atoll dungeon ladder up",
+  "kind": "other",
+  "from": [
+   2764,
+   9103,
+   0
+  ],
+  "to": [
+   2763,
+   2704,
+   0
+  ],
+  "click": {
+   "id": 4781,
+   "x": 2763,
+   "y": 9103,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Temple of Marimbo trapdoor",
+  "kind": "other",
+  "from": [
+   2807,
+   2786,
+   0
+  ],
+  "to": [
+   2807,
+   9200,
+   0
+  ],
+  "click": {
+   "id": 4879,
+   "x": 2807,
+   "y": 2785,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Temple of Marimbo rope up",
+  "kind": "other",
+  "from": [
+   2807,
+   9200,
+   0
+  ],
+  "to": [
+   2807,
+   2786,
+   0
+  ],
+  "click": {
+   "id": 4881,
+   "x": 2808,
+   "y": 9201,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Storeroom crate down to the cavern",
+  "kind": "other",
+  "from": [
+   2768,
+   2766,
+   0
+  ],
+  "to": [
+   2804,
+   9168,
+   0
+  ],
+  "click": {
+   "id": 4714,
+   "x": 2769,
+   "y": 2765,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 50
+   }
+  ],
+  "answer": "answer: Yes, I'm sure."
+ },
+ {
+  "name": "Cavern rope up to the storeroom",
+  "kind": "other",
+  "from": [
+   2799,
+   9169,
+   0
+  ],
+  "to": [
+   2768,
+   2766,
+   0
+  ],
+  "click": {
+   "id": 4728,
+   "x": 2798,
+   "y": 9169,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Arena trapdoor (north-west) down to the banana plantation",
+  "kind": "other",
+  "from": [
+   2695,
+   9212,
+   1
+  ],
+  "to": [
+   2696,
+   9210,
+   0
+  ],
+  "click": {
+   "id": 5799,
+   "x": 2696,
+   "y": 9212,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Plantation crack (north-west) up to the arena",
+  "kind": "other",
+  "from": [
+   2696,
+   9210,
+   0
+  ],
+  "to": [
+   2695,
+   9212,
+   1
+  ],
+  "click": {
+   "id": 5794,
+   "x": 2696,
+   "y": 9211,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Arena trapdoor (north-east) down to the banana plantation",
+  "kind": "other",
+  "from": [
+   2742,
+   9205,
+   1
+  ],
+  "to": [
+   2739,
+   9205,
+   0
+  ],
+  "click": {
+   "id": 5800,
+   "x": 2741,
+   "y": 9205,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Plantation crack (north-east) up to the arena",
+  "kind": "other",
+  "from": [
+   2739,
+   9205,
+   0
+  ],
+  "to": [
+   2742,
+   9205,
+   1
+  ],
+  "click": {
+   "id": 5795,
+   "x": 2740,
+   "y": 9205,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Arena trapdoor (south-west) down to the banana plantation",
+  "kind": "other",
+  "from": [
+   2690,
+   9164,
+   1
+  ],
+  "to": [
+   2692,
+   9163,
+   0
+  ],
+  "click": {
+   "id": 5801,
+   "x": 2690,
+   "y": 9163,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Plantation crack (south-west) up to the arena",
+  "kind": "other",
+  "from": [
+   2692,
+   9163,
+   0
+  ],
+  "to": [
+   2690,
+   9164,
+   1
+  ],
+  "click": {
+   "id": 5796,
+   "x": 2691,
+   "y": 9163,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Arena trapdoor (south-east) down to the banana plantation",
+  "kind": "other",
+  "from": [
+   2735,
+   9159,
+   1
+  ],
+  "to": [
+   2736,
+   9161,
+   0
+  ],
+  "click": {
+   "id": 5802,
+   "x": 2736,
+   "y": 9159,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Plantation crack (south-east) up to the arena",
+  "kind": "other",
+  "from": [
+   2736,
+   9161,
+   0
+  ],
+  "to": [
+   2735,
+   9159,
+   1
+  ],
+  "click": {
+   "id": 5797,
+   "x": 2736,
+   "y": 9160,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Gorilla statue crack in to Bonzara",
+  "kind": "other",
+  "from": [
+   2715,
+   9184,
+   0
+  ],
+  "to": [
+   2415,
+   9908,
+   0
+  ],
+  "click": {
+   "id": 5798,
+   "x": 2715,
+   "y": 9185,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Bonzara's crack out to the banana plantation",
+  "kind": "other",
+  "from": [
+   2415,
+   9908,
+   0
+  ],
+  "to": [
+   2715,
+   9184,
+   0
+  ],
+  "click": {
+   "id": 5793,
+   "x": 2415,
+   "y": 9907,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Kruk's escort to Awowogei",
+  "kind": "other",
+  "from": [
+   2732,
+   2767,
+   1
+  ],
+  "to": [
+   2802,
+   2761,
+   0
+  ],
+  "click": {
+   "id": 1441,
+   "x": 2731,
+   "y": 2767,
+   "z": 1,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 70
+   },
+   {
+    "item": [
+     4031
+    ],
+    "label": "the Karamjan monkey greegree, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Elder Guard lets the envoy in",
+  "kind": "other",
+  "from": [
+   2802,
+   2757,
+   0
+  ],
+  "to": [
+   2802,
+   2761,
+   0
+  ],
+  "click": {
+   "id": 1461,
+   "x": 2800,
+   "y": 2758,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 75
+   },
+   {
+    "item": [
+     4024,
+     4025,
+     4026,
+     4027,
+     4028,
+     4029,
+     4030,
+     4031
+    ],
+    "label": "a monkey greegree, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Elder Guard lets the envoy out",
+  "kind": "other",
+  "from": [
+   2802,
+   2761,
+   0
+  ],
+  "to": [
+   2802,
+   2756,
+   0
+  ],
+  "click": {
+   "id": 1461,
+   "x": 2800,
+   "y": 2758,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Monkey Madness",
+    "stage": 75
+   },
+   {
+    "item": [
+     4024,
+     4025,
+     4026,
+     4027,
+     4028,
+     4029,
+     4030,
+     4031
+    ],
+    "label": "a monkey greegree, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Marim's bamboo gate, out (anyone)",
+  "kind": "other",
+  "from": [
+   2721,
+   2767,
+   0
+  ],
+  "to": [
+   2721,
+   2765,
+   0
+  ],
+  "click": {
+   "id": 4788,
+   "x": 2721,
+   "y": 2766,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Marim's west gate tower, up",
+  "kind": "other",
+  "from": [
+   2713,
+   2767,
+   0
+  ],
+  "to": [
+   2713,
+   2768,
+   1
+  ],
+  "click": {
+   "id": 4775,
+   "x": 2713,
+   "y": 2766,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Marim's west gate tower, down",
+  "kind": "other",
+  "from": [
+   2713,
+   2768,
+   1
+  ],
+  "to": [
+   2713,
+   2767,
+   0
+  ],
+  "click": {
+   "id": 34217,
+   "x": 2713,
+   "y": 2766,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Marim's east gate tower, up (Kruk's platform)",
+  "kind": "other",
+  "from": [
+   2730,
+   2766,
+   0
+  ],
+  "to": [
+   2731,
+   2766,
+   1
+  ],
+  "click": {
+   "id": 4774,
+   "x": 2729,
+   "y": 2766,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Marim's east gate tower, down",
+  "kind": "other",
+  "from": [
+   2731,
+   2766,
+   1
+  ],
+  "to": [
+   2730,
+   2766,
+   0
+  ],
+  "click": {
+   "id": 34216,
+   "x": 2729,
+   "y": 2766,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Marim's south-east bridge, up",
+  "kind": "other",
+  "from": [
+   2803,
+   2735,
+   0
+  ],
+  "to": [
+   2803,
+   2733,
+   2
+  ],
+  "click": {
+   "id": 4743,
+   "x": 2803,
+   "y": 2734,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Marim's south-east bridge, down",
+  "kind": "other",
+  "from": [
+   2803,
+   2733,
+   2
+  ],
+  "to": [
+   2803,
+   2735,
+   0
+  ],
+  "click": {
+   "id": 4744,
+   "x": 2803,
+   "y": 2734,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Jump off the end of Marim's bridge",
+  "kind": "other",
+  "from": [
+   2803,
+   2727,
+   2
+  ],
+  "to": [
+   2806,
+   2724,
+   0
+  ],
+  "click": {
+   "id": 4745,
+   "x": 2803,
+   "y": 2727,
+   "z": 2,
+   "option": "Jump off"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Crash Island pit",
+  "kind": "other",
+  "from": [
+   2920,
+   2723,
+   0
+  ],
+  "to": [
+   3023,
+   5490,
+   0
+  ],
+  "click": {
+   "id": 12602,
+   "x": 2921,
+   "y": 2721,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 6,
+  "answer": "Yes, I'm as hard as nails."
+ },
+ {
+  "name": "Crash Island pit rope",
+  "kind": "other",
+  "from": [
+   3023,
+   5490,
+   0
+  ],
+  "to": [
+   2920,
+   2723,
+   0
+  ],
+  "click": {
+   "id": 12601,
+   "x": 3023,
+   "y": 5488,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Agility course hole to the Tchiki nut bush",
+  "kind": "other",
+  "from": [
+   2758,
+   2730,
+   0
+  ],
+  "to": [
+   3023,
+   5458,
+   0
+  ],
+  "click": {
+   "id": 12581,
+   "x": 2758,
+   "y": 2729,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Tchiki nut cave exit",
+  "kind": "other",
+  "from": [
+   3023,
+   5458,
+   0
+  ],
+  "to": [
+   2765,
+   2745,
+   0
+  ],
+  "click": {
+   "id": 12616,
+   "x": 3025,
+   "y": 5457,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Temple vault crack to the hot rocks",
+  "kind": "other",
+  "from": [
+   2805,
+   9198,
+   0
+  ],
+  "to": [
+   3068,
+   5485,
+   0
+  ],
+  "click": {
+   "id": 12617,
+   "x": 2805,
+   "y": 9199,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Hot rocks crack to the temple vault",
+  "kind": "other",
+  "from": [
+   3068,
+   5485,
+   0
+  ],
+  "to": [
+   2805,
+   9198,
+   0
+  ],
+  "click": {
+   "id": 12657,
+   "x": 3069,
+   "y": 5485,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Ape Atoll course stepping stone",
+  "kind": "shortcut",
+  "from": [
+   2755,
+   2742,
+   0
+  ],
+  "to": [
+   2753,
+   2742,
+   0
+  ],
+  "click": {
+   "id": 12568,
+   "x": 2754,
+   "y": 2742,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll course tropical tree up",
+  "kind": "shortcut",
+  "from": [
+   2752,
+   2742,
+   0
+  ],
+  "to": [
+   2753,
+   2742,
+   2
+  ],
+  "click": {
+   "id": 12570,
+   "x": 2752,
+   "y": 2741,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll course monkey bars",
+  "kind": "shortcut",
+  "from": [
+   2752,
+   2741,
+   2
+  ],
+  "to": [
+   2747,
+   2741,
+   0
+  ],
+  "click": {
+   "id": 12573,
+   "x": 2752,
+   "y": 2741,
+   "z": 2,
+   "option": "Swing Across"
+  },
+  "both": false,
+  "ticks": 7,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll course skull slope",
+  "kind": "shortcut",
+  "from": [
+   2747,
+   2741,
+   0
+  ],
+  "to": [
+   2744,
+   2741,
+   0
+  ],
+  "click": {
+   "id": 12576,
+   "x": 2746,
+   "y": 2741,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 5,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll course rope swing (to the pocket with the hole to the nut bush)",
+  "kind": "shortcut",
+  "from": [
+   2751,
+   2731,
+   0
+  ],
+  "to": [
+   2756,
+   2731,
+   0
+  ],
+  "click": {
+   "id": 12578,
+   "x": 2752,
+   "y": 2731,
+   "z": 0,
+   "option": "Swing"
+  },
+  "both": false,
+  "ticks": 5,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Ape Atoll course tropical tree down (the lap's end, by the hut)",
+  "kind": "shortcut",
+  "from": [
+   2757,
+   2735,
+   0
+  ],
+  "to": [
+   2770,
+   2746,
+   0
+  ],
+  "click": {
+   "id": 12618,
+   "x": 2757,
+   "y": 2734,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 48
+   },
+   {
+    "item": [
+     4024,
+     4025
+    ],
+    "label": "a ninja monkey greegree, wielded"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Shipwreck gangplank to the rocky island (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3605,
+   3545,
+   1
+  ],
+  "to": [
+   3605,
+   3548,
+   0
+  ],
+  "click": {
+   "id": 5285,
+   "x": 3605,
+   "y": 3546,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Shipwreck gangplank back to the deck (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3605,
+   3548,
+   0
+  ],
+  "to": [
+   3605,
+   3545,
+   1
+  ],
+  "click": {
+   "id": 5286,
+   "x": 3605,
+   "y": 3547,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3605,
+   3548,
+   0
+  ],
+  "to": [
+   3604,
+   3550,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3604,
+   "y": 3550,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3604,
+   3550,
+   0
+  ],
+  "to": [
+   3602,
+   3550,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3602,
+   "y": 3550,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3602,
+   3550,
+   0
+  ],
+  "to": [
+   3604,
+   3550,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3604,
+   "y": 3550,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3602,
+   3550,
+   0
+  ],
+  "to": [
+   3599,
+   3552,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3599,
+   "y": 3552,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3599,
+   3552,
+   0
+  ],
+  "to": [
+   3602,
+   3550,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3602,
+   "y": 3550,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3599,
+   3552,
+   0
+  ],
+  "to": [
+   3597,
+   3552,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3552,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3552,
+   0
+  ],
+  "to": [
+   3599,
+   3552,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3599,
+   "y": 3552,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3552,
+   0
+  ],
+  "to": [
+   3595,
+   3554,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3595,
+   "y": 3554,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3595,
+   3554,
+   0
+  ],
+  "to": [
+   3597,
+   3552,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3552,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3595,
+   3554,
+   0
+  ],
+  "to": [
+   3595,
+   3556,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3595,
+   "y": 3556,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3595,
+   3556,
+   0
+  ],
+  "to": [
+   3595,
+   3554,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3595,
+   "y": 3554,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3595,
+   3556,
+   0
+  ],
+  "to": [
+   3597,
+   3559,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3559,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3559,
+   0
+  ],
+  "to": [
+   3595,
+   3556,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3595,
+   "y": 3556,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3559,
+   0
+  ],
+  "to": [
+   3597,
+   3561,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3561,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3561,
+   0
+  ],
+  "to": [
+   3597,
+   3559,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3559,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3597,
+   3561,
+   0
+  ],
+  "to": [
+   3599,
+   3564,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3599,
+   "y": 3564,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3599,
+   3564,
+   0
+  ],
+  "to": [
+   3597,
+   3561,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3597,
+   "y": 3561,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3599,
+   3564,
+   0
+  ],
+  "to": [
+   3601,
+   3564,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3601,
+   "y": 3564,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Shipwreck rocks jump back (Ghosts Ahoy)",
+  "kind": "other",
+  "from": [
+   3601,
+   3564,
+   0
+  ],
+  "to": [
+   3599,
+   3564,
+   0
+  ],
+  "click": {
+   "id": 5269,
+   "x": 3599,
+   "y": 3564,
+   "z": 0,
+   "option": "Jump-to"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 25
+   }
+  ]
+ },
+ {
+  "name": "Rowing boat to Dragontooth Island (25 ecto-tokens, 10 with a Ring of Charos (a))",
+  "kind": "other",
+  "from": [
+   3702,
+   3487,
+   0
+  ],
+  "to": [
+   3793,
+   3560,
+   0
+  ],
+  "click": {
+   "npc": true,
+   "id": 1704,
+   "x": 3703,
+   "y": 3487,
+   "z": 0,
+   "option": "Talk-to"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "item": [
+     552,
+     4250
+    ],
+    "label": "a ghostspeak amulet, worn"
+   },
+   {
+    "item": [
+     4278
+    ],
+    "label": "25 ecto-tokens"
+   }
+  ],
+  "answer": "Okay, here's 25 ectotokens. Let's go."
+ },
+ {
+  "name": "Rowing boat back to Port Phasmatys",
+  "kind": "other",
+  "from": [
+   3793,
+   3560,
+   0
+  ],
+  "to": [
+   3702,
+   3487,
+   0
+  ],
+  "click": {
+   "npc": true,
+   "id": 1705,
+   "x": 3792,
+   "y": 3560,
+   "z": 0,
+   "option": "Talk-to"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "item": [
+     552,
+     4250
+    ],
+    "label": "a ghostspeak amulet, worn"
+   }
+  ],
+  "answer": "Yes, let's go back."
+ },
+ {
+  "name": "Pirate Pete's bottle to Braindeath Island",
+  "kind": "other",
+  "from": [
+   3680,
+   3536,
+   0
+  ],
+  "to": [
+   2161,
+   5113,
+   1
+  ],
+  "click": {
+   "id": 2825,
+   "x": 3680,
+   "y": 3537,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 16,
+  "reqs": [
+   {
+    "quest": "Rum Deal",
+    "stage": 2
+   }
+  ],
+  "answer": "answer Pete: Okay! (he knocks you out with a bottle and rows you over; continue through his excuse)"
+ },
+ {
+  "name": "Pirate Pete's bottle to Port Phasmatys",
+  "kind": "other",
+  "from": [
+   2161,
+   5113,
+   1
+  ],
+  "to": [
+   3680,
+   3536,
+   0
+  ],
+  "click": {
+   "id": 2826,
+   "x": 2162,
+   "y": 5115,
+   "z": 1,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 16,
+  "reqs": [
+   {
+    "quest": "Rum Deal",
+    "stage": 2
+   }
+  ],
+  "answer": "answer Pete: Okay! (he knocks you out with a bottle and rows you back; continue through his excuse)"
+ },
+ {
+  "name": "50% Luke's gate to the volcano",
+  "kind": "other",
+  "from": [
+   2120,
+   5097,
+   0
+  ],
+  "to": [
+   2120,
+   5099,
+   0
+  ],
+  "click": {
+   "id": 10172,
+   "x": 2120,
+   "y": 5098,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Rum Deal",
+    "stage": 8
+   }
+  ],
+  "answer": "continue through 50% Luke's lines: the distraction is automatic and the gate lets you through"
+ },
+ {
+  "name": "Brother Tranquility to Harmony Island",
+  "kind": "other",
+  "from": [
+   3682,
+   2963,
+   0
+  ],
+  "to": [
+   3785,
+   2824,
+   0
+  ],
+  "click": {
+   "id": 5667,
+   "x": 3681,
+   "y": 2963,
+   "z": 0,
+   "option": "Transport",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "The Great Brain Robbery",
+    "stage": 5
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Brother Tranquility to Mos Le'Harmless",
+  "kind": "other",
+  "from": [
+   3785,
+   2824,
+   0
+  ],
+  "to": [
+   3682,
+   2963,
+   0
+  ],
+  "click": {
+   "id": 5668,
+   "x": 3787,
+   "y": 2824,
+   "z": 0,
+   "option": "Transport",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "The Great Brain Robbery",
+    "stage": 5
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Harmony statue hole",
+  "kind": "other",
+  "from": [
+   3797,
+   2844,
+   0
+  ],
+  "to": [
+   3786,
+   9254,
+   0
+  ],
+  "click": {
+   "id": 22355,
+   "x": 3795,
+   "y": 2844,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "varbit": 3401,
+    "op": "=",
+    "value": 2
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Harmony tunnel ladder",
+  "kind": "other",
+  "from": [
+   3786,
+   9254,
+   0
+  ],
+  "to": [
+   3797,
+   2844,
+   0
+  ],
+  "click": {
+   "id": 22371,
+   "x": 3784,
+   "y": 9254,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony flooded stairs (west, down)",
+  "kind": "other",
+  "from": [
+   3786,
+   9254,
+   0
+  ],
+  "to": [
+   3787,
+   9254,
+   1
+  ],
+  "click": {
+   "id": 22365,
+   "x": 3788,
+   "y": 9254,
+   "z": 0,
+   "option": "Descend"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "item": [
+     7534
+    ],
+    "label": "a fishbowl helmet, worn"
+   },
+   {
+    "item": [
+     7535
+    ],
+    "label": "a diving apparatus, worn"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Harmony flooded stairs (west, up)",
+  "kind": "other",
+  "from": [
+   3787,
+   9254,
+   1
+  ],
+  "to": [
+   3786,
+   9254,
+   0
+  ],
+  "click": {
+   "id": 22367,
+   "x": 3785,
+   "y": 9254,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony repaired steps (east, up)",
+  "kind": "other",
+  "from": [
+   3828,
+   9254,
+   1
+  ],
+  "to": [
+   3829,
+   9254,
+   0
+  ],
+  "click": {
+   "id": 22370,
+   "x": 3829,
+   "y": 9254,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "varbit": 3385,
+    "op": "=",
+    "value": 1
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Harmony flooded stairs (east, down)",
+  "kind": "other",
+  "from": [
+   3829,
+   9254,
+   0
+  ],
+  "to": [
+   3828,
+   9254,
+   1
+  ],
+  "click": {
+   "id": 22366,
+   "x": 3827,
+   "y": 9254,
+   "z": 0,
+   "option": "Descend"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "item": [
+     7534
+    ],
+    "label": "a fishbowl helmet, worn"
+   },
+   {
+    "item": [
+     7535
+    ],
+    "label": "a diving apparatus, worn"
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Harmony secret room ladder (up)",
+  "kind": "other",
+  "from": [
+   3829,
+   9254,
+   0
+  ],
+  "to": [
+   3818,
+   2844,
+   0
+  ],
+  "click": {
+   "id": 22372,
+   "x": 3831,
+   "y": 9254,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony secret room ladder (down)",
+  "kind": "other",
+  "from": [
+   3818,
+   2844,
+   0
+  ],
+  "to": [
+   3829,
+   9254,
+   0
+  ],
+  "click": {
+   "id": 22164,
+   "x": 3819,
+   "y": 2843,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony granary basement (down)",
+  "kind": "other",
+  "from": [
+   3788,
+   2826,
+   0
+  ],
+  "to": [
+   3788,
+   9226,
+   0
+  ],
+  "click": {
+   "id": 22173,
+   "x": 3789,
+   "y": 2826,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony granary basement (up)",
+  "kind": "other",
+  "from": [
+   3788,
+   9226,
+   0
+  ],
+  "to": [
+   3788,
+   2826,
+   0
+  ],
+  "click": {
+   "id": 22172,
+   "x": 3789,
+   "y": 9226,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony ship ladder (up)",
+  "kind": "other",
+  "from": [
+   3803,
+   2873,
+   0
+  ],
+  "to": [
+   3803,
+   2873,
+   1
+  ],
+  "click": {
+   "id": 22274,
+   "x": 3802,
+   "y": 2873,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Harmony ship ladder (down)",
+  "kind": "other",
+  "from": [
+   3803,
+   2873,
+   1
+  ],
+  "to": [
+   3803,
+   2873,
+   0
+  ],
+  "click": {
+   "id": 22275,
+   "x": 3802,
+   "y": 2873,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [],
+  "scripted": true
+ },
+ {
+  "name": "Bill Teach's ferry, Port Phasmatys to Mos Le'Harmless (talk to him on the Adventurous)",
+  "kind": "other",
+  "from": [
+   3712,
+   3496,
+   1
+  ],
+  "to": [
+   3684,
+   2953,
+   0
+  ],
+  "click": {
+   "id": 3157,
+   "x": 3713,
+   "y": 3497,
+   "z": 1,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Cabin Fever",
+    "stage": 100
+   }
+  ],
+  "answer": "Yes Cap'n, I'd like a lift."
+ },
+ {
+  "name": "Bill Teach's ferry, Mos Le'Harmless to Port Phasmatys (talk to him on the Adventurous)",
+  "kind": "other",
+  "from": [
+   3684,
+   2950,
+   1
+  ],
+  "to": [
+   3709,
+   3496,
+   0
+  ],
+  "click": {
+   "id": 3160,
+   "x": 3683,
+   "y": 2948,
+   "z": 1,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Cabin Fever",
+    "stage": 100
+   }
+  ],
+  "answer": "Yes Cap'n, I'd like a lift."
+ },
+ {
+  "name": "The Adventurous's gangplank at Port Phasmatys's east dock (once Bill Teach has asked for help)",
+  "kind": "other",
+  "from": [
+   3709,
+   3496,
+   0
+  ],
+  "to": [
+   3712,
+   3496,
+   1
+  ],
+  "click": {
+   "id": 11209,
+   "x": 3710,
+   "y": 3496,
+   "z": 0,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Cabin Fever",
+    "stage": 5
+   }
+  ]
+ },
+ {
+  "name": "The Adventurous's gangplank at Port Phasmatys, back to the dock",
+  "kind": "other",
+  "from": [
+   3712,
+   3496,
+   1
+  ],
+  "to": [
+   3709,
+   3496,
+   0
+  ],
+  "click": {
+   "id": 11210,
+   "x": 3711,
+   "y": 3496,
+   "z": 1,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Cabin Fever",
+    "stage": 5
+   }
+  ]
+ },
+ {
+  "name": "Mountain Camp rockslide (in)",
+  "kind": "shortcut",
+  "from": [
+   2760,
+   3657,
+   0
+  ],
+  "to": [
+   2760,
+   3660,
+   0
+  ],
+  "click": {
+   "id": 5847,
+   "x": 2760,
+   "y": 3658,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "quest": "Mountain Daughter",
+    "stage": 10
+   }
+  ]
+ },
+ {
+  "name": "Mountain Camp rockslide (out)",
+  "kind": "shortcut",
+  "from": [
+   2760,
+   3660,
+   0
+  ],
+  "to": [
+   2760,
+   3657,
+   0
+  ],
+  "click": {
+   "id": 5847,
+   "x": 2760,
+   "y": 3658,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Mountain Camp cliff rope",
+  "kind": "other",
+  "from": [
+   2764,
+   3666,
+   0
+  ],
+  "to": [
+   2765,
+   3663,
+   0
+  ],
+  "both": false,
+  "ticks": 8,
+  "manual": "use a rope on the boulder at 2765,3666 (10 Agility): you abseil down into the Mountain Camp and keep the rope."
+ },
+ {
+  "name": "Tall tree to the pool's first island",
+  "kind": "other",
+  "from": [
+   2773,
+   3678,
+   0
+  ],
+  "to": [
+   2772,
+   3685,
+   0
+  ],
+  "click": {
+   "id": 5848,
+   "x": 2772,
+   "y": 3679,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mountain Daughter",
+    "stage": 10
+   },
+   {
+    "varbit": 261,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "Clump of rocks in the shining pool",
+  "kind": "other",
+  "from": [
+   2773,
+   3686,
+   0
+  ],
+  "to": [
+   2773,
+   3691,
+   0
+  ],
+  "both": true,
+  "ticks": 6,
+  "manual": "use a staff or the pole (from the goat pen north of Hamal's tent) on the clump of rocks at 2773,3688: it vaults you across; Jump-across without one drops you in the water."
+ },
+ {
+  "name": "Flat stones to the pool's centre island",
+  "kind": "other",
+  "from": [
+   2774,
+   3691,
+   0
+  ],
+  "to": [
+   2778,
+   3691,
+   0
+  ],
+  "both": false,
+  "ticks": 6,
+  "manual": "use a plank on the flat stone at 2775,3691: you walk across on it and keep the plank."
+ },
+ {
+  "name": "Swim from the pool's centre island to the north shore",
+  "kind": "other",
+  "from": [
+   2778,
+   3691,
+   0
+  ],
+  "to": [
+   2772,
+   3698,
+   0
+  ],
+  "click": {
+   "id": 5851,
+   "x": 2777,
+   "y": 3691,
+   "z": 0,
+   "option": "Jump-across"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Dead tree before the Kendal's cave (west)",
+  "kind": "other",
+  "from": [
+   2801,
+   3703,
+   0
+  ],
+  "to": [
+   2803,
+   3703,
+   0
+  ],
+  "click": {
+   "id": 5904,
+   "x": 2802,
+   "y": 3703,
+   "z": 0,
+   "option": "Chop down"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "item": [
+     1351,
+     1349,
+     1353,
+     1361,
+     1355,
+     1357,
+     1359,
+     6739,
+     13661
+    ],
+    "label": "an axe"
+   }
+  ]
+ },
+ {
+  "name": "Dead tree before the Kendal's cave (east)",
+  "kind": "other",
+  "from": [
+   2806,
+   3703,
+   0
+  ],
+  "to": [
+   2808,
+   3703,
+   0
+  ],
+  "click": {
+   "id": 5904,
+   "x": 2807,
+   "y": 3703,
+   "z": 0,
+   "option": "Chop down"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "item": [
+     1351,
+     1349,
+     1353,
+     1361,
+     1355,
+     1357,
+     1359,
+     6739,
+     13661
+    ],
+    "label": "an axe"
+   }
+  ]
+ },
+ {
+  "name": "Kendal's cave entrance",
+  "kind": "other",
+  "from": [
+   2808,
+   3703,
+   0
+  ],
+  "to": [
+   2808,
+   10104,
+   0
+  ],
+  "click": {
+   "id": 5857,
+   "x": 2809,
+   "y": 3703,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Mountain Daughter",
+    "stage": 30
+   }
+  ]
+ },
+ {
+  "name": "Kendal's cave exit",
+  "kind": "other",
+  "from": [
+   2808,
+   10104,
+   0
+  ],
+  "to": [
+   2808,
+   3703,
+   0
+  ],
+  "click": {
+   "id": 5858,
+   "x": 2805,
+   "y": 10104,
+   "z": 0,
+   "option": "Exit"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Temple of the Lesser Gods trapdoor (ruined bank)",
+  "kind": "other",
+  "from": [
+   3315,
+   2796,
+   0
+  ],
+  "to": [
+   2765,
+   5131,
+   0
+  ],
+  "click": {
+   "id": 20275,
+   "x": 3315,
+   "y": 2797,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Contact!",
+    "stage": 4
+   }
+  ]
+ },
+ {
+  "name": "Ruined bank ladder",
+  "kind": "other",
+  "from": [
+   2765,
+   5131,
+   0
+  ],
+  "to": [
+   3315,
+   2796,
+   0
+  ],
+  "click": {
+   "id": 20280,
+   "x": 2765,
+   "y": 5130,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Ruined bank trapdoor",
+  "kind": "other",
+  "from": [
+   2766,
+   5131,
+   0
+  ],
+  "to": [
+   3318,
+   9273,
+   2
+  ],
+  "click": {
+   "id": 20340,
+   "x": 2766,
+   "y": 5130,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Contact!",
+    "stage": 4
+   }
+  ]
+ },
+ {
+  "name": "Sophanem bank ladder to the tunnels",
+  "kind": "other",
+  "from": [
+   2800,
+   5160,
+   0
+  ],
+  "to": [
+   3318,
+   9273,
+   2
+  ],
+  "click": {
+   "id": 20278,
+   "x": 2800,
+   "y": 5159,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Sophanem tunnels ladder to the bank",
+  "kind": "other",
+  "from": [
+   3318,
+   9273,
+   2
+  ],
+  "to": [
+   2766,
+   5131,
+   0
+  ],
+  "click": {
+   "id": 20281,
+   "x": 3318,
+   "y": 9274,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Meiyerditch: the mended boat from Burgh de Rott to the wall",
+  "kind": "other",
+  "from": [
+   3522,
+   3171,
+   0
+  ],
+  "to": [
+   3605,
+   3161,
+   1
+  ],
+  "click": {
+   "id": 12945,
+   "x": 3522,
+   "y": 3169,
+   "z": 0,
+   "option": "Board"
+  },
+  "both": false,
+  "ticks": 8,
+  "reqs": [
+   {
+    "varbit": 2587,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the boat back to Burgh de Rott",
+  "kind": "other",
+  "from": [
+   3605,
+   3163,
+   1
+  ],
+  "to": [
+   3522,
+   3171,
+   0
+  ],
+  "click": {
+   "id": 17961,
+   "x": 3605,
+   "y": 3161,
+   "z": 1,
+   "option": "Jump-onto"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Meiyerditch: the first ladder (Old Man Ral's directions)",
+  "kind": "other",
+  "from": [
+   3595,
+   3203,
+   0
+  ],
+  "to": [
+   3595,
+   3205,
+   1
+  ],
+  "click": {
+   "id": 17974,
+   "x": 3595,
+   "y": 3204,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 16
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: push the wall into a bridge, north-east corner",
+  "kind": "other",
+  "from": [
+   3605,
+   3203,
+   1
+  ],
+  "to": [
+   3605,
+   3206,
+   1
+  ],
+  "click": {
+   "id": 18128,
+   "x": 3605,
+   "y": 3204,
+   "z": 1,
+   "option": "Push"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Meiyerditch: push the wall into a bridge, second room",
+  "kind": "other",
+  "from": [
+   3604,
+   3214,
+   1
+  ],
+  "to": [
+   3601,
+   3214,
+   1
+  ],
+  "click": {
+   "id": 18131,
+   "x": 3602,
+   "y": 3214,
+   "z": 1,
+   "option": "Push"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Meiyerditch: push the wall into a bridge, to the north",
+  "kind": "other",
+  "from": [
+   3623,
+   3207,
+   1
+  ],
+  "to": [
+   3623,
+   3210,
+   1
+  ],
+  "click": {
+   "id": 18134,
+   "x": 3623,
+   "y": 3208,
+   "z": 1,
+   "option": "Push"
+  },
+  "both": false,
+  "ticks": 8
+ },
+ {
+  "name": "Meiyerditch: the locked door north of Ral's (unlocked)",
+  "kind": "other",
+  "from": [
+   3608,
+   3221,
+   0
+  ],
+  "to": [
+   3609,
+   3221,
+   0
+  ],
+  "click": {
+   "id": 18091,
+   "x": 3608,
+   "y": 3221,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "varbit": 2578,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the locked door north of Ral's (the key from the pots)",
+  "kind": "other",
+  "from": [
+   3608,
+   3221,
+   0
+  ],
+  "to": [
+   3609,
+   3221,
+   0
+  ],
+  "click": {
+   "id": 18091,
+   "x": 3608,
+   "y": 3221,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "item": [
+     9654
+    ],
+    "label": "the door key from the pots"
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the mended ladder down",
+  "kind": "other",
+  "from": [
+   3628,
+   3240,
+   1
+  ],
+  "to": [
+   3630,
+   3240,
+   0
+  ],
+  "click": {
+   "id": 18116,
+   "x": 3629,
+   "y": 3240,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "varbit": 2598,
+    "op": "=",
+    "value": 2
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the hideout's latched wall",
+  "kind": "other",
+  "from": [
+   3640,
+   3253,
+   0
+  ],
+  "to": [
+   3640,
+   3252,
+   0
+  ],
+  "click": {
+   "id": 17980,
+   "x": 3640,
+   "y": 3253,
+   "z": 0,
+   "option": "Push"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 18
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the trapdoor under the rug, down to the hideout",
+  "kind": "other",
+  "from": [
+   3639,
+   3250,
+   0
+  ],
+  "to": [
+   3626,
+   9618,
+   0
+  ],
+  "click": {
+   "id": 18120,
+   "x": 3639,
+   "y": 3249,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "varbit": 2590,
+    "op": "=",
+    "value": 2
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the hideout ladder up",
+  "kind": "other",
+  "from": [
+   3626,
+   9618,
+   0
+  ],
+  "to": [
+   3639,
+   3250,
+   0
+  ],
+  "click": {
+   "id": 17986,
+   "x": 3626,
+   "y": 9617,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Meiyerditch: the barricade under the wall (rocks searched)",
+  "kind": "other",
+  "from": [
+   3589,
+   3214,
+   0
+  ],
+  "to": [
+   3589,
+   3215,
+   0
+  ],
+  "click": {
+   "id": 18054,
+   "x": 3589,
+   "y": 3215,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 49
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the slashed tapestry",
+  "kind": "other",
+  "from": [
+   3638,
+   3304,
+   0
+  ],
+  "to": [
+   3638,
+   3305,
+   0
+  ],
+  "click": {
+   "id": 18125,
+   "x": 3638,
+   "y": 3304,
+   "z": 0,
+   "option": "Walk-through"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "varbit": 2594,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the laboratory door (the statue holds the key)",
+  "kind": "other",
+  "from": [
+   3642,
+   3307,
+   0
+  ],
+  "to": [
+   3641,
+   3307,
+   0
+  ],
+  "click": {
+   "id": 18047,
+   "x": 3641,
+   "y": 3307,
+   "z": 0,
+   "option": "Open"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 70
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the laboratory stairs down",
+  "kind": "other",
+  "from": [
+   3643,
+   3306,
+   0
+  ],
+  "to": [
+   3637,
+   9695,
+   0
+  ],
+  "click": {
+   "id": 18049,
+   "x": 3643,
+   "y": 3304,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4,
+  "reqs": [
+   {
+    "quest": "Darkness of Hallowvale",
+    "stage": 70
+   }
+  ]
+ },
+ {
+  "name": "Meiyerditch: the laboratory stairs up",
+  "kind": "other",
+  "from": [
+   3637,
+   9695,
+   0
+  ],
+  "to": [
+   3643,
+   3306,
+   0
+  ],
+  "click": {
+   "id": 18050,
+   "x": 3637,
+   "y": 9696,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Columbarium stairway (down)",
+  "kind": "other",
+  "from": [
+   3424,
+   9899,
+   0
+  ],
+  "to": [
+   3422,
+   9964,
+   0
+  ],
+  "click": {
+   "id": 30533,
+   "x": 3424,
+   "y": 9900,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "quest": "Legacy of Seergaze",
+    "stage": 10
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Columbarium stairs (up)",
+  "kind": "other",
+  "from": [
+   3422,
+   9964,
+   0
+  ],
+  "to": [
+   3424,
+   9899,
+   0
+  ],
+  "click": {
+   "id": 30534,
+   "x": 3422,
+   "y": 9966,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 10,
+  "scripted": true
+ },
+ {
+  "name": "Meiyerditch post ladder (up)",
+  "kind": "other",
+  "from": [
+   3635,
+   3317,
+   0
+  ],
+  "to": [
+   3636,
+   3318,
+   1
+  ],
+  "click": {
+   "id": 30494,
+   "x": 3635,
+   "y": 3318,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "varbit": 4573,
+    "op": "=",
+    "value": 1
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Meiyerditch wooden beam (down)",
+  "kind": "other",
+  "from": [
+   3636,
+   3318,
+   1
+  ],
+  "to": [
+   3635,
+   3317,
+   0
+  ],
+  "click": {
+   "id": 30495,
+   "x": 3635,
+   "y": 3318,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Floorboards",
+  "kind": "other",
+  "from": [
+   3636,
+   3318,
+   1
+  ],
+  "to": [
+   3637,
+   3318,
+   1
+  ],
+  "click": {
+   "id": 30502,
+   "x": 3637,
+   "y": 3318,
+   "z": 1,
+   "option": "Jump-to"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 29
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Floorboards",
+  "kind": "other",
+  "from": [
+   3637,
+   3318,
+   1
+  ],
+  "to": [
+   3639,
+   3318,
+   1
+  ],
+  "click": {
+   "id": 30496,
+   "x": 3639,
+   "y": 3318,
+   "z": 1,
+   "option": "Jump-to"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 29
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Floorboards",
+  "kind": "other",
+  "from": [
+   3639,
+   3318,
+   1
+  ],
+  "to": [
+   3639,
+   3320,
+   1
+  ],
+  "click": {
+   "id": 30497,
+   "x": 3639,
+   "y": 3320,
+   "z": 1,
+   "option": "Jump-to"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 29
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Damaged wall into the furnace house",
+  "kind": "other",
+  "from": [
+   3639,
+   3324,
+   1
+  ],
+  "to": [
+   3635,
+   3324,
+   1
+  ],
+  "click": {
+   "id": 3489,
+   "x": 3636,
+   "y": 3324,
+   "z": 1,
+   "option": "Jump-onto"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 29
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Laboratory door (sawn)",
+  "kind": "other",
+  "from": [
+   3630,
+   9681,
+   0
+  ],
+  "to": [
+   3629,
+   9678,
+   0
+  ],
+  "click": {
+   "id": 30524,
+   "x": 3629,
+   "y": 9680,
+   "z": 0,
+   "option": "Climb-thru"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "varbit": 4580,
+    "op": "=",
+    "value": 1
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Brine Rat Cavern (dig beside the windswept tree)",
+  "kind": "other",
+  "from": [
+   2748,
+   3733,
+   0
+  ],
+  "to": [
+   2697,
+   10119,
+   0
+  ],
+  "both": false,
+  "ticks": 4,
+  "manual": "dig with a spade on one of the tiles beside the windswept tree (2747-2749,3733-3736): a newer account only once Olaf has given Sven's map (Olaf's Quest stage 60); before that the spade only shovels snow.",
+  "reqs": [
+   {
+    "item": [
+     952
+    ],
+    "label": "a spade"
+   }
+  ]
+ },
+ {
+  "name": "Boulder (Brine Rat Cavern exit)",
+  "kind": "other",
+  "from": [
+   2692,
+   10124,
+   0
+  ],
+  "to": [
+   2729,
+   3733,
+   0
+  ],
+  "click": {
+   "npc": true,
+   "id": 3708,
+   "x": 2691,
+   "y": 10124,
+   "z": 0,
+   "option": "Roll"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Picture wall",
+  "kind": "other",
+  "from": [
+   2708,
+   10147,
+   0
+  ],
+  "to": [
+   2706,
+   10147,
+   0
+  ],
+  "click": {
+   "id": 23156,
+   "x": 2707,
+   "y": 10147,
+   "z": 0,
+   "option": "Search"
+  },
+  "both": true,
+  "ticks": 3,
+  "reqs": [
+   {
+    "varbit": 3545,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "Rotten walkway and rusty gate (Brine Rat Cavern)",
+  "kind": "other",
+  "from": [
+   2718,
+   10168,
+   0
+  ],
+  "to": [
+   2731,
+   10168,
+   0
+  ],
+  "both": true,
+  "ticks": 20,
+  "manual": "crossing the rotten walkway yourself: every tile rolls against Agility (a slip lands you on the shore by Olaf); its two gaps (2722 and 2724) need a rotten barrel and three ropes each, once; from the west the gate needs a key from a Skeleton fremennik and the lock that fits it (quest_helper's lock step gives the click). From the east the gate simply opens."
+ },
+ {
+  "name": "Piscatoris Colony hole (in)",
+  "kind": "other",
+  "from": [
+   2344,
+   3650,
+   0
+  ],
+  "to": [
+   2344,
+   3655,
+   0
+  ],
+  "click": {
+   "id": 14922,
+   "x": 2344,
+   "y": 3651,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 7,
+  "reqs": [
+   {
+    "quest": "Swan Song",
+    "stage": 20
+   }
+  ]
+ },
+ {
+  "name": "Piscatoris Colony hole (out)",
+  "kind": "other",
+  "from": [
+   2344,
+   3655,
+   0
+  ],
+  "to": [
+   2344,
+   3650,
+   0
+  ],
+  "click": {
+   "id": 14922,
+   "x": 2344,
+   "y": 3654,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 7
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2888,
+   3007,
+   0
+  ],
+  "to": [
+   2888,
+   3006,
+   1
+  ],
+  "click": {
+   "id": 27127,
+   "x": 2888,
+   "y": 3006,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "varbit": 4055,
+    "op": ">=",
+    "value": 35
+   }
+  ],
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2888,
+   3006,
+   1
+  ],
+  "to": [
+   2888,
+   3007,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2888,
+   "y": 3006,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2886,
+   2988,
+   0
+  ],
+  "to": [
+   2886,
+   2987,
+   1
+  ],
+  "click": {
+   "id": 27126,
+   "x": 2886,
+   "y": 2987,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2886,
+   2987,
+   1
+  ],
+  "to": [
+   2886,
+   2988,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2886,
+   "y": 2987,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2905,
+   2979,
+   0
+  ],
+  "to": [
+   2905,
+   2978,
+   1
+  ],
+  "click": {
+   "id": 27126,
+   "x": 2905,
+   "y": 2978,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2905,
+   2978,
+   1
+  ],
+  "to": [
+   2905,
+   2979,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2905,
+   "y": 2978,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2908,
+   2972,
+   0
+  ],
+  "to": [
+   2908,
+   2971,
+   1
+  ],
+  "click": {
+   "id": 27126,
+   "x": 2908,
+   "y": 2971,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2908,
+   2971,
+   1
+  ],
+  "to": [
+   2908,
+   2972,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2908,
+   "y": 2971,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2921,
+   2979,
+   0
+  ],
+  "to": [
+   2921,
+   2980,
+   1
+  ],
+  "click": {
+   "id": 27126,
+   "x": 2921,
+   "y": 2980,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2921,
+   2980,
+   1
+  ],
+  "to": [
+   2921,
+   2979,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2921,
+   "y": 2980,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2925,
+   2975,
+   0
+  ],
+  "to": [
+   2925,
+   2974,
+   1
+  ],
+  "click": {
+   "id": 27126,
+   "x": 2925,
+   "y": 2974,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2925,
+   2974,
+   1
+  ],
+  "to": [
+   2925,
+   2975,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2925,
+   "y": 2974,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2890,
+   3001,
+   0
+  ],
+  "to": [
+   2890,
+   3000,
+   1
+  ],
+  "click": {
+   "id": 27128,
+   "x": 2890,
+   "y": 3000,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2890,
+   3000,
+   1
+  ],
+  "to": [
+   2890,
+   3001,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2890,
+   "y": 3000,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2896,
+   2989,
+   0
+  ],
+  "to": [
+   2896,
+   2988,
+   1
+  ],
+  "click": {
+   "id": 27128,
+   "x": 2896,
+   "y": 2988,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2896,
+   2988,
+   1
+  ],
+  "to": [
+   2896,
+   2989,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2896,
+   "y": 2988,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2898,
+   2992,
+   0
+  ],
+  "to": [
+   2898,
+   2993,
+   1
+  ],
+  "click": {
+   "id": 27128,
+   "x": 2898,
+   "y": 2993,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2898,
+   2993,
+   1
+  ],
+  "to": [
+   2898,
+   2992,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2898,
+   "y": 2993,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2903,
+   2989,
+   0
+  ],
+  "to": [
+   2903,
+   2991,
+   1
+  ],
+  "click": {
+   "id": 27128,
+   "x": 2903,
+   "y": 2990,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2903,
+   2991,
+   1
+  ],
+  "to": [
+   2903,
+   2989,
+   0
+  ],
+  "click": {
+   "id": 27130,
+   "x": 2903,
+   "y": 2990,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2884,
+   2986,
+   1
+  ],
+  "to": [
+   2884,
+   2985,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2884,
+   "y": 2985,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2884,
+   2985,
+   2
+  ],
+  "to": [
+   2884,
+   2986,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2884,
+   "y": 2985,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2890,
+   3004,
+   1
+  ],
+  "to": [
+   2891,
+   3004,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2891,
+   "y": 3004,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2891,
+   3004,
+   2
+  ],
+  "to": [
+   2890,
+   3004,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2891,
+   "y": 3004,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2896,
+   2997,
+   1
+  ],
+  "to": [
+   2896,
+   2998,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2896,
+   "y": 2998,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2896,
+   2998,
+   2
+  ],
+  "to": [
+   2896,
+   2997,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2896,
+   "y": 2998,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2900,
+   2991,
+   1
+  ],
+  "to": [
+   2900,
+   2990,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2900,
+   "y": 2990,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2900,
+   2990,
+   2
+  ],
+  "to": [
+   2900,
+   2991,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2900,
+   "y": 2990,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2906,
+   2978,
+   1
+  ],
+  "to": [
+   2907,
+   2978,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2907,
+   "y": 2978,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2907,
+   2978,
+   2
+  ],
+  "to": [
+   2906,
+   2978,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2907,
+   "y": 2978,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2909,
+   2973,
+   1
+  ],
+  "to": [
+   2908,
+   2973,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2908,
+   "y": 2973,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2908,
+   2973,
+   2
+  ],
+  "to": [
+   2909,
+   2973,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2908,
+   "y": 2973,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2917,
+   2974,
+   1
+  ],
+  "to": [
+   2917,
+   2975,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2917,
+   "y": 2975,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2917,
+   2975,
+   2
+  ],
+  "to": [
+   2917,
+   2974,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2917,
+   "y": 2975,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2918,
+   2978,
+   1
+  ],
+  "to": [
+   2917,
+   2978,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2917,
+   "y": 2978,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2917,
+   2978,
+   2
+  ],
+  "to": [
+   2918,
+   2978,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2917,
+   "y": 2978,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2918,
+   2972,
+   1
+  ],
+  "to": [
+   2919,
+   2972,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2919,
+   "y": 2972,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2919,
+   2972,
+   2
+  ],
+  "to": [
+   2918,
+   2972,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2919,
+   "y": 2972,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2923,
+   2972,
+   1
+  ],
+  "to": [
+   2922,
+   2972,
+   2
+  ],
+  "click": {
+   "id": 27152,
+   "x": 2922,
+   "y": 2972,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2922,
+   2972,
+   2
+  ],
+  "to": [
+   2923,
+   2972,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2922,
+   "y": 2972,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2894,
+   2979,
+   1
+  ],
+  "to": [
+   2894,
+   2980,
+   2
+  ],
+  "click": {
+   "id": 27151,
+   "x": 2894,
+   "y": 2980,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2894,
+   2980,
+   2
+  ],
+  "to": [
+   2894,
+   2979,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2894,
+   "y": 2980,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2894,
+   2988,
+   1
+  ],
+  "to": [
+   2894,
+   2987,
+   2
+  ],
+  "click": {
+   "id": 27151,
+   "x": 2894,
+   "y": 2987,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2894,
+   2987,
+   2
+  ],
+  "to": [
+   2894,
+   2988,
+   1
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2894,
+   "y": 2987,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2884,
+   2984,
+   2
+  ],
+  "to": [
+   2884,
+   2983,
+   3
+  ],
+  "click": {
+   "id": 27151,
+   "x": 2884,
+   "y": 2983,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2884,
+   2983,
+   3
+  ],
+  "to": [
+   2884,
+   2984,
+   2
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2884,
+   "y": 2983,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (up)",
+  "kind": "other",
+  "from": [
+   2894,
+   2982,
+   2
+  ],
+  "to": [
+   2893,
+   2982,
+   3
+  ],
+  "click": {
+   "id": 27151,
+   "x": 2893,
+   "y": 2982,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vine (down)",
+  "kind": "other",
+  "from": [
+   2893,
+   2982,
+   3
+  ],
+  "to": [
+   2894,
+   2982,
+   2
+  ],
+  "click": {
+   "id": 27129,
+   "x": 2893,
+   "y": 2982,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze river vine",
+  "kind": "other",
+  "from": [
+   2910,
+   2975,
+   2
+  ],
+  "to": [
+   2916,
+   2975,
+   2
+  ],
+  "click": {
+   "id": 27185,
+   "x": 2911,
+   "y": 2975,
+   "z": 2,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 10,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze river vine",
+  "kind": "other",
+  "from": [
+   2916,
+   2975,
+   2
+  ],
+  "to": [
+   2910,
+   2975,
+   2
+  ],
+  "click": {
+   "id": 27185,
+   "x": 2915,
+   "y": 2975,
+   "z": 2,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 10,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze river vine",
+  "kind": "other",
+  "from": [
+   2910,
+   2978,
+   2
+  ],
+  "to": [
+   2916,
+   2978,
+   2
+  ],
+  "click": {
+   "id": 27185,
+   "x": 2911,
+   "y": 2978,
+   "z": 2,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 10,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze river vine",
+  "kind": "other",
+  "from": [
+   2916,
+   2978,
+   2
+  ],
+  "to": [
+   2910,
+   2978,
+   2
+  ],
+  "click": {
+   "id": 27185,
+   "x": 2915,
+   "y": 2978,
+   "z": 2,
+   "option": "Cross"
+  },
+  "both": false,
+  "ticks": 10,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze swinging vine",
+  "kind": "other",
+  "from": [
+   2894,
+   2985,
+   2
+  ],
+  "to": [
+   2901,
+   2985,
+   2
+  ],
+  "click": {
+   "id": 27180,
+   "x": 2895,
+   "y": 2985,
+   "z": 2,
+   "option": "Swing-on"
+  },
+  "both": false,
+  "ticks": 8,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze swinging vine",
+  "kind": "other",
+  "from": [
+   2901,
+   2985,
+   2
+  ],
+  "to": [
+   2894,
+   2985,
+   2
+  ],
+  "click": {
+   "id": 27180,
+   "x": 2895,
+   "y": 2985,
+   "z": 2,
+   "option": "Swing-on"
+  },
+  "both": false,
+  "ticks": 8,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2888,
+   2991,
+   0
+  ],
+  "to": [
+   2888,
+   2989,
+   0
+  ],
+  "click": {
+   "id": 27175,
+   "x": 2888,
+   "y": 2990,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2888,
+   2989,
+   0
+  ],
+  "to": [
+   2888,
+   2991,
+   0
+  ],
+  "click": {
+   "id": 27175,
+   "x": 2888,
+   "y": 2990,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2904,
+   2982,
+   0
+  ],
+  "to": [
+   2904,
+   2980,
+   0
+  ],
+  "click": {
+   "id": 27175,
+   "x": 2904,
+   "y": 2981,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2904,
+   2980,
+   0
+  ],
+  "to": [
+   2904,
+   2982,
+   0
+  ],
+  "click": {
+   "id": 27175,
+   "x": 2904,
+   "y": 2981,
+   "z": 0,
+   "option": "Squeeze-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2903,
+   2988,
+   0
+  ],
+  "to": [
+   2903,
+   2986,
+   0
+  ],
+  "click": {
+   "id": 27176,
+   "x": 2903,
+   "y": 2987,
+   "z": 0,
+   "option": "Crawl-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Jade vine maze vines",
+  "kind": "other",
+  "from": [
+   2903,
+   2986,
+   0
+  ],
+  "to": [
+   2903,
+   2988,
+   0
+  ],
+  "click": {
+   "id": 27176,
+   "x": 2903,
+   "y": 2987,
+   "z": 0,
+   "option": "Crawl-through"
+  },
+  "both": false,
+  "ticks": 6,
+  "scripted": true
+ },
+ {
+  "name": "Rogues' Den contortion bars",
+  "kind": "shortcut",
+  "from": [
+   2974,
+   5059,
+   1
+  ],
+  "to": [
+   2974,
+   5061,
+   1
+  ],
+  "click": {
+   "id": 7251,
+   "x": 2974,
+   "y": 5060,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den contortion bars",
+  "kind": "shortcut",
+  "from": [
+   3016,
+   4996,
+   1
+  ],
+  "to": [
+   3018,
+   4996,
+   1
+  ],
+  "click": {
+   "id": 7251,
+   "x": 3017,
+   "y": 4996,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den contortion bars",
+  "kind": "shortcut",
+  "from": [
+   3048,
+   4997,
+   1
+  ],
+  "to": [
+   3050,
+   4997,
+   1
+  ],
+  "click": {
+   "id": 7251,
+   "x": 3049,
+   "y": 4997,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": true,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den ledge",
+  "kind": "shortcut",
+  "from": [
+   2958,
+   5030,
+   1
+  ],
+  "to": [
+   2958,
+   5035,
+   1
+  ],
+  "click": {
+   "id": 7239,
+   "x": 2958,
+   "y": 5031,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den ledge",
+  "kind": "shortcut",
+  "from": [
+   2994,
+   5004,
+   1
+  ],
+  "to": [
+   2988,
+   5004,
+   1
+  ],
+  "click": {
+   "id": 7240,
+   "x": 2993,
+   "y": 5004,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den ledge",
+  "kind": "shortcut",
+  "from": [
+   2994,
+   5005,
+   1
+  ],
+  "to": [
+   2988,
+   5005,
+   1
+  ],
+  "click": {
+   "id": 7240,
+   "x": 2993,
+   "y": 5005,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den ledge",
+  "kind": "shortcut",
+  "from": [
+   2982,
+   5087,
+   1
+  ],
+  "to": [
+   2991,
+   5087,
+   1
+  ],
+  "click": {
+   "id": 7240,
+   "x": 2983,
+   "y": 5087,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den ledge",
+  "kind": "shortcut",
+  "from": [
+   2982,
+   5090,
+   1
+  ],
+  "to": [
+   2991,
+   5090,
+   1
+  ],
+  "click": {
+   "id": 7240,
+   "x": 2983,
+   "y": 5090,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": true,
+  "ticks": 10,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2955,
+   5094,
+   1
+  ],
+  "to": [
+   2955,
+   5098,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2955,
+   "y": 5095,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2955,
+   5098,
+   1
+  ],
+  "to": [
+   2955,
+   5094,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2955,
+   "y": 5097,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2957,
+   5068,
+   1
+  ],
+  "to": [
+   2957,
+   5072,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2957,
+   "y": 5069,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2957,
+   5072,
+   1
+  ],
+  "to": [
+   2957,
+   5068,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2957,
+   "y": 5071,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2972,
+   5094,
+   1
+  ],
+  "to": [
+   2972,
+   5098,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2972,
+   "y": 5095,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   2972,
+   5098,
+   1
+  ],
+  "to": [
+   2972,
+   5094,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 2972,
+   "y": 5097,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3012,
+   5021,
+   1
+  ],
+  "to": [
+   3016,
+   5021,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3013,
+   "y": 5021,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3016,
+   5021,
+   1
+  ],
+  "to": [
+   3012,
+   5021,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3015,
+   "y": 5021,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3031,
+   5013,
+   1
+  ],
+  "to": [
+   3031,
+   5017,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3031,
+   "y": 5014,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3031,
+   5017,
+   1
+  ],
+  "to": [
+   3031,
+   5013,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3031,
+   "y": 5016,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3032,
+   5013,
+   1
+  ],
+  "to": [
+   3036,
+   5013,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3033,
+   "y": 5013,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3036,
+   5013,
+   1
+  ],
+  "to": [
+   3032,
+   5013,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3035,
+   "y": 5013,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3041,
+   5014,
+   1
+  ],
+  "to": [
+   3045,
+   5014,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3042,
+   "y": 5014,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3045,
+   5014,
+   1
+  ],
+  "to": [
+   3041,
+   5014,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3044,
+   "y": 5014,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3043,
+   5037,
+   1
+  ],
+  "to": [
+   3047,
+   5037,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3044,
+   "y": 5037,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3047,
+   5037,
+   1
+  ],
+  "to": [
+   3043,
+   5037,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3046,
+   "y": 5037,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3054,
+   5060,
+   1
+  ],
+  "to": [
+   3054,
+   5064,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3054,
+   "y": 5061,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3054,
+   5064,
+   1
+  ],
+  "to": [
+   3054,
+   5060,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3054,
+   "y": 5063,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3054,
+   5067,
+   1
+  ],
+  "to": [
+   3054,
+   5071,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3054,
+   "y": 5068,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den passage",
+  "kind": "other",
+  "from": [
+   3054,
+   5071,
+   1
+  ],
+  "to": [
+   3054,
+   5067,
+   1
+  ],
+  "click": {
+   "id": 7219,
+   "x": 3054,
+   "y": 5070,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 5,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den locked door",
+  "kind": "other",
+  "from": [
+   2967,
+   5061,
+   1
+  ],
+  "to": [
+   2968,
+   5061,
+   1
+  ],
+  "click": {
+   "id": 7246,
+   "x": 2967,
+   "y": 5061,
+   "z": 1,
+   "option": "Pick-lock"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 80
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den locked door",
+  "kind": "other",
+  "from": [
+   2967,
+   5066,
+   1
+  ],
+  "to": [
+   2968,
+   5066,
+   1
+  ],
+  "click": {
+   "id": 7246,
+   "x": 2967,
+   "y": 5066,
+   "z": 1,
+   "option": "Pick-lock"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 80
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den locked door",
+  "kind": "other",
+  "from": [
+   3024,
+   4997,
+   1
+  ],
+  "to": [
+   3023,
+   4997,
+   1
+  ],
+  "click": {
+   "id": 7246,
+   "x": 3024,
+   "y": 4997,
+   "z": 1,
+   "option": "Pick-lock"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Thieving",
+    "level": 80
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2995,
+   5021,
+   1
+  ],
+  "to": [
+   2994,
+   5021,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2995,
+   "y": 5021,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2972,
+   5094,
+   1
+  ],
+  "to": [
+   2972,
+   5093,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2972,
+   "y": 5094,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2973,
+   5094,
+   1
+  ],
+  "to": [
+   2973,
+   5093,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2973,
+   "y": 5094,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2975,
+   5107,
+   1
+  ],
+  "to": [
+   2976,
+   5107,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2975,
+   "y": 5107,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2989,
+   5057,
+   1
+  ],
+  "to": [
+   2990,
+   5057,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2989,
+   "y": 5057,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   2989,
+   5058,
+   1
+  ],
+  "to": [
+   2990,
+   5058,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 2989,
+   "y": 5058,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3010,
+   5033,
+   1
+  ],
+  "to": [
+   3009,
+   5033,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3010,
+   "y": 5033,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3015,
+   5033,
+   1
+  ],
+  "to": [
+   3014,
+   5033,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3015,
+   "y": 5033,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3018,
+   5021,
+   1
+  ],
+  "to": [
+   3017,
+   5021,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3018,
+   "y": 5021,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3023,
+   5016,
+   1
+  ],
+  "to": [
+   3023,
+   5015,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3023,
+   "y": 5016,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3024,
+   5001,
+   1
+  ],
+  "to": [
+   3023,
+   5001,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3024,
+   "y": 5001,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3048,
+   5037,
+   1
+  ],
+  "to": [
+   3047,
+   5037,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3048,
+   "y": 5037,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3053,
+   5044,
+   1
+  ],
+  "to": [
+   3053,
+   5043,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3053,
+   "y": 5044,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3054,
+   5029,
+   1
+  ],
+  "to": [
+   3054,
+   5028,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3054,
+   "y": 5029,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3030,
+   5079,
+   1
+  ],
+  "to": [
+   3031,
+   5079,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3030,
+   "y": 5079,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3032,
+   5069,
+   1
+  ],
+  "to": [
+   3032,
+   5068,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3032,
+   "y": 5069,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3032,
+   5078,
+   1
+  ],
+  "to": [
+   3032,
+   5077,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3032,
+   "y": 5078,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3034,
+   5070,
+   1
+  ],
+  "to": [
+   3033,
+   5070,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3034,
+   "y": 5070,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3034,
+   5073,
+   1
+  ],
+  "to": [
+   3033,
+   5073,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3034,
+   "y": 5073,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3035,
+   5072,
+   1
+  ],
+  "to": [
+   3035,
+   5071,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3035,
+   "y": 5072,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3035,
+   5075,
+   1
+  ],
+  "to": [
+   3035,
+   5074,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3035,
+   "y": 5075,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3035,
+   5077,
+   1
+  ],
+  "to": [
+   3035,
+   5078,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3035,
+   "y": 5077,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3036,
+   5076,
+   1
+  ],
+  "to": [
+   3037,
+   5076,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3036,
+   "y": 5076,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3037,
+   5067,
+   1
+  ],
+  "to": [
+   3036,
+   5067,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3037,
+   "y": 5067,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3037,
+   5070,
+   1
+  ],
+  "to": [
+   3036,
+   5070,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3037,
+   "y": 5070,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3037,
+   5073,
+   1
+  ],
+  "to": [
+   3036,
+   5073,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3037,
+   "y": 5073,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3037,
+   5079,
+   1
+  ],
+  "to": [
+   3036,
+   5079,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3037,
+   "y": 5079,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3038,
+   5069,
+   1
+  ],
+  "to": [
+   3038,
+   5068,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3038,
+   "y": 5069,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3038,
+   5071,
+   1
+  ],
+  "to": [
+   3038,
+   5072,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3038,
+   "y": 5071,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3038,
+   5074,
+   1
+  ],
+  "to": [
+   3038,
+   5075,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3038,
+   "y": 5074,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3039,
+   5067,
+   1
+  ],
+  "to": [
+   3040,
+   5067,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3039,
+   "y": 5067,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3039,
+   5079,
+   1
+  ],
+  "to": [
+   3040,
+   5079,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3039,
+   "y": 5079,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3040,
+   5070,
+   1
+  ],
+  "to": [
+   3039,
+   5070,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3040,
+   "y": 5070,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3040,
+   5073,
+   1
+  ],
+  "to": [
+   3039,
+   5073,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3040,
+   "y": 5073,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3040,
+   5076,
+   1
+  ],
+  "to": [
+   3039,
+   5076,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3040,
+   "y": 5076,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3041,
+   5068,
+   1
+  ],
+  "to": [
+   3041,
+   5069,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3041,
+   "y": 5068,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3041,
+   5071,
+   1
+  ],
+  "to": [
+   3041,
+   5072,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3041,
+   "y": 5071,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3041,
+   5075,
+   1
+  ],
+  "to": [
+   3041,
+   5074,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3041,
+   "y": 5075,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3042,
+   5070,
+   1
+  ],
+  "to": [
+   3043,
+   5070,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3042,
+   "y": 5070,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3042,
+   5076,
+   1
+  ],
+  "to": [
+   3043,
+   5076,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3042,
+   "y": 5076,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3043,
+   5073,
+   1
+  ],
+  "to": [
+   3042,
+   5073,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3043,
+   "y": 5073,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3043,
+   5079,
+   1
+  ],
+  "to": [
+   3042,
+   5079,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3043,
+   "y": 5079,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3044,
+   5069,
+   1
+  ],
+  "to": [
+   3044,
+   5068,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3044,
+   "y": 5069,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3044,
+   5077,
+   1
+  ],
+  "to": [
+   3044,
+   5078,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3044,
+   "y": 5077,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den grill",
+  "kind": "other",
+  "from": [
+   3044,
+   5103,
+   1
+  ],
+  "to": [
+   3044,
+   5104,
+   1
+  ],
+  "click": {
+   "id": 7255,
+   "x": 3044,
+   "y": 5103,
+   "z": 1,
+   "option": "Open"
+  },
+  "both": false,
+  "ticks": 4,
+  "scripted": true,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 50
+   },
+   {
+    "skill": "Thieving",
+    "level": 50
+   }
+  ]
+ },
+ {
+  "name": "Rogues' Den gear door",
+  "kind": "other",
+  "from": [
+   3046,
+   5014,
+   1
+  ],
+  "to": [
+   3045,
+   5014,
+   1
+  ],
+  "both": false,
+  "ticks": 30,
+  "manual": "the gear door: Open it from its east side and turn the nine dials (Rotate clockwise / anti-clockwise; a turn moves the dials beside it the other way) until all point up. As it opens it shows three turns: make them again in reverse order, each the other way round."
+ },
+ {
+  "name": "Rogues' Den mosaic door",
+  "kind": "other",
+  "from": [
+   3023,
+   5082,
+   1
+  ],
+  "to": [
+   3024,
+   5082,
+   1
+  ],
+  "both": false,
+  "ticks": 20,
+  "manual": "the mosaic door: pick up the tile at 3018,5080 (the bottom-right piece; the other three tiles set off a trap), Open the door from its west side and click that tile."
+ },
+ {
+  "name": "Rogues' Den maze",
+  "kind": "other",
+  "from": [
+   3056,
+   4991,
+   1
+  ],
+  "to": [
+   3016,
+   5047,
+   1
+  ],
+  "both": false,
+  "ticks": 300,
+  "manual": "the Rogues' Den maze: talk to Brian O'Richard for the mystic jewel, bank everything else, and follow the wiki's Rogues' Den/Guide route (searching each trap before stepping past it, flash powder on the guards) to the wall safes in the centre; Crack one."
+ },
+ {
+  "name": "Black Knights' Fortress: the secret wall",
+  "kind": "other",
+  "from": [
+   3016,
+   3516,
+   0
+  ],
+  "to": [
+   3016,
+   3517,
+   0
+  ],
+  "click": {
+   "id": 2341,
+   "x": 3016,
+   "y": 3517,
+   "z": 0,
+   "option": "Push"
+  },
+  "both": true,
+  "ticks": 6
+ },
+ {
+  "name": "Black Knights' Fortress: the secret wall by the chaos altar",
+  "kind": "other",
+  "from": [
+   3030,
+   3510,
+   1
+  ],
+  "to": [
+   3030,
+   3509,
+   1
+  ],
+  "click": {
+   "id": 2341,
+   "x": 3030,
+   "y": 3510,
+   "z": 1,
+   "option": "Push"
+  },
+  "both": true,
+  "ticks": 6
+ },
+ {
+  "name": "Sophanem temple ladder to the ruined bank (Contact!)",
+  "kind": "other",
+  "from": [
+   3315,
+   2796,
+   0
+  ],
+  "to": [
+   2765,
+   5131,
+   0
+  ],
+  "click": {
+   "id": 20275,
+   "x": 3315,
+   "y": 2797,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Contact!",
+    "stage": 4
+   }
+  ]
+ },
+ {
+  "name": "Ruined bank ladder up to Sophanem",
+  "kind": "other",
+  "from": [
+   2765,
+   5131,
+   0
+  ],
+  "to": [
+   3315,
+   2796,
+   0
+  ],
+  "click": {
+   "id": 20280,
+   "x": 2765,
+   "y": 5130,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Ruined bank trapdoor to the tunnels (Contact!)",
+  "kind": "other",
+  "from": [
+   2766,
+   5131,
+   0
+  ],
+  "to": [
+   3318,
+   9273,
+   2
+  ],
+  "click": {
+   "id": 20340,
+   "x": 2766,
+   "y": 5130,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Sophanem tunnels ladder up to the bank",
+  "kind": "other",
+  "from": [
+   3318,
+   9273,
+   2
+  ],
+  "to": [
+   2766,
+   5131,
+   0
+  ],
+  "click": {
+   "id": 20281,
+   "x": 3318,
+   "y": 9274,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Sophanem tunnels ladder down to the cavern (Contact!)",
+  "kind": "other",
+  "from": [
+   3268,
+   9228,
+   2
+  ],
+  "to": [
+   3257,
+   9226,
+   0
+  ],
+  "click": {
+   "id": 20287,
+   "x": 3268,
+   "y": 9229,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Cavern ladder up to the Sophanem tunnels",
+  "kind": "other",
+  "from": [
+   3257,
+   9226,
+   0
+  ],
+  "to": [
+   3268,
+   9228,
+   2
+  ],
+  "click": {
+   "id": 20286,
+   "x": 3257,
+   "y": 9225,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Burgh de Rott inn: the broken down wall into the trapdoor room",
+  "kind": "other",
+  "from": [
+   3491,
+   3229,
+   0
+  ],
+  "to": [
+   3491,
+   3231,
+   0
+  ],
+  "click": {
+   "id": 12737,
+   "x": 3491,
+   "y": 3230,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 4
+ },
+ {
+  "name": "Burgh de Rott inn trapdoor to the Myreque's cellar",
+  "kind": "other",
+  "from": [
+   3491,
+   3232,
+   0
+  ],
+  "to": [
+   3490,
+   9631,
+   0
+  ],
+  "click": {
+   "id": 12744,
+   "x": 3490,
+   "y": 3232,
+   "z": 0,
+   "option": "Open"
+  },
+  "then": "Climb-down",
+  "both": false,
+  "ticks": 10,
+  "reqs": [
+   {
+    "quest": "In Aid of the Myreque",
+    "stage": 63
+   }
+  ]
+ },
+ {
+  "name": "Burgh de Rott cellar ladder up to the inn",
+  "kind": "other",
+  "from": [
+   3490,
+   9631,
+   0
+  ],
+  "to": [
+   3491,
+   3232,
+   0
+  ],
+  "click": {
+   "id": 12779,
+   "x": 3490,
+   "y": 9632,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Edmond's sewer: the mud pile up to his garden",
+  "kind": "other",
+  "from": [
+   2518,
+   9759,
+   0
+  ],
+  "to": [
+   2566,
+   3332,
+   0
+  ],
+  "click": {
+   "id": 2533,
+   "x": 2519,
+   "y": 9759,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "West Ardougne manhole down to the sewer",
+  "kind": "other",
+  "from": [
+   2529,
+   3304,
+   0
+  ],
+  "to": [
+   2514,
+   9739,
+   0
+  ],
+  "click": {
+   "id": 2543,
+   "x": 2529,
+   "y": 3303,
+   "z": 0,
+   "option": "Open"
+  },
+  "then": "Climb-down",
+  "both": false,
+  "ticks": 10
+ },
+ {
+  "name": "Dwarven Boatman to Keldagrim",
+  "kind": "other",
+  "from": [
+   2838,
+   10127,
+   0
+  ],
+  "to": [
+   2892,
+   10225,
+   0
+  ],
+  "click": {
+   "id": 2205,
+   "x": 2842,
+   "y": 10129,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 30,
+  "answer": "answer the boatman: \"Yes, please take me.\" (the first ride asks more, and needs The Giant Dwarf's skills)"
+ },
+ {
+  "name": "Dwarven Boatman from Keldagrim to the mines",
+  "kind": "other",
+  "from": [
+   2892,
+   10225,
+   0
+  ],
+  "to": [
+   2838,
+   10127,
+   0
+  ],
+  "click": {
+   "id": 2206,
+   "x": 2888,
+   "y": 10227,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 30,
+  "answer": "answer the boatman: \"Yes, please take me.\""
+ },
+ {
+  "name": "Dwarven Ferryman across the river (2 coins)",
+  "kind": "other",
+  "from": [
+   2838,
+   10127,
+   0
+  ],
+  "to": [
+   2836,
+   10143,
+   0
+  ],
+  "click": {
+   "id": 1843,
+   "x": 2839,
+   "y": 10128,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 20,
+  "answer": "answer the ferryman: \"Yes please.\" (2 coins)"
+ },
+ {
+  "name": "Dwarven Ferryman back across the river (2 coins)",
+  "kind": "other",
+  "from": [
+   2836,
+   10143,
+   0
+  ],
+  "to": [
+   2864,
+   10133,
+   0
+  ],
+  "click": {
+   "id": 1844,
+   "x": 2855,
+   "y": 10144,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 20,
+  "answer": "answer the ferryman: \"Yes please.\" (2 coins)"
+ },
+ {
+  "name": "Lletya's tree",
+  "kind": "other",
+  "from": [
+   2306,
+   3192,
+   0
+  ],
+  "to": [
+   2304,
+   3192,
+   0
+  ],
+  "click": {
+   "id": 8742,
+   "x": 2305,
+   "y": 3191,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mourning's End Part I",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Lletya's tree",
+  "kind": "other",
+  "from": [
+   2306,
+   3193,
+   0
+  ],
+  "to": [
+   2304,
+   3193,
+   0
+  ],
+  "click": {
+   "id": 8742,
+   "x": 2305,
+   "y": 3191,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mourning's End Part I",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Lletya's tree",
+  "kind": "other",
+  "from": [
+   2306,
+   3194,
+   0
+  ],
+  "to": [
+   2304,
+   3194,
+   0
+  ],
+  "click": {
+   "id": 8742,
+   "x": 2305,
+   "y": 3191,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mourning's End Part I",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Lletya's tree",
+  "kind": "other",
+  "from": [
+   2306,
+   3195,
+   0
+  ],
+  "to": [
+   2304,
+   3195,
+   0
+  ],
+  "click": {
+   "id": 8742,
+   "x": 2305,
+   "y": 3195,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mourning's End Part I",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Lletya's tree",
+  "kind": "other",
+  "from": [
+   2306,
+   3196,
+   0
+  ],
+  "to": [
+   2304,
+   3196,
+   0
+  ],
+  "click": {
+   "id": 8742,
+   "x": 2305,
+   "y": 3195,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": true,
+  "ticks": 6,
+  "reqs": [
+   {
+    "quest": "Mourning's End Part I",
+    "stage": 2
+   }
+  ]
+ },
+ {
+  "name": "Eadgar's cave entrance",
+  "kind": "other",
+  "from": [
+   2893,
+   3671,
+   0
+  ],
+  "to": [
+   2893,
+   10074,
+   0
+  ],
+  "click": {
+   "id": 3759,
+   "x": 2892,
+   "y": 3672,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Eadgar's cave exit",
+  "kind": "other",
+  "from": [
+   2893,
+   10074,
+   0
+  ],
+  "to": [
+   2893,
+   3671,
+   0
+  ],
+  "click": {
+   "id": 32738,
+   "x": 2892,
+   "y": 10072,
+   "z": 0,
+   "option": "Exit"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Fallen pillar up to the cliffs of Ullek",
+  "kind": "other",
+  "from": [
+   3419,
+   2801,
+   0
+  ],
+  "to": [
+   3419,
+   2803,
+   1
+  ],
+  "click": {
+   "id": 28515,
+   "x": 3419,
+   "y": 2802,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Fallen pillar down to the swamp of Ullek",
+  "kind": "other",
+  "from": [
+   3419,
+   2803,
+   1
+  ],
+  "to": [
+   3419,
+   2801,
+   0
+  ],
+  "click": {
+   "id": 28516,
+   "x": 3419,
+   "y": 2802,
+   "z": 1,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Rocky outcrop (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   2328,
+   3496,
+   0
+  ],
+  "to": [
+   1995,
+   4981,
+   3
+  ],
+  "click": {
+   "id": 19790,
+   "x": 2328,
+   "y": 3494,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Eagles' Peak",
+    "stage": 15
+   }
+  ]
+ },
+ {
+  "name": "Tunnel out of Eagles' Peak",
+  "kind": "other",
+  "from": [
+   1995,
+   4981,
+   3
+  ],
+  "to": [
+   2328,
+   3496,
+   0
+  ],
+  "click": {
+   "id": 33018,
+   "x": 1992,
+   "y": 4982,
+   "z": 3,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel to the bronze feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   1987,
+   4949,
+   3
+  ],
+  "to": [
+   1974,
+   4909,
+   2
+  ],
+  "click": {
+   "id": 33018,
+   "x": 1985,
+   "y": 4948,
+   "z": 3,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel to the silver feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   1987,
+   4972,
+   3
+  ],
+  "to": [
+   1947,
+   4869,
+   2
+  ],
+  "click": {
+   "id": 33018,
+   "x": 1985,
+   "y": 4971,
+   "z": 3,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel to the golden feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   2021,
+   4980,
+   3
+  ],
+  "to": [
+   1956,
+   4908,
+   2
+  ],
+  "click": {
+   "id": 33018,
+   "x": 2023,
+   "y": 4981,
+   "z": 3,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel back from the bronze feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   1974,
+   4909,
+   2
+  ],
+  "to": [
+   1987,
+   4949,
+   3
+  ],
+  "click": {
+   "id": 19906,
+   "x": 1974,
+   "y": 4907,
+   "z": 2,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel back from the silver feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   1947,
+   4869,
+   2
+  ],
+  "to": [
+   1987,
+   4972,
+   3
+  ],
+  "click": {
+   "id": 19900,
+   "x": 1947,
+   "y": 4867,
+   "z": 2,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tunnel back from the golden feather room (Eagles' Peak)",
+  "kind": "other",
+  "from": [
+   1956,
+   4908,
+   2
+  ],
+  "to": [
+   2021,
+   4980,
+   3
+  ],
+  "click": {
+   "id": 19894,
+   "x": 1957,
+   "y": 4909,
+   "z": 2,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "God Wars Dungeon hole",
+  "kind": "other",
+  "from": [
+   2916,
+   3745,
+   0
+  ],
+  "to": [
+   2882,
+   5311,
+   2
+  ],
+  "click": {
+   "id": 26341,
+   "x": 2917,
+   "y": 3745,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "skill": "Agility",
+    "level": 15
+   },
+   {
+    "varbit": 3932,
+    "op": "=",
+    "value": 1
+   },
+   {
+    "varbit": 3936,
+    "op": "=",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "name": "God Wars Dungeon rope",
+  "kind": "other",
+  "from": [
+   2882,
+   5311,
+   2
+  ],
+  "to": [
+   2915,
+   3746,
+   0
+  ],
+  "click": {
+   "id": 26293,
+   "x": 2881,
+   "y": 5311,
+   "z": 2,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Living Rock Caverns rope (down)",
+  "kind": "other",
+  "from": [
+   3015,
+   9831,
+   0
+  ],
+  "to": [
+   3651,
+   5122,
+   0
+  ],
+  "click": {
+   "id": 62002,
+   "x": 3014,
+   "y": 9831,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Living Rock Caverns rope (up)",
+  "kind": "other",
+  "from": [
+   3652,
+   5122,
+   0
+  ],
+  "to": [
+   3015,
+   9831,
+   0
+  ],
+  "click": {
+   "id": 62005,
+   "x": 3651,
+   "y": 5122,
+   "z": 0,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "God Wars Bandos big door",
+  "kind": "other",
+  "from": [
+   2852,
+   5333,
+   2
+  ],
+  "to": [
+   2850,
+   5333,
+   2
+  ],
+  "click": {
+   "id": 26384,
+   "x": 2851,
+   "y": 5333,
+   "z": 2,
+   "option": "Bang"
+  },
+  "both": true,
+  "ticks": 4,
+  "reqs": [
+   {
+    "skill": "Strength",
+    "level": 70
+   },
+   {
+    "item": [
+     2347
+    ],
+    "label": "a hammer"
+   }
+  ]
+ },
+ {
+  "name": "God Wars ice bridge north",
+  "kind": "other",
+  "from": [
+   2885,
+   5332,
+   2
+  ],
+  "to": [
+   2885,
+   5345,
+   2
+  ],
+  "click": {
+   "id": 26439,
+   "x": 2885,
+   "y": 5333,
+   "z": 2,
+   "option": "Climb-off"
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "skill": "Hitpoints",
+    "level": 70
+   }
+  ]
+ },
+ {
+  "name": "God Wars ice bridge south",
+  "kind": "other",
+  "from": [
+   2885,
+   5345,
+   2
+  ],
+  "to": [
+   2885,
+   5332,
+   2
+  ],
+  "click": {
+   "id": 26439,
+   "x": 2885,
+   "y": 5344,
+   "z": 2,
+   "option": "Climb-off"
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "skill": "Hitpoints",
+    "level": 70
+   }
+  ]
+ },
+ {
+  "name": "Sealed door (Catolax's tomb, Smoking Kills)",
+  "kind": "other",
+  "from": [
+   3405,
+   2839,
+   1
+  ],
+  "to": [
+   3487,
+   9237,
+   0
+  ],
+  "click": {
+   "id": 28376,
+   "x": 3404,
+   "y": 2839,
+   "z": 1,
+   "option": "Search"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Smoking Kills",
+    "stage": 20
+   }
+  ]
+ },
+ {
+  "name": "Exit of Catolax's tomb (Smoking Kills)",
+  "kind": "other",
+  "from": [
+   3487,
+   9237,
+   0
+  ],
+  "to": [
+   3405,
+   2839,
+   1
+  ],
+  "click": {
+   "id": 31319,
+   "x": 3487,
+   "y": 9234,
+   "z": 0,
+   "option": "Leave through"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Doorway to the Dorgeshuun dig (Another Slice of H.A.M.)",
+  "kind": "other",
+  "from": [
+   2696,
+   5277,
+   1
+  ],
+  "to": [
+   2520,
+   5606,
+   0
+  ],
+  "click": {
+   "id": 23052,
+   "x": 2695,
+   "y": 5277,
+   "z": 1,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Another Slice of H.A.M",
+    "stage": 1
+   }
+  ]
+ },
+ {
+  "name": "Doorway out of the Dorgeshuun dig (Another Slice of H.A.M.)",
+  "kind": "other",
+  "from": [
+   2520,
+   5606,
+   0
+  ],
+  "to": [
+   2696,
+   5277,
+   1
+  ],
+  "click": {
+   "id": 23285,
+   "x": 2521,
+   "y": 5607,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Well (Pollnivneach, Smoking Kills)",
+  "kind": "other",
+  "from": [
+   3358,
+   2970,
+   0
+  ],
+  "to": [
+   3359,
+   9354,
+   0
+  ],
+  "click": {
+   "id": 31359,
+   "x": 3358,
+   "y": 2971,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 3,
+  "reqs": [
+   {
+    "quest": "Smoking Kills",
+    "stage": 60
+   }
+  ]
+ },
+ {
+  "name": "Bucket rope (Pollnivneach well, Smoking Kills)",
+  "kind": "other",
+  "from": [
+   3359,
+   9354,
+   0
+  ],
+  "to": [
+   3358,
+   2970,
+   0
+  ],
+  "click": {
+   "id": 31316,
+   "x": 3358,
+   "y": 9352,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Wavering mystic barrier, out (Smoking Kills)",
+  "kind": "other",
+  "from": [
+   3357,
+   9430,
+   0
+  ],
+  "to": [
+   3357,
+   9427,
+   0
+  ],
+  "click": {
+   "id": 31314,
+   "x": 3355,
+   "y": 9428,
+   "z": 0,
+   "option": "Pass"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Tower window, down the beard (Grim Tales)",
+  "kind": "other",
+  "from": [
+   2969,
+   3467,
+   2
+  ],
+  "to": [
+   2968,
+   3463,
+   0
+  ],
+  "click": {
+   "id": 24774,
+   "x": 2968,
+   "y": 3467,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Captain Bentley to Pirates' Cove",
+  "kind": "other",
+  "from": [
+   2137,
+   3900,
+   2
+  ],
+  "to": [
+   2216,
+   3797,
+   2
+  ],
+  "click": {
+   "id": 4540,
+   "x": 2138,
+   "y": 3897,
+   "z": 2,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "answer": "answer Captain Bentley: \"Yes, please.\" (his Lady Zay on the Lunar Isle side sails back to Pirates' Cove)"
+ },
+ {
+  "name": "Ropeswing",
+  "kind": "shortcut",
+  "from": [
+   2511,
+   3092,
+   0
+  ],
+  "to": [
+   2511,
+   3096,
+   0
+  ],
+  "click": {
+   "id": 2324,
+   "x": 2511,
+   "y": 3090,
+   "z": 0,
+   "option": "Swing-on"
+  },
+  "both": false,
+  "ticks": 6
+ },
+ {
+  "name": "Stile",
+  "kind": "shortcut",
+  "from": [
+   3327,
+   3161,
+   0
+  ],
+  "to": [
+   3330,
+   3161,
+   0
+  ],
+  "click": {
+   "id": 63699,
+   "x": 3328,
+   "y": 3161,
+   "z": 0,
+   "option": "Climb-over"
+  },
+  "both": true,
+  "ticks": 6
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4652,
+   5387,
+   0
+  ],
+  "to": [
+   4651,
+   5389,
+   1
+  ],
+  "click": {
+   "id": 45906,
+   "x": 4652,
+   "y": 5387,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4651,
+   5389,
+   1
+  ],
+  "to": [
+   4652,
+   5387,
+   0
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4652,
+   "y": 5388,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4642,
+   5388,
+   1
+  ],
+  "to": [
+   4641,
+   5389,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4643,
+   "y": 5389,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4641,
+   5389,
+   2
+  ],
+  "to": [
+   4642,
+   5388,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4642,
+   "y": 5389,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4632,
+   5408,
+   2
+  ],
+  "to": [
+   4631,
+   5408,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4633,
+   "y": 5409,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4631,
+   5408,
+   3
+  ],
+  "to": [
+   4632,
+   5408,
+   2
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4632,
+   "y": 5409,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4631,
+   5441,
+   1
+  ],
+  "to": [
+   4631,
+   5444,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4632,
+   "y": 5442,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4631,
+   5444,
+   2
+  ],
+  "to": [
+   4631,
+   5441,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4632,
+   "y": 5443,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4628,
+   5451,
+   2
+  ],
+  "to": [
+   4628,
+   5454,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4629,
+   "y": 5452,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4628,
+   5454,
+   3
+  ],
+  "to": [
+   4628,
+   5451,
+   2
+  ],
+  "click": {
+   "id": 45904,
+   "x": 4629,
+   "y": 5453,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4717,
+   5465,
+   0
+  ],
+  "to": [
+   4717,
+   5468,
+   1
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4718,
+   "y": 5466,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4717,
+   5468,
+   1
+  ],
+  "to": [
+   4717,
+   5465,
+   0
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4718,
+   "y": 5467,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4688,
+   5479,
+   1
+  ],
+  "to": [
+   4688,
+   5478,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4689,
+   "y": 5480,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4688,
+   5478,
+   2
+  ],
+  "to": [
+   4688,
+   5479,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4689,
+   "y": 5479,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4704,
+   5460,
+   1
+  ],
+  "to": [
+   4704,
+   5459,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4705,
+   "y": 5461,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4704,
+   5459,
+   2
+  ],
+  "to": [
+   4704,
+   5460,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4705,
+   "y": 5460,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4690,
+   5468,
+   2
+  ],
+  "to": [
+   4691,
+   5470,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4691,
+   "y": 5468,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4691,
+   5470,
+   3
+  ],
+  "to": [
+   4690,
+   5468,
+   2
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4691,
+   "y": 5469,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4698,
+   5458,
+   2
+  ],
+  "to": [
+   4697,
+   5458,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4699,
+   "y": 5459,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4697,
+   5458,
+   3
+  ],
+  "to": [
+   4698,
+   5458,
+   2
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4698,
+   "y": 5459,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4701,
+   5610,
+   0
+  ],
+  "to": [
+   4701,
+   5613,
+   1
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4702,
+   "y": 5611,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4701,
+   5613,
+   1
+  ],
+  "to": [
+   4701,
+   5610,
+   0
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4702,
+   "y": 5612,
+   "z": 1,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4697,
+   5616,
+   1
+  ],
+  "to": [
+   4700,
+   5617,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4698,
+   "y": 5617,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4700,
+   5617,
+   2
+  ],
+  "to": [
+   4697,
+   5616,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4699,
+   "y": 5617,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4719,
+   5601,
+   1
+  ],
+  "to": [
+   4722,
+   5602,
+   2
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4720,
+   "y": 5602,
+   "z": 1,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4722,
+   5602,
+   2
+  ],
+  "to": [
+   4719,
+   5601,
+   1
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4721,
+   "y": 5602,
+   "z": 2,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4683,
+   5586,
+   2
+  ],
+  "to": [
+   4684,
+   5585,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4684,
+   "y": 5587,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4684,
+   5585,
+   3
+  ],
+  "to": [
+   4683,
+   5586,
+   2
+  ],
+  "click": {
+   "id": 45903,
+   "x": 4684,
+   "y": 5586,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4695,
+   5617,
+   2
+  ],
+  "to": [
+   4695,
+   5619,
+   3
+  ],
+  "click": {
+   "id": 45905,
+   "x": 4696,
+   "y": 5617,
+   "z": 2,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Vine",
+  "kind": "other",
+  "from": [
+   4695,
+   5619,
+   3
+  ],
+  "to": [
+   4695,
+   5617,
+   2
+  ],
+  "click": {
+   "id": 45904,
+   "x": 4696,
+   "y": 5618,
+   "z": 3,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Cave entrance",
+  "kind": "other",
+  "from": [
+   3410,
+   3328,
+   0
+  ],
+  "to": [
+   4620,
+   5458,
+   3
+  ],
+  "click": {
+   "id": 45912,
+   "x": 3410,
+   "y": 3330,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Steps",
+  "kind": "other",
+  "from": [
+   4620,
+   5458,
+   3
+  ],
+  "to": [
+   3410,
+   3328,
+   0
+  ],
+  "click": {
+   "id": 45900,
+   "x": 4618,
+   "y": 5458,
+   "z": 3,
+   "option": "Climb"
+  },
+  "both": false,
+  "ticks": 4
+ }
+]

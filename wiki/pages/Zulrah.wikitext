@@ -1,0 +1,91 @@
+{{Academy note|Zulrah is a port of Old School RuneScape's 2015 boss; 2009's RuneScape never had it. The fight, the drops and what they make follow OSRS's. Zul-Andra is OSRS's village south of Port Tyras, and the shrine is your own copy of a swamp islet.}}
+'''Zulrah''' is the serpent of the poison waste, worshipped by the people of [[Zul-Andra]]. You fight it alone, on a small island in its swamp, as the tribe's sacrifice. It has 500 hitpoints and three forms, and it changes form and position in one of four fixed rotations.
+
+== Getting there ==
+* Zul-Andra is south of the Port Tyras camp in [[Tirannwn]] (around 2197, 3056): follow the west coast south past the swamp. You need [[Regicide]] far enough along to reach Tirannwn.
+* Talk to '''High Priestess Zul-Harcinqa''': ask how sacrifices are chosen, then offer yourself in the gnome's place ("I won't let you sacrifice him - take me instead!").
+* Then talk to '''Priestess Zul-Gwenwynig''', or ''Board'' the '''sacrificial boat''' beside her. ''Quick-Board'' skips the question.
+* A '''Zul-andra teleport''' scroll, one of Zulrah's drops, takes you to the middle of the village.
+* The chest beside the priestesses works as a [[bank deposit box]] once you have offered yourself.
+
+There is no boat back. Leave by teleport.
+
+== Forms ==
+{| class="wikitable"
+! Form !! Attacks !! Weak to !! Pray
+|-
+| Green (serpentine) || Ranged, up to 41 || Magic (-45 magic defence) || Protect from Missiles
+|-
+| Blue (tanzanite) || Magic and ranged, mostly magic, up to 41 || Ranged (no ranged defence) || Protect from Magic
+|-
+| Red (magma) || Stares at your tile, then whips its tail there: 20-30 and a stun || Magic || Move two tiles away
+|}
+* Its ranged and magic attacks '''envenom''' you unless they miss, even when your prayer blocks them.
+* Damage to Zulrah is capped at 50; a bigger hit lands as 45-50.
+* Melee can't reach it in the swamp, except with a halberd.
+* '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after 40 seconds or when Zulrah dies.
+
+== Rotations ==
+Every fight starts with Zulrah green in the middle, filling the island with venom clouds except its east and west tips. The second phase tells you which rotation it is: red is rotation 1 or 2, green is 3, blue is 4. After the last phase the rotation starts again from its second phase. The ''observe'' tool shows agents and co-pilots the phase now and the next.
+
+{| class="wikitable"
+! Phase !! 1 "Crimson A" !! 2 "Crimson B" !! 3 "Serp" !! 4 "Tanz"
+|-
+| 1 || green middle: 4 cloud barrages || green middle: 4 cloud barrages || green middle: 4 cloud barrages || green middle: 4 cloud barrages
+|-
+| 2 || red middle: 2 whips || red middle: 2 whips || green east: 5 ranged, 3 snakelings || blue east: 4 snakelings, 6 magic/ranged
+|-
+| 3 || blue middle: 4 magic/ranged || blue middle: 4 magic/ranged || red middle: 6 clouds and snakelings, 2 whips || green south: 4 ranged, 2 clouds
+|-
+| 4 || green south: 5 ranged, 2 snakelings, 2 clouds, 2 snakelings || green west: 3 clouds, 4 snakelings || blue west: 5 magic/ranged || blue west: 4 snakelings, 4 magic/ranged
+|-
+| 5 || red middle: 2 whips || blue south: 5 magic/ranged, 2 snakelings, 2 clouds, 2 snakelings || green south: 5 ranged || red middle: 2 whips, 2 clouds
+|-
+| 6 || blue west: 5 magic/ranged || red middle: 2 whips || blue east: 5 magic/ranged || green east: 4 ranged
+|-
+| 7 || green south: 3 clouds, 4 snakelings || green east: 5 ranged || green middle: 3 clouds, 3 snakelings || green south: 6 snakelings, 3 clouds
+|-
+| 8 || blue south: 5 magic/ranged, 5 clouds and snakelings || blue south: 5 magic/ranged, 5 clouds and snakelings || green west: 5 ranged || blue west: 5 magic/ranged, 4 snakelings
+|-
+| 9 || '''green west, "Jad": 10 alternating, ranged first''', 4 clouds || '''green west, "Jad": 10 alternating, ranged first''', 4 clouds || blue middle: 5 magic/ranged, 2 clouds, 3 snakelings || green middle: 4 ranged
+|-
+| 10 || red middle: 2 whips || red middle: 2 whips || '''green east, "Jad": 10 alternating, magic first''' || blue middle: 4 magic/ranged, 3 clouds
+|-
+| 11 || green middle: 5 ranged, 4 clouds || green middle: 5 ranged, 4 clouds || blue middle: 4 snakelings || '''green east, "Jad": 8 alternating, magic first'''
+|-
+| 12 || || || green middle: 5 ranged, 4 clouds || blue middle: 4 snakelings
+|-
+| 13 || || || || green middle: 5 ranged, 4 clouds
+|}
+
+== Dying ==
+If Zulrah kills you, your kept items stay with you. What you would have lost goes to Priestess Zul-Gwenwynig: use ''Collect'' on her to get it back. It is free for your first 50 kills and costs 100,000 coins after that.
+
+== Drops ==
+Every kill drops 100-299 '''Zulrah's scales''' and two rolls on its table. Loot lands on your tile.
+* '''Uniques''', each about 1 in 512 a kill: tanzanite fang, magic fang, serpentine visage, uncut onyx.
+* '''Rare''': tanzanite mutagen and magma mutagen (about 1 in 6,500), jar of swamp (1 in 3,000), pet snakeling (1 in 4,000), a hard clue scroll (1 in 75).
+* The rest of the table is OSRS's: runes, herbs and seeds, logs, bars, ore, raw sharks and manta rays, dragon bones, Zul-andra teleports, antidote++ and 500 scales.
+
+The uniques, the scales and the uncharged weapons are earned gear. The world's market bots only sell them at their premium.
+
+== What the drops make ==
+{| class="wikitable"
+! Item !! Made from !! Charges
+|-
+| Toxic blowpipe || Chisel on a tanzanite fang, 78 Fletching (120 XP) || Zulrah's scales (up to 16,383), and unpoisoned darts (one kind, up to 16,383). Wielded at 75 Ranged; two-handed; fires every 3 ticks (2 on rapid) at range 5 (7 on longrange); +30 ranged accuracy, +20 ranged strength plus the dart's. Uses a dart a shot (Ava's devices save most) and two scales in three.
+|-
+| Trident of the swamp || The magic fang on a mystic water staff, with a chisel, 59 Crafting || 1 death, 1 chaos, 5 fire runes and 1 scale per charge, up to 2,500, at 78 Magic. With no spell chosen it casts its own: up to Magic / 3 - 2 every 4 ticks. Dismantle gives back the fang and the staff.
+|-
+| Serpentine helm || Chisel on a serpentine visage, 52 Crafting (120 XP) || Scales, up to 11,000. Worn at 75 Defence, it keeps off poison and venom. It uses 10 scales when you enter combat and 10 every 90 ticks in combat.
+|-
+| Tanzanite and magma helms || A mutagen on an uncharged serpentine helm || As the serpentine helm. ''Restore'' turns it back, and the mutagen is lost.
+|-
+| Anti-venom || 5 scales per dose on an antidote++, 87 Herblore (30 XP a dose) || Cures venom and poison. 45 seconds of venom immunity, 12 minutes of poison immunity.
+|-
+| Anti-venom+ || A torstol (or torstol potion (unf)) on an anti-venom(4), 94 Herblore (125 XP) || 3.6 minutes of venom immunity, 15 minutes of poison immunity.
+|}
+The blowpipe, the trident and the helm hit monsters with venom 1 time in 4. With a charged helm, every hit with them envenoms a monster; with other weapons the helm envenoms 1 hit in 6 (1 in 2 with poisoned weapons or ammo). The fangs, the visage, an empty blowpipe and an uncharged helm each dismantle into 20,000 scales.
+
+== Venom ==
+Venom hits 6 every 18 seconds and 2 more each time, up to 20. Anti-venom cures it. An antipoison drunk while you are envenomed also ends it. A charged serpentine helm stops it landing.

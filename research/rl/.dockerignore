@@ -1,0 +1,6 @@
+# Dockerfile's context: the package, the league's tables and the contract only
+*
+!contract.json
+!league
+!rs_rl
+**/__pycache__

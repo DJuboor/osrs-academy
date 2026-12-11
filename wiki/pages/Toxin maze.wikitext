@@ -1,0 +1,32 @@
+{{Academy note|The toxin maze is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''toxin maze''' is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme. It is the one puzzle room whose doors open before the puzzle is done: the maze is a race for the chest in its middle.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the switch is pulled.
+
+== The room ==
+* A '''switch''' stands by the way in.
+* Five rings of '''barriers''' surround a '''chest''' in the centre: six barriers in the outer ring, then three, three, two and two.
+* '''Obstacles''' block the corridors between the barriers, all but those along one way to the centre and the ways to the room's other doors. They are set afresh on every floor.
+
+== Solving it ==
+# ''Pull'' the switch: "You press the switch, and both the chest in the center of the room and the door next to you unlock. A strange ticking sound comes from beneath the floor." The room's doors are now open, and you have '''80 ticks''' to reach the chest.
+# ''Go-through'' the barriers, ring by ring, toward the centre. A corridor that ends in an obstacle is a dead end: go back through the barrier and try another.
+# ''Open'' the chest: "The ticking sound from beneath the floor is suddenly silenced." In time, it holds 1 to 10,000 rusty coins and gives {{XP here|25.5|Thieving}} Thieving experience.
+* Opening the chest, in time or late, clears every obstacle from the maze.
+* Before the switch is pulled the barrier by the way in turns you back ("The barrier won't let you pass, I wonder what that lever is for...") and the chest is locked ("The chest is locked.").
+* The chest can be opened once: "You already looted this chest."
+
+== What can go wrong ==
+* After 80 ticks: "A toxin starts to fill the room..." Every 5 ticks from then on, everyone in the room loses a tenth of their maximum life points ("You take damage from the toxin in the room.").
+* The toxin stops only when the chest is opened, and a chest opened late is empty: "You open the chest, but it appears to be empty." "The toxin in the room seems to have dispersed."
+* The toxin hurts only those in the room. A party can pull the switch and walk on, but anyone who comes back through the room later is hurt until someone opens the chest.
+
+== Skills and experience ==
+No level is asked. The chest's Thieving experience goes to whoever opens it, shared with the party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Portal maze]], [[Levers]], [[Agility maze]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

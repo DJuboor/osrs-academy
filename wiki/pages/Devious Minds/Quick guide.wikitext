@@ -1,0 +1,542 @@
+{{Academy note|A step guide for this world, written from its quest code (the Monk at Paterdomus, Doric's whetstone, the Abyss, Entrana's High Priest and Sir Tiffy Cashien) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/devious-minds",
+  "name": "Devious Minds",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's DeviousMinds, DeviousMindsListeners, DeviousMindsDialogues and RelicTheftCutscene (dialogue from the OSRS wiki transcript), with the step order and varbits of the OSRS quest helper and tiles from this cache",
+  "requirements": {
+    "notes": "Levels below the requirements only draw a warning from the monk; Smithing and Fletching can be boosted, Runecrafting 50 cannot (the large pouch needs it). You will cross the Wilderness and the Abyss with no weapons or armour.",
+    "quests": [
+      "Wanted!",
+      "Troll Stronghold",
+      "Doric's Quest",
+      "Enter the Abyss"
+    ],
+    "skills": {
+      "Smithing": 65,
+      "Runecrafting": 50,
+      "Fletching": 50
+    },
+    "items": [
+      {
+        "item": "Mithril 2h sword",
+        "id": 1315
+      },
+      {
+        "item": "Bow string",
+        "id": 1777
+      },
+      {
+        "item": "Large pouch",
+        "id": 5512,
+        "note": "not decayed and empty of essence; it is used up"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Monk just outside Paterdomus, the temple at the north end of the River Salve, and agree to help. He wants a weapon from the far east: a mithril two-hander ground thin on the dwarf's whetstone north of Falador, strung with a bow string.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Monk",
+        "x": 3404,
+        "y": 3492,
+        "z": 0,
+        "npc": "npc/monk"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "grind",
+      "text": "Go to Doric's house just north of Falador and use a mithril 2h sword on the whetstone inside. Choose Yes: it becomes a slender blade (Smithing 65, boostable).",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Slender blade",
+            "id": 6817
+          },
+          {
+            "item": "Bow-sword",
+            "id": 6818
+          }
+        ]
+      },
+      "target": {
+        "name": "Doric's Whetstone",
+        "x": 2953,
+        "y": 3451,
+        "z": 0
+      },
+      "action": {
+        "use": "Mithril 2h sword"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Slender blade",
+            "id": 6817
+          }
+        ]
+      }
+    },
+    {
+      "id": "string",
+      "text": "Use a bow string on the slender blade to make the bow-sword (Fletching 50, boostable).",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Slender blade",
+            "id": 6817
+          }
+        ]
+      },
+      "action": {
+        "use": "Bow string",
+        "on": "Slender blade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bow-sword",
+            "id": 6818
+          }
+        ]
+      }
+    },
+    {
+      "id": "give",
+      "text": "Take the bow-sword back to the Monk outside Paterdomus. He takes it and gives you an orb to smuggle onto Entrana through the Abyss, hidden in a large pouch.",
+      "when": {
+        "any": [
+          {
+            "stage": 20
+          },
+          {
+            "stage": 10,
+            "has": [
+              {
+                "item": "Bow-sword",
+                "id": 6818
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Monk",
+        "x": 3404,
+        "y": 3492,
+        "z": 0,
+        "npc": "npc/monk"
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "hide",
+      "text": "Use the orb on a large pouch that is not decayed and has no essence in it: the orb hides inside and the pouch glows. A small, medium or giant pouch won't do. Bank every weapon and piece of armour: Entrana forbids them, and the boat and balloon refuse the orb.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ]
+      },
+      "action": {
+        "use": "Orb",
+        "on": "Large pouch"
+      },
+      "note": "Lost the orb? The Monk at Paterdomus has found it and gives it back.",
+      "expect": {
+        "has": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ]
+      }
+    },
+    {
+      "id": "unarm",
+      "text": "Bank every weapon and piece of armour, keeping the large pouch with the orb in it: the Law rift, like Entrana, lets nothing armed through.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                3005,
+                4800,
+                3070,
+                4860,
+                0
+              ]
+            },
+            {
+              "area": [
+                2429,
+                4801,
+                2480,
+                4850,
+                0
+              ]
+            },
+            {
+              "area": [
+                2799,
+                3330,
+                2880,
+                3393,
+                0
+              ]
+            },
+            {
+              "unarmed": true
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Large pouch",
+          "id": 6819
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 6,
+          "note": "food for the Abyss's outer ring; Entrana takes no weapons or armour, but food is fine"
+        }
+      ],
+      "expect": {
+        "unarmed": true
+      }
+    },
+    {
+      "id": "abyss",
+      "text": "With the glowing pouch and no weapons or armour, have the Mage of Zamorak in the Wilderness north of Edgeville (level 4-5, where the River Lum goes underground) teleport you into the Abyss.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                3005,
+                4800,
+                3070,
+                4860,
+                0
+              ]
+            },
+            {
+              "area": [
+                2429,
+                4801,
+                2480,
+                4850,
+                0
+              ]
+            },
+            {
+              "area": [
+                2799,
+                3330,
+                2880,
+                3393,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Mage of Zamorak",
+        "x": 3105,
+        "y": 3554,
+        "z": 0
+      },
+      "action": {
+        "option": "Teleport"
+      },
+      "note": "The Abyss drains your Prayer to 0 and its creatures attack in multi-combat; the Wilderness around the mage is dangerous.",
+      "expect": {
+        "area": [
+          3005,
+          4800,
+          3070,
+          4860,
+          0
+        ]
+      }
+    },
+    {
+      "id": "rift",
+      "text": "Get through the Abyss's outer ring into the centre and Exit-through the Law rift.",
+      "when": {
+        "stage": 30,
+        "area": [
+          3005,
+          4800,
+          3070,
+          4860,
+          0
+        ]
+      },
+      "target": {
+        "name": "Law rift",
+        "x": 3049,
+        "y": 4839,
+        "z": 0,
+        "loc": "loc/law-rift"
+      },
+      "action": {
+        "option": "Exit-through"
+      },
+      "expect": {
+        "area": [
+          2429,
+          4801,
+          2480,
+          4850,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Go through the Passage at the north of the outer ring: it needs no skill.",
+          "target": {
+            "name": "Passage",
+            "x": 3038,
+            "y": 4853,
+            "z": 0
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              3027,
+              4820,
+              3051,
+              4846,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "portal",
+      "text": "Use the portal to leave the Law Altar: it comes out on Entrana.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2429,
+          4801,
+          2480,
+          4850,
+          0
+        ]
+      },
+      "target": {
+        "name": "Portal",
+        "x": 2464,
+        "y": 4817,
+        "z": 0,
+        "loc": "loc/portal"
+      },
+      "action": {
+        "option": "Use"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ],
+        "area": [
+          2799,
+          3330,
+          2880,
+          3393,
+          0
+        ]
+      }
+    },
+    {
+      "id": "altar",
+      "text": "Walk south to the church in the middle of Entrana and use the glowing large pouch on the altar. Watch the ceremony.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2799,
+          3330,
+          2880,
+          3393,
+          0
+        ],
+        "has": [
+          {
+            "item": "Large pouch",
+            "id": 6819
+          }
+        ]
+      },
+      "target": {
+        "name": "Altar",
+        "x": 2853,
+        "y": 3348,
+        "z": 0
+      },
+      "action": {
+        "use": "Large pouch"
+      },
+      "note": "The pouch is used up.",
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Talk to the High Priest beside the altar. He sends you back to Paterdomus to find the monk.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "High Priest",
+        "x": 2851,
+        "y": 3348,
+        "z": 0,
+        "npc": "npc/high-priest"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "body",
+      "text": "Go back to Paterdomus. The monk is gone; Search the dead monk where he stood.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Dead Monk",
+        "x": 3403,
+        "y": 3492,
+        "z": 0,
+        "npc": "npc/dead-monk"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "priest2",
+      "text": "Return to the High Priest in Entrana's church (the boat from Port Sarim is fine now) and tell him.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "High Priest",
+        "x": 2851,
+        "y": 3348,
+        "z": 0,
+        "npc": "npc/high-priest"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "tiffy",
+      "text": "Report to Sir Tiffy Cashien in Falador Park to finish the quest.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Sir Tiffy Cashien",
+        "x": 2997,
+        "y": 3373,
+        "z": 0,
+        "npc": "npc/sir-tiffy-cashien"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Devious Minds."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "grind",
+    "string",
+    "give",
+    "hide",
+    "unarm",
+    "abyss",
+    "rift",
+    "portal",
+    "altar",
+    "priest",
+    "body",
+    "priest2",
+    "tiffy"
+  ],
+  "differences": "The orb pouch and the loose orb are refused by the Port Sarim monks and the balloon (as in the original, the Abyss is the way in). A decayed large pouch, or one still holding essence, won't take the orb. The colossal pouch did not exist in 2009."
+}
+</questhelper>
+
+[[Category:Quick guides]]

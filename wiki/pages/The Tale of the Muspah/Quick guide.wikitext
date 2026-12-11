@@ -1,0 +1,542 @@
+{{Academy note|A step guide for this world, written from its quest code: Erjolf's cave and the fire rafts, the natural historian, the statue and Ali the Wise, the sapphires, Jhallan and the caverns under the ritual site.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-tale-of-the-muspah",
+  "name": "The Tale of the Muspah",
+  "members": true,
+  "drafted": "2026-12-05, written from the quest's code; not yet walked by a resident.",
+  "source": "content/quest/taleofthemuspah (TaleOfTheMuspah stages 0-100 on varbit 5826, MuspahCave, MuspahListeners, MuspahDialogues from the 2009 transcript); squares ported from 575",
+  "requirements": {
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "note": "any axe"
+      },
+      {
+        "item": "Sapphire",
+        "id": 1607,
+        "count": 4
+      },
+      {
+        "item": "Water rune",
+        "id": 555,
+        "count": 4
+      },
+      {
+        "item": "Cosmic rune",
+        "id": 564,
+        "count": 4
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 5,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Firemaking": 6,
+      "Mining": 8,
+      "Magic": 10,
+      "Woodcutting": 10
+    },
+    "notes": "No fighting. Erjolf gives a knife and tinderbox if you lack them; the sapphires are kept at the end."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Erjolf at the cave mouth on the mountain path north-east of Rellekka and keep his secret; he leads you into the cave.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 2734,
+        "y": 3727,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I thought there was nothing in the caves to get excited about.",
+        "Okay, your secret is safe with me."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "trials",
+      "text": "Ask Erjolf about his Trials, then offer to help; he teaches the fire rafts.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 3423,
+        "y": 5520,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tell me more about your Trials.",
+        "Perhaps I can help with your Trials.",
+        "I'm ready to learn how to melt the ice."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "melt",
+      "text": "Take driftwood from the pile, make fire rafts with a knife, block and unblock the three streams with a spade and launch rafts until every side of the ice block is melted.",
+      "when": {
+        "stage": 10
+      },
+      "judgement": "which streams to block depends on the shore you launch from (the wiki's raft table); the server holds the ice left",
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "monster",
+      "text": "Talk to Erjolf by the pool about the monster in the ice; he sends you to the natural historian.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 3408,
+        "y": 5537,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should we do now?",
+        "Yes, look at the creature."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "describe",
+      "text": "In the Trollweiss hunter area, describe the creature to the natural historian: yellow, four arms, no legs, spikes down its spine, a spiky tail, pincers.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Natural historian",
+        "x": 2758,
+        "y": 3813,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are you any good at identifying creatures?",
+        "Okay, I can start describing it now.",
+        "It's yellow.",
+        "It has four arms.",
+        "It has no legs, like a snail.",
+        "It has spikes, which run down its spine.",
+        "It has a spiky tail, with vicious spines.",
+        "It has pincers, like a crab."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Dig the sand pile east of the Desert Mining Camp with a spade to uncover the statue; Ali the Wise appears.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Sand pile",
+        "x": 3368,
+        "y": 3034,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Dig-sand"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "ali",
+      "text": "Ask Ali the Wise about the creature until he explains how to clear the ice with sapphires.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Ali the Wise",
+        "x": 3366,
+        "y": 3036,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've found a creature just like this statue.",
+        "Why do you think the creature I've found is a myth?",
+        "If the Muspah is a myth, how could I have found it?",
+        "How can I clear the ice from around the Muspah?"
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "bridge",
+      "text": "Back in the cave, tell Erjolf what Ali said; he bridges the pool to the ice.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 3408,
+        "y": 5537,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "bore",
+      "text": "Cross the bridge and bore four sapphires into the ice block with a knife.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Ice block",
+        "x": 3423,
+        "y": 5544,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Bore-sapphires"
+      },
+      "items": [
+        {
+          "item": "Sapphire",
+          "id": 1607,
+          "count": 4
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "enchant",
+      "text": "Enchant the sapphires in the ice with four water and four cosmic runes; the Muspah wakes.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "name": "Ice block",
+        "x": 3423,
+        "y": 5544,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Enchant-sapphires"
+      },
+      "items": [
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 4
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 4
+        }
+      ],
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "muspah",
+      "text": "Talk to the Muspah in the cave: it is Jhallan.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Muspah",
+        "x": 3423,
+        "y": 5544,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "erjolf-coast",
+      "text": "Find Erjolf, who fled to the cave mouth, and ask how to reach the ritual site's caves.",
+      "when": {
+        "stage": 85
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 2734,
+        "y": 3727,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "log",
+      "text": "Meet Erjolf on the west coast of the hunting area; he shows you the fallen log.",
+      "when": {
+        "stage": 88
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 2694,
+        "y": 3790,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "canoe",
+      "text": "Make a canoe from the fallen log with an axe (Woodcutting 10).",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "name": "Fallen log",
+        "x": 2691,
+        "y": 3792,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Make-canoe"
+      },
+      "items": [
+        {
+          "item": "Bronze axe",
+          "id": 1351
+        }
+      ],
+      "expect": {
+        "stage": 92
+      }
+    },
+    {
+      "id": "travel",
+      "text": "Paddle the canoe to the Mahjarrat ritual site.",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "Fallen log",
+        "x": 2691,
+        "y": 3792,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Travel"
+      },
+      "expect": {
+        "stage": 94
+      }
+    },
+    {
+      "id": "caverns",
+      "text": "Enter the caverns under the ritual site and lead Jhallan to the far west cave's south end (cold, dark and quiet); ask whether the spot is peaceful.",
+      "when": {
+        "stage": 94
+      },
+      "judgement": "Jhallan follows you through the caverns; the resting place is judged by where he stands",
+      "target": {
+        "name": "Cavern",
+        "x": 2865,
+        "y": 3923,
+        "z": 0,
+        "spawned": true
+      },
+      "expect": {
+        "stage": 96
+      }
+    },
+    {
+      "id": "rest",
+      "text": "Bore four sapphires around Jhallan, then enchant them with four water and four cosmic runes; he freezes and leaves the tail.",
+      "when": {
+        "stage": 96
+      },
+      "target": {
+        "name": "Jhallan",
+        "x": 2820,
+        "y": 10308,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Bore-sapphires"
+      },
+      "items": [
+        {
+          "item": "Sapphire",
+          "id": 1607,
+          "count": 4
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 4
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 4
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "expect": {
+        "stage": 98
+      }
+    },
+    {
+      "id": "tail",
+      "text": "Give the Muspah tail to Erjolf at the cave mouth.",
+      "when": {
+        "stage": 98
+      },
+      "target": {
+        "name": "Erjolf",
+        "x": 2734,
+        "y": 3727,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Muspah tail",
+          "id": 16333
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "rewards": "1 Quest Point; 1,000 Magic, 800 Mining, 800 Woodcutting and 500 Firemaking experience; 4 sapphires; access to the Muspah's cave; a lamp of 200 experience in a skill of level 10 or more from the natural historian.",
+  "order": [
+    "start",
+    "trials",
+    "melt",
+    "monster",
+    "describe",
+    "dig",
+    "ali",
+    "bridge",
+    "bore",
+    "enchant",
+    "muspah",
+    "erjolf-coast",
+    "log",
+    "canoe",
+    "travel",
+    "caverns",
+    "rest",
+    "tail"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

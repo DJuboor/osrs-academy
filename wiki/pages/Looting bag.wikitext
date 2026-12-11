@@ -1,0 +1,30 @@
+{{Academy note|A Wilderness bag that holds 28 items, or 56 at its second tier, on top of your inventory. Monsters in the Wilderness drop it, or you can unlock it with Slayer or skilling points. You can fill it only in the Wilderness and empty it only at a bank. At the top tier, valuable Wilderness drops go into it on their own. If you die while carrying it, the bag is always lost.}}
+The '''looting bag''' carries extra loot out of the [[Wilderness]]. It works as it does in Old School.
+
+== Getting one ==
+* '''Drops.''' Any monster in the Wilderness can drop a looting bag for you if you don't already have one in your inventory or bank. The chance depends on the monster's combat level: level ÷ 150, from 1 in 15 at level 10 or lower to 1 in 3 at level 50 and up.
+* '''Unlock.''' Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the bag in your inventory. The tiers belong to your account, and a bag from a drop also works at your tier.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Looting bag || 200 || Holds 28 items picked up in the Wilderness.
+|-
+| Large looting bag || 200 || Holds 56 items.
+|-
+| Scavenger's bag || 300 || Wilderness drops worth 1,000 coins or more go straight into it, without landing on the ground. Bones, vials, jugs and other junk stay on the floor.
+|}
+The bag is untradeable.
+
+== Options ==
+* '''Open''' / '''Close'''. While the bag is open, tradeable items you pick up in the Wilderness go into it rather than your inventory, as long as it has room.
+* '''Use''' an item on the bag to put it in: one item, or a whole stack of a stackable item. This works only in the Wilderness and only for tradeable items.
+* '''Check''' shows the bag's contents in place of your inventory, with their total value at Grand Exchange guide prices.
+* '''Deposit''' empties the bag into your bank. This works only while a bank is open. With the bank open, clicking a bag that holds loot deposits its contents, and clicking an empty bag banks the bag itself.
+* '''Destroy''' destroys the bag and everything in it. In the Wilderness, its contents drop to the floor first.
+* The Scavenger's bag judges a drop's worth by its high alchemy or shop value times the amount.
+
+== Death ==
+If you die while carrying the bag somewhere that costs you items, the bag is always lost, whatever else you keep. Its contents drop where you died for whoever gets your loot. If you had unlocked the bag, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Wilderness]]

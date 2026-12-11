@@ -1,0 +1,501 @@
+{{Academy note|A step guide for this world, written from its quest code (Juna the serpent, the light creatures over the chasm, the magic stone and the stone bowl). Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/tears-of-guthix",
+  "name": "Tears of Guthix",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper. The dev fixture set 48 quest points (22 quests done), Firemaking 49, Crafting 20, Mining 20 (raised to 60 after 60 ticks of swinging at 20 gave nothing), Defence 40, Hitpoints 50, a lit sapphire lantern, spiny helmet, bronze pickaxe, chisel, rope and food; the lantern itself was not crafted.",
+  "source": "2009scape's TearsOfGuthix, JunaDialogue and TearsOfGuthixListeners (the light creatures, the rocks into the chasm, the sapphire lantern, the magic stone and the bowl); stages 0, 1, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Sapphire lantern",
+        "id": 4702,
+        "note": "lit",
+        "alt": [
+          {
+            "item": "Sapphire lantern",
+            "id": 4701,
+            "note": "unlit: light it with a tinderbox"
+          }
+        ]
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "alt": [
+          "Iron pickaxe",
+          "Steel pickaxe",
+          "Mithril pickaxe",
+          "Adamant pickaxe",
+          "Rune pickaxe"
+        ],
+        "consumed": false
+      },
+      {
+        "item": "Chisel",
+        "id": 1755
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      }
+    ],
+    "skills": {
+      "Firemaking": 49,
+      "Crafting": 20,
+      "Mining": 20
+    },
+    "notes": "43 quest points. The lit sapphire lantern is a bullseye lantern with its lens swapped for a sapphire; lighting it takes Firemaking 49.",
+    "questPoints": 43
+  },
+  "order": [
+    "start",
+    "leave-rim",
+    "light",
+    "cross",
+    "mine",
+    "bowl",
+    "give"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Find Juna the serpent in the chasm deep under the Lumbridge Swamp caves and agree to tell her a story (she needs 43 quest points, Firemaking 49, Crafting 20 and Mining 20).",
+      "when": {
+        "stage": 0
+      },
+      "route": [
+        {
+          "text": "Use a rope on the dark hole in Lumbridge Swamp (only needed once per account), then Climb-down.",
+          "target": {
+            "loc": "loc/dark-hole-lumbridge-swamp",
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3173,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3140,
+                  9500,
+                  3270,
+                  9600,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3205,
+                  9480,
+                  3265,
+                  9540,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "In the swamp caves, go east to the tunnel at 3225,9540 and Enter it: it leads up to the chasm.",
+          "target": {
+            "loc": "loc/tunnel",
+            "name": "Tunnel",
+            "x": 3225,
+            "y": 9540,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3205,
+              9480,
+              3265,
+              9540,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Juna",
+        "x": 3252,
+        "y": 9516,
+        "z": 2,
+        "loc": "loc/juna-talk-to"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay..."
+      ],
+      "combat": "The Lumbridge Swamp caves are dark and full of swamp gas: carry a closed light (the lit sapphire lantern does) and no naked flame. Wall beasts there hit hard unless you wear a spiny helmet.",
+      "fight": "ambient",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "give",
+      "text": "Give Juna the stone bowl: she lets you catch the Tears of Guthix, and the quest is done.",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Stone bowl",
+            "id": 4704
+          }
+        ]
+      },
+      "target": {
+        "name": "Juna",
+        "x": 3252,
+        "y": 9516,
+        "z": 2,
+        "loc": "loc/juna-talk-to"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Stone bowl",
+          "id": 4704
+        }
+      ],
+      "note": "With the lit lantern in your inventory, a light creature floats you back over the chasm from the south side; then Climb the rocks at 3240,9524 by the rim.",
+      "route": [
+        {
+          "text": "Use a rope on the dark hole in Lumbridge Swamp (only needed once per account), then Climb-down.",
+          "target": {
+            "loc": "loc/dark-hole-lumbridge-swamp",
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3173,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3140,
+                  9500,
+                  3270,
+                  9600,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3205,
+                  9480,
+                  3265,
+                  9540,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "In the swamp caves, go east to the tunnel at 3225,9540 and Enter it: it leads up to the chasm.",
+          "target": {
+            "loc": "loc/tunnel",
+            "name": "Tunnel",
+            "x": 3225,
+            "y": 9540,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3205,
+              9480,
+              3265,
+              9540,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "Use the chisel on the magic stone to make a stone bowl.",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Magic stone",
+            "id": 4703
+          },
+          {
+            "item": "Chisel",
+            "id": 1755
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Magic stone"
+      },
+      "items": [
+        {
+          "item": "Magic stone",
+          "id": 4703
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Stone bowl",
+            "id": 4704
+          }
+        ]
+      }
+    },
+    {
+      "id": "mine",
+      "text": "Mine the magic stone in the cave on the south side of the chasm (any of its rocks, Mine). You hold one stone at a time.",
+      "when": {
+        "stage": 1,
+        "area": [
+          3205,
+          9480,
+          3245,
+          9512,
+          2
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 3229,
+        "y": 9497,
+        "z": 2,
+        "loc": "loc/rocks"
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "items": [
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "alt": [
+            "Iron pickaxe",
+            "Steel pickaxe",
+            "Mithril pickaxe",
+            "Adamant pickaxe",
+            "Rune pickaxe"
+          ],
+          "consumed": false
+        }
+      ],
+      "note": "The result says idle, but the swinging goes on: wait for the message. At Mining 20 each swing has about a 2% chance (a swing every 4 game ticks, so about 200 game ticks on average); at Mining 60 about one swing in three.",
+      "expect": {
+        "has": [
+          {
+            "item": "Magic stone",
+            "id": 4703
+          },
+          {
+            "item": "Chisel",
+            "id": 1755
+          }
+        ]
+      }
+    },
+    {
+      "id": "leave-rim",
+      "text": "Climb the rocks west, back to the rim of the chasm.",
+      "when": {
+        "stage": 1,
+        "area": [
+          3241,
+          9505,
+          3262,
+          9535,
+          2
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 3240,
+        "y": 9524,
+        "z": 2
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sapphire lantern",
+            "id": 4701
+          }
+        ]
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the sapphire lantern: use a tinderbox on it (Firemaking 49).",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Sapphire lantern",
+            "id": 4701
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Sapphire lantern",
+            "id": 4702
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Sapphire lantern"
+      },
+      "items": [
+        {
+          "item": "Sapphire lantern",
+          "id": 4701
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
+    },
+    {
+      "id": "cross",
+      "text": "From the chasm's rim, use your lit sapphire lantern on a light creature (use_item with radius 25, without walking anywhere first): it floats you to the south side.",
+      "when": {
+        "stage": 1
+      },
+      "action": {
+        "use": "Sapphire lantern",
+        "on": "Light creature"
+      },
+      "items": [
+        {
+          "item": "Sapphire lantern",
+          "id": 4702,
+          "note": "lit"
+        },
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "alt": [
+            "Iron pickaxe",
+            "Steel pickaxe",
+            "Mithril pickaxe",
+            "Adamant pickaxe",
+            "Rune pickaxe"
+          ],
+          "consumed": false
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        }
+      ],
+      "note": "Make the sapphire lantern by using a sapphire on a bullseye lantern, then light it (Firemaking 49). The same use from the south side floats you back north. The message about While Guthix Sleeps is harmless.",
+      "route": [
+        {
+          "text": "Use a rope on the dark hole in Lumbridge Swamp (only needed once per account), then Climb-down.",
+          "target": {
+            "loc": "loc/dark-hole-lumbridge-swamp",
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3173,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3140,
+                  9500,
+                  3270,
+                  9600,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3205,
+                  9480,
+                  3265,
+                  9540,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "In the swamp caves, go east to the tunnel at 3225,9540 and Enter it: it leads up to the chasm.",
+          "target": {
+            "loc": "loc/tunnel",
+            "name": "Tunnel",
+            "x": 3225,
+            "y": 9540,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              3205,
+              9480,
+              3265,
+              9540,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "area": [
+          3205,
+          9480,
+          3245,
+          9512,
+          2
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,151 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp). Quest rewards are paid {{World|quest_xp_paid}}, not at that rate: [[The Tourist Trap]] (Fletching 10) lets you pick Fletching for both of its 4,650 xp rewards, which takes Fletching from 10 to {{World|quest_level_from|10|9300}}, and the bows do the rest. Fletching has no failure chance, so the skilling success dial does not touch it. Numbers on this page are computed from the engine.}}
+'''Fletching''' is making bows, arrows, darts, bolts and crossbows. Most of it needs only a [[knife]] and logs; every item made pays experience, and nothing fails.
+
+== Fastest route ==
+Arrows pay the most experience per action from level 1, 15 at a time every 3 ticks<ref name="fl">XP each is the game's listed figure for a whole action (15 arrows). Counts are the experience between the levels on each world's curve over an action's experience there; times are those counts at one action every 3 ticks (400 ms ticks on Express, 600 on Normal), with no bank trips: the least the route can take.</ref>:
+{| class="wikitable"
+! Levels !! Make !! XP an action (as listed) !! Express: actions (time) !! Normal: actions (time)
+|-
+| 1–15 || [[Headless arrow]]s (shafts and feathers) || 15 || 5 (6 s) || 161 (5 min)
+|-
+| 15–30 || [[Iron arrow]]s || 37.5 || 6 (7 s) || 293 (9 min)
+|-
+| 30–45 || [[Steel arrow]]s || 75 || 9 (11 s) || 642 (19 min)
+|-
+| 45–60 || [[Mithril arrow]]s || 112.5 || 16 (19 s) || 1,887 (57 min)
+|-
+| 60–75 || [[Adamant arrow]]s || 150 || 33 (40 s) || 6,245 (3.1 h)
+|-
+| 75–99 || [[Rune arrow]]s || 187.5 || 173 (3 min) || 63,062 (31.5 h)
+|}
+* '''Express: 242 actions from 1 to 99.''' The arrowtips are the cost: 173 actions of rune arrows take 2,595 [[rune arrowtips]] ({{Price|bot sells|Rune arrowtips}} each from the bots) and as many headless arrows ({{Price|bot sells|Headless arrow}}). Each action makes a batch of arrows, so most of it comes back as arrows to sell or shoot.
+* '''Cheapest''': bows from your own logs cost nothing but bow strings. A magic longbow pays 183 a log (cut and strung) every 5 ticks, slower than rune arrows but with no tips to buy.
+* '''Quest shortcut (Normal)''': [[The Tourist Trap]] (Fletching 10, Smithing 20) pays 4,650 twice in a skill you pick: picked for Fletching both times, 9,300 takes level 10 to 27 on Normal's curve.
+* The [[Fletching cape]] keeps each feather, tip and string 10% of the time, worn or carried.
+
+== How fletching works here ==
+* '''Cutting logs''' (use a knife on logs): one item every 3 game ticks ({{World|duration|3}} on this world). Arrow shafts come 15 to a log, for the log's 5 xp.
+* '''Stringing''' (a [[bow string]] on an unstrung bow, a crossbow string on an unstrung crossbow): one every 2 game ticks, paying as much again as cutting the bow did.
+* '''Headless arrows''' (feathers on arrow shafts): 15 at a time every 3 ticks, 1 xp each.
+* '''Arrows''' (arrowtips on headless arrows): 15 at a time every 3 ticks. '''Darts''' (feathers on dart tips) and '''bolts''' (feathers on unfinished bolts): 10 at a time every 3 ticks. Experience is per item, so one action pays 10 or 15 times the number in the table.
+* '''A batch of each make''': a cut log, a strung bow, a set of headless arrows or of tipped arrows comes as {{World|batch}}: one lot in your backpack, the rest noted beside it, from one lot of materials. The experience is for the one lot. Darts, bolts and crossbows come one at a time.
+* '''Darts need [[The Tourist Trap]]'''; broad arrows and broad bolts need the Slayer unlock. Crossbows: limbs on a stock, one every 6 ticks.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}.
+{| class="wikitable"
+! Quest !! Needs !! Fletching here !! Opens
+|-
+| [[Big Chompy Bird Hunting]] || Fletching 5, Cooking 30, Ranged 30 || {{Quest XP here|262}} || the ogre bow and ogre arrows
+|-
+| [[The Tourist Trap]] || Fletching 10, Smithing 20 || {{Quest XP here|4650}} per pick; Irena lets you pick Fletching twice, 9,300 xp, which takes level 10 to {{World|quest_level_from|10|9300}} || darts; the desert mining camp
+|-
+| [[Temple of Ikov]] || Thieving 42, Ranged 40 || {{Quest XP here|8000}} ||
+|-
+| [[The Fremennik Trials]] || Fletching 25, Woodcutting 40, Crafting 40 || {{Quest XP here|2812.4}} ||
+|-
+| [[Zogre Flesh Eaters]] || Big Chompy Bird Hunting, Jungle Potion; Smithing 4, Herblore 8, Ranged 30 || {{Quest XP here|2000}} || brutal arrows
+|-
+| [[Animal Magnetism]] || Slayer 18, Crafting 19, Ranged 30, Woodcutting 35 and three quests || {{Quest XP here|1000}} || Ava's device
+|}
+The Tourist Trap's 9,300 is about two magic longbows' worth here, and every quest above together about five. Do the Tourist Trap for darts: Smithing 20 for it takes about seven bronze bars, smelted and smithed (see [[Smithing training]]).
+
+== Training plan ==
+{| class="wikitable"
+! Levels !! Make !! XP per action here !! How many
+|-
+| 1-10 || [[Headless arrow]]s (15 at a time) || {{XP here|15}} || {{Actions to level|1|10|15}} actions (45 shafts, 45 feathers)
+|-
+| 10-{{World|quest_level_from|10|9300}} || [[The Tourist Trap]], Fletching picked twice (or headless arrows and oak longbows) || {{World|quest_xp_here|9300}} once ||
+|-
+| 34-40 || [[Oak longbow]], cut and strung (25) || {{XP here|50}} a log || {{Actions to level|34|40|50}} logs
+|-
+| 40-55 || [[Willow longbow]], cut and strung (40) || {{XP here|83}} a log || {{Actions to level|40|55|83}} logs
+|-
+| 55-70 || [[Maple longbow]], cut and strung (55) || {{XP here|116.6}} a log || {{Actions to level|55|70|116.6}} logs
+|-
+| 70-85 || [[Yew longbow]], cut and strung (70) || {{XP here|150}} a log || {{Actions to level|70|85|150}} logs
+|-
+| 85-99 || [[Magic longbow]], cut and strung (85) || {{XP here|183}} a log || {{Actions to level|85|99|183}} logs
+|}
+
+== You at levels 1-40 ==
+* Arrow shafts from logs: {{XP here|5}} xp a log; 1 to 10 is {{Actions to level|1|10|5}} logs. Then feather them for another {{XP here|15}} per 15 arrows.
+* Bows pay twice: cut, then string. [[Oak longbow]]s (25) give {{XP here|50}} a log, [[willow longbow]]s (40) {{XP here|83}}. Logs grow beside banks: see [[Woodcutting training]].
+* Headless arrows plus bought arrowtips: iron arrows (15) pay {{XP here|37.5}} per 15, steel (30) {{XP here|75}}.
+
+== You at levels 40-99 ==
+* '''Bows''': [[maple longbow]] (55) {{XP here|116.6}} a log, [[yew longbow]] (70) {{XP here|150}}, [[magic shortbow]] (80) {{XP here|166.6}}, [[magic longbow]] (85) {{XP here|183}}.
+* '''Arrows''' pay the most per action: mithril (45) {{XP here|112.5}} per 15, adamant (60) {{XP here|150}}, rune (75) {{XP here|187.5}}, every 3 ticks. The tips are the cost: rune arrowtips are worth {{Price|value|Rune arrowtips}} each.
+* '''Darts''' (after the Tourist Trap): mithril (52) {{XP here|112}} per 10, adamant (67) {{XP here|150}}, rune (81) {{XP here|188}}. No shop sells dart tips; smith them ([[Smithing training]]).
+
+== Where the materials come from ==
+* '''Logs''': cut them, see [[Woodcutting training]].
+* '''Feathers''': 1,000 at a time at most fishing shops: [[Gerrant's Fishy Business]] in Port Sarim, the Fishing Guild shop, [[Ava's Odds and Ends]] in Draynor Manor, the Shantay Pass shop.
+* '''Arrow shafts and arrowtips''': [[Dargaud's Bows And Arrows]] in the Ranging Guild (Ranged 40 to enter) sells shafts (1,000), bronze tips (1,000), iron and steel (300), mithril, adamant and rune (100). The Void Knight Archery Store sells tips too.
+* '''Bow strings''': spin [[flax]] at a spinning wheel (Crafting 10, see [[Crafting training]]); the [[Grand Exchange]] bots sell them at {{Price|bot sells|Bow string}} each.
+* '''Knife''': most general stores.
+
+== What it sells for ==
+Item values. Longbows: oak {{Price|value|Oak longbow}}, willow {{Price|value|Willow longbow}}, maple {{Price|value|Maple longbow}}, yew {{Price|value|Yew longbow}}, magic {{Price|value|Magic longbow}}; shortbows: maple {{Price|value|Maple shortbow}}, yew {{Price|value|Yew shortbow}}, magic {{Price|value|Magic shortbow}}. Arrows each: bronze {{Price|value|Bronze arrow}}, iron {{Price|value|Iron arrow}}, steel {{Price|value|Steel arrow}}, mithril {{Price|value|Mithril arrow}}, adamant {{Price|value|Adamant arrow}}, rune {{Price|value|Rune arrow}}. Darts: mithril {{Price|value|Mithril dart}}, adamant {{Price|value|Adamant dart}}, rune {{Price|value|Rune dart}}. Shops pay 40% of value, the [[Grand Exchange]] bots 80% of the guide price (32% to 48% of value, with no hourly limit, for what a shop stocks). Unstrung maple longbows sell well against their logs: {{Price|bot buys|Maple longbow (u)}} against {{Price|bot buys|Maple logs}}. See the [[Money making guide]].
+
+== Logs ==
+{| class="wikitable"
+! Item !! Level !! Logs !! XP each here (cut, then string)
+|-
+| [[Arrow shaft]]s (15) || 1 || logs || {{XP here|5}}
+|-
+| [[Shortbow]] || 5 || logs || {{XP here|5}}
+|-
+| [[Wooden stock]] || 9 || logs || {{XP here|6}}
+|-
+| [[Longbow]] || 10 || logs || {{XP here|10}}
+|-
+| [[Oak shortbow]] || 20 || oak || {{XP here|16.5}}
+|-
+| [[Oak longbow]] || 25 || oak || {{XP here|25}}
+|-
+| [[Willow shortbow]] || 35 || willow || {{XP here|33.3}}
+|-
+| [[Willow longbow]] || 40 || willow || {{XP here|41.5}}
+|-
+| [[Maple shortbow]] || 50 || maple || {{XP here|50}}
+|-
+| [[Maple longbow]] || 55 || maple || {{XP here|58.3}}
+|-
+| [[Yew shortbow]] || 65 || yew || {{XP here|67.5}}
+|-
+| [[Yew longbow]] || 70 || yew || {{XP here|75}}
+|-
+| [[Magic shortbow]] || 80 || magic || {{XP here|83.3}}
+|-
+| [[Magic longbow]] || 85 || magic || {{XP here|91.5}}
+|}
+Stocks for crossbows: oak (24), willow (39), teak (46), maple (54), mahogany (61), yew (69). Achey logs make ogre arrow shafts (5, 2 to 6 a log) and the comp ogre bow (30).
+
+== Arrows, darts and bolts ==
+XP is per item; one action makes 15 arrows or 10 darts or bolts.
+{| class="wikitable"
+! Tip !! Arrow (level, XP each here) !! Dart (level, XP each here) !! Bolt (level, XP each here)
+|-
+| Bronze || 1, {{XP here|1.3}} || 1, {{XP here|1.8}} || 9, {{XP here|0.5}}
+|-
+| Iron || 15, {{XP here|2.5}} || 22, {{XP here|3.8}} || 39, {{XP here|1.5}}
+|-
+| Steel || 30, {{XP here|5}} || 37, {{XP here|7.5}} || 46, {{XP here|3.5}}
+|-
+| Mithril || 45, {{XP here|7.5}} || 52, {{XP here|11.2}} || 54, {{XP here|5}}
+|-
+| Adamant || 60, {{XP here|10}} || 67, {{XP here|15}} || 61, {{XP here|7}}
+|-
+| Rune || 75, {{XP here|12.5}} || 81, {{XP here|18.8}} || 69, {{XP here|10}}
+|-
+| Dragon || 90, {{XP here|15}} || 95, {{XP here|25}} || 84, {{XP here|12}}
+|}
+Also: headless arrows (1, {{XP here|1}} each), broad arrows (52, {{XP here|15}}), blurite bolts (24), silver bolts (43), broad bolts (55), and gem-tipped bolts from opal (11) to onyx (73). Any gem's tips also go on [[Dragon bolts]], at 84 for that gem's experience.
+Hunting bolts for the hunters' crossbow: a [[chisel]] on a [[kebbit spike]] makes six [[kebbit bolts]] (32, {{XP here|5.8}} a spike), on a [[long kebbit spike]] six [[long kebbit bolts]] (42, {{XP here|7.9}} a spike).
+
+== Sources ==
+* [[Grand Exchange]]
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

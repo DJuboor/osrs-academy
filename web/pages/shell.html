@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} - OSRS Academy</title>
+<meta name="description" content="RuneScape as it was in 2009-ish, with bosses through 2013: a world that is alive at any hour.">
+<link rel="preload" href="/font/RuneScape-Plain-12.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/site.css?v={{v}}">
+<link rel="icon" href="/sprite/ui/168.png">
+<script src="/static/site.js?v={{v}}" defer></script>
+</head><body data-page="{{page}}" data-wiki="{{link.wiki}}" data-mail="{{mail}}" data-password-max="{{password.max}}" data-account="{{account.name}}">
+<header class="bar">
+  <a class="brand" href="/">OSRS Academy</a>
+  <nav aria-label="Site">
+    <a href="/worlds" data-nav="worlds">Worlds</a>
+    <a href="/hiscores" data-nav="hiscores">Hiscores</a>
+    <a href="/download" data-nav="download">Download</a>
+    <a href="{{link.wiki}}">Wiki</a>
+    <a href="/ai" data-nav="ai">Your AI</a>
+    <a href="/research" data-nav="research">Research</a>
+    {{nav.admin}}
+  </nav>
+  <a class="gh" href="{{link.repo}}" data-needs aria-label="The source on GitHub" title="The source on GitHub"><svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  {{account.menu}}
+  <a class="btn play" href="/signup">Play now</a>
+</header>
+<main>
+{{body}}
+</main>
+<footer>
+  <nav aria-label="More"><a href="/signup">Create account</a><a href="/account">Account</a><a href="/download">Download</a><a href="/worlds">Worlds</a><a href="/hiscores">Hiscores</a><a href="{{link.wiki}}">Wiki</a><a href="/ai">Bring your own AI</a><a href="/research">Research</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav>
+  <p>A fan-run world on open source code. Not affiliated with or endorsed by Jagex; RuneScape, its game data and its art are Jagex's.</p>
+</footer>
+</body></html>

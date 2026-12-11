@@ -1,0 +1,18 @@
+# The public website's inner loops (from the repository root: `just web <recipe>`). No build: pages/ and static/ are
+# served as they are, with the game's sprites and fonts from the tree.
+set no-exit-message
+
+[private]
+default:
+    @echo "The public website (web/): pages, signup, downloads, worlds, hiscores; the served one is a service of the stack."
+    @echo "From the repository root: just web <recipe>"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the server's tests
+test:
+    uv run -q pytest -q
+
+# serve it here on config.yaml's worlds (http://localhost:7850); without SIGNUP_TOKEN the signup page gives the client's steps
+serve port="7850":
+    uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
+    uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --host 127.0.0.1 --port {{port}}

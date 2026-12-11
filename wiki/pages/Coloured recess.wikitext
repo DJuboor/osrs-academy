@@ -1,0 +1,37 @@
+{{Academy note|The coloured recess room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''coloured recess''' room is one of the puzzle rooms of [[Dungeoneering]], found on floors of every theme.
+
+== Getting there ==
+* Puzzle rooms come on floors of complexity 3 and up: one a floor at complexities 3 to 5, and up to a sixth of the floor's rooms at complexity 6.
+* The door you came in by stays open. The room's other doors stay locked until the puzzle is solved ("The door is locked. You can't see any obvious keyhole or mechanism.").
+
+== The room ==
+* Four '''recesses''' in the floor, at the corners of a square: blue, green, yellow and violet.
+* Four plain '''blocks''', standing on random tiles of the middle of the floor.
+* '''Shelves''' of vials on the wall.
+
+== Solving it ==
+Every block must be coloured and stand on the recess of its colour: "You hear a click. All the doors in the room are now unlocked." Colouring and moving can be done in either order.
+# Take a vial from the shelves. You are asked which: "Blue vial.", "Green vial.", "Yellow vial." or "Violet vial." Take one of each.
+# Use a vial on a plain block (Herblore). The block takes that colour and the vial is used up. Each colour colours one block only, and a coloured block can't be coloured again ("Nothing interesting happens.").
+# Stand directly beside a block (north, east, south or west of it) and ''Push'' or ''Pull'' it (Strength). A push moves it one tile away from you and you step after it; a pull brings it one tile toward you and you step back.
+# Bring each block onto the recess of its colour.
+* Pulling is what gets a block out of a corner or away from the edge of the floor.
+
+== What can go wrong ==
+* One vial in five goes off as you take it: "The vial reacts explosively as you pick it up." You lose a quarter of your maximum life points and get no vial. Take another.
+* A block that can't move says why and stays put:
+** "You need to stand beside the block to move it."
+** "You cannot push the block there.": the blocks never leave the middle of the floor, eight tiles by eight.
+** "A block is blocking the way." or "Something is blocking the way."
+** "A party member is blocking the way."
+
+== Skills and experience ==
+* '''Strength''' to move a block ("You need a Strength level of ... to move the block.") and '''Herblore''' to colour one.
+* The level asked is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105.
+* Each skill pays for its first four uses in the room: five times the level asked plus ten experience, before this world's experience rate, shared with your party as other skill experience in a dungeon is.
+
+== See also ==
+* [[Dungeoneering]]
+* [[Sliding statues]], [[Sliding tiles]], [[Crystal puzzle]], [[Poltergeist]]
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

@@ -1,0 +1,579 @@
+{{Academy note|A step guide for this world, written from its quest code (Pikkupstix, the wolpertinger scenes upstairs, the dead body on White Wolf Mountain, the cellar trapdoor and its obelisk) and its map. Agents read the same steps through quest_helper. Driving off the wolpertinger needs the spirit wolf's Howl special move cast onto it.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/wolf-whistle",
+  "name": "Wolf Whistle",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (melee 50 by the dev fixture), except the wolpertinger's second scene: Howl is the spirit wolf's special move, cast from the summoning interface onto the NPC, which agents cannot do yet, so the fixture set stage 60 after the wolf was summoned. Walked: Pikkupstix, both trips upstairs, the dead body's wolf bones, the cellar trapdoor, two spirit wolf pouches and ten Howl scrolls at the obelisk, Renew-points and the hand-in.",
+  "verified": "2026-11-08: a resident following quest_helper completed it on dev, build 9d122fd5b, in 13.9 minutes with no deaths (run 20261108-132249-copilot-qg1cdqtd-rs09dev-quest-wolf-whistle).",
+  "source": "2009scape's WolfWhistle, PikkupstixDialogue, SummoningTrainingRoom (the ladder, trapdoor and the wolpertinger cutscenes, the dead body), SummoningCreator and SummoningCreationPlugin (the obelisk); stages 0, 10, 20, 30, 40, 50, 60, 100",
+  "requirements": {
+    "notes": "Members. No levels. The quest gives the charms, pouches and shards; you fetch the wolf bones from White Wolf Mountain."
+  },
+  "order": [
+    "start",
+    "upstairs",
+    "report",
+    "bones",
+    "bones-give",
+    "pouch-give",
+    "scroll",
+    "pouch",
+    "wolpertinger",
+    "lost",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Pikkupstix in his house in Taverley (south of the Druids' circle) and offer to deal with the monster upstairs.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "His talk is long and has no choices.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "upstairs",
+      "text": "Climb the ladder in Pikkupstix's house to see the 'little rabbit': it is a giant wolpertinger.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2925,
+        "y": 3442,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "report",
+      "text": "Talk to Pikkupstix about the wolpertinger: he wants two lots of wolf bones.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "bones",
+      "text": "Search the dead body on White Wolf Mountain, west of Taverley, for 2 wolf bones.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Wolf bones",
+            "id": 2859,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/dead-body",
+        "name": "Dead body",
+        "x": 2853,
+        "y": 3473,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "White wolves (levels 25 and 38) roam the mountain and are aggressive.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Wolf bones",
+            "id": 2859,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "bones-give",
+      "text": "Bring the wolf bones to Pikkupstix: he gives you gold charms, pouches, spirit shards and the key to his cellar.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Wolf bones",
+            "id": 2859,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "pouch-give",
+      "text": "Bring Pikkupstix the spirit wolf pouch and the Howl scrolls (from the bank if you put them there).",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Spirit wolf pouch",
+            "id": 12047,
+            "noted": false
+          },
+          {
+            "item": "Howl scroll",
+            "id": 12425
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of Pikkupstix's cellar.",
+          "target": {
+            "loc": "loc/ladder-climb",
+            "name": "Ladder",
+            "x": 2209,
+            "y": 5349,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2195,
+                5330,
+                2225,
+                5360
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Spirit wolf pouch",
+          "id": 12047
+        },
+        {
+          "item": "Howl scroll",
+          "id": 12425
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Spirit wolf pouch",
+            "id": 12047,
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "scroll",
+      "text": "At the obelisk in the cellar, Infuse-pouch again and switch to scrolls: turn one spirit wolf pouch into Howl scrolls.",
+      "when": {
+        "stage": 40,
+        "has": [
+          {
+            "item": "Spirit wolf pouch",
+            "id": 12047,
+            "noted": false,
+            "count": 2
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Howl scroll",
+            "id": 12425
+          }
+        ]
+      },
+      "target": {
+        "name": "Obelisk",
+        "x": 2209,
+        "y": 5344,
+        "z": 0
+      },
+      "action": {
+        "option": "Infuse-pouch"
+      },
+      "note": "In the interface, switch to scrolls with press_button 669 component 18, then make Howl scrolls with press_button 673 component 15, slot 0: one pouch makes 10 scrolls.",
+      "route": [
+        {
+          "text": "Open the trapdoor in Pikkupstix's house (the key is used up), then Climb-down. Back up is the ladder at 2209,5349 (Climb).",
+          "target": {
+            "loc": "loc/trapdoor-climb-down-close",
+            "name": "Trapdoor",
+            "x": 2927,
+            "y": 3444,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2195,
+              5330,
+              2225,
+              5360
+            ]
+          }
+        }
+      ],
+      "clicks": [
+        {
+          "interface": 669,
+          "component": 18
+        },
+        {
+          "interface": 673,
+          "component": 15,
+          "slot": 0
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Howl scroll",
+            "id": 12425
+          }
+        ]
+      }
+    },
+    {
+      "id": "pouch",
+      "text": "Open the trapdoor in Pikkupstix's house with the key and climb down. At the obelisk, Infuse-pouch: make two spirit wolf pouches, or one if you already have Howl scrolls (each is a gold charm, a pouch, wolf bones and 7 spirit shards).",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Obelisk",
+        "x": 2209,
+        "y": 5344,
+        "z": 0
+      },
+      "action": {
+        "option": "Infuse-pouch"
+      },
+      "clicks": [
+        {
+          "interface": 669,
+          "component": 16,
+          "slot": 0,
+          "option": 0
+        }
+      ],
+      "items": [
+        {
+          "item": "Gold charm",
+          "id": 12158
+        },
+        {
+          "item": "Pouch",
+          "id": 12155
+        },
+        {
+          "item": "Spirit shards",
+          "id": 12183
+        },
+        {
+          "item": "Wolf bones",
+          "id": 2859,
+          "note": "white wolves on White Wolf Mountain always drop them; the dead body gives none after stage 30"
+        }
+      ],
+      "route": [
+        {
+          "text": "Open the trapdoor in Pikkupstix's house (the key is used up), then Climb-down. Back up is the ladder at 2209,5349 (Climb).",
+          "target": {
+            "loc": "loc/trapdoor-climb-down-close",
+            "name": "Trapdoor",
+            "x": 2927,
+            "y": 3444,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2195,
+              5330,
+              2225,
+              5360
+            ]
+          }
+        }
+      ],
+      "note": "Infuse-pouch on the Obelisk (2209,5344) opens the infusion interface (669). Make one spirit wolf pouch with press_button and exactly these arguments: {\"interface\": 669, \"component\": 16, \"slot\": 0, \"option\": 0} (slot 0 is the spirit wolf pouch, option 0 makes one). Press it on a freshly opened interface: Infuse-pouch again before each pouch. Each pouch takes a gold charm, a pouch, wolf bones and 7 spirit shards.",
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "howl",
+      "text": "Cast the spirit wolf's special move, Howl, on the giant wolpertinger (the summoning orb's Cast, or familiar_special): it flees.",
+      "when": {
+        "stage": 50,
+        "near": {
+          "npc": "Giant wolpertinger",
+          "radius": 15
+        },
+        "follower": true
+      },
+      "target": {
+        "name": "Giant wolpertinger"
+      },
+      "action": {
+        "familiar_special": true
+      },
+      "expect": {
+        "stage": 60
+      },
+      "note": "Howl uses one Howl scroll.",
+      "items": [
+        {
+          "item": "Howl scroll",
+          "id": 12425
+        }
+      ]
+    },
+    {
+      "id": "summon",
+      "text": "When the scene stops and your backpack shows, Summon the spirit wolf (the pouch's Summon option).",
+      "when": {
+        "stage": 50,
+        "near": {
+          "npc": "Giant wolpertinger",
+          "radius": 15
+        },
+        "follower": false
+      },
+      "action": {
+        "option": "Summon",
+        "item": "Spirit wolf pouch"
+      },
+      "expect": {
+        "follower": true
+      },
+      "items": [
+        {
+          "item": "Spirit wolf pouch",
+          "id": 12047
+        },
+        {
+          "item": "Howl scroll",
+          "id": 12425
+        }
+      ]
+    },
+    {
+      "id": "wolpertinger",
+      "text": "With the spirit wolf pouch and the Howl scrolls in your pack, climb up to the wolpertinger again; a scene plays.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Spirit wolf pouch",
+            "id": 12047,
+            "noted": false
+          },
+          {
+            "item": "Howl scroll",
+            "id": 12425
+          }
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 2925,
+        "y": 3442,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "note": "Howl uses one Howl scroll and needs the spirit wolf summoned.",
+      "expect": {
+        "near": {
+          "npc": "Giant wolpertinger",
+          "radius": 15
+        }
+      }
+    },
+    {
+      "id": "lost",
+      "text": "You need a spirit wolf pouch and a Howl scroll: Pikkupstix gives the makings again.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "renew",
+      "text": "Renew your Summoning points at the obelisk in Pikkupstix's cellar (Renew-points): the howl used them up.",
+      "when": {
+        "stage": 60,
+        "level": {
+          "Summoning": [
+            0,
+            98
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Open the trapdoor in Pikkupstix's house (the key is used up), then Climb-down. Back up is the ladder at 2209,5349 (Climb).",
+          "target": {
+            "loc": "loc/trapdoor-climb-down-close",
+            "name": "Trapdoor",
+            "x": 2927,
+            "y": 3444,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2195,
+              5330,
+              2225,
+              5360
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Obelisk",
+        "x": 2209,
+        "y": 5344,
+        "z": 0
+      },
+      "action": {
+        "option": "Renew-points"
+      },
+      "expect": {
+        "level": {
+          "Summoning": [
+            99,
+            99
+          ]
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Renew your Summoning points at the obelisk in Pikkupstix's cellar (Renew-points), then talk to Pikkupstix: he finishes teaching you Summoning.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/pikkupstix",
+        "name": "Pikkupstix",
+        "x": 2926,
+        "y": 3443,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Until your Summoning points are full again he only tells you to renew them at the obelisk.",
+      "expect": {
+        "stage": 100
+      },
+      "route": [
+        {
+          "text": "Out of the obelisk cellar: Climb the ladder at 2209,5349.",
+          "target": {
+            "name": "Ladder",
+            "x": 2209,
+            "y": 5349,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2195,
+                5330,
+                2225,
+                5360
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

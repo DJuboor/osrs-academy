@@ -1,0 +1,128 @@
+# The iPhone client: the desktop client's own classes (../client) compiled ahead of time for iOS by MobiVM; from the
+# repository root `just ios <recipe>`. Needs a Mac with Xcode (an iOS simulator runtime) and a JDK 21. From the
+# environment: ACADEMY_JAVA_HOME (that JDK), RS_INSTALL_DIR (an installed desktop client, whose login art replaces the repository's).
+
+set no-exit-message
+
+[private]
+default:
+    @echo "The iPhone client (ios/): the desktop client's classes compiled for iOS; a Mac with Xcode and a JDK 21. From the"
+    @echo "repository root: just ios <recipe>; your own phone in one command: just ios phone"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# the desktop client's jar, which the phone's build starts from
+_client:
+    cd ../client && env -u JUST_JUSTFILE just build
+
+# `device` names its phone before anything is built
+_device name:
+    @[ -n "{{name}}" ] || { echo "usage: just ios device <phone> [world]   (its name or identifier: xcrun devicectl list devices; your own phone from a clone: just ios phone)"; exit 2; }
+
+# this tree's simulator (run made it)
+_sim:
+    @[ -s target/sim.udid ] || { echo "ios: no simulator of this tree's: just ios build, then just ios run"; exit 1; }
+
+# a world's config in the form the phone takes. "public" (or "friends", "tailnet": its old names) is the downloadable
+# client's config (deploy/config.py friends): every address in it is the one players reach from outside the host's
+# network, a public host's names when config.yaml has a `domain`
+_config world:
+    @mkdir -p target
+    @c=$(case "{{world}}" in (public|friends|tailnet) uv run -q --script ../deploy/config.py friends ;; (*) uv run -q --script ../deploy/config.py client "{{world}}" ;; esac) && printf '%s' "$c" | /usr/bin/python3 scripts/worldconfig.py > target/config.json
+
+# the app for the simulator (target/rsios.app) on a world's config
+[group('simulator')]
+build world="dev": (_config world) _client
+    scripts/build.sh
+
+# install and start it on its own headless simulator; props as 'academy.driver=5300;academy.log=/tmp/rsios/app.log'
+[group('simulator')]
+run props="":
+    @[ -d target/rsios.app ] || { echo "ios: no app built here: just ios build first"; exit 1; }
+    ACADEMY_PROPS="{{props}}" scripts/run.sh
+
+# the simulator's screen as a PNG, upright
+[group('simulator')]
+shot file="":
+    @[ -n "{{file}}" ] || { echo "usage: just ios shot <file.png>   (just ios shot /tmp/phone.png)"; exit 2; }
+    @just --justfile {{justfile()}} _sim
+    scripts/shot.sh "{{file}}"
+
+# shut the simulator down (it stays booted otherwise)
+[group('simulator')]
+down: _sim
+    xcrun simctl shutdown "$(cat target/sim.udid)"
+
+# the phone's classes on this Mac's JVM with no window (jvm.sh), on a world's config: the quick look at the phone's
+# screens and RuneLite's layer; its test driver on localhost:5310
+[group('on this Mac')]
+[doc("the phone's classes on this Mac's JVM with no window, on a world's config; its test driver on localhost:5310")]
+jvm world="dev": (_config world) _client
+    scripts/jvm.sh up
+
+# its frame as a PNG
+[group('on this Mac')]
+jvm-shot file="":
+    @[ -n "{{file}}" ] || { echo "usage: just ios jvm-shot <file.png>   (just ios jvm-shot /tmp/jvm.png)"; exit 2; }
+    @scripts/jvm.sh shot "{{file}}"
+
+# stop it
+[group('on this Mac')]
+jvm-down:
+    @scripts/jvm.sh down
+
+# once per Mac: the development profile for its Apple Development certificate (Xcode's automatic signing)
+[group('a phone')]
+provision:
+    scripts/provision.sh
+
+# the signed app on a paired phone (its name or identifier, from `xcrun devicectl list devices`). Built outside this
+# folder: iCloud's Desktop marks an .app with attributes codesign refuses. The phone starts it (unlocked) by its icon
+[group('a phone')]
+[doc("the signed app on a paired phone, by its name or identifier (xcrun devicectl list devices)")]
+device device="" world="friends": (_device device) (_config world) _client
+    ARCH=arm64 OUT="${TMPDIR:-/tmp}/rsios-device/rsios.app" scripts/build.sh -signidentity "Apple Development" -provisioningprofile "iOS Team Provisioning Profile: *"
+    xcrun devicectl device install app --device "{{device}}" "${TMPDIR:-/tmp}/rsios-device/rsios.app"
+
+# the app on your own iPhone from a clone, in one command: signed by your own Apple ID (a free one runs seven days),
+# on the public worlds (osrs-academy.org, public.json) unless a world of config.yaml is named; the one phone on a cable
+# unless named. phone.sh checks each thing it needs (Xcode, Java, the Apple ID, the phone, Developer Mode) and says
+# what to do when one is missing
+[group('a phone')]
+[doc("the app on your own iPhone from a clone, in one command, signed by your own Apple ID; says what is missing")]
+phone device="" world="osrs-academy":
+    scripts/phone.sh "{{device}}" "{{world}}"
+
+# TestFlight for the team's internal testers (testflight.sh): signed for the store and uploaded with the App Store
+# Connect API key (ASC_KEY_ID, ASC_ISSUER_ID, ~/.appstoreconnect/private_keys/AuthKey_<id>.p8), on the public host's
+# config (config.aws.yaml, this tree's or the main checkout's; RA_CONFIG another): its worlds and login key, never a dev one's
+[group('testflight')]
+[doc("TestFlight for the team's testers: signed for the store and uploaded, on the public host's config")]
+testflight world="public":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    RA_CONFIG=${RA_CONFIG:-$(uv run -q --script ../deploy/config.py which public)}; export RA_CONFIG
+    just --justfile justfile _client
+    just --justfile justfile _config "{{world}}"
+    scripts/testflight.sh
+
+# the public TestFlight link, by the App Store Connect API with testflight's key (tfpublic.py; the README's "A public
+# TestFlight link"). The app, its groups and their public links, the latest builds and their review states
+[group('testflight')]
+[doc("the app's TestFlight groups, their public links, and the latest builds with their review states")]
+tf-status:
+    @IOS_APP_ID="${IOS_APP_ID:-$(uv run -q --script ../deploy/config.py get ios_app_id)}" uv run -q --no-project python scripts/tfpublic.py status
+
+# the external group with its public link on, made if missing: tf-group --name Public [--limit N]
+[group('testflight')]
+tf-group *args:
+    @IOS_APP_ID="${IOS_APP_ID:-$(uv run -q --script ../deploy/config.py get ios_app_id)}" uv run -q --no-project python scripts/tfpublic.py group {{args}}
+
+# what Apple's Beta App Review asks for (contact, demo account, description) and a build's What to Test: tfpublic.py info -h
+[group('testflight')]
+tf-info *args:
+    @IOS_APP_ID="${IOS_APP_ID:-$(uv run -q --script ../deploy/config.py get ios_app_id)}" uv run -q --no-project python scripts/tfpublic.py info {{args}}
+
+# a build into the Public group and to Beta App Review: tf-submit --build <number> (one testflight.sh uploaded for a public host)
+[group('testflight')]
+tf-submit *args:
+    @IOS_APP_ID="${IOS_APP_ID:-$(uv run -q --script ../deploy/config.py get ios_app_id)}" uv run -q --no-project python scripts/tfpublic.py submit {{args}}

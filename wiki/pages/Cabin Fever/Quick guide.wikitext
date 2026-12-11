@@ -1,0 +1,2260 @@
+{{Academy note|A step guide for this world, written from its quest code (Bill Teach, the Adventurous and the enemy ship, the lockers, the hull, the plunder and the cannon) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/cabin-fever",
+  "name": "Cabin Fever",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's CabinFever, CabinFeverShip, CabinFeverBattle, CabinFeverListeners and CabinFeverDialogues, with the step order and varbits of the OSRS quest helper, dialogue from the OSRS transcript and requirements and rewards from the 2009 wiki",
+  "requirements": {
+    "notes": "Agility 42, Crafting 45, Smithing 50, Ranged 40. Level 57 pirates attack you on the enemy ship; bring food. Keep about 14 inventory spaces free.",
+    "quests": [
+      "Pirate's Treasure",
+      "Rum Deal"
+    ],
+    "skills": {
+      "Agility": 42,
+      "Crafting": 45,
+      "Smithing": 50,
+      "Ranged": 40
+    },
+    "items": [
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "note": "one lies in the ship's hold"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Bill Teach in the Green Ghost inn at Port Phasmatys and agree to sail with him.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Bill Teach",
+        "x": 3679,
+        "y": 3494,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I've always wanted to be a pirate!",
+        "Yes, I am a man of my word.",
+        "Yes, I am a woman of my word."
+      ],
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "board",
+      "text": "Cross the gangplank onto the Adventurous at the east dock of Port Phasmatys.",
+      "when": {
+        "stage": [
+          5,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": false
+        },
+        "not": {
+          "area": [
+            3711,
+            3488,
+            3716,
+            3507,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Gangplank",
+        "x": 3710,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Cross"
+      }
+    },
+    {
+      "id": "sail",
+      "text": "Talk to Bill Teach on deck and set sail. (If you left the battle, this takes you back to it.)",
+      "when": {
+        "stage": [
+          5,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": false
+        }
+      },
+      "target": {
+        "name": "Bill Teach",
+        "x": 3713,
+        "y": 3497,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Let's go Cap'n!"
+      ]
+    },
+    {
+      "id": "bill-up",
+      "text": "Climb up to the deck to talk to Bill Teach.",
+      "when": {
+        "any": [
+          {
+            "stage": 20
+          },
+          {
+            "stage": 30
+          },
+          {
+            "stage": 40
+          },
+          {
+            "stage": 50
+          },
+          {
+            "stage": 60
+          },
+          {
+            "stage": 65,
+            "varbit": {
+              "1750": 3
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "bill-net",
+      "text": "Climb down the net to the deck.",
+      "when": {
+        "any": [
+          {
+            "stage": 20
+          },
+          {
+            "stage": 30
+          },
+          {
+            "stage": 40
+          },
+          {
+            "stage": 50
+          },
+          {
+            "stage": 60
+          },
+          {
+            "stage": 65,
+            "varbit": {
+              "1750": 3
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Climbing Net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "bill",
+      "text": "Talk to Bill Teach on deck. He sets the next job.",
+      "when": {
+        "any": [
+          {
+            "stage": 20
+          },
+          {
+            "stage": 30
+          },
+          {
+            "stage": 40
+          },
+          {
+            "stage": 50
+          },
+          {
+            "stage": 60
+          },
+          {
+            "stage": 65,
+            "varbit": {
+              "1750": 3
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Bill Teach",
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "fuse",
+      "text": "In the hold, open the gun locker, search it and take a fuse.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        },
+        "lacks": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 4
+        }
+      ]
+    },
+    {
+      "id": "ropes",
+      "text": "Open the repair locker, search it and take rope until you carry two (one for each swing).",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rope",
+              "id": 954,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Repair Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 502,
+          "component": 3
+        },
+        {
+          "interface": 502,
+          "component": 3
+        }
+      ]
+    },
+    {
+      "id": "tinderbox",
+      "text": "Pick up the tinderbox lying in the hold if you have none.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Tinderbox",
+            "id": 590
+          },
+          {
+            "item": "Tinderbox",
+            "id": 7156
+          }
+        ]
+      },
+      "target": {
+        "name": "Tinderbox",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "varbit": {
+          "1756": 0
+        }
+      }
+    },
+    {
+      "id": "up",
+      "text": "Climb up to the deck.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          },
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "net",
+      "text": "Climb the climbing net to the sails.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        },
+        "has": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          },
+          {
+            "item": "Rope",
+            "id": 954
+          }
+        ]
+      },
+      "target": {
+        "name": "Climbing net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb"
+      }
+    },
+    {
+      "id": "down",
+      "text": "Go down to the hold for the fuse and ropes.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "swing",
+      "text": "Use a rope on the hoisted sail to swing across to the enemy ship.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        }
+      },
+      "target": {
+        "name": "Hoisted sail",
+        "spawned": true
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "keg",
+      "text": "Use the fuse on the powder barrel beside the enemy's cannon. Level 57 pirates attack you here.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        },
+        "varbit": {
+          "1756": 0
+        },
+        "has": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          }
+        ]
+      },
+      "target": {
+        "name": "Powder Barrel",
+        "spawned": true
+      },
+      "action": {
+        "use": "Fuse"
+      },
+      "expect": {
+        "varbit": {
+          "1756": 2
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the end of the fuse with your tinderbox, then stand back.",
+      "when": {
+        "stage": 15,
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        },
+        "varbit": {
+          "1756": 2
+        }
+      },
+      "target": {
+        "name": "Fuse",
+        "spawned": true
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "fill",
+      "text": "Fill a hole in the hull: two repair planks and ten tacks, hammered in.",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "has": [
+          {
+            "item": "Repair plank",
+            "id": 7148,
+            "count": 2
+          },
+          {
+            "item": "Tacks",
+            "id": 7150,
+            "count": 10
+          },
+          {
+            "item": "Hammer",
+            "id": 2347
+          }
+        ],
+        "any": [
+          {
+            "varbit": {
+              "1751": 0
+            }
+          },
+          {
+            "varbit": {
+              "1757": 0
+            }
+          },
+          {
+            "varbit": {
+              "1758": 0
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Ship hull",
+        "spawned": true
+      },
+      "action": {
+        "option": "Fill"
+      },
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "varbit": {
+                "1751": 0
+              }
+            },
+            {
+              "varbit": {
+                "1757": 0
+              }
+            },
+            {
+              "varbit": {
+                "1758": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "seal",
+      "text": "Waterproof a planked hole with swamp paste.",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "has": [
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ],
+        "any": [
+          {
+            "varbit": {
+              "1751": 1
+            }
+          },
+          {
+            "varbit": {
+              "1757": 1
+            }
+          },
+          {
+            "varbit": {
+              "1758": 1
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Ship hull",
+        "spawned": true
+      },
+      "action": {
+        "option": "Waterproof"
+      }
+    },
+    {
+      "id": "repair-locker",
+      "text": "Search the repair locker for planks, tacks, swamp paste and a hammer (it gives only what the holes still need).",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Repair Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "clicks": [
+        {
+          "interface": 502,
+          "component": 4
+        },
+        {
+          "interface": 502,
+          "component": 5
+        },
+        {
+          "interface": 502,
+          "component": 5
+        },
+        {
+          "interface": 502,
+          "component": 5
+        },
+        {
+          "interface": 502,
+          "component": 6
+        },
+        {
+          "interface": 502,
+          "component": 6
+        },
+        {
+          "interface": 502,
+          "component": 6
+        },
+        {
+          "interface": 502,
+          "component": 7
+        },
+        {
+          "interface": 502,
+          "component": 7
+        },
+        {
+          "interface": 502,
+          "component": 7
+        }
+      ]
+    },
+    {
+      "id": "hull-down",
+      "text": "Go down to the hold.",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "store",
+      "text": "Use your plunder on the plunder storage at the back of the hold.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ]
+      },
+      "target": {
+        "name": "Plunder Storage",
+        "spawned": true
+      },
+      "action": {
+        "use": "Plunder"
+      }
+    },
+    {
+      "id": "ropes-2",
+      "text": "Take rope from the repair locker until you carry two.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rope",
+              "id": 954,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Repair Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 502,
+          "component": 3
+        },
+        {
+          "interface": 502,
+          "component": 3
+        }
+      ]
+    },
+    {
+      "id": "up-2",
+      "text": "Climb up to the deck.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "down-2",
+      "text": "Take the plunder down to the hold.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ]
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "rope-down-2",
+      "text": "Out of rope: go down to the hold for more before climbing to the sails.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rope",
+              "id": 954
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "rope-net-2",
+      "text": "Out of rope at the sails: climb back down the net.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rope",
+              "id": 954
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Climbing Net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "net-2",
+      "text": "Climb the climbing net to the sails.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Climbing net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-down-2",
+      "text": "Climb back down the net with the plunder.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        },
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ]
+      },
+      "target": {
+        "name": "Climbing Net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "swing-2",
+      "text": "Use a rope on the hoisted sail to swing to the enemy ship.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Hoisted sail",
+        "spawned": true
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-down",
+      "text": "Climb down into the enemy hold.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Plunder",
+              "id": 7143
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1824,
+        "y": 4829,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        },
+        "varbit": {
+          "1754": 0
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "text": "Plunder the chest (three loads).",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        },
+        "varbit": {
+          "1754": 0
+        }
+      },
+      "target": {
+        "name": "Closed chest",
+        "spawned": true,
+        "x": 1823,
+        "y": 4840,
+        "z": 0
+      },
+      "action": {
+        "option": "Plunder"
+      },
+      "expect": {
+        "not": {
+          "varbit": {
+            "1754": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Loot the crate (two loads).",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        },
+        "varbit": {
+          "1753": 0
+        }
+      },
+      "target": {
+        "name": "Crate",
+        "spawned": true
+      },
+      "action": {
+        "option": "Loot"
+      },
+      "expect": {
+        "varbit": {
+          "1755": 0
+        }
+      }
+    },
+    {
+      "id": "barrel",
+      "text": "Ransack the barrel (one load).",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        },
+        "varbit": {
+          "1755": 0
+        }
+      },
+      "target": {
+        "name": "Barrel",
+        "spawned": true
+      },
+      "action": {
+        "option": "Ransack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-up-2",
+      "text": "Climb up to the enemy deck with the plunder.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        },
+        "has": [
+          {
+            "item": "Plunder",
+            "id": 7143
+          }
+        ]
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1824,
+        "y": 4829,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "wait",
+      "text": "Everything is looted: wait a minute or two for the pirates to restock their chest, crate and barrel.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "any": [
+          {
+            "varbit": {
+              "1754": 0
+            }
+          },
+          {
+            "varbit": {
+              "1753": 0
+            }
+          },
+          {
+            "varbit": {
+              "1755": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "barrel-take",
+      "text": "Take a cannon barrel from the gun locker.",
+      "when": {
+        "any": [
+          {
+            "stage": 45
+          },
+          {
+            "stage": [
+              55,
+              65
+            ],
+            "varbit": {
+              "1741": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Cannon barrel",
+            "id": 7145
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 3
+        }
+      ]
+    },
+    {
+      "id": "barrel-up",
+      "text": "Climb up to the deck with the barrel.",
+      "when": {
+        "any": [
+          {
+            "stage": 45
+          },
+          {
+            "stage": [
+              55,
+              65
+            ],
+            "varbit": {
+              "1741": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cannon barrel",
+            "id": 7145
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "barrel-fit",
+      "text": "Repair the broken cannon with the new barrel.",
+      "when": {
+        "any": [
+          {
+            "stage": 45
+          },
+          {
+            "stage": [
+              55,
+              65
+            ],
+            "varbit": {
+              "1741": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "has": [
+          {
+            "item": "Cannon barrel",
+            "id": 7145
+          }
+        ]
+      },
+      "target": {
+        "name": "Broken Cannon",
+        "spawned": true
+      },
+      "action": {
+        "option": "Repair"
+      }
+    },
+    {
+      "id": "barrel-down",
+      "text": "Go down to the gun locker for a new barrel.",
+      "when": {
+        "any": [
+          {
+            "stage": 45
+          },
+          {
+            "stage": [
+              55,
+              65
+            ],
+            "varbit": {
+              "1741": [
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "ramrod",
+      "text": "Take a ramrod from the gun locker.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Ramrod",
+            "id": 7120
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 5
+        }
+      ]
+    },
+    {
+      "id": "fuses",
+      "text": "Take fuses from the gun locker (one per shot; take several).",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 4
+        }
+      ]
+    },
+    {
+      "id": "canisters",
+      "text": "Take canister rounds from the gun locker.",
+      "when": {
+        "stage": 55,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Canister",
+            "id": 7149
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 65
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 6
+        }
+      ]
+    },
+    {
+      "id": "balls",
+      "text": "Take cannon balls from the gun locker.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Cannon ball",
+            "id": 7119
+          }
+        ]
+      },
+      "target": {
+        "name": "Gun Locker",
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "clicks": [
+        {
+          "interface": 501,
+          "component": 7
+        }
+      ]
+    },
+    {
+      "id": "gun-up",
+      "text": "Climb up to the cannon.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1746": 1
+        }
+      }
+    },
+    {
+      "id": "clean",
+      "text": "Clean the fired cannon with the ramrod before loading it again.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1746": 1
+        },
+        "has": [
+          {
+            "item": "Ramrod",
+            "id": 7120
+          }
+        ]
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Ramrod"
+      },
+      "expect": {
+        "varbit": {
+          "1747": 1,
+          "1741": 0
+        }
+      }
+    },
+    {
+      "id": "unload",
+      "text": "Something went in out of order: empty the cannon out and start again.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1747": 1,
+          "1741": 0
+        }
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "option": "Empty-out"
+      },
+      "expect": {
+        "varbit": {
+          "1741": 3
+        }
+      }
+    },
+    {
+      "id": "fire",
+      "text": "Fire the cannon (have a tinderbox). With canister, wait until pirates stand on the enemy deck in front of it.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1741": 3
+        }
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "option": "Fire!"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "1742": 0
+        }
+      }
+    },
+    {
+      "id": "powder",
+      "text": "Take some gunpowder from the powder barrel beside the cannon.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1742": 0
+        },
+        "lacks": [
+          {
+            "item": "Gunpowder",
+            "id": 7108
+          }
+        ]
+      },
+      "target": {
+        "name": "Powder Barrel",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take-powder"
+      }
+    },
+    {
+      "id": "pour",
+      "text": "Use the gunpowder on the cannon.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1742": 0
+        }
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Gunpowder"
+      },
+      "expect": {
+        "varbit": {
+          "1743": 0
+        }
+      }
+    },
+    {
+      "id": "tamp",
+      "text": "Tamp the powder with the ramrod.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1743": 0
+        },
+        "has": [
+          {
+            "item": "Ramrod",
+            "id": 7120
+          }
+        ]
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Ramrod"
+      }
+    },
+    {
+      "id": "canister",
+      "text": "Load a canister round.",
+      "when": {
+        "stage": 55,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1744": 0
+        },
+        "has": [
+          {
+            "item": "Canister",
+            "id": 7149
+          }
+        ]
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Canister"
+      },
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "ball",
+      "text": "Load a cannon ball.",
+      "when": {
+        "stage": 65,
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "varbit": {
+          "1744": 0
+        },
+        "has": [
+          {
+            "item": "Cannon ball",
+            "id": 7119
+          }
+        ]
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Cannon ball"
+      }
+    },
+    {
+      "id": "fuse-cannon",
+      "text": "Use a fuse on the cannon to ready it.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        },
+        "has": [
+          {
+            "item": "Fuse",
+            "id": 7109
+          }
+        ]
+      },
+      "target": {
+        "name": "Cannon",
+        "spawned": true
+      },
+      "action": {
+        "use": "Fuse"
+      }
+    },
+    {
+      "id": "fire-down",
+      "text": "Go down to the gun locker for what you are missing.",
+      "when": {
+        "stage": [
+          55,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            2,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "enemy-up",
+      "text": "Climb up from the enemy hold.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            4,
+            4
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1824,
+        "y": 4829,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "enemy-rope",
+      "text": "Pick up the spare rope on the enemy deck for the swing back.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rope",
+              "id": 954
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Rope",
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      }
+    },
+    {
+      "id": "enemy-net",
+      "text": "Climb the enemy's climbing net.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            5,
+            5
+          ]
+        }
+      },
+      "target": {
+        "name": "Climbing net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "id": "swing-back",
+      "text": "Use a rope on the enemy's hoisted sail to swing back to the Adventurous.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            6,
+            6
+          ]
+        }
+      },
+      "target": {
+        "name": "Hoisted sail",
+        "spawned": true
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "top-down",
+      "text": "Climb down the net to the deck.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Climbing Net",
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "wheel-down",
+      "text": "Climb down from the wheel deck.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            3,
+            3
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1817,
+        "y": 4828,
+        "z": 2
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "hold-up",
+      "text": "Climb up to the deck.",
+      "when": {
+        "stage": [
+          15,
+          65
+        ],
+        "attribute": {
+          "cabinfever:where": [
+            1,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Ship's ladder",
+        "spawned": true,
+        "x": 1815,
+        "y": 4836,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "lift",
+      "text": "Quest complete. Ask Bill Teach for your share of the loot (10,000 coins); he also sails you between Port Phasmatys and Mos Le'Harmless.",
+      "when": {
+        "stage": 100
+      },
+      "target": {
+        "name": "Bill Teach",
+        "x": 3713,
+        "y": 3497,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes Cap'n, I'd like a lift."
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "board",
+    "sail",
+    "bill-up",
+    "bill-net",
+    "bill",
+    "fuse",
+    "ropes",
+    "tinderbox",
+    "up",
+    "net",
+    "down",
+    "swing",
+    "keg",
+    "light",
+    "fill",
+    "seal",
+    "repair-locker",
+    "hull-down",
+    "store",
+    "ropes-2",
+    "up-2",
+    "down-2",
+    "rope-down-2",
+    "rope-net-2",
+    "net-2",
+    "top-down-2",
+    "swing-2",
+    "enemy-down",
+    "chest",
+    "crate",
+    "barrel",
+    "enemy-up-2",
+    "wait",
+    "barrel-take",
+    "barrel-up",
+    "barrel-fit",
+    "barrel-down",
+    "ramrod",
+    "fuses",
+    "canisters",
+    "balls",
+    "gun-up",
+    "clean",
+    "unload",
+    "fire",
+    "powder",
+    "pour",
+    "tamp",
+    "canister",
+    "ball",
+    "fuse-cannon",
+    "fire-down",
+    "enemy-up",
+    "enemy-rope",
+    "enemy-net",
+    "swing-back",
+    "top-down",
+    "wheel-down",
+    "hold-up",
+    "lift"
+  ],
+  "differences": "A stage here is half the quest's own config value (config 130 is stage 65) because this engine reads 100 or more as complete; complete is 100. The sea battle is a private copy for each player; leaving it (Bill's Return-Home, a teleport, a death, logging out) puts you on the Adventurous at Port Phasmatys with the ship's progress kept and its tools and unstored plunder gone. Where you stand aboard is the attribute cabinfever:where (1-3 the Adventurous's hold, deck and rigging, 4-6 the enemy's). The rope swing fails about one time in four at 42 Agility (one in twenty from 82): you swim across and lose your run energy. The enemy's chest, crate and barrel restock after about 150, 90 and 45 seconds, and at once when you sail out again. A cannonball hits the hull two times in three."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

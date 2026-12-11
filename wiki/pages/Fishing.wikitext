@@ -1,0 +1,405 @@
+{{Academy note|This world adds the [[Living Rock Caverns]] of September 2009: [[cavefish]] at 85 and [[rocktail]] at 90, caught with a fishing rod at their shoals there, rocktail with [[living minerals]] as bait. The 2009 article follows, with them added to its fish table and its members' fishing spots; for this world's rates and routes see [[Fishing training]].}}
+{{topright|[[Image:Fishing.gif|Fishing]]}}
+[[Image:Fishing_logo_detail.png|left]]
+'''Fishing''' is one of the oldest [[Skill]]s in [[RuneScape]], released on [[June 11]], [[2001]]. It is also one of the most common activities. Fishing lets players catch fish from [[fishing spot|Fishing Spot]]s. Caught fish may be cooked using the [[Cooking]] Skill, and are often sold to other players due to their property of healing [[Hitpoints]]. {{Skill minimum rank|Fishing}} If you have achieved level 99 in fishing you can purchase a Skillcape of Fishing from the Master Fisher outside the [[Fishing Guild]] for 99,000 coins. Please see the [[Fishing_cape|Fishing Skillcape]] article for more information.
+
+==Fishing Shops==
+Locations of fishing shops where players can buy equipment are:
+
+====[[F2P]]====
+*[[Gerrant's Fishy Business]] in [[Port Sarim]]
+*[[Fishing tutor]] south of [[Lumbridge]] has a [[small fishing net]] nearby and will hand players a [[crayfish cage]] if they do not have one in their inventory or bank.
+
+====[[Member]]====
+*Harry's Fishing Store in [[Catherby]]
+*[[Fishing Guild]] Shop - only [[Fishing Bait]] and [[Feather]]s
+*[[Shilo Village (city)|Shilo Village]] Fishing Shop
+*[[Witchaven]] Fishing Shop
+*[[Fish stall]]s - [[Fishmonger]]s
+**[[Rellekka]] Fremennik Fishmonger
+**[[Miscellania]] Island Fishmonger
+**[[Etceteria]] Fish
+
+[[Image:Fishing_with_Net.gif|thumb|right|A player fishing with a small net.]]<!-- wearing a ridiculous outfit -->[[Image:Fishing_with_Rod.gif|right|thumb|A player fishing with a rod.]]<!-- wearing a ridiculously repetitive outfit -->[[Image:Fishing_with_Harpoon.gif|thumb|right|A player fishing with a harpoon.]]<!-- wearing a tiring monotonous outfit -->[[Image:Fishing_with_Cage.gif|frame|right|This player fishes with a lobster cage.]]<!-- wearing an outfit that could win the grand prize for worst dressed -->
+
+==Equipment==
+Players need the right kind of equipment to catch the fish they want.
+
+====Nets====
+The first few fish players can catch require nets. Fishing nets can only be used in the seas. Free players can only use  [[Small fishing net]]s while members can also use [[big fishing net]]s. The big nets allow players to catch different, higher-level fish and sometimes items such as boots, [[seaweed]], or [[casket]]s.  When a player has found a fishing spot, they can then use their net if the option 'net fishing spot' is available.
+
+
+====Fishing Rods And Bait Fishing====
+Fishing rods are required for mid level fish. Fishing rods can be used in both rivers and seas. Along with a fishing rod, players also need [[fishing bait]] to attract fish. Bait can be bought in stores (3gp each at Port Sarim fishing shop), but is also dropped by some monsters and [[random events]]. When a player has found a fishing spot, they can then use their fishing rod if the option 'bait fishing spot' is available. For every fish you catch, you lose one piece of bait.
+
+There is also another type rod, the [[Oily fishing rod]]. However, only members can use this rod. It is required to fish lava eels and is needed in the [[Heroes Quest]]. 
+
+Another rod is the [[Barbarian rod]], used to catch leaping trout, leaping salmon, and leaping sturgeon, during and after Barbarian training.
+
+===Fly Fishing Rods And Feathers - Lure Fishing===
+Fly fishing is also required for mid level fish. These rods can only be used in rivers. Along with a fly fishing rod, players also need feathers to attract fish. Feathers can be bought in stores and on the [[Grand Exchange]] for 5-7 coins each, but are also dropped by [[chicken]]s and [[evil chicken]] [[random events]]. When a player has found a fishing spot, they can then use their fly fishing rod if the option 'lure fishing spot' is available. Each fish caught uses one feather.
+
+[[Stripy feather]]s (introduced with the [[Hunter]] skill) can be used for fly fishing, as well. Those feathers work the same as normal feathers, but players will only be able to fish [[Rainbow fish]], rather than the usual [[trout]] and [[salmon]]. Note that if you have both types of feathers in your inventory, you will be asked which feathers you would like to use.
+
+You cannot use [[Orange_feather|Orange Feather]]s for fishing.
+
+====[[Harpoon]]s====
+[[Harpoon]]s are required for catching very big fish, namely [[Tuna]], [[Swordfish]], and [[Shark]]s. They can only be used in the seas. When a player has found a fishing spot, they can then use their harpoon if the option 'harpoon fishing spot' is available.
+
+There are three types of harpoons - the regular [[harpoon]], the [[barb-tail harpoon]], and the [[Sacred clay harpoon]]. All three harpoons catch fish at exactly the same rate (as in time-wise, not in experience), however the barb-tail harpoon and Sacred clay harpoon can be wielded. Many players prefer the barb-tail harpoon or sacred clay harpoon, as it saves an inventory space. The Sacred clay harpoon gives a 5.5 experience bonus per fish in addition to being wieldable.
+
+After being taught by [[Otto Godblessed]], a player can catch fish that are harpoon-able with absolutely nothing but their hands.  Levels are higher and also require a Strength level, but fish are caught a bit faster and it saves an inventory space compared to having a harpoon.
+
+=== Cages ===
+[[Lobster]]s are caught in the sea, using [[lobster pot]]s. When a player has found a fishing spot, they can then use their lobster cage if the option 'cage fishing spot' is available.
+
+Players may also use [[crayfish cage]]s, which can be used to catch [[crayfish]] in some freshwater areas.
+
+== Barbarian Fishing ==
+[[image:Shark_barehand_hd.gif‎|frame|right|A player catching sharks using the barbarian fishing technique.]]
+Members with a high level in fishing can speak with [[Otto Godblessed]] in his [[Otto's Grotto|home]] near Baxtorian Falls to learn special [[Barbarian Training|barbarian methods]] of fishing. First, he instructs the player in heavy rod fishing. Heavy rod fishing requires a [[Barbarian rod]] (found under Otto's bed) and any type of bait, as well as a [[knife]] to gut the fish. In order to catch the special fish in Otto's lake, a [[Strength]] and [[Agility]] level is needed in addition to the fishing requirement. The [[Leaping fish]] obtained can be used with a knife to obtain [[roe]] and [[caviar]] for use in [[Herblore]], and catching them gives small amounts of experience in strength and agility. The fish you catch this way are as follows:
+
+{| class="wikitable"
+|-
+!Fish!![[Fishing]] Level Required!![[Strength]]/[[Agility]] Level Required!![[Experience|Fishing experience]] gained!![[Experience|Strength/Agility experience]] gained!![[Cooking]] Experience from successful cutting/gutting
+|-
+|[[Leaping trout]]||48||15||50||5||10
+|-
+|[[Leaping salmon]]||58||30||70||6||10
+|-
+|[[Leaping sturgeon]]||70||45||80||7||15
+|}
+
+After this, the player can learn how to fish [[Tuna]], [[Swordfish]], and [[Shark]]s without a harpoon. Using this method requires a higher fishing level as well as a strength level equivalent to the fishing level needed to catch the fish normally. However, it provides small amounts of Strength experience.
+{| class="wikitable"
+!Fish!![[Fishing]] Level Required!![[Strength]] Level Required!![[Experience|Fishing experience]] gained!![[Experience|Strength experience]] gained
+|-
+|[[Tuna]]||55||35||80||8
+|-
+|[[Swordfish]]||70||50||100||10
+|-
+|[[Shark]]||96||76||110||11
+|}
+
+==Fishing spots==
+There are 4 main types of fishing spots in Runescape: Net/Bait, Lure/Bait, Cage/Harpoon, and Net/Harpoon (members only). Net/Bait spots require a [[small fishing net]] to net fish whilst Net/Harpoon spots require a [[big fishing net]] to net fish. Each spot can catch the following fish:
+
+*Net/Bait: [[Shrimps]], [[Anchovies]], [[Sardine]], [[Herring]]
+
+*Lure/Bait: [[Trout]], [[Salmon]], [[Rainbow fish]] (only with [[stripy feathers]]), [[Pike]]
+
+*Cage/Harpoon: [[Lobster]]s, [[Tuna]], [[Swordfish]]
+
+*Net/Harpoon: [[Mackerel]], [[Cod]], [[Bass]], [[Casket]], Junk, [[Shark]]s
+
+Additional types of fishing spots can be found with less frequency, where different kinds of fish can be caught.
+
+=== [[Free-to-play]] fishing spots ===
+==== Net/Bait fishing spots ====
+[[Image:HD fishing spot.gif|frame|right|A fishing spot.]]
+*[[Draynor Village]]: To the west of Draynor Village's bank are some fishing spots. Here players can net and bait fish. It is a great place to start fishing as there is a bank nearby, so players can fill their inventory with fish and then bank them and go back to fishing. However, there are 2 level 7 [[Dark Wizards]] which can be a problem for players under level 15. 
+
+*[[Thurgo's Peninsula]]: South of Port Sarim are two to three fishing spots dotting the western shore of the peninsula, located behind the church and near Thurgo's shack. However, the nearest bank is in [[Draynor Village]].
+
+*[[Karamja]]: Northwest of Karamja are some fishing spots. However, these spots are far away from a bank, so if a player wants to deposit their fish, it is recommended to fish at Draynor Village. Members fishing here can use the bank in [[TzHaar City]] for quicker banking, but it's still not effective as there are other fishing spots that are closer to banks, such as [[Catherby]].
+
+*[[Lumbridge Swamp]]: At the east side of the swamp is the fishing tutor, giving a free [[small net]] to players that have lost theirs, and some low level fishing spots.
+
+*[[Al Kharid]]: There are some shrimp fishing spots south of Al-Kharid Bank, approximately as far as the fishing spots in Draynor Village are from the Draynor bank. However the scorpions can be a problem for people with low levels.
+
+*[[Bandit Camp]]: These spots are in the Wilderness, with no nearby bank. They might be used to catch anchovies, since the nearby food shop has all the rest of the ingredients needed for [[Anchovy pizza]].
+
+====Lure/Bait fishing spots====
+
+*[[Barbarian Village]]: On the east side of the village is the [[River Lum]]. In the river are some spots where players can lure and bait fish.
+
+*[[Lumbridge]]: In the centre of Lumbridge is the [[River Lum]]. On the eastern side of the river are some spots where players can lure and bait fish.On the other side of the river is the shop so players can go and sell fish there, but if you want to bank them then it will take ages to get to the bank and back to the fishing spot.  There is a bank at the top of Lumbridge Castle.
+
+==== Cage/Harpoon fishing spots ====
+
+*[[Karamja]]: Behind Luthas' banana plantation on the northern part of the island is a small dock that has fishing spots where players can harpoon, cage, or net fish. Unfortunately a bank is very far away and players have to pay 30 coins to go to the island and 30 coins to leave the island. For Free-Players the best option when banking is to use the Explorer Ring 3 to teleport to the cabbage patch in Falador. Then the player should run to Draynor, bank, teleport to the cabbage patch again, and then run back to the docks on Port Sarim. Members have an advantage while fishing here, as they can use the [[TzHaar]] bank to store their fish, which not only avoids paying 30 coins to get off Karamja, but is closer than banking at [[Draynor]] Village or [[Falador]]. This is moot, however, since members can access the [[Catherby]] fishing spots that are still much closer to a bank.
+
+* [[Wilderness]]: At level 35 to 38 in the Wilderness are some harpoon and cage fishing spots in the waters at the eastern edge. Thanks to [[Bounty Hunter]], these spots are slightly closer to a bank than the Karamja spots. The disadvantage of this area is that [[revenants]] will attack and disrupt the player.
+
+====Other fishing spots====
+
+*East of the [[Church]] and west of [[Fred the Farmer|Fred]]'s farm in [[Lumbridge]]: [[Crayfish]] can be caught in these spots using a [[Crayfish cage]].
+
+=== [[Pay-to-play]] fishing spots ===
+Members have many more fishing spots than free players, in addition to the [[free-to-play]] fishing spots.
+
+==== Net/Bait fishing spots ====
+*[[Catherby]] beach: While close to a bank, the spots at Catherby are still less convenient than those in Al-Kharid and Draynor Village, but there are no aggressive monsters to disrupt players.
+
+*[[Entrana]]: Entrana is about as far from a bank as Karamja, and is not particularly useful.
+
+*[[Feldip Hills]]: The closest bank is in Oo'glog, but it requires [[As a First Resort...]] started, and there are aggressive enemies all over  the area.
+
+*[[Barbarian Outpost]]: The nearby deposit box at the [[Barbarian Assault]] minigame makes this a strong choice for Net/Bait spots.
+
+*[[Fishing Platform]]: The closest bank is in [[East Ardougne]]. It requires [[Sea Slug]] started.
+
+==== Lure/Bait fishing spots ====
+[[Image:Playersfishing.PNG|thumb|right|Players fishing in [[Shilo Village (city)|Shilo Village]]]]
+*[[Shilo Village (city)|Shilo Village]]: Requires [[Shilo Village]]. This is the most popular place to fly fish, because it's the closest to a bank and there's a fishing shop right in town. The downside is that the fishing spots, although close to a bank, are far apart from each other.
+
+*Between [[Seer's Village]] & [[Sinclair Mansion]]: This spot is fairly close to a bank.
+
+*[[Entrana]]: As with the Net/Bait spot here, Entrana is not a convenient location because it is so far from a bank.
+
+*[[Tree Gnome Stronghold]]: Located in the southwestern corner of the stronghold near Brimstail's cave and the Terrorbird pen, this area is close to a bank.
+
+*[[East Ardougne]]: Just north of  town is a peaceful knoll in the shade of a willow tree with two fishing spots.  There is a bank located just across the river.  It is a short walk if you have an agility of 33 and can use the log shortcut.
+
+*[[Observatory]]: Not too far North of [[Castle Wars]], this spot is far enough from a bank to be less than optimal.
+
+*[[Isafdar]]: Requires [[Regicide]]. The only bank that's remotely near here requires passing through a number of traps that can easily heavily damage you, and it isn't even very close. As such, fishing here is inadvisable.
+
+*River west of [[Fishing guild]]: This spot is not near a bank but there is a wandering merchant, Rasolo, just north of the area that will buy your fish. This experience is '''FASTER''' than [[Shilo Village (city)|Shilo Village]] but you can not bank your fish and the gp from the fish that is sold cancels out the cost of feathers.
+
+*[[Water Ravine Dungeon]]: The cave found during the [[Spirits of the Elid]] quest contains fishing spots near the three spirits. Completion of most of the quest is required, as well as the [[Ancestral key]] and [[Robe of elidinis|Robes of Elidinis]]. There is no nearby bank.
+
+*[[Fisher Realm]]: Requires [[Holy Grail]]. There is no bank nearby.
+
+==== Cage/Harpoon fishing spots ====
+[[Image:Catherby_fishing.PNG|left|thumb|Players fish at Catherby using various techniques.]]
+*[[Catherby]] beach. Close to a bank and also a fishing shop, this area is the most popular place for  lower-level fishers to catch lobsters or swordfish.
+
+*[[Fishing Guild]]: The Fishing Guild has many Cage/Harpoon spots and is very close to a bank, and there are spawns of a harpoon and a lobster cage nearby as well as a fishing shop. It is preferable for fishers with 68 fishing or higher, though some players still prefer to fish in other places such as Catherby. With the help of a [[Fish pie]], [[Fishing potion]], or [[Admiral pie]], the guild can be accessed as low as level 63; however, if a player logs out in the fishing guild without the required level, they will log in outside. Keep this in mind if you plan to cheat your way in on an unstable Internet connection.
+
+*[[Jatizso]]: Accessible after starting [[The Fremennik Isles]], this spot is frequently deserted despite being at least as close to a bank as Catherby. It's not quite as good as the Fishing Guild, but it's a fine place to cage or harpoon.
+
+*[[Feldip Hills]]: With the nearest bank being the one in Oo'glog, and to use it requires completion of As a First Resort... and aggressive enemies nearby, fishing here is inconvenient.
+
+*[[Rellekka]]: Far from a bank and not in a convenient location, these spots are not an effective place to fish. However, if a player equips [[Fremennik Sea Boots 1]] or up, the player will be able to deposit their catches at [[Peer the Seer]], located north of the Fremennik market. Making this a fairly good place to fish.
+
+==== Net/Harpoon fishing spots ====
+[[Image:Fishing with Rod.gif|right|frame|A player uses Fishing on a fishing spot.]]
+*[[Catherby]] beach: A popular spot that's close to a bank; however, big net fishing is not a popular method.
+
+*[[Fishing Guild]]: The closest spot to a bank, with a fishing shop in the area as well as a spawn of a harpoon and a big net. It is usually recommended because it is close to the bank and there are a lot of fishing spots.
+
+*[[Rellekka]]: As with the cage/harpoon spots here, this location isn't very useful, although it could be used to catch a [[shark]] to recharge an [[Enchanted lyre]]. If a player wields [[Fremennik Sea Boots 1]], they will be able to deposit their catches at Peer the Seer, located by the maze room north of the Fremennik market.
+
+*[[Burgh de Rott]]: Requires [[In Aid of the Myreque]]. There is a bank in Burgh de Rott not too far from these spots. This area is notable for its especially high density of Net/Harpoon spots--there are a lot of them very close together, so not a lot of running around is needed to get from one spot to another.
+
+*[[Isafdar]]: Requires [[Regicide]]. As with the Net/Bait spots here, this area is too far from a bank to be practical.
+
+*[[Jatizso]]: Requires [[The Fremennik Isles]]. Just like the Cage/Harpoon spots, the Net/Harpoon spots here are very close to a bank and excellent for players who don't like a lot of company when they fish.
+
+*[[Feldip Hills]]: With no nearby bank and aggressive enemies nearby, fishing here is inconvenient.
+
+*[[Ape Atoll]]: Requires [[Monkey Madness]]. There is a fishing spot located near the agility course and another on the south-west side of the island. There's no bank on the whole island, and you can only fish when you are in human form, which means the monsters on the island will become aggressive to you if you go near them. Because of this, it's not an effective place to fish, but can be used to restock on food by fishing and cooking the catches.
+
+====Other members fishing spots====
+[[Image:Lavafishingspot.PNG|right|thumb|A lava fishing spot in the [[Taverley Dungeon]].]]
+These generally are one specific place for one specific type of fishing.
+
+*[[Living Rock Caverns]]: under [[Falador]], reached down the rope in the [[Dwarven Mine]]. Cavefish and rocktail shoals, among Living Rock Creatures.
+
+*[[Karamja]] lake: South of [[Tai Bwo Wannai]], this is the only place to catch [[Karambwanji]], which are needed to catch [[Karambwan]]. You can also catch shrimp here.
+
+*West of the [[Sinclair Mansion]]: There are some Cage spots here where [[Crayfish]] can be caught.
+
+*[[Mort Myre]] and south of Mort Myre: Requires [[Priest in Peril]]. Here you can catch [[Slimy eel]]s and [[Cave eel]]s with [[bait]] and a [[fishing rod]]. This method of fishing is very rarely used.
+
+*[[Lumbridge Swamp Caves]]: You can also bait fish here for [[Slimy eel]]s and [[Cave eel]]s, as well as net fish for [[Frog spawn]]. This method of fishing is very rarely used.
+
+*Northeast [[Karamja]]: [[Karambwan]] fishing. This requires [[Tai Bwo Wannai Trio]], a [[Karambwan vessel]], and [[Raw karambwanji]] as bait. Unlike other fishing methods, karambwan require you to use the bait on the vessel before they can be caught, and the bait is not stackable. The closest bank is in [[Zanaris]] through the nearby [[fairy ring]], code DKP.
+
+*[[Piscatoris Fishing Colony]]: Small net fishing for [[Monkfish]] as well as harpoon fishing for tuna and swordfish. Requires completion of [[Swan Song]]. Monkfish are one of the most profitable fish, and this is the only place to catch them. The nearby banker also runs a general store that stocks harpoons and small nets. The fastest access to this area is the [[fairy ring]] code AKQ.
+
+*[[Port Khazard]]: Although not really a fishing spot, this is where you play the [[Trawler]] minigame. It's the only place where [[manta ray]]s and [[sea turtle]]s can be caught. There's a deposit box here to store your catches.
+
+*[[Otto's Grotto]]: Located at [[Baxtorian Falls]] just south of the [[Barbarian Outpost]], this is where you can do barbarian fishing with a heavy rod. [[Feather]]s, [[bait]], [[fish offcuts]], [[caviar]], and [[roe]] can all be used as bait, and you need a [[barbarian rod]], obtained from underneath Otto's bed. Here you can catch [[leaping trout]], [[leaping salmon]], and [[leaping sturgeon]], which can be gutted with a knife to obtain [[roe]] and [[caviar]], as well as [[fish offcuts]] and a small amount of [[cooking]] experience. Although far from a bank, fishing here provides faster experience than any other method once all three types of fish can be caught, and each catch gives a small amount of experience in [[strength]] and [[agility]].
+
+*[[ScapeRune]]: Here players must net-fish cooked fish and uncook them in the uncooking pot. Small nets respawn on the island. This is part of the [[Evil Bob]] [[random event]].
+
+*[[Hemenster]]: The fishing spots here are used during the [[Fishing Contest]] and [[Land of the Goblins]] quests.
+
+*[[Taverley Dungeon]] and the [[Lava Maze]]: Bait fishing for [[lava eel]]s with an [[Oily fishing rod]]. This is only available after starting [[Hero's Quest]]. Since lava eels are so inconvenient to get to and are untradable, there isn't much reason to come back after the quest and catch more.
+
+== Fishing and Summoning ==
+
+The members-only [[Summoning]] skill provides some very useful benefits to fishing, in particular when fishing [[shark]]s or [[monkfish]]. Familiars are indispensable because they can forage fish for you on their own while you fish. Not only does this give you additional fish to sell or cook, but you'll gain a portion of the experience for each catch! Plus, they'll give your fishing an invisible boost that improves your catch rate slightly. There are three familiars that help with fishing.
+
+{|class=wikitable
+|-
+! Pouch !! Familiar !! Summoning <br> level !! Fishing <br> boost !! Forages
+|-
+|[[image:GraniteCrabPouch.png]]||[[Granite Crab]]||16||+1||[[Oyster]]s, [[cod]], [[seaweed]], and [[pike]]
+|-
+|[[image:Ibis_pouch.gif]]||[[Ibis]]||56||+3||[[Swordfish]] and [[tuna]]
+|-
+|[[image:granite_lobster_pouch.gif]]||[[Granite lobster]]||74||+4||[[Shark]]s and [[swordfish]]
+|}
+
+Note:  While fishing for [[raw salmon|salmon]] and [[raw trout|trout]] in the [[Shilo Village]], an [[ibis]] will only produce [[raw swordfish|swordfish]], no [[raw tuna|tuna]].
+
+== Fish ==
+
+When a player catches a fish, it will be raw and cannot be consumed until it is cooked. The name and colour indicates this. For example, when shrimps are first caught they are called "raw shrimps", but once cooked the name changes to "[[shrimps]]".  [[Marlin]] is a type of fish that though it exists in the world of RuneScape, can not be caught or traded.
+
+{|class=wikitable
+|-
+! Raw<br>Image !! Cooked<br>Image!! Name !! Level !! Exp !! Caught with !! Heals !! Notes
+|-
+|[[image:Raw Shrimp.PNG|Raw shrimps]]||[[Image:Shrimp.PNG|Cooked shrimps.]]||[[Shrimps]]||1||10||Net||3||Can be caught at seas.
+|-
+|[[Image:Raw_crayfish.gif]]||[[Image:Crayfish.gif]]||[[Crayfish]]||1||10||Crayfish cage||1||Can be caught in freshwater cage spots.
+|-
+|[[image:Raw Karambwanji.PNG|Raw karambwanji]]||[[Image:Karambwanji.PNG|Cooked karambwanji]]||''[[Karambwanji]]''||5||5||Net||3||Members only. Can be caught in Karamja's jungle.
+|-
+|[[image:Raw sardine.PNG|Raw sardine]]||[[Image:Sardine.PNG|Cooked sardine]]||[[Sardine]]||5||20||Bait||3||Can be caught at seas.
+|-
+|[[image:Raw Herring.PNG|Raw herring]]||[[Image:Herring.PNG|Cooked hering]]||[[Herring]]||10||30||Bait||5||Can be caught at seas.
+|-
+|[[image:Raw Anchovies.PNG|Raw anchovies]]||[[Image:Anchovies.PNG|Cooked anchovies]]||[[Anchovies]]||15||40||Net||1||Can be caught at seas.
+|-
+|[[image:Raw mackerel.PNG|Raw mackerel]]||[[Image:Mackerel.PNG|Cooked mackerel]]||''[[Mackerel]]''||16||20||Big Net||6||Members only. Can be caught in Net/Harpoon spots.
+|-
+|[[image:Raw trout.PNG|Raw trout]]||[[Image:Trout.PNG|Cooked trout]]||[[Trout]]||20||50||Fly||7||Can be caught at rivers.
+|-
+|[[image:Raw cod.PNG|Raw cod]]||[[Image:Cod.PNG|Cooked cod]]||''[[Cod]]''||23||45||Big Net||7||Members only. Can be caught at Net/Harpoon spots.
+|-
+|[[image:Raw pike.PNG|Raw pike]]||[[Image:Pike.PNG|Cooked pike]]||[[Pike]]||25||60||Bait||8||Can be caught at rivers.
+|-
+|[[image:Raw slimey eel.PNG|Slimy eel]]||[[Image:Cookedslimyeel.PNG|Cooked slimy eel]]||''[[Slimy eel]]''||28||65||Bait||<small>varies</small>||Members only. Can be caught at Mort Myre Swamp or Lumbridge Swamp Caves. Healing varies.
+|-
+|[[image:Raw salmon.PNG|Raw salmon]]||[[Image:Salmon.PNG|Cooked salmon]]||[[Salmon]]||30||70||Fly||9||Can be caught at rivers.
+|-
+|colspan="2"|<center>[[image:Raw giant frogspawn.PNG|Frog spawn]]</center>||''[[Frog spawn]]''||33||75||Net||<small>varies</small>||Members only. Can be caught at Lumbridge Swamp Caves. Healing varies.
+|-
+|[[image:Raw tuna.PNG|Raw tuna]]||[[Image:Tuna.PNG|Cooked tuna]]||[[Tuna]]||35||80||Harpoon||10||Can be caught at Cage/Harpoon spots. Experience can be increased while using a [[sacred clay harpoon]] or [[volatile clay harpoon]].
+|-
+|[[Image:Raw_rainbow_fish.PNG|Raw rainbow fish]]||[[Image:Cooked rainbow fish.PNG|Cooked Rainbow fish]]||''[[Rainbow fish]]''||38||80||Stripy fly fishing||11||Members only. Can be caught at almost any regular fly fishing spot by using [[stripy feathers]] instead of normal feathers.
+|-
+|[[image:Raw cave eel.PNG|Raw cave eel]]||[[Image:Cookedcaveeel.PNG|Cooked cave eel]]||''[[Cave eel]]''||38||80||Bait||<small>varies</small>||Members only. Can be caught at Lumbridge Swamp Caves. Healing varies.
+|-
+|[[image:Raw lobster.PNG|Raw lobster]]||[[Image:Lobster.PNG|Cooked lobster]]||[[Lobster]]||40||90||Pot||12||Can be caught at Cage/Harpoon spots.
+|-
+|[[image:Raw bass.PNG|Raw bass]]||[[Image:Bass.PNG|Cooked bass]]||''[[Bass]]''||46||100||Big Net||13||Members only. Can be caught at Net/Harpoon spots.
+|-
+|[[Image:Leapingtrout.gif]]||[[Image:Roe.gif]]||''[[Leaping trout]]''||48||50||Heavy rod||3||Requires 15 strength and 15 agility, and some completion of [[Barbarian Training]]. It also provides 5 experience in strength and agility when caught. Instead of cooking it, a knife can be used on it to receive [[roe]] and/or [[fish offcuts]].
+|-
+|[[image:Raw swordfish.PNG|Raw swordfish]]||[[Image:Swordfish.PNG|Cooked swordfish]]||[[Swordfish]]||50||100||Harpoon||14||Can be caught at Cage/Harpoon spots. Experience can be increased while using a [[sacred clay harpoon]] (+100%), using a [[volatile clay harpoon]] (+120%), or wearing [[swordfish gloves]] (+100 experience). Maximum experience is gained when using swordfish gloves and a volatile clay harpoon, giving 320 experience per swordfish.
+|-
+|[[image:Raw lava eel.PNG|Raw lava eel]]||[[Image:Cookedlavaeel.PNG|Cooked lava eel]]||''[[Lava eel]]''||53||30||Bait||14||Members only. Can be caught in the Taverley Dungeon and in the Lava Maze.
+|-
+|[[Image:Leaping Salmon.PNG]]||[[Image:Roe.gif]]||''[[Leaping salmon]]''||58||70||Heavy rod||3||Requires 30 strength and 30 agility, and some completion of [[Barbarian Training]]. It also provides 6 experience in strength and agility when caught. Instead of cooking it, a knife can be used on it to receive [[roe]] and/or [[fish offcuts]].
+|-
+|[[image:Raw monkfish.PNG|Raw monkfish]]||[[Image:Cookedmonkfish.PNG|Cooked monkfish]]||''[[Monkfish]]''||62||120||Net||16||Members only. Can be caught in Piscatoris fishing colony.
+|-
+|[[image:Raw karambwan.PNG|Raw karambwan]]||[[Image:Cooked karambwan.PNG]]||*''[[Karambwan]]''||65||105||Vessel||18||Members only. Can be caught in Karamja's northeast shore.
+|-
+|[[image:Leaping_Sturgeon.PNG]]||[[Image:Caviar.gif]]||''[[Leaping sturgeon]]''||70||80||Heavy rod||5||Caught at [[Baxtorian Falls]]. Requires 45 strength and 45 agility, and some completion of [[Barbarian Training]]. It also provides 7 experience in strength and agility when caught. Instead of cooking it, a knife can be used on it to receive [[caviar]] and/or [[fish offcuts]].
+|-
+|[[Image:Raw shark.PNG|Raw shark]]||[[image:Shark.PNG|Cooked shark]]||''[[Shark]]''||76||110||Harpoon||20||Members only. Can be caught at Net/Harpoon spots. Experience can be increased while using a [[sacred clay harpoon]] (+100%), using a [[volatile clay harpoon]] (+120%), or wearing [[shark gloves]] (+100 experience). Maximum experience is gained when using shark gloves and a volatile clay harpoon, giving 342 experience per shark.
+|-
+|[[image:Raw sea turtle.PNG|Raw sea turtle]]||[[Image:Sea turtle.PNG|Cooked sea turtle]]||''[[Sea turtle]]''||79||38||Trawler||21||Can be caught [[Port Khazard]] in the Trawler Mini-Game.
+|-
+|[[image:Raw manta ray.PNG|Raw manta ray]]||[[Image:Manta ray.PNG|Cooked manta ray]]||''[[Manta ray]]''||81||46||Trawler||22||Can be caught [[Port Khazard]] in the Trawler Mini-Game.
+|-
+|[[Raw cavefish]]||[[Cavefish]]||''[[Cavefish]]''||85||300||Fishing rod, [[fishing bait]]||20||Members only. Caught at the cavefish shoals in the [[Living Rock Caverns]]. Boosts a random combat skill by 2 when eaten.
+|-
+|[[Raw rocktail]]||[[Rocktail]]||''[[Rocktail]]''||90||380||Fishing rod, [[living minerals]]||23||Members only. Caught at the rocktail shoals in the [[Living Rock Caverns]], one mineral a fish. Can heal up to 10 past your maximum.
+|}
+
+Note:
+<nowiki>*</nowiki>These fish can be cooked to either "poorly cooked" or "thoroughly cooked" depending on your fishing and cooking levels. The above images show that the fish is raw and cooked respectively.
+* Sometimes you may catch a big shark, bass, or swordfish. This can be stuffed and put in the [[Skill Hall]] in [[Player-owned house]].
+
+== Free-to-play training ==
+
+*Level 1 to 15: Catch Crayfish with [[Crayfish cage]] at [[Lumbridge]] cage spot. You may fish shrimps and anchovies at Draynor Village this offers a close bank, but if you are a low-leveled player beware the two level 7 [[Dark Wizard]]s who are around the willow trees.
+
+*Level 15 to 20: Bait at other [[Lumbridge]] Fishing spot south of town. You may bait at Draynor Village this offers a close bank, but if you are a low-leveled player beware the two level 7 Dark Wizards who are around the willow trees.
+
+*Level 20 to 99: Lure fish or bait fish at [[Barbarian Village]] or [[Lumbridge]]. This is the fastest training method available to free players and continues to be so at all levels. Fish something else only for profit.  If you want faster experience, use this method.  Remember, you can always make money with other faster methods. Baiting is a better idea for after 25 fishing players can start fishing pike, which give 60 experience per fish. This 60 experience is normally greater than fishing a full load of trout and salmon (50 and 70 experience respectively) for to have the fly fishing fish be more useful, you would need more salmon than trout.
+
+*Level 40 to 99: Caging for lobsters at [[Karamja]]. The experience is slower than fly fishing, but the profit is significantly greater. The wilderness spots are also useful for those willing to sacrifice safety for speed, being closer to a bank. 
+
+*Level 50 to 99: Swordfish can be harpooned at Karamja. [[Swordfish]] are slower to catch than lobsters (especially at level 50), but they're more valuable and give slightly better experience. [[Tuna]] is also collected when harpooning, and even if you discard it, you'll still get some extra experience from it. However, lobsters can still be fished a lot faster, so swordfish and tuna aren't necessarily better, and it comes down mostly to personal preference. Wearing [[Swordfish gloves]] obtained as a reward from [[Fist of Guthix]] earns the player an extra 100 exp per swordfish, but it crumbles after catching 1,000 swordfish.
+
+== Pay-to-play training ==
+
+*Level 1 to 5: Small net fish at [[Draynor Village]], [[Catherby]], or such.
+
+*Level 5 to 20: Bait fish in the same place. 
+
+*Level 20 to 99: The most common method at this point is to fly fish for [[salmon]] and [[trout]] at [[Shilo Village]]. Fly fishing is the fastest experience until [[leaping sturgeon]] can be caught. Shilo Village is especially convenient for fly fishing due to its proximity to a bank and fishing shop. Doing the quest is strongly recommended in order to use the best spot. A second, lesser known spot that actually gives 5-15k more experience per hour than Shilo Village is the river west of the [[Fishing Guild]]. The downside to this is that you cannot bank your fish but instead sell them to [[Rasolo]] which gives back about what you would pay for feathers. Rasolo wanders just north of the area and is usually visible on your mini-map. It takes 10-15 seconds to run to him, sell your fish, and then run back. This is the fastest way to 99 Fishing without [[Barbarian Training]].
+
+*Level 62 to 99: At level 62, you can fish for [[Monkfish]]. This is recommended to fish instead of sharks as they are caught faster and give more experience (120 xp over shark's 110 xp). They are also better than lobsters or swordfish, catching at around the same speed as lobsters and healing more than swordfish, and selling for more than either most of the time. Monkfish are still slower than fly fishing for salmon and trout or barbarian heavy rod fishing, but they are the most efficient option for those who desire a profit. Note that completion of [[Swan Song]] is required.
+
+*Level 70 to 99: Starting at level 70, you can use [[Barbarian training]] to catch [[Leaping sturgeon]]s with a [[Barbarian rod]] if you also have 45 strength and agility. Combined with the other leaping fish, heavy rod fishing is now the fastest experience all the way to 99, even faster than fly fishing. You'll also get small amounts of strength and agility experience for your trouble, which will eventually add up to over a million in each by the time you reach 99. Bring a knife and a handful of bait or feathers, and then use [[roe]], [[caviar]], and [[fish offcuts]] as bait. (You can fish with the roe and caviar by dropping the offcuts when your inventory is full.) This method does not turn much of a profit, but it is the fastest available. 
+
+[[Image:Rasolo_Fishing_Method.png|thumb|An example of some players using the Rasolo Fishing Method.]]
+
+== Making money ==
+
+*Every player needs food to heal, making fish a market with a massive demand. It is recommended that players do not sell their fish to general stores or fish stores, but instead sell them to other players. The Grand Exchange or the RuneScape Forums are the best places to sell fish.
+
+*Raw fish tend to fetch higher prices than cooked fish, due to the high demand of players who want to train cooking. Therefore, it is recommended you leave your fish raw if you want to gain maximum profit.
+
+*The fish most commonly caught for profit are lobsters and swordfish for free players, and sharks and monkfish for members.
+
+*A list of prices for raw and cooked fish can be found at the [[Grand Exchange Market Watch/Fishing#Fish|Grand Exchange Market Watch]].
+
+*For some advice on making money through fishing, see the fishing section of the [[Money making guide#Fishing and Cooking Money Makers|Money making guide]].
+
+== Random events ==
+
+[[Random events]] are events that happen at random times. They were introduced to stop [[macros]] - people who use a program to play automatically. Some random events include [[non-player character]]s wanting players to do a task for them and rewarding them if they are successful or a monster that will attack the player. While fishing, players may encounter random events which are specific to Fishing, listed below.
+
+[[Image:River Troll.PNG|thumb|River Troll]]
+=== [[River Troll]] ===
+While fishing, a [[river troll]] may appear and will start attacking a player. They can deal a large amount of damage and their combat level depends on the player, though it will always be higher. The level ranges from level 14 to level 159. Players can either run away from them or fight them. River trolls have meager drops consisting of items related to Fishing, such as 1 raw fish of any kind or 1-5 bait.
+
+[[image:Whirlpool.PNG|thumb|left|A whirlpool]]
+
+=== [[Whirlpool]] ===
+While fishing, a whirlpool may appear in a fishing spot. If a player continues to fish in the whirlpool, their fishing equipment may be taken by it and not returned. Players are strongly advised to quit fishing when one appears and wait until it disappears, which usually takes about 30 seconds. The whirlpool is shown in the mini-map with a yellow dot, like an NPC.
+
+[[Image:Bfish scape .PNG|thumb|right|A big fish]]
+
+=== [[Big fish]] ===
+While fishing, a big fish may appear in a fishing spot and steal a player's fishing equipment and spit it somewhere nearby, usually 3 to 10 squares away. The player has the usual amount of time as if they had dropped it to find their equipment before anyone else sees it and grabs it. When the player has found the equipment, they can go back to fishing. The big fish causes fishing spots to move as well. This event will not occur when a player is using their hands to fish.
+
+[[Image:Evil bob.png|thumb|left|Evil Bob]]
+===[[Evil Bob]]===
+While fishing (or casting spells), players may be transported to ''[[ScapeRune]]'', the dominion of [[Evil Bob]], where everything is the opposite of ''RuneScape''. To escape, players must catch a cooked fish using a [[small fishing net]] (several spawn on the beach - but vanish from the inventory after the event), uncook the caught fish on a fire, and give it to Evil Bob. After eating the fish (if players feed Evil Bob a cooked fish, they must feed him another uncooked fish for every cooked fish they fed him to get him to fall asleep), Evil Bob falls asleep and the player can enter portal next to Evil Bob to return.  The player receives 650 Fishing experience.
+
+== Temporary boosts ==
+[[Image:Runescape controls emotes skillcape fishing.gif|thumb|right|The ultimate achievement in fishing is to reach level 99, which gives players the right to buy the Fishing [[Cape of Achievement]]]]
+
+*[[Fishing potion]], made using the [[Herblore]] skill, temporarily increases Fishing by 3.
+*[[Fish pie]], made using the [[Cooking]] skill, temporarily increases Fishing by 3.
+*[[Admiral pie]], made using the [[Cooking]] skill, temporarily increases Fishing by 5.
+* A brown [[spicy stew]] can raise fishing temporarily by up to 6; however, it can also decrease it by up to 6.
+* The Fishing [[Cape of Achievement]] can be operated to increase Fishing by 1 (Requires 99 fishing)
+*[[Granite crab]] A summoning familiar, invisibly increases Fishing by 1.
+*[[Ibis]], a summoning familiar, invisibly increases Fishing by 3.
+*[[Granite lobster]], a summoning familiar, invisibly increases Fishing by 4.
+
+==Quests that give fishing experience==
+*1,000 - [[Recipe for Disaster]]
+*2,437 - [[Fishing Contest]]
+*2,812 - [[The Fremennik Trials]]
+*3,000 - [[Land of the Goblins]]
+*5,000 - [[Tai Bwo Wannai Trio]]
+*7,000 - [[Rum Deal]]
+*7,175 - [[Sea Slug Quest]]
+*7,650 - [[Legends Quest]] (can be chosen four times for a total of 30,600 experience)
+*10,000 - [[Swan Song]]
+
+<br clear="all" />
+
+{{wpalso}}
+{{skills}}
+
+{{Featured article|August 2006}}
+
+[[Category:Skills]]
+[[Category:Fishing|*]]
+
+[[zh-tw:釣魚]]

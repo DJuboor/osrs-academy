@@ -1,0 +1,524 @@
+{{Academy note|A step guide for this world, written from its quest code (the High Priest, Jex, the ruined bank, the trapped tunnels, Kaleef and Maisa, Osman, the Giant Scarab) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/contact",
+  "name": "Contact!",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Contact, ContactListeners, ContactDialogues and ContactScenes (steps and stages from the OSRS quest helper, dialogue from the OSRS wiki transcript, ids and tiles from this world's cache and map, spawns from OSRS)",
+  "requirements": {
+    "notes": "The Giant Scarab (level 191, 200 hitpoints, melee and ranged up to 20, poison) with level 66 and 68 helpers. Prayer 43 recommended. The tunnels and the cavern are dark, and deaths there are ordinary deaths.",
+    "quests": [
+      "Prince Ali Rescue",
+      "Icthlarin's Little Helper"
+    ],
+    "items": [
+      {
+        "item": "Bullseye lantern",
+        "id": 4550,
+        "note": "lit; any light source will do"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 1000,
+        "note": "magic carpets"
+      },
+      {
+        "item": "Amulet of glory(4)",
+        "id": 1712,
+        "note": "to Al Kharid"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the High Priest in the temple in the south-west of Sophanem and offer to help. He tells of the bridge to Menaphos (a scene), then asks for ideas: ask about a way in from below.",
+      "when": {
+        "stage": [
+          0,
+          2
+        ]
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Is there any way into Menaphos from below?"
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "jex",
+      "text": "Talk to Jex in the Temple of the Lesser Gods in the north-east corner of Sophanem.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/jex",
+        "name": "Jex",
+        "x": 3306,
+        "y": 2800,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'd better get down there."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "tunnels",
+      "text": "Follow the safe line through the trapped tunnels to the south-west ladder, Searching each of its three traps before you step on it, and climb down into the cavern.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Parchment",
+            "id": 10585
+          }
+        ],
+        "area": [
+          3260,
+          9215,
+          3330,
+          9280,
+          2
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3268,
+        "y": 9229,
+        "z": 2
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "puzzle": "contact-traps",
+      "repeat": 12,
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4550
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "note": "The Floor at 3300,9268 (Agility) and the Odd markings at 3320,9252 and 3305,9236 (Thieving); a searched trap stays safe until you leave the tunnels.",
+      "expect": {
+        "area": [
+          3200,
+          9200,
+          3270,
+          9260,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cellar",
+      "text": "Climb down the ladder east of Jex into the ruined bank, then down its trapdoor (the guard warns you the first time) and through the tunnels to the ladder in the south-west. Climb down it into the cavern and Search Kaleef's body.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Parchment",
+            "id": 10585
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4550
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder in the temple east of Jex into the ruined bank.",
+          "target": {
+            "name": "Ladder",
+            "x": 3315,
+            "y": 2797,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2750,
+                  5120,
+                  2780,
+                  5140,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9215,
+                  3330,
+                  9280,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9200,
+                  3270,
+                  9260,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb down the trapdoor into the tunnels.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2766,
+            "y": 5130,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3260,
+                  9215,
+                  3330,
+                  9280,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3200,
+                  9200,
+                  3270,
+                  9260,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Follow the safe line to the south-west ladder and climb down it into the cavern.",
+          "target": {
+            "name": "Ladder",
+            "x": 3268,
+            "y": 9229,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3200,
+              9200,
+              3270,
+              9260,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/kaleefs-body",
+        "name": "Kaleef's body",
+        "x": 3239,
+        "y": 9243,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The guards in the ruined bank sell a tinderbox (50 coins) and an unlit torch (200). The trapped level is dark: carry a lit light source and a tinderbox (scarab mages put lights out; relight at once). travel follows the one safe line from the bank's ladder (3318,9273) to the south-west ladder (3268,9229). Three traps sit on it and hit 14-17 unless searched first: Search the Floor at 3300,9268 (Agility), Search the Odd markings at 3320,9252 (Thieving) and at 3305,9238 (Thieving); a search can fail and hit you, and a searched trap stays safe until you leave the tunnels. Wall crushers' own tiles hit 8, a sand pit (3307,9251 is beside the line) lets out a scarab swarm, and every other ladder leads down to a lower level of locust riders (levels 98 and 106) and scarab mages: its ladder at 3268,9229 climbs back to the line's end. Protect from Magic against the mages (level 93); turn auto-retaliate off.",
+      "expect": {
+        "has": [
+          {
+            "item": "Parchment",
+            "id": 10585
+          }
+        ]
+      }
+    },
+    {
+      "id": "parchment",
+      "text": "Read the parchment from Kaleef's body, then talk to Maisa across the chasm to the west and answer her two questions.",
+      "when": {
+        "stage": [
+          4,
+          5
+        ]
+      },
+      "target": {
+        "npc": "npc/maisa",
+        "name": "Maisa",
+        "x": 3218,
+        "y": 9246,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Draynor Village.",
+        "Leela."
+      ],
+      "note": "Read is the parchment's inventory option. You speak to Maisa from the chasm's east edge (3223,9246). A wrong answer ends the talk: speak to her again.",
+      "expect": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "Read the parchment.",
+          "action": {
+            "option": "Read",
+            "item": "Parchment"
+          },
+          "done": {
+            "stage": [
+              5,
+              100
+            ]
+          }
+        },
+        {
+          "text": "Walk to the chasm's east edge, across from Maisa.",
+          "target": {
+            "name": "Chasm edge",
+            "x": 3223,
+            "y": 9246,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3221,
+              9243,
+              3226,
+              9249,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "osman",
+      "text": "Talk to Osman north of the palace in Al Kharid and persuade him to come.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/osman",
+        "name": "Osman",
+        "x": 3286,
+        "y": 3180,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I want to talk to you about Sophanem.",
+        "It could drive a wedge between the Menaphite cities."
+      ],
+      "note": "A teleport out of the cavern saves the walk back through the tunnels.",
+      "expect": {
+        "stage": [
+          7,
+          100
+        ]
+      },
+      "route": [
+        {
+          "text": "Teleport out of the cavern (Home Teleport): the tunnels' wall traps are not walked back through.",
+          "action": {
+            "spell": "Home Teleport"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3200,
+                9200,
+                3330,
+                9290,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gates",
+      "text": "Talk to Osman north of Sophanem's gates; he slips into the city (a scene).",
+      "when": {
+        "stage": [
+          7,
+          8
+        ]
+      },
+      "target": {
+        "npc": "npc/osman",
+        "name": "Osman",
+        "x": 3289,
+        "y": 2818,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I know of a secret entrance to the north."
+      ],
+      "expect": {
+        "stage": [
+          9,
+          100
+        ]
+      }
+    },
+    {
+      "id": "scarab",
+      "text": "Go back down the ladder east of Jex, the trapdoor and the tunnels to the cavern. After the scene, kill the Giant Scarab (level 191).",
+      "when": {
+        "stage": [
+          9,
+          10
+        ]
+      },
+      "items": [
+        {
+          "item": "Bullseye lantern",
+          "id": 4550
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "target": {
+        "npc": "npc/giant-scarab",
+        "name": "Giant scarab",
+        "x": 3227,
+        "y": 9251,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "It hits up to 20 with melee and with a ranged attack that looks like an earth blast: Protect from Melee beside it, Protect from Missiles at range. It poisons from 9 (bring antipoison), can put your light out, and calls level 66 scarab mages and level 68 locust riders, three at a time; they vanish when it dies. It and its helpers attack only you. Leaving the cavern ends the fight; it starts again at full health when you return. The trapped level is dark: carry a lit light source and a tinderbox (scarab mages put lights out; relight at once). travel follows the one safe line from the bank's ladder (3318,9273) to the south-west ladder (3268,9229). Three traps sit on it and hit 14-17 unless searched first: Search the Floor at 3300,9268 (Agility), Search the Odd markings at 3320,9252 (Thieving) and at 3305,9238 (Thieving); a search can fail and hit you, and a searched trap stays safe until you leave the tunnels. Wall crushers' own tiles hit 8, a sand pit (3307,9251 is beside the line) lets out a scarab swarm, and every other ladder leads down to a lower level of locust riders (levels 98 and 106) and scarab mages: its ladder at 3268,9229 climbs back to the line's end. Protect from Magic against the mages (level 93); turn auto-retaliate off.",
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "osman2",
+      "text": "Talk to Osman in the cavern and take the Keris from the floor where the scarab died.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/osman",
+        "name": "Osman",
+        "x": 3236,
+        "y": 9245,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "If the Keris is lost or left, Osman in Al Kharid replaces it: once for nothing, then for 20,000 coins.",
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Tell the High Priest in Sophanem.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 3281,
+        "y": 2772,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "jex",
+    "cellar",
+    "parchment",
+    "osman",
+    "gates",
+    "scarab",
+    "osman2",
+    "finish"
+  ],
+  "differences": "The dialogue is OSRS's present transcript, which differs in places from 2007's (the bridge scene and the meeting of Osman and Maisa are its). The reward lamp is 2009's one lamp with two wishes of 7,000 XP, not OSRS's two lamps. The scarab wall traps that drop a walker to the lower level are not in this world: this cache places no such object in the tunnels. Trap odds (50% plus half the skill level, to 95%), the Keris's third more damage and 1 in 51 triple blow, and the giant scarab's levels are this world's figures."
+}
+</questhelper>
+
+[[Category:Quick guides]]

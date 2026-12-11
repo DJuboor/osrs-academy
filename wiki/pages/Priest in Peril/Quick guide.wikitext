@@ -1,0 +1,1501 @@
+{{Academy note|A step guide for this world, written from its quest code (King Roald, the temple door, the Temple guardian, the monks and their golden key, the monuments and well, Drezel's cell, the coffin and the 50 essence) and its map. Agents read the same steps through quest_helper. Bring a bucket, 50 unnoted rune or pure essence and food: the Temple guardian and the monks of Zamorak fight.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/priest-in-peril",
+  "name": "Priest in Peril",
+  "members": true,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 following quest_helper, travel_to for most trips (the mausoleum trapdoor by its Open option). The dev fixture gave the bucket, food, 50 rune essence in the bank, combat stats of 45 and then 70 with rune armour after the monks killed the account, and twice moved the account by fixture (back to the temple after that death, and once below it while the temple's own trapdoor could not be reached).",
+  "differences": "The trapdoor on the temple's ground floor (3422,3484) answered \"I can't reach that\" from inside the temple; this guide goes below through the mausoleum's trapdoor and the crypt instead, which works at every stage from 14.",
+  "source": "2009scape's KingRoaldPIPDialogue, DoorPerilDialogue, TempleGuardianNPC, MonkOfZamorakNPC, DrezelDialogue, PriestInPerilUseListener, PriestInPerilOptionPlugin and DrezelMonumentDialogue: stages 0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 100",
+  "requirements": {
+    "items": [
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "alt": [
+          {
+            "item": "Bucket of water",
+            "id": 2953,
+            "note": "murky"
+          },
+          {
+            "item": "Bucket of water",
+            "id": 2954,
+            "note": "blessed"
+          }
+        ]
+      },
+      {
+        "item": "Rune essence",
+        "id": 1436,
+        "count": 50,
+        "note": "or pure essence; unnoted. An inventory holds at most 28, so bring them in loads (28, then 22)",
+        "noted": false
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "note": "or any food",
+        "food": true
+      }
+    ],
+    "notes": "Members only. You must kill the Temple guardian (level 30) and a Monk of Zamorak (level 30) for the golden key; more monks inside the temple attack. Drezel takes the 50 essence in any number of trips."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Roald in Varrock Palace and agree to check on Drezel.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-roald",
+        "name": "King Roald",
+        "x": 3220,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Priest in Peril",
+        "Sure."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "knock",
+      "text": "Knock at the large door of Paterdomus, the temple on the river Salve east of Varrock; the voice asks you to kill the dog in the mausoleum.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/large-door-open-knock-at",
+        "name": "Large door",
+        "x": 3406,
+        "y": 3488,
+        "z": 0
+      },
+      "action": {
+        "option": "Knock-at"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "dog",
+      "text": "Go down the trapdoor in the mausoleum north of the temple and kill the Temple guardian.",
+      "when": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "Open and climb down the trapdoor north of the temple.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9890,
+              3420,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/temple-guardian",
+        "name": "Temple guardian",
+        "x": 3405,
+        "y": 9902,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "The Temple guardian is level 30.",
+      "fight": {
+        "npc": "Temple guardian",
+        "id": 7711,
+        "x": 3405,
+        "y": 9902,
+        "z": 0,
+        "ends": {
+          "stage": 12
+        }
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "knock-again",
+      "optional": true,
+      "text": "Knock at the temple's large door again to say the dog is dead.",
+      "when": {
+        "stage": 12,
+        "not": {
+          "area": [
+            3395,
+            9890,
+            3420,
+            9915,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/large-door-open-knock-at",
+        "name": "Large door",
+        "x": 3406,
+        "y": 3488,
+        "z": 0
+      },
+      "action": {
+        "option": "Knock-at"
+      }
+    },
+    {
+      "id": "leave-crypt",
+      "text": "Climb back up out of the mausoleum.",
+      "when": {
+        "stage": 12,
+        "area": [
+          3395,
+          9890,
+          3420,
+          9915,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder",
+        "name": "Ladder",
+        "x": 3405,
+        "y": 9907,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "roald",
+      "text": "Report the dead dog to King Roald in Varrock Palace: he sends you back to find out what is really happening.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "npc": "npc/king-roald",
+        "name": "King Roald",
+        "x": 3220,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Priest in Peril"
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "drezel",
+      "text": "Enter the temple, climb to the top floor and talk to Drezel through his cell door.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "loc": "loc/cell-door-temple",
+        "name": "Cell door",
+        "x": 3413,
+        "y": 3487,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-through"
+      },
+      "combat": "Monks of Zamorak (levels 17 to 30) in the temple attack in numbers: they killed a combat-45 account with a rune scimitar here. Come at about combat 60 or higher, with armour and food.",
+      "dialogue": [
+        "Tell me anyway.",
+        "Yes."
+      ],
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the temple to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3415,
+            "y": 3490,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder at 3409,3484 to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3409,
+            "y": 3484,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3400,
+              3478,
+              3422,
+              3498,
+              2
+            ]
+          }
+        }
+      ],
+      "fight": "ambient",
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "golden-key",
+      "text": "Kill a Monk of Zamorak in the temple: it drops a golden key on the ground: take it.",
+      "when": {
+        "stage": 14,
+        "lacks": [
+          {
+            "item": "Golden key",
+            "id": 2944
+          },
+          {
+            "item": "Iron key",
+            "id": 2945
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/monk-of-zamorak-level-30",
+        "name": "Monk of Zamorak",
+        "x": 3409,
+        "y": 3489,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "route": [
+        {
+          "text": "If you are on the temple's top floor, climb down the ladder at 3408,3484.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3408,
+            "y": 3484,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3400,
+                3478,
+                3422,
+                3498,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the temple's first floor, climb down the staircase at 3415,3491.",
+          "target": {
+            "loc": "loc/staircase-top",
+            "name": "Staircase top",
+            "x": 3415,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up: the monks are in the temple above.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Golden key",
+            "id": 2944
+          }
+        ]
+      }
+    },
+    {
+      "id": "iron-key",
+      "text": "Go down to the monuments under the temple (through the mausoleum's trapdoor and the crypt's gate, which opens now) and use the golden key on the monument holding the iron key to swap them.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Golden key",
+            "id": 2944
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on the temple's top floor, climb down the ladder at 3408,3484.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3408,
+            "y": 3484,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3400,
+                3478,
+                3422,
+                3498,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the temple's first floor, climb down the staircase at 3415,3491.",
+          "target": {
+            "loc": "loc/staircase-top",
+            "name": "Staircase top",
+            "x": 3415,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in the mausoleum north of the temple: it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9870,
+              3450,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/monument",
+        "name": "Monument",
+        "x": 3418,
+        "y": 9894,
+        "z": 0
+      },
+      "action": {
+        "use": "Golden key"
+      },
+      "note": "use_item takes the nearest monument: stand on 3418,9893 first. (Studying a monument shows what it holds.)"
+    },
+    {
+      "id": "murky",
+      "text": "Fill a bucket at the well among the monuments under the temple: murky water.",
+      "when": {
+        "stage": [
+          14,
+          15
+        ],
+        "lacks": [
+          {
+            "item": "Bucket of water",
+            "id": 2953,
+            "note": "murky"
+          },
+          {
+            "item": "Bucket of water",
+            "id": 2954,
+            "note": "blessed"
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on the temple's top floor, climb down the ladder at 3408,3484.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3408,
+            "y": 3484,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3400,
+                3478,
+                3422,
+                3498,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the temple's first floor, climb down the staircase at 3415,3491.",
+          "target": {
+            "loc": "loc/staircase-top",
+            "name": "Staircase top",
+            "x": 3415,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in the mausoleum north of the temple: it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9870,
+              3450,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 3423,
+        "y": 9890,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ],
+      "note": "The well stands on its own tile: use the bucket on the Well (3423,9890) from beside it with use_item, rather than walking onto it."
+    },
+    {
+      "id": "cell",
+      "text": "Unlock Drezel's cell on the top floor of the temple with the iron key.",
+      "when": {
+        "stage": 14,
+        "has": [
+          {
+            "item": "Iron key",
+            "id": 2945
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cell-door-temple",
+        "name": "Cell door",
+        "x": 3413,
+        "y": 3487,
+        "z": 2
+      },
+      "action": {
+        "use": "Iron key"
+      },
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the temple to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3415,
+            "y": 3490,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder at 3409,3484 to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3409,
+            "y": 3484,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3400,
+              3478,
+              3422,
+              3498,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "bless",
+      "text": "Talk to Drezel with the murky water: he blesses it.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Bucket of water",
+            "id": 2953,
+            "note": "murky"
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3415,
+        "y": 3489,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Open the cell door first (it opens now, and shuts behind you): Drezel cannot be reached through it.",
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the temple to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3415,
+            "y": 3490,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder at 3409,3484 to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3409,
+            "y": 3484,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3400,
+              3478,
+              3422,
+              3498,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket of water",
+            "id": 2954,
+            "note": "blessed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "coffin",
+      "text": "Pour the blessed water on the coffin in the room beside Drezel's cell, to trap the vampire.",
+      "when": {
+        "stage": 15,
+        "has": [
+          {
+            "item": "Bucket of water",
+            "id": 2954,
+            "note": "blessed"
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/morytania-coffin",
+        "name": "Morytania coffin",
+        "x": 3410,
+        "y": 3488,
+        "z": 2
+      },
+      "action": {
+        "use": "Bucket of water"
+      },
+      "note": "The blessed water is called Bucket of water in the inventory. Stand beside the coffin (3409,3488 or 3411,3488, outside the cell) first.",
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the temple to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3415,
+            "y": 3490,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder at 3409,3484 to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3409,
+            "y": 3484,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3400,
+              3478,
+              3422,
+              3498,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "tell-drezel",
+      "text": "Tell Drezel the vampire is trapped.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3415,
+        "y": 3489,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "From outside the cell, open its door again first.",
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the staircase in the temple to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3415,
+            "y": 3490,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3400,
+                  3478,
+                  3422,
+                  3498,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder at 3409,3484 to the top floor.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3409,
+            "y": 3484,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3400,
+              3478,
+              3422,
+              3498,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "sanctum",
+      "text": "Meet Drezel again under the temple, past the monuments and the gate that now opens (through the mausoleum's trapdoor).",
+      "when": {
+        "stage": 17
+      },
+      "route": [
+        {
+          "text": "If you are on the temple's top floor, climb down the ladder at 3408,3484.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3408,
+            "y": 3484,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3400,
+                3478,
+                3422,
+                3498,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the temple's first floor, climb down the staircase at 3415,3491.",
+          "target": {
+            "loc": "loc/staircase-top",
+            "name": "Staircase top",
+            "x": 3415,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in the mausoleum north of the temple: it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9870,
+              3450,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 18
+      }
+    },
+    {
+      "id": "essence",
+      "text": "Give Drezel, under the temple, the unnoted rune or pure essence you carry. He needs 50 in all and takes as many unnoted essence as he still needs each time you talk to him, rune essence before pure; an inventory holds at most 28, so hand them over in loads (28, then 22).",
+      "when": {
+        "stage": 18,
+        "has": [
+          {
+            "item": "Rune essence",
+            "id": 1436,
+            "alt": [
+              {
+                "item": "Pure essence",
+                "id": 7936,
+                "noted": false
+              }
+            ],
+            "noted": false
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "If you are on the temple's top floor, climb down the ladder at 3408,3484.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3408,
+            "y": 3484,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3400,
+                3478,
+                3422,
+                3498,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "If you are on the temple's first floor, climb down the staircase at 3415,3491.",
+          "target": {
+            "loc": "loc/staircase-top",
+            "name": "Staircase top",
+            "x": 3415,
+            "y": 3491,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3400,
+                    3478,
+                    3422,
+                    3498,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Open the trapdoor in the mausoleum north of the temple: it drops you into the crypt.",
+          "target": {
+            "loc": "loc/trapdoor",
+            "name": "Trapdoor",
+            "x": 3405,
+            "y": 3507,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3395,
+              9870,
+              3450,
+              9915,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/drezel",
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Rune essence",
+          "id": 1436,
+          "alt": [
+            {
+              "item": "Pure essence",
+              "id": 7936,
+              "noted": false
+            }
+          ],
+          "noted": false
+        }
+      ]
+    },
+    {
+      "id": "withdraw-essence",
+      "text": "Your essence is in the bank: withdraw it unnoted (as items, not notes), as many as your inventory holds (at most 28: 50 takes two loads, 28 then 22), and take each load to Drezel under the temple. Talking to Drezel with none tells you how many more he needs.",
+      "when": {
+        "stage": 18,
+        "not": {
+          "lacks": [
+            {
+              "item": "Rune essence",
+              "id": 1436,
+              "alt": [
+                {
+                  "item": "Pure essence",
+                  "id": 7936,
+                  "noted": false
+                }
+              ],
+              "noted": false
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Rune essence",
+          "id": 1436,
+          "count": 28,
+          "alt": [
+            {
+              "item": "Pure essence",
+              "id": 7936,
+              "noted": false
+            }
+          ],
+          "noted": false
+        }
+      ],
+      "note": "Drezel takes only unnoted essence, so withdraw it as items, not notes; noted essence doesn't count."
+    },
+    {
+      "id": "get-essence",
+      "text": "You have no rune or pure essence left, carried or banked: mine more (unnoted) with a pickaxe in the essence mine, which Aubury, in the rune shop south of Varrock's east bank, teleports you to once Rune Mysteries is done, and bring it to Drezel until he has 50.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "npc": "npc/aubury",
+        "name": "Aubury",
+        "x": 3253,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Teleport"
+      },
+      "route": [
+        {
+          "text": "If you are under the temple, climb the ladder at 3405,9907 back up to the mausoleum.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3405,
+            "y": 9907,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3395,
+                9870,
+                3450,
+                9915,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "knock",
+    "dog",
+    "knock-again",
+    "leave-crypt",
+    "roald",
+    "drezel",
+    "golden-key",
+    "iron-key",
+    "murky",
+    "cell",
+    "bless",
+    "coffin",
+    "tell-drezel",
+    "sanctum",
+    "essence",
+    "withdraw-essence",
+    "get-essence"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

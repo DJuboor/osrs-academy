@@ -1,0 +1,59 @@
+{
+  "areas": {
+    "duel": {
+      "note": "The duel tasks' fight zone east of the Duel Arena (Duel.ANCHOR 3440,3140 +-12) and the four whole regions around it, so a walk out of the ring stops where the copied map ends, not at the ring, and every NPC a fight there wakes is in the copy (the Desert Phoenix 24 tiles off, the Rug Merchant 29, their neighbours to the east): a fight draws from the world's generator as it would in a full world. Copied a pair a copy.",
+      "rects": [[3392, 3072, 3519, 3199, 0]],
+      "copies": true
+    },
+    "gwd-bandos": {
+      "note": "General Graardor's chamber in the Bandos stronghold (GodwarsBossNPC's own chamber borders) with its boss and three minions. Copied a boss fight a copy: the boss reads its chamber from where it stands (its borders and its minions' spawns move with it in a copy, the ranged slam reads the boss's), and the copy keeps the dungeon's multi-combat (PlayArea.copy).",
+      "rects": [[2864, 5351, 2876, 5369, 2]],
+      "copies": true
+    },
+    "gwd-saradomin": {
+      "note": "Commander Zilyana's chamber in the Saradomin encampment (GodwarsBossNPC's own chamber borders, on plane 0) with her and her three bodyguards. Copied a boss fight a copy, as gwd-bandos: her magic reads her own chamber (GWDZilyanaSwingHandler).",
+      "rects": [[2889, 5258, 2907, 5276, 0]],
+      "copies": true
+    },
+    "gwd-armadyl": {
+      "note": "Kree'arra's chamber in the Armadyl eyrie (GodwarsBossNPC's own chamber borders) with him and his three bodyguards. Copied a boss fight a copy, as gwd-bandos: his attacks and knock-back read his own chamber (GWDKreeArraSwingHandler).",
+      "rects": [[2824, 5296, 2842, 5308, 2]],
+      "copies": true
+    },
+    "gwd-zamorak": {
+      "note": "K'ril Tsutsaroth's chamber in the Zamorak fortress (GodwarsBossNPC's own chamber borders) with him and his three bodyguards. Copied a boss fight a copy, as gwd-bandos.",
+      "rects": [[2918, 5318, 2936, 5331, 2]],
+      "copies": true
+    },
+    "kq-lair": {
+      "note": "The Kalphite Queen's lair, the ground floor of the Kalphite Lair's region (13972, multi-combat), from the foot of the tunnel down from the upper lair (3508, 9493) to her room: the Queen, the four Kalphite Guardians and the larvae that stand there. Copied a boss fight a copy, as the God Wars chambers; her handler reads no tiles.",
+      "rects": [[3456, 9472, 3519, 9535, 0]],
+      "copies": true
+    },
+    "dk-lair": {
+      "note": "The Dagannoth Kings' lair at the bottom of the Waterbirth Island dungeon, its multi-combat room (MultiwayCombatZone's 2892,4435-2932,4464) from the foot of the ladder down (2899, 4450) across: Prime, Supreme, Rex and the eight Spinolyps that stand there. Copied a boss fight a copy: the kings read no tiles.",
+      "rects": [[2892, 4435, 2932, 4464, 0]],
+      "copies": true
+    },
+    "mole-lair": {
+      "note": "The Giant Mole's lair under Falador Park, both its regions (where the hole from the park drops in, 1752,5237, to the southern tunnels): the Mole and the baby moles. Copied a boss fight a copy: her dig holes move with her in a copy (GiantMoleNPC).",
+      "rects": [[1728, 5120, 1791, 5247, 0]],
+      "copies": true
+    },
+    "chaos-elemental": {
+      "note": "The Chaos Elemental's ground in the deep Wilderness west of the Rogues' Castle, both regions around its spawn (3263, 3932, on their border) and the 30 tiles it walks: the elemental, wolves, scorpions and rogues (neither attacks a level-126 player). Copied a boss fight a copy (no Wilderness zone there): its teleport moves a player a few tiles from where it stands, inside the fence.",
+      "rects": [[3200, 3904, 3327, 3967, 0]],
+      "copies": true
+    },
+    "kbd-lair": {
+      "note": "The King Black Dragon's lair beneath the Lava Maze (KingBlackDragonArea's borders), where its lever lands a player (2272, 4680): the dragon. Copied a boss fight a copy: his breaths and melee read no tiles.",
+      "rects": [[2256, 4680, 2287, 4711, 0]],
+      "copies": true
+    },
+    "corp-lair": {
+      "note": "The Corporeal Beast's lair (CorpAreaController's borders), from inside its west passage (2974, 4384) across: the beast, who sends out his dark energy core. Copied a boss fight a copy: CorpAreaController's static beast and players belong to the real lair, his splash, stomp and core read tiles from where he stands.",
+      "rects": [[2974, 4369, 3007, 4400, 2]],
+      "copies": true
+    }
+  }
+}

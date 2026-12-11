@@ -1,0 +1,34 @@
+{{Academy note|Castle Wars as this world's code runs it: joining, how a game starts and ends, scoring and tickets, what each piece of the arena does, and what is not built yet. The 2009 article below describes the original game; where they differ, this note is right.}}
+'''Castle Wars''' is a team minigame in south-west [[Kandarin]], north-west of [[Yanille]]. Two teams, Saradomin and Zamorak, each defend a castle with their god's standard on its top floor and try to carry the other team's standard home.
+
+== Joining ==
+* [[Lanthus]] (2443,3089) runs the lobby and its ticket shop.
+* Three portals: Saradomin (2438,3096), Guthix (2438,3089, which puts you on the side with fewer players, or a coin toss when level) and Zamorak (2438,3082). Neither cape nor headgear may go through: the gods refuse a player wearing them.
+* Each portal leads to its team's waiting room under the arena. Arriving puts you in your team's hooded cloak, which can't be removed during a game.
+* Once '''both waiting rooms hold at least one player''', a '''5-minute''' countdown starts. A game lasts '''20 minutes'''. The clock shows on the overlay.
+* '''Joining a game in progress''': stepping into either waiting room while a game runs puts you straight into it, on the side with fewer people (then the side with fewer players, then the room you chose), in that side's colours.
+
+== Winning ==
+* Each team's standard (flag) stands on its castle's top floor. "Capture" the other team's standard and bring it to '''your own standard''', which must be in place, to score a point.
+* A carried flag that is dropped stays where it fell until someone takes it, or for '''2 minutes''', when it returns to its stand.
+* A '''yellow arrow''' points to the other team's standard while it is carried (over its carrier) or dropped (where it lies).
+* When the 20 minutes end, the team with more captures wins. A game with no person left in it, only bots, ends 30 seconds after the last person goes. Tickets: '''2''' to each player on the winning side, '''1''' each for a draw, '''none''' to the losers. Everyone returns to the lobby.
+* Dying in the arena is safe: nothing is lost, and you respawn in your own castle.
+* '''Logging out''' of a game: back within '''2 minutes''', you play on for your side where you stood, with what you carried; later (or after the game ended, or a restart), you come back in your side's waiting room. A standard you carried goes back to its stand.
+* Leaving by any way (the exit portal, the end of the game, logging out for longer than 2 minutes, a server restart) takes back everything the arena handed out: bandages, explosive potions, barricades, climbing ropes, rocks, toolkits, bronze pickaxes, and any tinderboxes or buckets beyond those you brought in. (In 2009 a tinderbox could be kept.)
+* A player the gods turned into a sheep, imp or rabbit in the waiting room plays the game in their own form.
+
+== The arena ==
+* '''Large doors''' have 100 health; attackers break them down, and a toolkit repairs them.
+* '''Side doors''' start every game locked. Their own team's "Unlock" swings the door open and "Lock" shuts it again; the other team's "Unlock" picks the lock, which takes Thieving luck and can fail.
+* '''Trapdoors''' lead between floors; '''tunnel rocks''' underground can be mined with a pickaxe or blown with an explosive potion, and a '''cave wall''' can be collapsed to block the tunnel again.
+* '''Staircases''' work from any tile of the stairs.
+* '''Your toolbelt sits the game out''': inside the arena only tools you carry count. Mine with a pickaxe you brought or the bronze pickaxe from your castle's table; light fires with a real tinderbox.
+* '''Catapult''': each castle has one. Its control panel's pad is the whole arena, two tiles per step from (0,0) to (30,30), with your own catapult near the bottom right and the enemy's near the top left (Zamorak's pad is Saradomin's turned half round). (15,15) is the middle of the arena. The rock lands within a tile of the aimed square and hurts anyone there, your own team included.
+* '''Bandages''' heal 10% of your hitpoints, cure poison and restore 30% run energy.
+* '''Barricades''': at most 10 a team; "Set-up" puts one up on your tile at once. A tinderbox sets one alight, a bucket of water puts it out, and an explosive potion destroys it.
+
+== Rewards ==
+Tickets buy Castle Wars armour and the other rewards from [[Lanthus]]'s shop, among them the three [[Castle Wars halos|halos]] (75 tickets each).
+
+{{2009 article}}

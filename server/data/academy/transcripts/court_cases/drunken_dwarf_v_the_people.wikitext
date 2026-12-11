@@ -1,0 +1,468 @@
+{{Dialogue|case}}
+{{Transcript NPC|Clerk (Court Cases){{!}}Clerk|Judge|Prosecutor|Defender (NPC){{!}}Defender|The Jury|Drunken Dwarf|Botros|Karim}}
+
+==Court documents==
+===Court summons===
+{{Transcript|Court summons (Drunken Dwarf v. The People)}}
+
+===Fingerprint report===
+{{Transcript|Case report 1 (Drunken Dwarf v. The People)}}
+
+===Circumstances and evidence===
+{{Transcript|Case report 2 (Drunken Dwarf v. The People)}}
+
+===Character background===
+{{Transcript|Case report 3 (Drunken Dwarf v. The People)}}
+
+==Pre-trial==
+===Starting the case===
+====Talking to the Clerk about the Court summons====
+* {{tact|gotop|Transcript:Court Cases|Case start}}
+
+====Searching the File cabinet====
+* {{tact|gotop|Transcript:Court Cases|Searching the filing cabinet}}
+* {{tact|Case reports 1, 2, and 3 are placed in your inventory.}}
+
+===Talking to the Drunken Dwarf===
+* '''Drunken Dwarf:''' 'Allo matey! I di'nt do nuffin'.
+
+===Enter the court room===
+* {{tact|gotop|Transcript:Court Cases|Entering the court room}}
+
+==Trial==
+===Commencement===
+* {{tact|gotop|Transcript:Court Cases|Trial commencement}}
+
+===Opening statement===
+* {{tcond|If prosecuting:}}
+** '''Player:''' Thank you, Your Honour. Members of the Jury, I am going to present evidence that decisively proves the Drunken Dwarf behaved indecently in an inebriated state, and that he attacked an innocent citizen.
+** {{tact|below3|Evidences|Your Honour, I'd like to present evidence.}}
+
+* {{tcond|If defending:}}
+** {{tact|below3|The prosecution's case}}
+
+===Talking to the judge===
+* '''Judge:''' What can I do for you?
+* {{tselect|Select an option}}
+** {{topt|Your Honour, could you explain what I need to do?}}
+*** {{tact|gotop|Transcript:Court Cases|Asking the judge for advice}}
+** {{topt|Your Honour, I'd like to present evidence. {{Anchor|Evidences}}}}
+*** '''Player:''' Your Honour, I'd like to present evidence.
+**** {{tselect|What evidence do you want to present?}}
+***** {{topt|Fingerprint.}}
+****** {{tact|below3|Fingerprint|Presenting evidence: Fingerprint}}
+***** {{topt|Beer glass.}}
+****** {{tact|below3|Beer glass|Presenting evidence: Beer glass}}
+***** {{topt|Kebab.}}
+****** {{tact|below3|Kebab|Presenting evidence: Kebab}}
+***** {{topt|None. I want to move on to witnesses.}}
+****** {{tact|below}}
+** {{topt|Your Honour, I'd like to call a witness. {{Anchor|Witnesses}}}}
+*** '''Player:'''  Your Honour, I would like to call a witness.
+**** {{tselect|Choose your witness:}}
+***** {{topt|Drunken Dwarf.}}
+****** '''Player:''' The [Prosecution/Defence] calls the Drunken Dwarf.
+****** {{qact|The Drunken Dwarf is called to the stand.}}
+****** {{tact|below3|Drunken Dwarf|Cross-examination: Drunken Dwarf}}
+***** {{topt|Victim.}}
+****** '''Player:''' The [Prosecution/Defence] calls the victim.
+****** {{qact|Botros is called to the stand.}}
+****** {{tact|below3|Victim|Cross-examination: Victim}}
+***** {{topt|Kebab seller.}}
+****** '''Player:''' The [Prosecution/Defence] calls the kebab seller.
+****** {{qact|The kebab seller is called to the stand.}}
+****** {{tact|below3|Kebab seller|Cross-examination: Kebab seller}}
+***** {{topt|No one at this time. I would like to present physical evidence.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to present physical evidence.
+****** {{tact|above3|Talking to the judge: Your Honour, I'd like to present evidence.}}
+***** {{topt|No one at this time. I would like to finish and summarise my case.}}
+****** '''Player:''' No one at this time, Your Honour. I would like to finish my presentation by summarising my case to the Jury.
+****** {{tact|goto|Summary}}
+** {{topt|Your Honour, I'd like to summarise my case.}}
+*** '''Player:''' Your Honour, I would like to finish by summarising my case to the Jury.
+*** {{tact|goto|Summary}}
+
+===Presenting evidence===
+====Fingerprint====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found on a rock at the scene of the crime.
+** {{tcond|If the player did not find the mathing fingerprint:}}
+*** '''Player:''' You'll, uh, see a fingerprint. It's kind of swirly. It could be the dwarf's!
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+*** {{tact|gotoa|What evidence do you want to present?}}
+** {{tcond|If the player found the mathing fingerprint:}}
+*** '''Player:''' You can see clearly that this fingerprint is none other than the Drunken Dwarf's. He clearly used this rock to harrass Mr. Botros.
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #1: A fingerprint found on a rock at the scene of the crime.
+** {{tcond|If the player did not find the mathing fingerprint:}}
+*** '''Player:''' You'll, uh, see a fingerprint. It's kind of swirly. It could be anyone's fingerprint!
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+*** {{tact|gotoa|What evidence do you want to present?}}
+** {{tcond|If the player found the mathing fingerprint:}}
+*** '''Player:''' It is clearly my client's fingerprint on the rock, but there is nothing linking the rock to anything allegedly thrown at Mr. Botros. My client could have been skimming rocks, juggling or breaking open clams.
+*** {{qact|The Jury reacts to the argument.}}
+*** {{RSFont|The jury agrees with your argument.|shadow=no}}
+*** {{tact|gotoa|What evidence do you want to present?}}
+====Beer glass====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen, if I could draw your attention to Prosecution Evidence #2: An empty beer glass.
+** {{tact|The Prosecution presents the empty beer glass as evidence.}}
+** {{tselect|What do you want to say?}}
+*** {{topt|It's made of glass AND it smells of beer.}}
+**** '''Player:''' This beer glass is clearly made of glass AND it smells of beer. Uh, case closed.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|It was found on the dwarf at time of arrest.}}
+**** '''Player:''' This beer glass was found on the dwarf's person when he was arrested. The glass was empty, because the beer was swilling about inside the Defendant. He was clearly past a safe threshold of alcoholic consumption, and became prone to aggressive behaviour.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the beer glass before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|Glasses like this are commonly found in pubs.}}
+**** '''Player:''' Glasses like this are commonly found in pubs. Sometimes they are dropped by monsters. Anyone know why that happens? Anyone?
+**** {{tcond|If the Jury didn't agree with the player's argument about the beer glass before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen, if I could draw your attention to Prosecution Evidence #2: An empty beer glass.
+** {{tselect|What do you want to say?}}
+*** {{topt|It's made of glass AND it smells of beer.}}
+**** '''Player:''' This beer glass is made of glass AND it smells of beer. I'd like to hear the Prosecution try to deny that!
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|It was found on the dwarf at the time of arrest.}}
+**** '''Player:''' The beer glass was found on the dwarf's person when he was arrested. It was empty, implying that he drank it. But, that doesn't mean he's an angry drunk! He might be a sleepy drunk, or one of those drunks given to uncontrollable sneezing fits.
+**** {{tcond|If the Jury didn't agree with the player's argument about the beer glass before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|Glasses like this are commonly found in pubs.}}
+**** '''Player:''' Glasses like this are commonly found in pubs, which means my client recently patronised a pub, and kept the glass for reasons that are unimportant. It does not mean that he was drunk at the time or that he was even at the scene of the crime. It is an empty beer glass, pure and simple.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the beer glass before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+====Kebab====
+* {{tcond|If prosecuting:}}
+** '''Player:''' Ladies and Gentlemen, if I could draw your attention to Prosecution Evidence #3: A kebab.
+** {{tact|The Prosecution presents a kebab as evidence.}}
+** {{tselect|What do you want to say?}}
+*** {{topt|The dwarf likes to hand out kebabs.}}
+**** '''Player:''' The Drunken Dwarf has reportedly given kebabs away to those in need. It's a curious generous streak in an otherwise patchy character.
+**** {{tcond|If the Jury didn't agree with the player's argument about the kebab before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The dwarf was eating the kebab when arrested.}}
+**** '''Player:''' The dwarf was eating the kebab when he was arrested. It's not something that someone sober would choose to munch on.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This kebab was purchased by the dwarf.}}
+**** '''Player:''' The kebab was purchased by the dwarf from the kebab seller in Al Kharid. He was patronising a kebab house, which only encourages the eating and selling of kebabs. Yuck.
+**** {{tcond|If the Jury didn't agree with the player's argument about the kebab before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+* {{tcond|If defending:}}
+** '''Player:''' Ladies and Gentlemen of the Jury, if I could draw your attention to Prosecution Evidence #3: A kebab.
+** {{tselect|What do you want to say?}}
+*** {{topt|The dwarf likes to hand out kebabs.}}
+**** '''Player:''' The Drunken Dwarf is known for giving kebabs away to those in need. He is clearly a giving person who likes to help others: a slightly sozzled Robin Hood, if you will.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the kebab before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|The dwarf was eating the kebab when arrested.}}
+**** '''Player:''' The dwarf was eating the kebab when he was arrested. Imagine how difficult it was to understand him while he was stuffing his face with it.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+*** {{topt|This kebab was purchased by the dwarf.}}
+**** '''Player:''' The kebab was purchased from the kebab seller in Al Kharid. The Defendant was simply patronising a small business, enjoying the seller's company and acting in a manner that we would all consider to be civil.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the kebab before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|gotoa|What evidence do you want to present?}}
+
+===Cross-examination===
+====Drunken Dwarf====
+* {{tselect|Ask about:}}
+** {{topt|The attack.}}
+*** '''Player:''' Could you tell us about the alleged attack on Mr. Botros?
+*** '''Drunken Dwarf:''' Hey, matey!
+*** '''Player:''' Uh, hello. Could you please tell us about the incident?
+*** '''Drunken Dwarf:''' I'm talkin' to you, matey!
+*** '''Player:''' So you are. Will you please answer the question?
+*** '''Drunken Dwarf:''' Awww, I'm so lonely.
+*** {{tact|previous}}
+** {{topt|Drunkenness.}}
+*** '''Player:''' You're called the Drunken Dwarf, and no-one has ever seen you sober. Would you agree, then, that you were drunk at the time of the alleged attack?
+*** '''Drunken Dwarf:''' I hates you{{sic}}, [Player].
+*** '''Player:''' Well! That's uncalled for!
+*** '''Drunken Dwarf:''' Ish not!{{sic}}
+*** '''Player:''' Are you drunk now?
+*** '''Drunken Dwarf:''' *hick* I hope I'm not sober! If I am, then I got serious problems.
+*** {{tact|previous}}
+** {{topt|The rock.}}
+*** '''Player:''' A rock was found at the scene of the crime, and the alleged victim claims you threw it at him. Can you tell us about this rock?
+*** '''Drunken Dwarf:''' Hey, matey!
+*** '''Player:''' Please focus on the question Mr. Dwarf!
+*** '''Drunken Dwarf:''' I'm all alone!
+*** '''Player:''' I'm getting nowhere with this.
+*** {{tact|previous}}
+** {{topt|That's all, for now.}}
+*** '''Player:''' That's all, for now. Thank you.
+*** {{tact|end}}
+* {{tcond|If the player asked all three of the questions above:}}
+** '''Judge:''' I think it's apparent that this witness is inebriated and cannot coherently answer questions about the case. His testimony should be stricken from the record.
+** {{tcond|If prosecuting:}}
+*** '''Player:''' But he's a key witness! Can't we sober him up?
+** {{tcond|If defending:}}
+*** '''Player:''' But my client must have the chance to defend himself! Can't we sober him up?
+** '''Judge:''' I'm not sure there is a substance in this world that could sober that dwarf up.
+** {{tact|end}}
+====Victim====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|Can you tell us about the attack?}}
+**** '''Player:''' Can you tell us about the attack?
+**** '''Botros:''' Teh dwarf tele'd in and kept SHOUTING!!!!1{{sic}} I had chat turned off so ignored him. Dwarf lost it and agro'd me.
+**** '''Player:''' Did you notice if the dwarf was drunk at the time?
+**** '''Botros:''' He's called the Drunken Dwarf, rofl! Dud3{{sic}} was totally wasted.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the victim before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell us about your skilling habits?}}
+**** '''Player:''' Would you tell us about your skilling habits?
+**** '''Botros:''' What?
+**** '''Player:''' Well, what do you do most of the time?
+**** '''Botros:''' Lolz, I do woodcutting. Somtimes{{sic}} I fish, ftw!
+**** '''Player:''' Do you do anything else? I hear dungeoneering is quite fun.
+**** '''Botros:''' Uh, I prefer skills that I can - you know - train AFK.
+**** '''Player:''' Wait, you train AFK?
+**** '''Botros:''' Lolz so wat? U cant{{sic}} do anything.
+**** {{tcond|If the Jury didn't agree with the player's argument about the victim before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What can you tell us about the rock?}}
+**** '''Player:''' What can you tell us about the rock?
+**** '''Botros:''' **** threw rock at me b4{{sic}} I could respond. It redberried me.
+**** '''Player:''' Indeed.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|Can you tell us about the attack?}}
+**** '''Player:''' Would you tell us about the attack?
+**** '''Botros:''' Teh dwarf tele'd in and kept SHOUTING!!!!1{{sic}} I had chat turned off so ignored him. Dwarf lost it and agro'd me.
+**** '''Player:''' If you had chat turned off, how could you tell he was drunk?
+**** '''Botros:''' Noob! He's called the Drunken Dwarf, rofl! Dud3{{sic}} was totally wasted.
+**** {{tcond|If the Jury didn't agree with the player's argument about the victim before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Can you tell us about your skilling habits?}}
+**** '''Player:''' Would you tell us about your skilling habits?
+**** '''Botros:''' You want 2 no about my mad skillz?{{sic}}
+**** '''Player:''' Just what you do regularly. That will do.
+**** '''Botros:''' Lolz, I do woodcutting. Somtimes I fish, ftw!{{sic}}
+**** '''Player:''' Surely, someone saying 'hello' is a welcome relief from the usual grind? Would it have been so difficult to say hello to the dwarf?
+**** '''Botros:''' ...mumble mumble...
+**** '''Player:''' I'm sorry, what did you say?
+**** '''Botros:''' I didnt notice him. I wuz...AFK!{{sic}}
+**** '''Player:''' No!
+**** '''Botros:''' Lolz so wat?{{sic}}
+**** '''Player:''' Mr. Botros, if you were AFK, you cannot have been paying full attention to your surroundings. What else did you miss while AFK? Did you even see my client at all?
+**** {{tcond|If the Jury didn't disagree with the player's argument about the victim before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|What can you tell us about the rock?}}
+**** '''Player:''' What can you tell us about the rock?
+**** '''Botros:''' **** threw rock at me b4 I could respond. It even redberried me.{{sic}}
+**** '''Player:''' I have no idea what you just said.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+====Kebab seller====
+* {{tcond|If prosecuting:}}
+** {{tselect|Ask about:}}
+*** {{topt|Have you seen the Drunken Dwarf attack anyone?}}
+**** '''Player:''' Have you seen the Drunken Dwarf attack anyone?
+**** '''Karim:''' Never! He's usually drunk as a skunk, but he's a nice bloke. I've never seen him hurt anyone, and he likes talking to people. I just think he's lonely.
+**** '''Player:''' But is he just lonely because he hurts everyone he meets?
+**** '''Karim:''' Well, he's never hurt me.
+**** {{tcond|If the Jury didn't agree with the player's argument about the kebab seller before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|How well do you know the Drunken Dwarf?}}
+**** '''Player:''' How well do you know the Drunken Dwarf?
+**** '''Karim:''' I've known him for years. He's my best customer. He's always completely wasted, but he's polite when buying his kebab. Sometimes he stays and talks, so I think he likes the company. I don't think his home life is a happy one.
+**** '''Player:''' Do you see him interact with people away from your stand?
+**** '''Karim:''' No. As a small business man, I spend almost all of my time at the stand. I've heard customers complaining that he can get too rowdy and often gets thrown out of pubs.
+**** '''Player:''' That paints an interesting picture. It sounds like he is a very troubled person, who can't control what he does.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the kebab seller before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Do you serve many like him?}}
+**** '''Player:''' Do you serve many like him?
+**** '''Karim:''' No, none of my other customers really compare to him in terms of drunkenness. No one seems to appreciate kebabs as much as he does, either. He understands the fine art that is the making of a kebab.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+* {{tcond|If defending:}}
+** {{tselect|Ask about:}}
+*** {{topt|Have you seen the Drunken Dwarf attack anyone?}}
+**** '''Player:''' Have you seen the Drunken Dwarf attack anyone?
+**** '''Karim:''' Never! He's drunk as a skunk, but he's a very nice bloke. I've never seen him hurt anyone, and he likes talking to people. I just think he's a little lonely.
+**** '''Player:''' The dwarf may not be socially capable, but he's got a good heart.
+**** {{tcond|If the Jury didn't disagree with the player's argument about the kebab seller before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury agrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|How well do you know the Drunken Dwarf?}}
+**** '''Player:''' How well do you know the Drunken Dwarf?
+**** '''Karim:''' I've known him for years. He really is my best customer.
+**** '''Player:''' I take it that he's nice to your other customers?
+**** '''Karim:''' I don't pay too much attention to that kind of thing, as I'm generally carving and pulping meat. I'll admit that I've heard some unsavoury comments about him being rowdy and even violent.
+**** {{tcond|If the Jury didn't agree with the player's argument about the kebab seller before:}}
+***** {{qact|The Jury reacts to the argument.}}
+***** {{RSFont|The jury disagrees with your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|Do you serve many like him?}}
+**** '''Player:''' Do you serve many customers like him?
+**** '''Karim:''' Ah, there's only one Drunken Dwarf. We can sit and extol the virtues of the cold kebab for hours, or compare our favourite sauces. He's even tried my kebab sundae and survived.
+**** {{qact|The Jury reacts to the argument.}}
+**** {{RSFont|The jury doesn't know what to think about your argument.|shadow=no}}
+**** {{tact|previous}}
+*** {{topt|That's all, for now.}}
+**** '''Player:''' That's all, for now. Thank you.
+**** {{tact|end}}
+
+===Talking to the prosecutor===
+* {{tcond|Only if defending:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure.
+** {{tact|below3|The prosecution's case}}
+
+===Talking to the defender===
+* {{tcond|Only if prosecuting:}}
+** '''Player:''' Could you state your case for me?
+** '''Defender:''' Sure.
+** {{tact|below3|The defence's case}}
+
+===All evidence presented===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence:}}
+** '''Player:''' I have presented all of my physical evidence, Your Honour. I'd like to call a witness.
+** {{tact|gotoa|Talking to the judge: Your Honour, I'd like to call a witness.}}
+
+===All evidence presented and witnesses interviewed===
+* {{tcond|If the player has received one positive or negative jury response for each piece of evidence and each witness:}}
+** '''Judge:''' I think that is enough. It's time for you to summarise your case to the Jury.
+** {{tact|goto|Summary}}
+
+===Summary===
+* Which member of the Jury would you like to try to appeal to?
+* {{qact|Opens Jury selection interface}}
+* {{tcond|If prosecuting:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant attacked the victim while grossly inebriated. Is it too much to ask that a normal, sober human being can walk the paths of Gielinor without being pelted with rocks? While we turn a blind eye to violent drunks like the Defendant, we accept that things cannot improve and that such actions are inevitable. This does not have to be the case! I ask you to find the Defendant guilty, to send a statement to all drunks across Gielinor.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have tried very hard to link the Defendant to the scene of the crime. Who can say who will get pelted with rocks next? It could be any of you: your mum, your bunyip or your mum's bunyip. It's hard to say, really.
+** '''Judge''' Very well. Now, the Defence may present their case.
+** {{tact|below3|The defence's case}}
+* {{tcond|If defending:}}
+** {{tcond|If the player made enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regards to these crimes. Today we have proven one thing: that my client is a drunk. At the risk of stating the obvious, anyone who calls themself the 'Drunken Dwarf' is unlikely to spend their evenings buttering scones and ironing shirts. But look at what remains unproven: not one shred of proof links my client to an example of indecent behaviour, drunk or otherwise.
+** {{tcond|If the player did not make enough correct choices in their case:}}
+*** '''Player:''' Ladies and Gentlemen of the Jury, find the Defendant not guilty and I'll buy everyone a drink. Just because the dwarf was drunk as a newt, doesn't mean he was aggressive like one. Okay, he probably couldn't walk in a straight line or remember his name, but we've all been there, right? Right?
+** '''The Judge:''' I believe we've heard enough.
+** {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+===The prosecution's case===
+* {{tcond|Only if defending:}}
+** '''Prosecutor:''' Members of the Jury, I am going to present evidence that decisively proves the Drunken Dwarf behaved indecently in an inebriated state, and that he attacked an innocent citizen. First, I present the beer glass. The suspect was arrested with this empty beer glass. It was empty because he had drunk it, and had drunk many more that day. He was so drunk that he couldn't even walk straight! That makes him a danger to himself and others.
+** {{tact|The Prosecution presents the beer glass as evidence.}}
+** '''Prosecutor:''' Second, the kebab. The suspect was arrested while buying this item. It's not something that someone sober would choose to munch on.
+** {{tact|The Prosecution presents the kebab as evidence.}}
+** '''Prosecutor:''' Last, but certainly not least, the fingerprint found on the rock thrown at the victim. This is clearly the fingerprint of the Drunken Dwarf. Members of the Jury, this dwarf is guilty. The Prosecution calls the victim.
+** {{qact|The victim is called to the stand.}}
+** '''Prosecutor:''' Would you tell us about the attack?
+** '''Botros:''' Teh dwarf tele'd in and kept SHOUTING!!!!1{{sic}} I had chat turned off so ignored him.
+** '''Prosecutor:''' Did you notice if the dwarf was drunk at the time?
+** '''Botros:''' He's called the Drunken Dwarf, rofl! Dud3{{sic}} was totally wasted.
+** {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+** '''Prosecutor:''' The Prosecution calls the kebab seller.
+** {{qact|The victim leaves the stand. The kebab seller is called to the stand.}}
+** '''Prosecutor:''' How well do you know the Drunken Dwarf?
+** '''Karim:''' I've known him for years! He's my best customer, and he's always completely wasted, but he's very polite when buying his kebab. Sometimes I get to chat to him; I think he likes the company. His home life can't be a happy one.
+** '''Prosecutor:''' But do you see him interact with anyone away from your stand?
+** '''Karim:''' No. As a small business man, I spend almost all my time at my stand. I have heard from some customers that he gets rowdy and often gets thrown out of pubs.
+** '''Prosecutor:''' That paints an interesting picture. It sounds like he is a troubled dwarf who can't control what he does.
+** {{qact|The Jury reacts to the argument and agrees with the prosecutor.}}
+** '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+** '''Prosecutor:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant acted violently while drunk, with an intent to hurt.
+** {{tact|The kebab seller leaves the stand.}}
+** '''Prosecutor:''' Is it too much to ask that a normal, sober human being can walk the paths of Gielinor without being pelted with rocks? While we turn a blind eye to violent drunks like the Defendant, we accept that things cannot improve and that such actions are inevitable. This does not have to be the case! I ask you to find the Defendant guilty, to send a statement to all drunks across Gielinor.
+** {{tact|end}}
+
+===The defence's case===
+* {{tcond|Only if prosecuting:}}
+** '''Defender:''' Members of the Jury, I am going to present you with evidence that decisively proves the Drunken Dwarf is innocent. It is clearly my client's fingerprint on the rock, but there is nothing linking the rock to anything allegedly thrown at Mr. Botros. My client could have been skimming rocks, juggling or breaking open clams.
+** {{tcond|If the Beer Glass was presented as evidence:}}
+** '''Defender:''' The Prosecution presented you with a beer glass. These beer glasses are commonly found in pubs. It only proves my client recently patronised a pub, and kept the glass as a souvenir of some kind. It does not mean he was drunk at the time of the incident, or that it influenced him in any way. It is simply a beer glass.
+** {{tcond|If the Kebab was presented as evidence:}}
+** '''Defender:''' I'd like to point out that Prosecution Evidence #3 - the kebab - is meaningless. The Drunken Dwarf is known for giving kebabs away to those in need. He is clearly a giving person who likes to help others: a slightly sozzled Robin Hood, if you will.
+** The Defence calls the victim.
+** {{qact|The victim is called to the stand.}}
+** '''Defender:''' Would you tell us about your skilling habits?
+** '''Botros:''' What?
+** '''Defender:''' Well, what do you do most of the time?
+** '''Botros:''' Lolz, I do woodcutting. Somtimes{{sic}} I fish, ftw!
+** '''Defender:''' But, surely, someone saying 'hello' is a welcome relief from the usual grind? Would it have been so difficult to say hello to the dwarf?
+** '''Botros:''' ...mumble mumble...
+** '''Defender:''' I'm sorry, what did you say?
+** '''Botros:''' I didnt notice him. I wuz...AFK!{{sic}}
+** '''Defender:''' No!
+** '''Botros:''' Lolz so wat?{{sic}}
+** '''Defender:''' Mr. Botros, if you were AFK, you cannot have been paying full attention to your surroundings. What else did you miss while AFK? Did you even see my client at all?
+** {{qact|The Jury reacts to the argument and agrees with the defender.}}
+** '''Defender:''' The Defence calls the kebab seller.
+** {{qact|The victim leaves the stand. The kebab seller is called to the stand.}}
+** '''Defender:''' Have you seen the Drunken Dwarf attack anyone?
+** '''Karim:''' Never! He's usually drunk as a skunk, but he's a nice bloke. I've never seen him hurt anyone, and he likes talking to people. I just think he's lonely.
+** '''Defender:''' The dwarf may like his drink, but this character reference does a lot to praise his good nature.
+** {{qact|The Jury reacts to the argument and agrees with the defender.}}
+** '''Judge:''' I think that will be enough. It's time for you to summarise your case to the Jury.
+** '''Defender:''' Ladies and Gentlemen of the Jury, I have presented evidence that conclusively proves the Defendant is innocent with regard to these crimes.
+** {{tact|The kebab seller leaves the stand.}}
+** '''Defender:''' Today we have proven one thing: that my client is a drunk. At the risk of stating the obvious, anyone who calls themself the 'Drunken Dwarf' is unlikely to spend their evenings buttering scones and ironing shirts. But look at what remains unproven: not one shred of proof links my client to an example of indecent behaviour, drunk or otherwise.
+** '''The Judge:''' I believe we've heard enough.
+** {{tact|gotop|Transcript:Court Cases|Pronouncing verdict}}
+
+==See also==
+* [[Transcript:Court Cases]]
+{{Court Cases}}

@@ -1,0 +1,982 @@
+{
+ "outfits": [
+  {
+   "name": "king-melee",
+   "label": "Kalphite King: melee (yellow wings)",
+   "kind": "npc",
+   "models": [
+    54600,
+    54601
+   ],
+   "recol": {
+    "39836": 11194,
+    "39883": 11229,
+    "39886": 11244,
+    "39890": 11258
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11401
+    },
+    {
+     "name": "walk",
+     "seq": 11422
+    },
+    {
+     "name": "melee",
+     "seq": 11404
+    },
+    {
+     "name": "spit (ranged, magic, goo)",
+     "seq": 11400
+    },
+    {
+     "name": "stance change",
+     "seq": 11420
+    },
+    {
+     "name": "burrow",
+     "seq": 11411
+    },
+    {
+     "name": "emerge",
+     "seq": 11407
+    },
+    {
+     "name": "defend",
+     "seq": 11402
+    },
+    {
+     "name": "death",
+     "seq": 11419
+    },
+    {
+     "name": "2013 seq 19447",
+     "seq": 11403
+    },
+    {
+     "name": "2013 seq 19449",
+     "seq": 11405
+    },
+    {
+     "name": "2013 seq 19450",
+     "seq": 11406
+    },
+    {
+     "name": "2013 seq 19452",
+     "seq": 11408
+    },
+    {
+     "name": "2013 seq 19453",
+     "seq": 11409
+    },
+    {
+     "name": "2013 seq 19454",
+     "seq": 11410
+    },
+    {
+     "name": "2013 seq 19457",
+     "seq": 11412
+    },
+    {
+     "name": "2013 seq 19458",
+     "seq": 11413
+    },
+    {
+     "name": "2013 seq 19459",
+     "seq": 11414
+    },
+    {
+     "name": "2013 seq 19460",
+     "seq": 11415
+    },
+    {
+     "name": "2013 seq 19461",
+     "seq": 11416
+    },
+    {
+     "name": "2013 seq 19462",
+     "seq": 11417
+    },
+    {
+     "name": "2013 seq 19464",
+     "seq": 11418
+    },
+    {
+     "name": "2013 seq 19485",
+     "seq": 11421
+    },
+    {
+     "name": "2013 seq 19493",
+     "seq": 11423
+    },
+    {
+     "name": "2013 seq 19495",
+     "seq": 11424
+    }
+   ],
+   "view": {
+    "dist": 1700,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "king-ranged",
+   "label": "Kalphite King: ranged (green wings)",
+   "kind": "npc",
+   "models": [
+    54600,
+    54601
+   ],
+   "recol": {
+    "39836": 21434,
+    "39883": 21469,
+    "39886": 21484,
+    "39890": 21498
+   },
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11401
+    },
+    {
+     "name": "walk",
+     "seq": 11422
+    },
+    {
+     "name": "spit (ranged, magic, goo)",
+     "seq": 11400
+    },
+    {
+     "name": "stance change",
+     "seq": 11420
+    }
+   ],
+   "view": {
+    "dist": 1700,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "king-magic",
+   "label": "Kalphite King: magic (blue wings)",
+   "kind": "npc",
+   "models": [
+    54600,
+    54601
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11401
+    },
+    {
+     "name": "walk",
+     "seq": 11422
+    },
+    {
+     "name": "spit (ranged, magic, goo)",
+     "seq": 11400
+    },
+    {
+     "name": "stance change",
+     "seq": 11420
+    }
+   ],
+   "view": {
+    "dist": 1700,
+    "pitch": 12,
+    "y": 260
+   }
+  },
+  {
+   "name": "marauder",
+   "label": "Exiled kalphite marauder",
+   "kind": "npc",
+   "models": [
+    54602
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11442
+    },
+    {
+     "name": "walk",
+     "seq": 11446
+    },
+    {
+     "name": "bite",
+     "seq": 11427
+    },
+    {
+     "name": "defend",
+     "seq": 11429
+    },
+    {
+     "name": "death",
+     "seq": 11430
+    }
+   ],
+   "view": {
+    "dist": 1100,
+    "pitch": 10,
+    "y": 160
+   }
+  },
+  {
+   "name": "guardian",
+   "label": "Exiled kalphite guardian",
+   "kind": "npc",
+   "models": [
+    54607
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 11442
+    },
+    {
+     "name": "walk",
+     "seq": 11446
+    },
+    {
+     "name": "bite",
+     "seq": 11427
+    },
+    {
+     "name": "defend",
+     "seq": 11429
+    },
+    {
+     "name": "death",
+     "seq": 11430
+    }
+   ],
+   "view": {
+    "dist": 1100,
+    "pitch": 10,
+    "y": 160
+   }
+  },
+  {
+   "name": "ahrim",
+   "label": "Rise of the Six: Ahrim the Blighted",
+   "kind": "npc",
+   "models": [
+    54610,
+    54611
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 813
+    },
+    {
+     "name": "walk",
+     "seq": 1205
+    },
+    {
+     "name": "attack and special",
+     "seq": 1162
+    },
+    {
+     "name": "defend",
+     "seq": 420
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "dharok",
+   "label": "Rise of the Six: Dharok the Wretched",
+   "kind": "npc",
+   "models": [
+    54612,
+    54613
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 2065
+    },
+    {
+     "name": "walk",
+     "seq": 2064
+    },
+    {
+     "name": "attack and special",
+     "seq": 2066
+    },
+    {
+     "name": "defend",
+     "seq": 2063
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "guthan",
+   "label": "Rise of the Six: Guthan the Infested",
+   "kind": "npc",
+   "models": [
+    54614,
+    54615
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 813
+    },
+    {
+     "name": "walk",
+     "seq": 1205
+    },
+    {
+     "name": "attack and special",
+     "seq": 2080
+    },
+    {
+     "name": "defend",
+     "seq": 2079
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "karil",
+   "label": "Rise of the Six: Karil the Tainted",
+   "kind": "npc",
+   "models": [
+    54616,
+    54617
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 808
+    },
+    {
+     "name": "walk",
+     "seq": 819
+    },
+    {
+     "name": "attack and special",
+     "seq": 2075
+    },
+    {
+     "name": "defend",
+     "seq": 424
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "torag",
+   "label": "Rise of the Six: Torag the Corrupted",
+   "kind": "npc",
+   "models": [
+    54618,
+    54619
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 1662
+    },
+    {
+     "name": "walk",
+     "seq": 1663
+    },
+    {
+     "name": "attack and special",
+     "seq": 1665
+    },
+    {
+     "name": "defend",
+     "seq": 1666
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "verac",
+   "label": "Rise of the Six: Verac the Defiled",
+   "kind": "npc",
+   "models": [
+    54620,
+    54621
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "stand",
+     "seq": 1662
+    },
+    {
+     "name": "walk",
+     "seq": 1663
+    },
+    {
+     "name": "attack and special",
+     "seq": 2661
+    },
+    {
+     "name": "defend",
+     "seq": 1666
+    },
+    {
+     "name": "death",
+     "seq": 7197
+    }
+   ]
+  },
+  {
+   "name": "fx-orb",
+   "label": "Effect: the King's magic orb (cast, flight, burst)",
+   "kind": "effect",
+   "models": [
+    54700
+   ],
+   "anims": [
+    {
+     "name": "seq 11451",
+     "seq": 11451
+    },
+    {
+     "name": "seq 11452",
+     "seq": 11452
+    },
+    {
+     "name": "seq 11453",
+     "seq": 11453
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-impact",
+   "label": "Effect: his blue Impact ball",
+   "kind": "effect",
+   "models": [
+    54701
+   ],
+   "anims": [
+    {
+     "name": "seq 11451",
+     "seq": 11451
+    },
+    {
+     "name": "seq 11452",
+     "seq": 11452
+    },
+    {
+     "name": "seq 11454",
+     "seq": 11454
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-goo",
+   "label": "Effect: Beetlejuice goo (gather, flight, splash)",
+   "kind": "effect",
+   "models": [
+    54702
+   ],
+   "anims": [
+    {
+     "name": "seq 11455",
+     "seq": 11455
+    },
+    {
+     "name": "seq 11456",
+     "seq": 11456
+    },
+    {
+     "name": "seq 11457",
+     "seq": 11457
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-aura-red",
+   "label": "Effect: the King's red aura",
+   "kind": "effect",
+   "models": [
+    54703
+   ],
+   "anims": [
+    {
+     "name": "seq 11458",
+     "seq": 11458
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-aura-green",
+   "label": "Effect: the King's green aura",
+   "kind": "effect",
+   "models": [
+    54704
+   ],
+   "anims": [
+    {
+     "name": "seq 11458",
+     "seq": 11458
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-quake",
+   "label": "Effect: the Quake",
+   "kind": "effect",
+   "models": [
+    54705
+   ],
+   "anims": [
+    {
+     "name": "seq 11459",
+     "seq": 11459
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-impale",
+   "label": "Effect: the charge and impale",
+   "kind": "effect",
+   "models": [
+    54706
+   ],
+   "anims": [
+    {
+     "name": "seq 11460",
+     "seq": 11460
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-dust",
+   "label": "Effect: dig, emerge, a marauder rising",
+   "kind": "effect",
+   "models": [
+    54707
+   ],
+   "anims": [
+    {
+     "name": "seq 11461",
+     "seq": 11461
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-stance-melee",
+   "label": "Effect: stance switch to melee",
+   "kind": "effect",
+   "models": [
+    54708
+   ],
+   "anims": [
+    {
+     "name": "seq 11462",
+     "seq": 11462
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-stance-ranged",
+   "label": "Effect: stance switch to ranged",
+   "kind": "effect",
+   "models": [
+    54709
+   ],
+   "anims": [
+    {
+     "name": "seq 11462",
+     "seq": 11462
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-stance-magic",
+   "label": "Effect: stance switch to magic",
+   "kind": "effect",
+   "models": [
+    54710
+   ],
+   "anims": [
+    {
+     "name": "seq 11462",
+     "seq": 11462
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-spine",
+   "label": "Effect: his ranged spine",
+   "kind": "effect",
+   "models": [
+    54711
+   ],
+   "anims": [
+    {
+     "name": "seq 11463",
+     "seq": 11463
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-frag",
+   "label": "Effect: Fragmentation Shot's bleed",
+   "kind": "effect",
+   "models": [
+    54712
+   ],
+   "anims": [
+    {
+     "name": "seq 11464",
+     "seq": 11464
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-incendiary",
+   "label": "Effect: Incendiary Shot's blast",
+   "kind": "effect",
+   "models": [
+    54713
+   ],
+   "anims": [
+    {
+     "name": "seq 11465",
+     "seq": 11465
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-bleed",
+   "label": "Effect: Dismember's bleed",
+   "kind": "effect",
+   "models": [
+    54714
+   ],
+   "anims": [
+    {
+     "name": "seq 11466",
+     "seq": 11466
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-surge",
+   "label": "Effect: the Six: Karil's dash, Ahrim's surge",
+   "kind": "effect",
+   "models": [
+    54715
+   ],
+   "anims": [
+    {
+     "name": "seq 11467",
+     "seq": 11467
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-shadow",
+   "label": "Effect: the Six: the shadow",
+   "kind": "effect",
+   "models": [
+    54716
+   ],
+   "anims": [
+    {
+     "name": "seq 11468",
+     "seq": 11468
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-gme",
+   "label": "Effect: the Six: Dharok's \"Give me everything\"",
+   "kind": "effect",
+   "models": [
+    54717
+   ],
+   "anims": [
+    {
+     "name": "seq 11469",
+     "seq": 11469
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-spear",
+   "label": "Effect: the Six: Guthan's spear",
+   "kind": "effect",
+   "models": [
+    54718
+   ],
+   "anims": [
+    {
+     "name": "seq 11470",
+     "seq": 11470
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-spin",
+   "label": "Effect: the Six: the spin",
+   "kind": "effect",
+   "models": [
+    54719
+   ],
+   "anims": [
+    {
+     "name": "seq 11471",
+     "seq": 11471
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-bind",
+   "label": "Effect: the Six: Verac's soul bind",
+   "kind": "effect",
+   "models": [
+    54720
+   ],
+   "anims": [
+    {
+     "name": "seq 11472",
+     "seq": 11472
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-pit",
+   "label": "Effect: the Six: Ahrim's shadow pit",
+   "kind": "effect",
+   "models": [
+    54721
+   ],
+   "anims": [
+    {
+     "name": "seq 11474",
+     "seq": 11474
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "fx-blast",
+   "label": "Effect: the Six: the energy blast",
+   "kind": "effect",
+   "models": [
+    54722
+   ],
+   "anims": [
+    {
+     "name": "seq 11475",
+     "seq": 11475
+    }
+   ],
+   "view": {
+    "dist": 900,
+    "pitch": 12,
+    "y": 100
+   }
+  },
+  {
+   "name": "portal",
+   "label": "Rise of the Six: the shadow portal",
+   "kind": "loc",
+   "models": [
+    54565
+   ],
+   "anims": [
+    {
+     "name": "swirl and fire",
+     "seq": 11473
+    }
+   ],
+   "view": {
+    "dist": 1300,
+    "pitch": 6,
+    "y": 200,
+    "yaw": 90
+   }
+  }
+ ],
+ "extra": {
+  "title": "The Kalphite King and the Rise of the Six",
+  "outfitSources": {
+   "king-melee": "src/kk_melee.png",
+   "king-ranged": "src/kk_ranged.png",
+   "king-magic": "src/kk_magic.png",
+   "marauder": "src/kk_marauder.png",
+   "guardian": "src/kk_chamber_entrance.jpg",
+   "ahrim": "src/rots_ahrim.png",
+   "dharok": "src/rots_dharok.png",
+   "guthan": "src/rots_guthan.png",
+   "karil": "src/rots_karil.png",
+   "torag": "src/rots_torag.png",
+   "verac": "src/rots_verac.png",
+   "fx-orb": "src/kk_magic.png",
+   "fx-impact": "src/kk_magic.png",
+   "fx-goo": "src/kk_fight.jpg",
+   "fx-aura-red": "src/kk_fight.jpg",
+   "fx-aura-green": "src/kk_fight.jpg",
+   "fx-quake": "src/kk_fight.jpg",
+   "fx-impale": "src/kk_fight.jpg",
+   "fx-dust": "src/kk_digging.gif",
+   "fx-stance-melee": "src/kk_melee.png",
+   "fx-stance-ranged": "src/kk_ranged.png",
+   "fx-stance-magic": "src/kk_magic.png",
+   "fx-spine": "src/kk_ranged.png",
+   "fx-frag": "src/kk_ranged.png",
+   "fx-incendiary": "src/kk_ranged.png",
+   "fx-bleed": "src/kk_melee.png",
+   "fx-surge": "src/rots_karil.png",
+   "fx-shadow": "src/rots_arena.jpg",
+   "fx-gme": "src/rots_dharok.png",
+   "fx-spear": "src/rots_guthan.png",
+   "fx-spin": "src/rots_dharok.png",
+   "fx-bind": "src/rots_verac.png",
+   "fx-pit": "src/rots_ahrim.png",
+   "fx-blast": "src/rots_ahrim.png",
+   "portal": "src/rots_shadow_portal.jpg"
+  }
+ }
+}

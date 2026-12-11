@@ -1,0 +1,35 @@
+{{Academy note|The statue bridge room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''statue bridge''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. A bridge slides out over the gap when a statue stands on a pressure plate, and the statue is broken.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A '''Mining rock'''.
+* A broken '''Statue''', and a '''Pressure plate''' near it.
+* The '''Bridge''', drawn back from the gap.
+
+== Solving it ==
+# ''Mine'' the mining rock with a pickaxe you can use: "You mine a lump of stone."
+# ''Repair'' the broken statue with the '''Lump of stone'''. Mended, it can be moved.
+# Stand squarely beside the statue, on the side away from the plate, and ''Push'' it. Each push moves it one tile away from you, and you step after it.
+# Push it onto the pressure plate: "The bridge slides out across the gap, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* Nothing in this room hurts you, and no step can fail once you have its level.
+* "You need to stand beside the statue to push it.": you stand at a corner of it. Move to a side.
+* "The statue won't go that way.": something blocks the next tile. A statue can only be pushed, never pulled, so keep it out of corners.
+* "You need a lump of stone to repair the statue.": mine one first.
+
+== Skills and experience ==
+* '''Mining''' to mine the rock, '''Construction''' to mend the statue. Neither needs a hammer.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Keystone bridge]]
+* [[Plank bridge]]
+* [[Sliding statues]]
+* [[Three statue weapon]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

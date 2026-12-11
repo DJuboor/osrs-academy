@@ -1,0 +1,69 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || The way down is the Light creature in the Tears of Guthix cave, and it offers "Into the Chasm" once you have reached that part of [[While Guthix Sleeps]] (or finished it). On Express every quest is done, so it is open to every character.
+|-
+| Levels || Each demon is combat level 450 with 326 hitpoints, and attacks any player who comes within 8 tiles of it.
+|-
+| Items || A lit Sapphire lantern to use on the Light creature. [[Darklight]] or [[Holy water]] to take down the fire shield.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| [[Darklight]] || A melee hit with it that does damage drops the demon's fire shield for 60 seconds.
+|-
+| [[Holy water]] || The same, thrown with Ranged.
+|-
+| Melee and Ranged weapons || It protects against one style at a time and changes after 31 damage from one style; you need a second style to switch to.
+|-
+| [[Shark]] || Heals 20.
+|-
+| Prayer potions || Every attack it makes is stopped by the matching Protect prayer.
+|}
+
+== Where they are ==
+Six demons spawn at 2589, 5713; 2589, 5735; 2601, 5710; 2603, 5737; 2610, 5709 and 2613, 5732, in a multi-way area where cannons cannot be set up.
+
+== What kills you ==
+It attacks every 6 ticks, with one style at a time.
+
+{| class="wikitable"
+! Style !! Max hit !! Blocked by
+|-
+| Melee || 18 || Protect from Melee
+|-
+| Ranged || 26 || Protect from Missiles
+|-
+| Magic || 26 || Protect from Magic
+|}
+
+'''It changes style''' on its own: when it is hit and at least 15 seconds have passed since the last change, it roars and switches to one of the two other styles. Watch for the roar and switch your prayer.
+
+'''Its protection.''' Each demon prays against one of your styles and takes nothing from it. After it has taken 31 damage from another single style (misses count for nothing), it switches its protection to that style.
+
+'''Fire shield.''' While the shield is up every hit on it is cut to a quarter. A damaging hit with Darklight or Holy water brings it down for 60 seconds; hitting with them again while it is down keeps it down longer.
+
+== Drops worth having ==
+They also roll the rare drop table, the gem, herb and uncommon seed tables.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| [[Dragon claws]] || 1 || 1 in 256
+|-
+| [[Ruined dragon armour lump]] || 1 || 1 in 1,024
+|-
+| [[Rune chainbody]] || 1 || 1 in 128
+|-
+| [[Rune sq shield]] || 1 || 1 in 128
+|-
+| [[Rune longsword]] || 1 || 1 in 128
+|}
+
+== Strategy ==
+Open with Darklight or Holy water every time, since the shield otherwise quarters your damage. Then hit with the style it is not praying against, and count: after 31 damage from you in that style it will switch its prayer, so change weapons as it does. Fight one at a time: a demon attacks anyone within 8 tiles of it, and the area is multi-way, so another that wanders close joins in. A kill is worth 136 Slayer experience before this world's multiplier.
+
+[[Category:Academy pages]] [[Category:Bosses]]

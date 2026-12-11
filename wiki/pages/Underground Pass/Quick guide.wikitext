@@ -1,0 +1,2803 @@
+{{Academy note|A step guide for this world, written from its quest code and its map: Koftik, the well, the orbs, the swamp and the bridges, Iban's temple. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/underground-pass",
+  "name": "Underground Pass",
+  "members": true,
+  "drafted": "2026-11-07, from the quest's code on next at 216074ce5 (UndergroundPass, UndergroundPassListeners, IbansLairListeners, UndergroundPassAreas, UndergroundPassBehaviors, UndergroundPassDialogues, UndergroundPassDwarfDialogues, the NPC and ground spawns and data/academy/crossings.json), with every target checked against the server cache's map and every walkable region of the pass, the lair and the dwarves' cavern swept with a mock player at each stage. Not yet walked.",
+  "source": "2009scape academy: UndergroundPass (stages 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100 and the saved attributes up:orbs, up:well, up:railing, up:cat, up:brew, up:tomb-burnt, up:gauntlets, up:doll-*), UndergroundPassListeners, IbansLairListeners, UndergroundPassAreas, UndergroundPassBehaviors, UndergroundPassDialogues, UndergroundPassDwarfDialogues; travel over data/academy/crossings.json",
+  "requirements": {
+    "items": [
+      {
+        "item": "Willow shortbow",
+        "id": 849,
+        "note": "any bow but a crossbow; worn to fire at the guide rope",
+        "alt": [
+          {
+            "item": "Shortbow",
+            "id": 841
+          },
+          {
+            "item": "Oak shortbow",
+            "id": 843
+          },
+          {
+            "item": "Maple shortbow",
+            "id": 853
+          }
+        ]
+      },
+      {
+        "item": "Iron arrow",
+        "id": 884,
+        "count": 50,
+        "note": "one is lost with each shot at the guide rope, and Sir Jerro is shot at from across the pit: take plenty"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "note": "Iban's tomb; Klank also gives one"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 15,
+        "note": "or any food: paladins (62), three demons (91) and Kalrag (89) stand between you and the end, and the traps add up"
+      },
+      {
+        "item": "Prayer potion(4)",
+        "id": 2434,
+        "count": 4
+      }
+    ],
+    "skills": {
+      "Ranged": 25
+    },
+    "quests": [
+      "Biohazard"
+    ],
+    "notes": "Members. You must be able to defeat three level 91 demons, Kalrag (89) and three paladins (62). A plank lies west of the bridge (2438,9722) and a bucket in the dwarves' cavern (2320,9802). Agility lowers the chance of slipping on the rope swing, the ledge, the stone bridges and the walkway gaps; a slip costs hitpoints and puts you back where you started. Keep free inventory slots: Koftik's cloth (1), Klank's gauntlets and tinderbox (2), Kardia's chest (4). Take a few extra iron arrows (one is lost per shot at the guide rope) and food: falls on the way cost hitpoints."
+  },
+  "order": [
+    "start",
+    "koftik-outside",
+    "koftik-bridge",
+    "get-cloth",
+    "wrap-arrow",
+    "light-arrow",
+    "wield-bow",
+    "wield-arrow",
+    "fire-rope",
+    "to-grid",
+    "grid",
+    "orb-1483",
+    "orb-1484",
+    "orb-1482",
+    "orb-1481",
+    "furnace-1483",
+    "railing",
+    "boulder",
+    "horn",
+    "kill-sir-jerro",
+    "kill-sir-carl",
+    "kill-sir-harry",
+    "well-badge-1488",
+    "well-horn",
+    "niloof",
+    "klank",
+    "cat",
+    "cat-door",
+    "kardia-chest",
+    "kill-doomion",
+    "demon-chest",
+    "doll-shadow",
+    "bucket",
+    "brew",
+    "tomb-brew",
+    "tomb-light",
+    "tomb-search",
+    "doll-ashes",
+    "kalrag",
+    "gauntlets",
+    "dove",
+    "doll-dove",
+    "disciples",
+    "wear-robes",
+    "temple-door",
+    "temple-well",
+    "koftik-out",
+    "lathas-finish"
+  ],
+  "steps": [
+    {
+      "id": "lair-floor",
+      "kind": "recovery",
+      "text": "You fell from Iban's walkways to the cavern floor among the soulless. Stay put: after about 12 game ticks down here you find a crack in the rock and squeeze through into the dwarves' cavern, by its stairs (2336,9796).",
+      "when": {
+        "stage": [
+          70,
+          98
+        ],
+        "area": [
+          2112,
+          4544,
+          2175,
+          4740,
+          0
+        ]
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "not": {
+          "area": [
+            2112,
+            4544,
+            2175,
+            4740,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "wrong-cell",
+      "kind": "recovery",
+      "text": "This cell's door only leads into the cell across the corridor, and neither has a way on: teleport out and come back in through the cave west of West Ardougne.",
+      "when": {
+        "stage": [
+          60,
+          95
+        ],
+        "any": [
+          {
+            "area": [
+              2379,
+              9650,
+              2391,
+              9654,
+              0
+            ]
+          },
+          {
+            "area": [
+              2379,
+              9657,
+              2391,
+              9661,
+              0
+            ]
+          }
+        ]
+      },
+      "judgement": "no way on by foot: it needs a teleport out, and which one the account carries is not in the guide"
+    },
+    {
+      "id": "start",
+      "text": "Talk to King Lathas on the first floor of East Ardougne castle and agree to find a way through the Underground Pass.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "koftik-outside",
+      "text": "Talk to Koftik, the king's tracker, outside the cave west of West Ardougne.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2439,
+        "y": 3316,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'll take my chances."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "koftik-bridge",
+      "text": "Go into the cave west of West Ardougne and talk to Koftik by the fire at the river for a damp cloth (keep a free inventory slot). Walk round the swamp, never Cross it.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2455,
+        "y": 9716,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Not to worry, probably just litter."
+      ],
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "re-enter",
+      "text": "Go back into the Underground Pass, to Koftik by the fire at the river: the bridge has to be brought down again with a lit arrow.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2368,
+                9600,
+                2500,
+                9727,
+                0
+              ]
+            },
+            {
+              "area": [
+                2112,
+                4544,
+                2175,
+                4740,
+                1
+              ]
+            },
+            {
+              "area": [
+                2112,
+                4544,
+                2175,
+                4740,
+                0
+              ]
+            },
+            {
+              "area": [
+                2304,
+                9792,
+                2367,
+                9919,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2455,
+        "y": 9716,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Not to worry, probably just litter."
+      ]
+    },
+    {
+      "id": "fire-rope",
+      "text": "Go into the little room north of Koftik's fire (x 2444-2452, y 9721-9725; walk in by 2447,9721) and, standing there with the bow and the lit arrow worn, Fire-at the guide rope across the river. A hit drops the bridge and carries you over to the west bank (2441,9716); a miss costs the arrow.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          },
+          {
+            "item": "Willow shortbow",
+            "id": 849,
+            "alt": [
+              {
+                "item": "Shortbow",
+                "id": 841
+              },
+              {
+                "item": "Oak shortbow",
+                "id": 843
+              },
+              {
+                "item": "Maple shortbow",
+                "id": 853
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/guide-rope",
+        "name": "Guide rope",
+        "x": 2443,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "option": "Fire-at"
+      },
+      "note": "Fire-at shoots from where you stand: be inside the room first. To come back east later, Pull the lever on the west bank from 2435,9716."
+    },
+    {
+      "id": "wield-bow",
+      "text": "Wield your bow.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Willow shortbow",
+              "id": 849,
+              "alt": [
+                {
+                  "item": "Shortbow",
+                  "id": 841
+                },
+                {
+                  "item": "Oak shortbow",
+                  "id": 843
+                },
+                {
+                  "item": "Maple shortbow",
+                  "id": 853
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Willow shortbow"
+      },
+      "expect": {
+        "worn": [
+          {
+            "item": "Willow shortbow",
+            "id": 849,
+            "alt": [
+              {
+                "item": "Shortbow",
+                "id": 841
+              },
+              {
+                "item": "Oak shortbow",
+                "id": 843
+              },
+              {
+                "item": "Maple shortbow",
+                "id": 853
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "wield-arrow",
+      "text": "Wield your bow and the lit iron fire arrow (2533): the arrow goes in the ammunition slot.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Iron fire arrows",
+              "id": 2533
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wield",
+        "item": "Iron fire arrows"
+      },
+      "items": [
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        },
+        {
+          "item": "Iron fire arrows",
+          "id": 2533
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-arrow",
+      "text": "Light the cloth-wrapped arrow: use the Iron fire arrows (2532) on Koftik's fire.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2532
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fire",
+        "name": "Fire",
+        "x": 2451,
+        "y": 9715,
+        "z": 0
+      },
+      "action": {
+        "use": "Iron fire arrows (2532)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2533
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrap-arrow",
+      "text": "Use the damp cloth on an iron arrow to wrap it.",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ],
+        "has": [
+          {
+            "item": "Damp cloth",
+            "id": 1485
+          },
+          {
+            "item": "Iron arrow",
+            "id": 884
+          }
+        ]
+      },
+      "action": {
+        "use": "Damp cloth",
+        "on": "Iron arrow"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iron fire arrows",
+            "id": 2532
+          }
+        ]
+      }
+    },
+    {
+      "id": "get-cloth",
+      "text": "Talk to Koftik by the fire: whenever you have no damp cloth he hands you another (keep a free inventory slot).",
+      "when": {
+        "stage": [
+          30,
+          95
+        ],
+        "area": [
+          2444,
+          9708,
+          2496,
+          9726,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2455,
+        "y": 9716,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Not to worry, probably just litter."
+      ],
+      "items": [
+        {
+          "item": "Iron arrow",
+          "id": 884
+        },
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Damp cloth",
+            "id": 1485
+          },
+          {
+            "item": "Iron arrow",
+            "id": 884
+          }
+        ]
+      }
+    },
+    {
+      "id": "to-grid",
+      "text": "Go to the east side of the grid of stones (2478,9678): over the rope swing and the two rockslides beyond it.",
+      "when": {
+        "stage": [
+          40,
+          95
+        ],
+        "any": [
+          {
+            "area": [
+              2430,
+              9701,
+              2443,
+              9726,
+              0
+            ]
+          },
+          {
+            "area": [
+              2430,
+              9689,
+              2462,
+              9701,
+              0
+            ]
+          },
+          {
+            "area": [
+              2430,
+              9686,
+              2442,
+              9688,
+              0
+            ]
+          },
+          {
+            "area": [
+              2464,
+              9690,
+              2481,
+              9707,
+              0
+            ]
+          },
+          {
+            "area": [
+              2482,
+              9670,
+              2493,
+              9707,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "East side of the grid",
+        "x": 2478,
+        "y": 9678,
+        "z": 0
+      },
+      "note": "A slip on the rope swing lands you back where you swung from.",
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2466,
+          9673,
+          2481,
+          9682,
+          0
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "text": "travel_to the west side of the grid of stones (2466,9673): travel walks your own safe path across its traps. Then, from 2466,9673, Pull the lever at 2466,9672 to open the portcullis to its west side.",
+      "when": {
+        "stage": [
+          40,
+          95
+        ],
+        "area": [
+          2466,
+          9673,
+          2481,
+          9682,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2466,
+        "y": 9672,
+        "z": 0
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "note": "Never walk across in one go: each wrong stone stops you and drops you back. The safe path has at most three sideways steps.",
+      "route": [
+        {
+          "text": "travel_to the west side of the grid of stones (2466,9673): it walks your own safe path across.",
+          "target": {
+            "name": "West side of the grid",
+            "x": 2466,
+            "y": 9673,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2466,
+              9673,
+              2467,
+              9682,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "orb-1483",
+      "text": "Pick up the orb of light at 2388,9676, at the west end of the tunnel past the well.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Orb of light",
+            "id": 1483
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:orbs": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 9
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 10
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 11
+            }
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/orb-of-light",
+        "name": "Orb of light",
+        "x": 2388,
+        "y": 9676,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "West of the portcullis, blades shoot out of the wall at the odd markings (2443,9677, 2440,9677, 2435,9675, 2432,9675, 2430,9675) as you pass; Search a marking first to disarm it for 100 ticks."
+    },
+    {
+      "id": "orb-1484",
+      "text": "Search the flat rock at 2382,9668: it is trapped, and a successful Search disarms it and gives you the orb lying on it. A failed Search swings a log into you; Search again.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Orb of light",
+            "id": 1484
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:orbs": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 7
+            }
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/flat-rock-search",
+        "name": "Flat rock",
+        "x": 2382,
+        "y": 9668,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "West of the portcullis, blades shoot out of the wall at the odd markings (2443,9677, 2440,9677, 2435,9675, 2432,9675, 2430,9675) as you pass; Search a marking first to disarm it for 100 ticks."
+    },
+    {
+      "id": "orb-1482",
+      "text": "Pick up the orb of light in the ogres' cavern at 2389,9687.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Orb of light",
+            "id": 1482
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:orbs": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 9
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 12
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 13
+            }
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/orb-of-light",
+        "name": "Orb of light",
+        "x": 2389,
+        "y": 9687,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "West of the portcullis, blades shoot out of the wall at the odd markings (2443,9677, 2440,9677, 2435,9675, 2432,9675, 2430,9675) as you pass; Search a marking first to disarm it for 100 ticks."
+    },
+    {
+      "id": "orb-1481",
+      "text": "Pick up the orb of light at 2416,9695, north of the well.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Orb of light",
+            "id": 1481
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:orbs": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 10
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 12
+            }
+          },
+          {
+            "attribute": {
+              "up:orbs": 14
+            }
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/orb-of-light",
+        "name": "Orb of light",
+        "x": 2416,
+        "y": 9695,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "West of the portcullis, blades shoot out of the wall at the odd markings (2443,9677, 2440,9677, 2435,9675, 2432,9675, 2430,9675) as you pass; Search a marking first to disarm it for 100 ticks.",
+      "expect": {
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1483
+          }
+        ]
+      }
+    },
+    {
+      "id": "furnace-1483",
+      "text": "Use the Orb of light (1483) on Iban's furnace east of the wall traps; it destroys the orb's light. The well opens once all four are gone.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1483
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace-3294",
+        "name": "Furnace",
+        "x": 2454,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "use": "Orb of light (1483)"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "furnace-1484",
+      "text": "Use the Orb of light (1484) on Iban's furnace east of the wall traps; it destroys the orb's light. The well opens once all four are gone.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1484
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace-3294",
+        "name": "Furnace",
+        "x": 2454,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "use": "Orb of light (1484)"
+      }
+    },
+    {
+      "id": "furnace-1482",
+      "text": "Use the Orb of light (1482) on Iban's furnace east of the wall traps; it destroys the orb's light. The well opens once all four are gone.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1482
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace-3294",
+        "name": "Furnace",
+        "x": 2454,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "use": "Orb of light (1482)"
+      }
+    },
+    {
+      "id": "furnace-1481",
+      "text": "Use the Orb of light (1481) on Iban's furnace east of the wall traps; it destroys the orb's light. The well opens once all four are gone.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1481
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace-3294",
+        "name": "Furnace",
+        "x": 2454,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "use": "Orb of light (1481)"
+      }
+    },
+    {
+      "id": "orbs-banked",
+      "kind": "recovery",
+      "text": "An orb of light you picked up is in your bank: take it out and use it on Iban's furnace (2454,9683).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "loc": "loc/furnace-3294",
+        "name": "Furnace",
+        "x": 2454,
+        "y": 9683,
+        "z": 0
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Orb of light",
+          "id": 1481,
+          "alt": [
+            {
+              "item": "Orb of light",
+              "id": 1482
+            },
+            {
+              "item": "Orb of light",
+              "id": 1483
+            },
+            {
+              "item": "Orb of light",
+              "id": 1484
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Orb of light",
+            "id": 1481,
+            "alt": [
+              {
+                "item": "Orb of light",
+                "id": 1482
+              },
+              {
+                "item": "Orb of light",
+                "id": 1483
+              },
+              {
+                "item": "Orb of light",
+                "id": 1484
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "railing",
+      "text": "Search the unicorn's cage at 2397,9605 to find a loose railing.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 7
+            }
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Unicorn horn",
+            "id": 1487
+          },
+          {
+            "item": "Railing",
+            "id": 14
+          }
+        ],
+        "attribute": {
+          "up:railing": false
+        }
+      },
+      "target": {
+        "loc": "loc/cage",
+        "name": "Cage",
+        "x": 2397,
+        "y": 9605,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Down the Well of Iban (2416,9674), then west along the cells to the narrow ledge, Cross it south (2373,9644 to 2373,9638), then Pass-through the tunnel at 2375,9611 south and Squeeze-through the pipe at 2388,9605 east into the unicorn's cavern.",
+      "expect": {
+        "has": [
+          {
+            "item": "Railing",
+            "id": 14
+          }
+        ]
+      }
+    },
+    {
+      "id": "boulder",
+      "text": "Use the railing on the boulder above the unicorn's cage (2397,9610) to lever it down the slope onto the cage.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 7
+            }
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Unicorn horn",
+            "id": 1487
+          }
+        ],
+        "attribute": {
+          "up:railing": false
+        },
+        "has": [
+          {
+            "item": "Railing",
+            "id": 14
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/boulder-push",
+        "name": "Boulder",
+        "x": 2397,
+        "y": 9610,
+        "z": 0
+      },
+      "action": {
+        "use": "Railing"
+      }
+    },
+    {
+      "id": "horn",
+      "text": "Search the crushed cage at 2397,9605 again: all that is left of the unicorn is its horn.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 7
+            }
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Unicorn horn",
+            "id": 1487
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cage",
+        "name": "Cage",
+        "x": 2397,
+        "y": 9605,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Down the Well of Iban (2416,9674), then west along the cells to the narrow ledge, Cross it south (2373,9644 to 2373,9638), then Pass-through the tunnel at 2375,9611 south and Squeeze-through the pipe at 2388,9605 east into the unicorn's cavern."
+    },
+    {
+      "id": "kill-sir-jerro",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Sir Jerro, one of the three paladins camped east of the great doors; he drops his Paladin's badge (1488).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Paladin's badge",
+            "id": 1488
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 6
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 10
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 12
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 14
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-jerro",
+        "name": "Sir Jerro",
+        "x": 2414,
+        "y": 9722,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "The paladins' level is reached by the tunnel at 2371,9665, from the west end of the corridor between the cells (2372,9659). Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "combat": "The paladins are level 62; talk to one first and he gives you food and potions (once).",
+      "fight": {
+        "npc": "Sir Jerro",
+        "id": 988,
+        "x": 2414,
+        "y": 9722,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Paladin's badge",
+              "id": 1488
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Willow shortbow",
+          "id": 849,
+          "worn": true,
+          "alt": [
+            {
+              "item": "Shortbow",
+              "id": 841
+            },
+            {
+              "item": "Oak shortbow",
+              "id": 843
+            },
+            {
+              "item": "Maple shortbow",
+              "id": 853
+            }
+          ]
+        },
+        {
+          "item": "Iron arrow",
+          "id": 884,
+          "worn": true,
+          "note": "Sir Jerro is out of melee reach"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1488
+          }
+        ]
+      }
+    },
+    {
+      "id": "kill-sir-carl",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Sir Carl, one of the three paladins camped east of the great doors; he drops his Paladin's badge (1489).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Paladin's badge",
+            "id": 1489
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 4
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 5
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 9
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 12
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 13
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-carl",
+        "name": "Sir Carl",
+        "x": 2416,
+        "y": 9721,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "The paladins' level is reached by the tunnel at 2371,9665, from the west end of the corridor between the cells (2372,9659). Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "combat": "The paladins are level 62; talk to one first and he gives you food and potions (once).",
+      "fight": {
+        "npc": "Sir Carl",
+        "id": 989,
+        "x": 2416,
+        "y": 9721,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Paladin's badge",
+              "id": 1489
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "note": "a melee weapon in place of the bow, whose arrows went at the guide rope"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1489
+          }
+        ]
+      }
+    },
+    {
+      "id": "kill-sir-harry",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Sir Harry, one of the three paladins camped east of the great doors; he drops his Paladin's badge (1490).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Paladin's badge",
+            "id": 1490
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "up:well": 0
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 1
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 2
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 3
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 8
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 9
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 10
+            }
+          },
+          {
+            "attribute": {
+              "up:well": 11
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sir-harry",
+        "name": "Sir Harry",
+        "x": 2417,
+        "y": 9723,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "note": "The paladins' level is reached by the tunnel at 2371,9665, from the west end of the corridor between the cells (2372,9659). Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "combat": "The paladins are level 62; talk to one first and he gives you food and potions (once).",
+      "fight": {
+        "npc": "Sir Harry",
+        "id": 990,
+        "x": 2417,
+        "y": 9723,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Paladin's badge",
+              "id": 1490
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1490
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "note": "a melee weapon in place of the bow, whose arrows went at the guide rope"
+        }
+      ]
+    },
+    {
+      "id": "well-badge-1488",
+      "text": "Use the Paladin's badge (1488) on the well before the great doors (2373,9718).",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1488
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 2373,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "use": "Paladin's badge (1488)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Unicorn horn",
+            "id": 1487
+          }
+        ]
+      }
+    },
+    {
+      "id": "well-badge-1489",
+      "text": "Use the Paladin's badge (1489) on the well before the great doors (2373,9718).",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1489
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 2373,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "use": "Paladin's badge (1489)"
+      }
+    },
+    {
+      "id": "well-badge-1490",
+      "text": "Use the Paladin's badge (1490) on the well before the great doors (2373,9718).",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Paladin's badge",
+            "id": 1490
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 2373,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "use": "Paladin's badge (1490)"
+      }
+    },
+    {
+      "id": "well-horn",
+      "text": "Use the unicorn horn on the well before the great doors (2373,9718). With the three badges and the horn in it, the doors unlock.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Unicorn horn",
+            "id": 1487
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 2373,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "use": "Unicorn horn"
+      },
+      "note": "The paladins' level is reached by the tunnel at 2371,9665, from the west end of the corridor between the cells (2372,9659).",
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "stage60-fallback",
+      "kind": "recovery",
+      "text": "The well before the great doors (2373,9718) wants three paladins' badges and the unicorn horn. Search it to read what is missing.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "loc": "loc/well-search",
+        "name": "Well",
+        "x": 2373,
+        "y": 9718,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "niloof",
+      "text": "Talk to Niloof, the dwarf leader, in the dwarves' cavern below Iban's lair: through the great doors (2368,9717), round the walkway to the cave stairs at its south end (2150,4545,1) and down.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "npc": "npc/niloof",
+        "name": "Niloof",
+        "x": 2319,
+        "y": 9805,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Keep four free inventory slots: he hands you food. Kamen and Klank are beside him.",
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "klank",
+      "text": "Talk to Klank the blacksmith beside Niloof: he gives you his gauntlets (they stop the half-soulless biting) and a tinderbox. Keep two free inventory slots.",
+      "when": {
+        "stage": 80,
+        "attribute": {
+          "up:gauntlets": false
+        }
+      },
+      "target": {
+        "npc": "npc/klank",
+        "name": "Klank",
+        "x": 2323,
+        "y": 9806,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What happened to them?"
+      ],
+      "expect": {
+        "attribute": {
+          "up:cat": false
+        }
+      }
+    },
+    {
+      "id": "cat-door",
+      "text": "Use the witch's cat on Kardia's door (2158,4566,1): you knock and hide, and she takes the cat in, leaving her house open.",
+      "when": {
+        "stage": 80,
+        "attribute": {
+          "up:cat": false
+        },
+        "has": [
+          {
+            "item": "Witch's cat",
+            "id": 1491
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door-open-knock",
+        "name": "Door",
+        "x": 2158,
+        "y": 4566,
+        "z": 1
+      },
+      "action": {
+        "use": "Witch's cat"
+      }
+    },
+    {
+      "id": "cat",
+      "text": "Kardia the witch is looking for her cat. Pick-up the witch's cat on the platform north-west of her house (2153,4619,1).",
+      "when": {
+        "stage": 80,
+        "attribute": {
+          "up:cat": false
+        }
+      },
+      "target": {
+        "npc": "npc/witchs-cat",
+        "name": "Witch's cat",
+        "x": 2153,
+        "y": 4619,
+        "z": 1
+      },
+      "action": {
+        "option": "Pick-up"
+      },
+      "note": "Don't Open or Knock on Kardia's door before she has her cat: a bolt of magic hits you. A missed jump over a walkway gap drops you to the cavern floor.",
+      "expect": {
+        "has": [
+          {
+            "item": "Witch's cat",
+            "id": 1491
+          }
+        ]
+      }
+    },
+    {
+      "id": "kardia-chest",
+      "text": "With Kardia busy with her cat, Open her door (2158,4566,1) and go in, then Open her chest (2157,4564,1): the doll of Iban, the history of Iban and two potions. The chest can't be reached from outside the house. Keep four free inventory slots.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2157,
+        "y": 4564,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "With fewer than four free slots the chest says so and gives nothing.",
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "doll-lost",
+      "kind": "recovery",
+      "text": "You have lost the doll of Iban. Talk to Niloof in the dwarves' cavern: he found it, and gives it back with the history of Iban. What is already on the doll stays on it.",
+      "when": {
+        "stage": [
+          90,
+          95
+        ],
+        "lacks": [
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/niloof",
+        "name": "Niloof",
+        "x": 2319,
+        "y": 9805,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "doll-shadow",
+      "text": "Use Iban's shadow on the doll of Iban.",
+      "when": {
+        "stage": 90,
+        "has": [
+          {
+            "item": "Iban's shadow",
+            "id": 1500
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      },
+      "action": {
+        "use": "Iban's shadow",
+        "on": "Doll of Iban"
+      },
+      "expect": {
+        "attribute": {
+          "up:doll-ashes": false
+        }
+      }
+    },
+    {
+      "id": "doll-ashes",
+      "text": "Use Iban's ashes on the doll of Iban.",
+      "when": {
+        "stage": 90,
+        "has": [
+          {
+            "item": "Iban's ashes",
+            "id": 1502
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      },
+      "action": {
+        "use": "Iban's ashes",
+        "on": "Doll of Iban"
+      },
+      "expect": {
+        "attribute": {
+          "up:doll-blood": false
+        }
+      }
+    },
+    {
+      "id": "doll-dove",
+      "text": "Use Iban's dove on the doll of Iban.",
+      "when": {
+        "stage": 90,
+        "has": [
+          {
+            "item": "Iban's dove",
+            "id": 1496
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      },
+      "action": {
+        "use": "Iban's dove",
+        "on": "Doll of Iban"
+      },
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "demon-chest",
+      "text": "Open the demons' chest (2136,4578,1) with the three amulets in your inventory: they unseal it, and inside is Iban's shadow.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-shadow": false
+        },
+        "has": [
+          {
+            "item": "Amulet of Doomion",
+            "id": 1498
+          },
+          {
+            "item": "Amulet of Othanian",
+            "id": 1497
+          },
+          {
+            "item": "Amulet of Holthion",
+            "id": 1499
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2136,
+        "y": 4578,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iban's shadow",
+            "id": 1500
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      }
+    },
+    {
+      "id": "kill-doomion",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Doomion, one of the three demons in the corridor leading to the chest south-west of Kardia's house; he drops the Amulet of Doomion.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-shadow": false
+        },
+        "lacks": [
+          {
+            "item": "Amulet of Doomion",
+            "id": 1498
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/doomion",
+        "name": "Doomion",
+        "x": 2136,
+        "y": 4574,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Doomion, Othainian and Holthion are level 91 and stand one behind another in a one-tile corridor (2136,4568 to 2136,4574).",
+      "note": "Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "fight": {
+        "npc": "Doomion",
+        "id": 999,
+        "x": 2136,
+        "y": 4574,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Amulet of Doomion",
+              "id": 1498
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Amulet of Doomion",
+            "id": 1498
+          },
+          {
+            "item": "Amulet of Othanian",
+            "id": 1497
+          },
+          {
+            "item": "Amulet of Holthion",
+            "id": 1499
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "note": "a melee weapon in place of the bow, whose arrows went at the guide rope"
+        }
+      ]
+    },
+    {
+      "id": "kill-othainian",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Othainian, one of the three demons in the corridor leading to the chest south-west of Kardia's house; he drops the Amulet of Othanian.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-shadow": false
+        },
+        "lacks": [
+          {
+            "item": "Amulet of Othanian",
+            "id": 1497
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/othainian",
+        "name": "Othainian",
+        "x": 2136,
+        "y": 4571,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Doomion, Othainian and Holthion are level 91 and stand one behind another in a one-tile corridor (2136,4568 to 2136,4574).",
+      "note": "Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "fight": {
+        "npc": "Othainian",
+        "id": 998,
+        "x": 2136,
+        "y": 4571,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Amulet of Othanian",
+              "id": 1497
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kill-holthion",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Holthion, one of the three demons in the corridor leading to the chest south-west of Kardia's house; he drops the Amulet of Holthion.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-shadow": false
+        },
+        "lacks": [
+          {
+            "item": "Amulet of Holthion",
+            "id": 1499
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/holthion",
+        "name": "Holthion",
+        "x": 2136,
+        "y": 4568,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Doomion, Othainian and Holthion are level 91 and stand one behind another in a one-tile corridor (2136,4568 to 2136,4574).",
+      "note": "Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "fight": {
+        "npc": "Holthion",
+        "id": 1000,
+        "x": 2136,
+        "y": 4568,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Amulet of Holthion",
+              "id": 1499
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tomb-search",
+      "text": "Search the burnt tomb of Iban (2356,9800) for his ashes.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-ashes": false,
+          "up:tomb-burnt": true
+        }
+      },
+      "target": {
+        "loc": "loc/tomb",
+        "name": "Tomb",
+        "x": 2356,
+        "y": 9800,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Iban's ashes",
+            "id": 1502
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      }
+    },
+    {
+      "id": "tomb-light",
+      "text": "Use a tinderbox on the brew-soaked tomb of Iban (2356,9800): it bursts into flames.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-ashes": false,
+          "up:brew": true
+        }
+      },
+      "target": {
+        "loc": "loc/tomb",
+        "name": "Tomb",
+        "x": 2356,
+        "y": 9800,
+        "z": 0
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "up:tomb-burnt": true
+        }
+      }
+    },
+    {
+      "id": "tomb-brew",
+      "text": "Use the dwarf brew on the tomb of Iban (2356,9800), east of the dwarves.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-ashes": false
+        },
+        "has": [
+          {
+            "item": "Dwarf brew",
+            "id": 1501
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/tomb",
+        "name": "Tomb",
+        "x": 2356,
+        "y": 9800,
+        "z": 0
+      },
+      "action": {
+        "use": "Dwarf brew"
+      },
+      "note": "Don't Search the tomb before it has burnt: Iban's spirit hits you.",
+      "expect": {
+        "attribute": {
+          "up:brew": true
+        }
+      }
+    },
+    {
+      "id": "brew",
+      "text": "Use a bucket on Kamen's barrel of home brew (2327,9799) in the dwarves' cavern.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-ashes": false
+        },
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/barrel-3344",
+        "name": "Barrel",
+        "x": 2327,
+        "y": 9799,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "route": [
+        {
+          "text": "Go into the dwarves' hut through its Large door at 2325,9801 (travel_to opens it; use_item from outside does not).",
+          "target": {
+            "name": "Large door",
+            "x": 2325,
+            "y": 9801,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2326,
+              9796,
+              2332,
+              9803,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dwarf brew",
+            "id": 1501
+          }
+        ]
+      }
+    },
+    {
+      "id": "bucket",
+      "text": "Take the bucket lying in the dwarves' cavern (2320,9802).",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-ashes": false
+        }
+      },
+      "target": {
+        "obj": "item/bucket",
+        "name": "Bucket",
+        "x": 2320,
+        "y": 9802,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "kalrag",
+      "text": "First wield the iron arrows (inventory_option Iron arrow, Wield) with the bow, or wield a melee weapon; then kill Kalrag, the giant spider in the den north of the dwarves (2357,9878), with the doll of Iban in your inventory: his blood soaks into it as he dies.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-blood": false
+        }
+      },
+      "target": {
+        "npc": "npc/kalrag",
+        "name": "Kalrag",
+        "x": 2357,
+        "y": 9878,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Doll of Iban",
+          "id": 1492
+        }
+      ],
+      "combat": "Kalrag is level 89.",
+      "note": "Lit arrows cannot be fired from a bow in combat (\"You can't use this type of ammunition with this bow\"): for this fight wield plain arrows or another weapon, and keep the lit arrows for the guide rope.",
+      "fight": {
+        "npc": "Kalrag",
+        "id": 997,
+        "x": 2357,
+        "y": 9878,
+        "z": 0,
+        "ends": {
+          "attribute": {
+            "up:doll-blood": true
+          }
+        },
+        "requires": {
+          "note": "The doll of Iban must be in your inventory when he dies, or the kill does not count."
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Klank's gauntlets",
+            "id": 1495
+          }
+        ],
+        "attribute": {
+          "up:doll-dove": false
+        }
+      }
+    },
+    {
+      "id": "gauntlets",
+      "text": "Wear Klank's gauntlets before searching the cages: the half-soulless bite.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-dove": false
+        },
+        "has": [
+          {
+            "item": "Klank's gauntlets",
+            "id": 1495
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Klank's gauntlets",
+              "id": 1495
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Klank's gauntlets"
+      }
+    },
+    {
+      "id": "dove",
+      "text": "Search the cage at 2134,4702,1 among the cages of the half-soulless: under the prisoner lie the bones of Iban's dove. The other cages hold nothing.",
+      "when": {
+        "stage": 90,
+        "attribute": {
+          "up:doll-dove": false
+        }
+      },
+      "target": {
+        "loc": "loc/cage",
+        "name": "Cage",
+        "x": 2134,
+        "y": 4702,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The cave stairs at the north end of the dwarves' cavern (2304,9915) come up at the north-west corner of the walkways, near the cages.",
+      "expect": {
+        "has": [
+          {
+            "item": "Iban's dove",
+            "id": 1496
+          },
+          {
+            "item": "Doll of Iban",
+            "id": 1492
+          }
+        ]
+      }
+    },
+    {
+      "id": "temple-well",
+      "text": "Use the doll of Iban on the well in Iban's temple (2136,4647,1). Iban's spells throw you back to the door now and then: walk straight to the well.",
+      "when": {
+        "stage": 95,
+        "any": [
+          {
+            "area": [
+              2134,
+              4642,
+              2141,
+              4653,
+              1
+            ]
+          },
+          {
+            "area": [
+              2133,
+              4643,
+              2142,
+              4652,
+              1
+            ]
+          },
+          {
+            "area": [
+              2135,
+              4641,
+              2139,
+              4654,
+              1
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/well",
+        "name": "Well",
+        "x": 2136,
+        "y": 4647,
+        "z": 1
+      },
+      "action": {
+        "use": "Doll of Iban"
+      },
+      "items": [
+        {
+          "item": "Doll of Iban",
+          "id": 1492
+        }
+      ],
+      "expect": {
+        "stage": 99
+      }
+    },
+    {
+      "id": "temple-door",
+      "text": "Wearing both Zamorak robes, Open the temple doors (2143,4647,1) from the platform east of them (2145,4647).",
+      "when": {
+        "stage": 95,
+        "worn": [
+          {
+            "item": "Zamorak robe",
+            "id": 1033
+          },
+          {
+            "item": "Zamorak robe",
+            "id": 1035
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2143,
+        "y": 4647,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Doll of Iban",
+          "id": 1492
+        }
+      ]
+    },
+    {
+      "id": "wear-robes",
+      "text": "Wear both Zamorak robes: only followers of Zamorak may enter Iban's temple.",
+      "when": {
+        "stage": 95,
+        "has": [
+          {
+            "item": "Zamorak robe",
+            "id": 1033
+          },
+          {
+            "item": "Zamorak robe",
+            "id": 1035
+          }
+        ]
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Zamorak robe (1033)"
+      },
+      "items": [
+        {
+          "item": "Zamorak robe",
+          "id": 1033
+        },
+        {
+          "item": "Zamorak robe",
+          "id": 1035
+        }
+      ]
+    },
+    {
+      "id": "disciples",
+      "text": "Kill a disciple of Iban on the platform outside the temple (2146,4643 to 2146,4652, plane 1): each drops both pieces of the Zamorak robe.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "npc": "npc/disciple-of-iban",
+        "name": "Disciple of Iban",
+        "x": 2146,
+        "y": 4649,
+        "z": 1
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Disciples are level 13 and attack anyone near the temple not wearing the robes.",
+      "fight": {
+        "npc": "Disciple of Iban",
+        "id": 1002,
+        "x": 2146,
+        "y": 4649,
+        "z": 1,
+        "ends": {
+          "has": [
+            {
+              "item": "Zamorak robe",
+              "id": 1033
+            },
+            {
+              "item": "Zamorak robe",
+              "id": 1035
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Zamorak robe",
+            "id": 1033
+          },
+          {
+            "item": "Zamorak robe",
+            "id": 1035
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "note": "a melee weapon in place of the bow, whose arrows went at the guide rope"
+        }
+      ]
+    },
+    {
+      "id": "koftik-out",
+      "text": "Talk to Koftik in the cavern you landed in: Iban is gone and he leads you out to the cave entrance.",
+      "when": {
+        "stage": 99,
+        "area": [
+          2368,
+          9600,
+          2500,
+          9727,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/koftik",
+        "name": "Koftik",
+        "x": 2011,
+        "y": 4710,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "lathas-finish",
+      "text": "Tell King Lathas in East Ardougne castle that Iban is destroyed.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

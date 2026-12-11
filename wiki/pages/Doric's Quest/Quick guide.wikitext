@@ -1,0 +1,333 @@
+{{Academy note|A step guide for this world, written from its quest code (Doric's dialogue) and its mining sites. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/dorics-quest",
+  "name": "Doric's Quest",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, no fixtures: copper, clay and iron mined at the Rimmington mine (the copper and clay took Mining from 1 to 17 on this world's rate), two starter items dropped to make room. travel_to to Doric's own tile stops outside his wall, so the walk travelled to the inside tile exactly, which the guide's route leg now says.",
+  "source": "2009scape's DoricDialogue and DoricDoricsQuestDialogue (stages 0, 10, 100); mining sites from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build 71588f427, in 7.2 minutes with no deaths (run 20261107-063205-copilot-qfyypbil-rs09dev-quest-dorics-quest).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Clay",
+        "id": 434,
+        "count": 6
+      },
+      {
+        "item": "Copper ore",
+        "id": 436,
+        "count": 4
+      },
+      {
+        "item": "Iron ore",
+        "id": 440,
+        "count": 2
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "Doric gives you one if you have none"
+      }
+    ],
+    "skills": {
+      "Mining": 15
+    },
+    "notes": "Iron needs Mining 15 to mine. On this world's experience rate the copper and clay alone take a fresh account past 15, so mine them first. The 12 ores need 12 free inventory slots: a fresh account's starter pack leaves 10, so drop or bank two things you do not need."
+  },
+  "order": [
+    "start",
+    "copper",
+    "clay",
+    "iron",
+    "deliver"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Doric in his house north of Falador and offer to fetch his materials.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/doric",
+        "name": "Doric",
+        "x": 2953,
+        "y": 3450,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I wanted to use your anvils.",
+        "Yes I will get you the materials."
+      ],
+      "route": [
+        {
+          "text": "Go into Doric's house by its west door: travel to the tile inside exactly (2951,3450). The tiles just south of Doric are outside his wall, where he cannot be reached.",
+          "target": {
+            "name": "Inside Doric's house",
+            "x": 2951,
+            "y": 3450,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2950,
+              3450,
+              2954,
+              3451,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Bring Doric the 6 clay, 4 copper ore and 2 iron ore.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Clay",
+            "id": 434,
+            "count": 6
+          },
+          {
+            "item": "Copper ore",
+            "id": 436,
+            "count": 4
+          },
+          {
+            "item": "Iron ore",
+            "id": 440,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/doric",
+        "name": "Doric",
+        "x": 2953,
+        "y": 3450,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Clay",
+          "id": 434,
+          "count": 6
+        },
+        {
+          "item": "Copper ore",
+          "id": 436,
+          "count": 4
+        },
+        {
+          "item": "Iron ore",
+          "id": 440,
+          "count": 2
+        }
+      ],
+      "route": [
+        {
+          "text": "Go into Doric's house by its west door: travel to the tile inside exactly (2951,3450). The tiles just south of Doric are outside his wall, where he cannot be reached.",
+          "target": {
+            "name": "Inside Doric's house",
+            "x": 2951,
+            "y": 3450,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2950,
+              3450,
+              2954,
+              3451,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "copper",
+      "text": "Mine 4 copper ore at the Rimmington mine, north-east of Rimmington.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Copper ore",
+              "id": 436,
+              "count": 4
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 2977,
+        "y": 3247,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "items": [
+        {
+          "item": "Copper ore",
+          "id": 436,
+          "count": 4
+        },
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "alt": [
+            {
+              "item": "Iron pickaxe",
+              "id": 1267
+            },
+            {
+              "item": "Steel pickaxe",
+              "id": 1269
+            },
+            {
+              "item": "Mithril pickaxe",
+              "id": 1273
+            },
+            {
+              "item": "Adamant pickaxe",
+              "id": 1271
+            },
+            {
+              "item": "Rune pickaxe",
+              "id": 1275
+            }
+          ]
+        }
+      ],
+      "note": "Every rock is called Rocks: mine the one on the target tile and those beside it (Prospect tells you what a rock holds)."
+    },
+    {
+      "id": "clay",
+      "text": "Mine 6 clay at the same mine, on its east side.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Clay",
+              "id": 434,
+              "count": 6
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 2986,
+        "y": 3239,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "items": [
+        {
+          "item": "Clay",
+          "id": 434,
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "iron",
+      "text": "Mine 2 iron ore at the same mine, on its west side (needs Mining 15).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Iron ore",
+              "id": 440,
+              "count": 2
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 2971,
+        "y": 3237,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "items": [
+        {
+          "item": "Iron ore",
+          "id": 440,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Clay",
+            "id": 434,
+            "count": 6
+          },
+          {
+            "item": "Copper ore",
+            "id": 436,
+            "count": 4
+          },
+          {
+            "item": "Iron ore",
+            "id": 440,
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

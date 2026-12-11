@@ -1,0 +1,26 @@
+<config>
+  <!-- the client's sprites as they are: a phone build otherwise rewrites PNGs into Apple's own form (CgBI), which only
+       Apple's readers take, and the client reads them itself -->
+  <!-- RuneLite makes its plugins' parts by reflection (a field's type, a Provider<Panel>'s argument): a class only
+       named that way is otherwise left out of the app, and its plugin then does not load -->
+  <forceLinkClasses>
+    <pattern>net.runelite.**</pattern>
+  </forceLinkClasses>
+  <resources>
+    <resource>
+      <directory>../client/sprites</directory>
+      <targetPath>sprites</targetPath>
+      <skipPngCrush>true</skipPngCrush>
+    </resource>
+    <resource>
+      <!-- the app's page in the phone's Settings: the world's address -->
+      <directory>Settings.bundle</directory>
+      <targetPath>Settings.bundle</targetPath>
+    </resource>
+    <resource>
+      <directory>target/title-art</directory>
+      <targetPath>title-art</targetPath>
+      <skipPngCrush>true</skipPngCrush>
+    </resource>
+  </resources>
+</config>

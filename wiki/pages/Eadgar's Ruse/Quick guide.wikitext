@@ -1,0 +1,1001 @@
+{{Academy note|A step guide for this world, written from its quest code (Sanfew, Mad Eadgar, Burntmeat, Parroty Pete and the drunk parrot, Tegid's robe, troll thistle and the troll potion, the fake man, the kitchen drawers and the guarded storeroom) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/eadgars-ruse",
+  "name": "Eadgar's Ruse",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's EadgarsRuse, EadgarsRuseListeners and EadgarsRuseDialogues (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Herblore 31. No fight is required, but the route crosses aggressive mountain and thrower trolls (Protect from Missiles helps) and the storeroom guards hit for up to 6. Trips: Taverley, Trollheim, Ardougne Zoo, the Troll Stronghold.",
+    "quests": [
+      "Druidic Ritual",
+      "Troll Stronghold"
+    ],
+    "skills": {
+      "Herblore": 31
+    },
+    "items": [
+      {
+        "item": "Climbing boots",
+        "id": 3105,
+        "worn": true
+      },
+      {
+        "item": "Vodka",
+        "id": 2015
+      },
+      {
+        "item": "Pineapple chunks",
+        "id": 2116
+      },
+      {
+        "item": "Logs",
+        "id": 1511,
+        "count": 2,
+        "note": "one for Eadgar, one for a fire"
+      },
+      {
+        "item": "Grain",
+        "id": 1947,
+        "count": 10
+      },
+      {
+        "item": "Raw chicken",
+        "id": 2138,
+        "count": 5
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Ranarr potion(unf)",
+        "id": 99
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Sanfew upstairs in the herblore shop in Taverley, ask for more work and agree to find goutweed.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/sanfew",
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you any more work for me, to help reclaim the circle?",
+        "I'll do it."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "eadgar",
+      "text": "Talk to Mad Eadgar in his cave on top of Trollheim and say you need goutweed: he sends you to a troll cook.",
+      "when": {
+        "stage": 10
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to find some goutweed."
+      ],
+      "items": [
+        {
+          "item": "Climbing boots",
+          "id": 3105,
+          "worn": true
+        }
+      ],
+      "note": "Burntmeat can be seen first instead; either order works.",
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "cook",
+      "text": "Talk to Burntmeat in the kitchen of the Troll Stronghold (middle floor, south end): he wants a tasty human.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/burntmeat",
+        "name": "Burntmeat",
+        "x": 2845,
+        "y": 10058,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "plan",
+      "text": "Go back to Eadgar: he has a plan, and it starts with a parrot from the zoo.",
+      "when": {
+        "stage": [
+          20,
+          25
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "pete",
+      "text": "At Ardougne Zoo talk to Parroty Pete by the aviary and ask \"When did you add it?\".",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          },
+          {
+            "item": "Alco-chunks",
+            "id": 3270
+          }
+        ],
+        "not": {
+          "attribute": {
+            "eadgar:pete-vodka": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/parroty-pete",
+        "name": "Parroty Pete",
+        "x": 2611,
+        "y": 3285,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "When did you add it?"
+      ],
+      "note": "Both answers are needed before the chunks will take the vodka; one answer per conversation.",
+      "expect": {
+        "attribute": {
+          "eadgar:pete-vodka": true
+        }
+      }
+    },
+    {
+      "id": "pete-2",
+      "text": "Talk to Parroty Pete again and ask \"What do you feed them?\".",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          },
+          {
+            "item": "Alco-chunks",
+            "id": 3270
+          }
+        ],
+        "attribute": {
+          "eadgar:pete-vodka": true
+        },
+        "not": {
+          "attribute": {
+            "eadgar:pete-chunks": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/parroty-pete",
+        "name": "Parroty Pete",
+        "x": 2611,
+        "y": 3285,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you feed them?"
+      ],
+      "note": "Both answers are needed before the chunks will take the vodka; one answer per conversation.",
+      "expect": {
+        "attribute": {
+          "eadgar:pete-chunks": true
+        }
+      }
+    },
+    {
+      "id": "chunks",
+      "text": "Use the vodka on the pineapple chunks to make alco-chunks.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          },
+          {
+            "item": "Alco-chunks",
+            "id": 3270
+          }
+        ]
+      },
+      "action": {
+        "use": "Vodka",
+        "on": "Pineapple chunks"
+      },
+      "items": [
+        {
+          "item": "Vodka",
+          "id": 2015
+        },
+        {
+          "item": "Pineapple chunks",
+          "id": 2116
+        }
+      ]
+    },
+    {
+      "id": "hatch",
+      "text": "Use the alco-chunks on the Aviary Hatch on the south wall of the parrot aviary: you catch a drunk parrot.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          }
+        ]
+      },
+      "target": {
+        "name": "Aviary Hatch",
+        "x": 2611,
+        "y": 3287,
+        "z": 0
+      },
+      "action": {
+        "use": "Alco-chunks"
+      },
+      "items": [
+        {
+          "item": "Alco-chunks",
+          "id": 3270
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          }
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "text": "Show Eadgar the parrot: he explains the fake man.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Drunk parrot",
+            "id": 3266
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Drunk parrot",
+          "id": 3266
+        }
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "hide",
+      "text": "Use the drunk parrot on the rack in the troll prison (bottom floor of the Stronghold, north-west).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "loc": "loc/rack",
+        "name": "Rack",
+        "x": 2828,
+        "y": 10096,
+        "z": 0
+      },
+      "action": {
+        "use": "Drunk parrot"
+      },
+      "items": [
+        {
+          "item": "Drunk parrot",
+          "id": 3266
+        }
+      ],
+      "note": "A lost parrot flies back to Eadgar: talk to him for it.",
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "hidden",
+      "text": "Tell Eadgar the parrot is hidden; he takes whatever scarecrow parts you carry.",
+      "when": {
+        "stage": 60
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "robe",
+      "text": "Talk to Tegid, washing robes by the lake in the south of Taverley, and say Sanfew won't be happy: he hands over a dirty robe.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Dirty robe",
+            "id": 3267
+          }
+        ],
+        "not": {
+          "attribute": {
+            "eadgar:clothes": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/tegid",
+        "name": "Tegid",
+        "x": 2910,
+        "y": 3417,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sanfew won't be happy..."
+      ]
+    },
+    {
+      "id": "parts",
+      "text": "Bring Eadgar logs, 10 grain, 5 raw chickens and the dirty robe. He keeps count across visits; the quest journal lists what is left.",
+      "when": {
+        "stage": 70
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511
+        },
+        {
+          "item": "Grain",
+          "id": 1947,
+          "count": 10
+        },
+        {
+          "item": "Raw chicken",
+          "id": 2138,
+          "count": 5
+        },
+        {
+          "item": "Dirty robe",
+          "id": 3267
+        }
+      ],
+      "note": "He takes one normal log only; bring a second for your fire.",
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "potion",
+      "text": "Give Eadgar the troll potion.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Troll potion",
+            "id": 3265
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Troll potion",
+          "id": 3265
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ground thistle",
+            "id": 3264
+          }
+        ]
+      }
+    },
+    {
+      "id": "mix",
+      "text": "Use the ground thistle on the ranarr potion (unf): the troll potion. Herblore 31.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Ground thistle",
+            "id": 3264
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground thistle",
+        "on": "Ranarr potion(unf)"
+      },
+      "items": [
+        {
+          "item": "Ground thistle",
+          "id": 3264
+        },
+        {
+          "item": "Ranarr potion(unf)",
+          "id": 99
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dried thistle",
+            "id": 3263
+          }
+        ]
+      }
+    },
+    {
+      "id": "grind",
+      "text": "Use the pestle and mortar on the dried thistle.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Dried thistle",
+            "id": 3263
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Dried thistle"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Dried thistle",
+          "id": 3263
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Troll thistle",
+            "id": 3262
+          }
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "text": "Light a fire (or use a troll camp fire) and use the troll thistle on it.",
+      "when": {
+        "stage": 80,
+        "has": [
+          {
+            "item": "Troll thistle",
+            "id": 3262
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Logs"
+      },
+      "items": [
+        {
+          "item": "Logs",
+          "id": 1511
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        },
+        {
+          "item": "Troll thistle",
+          "id": 3262
+        }
+      ],
+      "note": "Dropping a thistle destroys it.",
+      "clicks": [
+        {
+          "object": "Fire",
+          "use": "Troll thistle"
+        }
+      ]
+    },
+    {
+      "id": "thistle",
+      "text": "Pick a troll thistle outside Eadgar's cave on top of Trollheim.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "npc": "npc/thistle",
+        "name": "Thistle",
+        "x": 2891,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "note": "Once picked it grows back at another of five spots: 2883,3670; 2887,3675; 2891,3676; 2892,3686; 2902,3674.",
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "fetch",
+      "text": "Search the rack in the troll prison for the parrot.",
+      "when": {
+        "stage": 85
+      },
+      "target": {
+        "loc": "loc/rack",
+        "name": "Rack",
+        "x": 2828,
+        "y": 10096,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 86
+      }
+    },
+    {
+      "id": "fake-man",
+      "text": "Take the parrot to Eadgar: he gives you the fake man.",
+      "when": {
+        "stage": 86
+      },
+      "route": [
+        {
+          "text": "Climb to the top of Trollheim and Enter the cave entrance by the sign: Mad Eadgar's home.",
+          "target": {
+            "name": "Cave Entrance",
+            "x": 2892,
+            "y": 3672,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2884,
+              10072,
+              2901,
+              10091
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/eadgar",
+        "name": "Eadgar",
+        "x": 2891,
+        "y": 10086,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 87
+      }
+    },
+    {
+      "id": "burntmeat",
+      "text": "Give the fake man to Burntmeat (talk to him), then ask where to get goutweed.",
+      "when": {
+        "stage": 87
+      },
+      "target": {
+        "npc": "npc/burntmeat",
+        "name": "Burntmeat",
+        "x": 2845,
+        "y": 10058,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So, where can I get some goutweed?"
+      ],
+      "items": [
+        {
+          "item": "Fake man",
+          "id": 3268
+        }
+      ],
+      "note": "If the fake man is lost, Eadgar has another.",
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "drawers",
+      "text": "Open the kitchen drawers south-east of Burntmeat, then Search them: the storeroom key is under a fake bottom.",
+      "when": {
+        "stage": 90,
+        "lacks": [
+          {
+            "item": "Storeroom key",
+            "id": 3269
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/kitchen-drawers",
+        "name": "Kitchen Drawers",
+        "x": 2852,
+        "y": 10049,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Open first; the open drawers have the Search option. Needs one free inventory slot."
+    },
+    {
+      "id": "door",
+      "text": "Open the storeroom door on the bottom floor of the Stronghold with the key.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "loc": "loc/storeroom-door",
+        "name": "Storeroom Door",
+        "x": 2869,
+        "y": 10085,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Storeroom key",
+          "id": 3269
+        }
+      ],
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "goutweed",
+      "text": "Sneak through the storeroom to the goutweed crate in its south-west corner and Search it. The guard asleep beside it wakes and knocks you out to the door, goutweed in hand.",
+      "when": {
+        "stage": 95,
+        "lacks": [
+          {
+            "item": "Goutweed",
+            "id": 3261
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/goutweed-crate",
+        "name": "Goutweed Crate",
+        "x": 2856,
+        "y": 10074,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "Eight guards patrol fixed loops. One knocks you out (0 to 6 damage, back to the door) if you are on its tile or within two tiles in front of it; pass behind them. Each search gives one goutweed."
+    },
+    {
+      "id": "finish",
+      "text": "Take the goutweed to Sanfew.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "npc": "npc/sanfew",
+        "name": "Sanfew",
+        "x": 2899,
+        "y": 3430,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Goutweed",
+          "id": 3261
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "eadgar",
+    "cook",
+    "plan",
+    "pete",
+    "pete-2",
+    "chunks",
+    "hatch",
+    "show",
+    "hide",
+    "hidden",
+    "robe",
+    "parts",
+    "potion",
+    "mix",
+    "grind",
+    "dry",
+    "thistle",
+    "fetch",
+    "fake-man",
+    "burntmeat",
+    "drawers",
+    "door",
+    "goutweed",
+    "finish"
+  ],
+  "differences": "Stage numbers are the quest's own config values, except that the unlocked storeroom is stage 95 and complete is 100. Eadgar's cave is on plane 0. The guards' thrown club and the fade to black are not shown: a spotted player is hit and moved to the storeroom door two ticks later. Gin, brandy or whisky work on the chunks as vodka does. After the quest Sanfew swaps each goutweed for a random grimy herb."
+}
+</questhelper>
+
+
+[[Category:Quick guides]]

@@ -1,0 +1,1318 @@
+{{Academy note|A step guide for this world, written from its quest code (Hamal and the Mountain Camp, Asleif's voice in the shining pool, Svidi and Brundt, Jokul and the White Pearl, the Kendal, the burial on the island) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/mountain-daughter",
+  "name": "Mountain Daughter",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MountainDaughter, MountainDaughterListeners and MountainDaughterDialogues (dialogue from the OSRS and RuneScape wiki transcripts), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "A level 70 monster to kill (melee; Protect from Melee stops all his damage). Three places: the Mountain Camp east of Rellekka, Rellekka's longhall, and the top of White Wolf Mountain (gnome glider). About eight free inventory spaces.",
+    "skills": {
+      "Agility": 20
+    },
+    "items": [
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "consumed": false
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "note": "any axe"
+      },
+      {
+        "item": "Leather gloves",
+        "id": 1059,
+        "note": "most gloves"
+      },
+      {
+        "item": "Staff",
+        "id": 1379,
+        "note": "any staff, or the pole from the goat pen"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "enter-camp",
+      "text": "Go up the path north of the Golden Apple Tree, then up the slope north-east above the Mountain Camp's guard, and use a rope on the boulder there: you climb down into the camp (10 Agility) and keep the rope. The guard will not let you over the rockslide yet.",
+      "when": {
+        "stage": 0,
+        "any": [
+          {
+            "not": {
+              "area": [
+                2751,
+                3653,
+                2821,
+                3712,
+                0
+              ]
+            }
+          },
+          {
+            "area": [
+              2761,
+              3665,
+              2766,
+              3668,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/boulder-mountain-camp",
+        "name": "Boulder",
+        "x": 2765,
+        "y": 3666,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "text": "Talk to Hamal the Chieftain in the big tent in the east of the camp. Ask why everyone is so hostile, what they are doing up here, and offer to search for his daughter.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why is everyone so hostile?",
+        "So what are you doing up here?",
+        "I will search for her!"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "mud",
+      "text": "Dig some mud from the roots at the edge of the bubbling mud pond south of Hamal's tent (swamp paste works too).",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "261": 0
+        },
+        "lacks": [
+          {
+            "item": "Mud",
+            "id": 4490
+          },
+          {
+            "item": "Swamp paste",
+            "id": 1941
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/roots-mountain-camp",
+        "name": "Roots",
+        "x": 2805,
+        "y": 3661,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig-below"
+      }
+    },
+    {
+      "id": "pole",
+      "text": "Take the pole lying in the goat pen north of Hamal's tent, by Jokul (a staff vaults as well, but the steps here use the pole).",
+      "when": {
+        "any": [
+          {
+            "stage": 10
+          },
+          {
+            "stage": 20,
+            "varbit": {
+              "266": 1,
+              "263": 20
+            }
+          },
+          {
+            "stage": 60
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Pole",
+              "id": 4494
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/pole",
+        "name": "Pole",
+        "x": 2813,
+        "y": 3685,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "Any staff works instead: elemental, battle- and mystic staves, the lunar staff, the dramen staff."
+    },
+    {
+      "id": "rocks",
+      "text": "Pick up five muddy rocks in the goat pen and around the mud pond; they come back quickly.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "273": [
+            0,
+            1
+          ]
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Muddy rock",
+              "id": 4492,
+              "count": 5
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/muddy-rock",
+        "name": "Muddy rock",
+        "x": 2812,
+        "y": 3680,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "varbit": {
+          "271": 0
+        }
+      }
+    },
+    {
+      "id": "ragnar",
+      "text": "Talk to Ragnar by the tall tree: he gives you the necklace he meant for Asleif.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "271": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ragnar",
+        "name": "Ragnar",
+        "x": 2765,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Thank you. I will make sure she's given a proper burial now."
+      ]
+    },
+    {
+      "id": "mud-tree",
+      "text": "Follow the path west along the pool to the tall tree by Ragnar and use the mud on it, so the bark isn't slippery.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "261": 0
+        }
+      },
+      "target": {
+        "loc": "loc/tall-tree",
+        "name": "Tall tree",
+        "x": 2772,
+        "y": 3679,
+        "z": 0
+      },
+      "action": {
+        "use": "Mud"
+      },
+      "items": [
+        {
+          "item": "Mud",
+          "id": 4490
+        }
+      ]
+    },
+    {
+      "id": "climb",
+      "text": "Climb the tall tree: you crawl along its branch and drop onto the little island. Bring a staff or the pole, and a plank.",
+      "when": {
+        "any": [
+          {
+            "stage": 10
+          },
+          {
+            "stage": 20,
+            "varbit": {
+              "266": 1,
+              "263": 20
+            }
+          },
+          {
+            "stage": 60,
+            "varbit": {
+              "271": 1,
+              "273": 0
+            }
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2770,
+                3681,
+                2775,
+                3688,
+                0
+              ]
+            },
+            {
+              "area": [
+                2770,
+                3689,
+                2775,
+                3694,
+                0
+              ]
+            },
+            {
+              "area": [
+                2776,
+                3688,
+                2787,
+                3698,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/tall-tree",
+        "name": "Tall tree",
+        "x": 2772,
+        "y": 3679,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        }
+      ],
+      "expect": {
+        "area": [
+          2770,
+          3681,
+          2775,
+          3688,
+          0
+        ]
+      }
+    },
+    {
+      "id": "vault",
+      "text": "Use your staff or the pole on the clump of rocks to vault onto the next island.",
+      "when": {
+        "any": [
+          {
+            "stage": 10
+          },
+          {
+            "stage": 20,
+            "varbit": {
+              "266": 1,
+              "263": 20
+            }
+          },
+          {
+            "stage": 60,
+            "varbit": {
+              "271": 1,
+              "273": 0
+            }
+          }
+        ],
+        "area": [
+          2770,
+          3681,
+          2775,
+          3688,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/clump-of-rocks",
+        "name": "Clump of rocks",
+        "x": 2773,
+        "y": 3688,
+        "z": 0
+      },
+      "action": {
+        "use": "Pole"
+      },
+      "expect": {
+        "area": [
+          2770,
+          3689,
+          2775,
+          3694,
+          0
+        ]
+      }
+    },
+    {
+      "id": "plank",
+      "text": "Use a plank on the flat stone to walk across to the island at the centre of the pool. The plank is not used up.",
+      "when": {
+        "any": [
+          {
+            "stage": 10
+          },
+          {
+            "stage": 20,
+            "varbit": {
+              "266": 1,
+              "263": 20
+            }
+          },
+          {
+            "stage": 60,
+            "varbit": {
+              "271": 1,
+              "273": 0
+            }
+          }
+        ],
+        "area": [
+          2770,
+          3689,
+          2775,
+          3694,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/flat-stone",
+        "name": "Flat stone",
+        "x": 2775,
+        "y": 3691,
+        "z": 0
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "text": "Listen to the shining pool here on the centre island: it is the voice of Asleif, Hamal's dead daughter. Agree to make peace with Rellekka and to find the camp food.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/shining-pool",
+        "name": "Shining pool",
+        "x": 2781,
+        "y": 3689,
+        "z": 0
+      },
+      "action": {
+        "option": "Listen-to"
+      },
+      "dialogue": [
+        "Hello! Who are you?",
+        "So what exactly do you want from me?",
+        "That sounds like something I can do.",
+        "I'll get right on it."
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "back-to-shore",
+      "text": "Use the plank on the far flat stone and say yes to get back to shore by the tall tree.",
+      "when": {
+        "stage": 20,
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/flat-stone",
+        "name": "Flat stone",
+        "x": 2777,
+        "y": 3691,
+        "z": 0
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "varbit": {
+          "262": 0
+        }
+      }
+    },
+    {
+      "id": "hamal-rellekka",
+      "text": "Talk to Hamal and ask about the people of Rellekka: he sent Svidi to Rellekka and has not heard back.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 0
+        }
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About the people of Rellekka...",
+        "Why do you hate them so much?"
+      ],
+      "expect": {
+        "varbit": {
+          "263": 0
+        }
+      }
+    },
+    {
+      "id": "hamal-food",
+      "text": "Ask Hamal about the camp's food supplies too.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "263": 0
+        }
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About your food supplies..."
+      ],
+      "expect": {
+        "varbit": {
+          "262": 10
+        }
+      }
+    },
+    {
+      "id": "svidi",
+      "text": "Climb back over the rockslide and find Svidi, who wanders the forest between the camp and Rellekka (north-west of the rockslide, by Rellekka's east fence). Persuade him.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 10
+        }
+      },
+      "target": {
+        "npc": "npc/svidi",
+        "name": "Svidi",
+        "x": 2714,
+        "y": 3672,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can't I persuade you to go in there somehow?"
+      ],
+      "note": "He walks about; the other option sends him off and you have to find him again.",
+      "expect": {
+        "varbit": {
+          "262": 20
+        }
+      }
+    },
+    {
+      "id": "brundt",
+      "text": "Talk to Brundt the Chieftain in Rellekka's longhall and ask about the mountain camp: he wants the ancient rock back first.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 20
+        }
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the mountain camp.",
+        "Did it look pretty?"
+      ],
+      "expect": {
+        "varbit": {
+          "262": 30
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "text": "Back in the camp, go through the door of the tent south-west of Hamal's and use a pickaxe on the Ancient Rock inside to split off half a rock.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 30
+        },
+        "lacks": [
+          {
+            "item": "Half a rock",
+            "id": 4487
+          }
+        ]
+      },
+      "target": {
+        "name": "Ancient Rock",
+        "x": 2799,
+        "y": 3660,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bronze pickaxe"
+      },
+      "items": [
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "note": "any pickaxe"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Half a rock",
+            "id": 4487
+          }
+        ],
+        "varbit": {
+          "262": [
+            30,
+            40
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Go through the tent door (2799,3665) into the tent of the Ancient Rock.",
+          "target": {
+            "name": "Tent door",
+            "x": 2799,
+            "y": 3665,
+            "z": 0,
+            "loc": "loc/tent-door-go-through"
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              2798,
+              3659,
+              2801,
+              3664,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "brundt-rock",
+      "text": "Take the half a rock to Brundt in Rellekka's longhall: he shares the rock and gives a safety guarantee.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": [
+            30,
+            40
+          ]
+        },
+        "has": [
+          {
+            "item": "Half a rock",
+            "id": 4487
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the mountain camp."
+      ],
+      "expect": {
+        "varbit": {
+          "262": 50
+        }
+      },
+      "route": [
+        {
+          "text": "Step back from the doorway into the tent.",
+          "target": {
+            "x": 2799,
+            "y": 3663,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2798,
+                  3659,
+                  2801,
+                  3664,
+                  0
+                ]
+              },
+              {
+                "not": {
+                  "area": [
+                    2798,
+                    3659,
+                    2801,
+                    3665,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Leave the tent by its door.",
+          "target": {
+            "name": "Tent door",
+            "x": 2799,
+            "y": 3665,
+            "z": 0,
+            "loc": "loc/tent-door-go-through"
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2798,
+                3659,
+                2801,
+                3664,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "svidi-guarantee",
+      "text": "Give the safety guarantee to Svidi in the forest east of Rellekka.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 50
+        }
+      },
+      "target": {
+        "npc": "npc/svidi",
+        "name": "Svidi",
+        "x": 2714,
+        "y": 3672,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Brundt gives another if it is lost.",
+      "expect": {
+        "varbit": {
+          "262": 60,
+          "266": 0
+        }
+      }
+    },
+    {
+      "id": "hamal-peace",
+      "text": "Tell Hamal about the peace with Rellekka.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "262": 60,
+          "266": 0
+        }
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About the people of Rellekka..."
+      ],
+      "expect": {
+        "varbit": {
+          "263": 10
+        }
+      }
+    },
+    {
+      "id": "jokul",
+      "text": "Talk to Jokul the goat herd north of Hamal's tent: he has heard of the White Pearl fruit.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "263": 10
+        }
+      },
+      "target": {
+        "npc": "npc/jokul",
+        "name": "Jokul",
+        "x": 2811,
+        "y": 3681,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "263": 15
+        }
+      }
+    },
+    {
+      "id": "pick",
+      "text": "Go to the top of White Wolf Mountain (the gnome glider lands there) and, wearing gloves, pick a White Pearl from the thorny bushes just south of the glider. Without gloves the thorns hurt.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "263": 15
+        },
+        "lacks": [
+          {
+            "item": "White pearl",
+            "id": 4485
+          },
+          {
+            "item": "White pearl seed",
+            "id": 4486
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/thorny-bushes",
+        "name": "Thorny bushes",
+        "x": 2849,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-from"
+      },
+      "items": [
+        {
+          "item": "Leather gloves",
+          "id": 1059,
+          "worn": true,
+          "note": "any gloves but slayer, ranger, moonclan, lunar, mystic gloves or vambraces"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "White pearl",
+            "id": 4485
+          }
+        ]
+      }
+    },
+    {
+      "id": "eat",
+      "text": "Eat the White Pearl: you keep its seed.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "White pearl",
+            "id": 4485
+          }
+        ]
+      },
+      "action": {
+        "option": "Eat",
+        "item": "White pearl"
+      },
+      "items": [
+        {
+          "item": "White pearl",
+          "id": 4485
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "White pearl seed",
+            "id": 4486
+          }
+        ],
+        "varbit": {
+          "263": 15
+        }
+      }
+    },
+    {
+      "id": "hamal-seed",
+      "text": "Give the White Pearl seed to Hamal: ask about the food supplies.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "263": 15
+        },
+        "has": [
+          {
+            "item": "White pearl seed",
+            "id": 4486
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About your food supplies..."
+      ],
+      "expect": {
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      }
+    },
+    {
+      "id": "listen-again",
+      "text": "Both done: return to the centre island and listen to the shining pool again. Asleif asks you to convince her father; something dragged her off by the lake.",
+      "when": {
+        "stage": 20,
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/shining-pool",
+        "name": "Shining pool",
+        "x": 2781,
+        "y": 3689,
+        "z": 0
+      },
+      "action": {
+        "option": "Listen-to"
+      },
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "swim",
+      "text": "Jump across the far flat stone without a plank: you fall in and come out on the pool's north shore, on the path to the Kendal's cave.",
+      "when": {
+        "stage": [
+          30,
+          40
+        ],
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      },
+      "target": {
+        "loc": "loc/flat-stone",
+        "name": "Flat stone",
+        "x": 2777,
+        "y": 3691,
+        "z": 0
+      },
+      "action": {
+        "option": "Jump-across"
+      }
+    },
+    {
+      "id": "cave",
+      "text": "Follow the path east along the north of the pool to the copse of dead trees. Chop the dead tree at 2802,3703 and then the one at 2807,3703 (an axe; no logs) and enter the cave. Bring combat gear: the Kendal is level 70, all melee (Protect from Melee stops him).",
+      "when": {
+        "stage": [
+          30,
+          40
+        ],
+        "not": {
+          "area": [
+            2746,
+            10047,
+            2828,
+            10118,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/cave-entrance-2804",
+        "name": "Cave entrance",
+        "x": 2809,
+        "y": 3703,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "items": [
+        {
+          "item": "Bronze axe",
+          "id": 1351,
+          "note": "any axe"
+        }
+      ]
+    },
+    {
+      "id": "kendal",
+      "text": "Talk to the Kendal at the pillar in the big cavern and call his bluff: he is a man in a bearsuit, and he killed Asleif. Ask to see the corpse, request her remains, and he fights.",
+      "when": {
+        "stage": 30,
+        "area": [
+          2746,
+          10047,
+          2828,
+          10118,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/the-kendal",
+        "name": "The Kendal",
+        "x": 2786,
+        "y": 10081,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It's just me, no one special.",
+        "You mean a sacrifice?",
+        "You look like a man in a bearsuit!",
+        "Can I see that corpse?",
+        "I humbly request to be given the remains.",
+        "I will kill you myself!"
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "kill",
+      "text": "Kill the Kendal (level 70, 50 hitpoints). Attack him, or talk to him again and choose to fight. He leaves his bearhead.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/the-kendal",
+        "name": "The Kendal",
+        "x": 2786,
+        "y": 10081,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "corpse",
+      "text": "Take the Corpse of woman from the south-east corner of the pillar, then leave the cave and go back to Hamal.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Corpse of woman",
+            "id": 4488
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/corpse-of-woman",
+        "name": "Corpse of woman",
+        "x": 2784,
+        "y": 10078,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Corpse of woman",
+            "id": 4488
+          }
+        ]
+      }
+    },
+    {
+      "id": "hamal-corpse",
+      "text": "Show Hamal his daughter's corpse and agree to bury her on the island.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Corpse of woman",
+            "id": 4488
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/hamal-the-chieftain",
+        "name": "Hamal the Chieftain",
+        "x": 2811,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But he's not a god!",
+        "I will."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "bury",
+      "text": "On the centre island, bury the corpse: you walk to the burial place and lay her down with the necklace.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "273": 0
+        },
+        "area": [
+          2776,
+          3688,
+          2787,
+          3698,
+          0
+        ]
+      },
+      "action": {
+        "option": "Bury",
+        "item": "Corpse of woman"
+      },
+      "items": [
+        {
+          "item": "Corpse of woman",
+          "id": 4488
+        },
+        {
+          "item": "Asleif's necklace",
+          "id": 4489
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "273": [
+            1,
+            255
+          ]
+        }
+      }
+    },
+    {
+      "id": "cairn",
+      "text": "Use the five muddy rocks on the burial mound to build the cairn. Quest complete.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "273": 1
+        }
+      },
+      "target": {
+        "name": "Burial mound",
+        "x": 2783,
+        "y": 3694,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Muddy rock"
+      },
+      "items": [
+        {
+          "item": "Muddy rock",
+          "id": 4492,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "enter-camp",
+    "start",
+    "mud",
+    "pole",
+    "rocks",
+    "ragnar",
+    "mud-tree",
+    "climb",
+    "vault",
+    "plank",
+    "listen",
+    "back-to-shore",
+    "hamal-rellekka",
+    "hamal-food",
+    "svidi",
+    "brundt",
+    "mine",
+    "brundt-rock",
+    "svidi-guarantee",
+    "hamal-peace",
+    "jokul",
+    "pick",
+    "eat",
+    "hamal-seed",
+    "listen-again",
+    "swim",
+    "cave",
+    "kendal",
+    "kill",
+    "corpse",
+    "hamal-corpse",
+    "bury",
+    "cairn"
+  ],
+  "differences": "The Kendal fights only the player who called his bluff; leaving the cave or dying sends him back to talking. Hamal gives back a lost bearhead, Brundt a lost guarantee and Ragnar a lost necklace. The two errands can be done in either order."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,877 @@
+{{Academy note|A step guide for this world, written from its quest code (the fallen man's cave off the Lunar Isle mine, his health, spirit and armament, 'Bird's-Eye' Jack and Cyrisus's bank, the Oneiromancer and the Potion of Shared Dreaming, and the dream's four fears) and its map. Agents read the same steps through quest_helper.}}
+<questhelper>
+{
+  "quest": "quest/dream-mentor",
+  "name": "Dream Mentor",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's DreamMentor, DreamCave, DreamArmament, DreamOneiromancer and DreamFight, dialogue from the OSRS wiki transcript, with the step order of the OSRS quest helper and places from the map",
+  "requirements": {
+    "notes": "Combat level 85. Four fears to beat one after another without prayer (the Inadequacy, level 343, is the hard one); dying in the dream costs nothing here: you wake by the brazier with everything. About 20 pieces of food in three or more kinds for Cyrisus, and good food for yourself.",
+    "quests": [
+      "Lunar Diplomacy",
+      "Eadgar's Ruse"
+    ],
+    "items": [
+      {
+        "item": "Seal of passage",
+        "id": 9083,
+        "consumed": false
+      },
+      {
+        "item": "Monkfish",
+        "id": 7946,
+        "count": 8,
+        "note": "with the swordfish and shark: three kinds fed in turn, since he refuses a kind he ate in the last two"
+      },
+      {
+        "item": "Swordfish",
+        "id": 373,
+        "count": 7
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 7
+      },
+      {
+        "item": "Goutweed",
+        "id": 3261
+      },
+      {
+        "item": "Astral rune",
+        "id": 9075
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233,
+        "consumed": false
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590,
+        "consumed": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Climb down into the Lunar Isle mine in the north-east of the island, crawl through the passage in its north wall and talk to the fallen man. Say yes to helping him.",
+      "when": {
+        "stage": 0
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder into the mine.",
+          "target": {
+            "name": "Ladder",
+            "x": 2142,
+            "y": 3944,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          }
+        },
+        {
+          "text": "Crawl through the passage in the north wall.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2335,
+            "y": 10346,
+            "z": 2
+          },
+          "action": {
+            "option": "Crawl-through"
+          }
+        }
+      ],
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": 2
+      },
+      "items": [
+        {
+          "item": "Monkfish",
+          "id": 7946,
+          "count": 7
+        },
+        {
+          "item": "Swordfish",
+          "id": 373,
+          "count": 7
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 7
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "text": "Close his stats screen (the Guidance System); Inspect on him opens it again. The bars show how far each stat must rise.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "feed-1",
+      "text": "Use food on him until his health reaches 20%: four pieces, never a kind he ate in the last two.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "use": "Monkfish"
+      },
+      "expect": {
+        "stage": 6
+      },
+      "clicks": [
+        {
+          "npc": "Cyrisus",
+          "use": "Swordfish"
+        },
+        {
+          "npc": "Cyrisus",
+          "use": "Shark"
+        }
+      ],
+      "items": [
+        {
+          "item": "Monkfish",
+          "id": 7946,
+          "count": 2
+        },
+        {
+          "item": "Swordfish",
+          "id": 373,
+          "count": 2
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 2
+        }
+      ],
+      "note": "One monkfish, one swordfish, one shark each round: three kinds in turn are never refused."
+    },
+    {
+      "id": "talk-1",
+      "text": "Talk to him and pick the cheering reply: {attr:dream:spirit-answer}. Keep talking until his spirit reaches 8%.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 8
+      },
+      "dialogue": [
+        "Just don't worry.",
+        "Of course.",
+        "You're looking better now.",
+        "Well, you look and sound more lively.",
+        "Are you looking forward to getting out?",
+        "That's the spirit!",
+        "You seem like a nice guy.",
+        "Just being honest.",
+        "When we get out of here I'll buy you a drink!",
+        "Whatever and wherever you want - my treat.",
+        "I'm very impressed you managed to get into this cave.",
+        "I would have given up personally.",
+        "You'll survive this easily.",
+        "Think of all the places you can visit when you get out!",
+        "What are you going to do when you get out of here?",
+        "That's up to you. You could travel with me!",
+        "It's a good thing you have me to look after you.",
+        "Not that I'm bragging or anything.",
+        "Not long now and you'll be back on your feet!",
+        "On whether you mind me helping you further.",
+        "You're sounding much better.",
+        "If you need anything, just let me know.",
+        "It's quite cosy in here.",
+        "The perfect environment for getting back on your feet!",
+        "You're very safe in this little cave.",
+        "The suqah will never fit through that tunnel.",
+        "Tell me a bit about yourself.",
+        "Fishing!"
+      ]
+    },
+    {
+      "id": "feed-2",
+      "text": "Feed him to 40% health (four more pieces, kinds in turn).",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "use": "Monkfish"
+      },
+      "expect": {
+        "stage": 10
+      },
+      "clicks": [
+        {
+          "npc": "Cyrisus",
+          "use": "Swordfish"
+        },
+        {
+          "npc": "Cyrisus",
+          "use": "Shark"
+        }
+      ],
+      "items": [
+        {
+          "item": "Monkfish",
+          "id": 7946,
+          "count": 2
+        },
+        {
+          "item": "Swordfish",
+          "id": 373,
+          "count": 2
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 2
+        }
+      ],
+      "note": "One monkfish, one swordfish, one shark each round: three kinds in turn are never refused."
+    },
+    {
+      "id": "talk-2",
+      "text": "Talk to him until his spirit reaches 32%; the cheering reply this time: {attr:dream:spirit-answer}. He sits up and tells you his name.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 12
+      },
+      "dialogue": [
+        "Just don't worry.",
+        "Of course.",
+        "You're looking better now.",
+        "Well, you look and sound more lively.",
+        "Are you looking forward to getting out?",
+        "That's the spirit!",
+        "You seem like a nice guy.",
+        "Just being honest.",
+        "When we get out of here I'll buy you a drink!",
+        "Whatever and wherever you want - my treat.",
+        "I'm very impressed you managed to get into this cave.",
+        "I would have given up personally.",
+        "You'll survive this easily.",
+        "Think of all the places you can visit when you get out!",
+        "What are you going to do when you get out of here?",
+        "That's up to you. You could travel with me!",
+        "It's a good thing you have me to look after you.",
+        "Not that I'm bragging or anything.",
+        "Not long now and you'll be back on your feet!",
+        "On whether you mind me helping you further.",
+        "You're sounding much better.",
+        "If you need anything, just let me know.",
+        "It's quite cosy in here.",
+        "The perfect environment for getting back on your feet!",
+        "You're very safe in this little cave.",
+        "The suqah will never fit through that tunnel.",
+        "Tell me a bit about yourself.",
+        "Fishing!"
+      ]
+    },
+    {
+      "id": "feed-3",
+      "text": "Feed Cyrisus to 70% health (six more pieces).",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "use": "Monkfish"
+      },
+      "expect": {
+        "stage": 14
+      },
+      "clicks": [
+        {
+          "npc": "Cyrisus",
+          "use": "Swordfish"
+        },
+        {
+          "npc": "Cyrisus",
+          "use": "Shark"
+        }
+      ],
+      "items": [
+        {
+          "item": "Monkfish",
+          "id": 7946,
+          "count": 2
+        },
+        {
+          "item": "Swordfish",
+          "id": 373,
+          "count": 2
+        },
+        {
+          "item": "Shark",
+          "id": 385,
+          "count": 2
+        }
+      ],
+      "note": "One monkfish, one swordfish, one shark each round: three kinds in turn are never refused."
+    },
+    {
+      "id": "talk-3",
+      "text": "Talk to Cyrisus until his spirit reaches 72%; the cheering reply: {attr:dream:spirit-answer}. He stands and asks for armour from his friend at the bank.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 16
+      },
+      "dialogue": [
+        "Just don't worry.",
+        "Of course.",
+        "You're looking better now.",
+        "Well, you look and sound more lively.",
+        "Are you looking forward to getting out?",
+        "That's the spirit!",
+        "You seem like a nice guy.",
+        "Just being honest.",
+        "When we get out of here I'll buy you a drink!",
+        "Whatever and wherever you want - my treat.",
+        "I'm very impressed you managed to get into this cave.",
+        "I would have given up personally.",
+        "You'll survive this easily.",
+        "Think of all the places you can visit when you get out!",
+        "What are you going to do when you get out of here?",
+        "That's up to you. You could travel with me!",
+        "It's a good thing you have me to look after you.",
+        "Not that I'm bragging or anything.",
+        "Not long now and you'll be back on your feet!",
+        "On whether you mind me helping you further.",
+        "You're sounding much better.",
+        "If you need anything, just let me know.",
+        "It's quite cosy in here.",
+        "The perfect environment for getting back on your feet!",
+        "You're very safe in this little cave.",
+        "The suqah will never fit through that tunnel.",
+        "Tell me a bit about yourself.",
+        "Fishing!"
+      ]
+    },
+    {
+      "id": "jack",
+      "text": "Talk to 'Bird's-Eye' Jack, the right-hand banker in the Lunar Isle bank, about Cyrisus in the mine. He lends you a chest and opens Cyrisus's bank.",
+      "when": {
+        "stage": 16,
+        "varbit": {
+          "3623": [
+            0,
+            99
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Cyrisus's chest",
+            "id": 11158
+          }
+        ]
+      },
+      "target": {
+        "name": "'Bird's-Eye' Jack",
+        "x": 2099,
+        "y": 3921,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cyrisus in the mine"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cyrisus's chest",
+            "id": 11158
+          }
+        ]
+      }
+    },
+    {
+      "id": "bank",
+      "text": "In Cyrisus's bank put this set in the chest: {attr:dream:armour}. (Talk to Jack about Cyrisus again to reopen it.)",
+      "puzzle": "dream-armament",
+      "when": {
+        "stage": 16,
+        "varbit": {
+          "3623": [
+            0,
+            99
+          ]
+        },
+        "has": [
+          {
+            "item": "Cyrisus's chest",
+            "id": 11158
+          }
+        ]
+      },
+      "target": {
+        "name": "'Bird's-Eye' Jack",
+        "x": 2099,
+        "y": 3921,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cyrisus in the mine"
+      ]
+    },
+    {
+      "id": "dress",
+      "text": "Back in his cave, talk to Cyrisus about the Armament with the chest filled.",
+      "when": {
+        "stage": 16,
+        "varbit": {
+          "3623": [
+            0,
+            99
+          ]
+        },
+        "has": [
+          {
+            "item": "Cyrisus's chest",
+            "id": 11158
+          }
+        ]
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Armament"
+      ],
+      "expect": {
+        "varbit": {
+          "3623": 100
+        }
+      }
+    },
+    {
+      "id": "recover",
+      "text": "Feed Cyrisus and talk to him (Try and raise his Spirit; the cheering reply: {attr:dream:spirit-answer}) until health and spirit are both 100%. He tells you he is afraid of combat.",
+      "when": {
+        "stage": 16,
+        "varbit": {
+          "3623": 100
+        }
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 18
+      },
+      "dialogue": [
+        "Just don't worry.",
+        "Of course.",
+        "You're looking better now.",
+        "Well, you look and sound more lively.",
+        "Are you looking forward to getting out?",
+        "That's the spirit!",
+        "You seem like a nice guy.",
+        "Just being honest.",
+        "When we get out of here I'll buy you a drink!",
+        "Whatever and wherever you want - my treat.",
+        "I'm very impressed you managed to get into this cave.",
+        "I would have given up personally.",
+        "You'll survive this easily.",
+        "Think of all the places you can visit when you get out!",
+        "What are you going to do when you get out of here?",
+        "That's up to you. You could travel with me!",
+        "It's a good thing you have me to look after you.",
+        "Not that I'm bragging or anything.",
+        "Not long now and you'll be back on your feet!",
+        "On whether you mind me helping you further.",
+        "You're sounding much better.",
+        "If you need anything, just let me know.",
+        "It's quite cosy in here.",
+        "The perfect environment for getting back on your feet!",
+        "You're very safe in this little cave.",
+        "The suqah will never fit through that tunnel.",
+        "Tell me a bit about yourself.",
+        "Fishing!"
+      ]
+    },
+    {
+      "id": "ready",
+      "text": "Talk to Cyrisus once more: he will meet you at the Oneiromancer.",
+      "when": {
+        "stage": 18
+      },
+      "target": {
+        "name": "Cyrisus"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
+      }
+    },
+    {
+      "id": "oneiromancer",
+      "text": "Talk to the Oneiromancer in the south-east of the island, by the Astral Altar, about Cyrisus. She gives you a dream vial.",
+      "when": {
+        "stage": [
+          20,
+          22
+        ]
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cyrisus."
+      ],
+      "expect": {
+        "stage": 24
+      }
+    },
+    {
+      "id": "water",
+      "text": "Fill the dream vial at a Moon Clan sink (the house west of the bank).",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Dream vial (empty)",
+            "id": 11151
+          }
+        ]
+      },
+      "target": {
+        "name": "Sink",
+        "x": 2091,
+        "y": 3922,
+        "z": 0
+      },
+      "action": {
+        "option": "Use Dream vial (empty) on"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Dream vial (water)",
+            "id": 11152
+          }
+        ]
+      }
+    },
+    {
+      "id": "goutweed",
+      "text": "Use the goutweed on the vial of water.",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Dream vial (water)",
+            "id": 11152
+          }
+        ]
+      },
+      "action": {
+        "use": "Goutweed",
+        "on": "Dream vial (water)"
+      },
+      "items": [
+        {
+          "item": "Goutweed",
+          "id": 3261
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dream vial (herb)",
+            "id": 11153
+          }
+        ]
+      }
+    },
+    {
+      "id": "astral",
+      "text": "Break an astral rune with a hammer.",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Dream vial (herb)",
+            "id": 11153
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Astral rune shards",
+                  "id": 11156
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Ground astral rune",
+                  "id": 11155
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Hammer",
+        "on": "Astral rune"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Astral rune",
+          "id": 9075
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Astral rune shards",
+            "id": 11156
+          }
+        ]
+      }
+    },
+    {
+      "id": "astral-grind",
+      "text": "Grind the astral rune shards with a pestle and mortar.",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Dream vial (herb)",
+            "id": 11153
+          },
+          {
+            "item": "Astral rune shards",
+            "id": 11156
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Astral rune shards"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ground astral rune",
+            "id": 11155
+          }
+        ]
+      }
+    },
+    {
+      "id": "astral-add",
+      "text": "Add the ground astral rune to the vial.",
+      "when": {
+        "stage": 24,
+        "has": [
+          {
+            "item": "Dream vial (herb)",
+            "id": 11153
+          },
+          {
+            "item": "Ground astral rune",
+            "id": 11155
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground astral rune",
+        "on": "Dream vial (herb)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Dream potion",
+            "id": 11154
+          }
+        ]
+      }
+    },
+    {
+      "id": "dream",
+      "text": "In the Dream Hall on the west of the island, light the brazier with a tinderbox and talk to Cyrisus beside it; choose to go into the dream. Kill the Inadequacy, the Everlasting, the Untouchable and the Illusive in turn, without prayer; the lectern's Leave option is the only way out, and the fight starts again next time.",
+      "when": {
+        "stage": 24,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Dream potion",
+                "id": 11154
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "3625": 1
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Cyrisus",
+        "x": 2074,
+        "y": 3911,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, let's go!"
+      ],
+      "expect": {
+        "stage": 26
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to the Oneiromancer about Cyrisus. He passes some of his lunar knowledge to you.",
+      "when": {
+        "stage": 26
+      },
+      "target": {
+        "name": "Oneiromancer",
+        "x": 2149,
+        "y": 3866,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cyrisus."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "inspect",
+    "feed-1",
+    "talk-1",
+    "feed-2",
+    "talk-2",
+    "feed-3",
+    "talk-3",
+    "jack",
+    "bank",
+    "dress",
+    "recover",
+    "ready",
+    "oneiromancer",
+    "water",
+    "goutweed",
+    "astral",
+    "astral-grind",
+    "astral-add",
+    "dream",
+    "finish"
+  ],
+  "differences": "The dream is a safe death here: a dreamer who dies wakes beside the brazier with everything they carried, and the warning before it only names the lectern's way out."
+}
+</questhelper>
+
+Rewards: 2 quest points, 15,000 Hitpoints and 10,000 Magic experience, a dreamy lamp (15,000 experience in Strength, Defence, Hitpoints, Ranged or Magic), and seven Lunar spells: Monster Examine, Humidify, Hunter Kit, Stat Spy, Dream, Plank Make and Spellbook Swap.
+
+[[Category:Quick guides]]

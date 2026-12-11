@@ -1,0 +1,104 @@
+{{Academy note|The toolbelt keeps your tools on your account instead of in your inventory. A tool on the belt counts as carried for everything (skilling, quest doors, digging) except inside the [[Castle Wars]] and [[Stealing Creation]] arenas. Its tiers add farming tools and then endless water and supercompost. A second track, the Slayer belt, holds a rock hammer, a fungicide spray, and stacks of salt, ice coolers and fungicide. Nothing on either belt is lost on death. You unlock them with Slayer or skilling points.}}
+The '''toolbelt''' is an account unlock, not an item. You open it with the toolbelt button on the worn equipment tab, beside the Equipment Stats and Items Kept on Death buttons. Until it is unlocked, hovering over the button shows the belts' tiers, their prices, and where to unlock them.
+
+== Unlocking ==
+Unlock the belts in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier.
+
+{| class="wikitable"
+! Track !! Tier !! Points !! What it adds
+|-
+| rowspan="3" | Toolbelt || Toolbelt || 400 || Holds your pickaxe, hatchet, crafting tools and moulds, fishing tools, noose wand, butterfly net and teasing stick.
+|-
+| Gardener's toolbelt || 300 || Also holds the farming tools, so you can farm without carrying them.
+|-
+| Master gardener's toolbelt || 500 || Endless water and supercompost: every patch you plant is supercomposted and watered, with nothing carried.
+|-
+| rowspan="2" | Slayer belt || Slayer belt || 300 || Holds a rock hammer, a fungicide spray and your [[Bonecrusher]], which crushes from the belt at whatever tier it has.
+|-
+| Stocked Slayer belt || 300 || Also holds bags of salt, ice coolers and fungicide, up to 1,000 of each.
+|}
+
+== What it holds ==
+{| class="wikitable"
+! Section !! Tier !! Tools
+|-
+| Tools || Toolbelt || Pickaxe (bronze to dragon), hatchet (bronze to dragon), hammer, chisel, knife, needle, thread, tinderbox, saw, shears, pestle and mortar, noose wand, butterfly net, teasing stick
+|-
+| Crafting tools || Toolbelt || Glassblowing pipe; ring, necklace, amulet, bracelet, tiara, holy symbol, unholy symbol, sickle and bolt moulds; ammo mould
+|-
+| Fishing tools || Toolbelt || Small fishing net, big fishing net, fishing rod, fly fishing rod, barbarian rod, harpoon, lobster pot, karambwan vessel, crayfish cage
+|-
+| Farming tools || Gardener's || Rake, spade, seed dibber, secateurs (or magic secateurs), gardening trowel, watering can
+|-
+| Farming tools || Master gardener's || Endless water and supercompost (shown on the belt, never taken off)
+|-
+| Slayer belt || Slayer belt || Rock hammer, fungicide spray, bonecrusher
+|-
+| Slayer belt || Stocked || Bag of salt, ice cooler, fungicide (up to 1,000 each)
+|}
+Bait and feathers get used up, so they stay in your inventory. Thread on the belt never runs out.
+
+=== Sacred clay tools ===
+From the first tier, a charged sacred clay or volatile clay tool from [[Stealing Creation]] (pickaxe, hatchet, harpoon, butterfly net, fletching knife, hammer, needle) goes on the belt in its own row, beside the plain tool of its kind rather than replacing it: one per kind, and another of the same kind swaps the first back to your inventory. While it is there it is the tool used (over the belt's own or a carried one) and its skill's experience gets the clay tool's bonus while its charge lasts. A spent one leaves the belt as its base tool, to the inventory or the bank. Take removes one; Examine tells its charge.
+
+=== One graded tool per slot ===
+A pickaxe, hatchet, pair of secateurs, watering can or fungicide spray comes in grades, and the belt holds one of each, the best you give it.
+* If you deposit a better one, it swaps in, and the old one goes back to your inventory (or your bank if your inventory is full).
+* The belt refuses a worse or identical one ("Your toolbelt already holds a better pickaxe.").
+* Grades from worst to best: bronze to dragon for pickaxes and hatchets, secateurs then magic secateurs, a watering can by how full it is, a fungicide spray by its charges.
+
+== The panel ==
+The panel opens over your inventory with the sections above. It scrolls, and Esc closes it. A slot whose tier you haven't unlocked shows as locked.
+* '''Deposit tools''' puts every tool and Slayer stock in your inventory that the belts can hold onto them. Of a graded tool, only the best one you carry goes on.
+* '''Use''' a slot's tool on anything a carried tool can be used on: objects, NPCs or items. The watering can is the exception and must be carried to water by hand.
+* '''Dig''' on the spade's slot digs where you stand, as a carried spade's Dig does: Barrows mounds, clue spots, holes.
+* '''Take''' moves a tool off the belt into your inventory. For Slayer stock, it takes the whole stack, as far as there is room.
+* '''Examine''' examines the tool.
+
+== Tools count as carried ==
+Anywhere the game checks whether you have a tool, a tool on the belt counts. Some examples:
+* Skills pick the best pickaxe or hatchet your level allows from the belt, just as from your inventory.
+* A hammer opens the God Wars Dungeon's Bandos door. A belted spade digs into the Barrows mounds.
+* Make-X and anvil menus count the belt's tools, so thread on the belt meets a leather recipe's need.
+* The Slayer finishing-blow unlocks (Gargoyle smasher, Slug salter, Reptile freezer, 'Shroom sprayer; see [[Slayer rewards]]) use the belt's rock hammer, salt, ice coolers and fungicide spray. Salt and ice coolers are used up from the belt's stock.
+
+One exception: a recipe that turns the tool itself into something else (blamish oil on a fishing rod, for example) needs a carried tool. The belt's tool is never used up that way.
+* '''In [[Dungeoneering|Daemonheim]]''' the belt works on a floor too: its hammer, knife, needle, thread, chisel, tinderbox and fly fishing rod count as the floor's own tools, its pickaxe or hatchet counts for every tier of rock or tree your level reaches, and a floor's starting kit leaves out the tools the belt covers.
+
+== Left-click actions on materials ==
+While the tool is on the belt, materials in your inventory get the tool's action as an option. It does what using the tool on the material would do.
+{| class="wikitable"
+! Option !! Tool !! Materials
+|-
+| Craft || Needle || Leather, hard leather, green, blue, red and black dragon leather, snakeskin, cured yak-hide
+|-
+| Fletch || Knife || Logs, oak, willow, maple, yew, magic, teak, mahogany and achey logs
+|-
+| Cut || Knife || Pineapple, banana, lemon, lime, orange, watermelon, calquat fruit, leaping trout, salmon and sturgeon, evil turnip, and quest items (Dramen branch, red banana, bread, battered book, branch)
+|-
+| Cut || Chisel || Uncut opal, jade, red topaz, sapphire, emerald, ruby, diamond, dragonstone, onyx
+|-
+| Fletch || Chisel || Cut gems and oyster pearls (bolt tips), wolf bones (arrowtips)
+|-
+| Craft || Chisel || Limestone, blamish snail shells, and quest stone and bone
+|-
+| Split || Chisel || Granite (2kg, 5kg)
+|-
+| Grind || Pestle and mortar || Unicorn horn, kebbit teeth, bird's nest, desert goat horn, chocolate bar, blue dragon scale, mud rune, ashes, garlic, sq'irks, and Herblore's and quests' other grinding items
+|-
+| Blow || Glassblowing pipe || Molten glass
+|-
+| Break || Hammer || Coconut
+|-
+| Light || Tinderbox || Candles, torches, lanterns, the bug lantern
+|}
+Logs always have '''Light''' as their first option, with a tinderbox carried or on the belt.
+
+== Farming without tools ==
+* '''Gardener's toolbelt.''' The belt's rake, spade, seed dibber, secateurs and trowel count as carried, so you can rake, plant, dig up and prune with an empty inventory. Weedy patches have '''Rake''' as their left click, which works with a rake carried or on the belt. With a [[seed box]], you can plant straight from it.
+* '''Master gardener's toolbelt.''' Every patch you plant gets supercompost if it had no compost (with the 26 Farming XP for applying it), and allotments, flowers and hops are watered as they are planted.
+
+== Death ==
+Nothing on either belt is ever lost. The belts belong to your account, so they don't appear among your items on death.
+
+[[Category:Academy pages]] [[Category:Containers]]

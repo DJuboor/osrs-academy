@@ -1,0 +1,450 @@
+{{Academy note|A step guide for this world, written from its quest code (the little ghost at the abandoned farm, her father's five rings and his gestures, the four wishes granted from the real world, Summer and the altar under the farm, the three discs and the Spirit Beast, the elders and Jennica's ring).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now. The Spirit Realm is the player's own copy while the quest runs, so its targets are where they stand in the realm, not places the travel tool can route to: talking to the spirit takes you there.
+
+<questhelper>
+{
+  "quest": "quest/spirit-of-summer",
+  "name": "Spirit of Summer",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's SpiritOfSummer, SpiritFarm, SpiritRealm and SpiritOfSummerDialogues (the RuneScape wiki transcript, word for word), with places from the knowledge store's placements",
+  "requirements": {
+    "notes": "Level 40 Construction, 26 Farming, 35 Prayer and 19 Summoning, and The Restless Ghost. The Spirit Realm is safe: a death there wakes you at the farm. Nothing can be dropped in the realm. The limpwurt takes about 20 minutes to grow in the Wilderness flower patch: plant it as soon as she asks for her doll (or earlier) and do not pick it until she has the doll. Keep a few pouches of each familiar: the Beast eats a familiar it reaches.",
+    "quests": [
+      "The Restless Ghost"
+    ],
+    "items": [
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      },
+      {
+        "item": "Spirit wolf pouch",
+        "id": 12047,
+        "count": 3
+      },
+      {
+        "item": "Desert wyrm pouch",
+        "id": 12049,
+        "count": 3
+      },
+      {
+        "item": "Spirit scorpion pouch",
+        "id": 12055,
+        "count": 3
+      },
+      {
+        "item": "Plank",
+        "id": 960,
+        "count": 2,
+        "note": "two lie in the west ruins"
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 4,
+        "note": "in the ruins' south-east building and its crates"
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "note": "in the ruins' south-east building"
+      },
+      {
+        "item": "Bucket",
+        "id": 1925,
+        "note": "west of the ruins' flower patch"
+      },
+      {
+        "item": "Limpwurt seed",
+        "id": 5100,
+        "note": "in the north-east building's crate"
+      },
+      {
+        "item": "Rake",
+        "id": 5341
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343
+      },
+      {
+        "item": "Skull",
+        "id": 964,
+        "note": "east of the farm"
+      },
+      {
+        "item": "Bones",
+        "id": 526,
+        "count": 5,
+        "note": "east of the farm"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the little ghost at the abandoned farm in the Wilderness, north-west of Clan Wars, and accept. Follow her and let the realm drag you away (Ok).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 3240,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Accept Quest",
+        "Ok"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "enter",
+      "text": "Talk to the ghost at the farm again and agree to go into the Spirit Realm.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 3240,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "rings",
+      "text": "Wearing the ghostspeak amulet, talk to the man's spirit to see his gesture, then answer it from the emote tab with an emote from the table (never one already used this round: a wrong or repeated answer brings all five rings back). Talk to him again after each answer; Think makes him repeat. Five right answers free the girl.",
+      "when": {
+        "stage": 10
+      },
+      "puzzle": "summer-emotes",
+      "target": {
+        "name": "Spirit",
+        "x": 2952,
+        "y": 4291,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "village",
+      "text": "Talk to the freed girl: ask what is going on, and agree to go with her to the village.",
+      "when": {
+        "stage": 15,
+        "not": {
+          "area": [
+            2624,
+            4352,
+            2687,
+            4415
+          ]
+        }
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2949,
+        "y": 4291,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's going on here?",
+        "Okay, I will come with you to the village you're talking about."
+      ]
+    },
+    {
+      "id": "wash",
+      "text": "She wants to wash. In the real world (ask her to take you back), use a bucket on the barrel by the anvil building to empty it, then talk to the girl there to go back into her realm.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Barrel",
+        "x": 2988,
+        "y": 3688,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "eat",
+      "text": "She is hungry. In the real world, with three free spaces, pick the hollow log by the statue, then go back into her realm through the girl.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Hollow log",
+        "x": 2967,
+        "y": 3698,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "clothes",
+      "text": "She needs her clothes. In the real world, with a hammer, two planks and four steel nails, use a plank on the old wardrobe south-east of the statue (40 Construction), then go back into her realm.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Wardrobe",
+        "x": 2974,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "use": "Plank"
+      },
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "doll",
+      "text": "Her doll is under the dead limpwurt. In the real world, rake the flower patch and plant a limpwurt seed (the north-east building's crate has one). Wait until it is fully grown, without picking it, then go back into her realm.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "name": "Flower patch",
+        "x": 2985,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "use": "Limpwurt seed"
+      },
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "summer",
+      "text": "She can talk now. With the amulet on, talk to her and agree to come along to the farm.",
+      "when": {
+        "stage": 35
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2671,
+        "y": 4391,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I'll come along."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "farm",
+      "text": "If you are not in the realm's farm, talk to Summer at the real farm and say yes. Bring a skull and five bones (east of the farm). Talk to Summer, ask what is going on and agree to help; follow her down the trapdoor.",
+      "items": [
+        {"item": "Skull", "id": 964},
+        {"item": "Bones", "id": 526, "count": 5}
+      ],
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 3240,
+        "y": 3740,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "What exactly is going on here?",
+        "Of course, I will help you."
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "altar",
+      "text": "In the cave under the realm's farm, use the skull and five bones on the altar (do not bury them).",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Altar",
+        "x": 2842,
+        "y": 4315,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bones"
+      },
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "wolf",
+      "text": "Climb up. North of the farm, summon a spirit wolf on the wolf disc, keep it between you and the Beast's path, and dismiss it the moment the Beast steps onto the disc. If the Beast reaches the familiar it eats it: summon another.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "name": "Disc",
+        "x": 2955,
+        "y": 4309,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Spirit wolf pouch"
+      },
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "wyrm",
+      "text": "The same with a desert wyrm on the new disc north-west of the first.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Disc",
+        "x": 2946,
+        "y": 4314,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Desert wyrm pouch"
+      },
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "scorpion",
+      "text": "The same with a spirit scorpion on the last disc, far west of the farm.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "name": "Disc",
+        "x": 2923,
+        "y": 4304,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Spirit scorpion pouch"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "elders",
+      "text": "Talk to any of the three elders holding the Beast. Have a free space for Summer's ring.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Erik Bonde",
+        "x": 2919,
+        "y": 4304,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "ring",
+      "text": "Make a free space and talk to Summer again for her mother's ring.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "name": "Summer Bonde",
+        "x": 2925,
+        "y": 4300,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "enter",
+    "rings",
+    "village",
+    "wash",
+    "eat",
+    "clothes",
+    "doll",
+    "summer",
+    "farm",
+    "altar",
+    "wolf",
+    "wyrm",
+    "scorpion",
+    "elders",
+    "ring"
+  ],
+  "differences": "The quest starts at the farm, as in 2008, not by the Wilderness wall as later. The emote table is the one the RuneScape wiki gives; Bow stands for Bow and Curtsy. Jennica's ring opens the realm's portals by the west ruins, the Forgotten Cemetery, the magic axe hut and the farm when operated; the first pass through each of the first three gives its experience once the skill is level 50."
+}
+</questhelper>
+
+[[Category:Quick guides]]

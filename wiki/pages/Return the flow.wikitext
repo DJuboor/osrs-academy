@@ -1,0 +1,32 @@
+{{Academy note|The return the flow room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''return the flow''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. Four pillars feed a dry fountain through channels in the floor, and the water must be made to run again.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A dry fountain in the middle.
+* Four '''Pillars''' round it, each with a channel running to the fountain. Each pillar is broken one time in two.
+* '''Rubble''' in some of the channels: at most one pile a channel, on its first stretch from the pillar. The channels are laid differently on every floor.
+
+== Solving it ==
+# ''Fix'' each broken pillar, with a hammer. Water runs from a mended pillar down its channel as far as the first rubble.
+# ''Mine'' each pile of rubble, with a pickaxe you can use.
+# When no pillar is broken and no rubble is left: "Water flows into the fountain, and you hear a click. All the doors in the room are now unlocked."
+
+== What can go wrong ==
+* Nothing in this room hurts you, and no step can fail once you have its level.
+* The order does not matter: rubble can be mined wet or dry.
+* A room made with no broken pillar and no rubble is solved from the start: its doors are open as you come in.
+
+== Skills and experience ==
+* '''Construction''' to fix a pillar, '''Mining''' to clear rubble.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Collapsing room]]
+* [[Unhappy ghost]]
+* [[Keystone bridge]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

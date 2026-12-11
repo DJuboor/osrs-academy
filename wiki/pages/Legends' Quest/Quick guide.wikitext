@@ -1,0 +1,1389 @@
+{{Academy note|A step guide for this world, written from its quest code (the Legends' Guild, Radimus Erkle, the Kharazi Jungle, Gujuo, Ungadulu's cave and its trials, the Viyeldi caves, Nezikchened, the Yommi tree and the totem pole) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/legends-quest",
+  "name": "Legend's Quest",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code; walked on dev the same day with fixture moves between areas (see the board).",
+  "source": "This world's LegendsQuest, LegendsListeners, LegendsCaves, LegendsCombat and the two dialogue files (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store and the 2004 map",
+  "requirements": {
+    "notes": "Three fights with Nezikchened (level 187), each opening with a prayer drain: bring prayer potions and food, and fight him with melee or magic of your own choice. The three dead heroes (levels 92 to 106) are fought once each for the crystal. Stages are the quest's config values.",
+    "quests": [
+      "Family Crest",
+      "Heroes' Quest",
+      "Shilo Village",
+      "Underground Pass",
+      "Waterfall Quest"
+    ],
+    "skills": {
+      "Agility": 50,
+      "Crafting": 50,
+      "Herblore": 45,
+      "Magic": 56,
+      "Mining": 52,
+      "Prayer": 42,
+      "Smithing": 50,
+      "Strength": 50,
+      "Thieving": 50,
+      "Woodcutting": 50
+    },
+    "items": [
+      {
+        "item": "Rune axe",
+        "id": 1359
+      },
+      {
+        "item": "Machete",
+        "id": 975
+      },
+      {
+        "item": "Papyrus",
+        "id": 970,
+        "count": 3
+      },
+      {
+        "item": "Charcoal",
+        "id": 973
+      },
+      {
+        "item": "Gold bar",
+        "id": 2357,
+        "count": 2
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Lockpick",
+        "id": 1523
+      },
+      {
+        "item": "Rune pickaxe",
+        "id": 1275,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Soul rune",
+        "id": 566
+      },
+      {
+        "item": "Mind rune",
+        "id": 558
+      },
+      {
+        "item": "Earth rune",
+        "id": 557
+      },
+      {
+        "item": "Law rune",
+        "id": 563,
+        "count": 2
+      },
+      {
+        "item": "Opal",
+        "id": 1609
+      },
+      {
+        "item": "Jade",
+        "id": 1611
+      },
+      {
+        "item": "Red topaz",
+        "id": 1613
+      },
+      {
+        "item": "Sapphire",
+        "id": 1607
+      },
+      {
+        "item": "Emerald",
+        "id": 1605
+      },
+      {
+        "item": "Ruby",
+        "id": 1603
+      },
+      {
+        "item": "Diamond",
+        "id": 1601
+      },
+      {
+        "item": "Unpowered orb",
+        "id": 567
+      },
+      {
+        "item": "Rope",
+        "id": 954
+      },
+      {
+        "item": "Vial of water",
+        "id": 227
+      },
+      {
+        "item": "Clean snake weed",
+        "id": 1526
+      },
+      {
+        "item": "Clean ardrigal",
+        "id": 1528
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      }
+    ],
+    "questPoints": 107
+  },
+  "steps": [
+    {
+      "id": "gate",
+      "text": "Open the Legends' Guild gate north-east of Ardougne; the guard checks you (107 quest points and the five quests) and lets you in.",
+      "when": {
+        "stage": 0,
+        "not": {
+          "area": [
+            2710,
+            3350,
+            2750,
+            3390,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Gate",
+        "x": 2728,
+        "y": 3349,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "How do I get in here?",
+        "Can I go on the quest?",
+        "Yes, I'd like to talk to Grand Vizier Erkle."
+      ]
+    },
+    {
+      "id": "start",
+      "text": "Talk to Radimus Erkle in the study west of the path, inside the gate.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Radimus Erkle",
+        "x": 2725,
+        "y": 3367,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes actually, what's involved?",
+        "Yes, it sounds great!"
+      ],
+      "note": "He gives Radimus notes. Keep one inventory slot free.",
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "machete",
+      "text": "Open and Search the cupboard in Radimus's study for a machete.",
+      "when": {
+        "stage": 1,
+        "lacks": [
+          {
+            "item": "Machete",
+            "id": 975
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2726,
+        "y": 3365,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "map-west",
+      "text": "Go to the Kharazi Jungle at the south end of Karamja (cut through the bushes south of Shilo Village with the machete). In the western third, use Complete on the Radimus notes.",
+      "when": {
+        "stage": 1,
+        "any": [
+          {
+            "attribute": {
+              "legends:bits": 0
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 2
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 4
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 6
+            }
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Radimus notes",
+          "id": 714
+        },
+        {
+          "item": "Papyrus",
+          "id": 970,
+          "count": 3
+        },
+        {
+          "item": "Charcoal",
+          "id": 973
+        }
+      ],
+      "note": "Each section takes a papyrus and needs charcoal and 50 Crafting; a failed attempt can cost either, so bring several. Sections: west x 2757-2815, middle 2816-2879, east 2880-2974. The jungle's edge is a band of bushes and trees: Chop-down each with the machete and axe in your pack and at least one free inventory slot (a tree's logs need room, and with a full pack it is not cut).",
+      "action": {
+        "option": "Complete",
+        "item": "Radimus notes"
+      },
+      "route": [
+        {
+          "text": "Walk into the western third of the jungle (x 2757 to 2815).",
+          "target": {
+            "name": "Western Kharazi Jungle",
+            "x": 2790,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2757,
+              2882,
+              2815,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "attribute": {
+              "legends:bits": 1
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 3
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 5
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 7
+            }
+          },
+          {
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "map-middle",
+      "text": "In the middle third of the jungle, Complete the Radimus notes again.",
+      "when": {
+        "stage": 1,
+        "any": [
+          {
+            "attribute": {
+              "legends:bits": 0
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 1
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 4
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 5
+            }
+          }
+        ]
+      },
+      "action": {
+        "option": "Complete",
+        "item": "Radimus notes"
+      },
+      "items": [
+        {
+          "item": "Radimus notes",
+          "id": 714
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        },
+        {
+          "item": "Charcoal",
+          "id": 973
+        }
+      ],
+      "route": [
+        {
+          "text": "Walk into the middle third of the jungle (x 2816 to 2879).",
+          "target": {
+            "name": "Middle Kharazi Jungle",
+            "x": 2850,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2816,
+              2882,
+              2879,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "any": [
+          {
+            "attribute": {
+              "legends:bits": 2
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 3
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 6
+            }
+          },
+          {
+            "attribute": {
+              "legends:bits": 7
+            }
+          },
+          {
+            "stage": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "map-east",
+      "text": "In the eastern third of the jungle, Complete the Radimus notes a third time. The notes become the complete map.",
+      "when": {
+        "stage": 1
+      },
+      "action": {
+        "option": "Complete",
+        "item": "Radimus notes"
+      },
+      "items": [
+        {
+          "item": "Radimus notes",
+          "id": 714
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        },
+        {
+          "item": "Charcoal",
+          "id": 973
+        }
+      ],
+      "route": [
+        {
+          "text": "Walk into the eastern third of the jungle (x 2880 to 2974).",
+          "target": {
+            "name": "Eastern Kharazi Jungle",
+            "x": 2910,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2880,
+              2882,
+              2974,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 2,
+        "has": [
+          {
+            "item": "Radimus notes",
+            "id": 715
+          }
+        ]
+      }
+    },
+    {
+      "id": "forester",
+      "text": "Leave the jungle and use the complete Radimus notes on a jungle forester on its northern edge. Let them copy it for a bull roarer.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/jungle-forester",
+        "name": "Jungle forester",
+        "x": 2823,
+        "y": 2941,
+        "z": 0
+      },
+      "action": {
+        "use": "Radimus notes"
+      },
+      "dialogue": [
+        "Yes, go ahead make a copy!"
+      ],
+      "items": [
+        {
+          "item": "Radimus notes",
+          "id": 715
+        }
+      ],
+      "expect": {
+        "stage": [
+          3,
+          100
+        ]
+      }
+    },
+    {
+      "id": "swing",
+      "text": "Inside the jungle, Swing the bull roarer until Gujuo comes (five times in six).",
+      "when": {
+        "stage": [
+          3,
+          4
+        ],
+        "not": {
+          "near": {
+            "npc": "npc/gujuo"
+          }
+        }
+      },
+      "action": {
+        "option": "Swing",
+        "item": "Bull roarer"
+      },
+      "items": [
+        {
+          "item": "Bull roarer",
+          "id": 716
+        }
+      ],
+      "route": [
+        {
+          "text": "Walk into the Kharazi Jungle (y 2882 to 2935).",
+          "target": {
+            "name": "Kharazi Jungle",
+            "x": 2790,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2757,
+              2882,
+              2974,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      }
+    },
+    {
+      "id": "swing-talk",
+      "text": "Ask Gujuo to develop friendly relations, about the totem pole, and say you will release Ungadulu.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ],
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      },
+      "target": {
+        "npc": "npc/gujuo",
+        "name": "Gujuo",
+        "x": 2790,
+        "y": 2910,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I was hoping to attract the attention of a native.",
+        "I want to develop friendly relations with your people.",
+        "Can you get your people together?",
+        "What can we do instead then?",
+        "How do we make the totem pole?",
+        "I will release Ungadulu..."
+      ],
+      "expect": {
+        "stage": 5
+      },
+      "note": "He speaks by himself as he arrives and leaves when the talk ends."
+    },
+    {
+      "id": "rocks",
+      "text": "Search the three rocks in the north-west of the jungle and crawl through (50 Agility).",
+      "when": {
+        "stage": [
+          5,
+          6
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 2782,
+        "y": 2935,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I'll crawl through, I'm very athletic."
+      ]
+    },
+    {
+      "id": "flames",
+      "text": "In the cave, Investigate the fire wall around Ungadulu. Ask who he is, then where to get pure water.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "loc": "loc/fire-wall",
+        "name": "Fire Wall",
+        "x": 2786,
+        "y": 9328,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "dialogue": [
+        "Who are you?",
+        "Where do I get pure water from?"
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "gujuo-water",
+      "text": "Return to the jungle (the Cave Exit at the west end), swing the bull roarer and ask Gujuo about pure water, the vessel and how to bless it. He gives a sketch.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Cave Exit",
+        "x": 2771,
+        "y": 9342,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Exit"
+      },
+      "dialogue": [
+        "I need some pure water to douse some magic flames.",
+        "What kind of a vessel?"
+      ],
+      "note": "If he only offers 'Ungadulu mumbled something about pure water', go back and ask Ungadulu 'Who are you?' first.",
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "bowl",
+      "text": "Use a gold bar on any anvil with a hammer and two gold bars (50 Smithing) to forge a gold bowl. A failure loses a bar.",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Gold bowl",
+            "id": 721
+          },
+          {
+            "item": "Blessed gold bowl",
+            "id": 722
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Gold bar",
+          "id": 2357,
+          "count": 2
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "target": {
+        "loc": "loc/anvil",
+        "name": "Anvil",
+        "x": 2790,
+        "y": 3101,
+        "z": 0
+      },
+      "action": {
+        "use": "Gold bar"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Gold bowl",
+            "id": 721
+          }
+        ]
+      },
+      "note": "The anvil in Tai Bwo Wannai is the nearest to the jungle; any anvil will do."
+    },
+    {
+      "id": "bless-swing",
+      "text": "In the jungle, swing the bull roarer until Gujuo comes.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Gold bowl",
+            "id": 721
+          }
+        ],
+        "not": {
+          "near": {
+            "npc": "npc/gujuo"
+          }
+        }
+      },
+      "action": {
+        "option": "Swing",
+        "item": "Bull roarer"
+      },
+      "items": [
+        {
+          "item": "Bull roarer",
+          "id": 716
+        },
+        {
+          "item": "Gold bowl",
+          "id": 721
+        }
+      ],
+      "route": [
+        {
+          "text": "Walk into the Kharazi Jungle (y 2882 to 2935).",
+          "target": {
+            "name": "Kharazi Jungle",
+            "x": 2790,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2757,
+              2882,
+              2974,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      }
+    },
+    {
+      "id": "bless",
+      "text": "Have Gujuo bless the bowl (42 Prayer).",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Gold bowl",
+            "id": 721
+          }
+        ],
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      },
+      "target": {
+        "npc": "npc/gujuo",
+        "name": "Gujuo",
+        "x": 2790,
+        "y": 2910,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'd like you to bless my gold bowl."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blessed gold bowl",
+            "id": 722
+          }
+        ]
+      }
+    },
+    {
+      "id": "reed",
+      "text": "At the water pool in the middle of the jungle, use a knife or the machete on the tall reeds, then use the hollow reed on the pool with the blessed bowl in your pack.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Blessed gold bowl",
+            "id": 722
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/water-pool",
+        "name": "Water Pool",
+        "x": 2837,
+        "y": 2915,
+        "z": 0
+      },
+      "action": {
+        "use": "Hollow reed"
+      },
+      "note": "The bowl holds ten doses for dousing the flames; germinating seeds or watering the tree empties it.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "gems",
+      "text": "Back in the cave: squeeze through the bookcase on the east wall (Search the one at 2795,9339; the other bookcase holds nothing), pick the ancient gate (Search with a lockpick, 50 Thieving), smash the three boulders (pickaxe, 52 Mining), force the inner gates (50 Strength), jump the jagged wall, and place soul, mind, earth, law, law runes on the marked wall. In the pool room use each gem on its carved rock.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Binding book",
+            "id": 730
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/carved-rock",
+        "name": "Carved rock",
+        "x": 2764,
+        "y": 9309,
+        "z": 0
+      },
+      "action": {
+        "use": "Opal"
+      },
+      "items": [
+        {
+          "item": "Lockpick",
+          "id": 1523
+        },
+        {
+          "item": "Soul rune",
+          "id": 566
+        },
+        {
+          "item": "Mind rune",
+          "id": 558
+        },
+        {
+          "item": "Earth rune",
+          "id": 557
+        },
+        {
+          "item": "Law rune",
+          "id": 563,
+          "count": 2
+        },
+        {
+          "item": "Opal",
+          "id": 1609
+        },
+        {
+          "item": "Jade",
+          "id": 1611
+        },
+        {
+          "item": "Red topaz",
+          "id": 1613
+        },
+        {
+          "item": "Sapphire",
+          "id": 1607
+        },
+        {
+          "item": "Diamond",
+          "id": 1601
+        },
+        {
+          "item": "Ruby",
+          "id": 1603
+        },
+        {
+          "item": "Emerald",
+          "id": 1605
+        }
+      ],
+      "note": "Opal 2764,9309; jade 2771,9303; red topaz 2772,9295; sapphire 2781,9291; diamond 2774,9287; ruby 2767,9289; emerald 2757,9297. The Book of Binding appears at 2765,9297."
+    },
+    {
+      "id": "book",
+      "text": "Use the blessed bowl of sacred water on a fire wall to step inside, then use the Binding book on Ungadulu. Nezikchened (level 187) appears and nine tenths of your prayer goes: kill him.",
+      "when": {
+        "stage": [
+          10,
+          11
+        ],
+        "has": [
+          {
+            "item": "Binding book",
+            "id": 730
+          }
+        ]
+      },
+      "target": {
+        "name": "Ungadulu",
+        "x": 2792,
+        "y": 9327,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Binding book"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "seeds",
+      "text": "Talk to Ungadulu for Yommi tree seeds. Refill the blessed bowl at the jungle pool and use the seeds on it to germinate them.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "name": "Ungadulu",
+        "x": 2792,
+        "y": 9327,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to collect some Yommi tree seeds for Gujuo."
+      ],
+      "note": "Germinating the seeds empties the bowl. Inside the octagram after the fight, Touch a fire wall to walk out: Ungadulu's spell protects you from then on.",
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "dry",
+      "text": "Use a hollow reed on the water pool again: it has dried up.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "loc": "loc/water-pool",
+        "name": "Water Pool",
+        "x": 2837,
+        "y": 2915,
+        "z": 0
+      },
+      "action": {
+        "use": "Hollow reed"
+      },
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "gujuo-source-swing",
+      "text": "Swing the bull roarer until Gujuo comes.",
+      "when": {
+        "stage": 14,
+        "not": {
+          "near": {
+            "npc": "npc/gujuo"
+          }
+        }
+      },
+      "action": {
+        "option": "Swing",
+        "item": "Bull roarer"
+      },
+      "items": [
+        {
+          "item": "Bull roarer",
+          "id": 716
+        }
+      ],
+      "route": [
+        {
+          "text": "Walk into the Kharazi Jungle (y 2882 to 2935).",
+          "target": {
+            "name": "Kharazi Jungle",
+            "x": 2790,
+            "y": 2910,
+            "z": 0,
+            "spawned": true
+          },
+          "done": {
+            "area": [
+              2757,
+              2882,
+              2974,
+              2935,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      }
+    },
+    {
+      "id": "gujuo-source",
+      "text": "Ask Gujuo where the source is and whether he could help: he gives the bravery potion's recipe.",
+      "when": {
+        "stage": 14,
+        "near": {
+          "npc": "npc/gujuo"
+        }
+      },
+      "target": {
+        "npc": "npc/gujuo",
+        "name": "Gujuo",
+        "x": 2790,
+        "y": 2910,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "The water pool has dried up and I need more water.",
+        "Where is the source of the spring of pure water?",
+        "If I went, could you help me?"
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "potion",
+      "text": "Add snake weed and ardrigal to a vial of water (45 Herblore) and Drink the bravery potion. Go back through the cave's trials to the pool room (lockpick and pickaxe again; the marked wall stays open) and cast any charge orb spell on the ancient gate at its south end (unpowered orb, 56 Magic). In the room beyond use a rope on the winch and climb down.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Winch",
+        "x": 2759,
+        "y": 9329,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Clean snake weed",
+          "id": 1526
+        },
+        {
+          "item": "Clean ardrigal",
+          "id": 1528
+        },
+        {
+          "item": "Vial of water",
+          "id": 227
+        },
+        {
+          "item": "Unpowered orb",
+          "id": 567
+        },
+        {
+          "item": "Rope",
+          "id": 954
+        },
+        {
+          "item": "Lockpick",
+          "id": 1523
+        },
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "note": "any pickaxe"
+        }
+      ],
+      "note": "The way back up from the winch room is the same gate: Open it from inside.",
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "heroes",
+      "text": "In the Viyeldi caves cross the ledges and rocks, and kill San Tojalon, Irvig Senay and Ranalph Devere for a chunk, hunk and lump of crystal. Use all three on the furnace in the north-east (50 Crafting).",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 2426,
+        "y": 4726,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Chunk of crystal"
+      },
+      "note": "Taking Viyeldi's blue hat on the first ledge only wakes his ghost, who explains the three fights. The ledges and rocks are crossed in order from the rope: ledge, ledge, ledge, rocks, rocks, rocks; each hero has several spawns and any one will do.",
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "eye",
+      "text": "Use the heart crystal on the mossy rock at 2410,4715 (the dragon's eye), then the glowing heart crystal on the recess beside the shimmering field.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "loc": "loc/recess",
+        "name": "Recess",
+        "x": 2422,
+        "y": 4691,
+        "z": 0
+      },
+      "action": {
+        "use": "Heart crystal"
+      },
+      "expect": {
+        "stage": [
+          18,
+          100
+        ]
+      }
+    },
+    {
+      "id": "boulder",
+      "text": "Walk through the shimmering field and Push the boulder. Echned Zekin asks you to kill Viyeldi with a dark dagger: accept the dagger.",
+      "when": {
+        "stage": [
+          18,
+          19
+        ]
+      },
+      "target": {
+        "name": "Boulder",
+        "x": 2392,
+        "y": 4678,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      },
+      "dialogue": [
+        "Who's asking?",
+        "What can I do about that?",
+        "I'll do what I must to get the water."
+      ],
+      "note": "There are three boulders; the one at the source is the southern one.",
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "demon2",
+      "text": "Either take the dark dagger to Ungadulu for a Holy Force spell and cast it beside the spirit, or stab Viyeldi (take his hat, use the dagger on him) and return the glowing dagger. Nezikchened appears either way and 18 prayer goes: kill him.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Boulder",
+        "x": 2392,
+        "y": 4678,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      },
+      "note": "Not killing Viyeldi spares you the three heroes in the last fight.",
+      "expect": {
+        "stage": 22
+      }
+    },
+    {
+      "id": "water",
+      "text": "Push the boulder again and fill the blessed bowl from the source.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "name": "Boulder",
+        "x": 2392,
+        "y": 4678,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      },
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "tree",
+      "text": "In the jungle use a germinated seed on fertile soil with the full blessed bowl in your pack (45 Herblore), use the bowl on the sapling, then a rune or dragon axe three times: fell, trim, carve. Lift the totem pole.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Fertile Soil",
+        "x": 2778,
+        "y": 2916,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Yommi tree seeds"
+      },
+      "items": [
+        {
+          "item": "Rune axe",
+          "id": 1359
+        }
+      ],
+      "note": "A wrongly planted seed is lost; Ungadulu gives more. The tree goes back to soil after four minutes. Have the bowl, axe and seeds ready before planting: water, fell, trim and carve follow at once.",
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "totem",
+      "text": "Use the Yommi totem on a corrupted totem pole in the jungle and kill Nezikchened a third time (three quarters of your prayer goes; the three heroes come first if you killed Viyeldi).",
+      "when": {
+        "stage": [
+          30,
+          32
+        ]
+      },
+      "target": {
+        "name": "Totem Pole",
+        "x": 2793,
+        "y": 2908,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Yommi totem"
+      },
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
+      }
+    },
+    {
+      "id": "replace",
+      "text": "Use the Yommi totem on the totem pole again. Gujuo comes and gives you the gilded totem.",
+      "when": {
+        "stage": [
+          35,
+          40
+        ]
+      },
+      "target": {
+        "name": "Totem Pole",
+        "x": 2793,
+        "y": 2908,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Yommi totem"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "radimus",
+      "text": "Talk to Radimus Erkle in his study with the gilded totem and the complete Radimus notes.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "name": "Radimus Erkle",
+        "x": 2725,
+        "y": 3367,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "train",
+      "text": "Go through the guild's main doors and talk to Radimus in the hall four times: choose a skill each time for 7,650 XP. The fourth ends the quest.",
+      "when": {
+        "stage": [
+          50,
+          70
+        ]
+      },
+      "target": {
+        "npc": "npc/radimus-erkle",
+        "name": "Radimus Erkle",
+        "x": 2728,
+        "y": 3377,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'll train now.",
+        "* Attack *"
+      ],
+      "expect": {
+        "stage": 100
+      },
+      "note": "One talk runs all four sessions: the skill menu comes back after each, and the fifth pass ends the quest. Attack is only the first entry of the menu; pick any of the twelve skills instead."
+    }
+  ],
+  "order": [
+    "gate",
+    "start",
+    "machete",
+    "map-west",
+    "map-middle",
+    "map-east",
+    "forester",
+    "swing",
+    "swing-talk",
+    "rocks",
+    "flames",
+    "gujuo-water",
+    "bowl",
+    "bless-swing",
+    "bless",
+    "reed",
+    "gems",
+    "book",
+    "seeds",
+    "dry",
+    "gujuo-source-swing",
+    "gujuo-source",
+    "potion",
+    "heroes",
+    "eye",
+    "boulder",
+    "demon2",
+    "water",
+    "tree",
+    "totem",
+    "replace",
+    "radimus",
+    "train"
+  ],
+  "differences": "Radimus stands in his study by the gate until the totem is handed in. The gem room's book appears at once when the seventh gem is placed. The underground source is filled from by pushing the boulder (or using the bowl on it). Golden bowl water does not evaporate in the jungle. The magic gate takes any of the four charge orb spells. Climbs, crawls and jumps move you at once, without the walk animations."
+}
+</questhelper>
+
+[[Category:Quick guides]]

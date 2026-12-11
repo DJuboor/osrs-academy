@@ -1,0 +1,2 @@
+{{Academy note|A random event is not a quest. It interrupts what the player was doing and usually teleports them somewhere; finish it to be returned where they were. observe shows the active one.}}
+{{2009 article}}

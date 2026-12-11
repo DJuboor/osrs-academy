@@ -1,0 +1,63 @@
+package platform.bots
+
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
+import core.game.node.entity.player.link.IronmanMode
+import platform.agent.AgentSession
+import platform.agent.Copilot
+
+/**
+ * The name icon before a player's name (the client's AcademyNameIcons draws it in public chat and the right-click menu): one
+ * icon a player, by priority: a staff crown, the machine at the controls (a scripted bot, an RL agent, a resident),
+ * the ironman mode, the co-pilot holding the controls, the mobile client, else a person. The appearance block ends
+ * with the [kind] and the [attributes] (every one of them, for the client's hover label, so one icon loses nothing);
+ * public chat's icon byte is the kind.
+ */
+object NameIcon {
+    // the kind; 530's chat icon byte keeps its 0 none, 1 mod crown, 2 admin crown
+    const val MOD = 1
+    const val ADMIN = 2
+    const val HUMAN = 3
+    const val MOBILE = 4
+    const val COPILOT = 5
+    const val IRONMAN = 6
+    const val HARDCORE = 7
+    const val ULTIMATE = 8
+    const val BOT = 9
+    const val RL_AGENT = 10
+    const val RESIDENT = 11
+
+    // the attributes byte: bits 0-1 the ironman mode (0 none, 1 standard, 2 hardcore, 3 ultimate), then these
+    const val ATTR_COPILOT = 0x4
+    const val ATTR_MOBILE = 0x8
+
+    fun kind(p: Player): Int {
+        val crown = Rights.getChatIcon(p)
+        if (crown != 0) return crown
+        val machine = machine(p)
+        if (machine != 0) return machine
+        return when (p.ironmanManager.mode) {
+            IronmanMode.STANDARD -> IRONMAN
+            IronmanMode.HARDCORE -> HARDCORE
+            IronmanMode.ULTIMATE -> ULTIMATE
+            else -> if (copilot(p)) COPILOT else if (mobile(p)) MOBILE else HUMAN
+        }
+    }
+
+    fun attributes(p: Player): Int =
+        p.ironmanManager.mode.ordinal or (if (copilot(p)) ATTR_COPILOT else 0) or (if (mobile(p)) ATTR_MOBILE else 0)
+
+    /** The machine at [p]'s controls: an AIPlayer, an RL agent (an env episode's or the arena's character), a resident, or 0 for a person. */
+    private fun machine(p: Player): Int = when {
+        p.isArtificial -> BOT
+        platform.rl.Duel.arenaCharacter(p) -> RL_AGENT
+        p.session !is AgentSession -> 0
+        p.username.lowercase().replace(' ', '_').let { it.startsWith("rl_") || platform.rl.Env.episode(it) != null } -> RL_AGENT
+        else -> RESIDENT
+    }
+
+    /** As platform.live.Actor: a paused session is the person again. */
+    private fun copilot(p: Player) = Copilot.session(p.username)?.state == "running"
+
+    private fun mobile(p: Player) = p.session?.clientInfo?.isMobile == true
+}

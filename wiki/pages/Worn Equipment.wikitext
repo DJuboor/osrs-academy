@@ -1,0 +1,116 @@
+{{Academy note|How wearing items works in this world, from the engine's equipment code. What the numbers mean is on [[Equipment bonuses]]; what to wear at each level is on [[Melee armour]], [[Melee weapons]], [[Ranged equipment]], [[Magic equipment]] and [[Free-to-play gear progression]]; the best item per slot is on [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]]. The 2009 article follows at the end.}}
+'''Worn equipment''' is what a player has on: up to eleven items, one per slot, shown in the Worn Equipment tab. Each worn item adds its [[equipment bonuses]] to the player's totals, and the weapon sets the attack styles and the attack speed.
+
+== Slots ==
+{| class="wikitable"
+! Slot !! Holds !! Notes
+|-
+| Head || helmets, hats, hoods, coifs ||
+|-
+| Cape || capes, cloaks, skillcapes ||
+|-
+| Neck || amulets, necklaces, holy symbols ||
+|-
+| Weapon || melee weapons, staves, bows, crossbows, thrown weapons || sets attack styles and speed; unarmed attacks every 4 ticks
+|-
+| Body || platebodies, chainbodies, robe tops, d'hide bodies ||
+|-
+| Shield || shields, defenders, books || empty while a two-handed weapon is wielded
+|-
+| Legs || platelegs, plateskirts, chaps, robe bottoms ||
+|-
+| Hands || gloves, gauntlets, vambraces, bracelets ||
+|-
+| Feet || boots ||
+|-
+| Ring || rings ||
+|-
+| Ammunition || arrows, bolts || a bow or crossbow fires from here; a stack of the same ammunition adds to what is worn
+|}
+
+== Putting items on ==
+An item that can be worn has a '''Wield''', '''Wear''' or '''Equip''' option in the inventory. Choosing it:
+* checks the item's level requirements against your '''real''' levels, not boosted ones; short of one, the game says ''"You need an Attack level of 40 to wear this."'' and nothing changes;
+* checks any quest the item needs (below);
+* moves whatever is in that slot back to your inventory. If that needs more free inventory space than you have, the game says ''"Not enough space in your inventory!"'' and nothing changes;
+* if the item is '''two-handed''', also takes off your shield; putting on a shield while holding a two-handed weapon takes the weapon off. Each item taken off needs a free inventory slot;
+* if you had a spell set to autocast and the new item is a weapon, clears the autocast spell and opens the autocast menu again.
+
+Some places lock your equipment and refuse any change with a message.
+
+== Taking items off ==
+Click the item in the Worn Equipment tab (Remove). It needs a free inventory slot, or room on an existing stack for ammunition.
+
+== Worn item options ==
+Right-clicking a worn item shows '''Remove''' and the item's own options, as in OSRS. No worn item shows ''Operate'': each names what it does instead. Examples:
+{| class="wikitable"
+! Item !! Worn options
+|-
+| [[Amulet of glory]] || Edgeville, Karamja, Draynor Village, Al Kharid
+|-
+| [[Ring of duelling]] || Duel Arena, Castle Wars, Fist of Guthix
+|-
+| [[Games necklace]] || Burthorpe, Barbarian Outpost, Corporeal Beast, Clan Wars, Wilderness Volcano
+|-
+| [[Combat bracelet]] || Warriors' Guild, Champions' Guild, Monastery, Ranging Guild
+|-
+| [[Skills necklace]] || Fishing Guild, Mining Guild, Crafting Guild, Cooking Guild
+|-
+| [[Digsite pendant]] || Digsite
+|-
+| [[Ring of slaying]] || Check, Sumona, Slayer Tower, Fremennik Dungeon, Tarn's Lair
+|-
+| Slayer helmets, and hoods holding one || Check, Get new task, Task master (and, with a ring of slaying in it, Slayer Tower, Fremennik Dungeon, Tarn's Lair)
+|-
+| [[Skillcape]]s || Boost (not Agility's), then the cape's own options; see [[Skillcape]]
+|-
+| [[Max cape]] || Teleport >, Spellbook >, Ring of Life, Scrolls >, Recolour > and more; no Boost
+|-
+| [[Quest point cape]] || Teleport (Legends' Guild)
+|-
+| [[Dragonfire shield]] || Activate, Inspect
+|-
+| [[Ava's accumulator]] and attractor || Toggle
+|-
+| Runecrafter hats || Goggles
+|-
+| [[Ring of forging]], [[bracelet of clay]] || Check
+|-
+| [[Falador shield]] 1-3 || Prayer-restore, Emote
+|-
+| Staff of the Raven || Recolour
+|-
+| Pharaoh's sceptre, [[Ring of the Star Sprite]] || Teleport
+|-
+| Explorer's ring 3 || Cabbage-port
+|}
+Teleport jewellery's places are listed only when worn. In the backpack it shows '''Wear''', '''Rub''' and '''Use'''; Rub opens the usual destination list (see [[Teleportation#Teleport jewellery]]).
+
+== The tab's buttons ==
+Four buttons sit along the foot of the Worn Equipment tab, in OSRS's order:
+* '''Equipment Stats''' opens the equipment screen (below).
+* '''Items Kept on Death''' shows which items you would keep and lose if you died where you stand, the always-kept items among the kept ones, and what the lost items are worth. See [[Death#Items Kept on Death window]].
+* '''Call follower''' calls your familiar or pet to your side, as the Summoning orb's Call Follower does. With none out: "You don't have a follower."
+* '''Toolbelt''' opens the [[toolbelt]].
+
+== Requirements ==
+Most combat gear needs levels: Attack for weapons, Defence for armour, Ranged for bows, ammunition and leather, Magic (often with Defence) for robes, and sometimes Strength (granite) or another skill (skillcapes need 99 in their skill). Every item's page shows its requirements in its "In this world" box, and the gear tables on these pages list them.
+
+Some items also need a finished quest. This is the full list the game checks when an item is put on:
+{{Equip quests}}
+
+The Quest point cape needs every quest point this world's quests give.
+
+== Bonuses at a glance ==
+The equipment screen (Equipment Stats on the Worn Equipment tab) is laid out as OSRS's and lists:
+* '''Attack bonuses:''' Stab, Slash, Crush, Magic, Range.
+* '''Defence bonuses:''' Stab, Slash, Crush, Magic, Range, and Summoning.
+* '''Other bonuses:''' Melee strength, Ranged strength, Magic damage, Prayer.
+* '''Target-specific:''' Undead (+15% with a [[salve amulet]], +20% with the salve amulet (e)) and Slayer (the [[black mask]] or slayer helmet bonus while on task).
+* '''Weapon speed:''' Base and Actual, in seconds at this world's tick (Actual is a tick faster on a rapid style).
+The numbers update as you change equipment. What each bonus does is on [[Equipment bonuses]].
+
+== The 2009 article ==
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Equipment]]

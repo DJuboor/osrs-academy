@@ -1,0 +1,66 @@
+{{Academy note|Superior slayer monsters, as this world's code runs them. Once you have bought the '''Bigger and badder''' unlock (150 points, [[Slayer rewards]]), a kill on your Slayer task can bring a bigger, recoloured version of that monster. Only you may fight it at first. It pays ten times its hitpoints in Slayer experience and a task's worth of Slayer points, and it is the only source of the [[Imbued heart]] and the [[Eternal gem]].}}
+A '''superior slayer monster''' is a stronger version of a Slayer monster that can appear while you are on that monster's task.
+
+== How one appears ==
+* You need the '''Bigger and badder''' unlock from the [[Slayer rewards]] window (150 Slayer points).
+* Every kill that counts for your current task has a '''1 in 200''' chance to bring the task's superior. The chance is the same on every world: the drop dials don't change it. Only the 19 tasks in the table below have a superior, and a superior can't bring another.
+* It appears on your tile and attacks you. You get the red message "A superior foe has appeared...".
+* For the first {{World|duration|200}} only you (and your familiar) can attack it; anyone else is told "That monster is after someone else." If it is still alive after {{World|duration|300}}, it leaves.
+* It is the base monster in everything else: the same attacks and handler, the same gear needed (earmuffs, nose peg, mirror shield, witchwood icon, leaf-bladed weapons), the same Slayer level to attack it, and the same finishing blow (a rock hammer for the marble gargoyle, salt for the giant rockslug, or the unlocks that do it for you). Its Attack and Defence are a quarter higher than the base monster's.
+
+== What a kill gives ==
+* '''Slayer experience''': its hitpoints × 10 (the table's XP column, at this world's rate). The [[Slayer helmet]] or [[Black mask]] bonus applies to it as to any monster on your task.
+* '''One task kill''': it counts toward your task.
+* '''Slayer points''': one task's points from the master who gave the task (see [[Slayer points]]): {{World|master_points|0}} from Turael, {{World|master_points|1}} from Mazchna, {{World|master_points|2}} from Vannaka, {{World|master_points|3}} from Chaeldar, {{World|master_points|4}} from Sumona, {{World|master_points|5}} from Duradel. It never takes you past the 64,000 points cap.
+* '''Loot''': three rolls on the base monster's drop table.
+* '''Its own roll''' for an [[Imbued heart]] or an [[Eternal gem]] (either one, equally likely) at 1 in (200 − level² / 200), where the level is the base task's Slayer requirement. The world's drop dials boost this roll like other rares, unless the world's preset sets the roll outright (Express: every superior drops one of the two); the table gives the chance on this world.
+
+== The superiors ==
+{| class="wikitable sortable"
+! Superior !! Task (Slayer level) !! Combat level !! Hitpoints !! Max hit !! XP here !! Heart or gem
+|-
+| Crushing hand || [[Crawling hand|Crawling hands]] (5) || 46 || 55 || 7 || {{XP here|550}} || 1 in {{World|superior_one_in|200}}
+|-
+| Chasm crawler || [[Cave crawler]]s (10) || 68 || 60 || 6 || {{XP here|600}} || 1 in {{World|superior_one_in|200}}
+|-
+| Screaming banshee || [[Banshee]]s (15) || 70 || 60 || 8 || {{XP here|600}} || 1 in {{World|superior_one_in|199}}
+|-
+| Giant rockslug || [[Rock slug|Rockslugs]] (20) || 86 || 125 || 11 || {{XP here|1250}} || 1 in {{World|superior_one_in|198}}
+|-
+| Cockathrice || [[Cockatrice]] (25) || 89 || 95 || 11 || {{XP here|950}} || 1 in {{World|superior_one_in|197}}
+|-
+| Flaming pyrelord || [[Pyrefiend]]s (30) || 97 || 125 || 15 || {{XP here|1250}} || 1 in {{World|superior_one_in|196}}
+|-
+| Monstrous basilisk || [[Basilisk]]s (40) || 135 || 170 || 16 || {{XP here|1700}} || 1 in {{World|superior_one_in|192}}
+|-
+| Malevolent mage || [[Infernal Mage|Infernal mages]] (45) || 168 || 175 || 20 || {{XP here|1750}} || 1 in {{World|superior_one_in|190}}
+|-
+| Insatiable bloodveld || [[Bloodveld]]s (50) || 202 || 380 || 20 || {{XP here|3800}} || 1 in {{World|superior_one_in|188}}
+|-
+| Vitreous jelly || [[Jelly|Jellies]] (52) || 206 || 190 || 22 || {{XP here|1900}} || 1 in {{World|superior_one_in|187}}
+|-
+| Spiked turoth || [[Turoth]] (55) || 133 || 200 || 15 || {{XP here|2000}} || 1 in {{World|superior_one_in|185}}
+|-
+| Cave abomination || [[Cave horror]]s (58) || 206 || 340 || 26 || {{XP here|3400}} || 1 in {{World|superior_one_in|184}}
+|-
+| Abhorrent spectre || [[Aberrant spectre]]s (60) || 253 || 250 || 30 || {{XP here|2500}} || 1 in {{World|superior_one_in|182}}
+|-
+| Choke devil || [[Dust devil]]s (65) || 264 || 300 || 26 || {{XP here|3000}} || 1 in {{World|superior_one_in|179}}
+|-
+| King kurask || [[Kurask]]s (70) || 295 || 290 || 27 || {{XP here|2900}} || 1 in {{World|superior_one_in|176}}
+|-
+| Marble gargoyle || [[Gargoyle]]s (75) || 349 || 270 || 38 || {{XP here|2700}} || 1 in {{World|superior_one_in|172}}
+|-
+| Nechryarch || [[Nechryael]] (80) || 300 || 300 || 30 || {{XP here|3000}} || 1 in {{World|superior_one_in|168}}
+|-
+| Greater abyssal demon || [[Abyssal demon]]s (85) || 342 || 400 || 31 || {{XP here|4000}} || 1 in {{World|superior_one_in|164}}
+|-
+| Night beast || [[Dark beast]]s (90) || 374 || 550 || 40 || {{XP here|5500}} || 1 in {{World|superior_one_in|160}}
+|}
+A superior is found wherever its base monster is: it appears where you made the kill.
+
+== See also ==
+* [[Slayer training]], [[Slayer rewards]]
+* [[Imbued heart]], [[Eternal gem]]
+
+[[Category:Academy pages]] [[Category:Slayer]]

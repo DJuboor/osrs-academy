@@ -1,0 +1,119 @@
+{{Academy note|A full set of gear for each combat style at four stages: low level, medium, a budget set for a high-level player short of coins, and the best this world has. Every table is drawn from the game's item data, so the levels, quests and bonuses are this world's; an item the world lacks would stop the page from building. Only items of 2009 are listed. Why one item beats another is on [[Melee weapons]], [[Melee armour]], [[Ranged equipment]] and [[Magic equipment]]; what a free-to-play account can wear is on [[Free-to-play gear progression]].}}
+Each set lists every slot that matters for the style. Where a slot has two good choices the second is named in the text. "Budget" means bought cheaply on the [[Grand Exchange]] or earned for free in a quest or minigame, at the cost of time rather than coins.
+
+== Melee ==
+=== Low level (20 Attack, Strength and Defence) ===
+Mithril at 20; the scimitar is the fastest weapon at this level, and the amulet of strength adds damage.
+{{Gear table|melee weapon|Mithril scimitar}}
+{{Gear table|melee armour|Mithril full helm|Mithril platebody|Mithril platelegs|Mithril kiteshield|Leather gloves|Leather boots}}
+{{Gear table|all|Amulet of strength}}
+
+=== Medium (60 Attack and Defence) ===
+The dragon scimitar after [[Monkey Madness]], the helm of neitiznot after [[The Fremennik Isles]], the rune platebody after [[Dragon Slayer]]. The rune defender comes from the [[Warriors' Guild]]'s Cyclopes and is better here than any shield for attacking. Climbing boots need [[Death Plateau]].
+{{Gear table|melee weapon|Dragon scimitar}}
+{{Gear table|melee armour|Helm of neitiznot|Rune platebody|Dragon platelegs|Rune defender|Combat bracelet|Climbing boots}}
+{{Gear table|all|Amulet of glory|Obsidian cape|Warrior ring}}
+
+=== Budget (70 Attack and Defence) ===
+The abyssal whip is the weapon for any melee player from 70 Attack. The Barrows gloves, the best gloves, cost only the whole of [[Recipe for Disaster]]; the fire cape only a win at the [[TzHaar Fight Cave]]. Rune armour and the rune defender stay.
+{{Gear table|melee weapon|Abyssal whip}}
+{{Gear table|melee armour|Helm of neitiznot|Rune platebody|Rune platelegs|Rune defender|Barrows gloves|Dragon boots}}
+{{Gear table|all|Amulet of glory|Fire cape|Warrior ring}}
+
+=== Best ===
+The Bandos chestplate and tassets (from General Graardor in the [[God Wars Dungeon]]) add Strength and much defence; the amulet of fury beats every other amulet for melee, and the berserker ring (Dagannoth Rex) adds Strength. The Saradomin sword (Commander Zilyana) hits as hard as the whip but slower; keep the whip for steady damage.
+{{Gear table|melee weapon|Abyssal whip|Saradomin sword}}
+{{Gear table|melee armour|Helm of neitiznot|Bandos chestplate|Bandos tassets|Rune defender|Barrows gloves|Dragon boots}}
+{{Gear table|all|Amulet of fury|Fire cape|Berserker ring}}
+
+== Ranged ==
+=== Low level (20 Ranged and Defence) ===
+The willow shortbow with mithril arrows, and studded leather.
+{{Gear table|ranged weapon|Willow shortbow}}
+{{Gear table|ammunition|Mithril arrow}}
+{{Gear table|ranged armour|Coif|Studded body|Studded chaps|Leather vambraces|Leather boots}}
+
+=== Medium (50 Ranged, 45 Defence) ===
+The magic shortbow with rune arrows, and blue dragonhide. The archer helm needs [[The Fremennik Trials]]; Ava's accumulator (from [[Animal Magnetism]]) picks most arrows back up, so it pays for itself.
+{{Gear table|ranged weapon|Magic shortbow}}
+{{Gear table|ammunition|Rune arrow}}
+{{Gear table|ranged armour|Archer helm|Blue d'hide body|Blue d'hide chaps|Green d'hide vamb|Snakeskin boots}}
+{{Gear table|all|Ava's accumulator|Amulet of glory}}
+
+=== Budget (70 Ranged) ===
+The rune crossbow with enchanted diamond bolts, whose effect hits through armour, and black dragonhide.
+{{Gear table|ranged weapon|Rune crossbow}}
+{{Gear table|ammunition|Diamond bolts (e)}}
+{{Gear table|ranged armour|Archer helm|Black d'hide body|Black d'hide chaps|Black d'hide vamb|Snakeskin boots}}
+{{Gear table|all|Ava's accumulator|Amulet of glory|Archers ring}}
+
+=== Best ===
+Armadyl armour (Kree'arra in the [[God Wars Dungeon]]) with enchanted dragonstone bolts. The dark bow (from dark beasts) hits hardest with its special, the crystal bow (after [[Roving Elves]]) is the most accurate without ammunition; the rune crossbow is the steady choice. Ranger boots come from clue scrolls.
+{{Gear table|ranged weapon|Rune crossbow|Dark bow|Crystal bow full}}
+{{Gear table|ammunition|Dragonstone bolts (e)}}
+{{Gear table|ranged armour|Armadyl helmet|Armadyl chestplate|Armadyl plateskirt|Barrows gloves|Ranger boots}}
+{{Gear table|all|Ava's accumulator|Amulet of fury|Archers ring}}
+
+== Magic ==
+=== Low level ===
+An elemental staff needs no level and saves its rune; wizard robes and the amulet of magic add a little accuracy.
+{{Gear table|magic weapon|Staff of fire}}
+{{Gear table|magic armour|Wizard hat|Wizard robe|Blue skirt|Leather boots}}
+{{Gear table|all|Amulet of magic}}
+
+=== Medium (40 Magic and Attack, 20 Defence) ===
+Mystic robes and a mystic staff. The god capes come from the [[Mage Arena]] (60 Magic to win them) and add the most of any cape.
+{{Gear table|magic weapon|Mystic fire staff}}
+{{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Mystic gloves|Mystic boots}}
+{{Gear table|all|Amulet of glory|Saradomin cape|Seers ring}}
+
+=== Budget (50 Magic and Attack, 41 Defence) ===
+The ancient staff (from [[Desert Treasure]], which also opens the Ancient Magicks) with mystic robes. Infinity boots (the [[Mage Training Arena]]) and the Barrows gloves add accuracy for no coins.
+{{Gear table|magic weapon|Ancient staff}}
+{{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Barrows gloves|Infinity boots}}
+{{Gear table|all|Amulet of glory|Saradomin cape|Seers ring}}
+
+=== Best (70 Magic and Prayer, 75 Defence) ===
+Ahrim's robes (the [[Barrows]]) for the most Magic accuracy with real defence, the arcane spirit shield (the Corporeal Beast) and the amulet of fury.
+{{Gear table|magic weapon|Ancient staff}}
+{{Gear table|magic armour|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Arcane spirit shield|Barrows gloves|Infinity boots}}
+{{Gear table|all|Amulet of fury|Saradomin cape|Seers ring}}
+
+== Tribrid ==
+A tribrid fighter wears magic armour and switches weapon (and for Ranged, body and legs) to strike each opponent's weakest defence. The slots that don't change (amulet, cape, gloves, boots, ring) are shared.
+=== Low level (40 Attack, Ranged and Magic, 20 Defence) ===
+{{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Mystic boots}}
+{{Gear table|melee weapon|Rune scimitar}}
+{{Gear table|ranged weapon|Yew shortbow}}
+{{Gear table|ammunition|Rune arrow}}
+{{Gear table|ranged armour|Green d'hide body|Green d'hide chaps|Green d'hide vamb}}
+{{Gear table|magic weapon|Mystic fire staff}}
+{{Gear table|all|Amulet of glory}}
+
+=== Medium (60 Attack, 61 Ranged, 50 Magic, 40 Defence) ===
+{{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Climbing boots}}
+{{Gear table|melee weapon|Dragon scimitar|Dragon dagger(p++)}}
+{{Gear table|ranged weapon|Rune crossbow}}
+{{Gear table|ammunition|Diamond bolts (e)}}
+{{Gear table|ranged armour|Blue d'hide body|Blue d'hide chaps}}
+{{Gear table|magic weapon|Ancient staff}}
+{{Gear table|all|Amulet of glory|Saradomin cape|Combat bracelet}}
+
+=== Budget (70 in each) ===
+{{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Barrows gloves|Infinity boots}}
+{{Gear table|melee weapon|Abyssal whip|Dragon dagger(p++)}}
+{{Gear table|ranged weapon|Rune crossbow}}
+{{Gear table|ammunition|Diamond bolts (e)}}
+{{Gear table|ranged armour|Black d'hide body|Black d'hide chaps}}
+{{Gear table|magic weapon|Ancient staff}}
+{{Gear table|all|Amulet of glory|Saradomin cape|Seers ring}}
+
+=== Best ===
+Ahrim's robes and the arcane spirit shield (75 Defence, 70 Prayer) as the base, Karil's leathertop and skirt as the Ranged switch, the whip and the dragon dagger for melee.
+{{Gear table|magic armour|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Arcane spirit shield|Barrows gloves|Infinity boots}}
+{{Gear table|melee weapon|Abyssal whip|Dragon dagger(p++)}}
+{{Gear table|ranged weapon|Rune crossbow}}
+{{Gear table|ammunition|Dragonstone bolts (e)}}
+{{Gear table|ranged armour|Karil's leathertop|Karil's leatherskirt}}
+{{Gear table|magic weapon|Ancient staff}}
+{{Gear table|all|Amulet of fury|Saradomin cape|Seers ring}}

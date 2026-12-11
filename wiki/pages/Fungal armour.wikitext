@@ -1,0 +1,17 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+The '''Fungal armour''' is a visor, leggings and a poncho of [[fungal flake]]s sewn onto the [[Polypore Dungeon]]'s [[mycelium web armour|mycelium webs]]: magic armour that wears out in combat.
+
+{| class="wikitable"
+! Piece !! Crafting !! Flakes !! Crafting XP !! To wear
+|-
+| Fungal visor || 3 || 300 || 15 || 25 [[Magic]] and 25 [[Defence]]
+|-
+| Fungal leggings || 12 || 1,000 || 50 || 25 [[Magic]] and 25 [[Defence]]
+|-
+| Fungal poncho || 21 || 2,500 || 125 || 25 [[Magic]] and 25 [[Defence]]
+|}
+* '''Making''': use the flakes on the web with a needle and a thread about (the thread is used up). Webs are bought from the [[Merchant (Polypore Dungeon)|Merchant]]; fungal flakes drop from the fungal rodents, infested axes, fungal magi and grifolaroos, and come off a rodent, axe or mage sprinkled with [[neem oil]].
+* '''Wear''': each piece lasts ten hours of combat (time out of combat costs nothing). It looks worn from its first hit, more so at half, and at the end is a bare web again.
+* '''Mend''' a worn piece by using flakes on it, with a needle and a thread and the piece's Crafting level: the flakes its wear has cost, and that share of its Crafting XP.
+* '''Clean''' a piece to pick the flakes back off: you get back half of those still on it, and the web.
+* Tradeable on the [[Grand Exchange]] (whole pieces only), buy limit 10.

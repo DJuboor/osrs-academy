@@ -1,0 +1,693 @@
+{{Academy note|This world adds 2013's malevolent armour: the helm at 91 Smithing, greaves at 92 and cuirass at 93, smithed on an anvil from malevolent energy and reinforcing plates (see [[Malevolent armour]]). The 2009 article follows, with them added to its other uses; for this world's rates see [[Smithing training]].}}
+{{topright|[[Image:Smithing.gif|Smithing]]}}
+
+[[Image:Smithing2.gif|right|frame|A player smiths metal bars into items at an anvil.]]
+[[Image:Smithing detail.png|left|A detailed smithing logo]]
+'''Smithing''' is a production [[skill]] where a player makes useful metal items from [[ore]] and [[bar]]s.  It is one of the more popular skills since a player can make a profit from selling his/her bars and other smithed items if all or some of the raw materials are gathered by the player. {{Skill minimum rank|Smithing}}
+
+Smithing is a very slow process and can be expensive for quick leveling. Purchasing all raw materials and then selling bars will result in a modest profit, while selling smithed items will usually result in a net loss.
+ 
+Smithing has two distinct parts, smelting and smithing.  
+
+==Smelting==
+
+''For a list of furnaces, see [[Furnace]]''.
+[[Image:Smeltingwithvarrockarmour3.gif|frame|right|A player smelting in the furnace at [[Edgeville]] while wearing [[Varrock armour 3]]. Note: not all furnaces look like this.]]
+Smelting is the process of extracting a metal bar from metal ore, which can be obtained using the [[Mining]] skill.  To smelt a metal bar, a player must use an unrefined [[ore]] of the desired metal on a [[furnace]], or left-click the furnace and select the appropriate bar.  Some metals require different kinds of ore and smelting some metals require the [[furnace]]'s temperature be raised by adding [[coal]] to the [[furnace]].
+
+When smelting just a few [[ore]], it can be faster to choose the 'Smelt 5' or 'Smelt 10' options, as bars will be smelted until the player runs out of [[ore]].
+
+=== Success rate ===
+All metals have a 100% success rate of being smelted with the exception of [[iron]].  As a balance to iron bars only requiring one ore, the smelting of iron ore using a furnace will fail approximately 50% of the time.  This success rate is raised to 100% under any of the following conditions:
+*The iron is being smelted using the [[Superheat Item]] spell.
+*The player has a [[Ring of Forging]] equipped*
+*The iron is smelted in the [[Blast furnace]] mini-game*
+''*Note: The last 2 conditions are available only to [[member]]s.''
+
+=== Smelting using Magic ===
+[[Image:SuperHeatOreUpdate.gif|thumb|right|A player casts the [[superheat item]] spell.]]
+With level 43 [[Magic|magic]], a player can smelt bars using the [[Superheat Item]] spell.  Doing so grants the same amount of smithing experience and has a few advantages:
+*The player can emerge from a mine with a full [[inventory]] of bars instead of a full [[inventory]] of [[ore]]s which will smelt into only a fraction of the bars.
+*The player receives both Smithing and Magic experience.
+*The player saves time by not having to commute between a bank and a [[furnace]].
+*The player is granted a 100% success rate in smelting iron [[ore]].
+*The maximum number of ores to be mined in a single trip is greatly increased.
+
+===  Smelting table ===
+
+A player will need higher smithing levels to smelt progressively higher level metals.  Bars that can only be smithed by [[members]] are ''italicized''.
+
+{| class="wikitable"
+|-
+!Primary ore!!Secondary ore!!Level!!Produces!!Image!!Exp!!Fabrication Exp!!Total Exp!!Number smeltable in one trip to the furnace!!Xp per inventory when using a furnace!!Notes
+|-
+|1 [[copper ore]]||1 [[tin ore]]||1||1 [[bronze bar]]||[[Image:Bronze bar.gif]]||6.2||12.5||18.7||14||82.5||The weakest kind of bar.
+|-
+|1 [[blurite ore]]||||8||1 ''[[blurite bar]]''||[[Image:Blurite bar.png]]||8||17.5||25||28||224||Used to make ''[[Blurite crossbow limbs]]'' and ''[[Unfinished blurite bolts|bolts]]''. [[Members]] only, [[The Knight's Sword]] quest also required.
+|-
+|1 [[iron ore]]||||15||1 [[iron bar]]||[[Image:Iron bar.gif]]||12.5||25||37.5||14(without [[ring of forging]])||175||Smelting iron ore typically has a 50% chance of success.  See ''[[#Success_rate|success rate]]''.
+|-
+|1 ''[[elemental ore]]''||4 [[coal]]||20||1 ''[[elemental bar]]''||[[Image:Elemental bar.png]]||7.5|| 20 || 27.5 ||5||37.5||Used for smithing ''[[elemental shield]]s'' (members only) after completing the quest [[Elemental Workshop]], and ''[[elemental helmet]]s'' (members only) after completing the quest [[Elemental Workshop II]].
+|-
+|1 [[silver ore]]||||20||1 [[silver bar]]||[[Image:Silver bar.gif]]||13.5|| 50 (Crafting) || - ||28||378||Used in the [[crafting]] skill to create silver items.
+|-
+|1 [[iron ore]]||2 [[coal]]||30||1 [[steel bar]]||[[Image:Steel bar.gif]]||17.5||37.5||55||9||157.5
+|-
+|1 [[gold ore]]||||40||1 [[gold bar]]||[[Image:Gold bar.gif]]||22.5 / 56.25|| varies || - ||28||630/1575||Used in the [[crafting]] skill to create  gold items. If a player is wearing [[goldsmithing gauntlets]] from the [[Family Crest]] quest, they will receive 56.2 experience for each bar they make.
+|-
+|1 ''[['Perfect' gold ore]]''||||40||1 ''[['Perfect' gold bar]]''||[[Image:'perfect'_gold_bar.gif]]|| - || - || - || - || - ||Used in the [[Family Crest]] quest with rubies and jewellery moulds to make ring and necklace. Can be used to make other jewellery.
+|-
+|1 [[mithril ore]]||4 [[coal]]||50||1 [[mithril bar]]||[[Image:Mithril bar.gif]]||30||50||80||5||150
+|-
+|1 [[adamantite ore]]||6 [[coal]]||70||1 [[adamantite bar]]||[[Image:Adamant bar.gif]]||37.5||62.5||100||4||150
+|-
+|1 [[runite ore]]||8 [[coal]]||85||1 [[runite bar]]||[[Image:Runite_bar.png]]||50||75||125||3||150  
+|}
+
+== Smithing ==
+
+''For a list of anvils, see [[Anvil]]''.
+<br>''Main article: [[Smithing tables]]''
+
+Smithing is the process by which a player makes metal items out of one or more metal bars.
+
+Smithing is almost always done at an anvil; some require special anvils at certain locations.  When a player uses a metal bar on an anvil, a dialogue is shown in which the player selects which item to forge.  The player can either click the item to smith one such item, or may right-click on the item and select a higher quantity of items to smith.
+
+All smithing done on an anvil requires a hammer.
+
+[[Experience]] can be calculated by taking the experience for smithing 1 bar, and multiplying it by the number of bars required to smith the given item. For example, the bronze platebody requires 5 bars and gives 62.5 experience, <math>5 * 12.5 = 62.5</math> (each bronze bar smithed yields 12.5 experience). This works for all types of the standard smithable bars except when making cannonballs.
+
+== Making money ==
+
+=== Ore and bar prices ===
+
+If a player just wants to sell their bars or ores he/she gets from [[Mining]], then these prices are what he/she should follow. However, these prices can change over time.
+
+Steel bars are the most recommended bars to sell, as many players make steel platebodies or cannonballs to level up their smithing level, so there is a large demand for these bars. The best places to sell or buy steel bars is in [[Falador]], due to its centralized location with specialty shops i.e. battle axe store in Port Sarim, shield store in Falador,  and [[Varrock]], on the official forum, or at the Grand Exchange. For current prices see [[Grand Exchange Market Watch/Mining]].
+
+==== Ores ====
+
+The costs of buying ores for normal furnace smelting are as follows:
+*[[Copper]] and [[tin]] ores: {{GEPrice|Copper ore}} and {{GEPrice|Tin ore}} coins, respectively, for a total cost of {{#expr: {{:Exchange:Copper ore|View=price}} + {{:Exchange:Tin ore|View=price}} }} coins per bronze bar smelted.
+*[[Iron ore]]: {{GEPrice|Iron ore}} coins for a cost of approximately {{#expr: {{:Exchange:Iron ore|View=price}} * 2}}&nbsp;coins per iron bar smelted and {{#expr: {{:Exchange:Iron ore|View=price}} + ( 2 * {{:Exchange:Coal|View=price}} ) }} coins per steel bar smelted.
+*[[Silver ore]]: {{GEPrice|Silver ore}} coins per silver bar smelted.
+*[[Coal]]: {{GEPrice|Coal}} coins is the current cost per coal.
+*[[Gold ore]]: {{GEPrice|Gold ore}} coins cost per gold bar smelted.
+*[[Mithril ore]]: {{GEPrice|Mithril ore}} coins for a total cost of {{#expr: {{:Exchange:Mithril ore|View=price}} + ( 4 * {{:Exchange:Coal|View=price}} ) }} coins per mithril bar smelted.
+*[[Adamantite ore]]: {{GEPrice|Adamantite ore}} coins for a total cost of {{formatnum:{{#expr: {{:Exchange:Adamantite ore|View=price}} + ( 6 * {{:Exchange:Coal|View=price}} ) }}}}&nbsp;coins per adamant bar smelted.
+*[[Runite ore]]: {{GEPrice|Runite ore}} coins for a total of {{formatnum:{{#expr: {{:Exchange:Runite ore|View=price}} + ( 8 * {{:Exchange:Coal|View=price}} ) }}}}&nbsp;coins per runite bar smelted. <!-- it looks bad but it does achieve a thousands place comma separated formatted number -->
+
+==== Bars ====
+All prices are based on current Grand Exchange prices contained at the [[Grand Exchange Market Watch/Mining]] page. All profit per bar figures are based on buying coal at current market price.
+
+{| class="wikitable"
+!rowspan=2| Item !!rowspan=2|  Market price !!colspan=2| Per bar profit !!colspan=2| Per bar profit using the ''[[Blast Furnace]]'' 
+|-
+! Buying ore !! Mining ore !! Buying ore !! Mining ore
+|-
+| [[Bronze bar]] 
+|{{rt}}| {{GEPrice|Bronze bar}}
+|{{rt}}| {{#expr: {{:Exchange:Bronze bar|View=price}} - {{:Exchange:Copper ore|View=price}} - {{:Exchange:Tin ore|View=price}} }}
+|{{rt}}| {{GEPrice|Bronze bar}}
+|{{rt}}| {{#expr: {{:Exchange:Bronze bar|View=price}} - {{:Exchange:Copper ore|View=price}} - {{:Exchange:Tin ore|View=price}} }}
+|{{rt}}| {{GEPrice|Bronze bar}}
+|-
+| [[Iron bar]]
+|{{rt}}| {{GEPrice|Iron bar}}
+|{{rt}}| {{#expr: {{:Exchange:Iron bar|View=price}} - ( 2 * {{:Exchange:Iron ore|View=price}} ) }}
+|{{rt}}| <sup>*</sup>{{#expr: {{:Exchange:Iron bar|View=price}} / 2 }}<!-- actually ore to bar price -->
+|{{rt}}| {{#expr: {{:Exchange:Iron bar|View=price}} - {{:Exchange:Iron ore|View=price}} }}
+|{{rt}}| {{GEPrice|Iron bar}}
+|-
+| [[Silver bar]]
+|{{rt}}| {{GEPrice|Silver bar}}
+|{{rt}}| {{#expr: {{:Exchange:Silver bar|View=price}} - {{GEPrice|Silver ore}} }}
+|{{rt}}| {{GEPrice|Silver bar}}
+|{{rt}}| {{#expr: {{:Exchange:Silver bar|View=price}} - {{GEPrice|Silver ore}} }}
+|{{rt}}| {{GEPrice|Silver bar}} 
+|-
+| [[Steel bar]]
+|{{rt}}| {{GEPrice|Steel bar}}
+|{{rt}}| {{#expr: {{:Exchange:Steel bar|View=price}} - {{:Exchange:Iron ore|View=price}} - (2  * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{#expr: {{:Exchange:Steel bar|View=price}} - (2  * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{#expr:  {{:Exchange:Steel bar|View=price}} - {{:Exchange:Iron ore|View=price}} - {{:Exchange:Coal|View=price}} }}
+|{{rt}}| {{#expr:  {{:Exchange:Steel bar|View=price}} - {{:Exchange:Coal|View=price}} }}
+|-
+| [[Gold bar]]
+|{{rt}}| {{GEPrice|Gold bar}}
+|{{rt}}| {{#expr: {{:Exchange:Gold bar|View=price}} - {{:Exchange:Gold ore|View=price}} }}
+|{{rt}}| {{GEPrice|Gold bar}}
+|{{rt}}| {{#expr: {{:Exchange:Gold bar|View=price}} - {{:Exchange:Gold ore|View=price}} }}
+|{{rt}}| {{GEPrice|Gold bar}} 
+|-
+| [[Mithril bar]]
+|{{rt}}| {{GEPrice|Mithril bar}}
+|{{rt}}| {{#expr: {{:Exchange:Mithril bar|View=price}} - {{:Exchange:Mithril ore|View=price}} - (4 * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{#expr: {{:Exchange:Mithril bar|View=price}} - (4 * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{#expr: {{:Exchange:Mithril bar|View=price}} - {{:Exchange:Mithril ore|View=price}} - (2 * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{#expr:( {{:Exchange:Mithril bar|View=price}} - (2 * {{:Exchange:Coal|View=price}} ) )}} 
+|-
+| [[Adamant bar]]
+|{{rt}}| {{GEPrice|Adamant bar}}
+|{{rt}}| {{#expr: {{:Exchange:Adamant bar|View=price}} - {{:Exchange:Adamantite ore|View=price}} - (6 * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Adamant bar|View=price}} - (6 * {{:Exchange:Coal|View=price}} ) }}}}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Adamant bar|View=price}} - {{:Exchange:Adamantite ore|View=price}} - (3 * {{:Exchange:Coal|View=price}} ) }} }}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Adamant bar|View=price}} - (3 * {{:Exchange:Coal|View=price}} ) }} }}
+|-
+| [[Runite bar]]
+|{{rt}}| {{GEPrice|Runite bar}}
+|{{rt}}| {{#expr: {{:Exchange:Runite bar|View=price}} - {{:Exchange:Runite ore|View=price}} - (8 * {{:Exchange:Coal|View=price}} ) }}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Runite bar|View=price}} - (8 * {{:Exchange:Coal|View=price}} ) }} }}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Runite bar|View=price}} - {{:Exchange:Runite ore|View=price}} - (4 * {{:Exchange:Coal|View=price}} ) }} }}
+|{{rt}}| {{formatnum:{{#expr: {{:Exchange:Runite bar|View=price}} - (4 * {{:Exchange:Coal|View=price}} ) }} }}
+|-
+|colspan=6|'''Note:''' All amounts are in coins. <sup>*</sup>Iron is calculated at a 50% success rate when not using the ''[[Blast Furnace]]''.
+|}
+
+=== Steel and the Grand Exchange ===
+
+This section is a more in-depth guide for making money with a little mining and initial monetary investment by smithing [[steel bar]]s with mined iron and coal bought from the [[Grand Exchange]]. Note that the amounts can be scaled smaller or larger depending on the resources available.
+
+====Requirements====
+
+The requirements for this are as follows:
+* at least 30 smithing for steel bars,
+* at least 15 mining, preferably 41 mining or higher in order to use a rune pickaxe,
+* a [[pickaxe]],  preferably rune since [[rune pickaxe]]s usually mine iron ore in one strike,
+* about {{#expr: (0.2  * {{Exchange:Coal|View=price}} + 1) round 0 }},000 coins (or the amount needed to buy 200 [[coal]] at market price on the [[Grand Exchange]]), and
+* a combat level above 12 or the ability to evade a level 6 [[mugger]] while mining.
+
+Making money by smelting and selling steel bars
+
+Tip #1:
+Always make the highest amount of steel bars that you can make before selling them on the grand exchange. The current value of a steel bar is approximately {{#expr: ({{Exchange:Steel bar|View=price}}) round 0 }}, but remember to subtract the price of any ores you might buy from that total to determine your profit. 
+
+Tip #2:
+By mining both the coal and the iron ores, you can make a substantial amount of money with the only expense being the purchase of a pickaxe. Only recommended for
+players with plenty of time, level 41 mining, and a rune pickaxe.  At mining levels over 80, you should be able to mine the iron ores in 0.7 seconds, and the coal in 0.94 seconds.  It is recommended that mining trips are from the Dwarven mine to Falador to save time.
+
+Tip #3:
+By mining the iron ores and buying the coal, you
+can cut the time it takes to make your goal by
+22.7% - 28.3%. This method is not recommended
+unless you have quite a bit of free time and
+have a rune pickaxe with mining level 41. 
+
+Tip #4:
+By mining the coal and buying the iron ores, you
+can cut the time it takes to make your goal by
+9.1% - 11.8%. 
+
+Tip #5:
+By buying both the iron ores and the coal, you
+can cut the time it takes to make your goal by
+34.2% - 37.5%, and you make approximately {{#expr:  {{:Exchange:Steel bar|View=price}} - {{:Exchange:Iron ore|View=price}} - ({{:Exchange:Coal|View=price}} * 2) }} coins per steel
+bar made. This is the recommended money-making
+method until you have a mining level of over 80.
+If you use this method you won't gain any mining xp,
+so you might want to stop using this method once you
+have reached your first million gold. Then, since you're
+already rich, you might consider raising your mining level
+to over 80. Once you do, look back to tip #1.
+
+===Tips===
+
+* Keep any uncut gems received from mining or random events. Uncut emeralds, rubies and diamonds are worth more than a steel bar, and take up less inventory space overall. These gems will almost always be bought immediately when offered at market price on the Grand Exchange. Selling them along with steel bars can supplement the amount of gold a player earns.
+* The West Varrock Mine is often empty on worlds with low populations.
+* When mining iron in the West Varrock Mine it is recommended that players be positioned between the two iron rocks on the west side of the mine. This allows the player to mine and fill their inventory faster.
+* Once you're able to smith [[steel platebody|steel platebodies]], [[High Alchemy|high-alch]] them for 1,200 coins each. This is a good way to level up your smithing and magic although you would be losing some money as 5 bars to make a platebody are valued at roughly 3,500 coins.
+
+== Training ==
+
+Training smithing can be done a variety of ways for both free to play players and members as well as in conjunction with training other skills. Note that the experience per ore varies.
+
+=== Free to play training ===
+
+Free to play players can train smithing with a variety of ores, bars, and smithed metal items.
+
+==== By level ====
+
+Here are recommended methods that a free player can use to raise their smithing level.
+
+*'''Level 1 to 29''' - Players can obtain 2 iron bars and then do [[The Knight's Sword]] quest. It gives 12,750 smithing experience, which can take a level&nbsp;1 smither to level&nbsp;29. Note that level&nbsp;10 mining is required (or level&nbsp;9 with [[dwarven stout]]).
+*'''Level 1''' - Players can smelt [[bronze bar]]s.
+*'''Level 15''' - Players can smelt [[iron bar]]s.
+*'''Level 20''' - Players can smelt and sell or craft [[silver bar]]s.
+*'''Level 30''' - Players can buy [[iron ore]] and [[coal]] from the [[Grand Exchange]], smelt them into Steel, and resell them for {{#expr:  {{:Exchange:Steel bar|View=price}} - {{:Exchange:Iron ore|View=price}} - ({{:Exchange:Coal|View=price}} * 2) }} coins profit per bar. The experience is slow, but the money is good. To level up more quickly, some players buy the ore, coal, and runes to [[superheat]] this ore and sell the bars while standing at the [[Grand Exchange]]. Currently the profit (loss if negative) per bar from doing this is {{#expr:{{GEPrice|steel bar|n}} - {{GEPrice|iron ore|n}} - ({{GEPrice|Coal|n}}*2) - {{GEPrice|nature rune}}}} coins. If the player has 33 magic, then they can [[Telekinetic Grab]] Nature runes in level 42 wilderness. This spot is not commonly used, and can save money since it allows the player to get 3-4 nature runes per law. Currently, the profit for this would be {{#expr:{{GEPrice|steel bar|n}} - {{GEPrice|iron ore|n}} - ({{GEPrice|Coal|n}}*2) - {{GEPrice|law rune}}/3.5 round 0}} coins.
+*'''Level 33''' - Players can smith iron platebodies. Making iron platebodies out of iron bars is the most efficient way to powerlevel smithing until level 88, considering losing money in a ratio of 8gp to 1xp currently.
+*'''Level 40''' - Players can smelt and sell or craft gold bars. 
+*'''Level 48''' - Players can smith [[Steel platebody]]s and then cast high level alchemy on them.
+*'''Level 50''' - Players can smelt and smith mithril. To level up more quickly, some players buy the ore, coal, and runes to [[superheat]] this ore and sell the bars while standing at the [[Grand Exchange]]. Currently the profit (loss if negative) per bar from doing this is {{#expr:{{GEPrice|Mithril bar|n}} - {{GEPrice|Mithril ore|n}} - ({{GEPrice|Coal|n}}*4) - {{GEPrice|nature rune}}}} coins.
+*'''Level 70''' - Players can superheat [[adamantite bars]] and come very close to breaking even (depending on the Grand Exchange prices.) Currently the profit (loss if negative) per bar from doing this is {{#expr:{{GEPrice|Adamantite bar|n}} - {{GEPrice|Adamantite ore|n}} - ({{GEPrice|Coal}}*6) - {{GEPrice|nature rune}}}} coins.
+*'''Level 71''' - Players can smith and sell [[adamant axe]]s for {{GEPrice|adamant axe}} coins each.
+*'''Level 85''' - Players can superheat [[runite bar]]s and sell them for {{GEPrice|Runite bar}} coins each. To level up more quickly, some players buy the ore, coal, and runes to [[superheat]] this ore and sell the bars while standing at the [[Grand Exchange]]. Currently the profit (loss if negative) per bar from doing this is {{#expr:{{GEPrice|Runite bar|n}} - {{GEPrice|runite ore|n}} - ({{GEPrice|Coal|n}}*8) - {{GEPrice|nature rune}}}} coins.
+*'''Level 86''' - Players can smith and sell [[rune axe]]s for {{GEPrice|Rune axe}} coins each.
+*'''Level 88''' - Players can smith and sell [[adamant platebody]] for {{GEPrice|adamant platebody}} coins each. They are the most efficent way to powerlevel smithing, considering that they give about 125k exp an hour and cost roughly 6.5gp per 1 xp. Adamant plates also have a relatively low cost per alch as well, so they can either be alched or sold on the Grand exchange reletively quickly. 
+*'''Level 90''' - Players can smith and sell [[rune scimitar]] for {{GEPrice|Rune scimitar}} coins each. Or even at max price
+
+==== Other strategies ====
+
+*'''Mining [[ores]] and buying [[coal]]''' - Players can mine mithril or adamant ore and buy coal, smelt bars, smith platebodies, and high-alch them. High levels are necessary for this in [[Mining]], [[Magic]], and Smithing. Making [[Mithril platebody|Mithril]] and [[Adamant platebody|Adamant platebodies]] can make a profit from this method.
+
+*'''Spending on fast experience''' - Players can buy all ores mentioned above along with the appropriate amounts of coal, make the bars, make platebodies, then cast high alchemy them.  This results in a major loss of money, but is fast smithing experience. It is even more costly and fast if a player buys the bars to start out with. 
+
+*Many players offer free smithing experience to other players on the forums. They will trade 1000 [[iron]] and 2000 [[coal]] for 1000 [[steel bars]] as they do not have the time to do it themselves. Some people on the forums give prizes to players that help them in this way.  However, this actually loses money because the bars are worth more than the ores.
+
+*Another strategy would be to buy the 1000 [[iron]] and 2000 [[coal]] and smelt the 1000 [[steel bars]]. Then, this can be sold for some profit and on top, players get the smithing xp.
+
+*A cheap, but effective way to get both smithing and magic experience requires at least level 43 magic and 50 smithing. Buy/mine 1 mithril/adamantite/runite ore, 4/6/8 coal and 1 nature rune for each bar that you plan to make and bank them. Equip a fire staff and withdraw 6 mithril ore/ 9 adamantite ore / 11 runite ore, then withdraw the remaining coal. Position one of the ores so that it lies underneath of where the superheat ore button would be. Cast the superheat spell to make the bars. Whenever you run out of coal/ores to superheat, always withdraw coal first before depositing your bars. Sell the bars to the Grand Exchange. This method cost usually between 75k to a small profit per 1k bars that you make.
+
+=== Members' only training ===
+
+[[Members]] can train smithing using different methods than [[free-to-play|non-members]]. However, free to play training suggestions can also be used.
+
+*'''[[Gold ore]]''' is very fast experience while wearing [[goldsmithing gauntlets]] from the [[Family Crest]] quest. Smelting it while wearing the goldsmithing gauntlets will result in 56.25 experience per bar made, or 1574 experience per full inventory trip to the furnace. It is very easy to find people selling Gold Ore on the ''RuneScape'' forums and the [[Grand Exchange]]. However the price of gold ore can be rather high in large quantities, because of the speed of the experience, and gold bars sell for much less although they have high liquidity. Gold ore currently costs {{GEPrice|gold ore}} coins and a gold bar currently sells for {{GEPrice|gold bar}} coins per bar.
+
+
+[[Image:Runescape minigames blastfurnace stove-refuel TEMPORARY.gif|thumb|right|A player operates a blast furnace.]]
+*The '''[[Blast Furnace]]''', found in the dwarven capital city of [[Keldagrim]], is a very good way to level smithing because half the amount of coal is used for smelting certain bars than at a normal furnace, and iron has a 100% chance of succeeding in smelting iron ore. Many things can be smelted here, but high alchable items and/or stackable items are preferred, because they will not result in immediate banking. 
+
+One important example are unfinished Mithril Bolts. By purchasing mithril ore and twice the amount of coal from the grand exchange. Players can unnote their ores from Ordan, use the blast furnace, and make the bolts from the nearby anvils. It is suggested player head for world 58 for this method, it has been rumoured to grant up to 30k of smithing experience per hour.
+
+*'''[[Cannonballs]]''' are slow, and worse experience than any other steel smithing, but there is profit from them. Four cannonballs are made per steel bar, and the price of cannonballs is about 180-220 each (4 x 200 = 800 coins / bar), whereas steel bars sell for 500-600 each, and the iron and coal cost about 350 coins per bar. Cannonballs are often in high demand by those who are training [[Ranged]] and/or [[Slayer]].
+
+::''See the [[Calculators/Cannonballs|Cannonball smithing calculator]] for latest profit calculations using [[Grand Exchange Market Watch]] prices.''
+
+*'''Selling [[bars]] on the forums''' - Because it does not require filling the inventory with coal, melting iron ore into iron bars and then smithing the iron bars into other iron items provides better smithing experience than other metal ores. Players can make iron bars and sell them on the forums. Because more smithing experience is gained from smithing bars into items than from smelting ore into bars, selling bars is slower at gaining experience than smithing the bars into items. Furthermore, there is a 50% chance that each iron ore will fail to be smelted if a [[Ring of Forging]] is not worn.
+
+*'''[[Throwing knife|Throwing Knives]] and [[Darts]]''' - This is done by buying iron ore, using rings of forging to make them into bars (or buying iron bars), and smithing them into [[Iron knives]] and [[Iron darts]] to sell. A player can make money by starting from ore, and almost break even by starting from bars.
+
+'''Tip''': Obtaining [[morphic tool]]s and transforming them into [[sacred clay hammer]]s can greatly increase the amount of experience you receive for creating items. The hammers will make 100 items (making 1 batch of arrowheads, knives, etc, counts as 1 item) and it then will be reverted to a [[morphic tool]], and then be morphed back into a hammer. If used purely to make hammers, the player can make 1,000 items total per [[morphic tool]]. Items level 33-88 will give the player 30.5 experience more than normal when smithing, not smelting. There are smaller bonuses for lower levels. It has yet to be researched with [[runite bar]]s. <!--Information outdated; someone please update with experimentations according to the new update-->
+
+=== Training other skills ===
+
+Many players opt to train additional skills in conjunction with smithing training including skills such as crafting, fletching, magic, and mining.
+
+==== Crafting ====
+[[Image:Crafting.gif|left]]
+
+[[Image:Goldsmithing gauntlets.png|right]]
+For Free-to-play, there are very few ways in which players will be able to incorporate Crafting in conjunction with the Smithing skill. Smelting Silver, or Gold Ore, and using the remaining  bars to gain experience to Crafting are namely the only methods Free-to-Play has to train both of these skills, and since it is more cost effective to sell the Gold Ore, it is not recommended that players should use it at all without ''[[goldsmithing gauntlets]]''.
+For tips on what you should use your Silver bars on, please refer to the [[Crafting]] skill page.
+
+As for Pay-to-Play, since smelting Gold Ore can be done with [[goldsmithing gauntlets]], it's use is much more effective, and creation of Jewelery can be a great way to counterbalance the lost opportunity costs from Mining their ores, or the costs that a player may have paid in exchange for their ores. Making Sapphire, and Emerald Bracelets can yield good experience, at 40 for each Sapphire Bracelet, and 60 for each Emerald Bracelet, and further be used in High-Alchemy to increase the amount of experience gain even further. Though depending on if players buy, or mine their own Gems, it may be more cost effective to sell the bracelets as they are.
+
+Additionally, with the introduction of the Rogue Jewelery trader, players can craft Sapphire, Emerald, or Ruby Necklaces instead, and increase profit by as much as 150 coins over making Bracelets. This method will require completion of [[Spirit of Summer]] and [[Summer's End]].
+The prices may also vary, as the Rogue Jeweler will pay the [[Grand Exchange]] minimum price of the piece of Jewelery being offered.
+
+==== Fletching ====
+[[Image:Fletching.gif|left]] 
+[[Fletching]] is a [[pay-to-play|member's]] only skill in which players can make arrows, bolts, crossbows, or darts for fletching experience. Note that there is a high level of market competition for all of these commodities other than crossbows. 
+
+===== Arrows =====
+[[Image:Iron arrows.PNG|right]]
+Players can smith arrowtips and use them to make [[arrows]]. Due to high competition, it is more profitable to sell the cheaper arrows, such as iron or steel. However, they are lower experience per bar, feather, and log.
+
+===== Bolts =====
+[[Image:Iron bolts.PNG|right]]
+Members can also smith unfinished bolts which combined with feathers can be made into finished [[bolts]] and later have gem-tips added. 
+
+===== Crossbows =====
+[[Image:Rune crossbow.png|right]]
+Players could smith crossbow limbs and through a more involved process make [[crossbows]], however due to the extra time involved making these it is a slow method for training fletching. 
+
+===== Darts =====
+[[Image:Iron darts.PNG|right]]
+After completing [[The Tourist Trap]] quest, members can smith unfinished darts which combined with feathers can be made into finished [[darts]].
+
+==== Magic ====
+[[Image:Magic.gif|left]] 
+Players can train [[magic]] using the [[superheat item]] and [[high level alchemy]] spells. 
+<br clear="left" />
+===== Superheat item =====
+[[Image:Superheat Item icon.png|right]]
+Using the [[Superheat item]] spell is a very effective way to simultaneously train [[Mining]], [[Magic]], and Smithing all at the same time. To begin, bring a large amount of nature runes and a pickaxe in your inventory (as you will be wielding your fire staff). Next, mine enough of the ore that you only have enough space left in your inventory for the right amount of coal. For example, if you were to superheat mithril, you would mine 22 mithril ore, as that will leave just enough room for 4 coal, which you can then proceed to superheat into a mithril bar. After superheating, you can now mine another 4 coal and repeat the process until all 22 mithril ores are smelted. This is an effective way to mine longer without the need for banking. The superheat item spell requires a magic level of 43. 
+
+Superheating can also be done at a bank if the player wishes not to train the mining skill. It is recommended that members wear ''[[goldsmithing gauntlets]]'' anytime they are smelting gold ore for the additional smithing experience gain.
+
+===== High level alchemy =====
+[[Image:High Level Alchemy icon.png|right]]
+[[Image:High alchemy.gif|thumb|right|A player casts [[High Level Alchemy]] on an object.]]
+
+''See also: [[Alchemy Guide]]''
+
+Many items made from smithing are more than worth casting high alchemy on them. This turns them into coins. Casting high alchemy requires a magic level of 55.
+
+Some of the items recommended for high alchemy include:
+
+*[[Steel platebody]]
+*[[Mithril sword]]
+*[[Mithril platebody]]
+*[[Adamant sword]]
+*[[Adamant platebody]]
+*[[Rune sword]]
+
+Players are recommended not to use the weaker ''[[low level alchemy]]'' spell, as this spell gives a much smaller amount of experience and coins compared to high level alchemy.
+
+Additionally, some items in the [[#Crafting|crafting]] section above can be high alched for profit.
+
+{|class=wikitable
+|+High level alchemy values <small>(coins)</small>
+!rowspan=2|Item||rowspan=2|Bars||colspan=6|High alch / Specialist store price||rowspan=2 style="background:#ffdead;" |Bronze<BR>value/bar||rowspan=2 style="background:#ffdead;" |Iron<BR>value/bar||rowspan=2 style="background:#ffdead;" |Steel<BR>value/bar||rowspan=2 style="background:#ffdead;" |Mithril<BR>value/bar||rowspan=2 style="background:#ffdead;" |Adamantite<BR>value/bar||rowspan=2 style="background:#ffdead;" |Runite<BR>value/bar
+|-
+!Bronze||Iron||Steel||Mithril||Adamantite||Runite
+|-
+![[Dagger]]
+|{{ctr}}|1
+|{{rt}}|6
+|{{rt}}|21
+|{{rt}}|75
+|{{rt}}|195
+|{{rt}}|480
+|{{rt}}|4,600
+|{{rt}}|6
+|{{rt}}|21
+|{{rt}}|75
+|{{rt}}|195
+|{{rt}}|480
+|{{rt}}|4,600
+|-
+![[Axe]]
+|{{ctr}}|1
+|{{rt}}|9
+|{{rt}}|33
+|{{rt}}|120
+|{{rt}}|312
+|{{rt}}|768
+|{{rt}}|7,680
+|{{rt}}|9
+|{{rt}}|33
+|{{rt}}|120
+|{{rt}}|312
+|{{rt}}|768
+|{{rt}}|7,680
+|-
+![[Mace]]
+|{{ctr}}|1
+|{{rt}}|10
+|{{rt}}|37
+|{{rt}}|135
+|{{rt}}|351
+|{{rt}}|864
+|{{rt}}|8,640
+|{{rt}}|10
+|{{rt}}|37
+|{{rt}}|135
+|{{rt}}|351
+|{{rt}}|864
+|{{rt}}|8,640
+|-
+![[Medium helmet]]
+|{{ctr}}|1
+|{{rt}}|14
+|{{rt}}|50
+|{{rt}}|180
+|{{rt}}|468
+|{{rt}}|1,152
+|{{rt}}|11,520
+|{{rt}}|14
+|{{rt}}|50
+|{{rt}}|180
+|{{rt}}|468
+|{{rt}}|1,152
+|{{rt}}|11,520
+|-
+![[Sword]]
+|{{ctr}}|1
+|{{rt}}|15
+|{{rt}}|54
+|{{rt}}|195
+|{{rt}}|507
+|{{rt}}|1,249
+|{{rt}}|12,480
+|{{rt}}|15
+|{{rt}}|54
+|{{rt}}|195
+|{{rt}}|507
+|{{rt}}|1,249
+|{{rt}}|12,480
+|-
+![[Scimitar]]
+|{{ctr}}|2
+|{{rt}}|19
+|{{rt}}|67
+|{{rt}}|240
+|{{rt}}|624
+|{{rt}}|1,536
+|{{rt}}|15,360
+|{{rt}}|9.5
+|{{rt}}|33.5
+|{{rt}}|120
+|{{rt}}|312
+|{{rt}}|768
+|{{rt}}|7,680
+|-
+![[Longsword]]
+|{{ctr}}|2
+|{{rt}}|24
+|{{rt}}|84
+|{{rt}}|300
+|{{rt}}|780
+|{{rt}}|1,919
+|{{rt}}|19,200
+|{{rt}}|12
+|{{rt}}|42
+|{{rt}}|150
+|{{rt}}|390
+|{{rt}}|959.5
+|{{rt}}|9,600
+|-
+![[Full helmet]]
+|{{ctr}}|2
+|{{rt}}|26
+|{{rt}}|92
+|{{rt}}|330
+|{{rt}}|858
+|{{rt}}|2,112
+|{{rt}}|21,120
+|{{rt}}|13
+|{{rt}}|46
+|{{rt}}|165
+|{{rt}}|429
+|{{rt}}|1,056
+|{{rt}}|10,560
+|-
+![[Square shield]]
+|{{ctr}}|2
+|{{rt}}|28
+|{{rt}}|100
+|{{rt}}|360
+|{{rt}}|936
+|{{rt}}|2,304
+|{{rt}}|23,040
+|{{rt}}|14
+|{{rt}}|50
+|{{rt}}|180
+|{{rt}}|468
+|{{rt}}|1,152
+|{{rt}}|11,520
+|-
+![[Warhammer]]
+|{{ctr}}|3
+|{{rt}}|28
+|{{rt}}|103
+|{{rt}}|384
+|{{rt}}|996
+|{{rt}}|2,472
+|{{rt}}|24,900
+|{{rt}}|9.33
+|{{rt}}|34.33
+|{{rt}}|128
+|{{rt}}|332
+|{{rt}}|824
+|{{rt}}|8,300
+|-
+![[Battleaxe]]
+|{{ctr}}|3
+|{{rt}}|31
+|{{rt}}|109
+|{{rt}}|390
+|{{rt}}|1,014
+|{{rt}}|2,496
+|{{rt}}|24,960
+|{{rt}}|10.33
+|{{rt}}|36.33
+|{{rt}}|130
+|{{rt}}|338
+|{{rt}}|832
+|{{rt}}|8,320
+|-
+![[Chainbody]]
+|{{ctr}}|3
+|{{rt}}|36
+|{{rt}}|126
+|{{rt}}|450
+|{{rt}}|1,170
+|{{rt}}|2,880
+|{{rt}}|30,000
+|{{rt}}|12
+|{{rt}}|42
+|{{rt}}|150
+|{{rt}}|390
+|{{rt}}|960
+|{{rt}}|10,000
+|-
+![[Kiteshield]]
+|{{ctr}}|3
+|{{rt}}|40
+|{{rt}}|142
+|{{rt}}|510
+|{{rt}}|1,326
+|{{rt}}|3,264
+|{{rt}}|32,640
+|{{rt}}|13.33
+|{{rt}}|47.33
+|{{rt}}|170
+|{{rt}}|442
+|{{rt}}|1,088
+|{{rt}}|10,880
+|-
+![[Two-handed sword]]
+|{{ctr}}|3
+|{{rt}}|48
+|{{rt}}|168
+|{{rt}}|600
+|{{rt}}|1,560
+|{{rt}}|3,840
+|{{rt}}|38,400
+|{{rt}}|16
+|{{rt}}|56
+|{{rt}}|200
+|{{rt}}|520
+|{{rt}}|1,280
+|{{rt}}|13,400
+|-
+![[Platelegs]]/[[Plateskirt]]
+|{{ctr}}|3
+|{{rt}}|48
+|{{rt}}|168
+|{{rt}}|600
+|{{rt}}|1,560
+|{{rt}}|3,840
+|{{rt}}|38,400
+|{{rt}}|16
+|{{rt}}|56
+|{{rt}}|200
+|{{rt}}|520
+|{{rt}}|1,280
+|{{rt}}|13,400
+|-
+![[Platebody]]
+|{{ctr}}|5
+|{{rt}}|96
+|{{rt}}|336
+|{{rt}}|1,200
+|{{rt}}|3,120
+|{{rt}}|9,985
+|{{rt}}|39,000
+|{{rt}}|19.2
+|{{rt}}|67.2
+|{{rt}}|240
+|{{rt}}|624
+|{{rt}}|3,328.33
+|{{rt}}|
+|}
+
+==== [[Image:Mining.gif|right]] Mining ====
+
+*See the section on [[#Superheat_item|superheat item]] in the [[#Magic|magic]] section above.
+
+===Experience per ore===
+This compares how much experience is earned for the number of ores used. Gold using the members' only [[goldsmithing gauntlets]] is first with 56.2 experience per ore; iron is second with 37.5 experience per ore (using either the [[blast furnace]] or a [[ring of forging]]. The ''[[Keldagrim]] [[blast furnace]] [[minigame]]'' requires only half the amount of coal for steel, mithril, adamant and rune smelting. Additionally smelting iron ore at the blast furnace gives a 100% smelting success rate without requiring a [[ring of forging]].  
+
+For [[free-to-play|non-members]] the best experience per ore is gold with 22.5 experience followed by iron with approximately 18.8 experience and steel with 18.3 experience per ore.
+
+{|class=wikitable
+|+ Experience per ore
+|-
+! Ore  ||  Number of ores || Smelting exp. || Smithing exp. ||  Total exp. || Total exp. per&nbsp;ore  ||  ''Blast furnace''<br/>total exp. per&nbsp;ore
+|-
+|  Bronze  || 2 || 6.2 || 12 || 18.2 || 9.1 || 9.1
+|-
+|  ''Blurite'' || 1 || 8 || 17 || 25 || 25 || <font color="gray"><small>''n/a''</small></font>
+|-
+|  Iron  ||  1 (~50% success rate)  || ~6.3 || ~12.5 || ~18.8 || ~18.8 || 37.5
+|-
+|  Iron  ||  1 + ''[[ring of forging]]'' || 12.5 || 25 || 37.5 || 37.5 || 37.5
+|-
+|  ''Elemental'' || 5 || 7.5 || 10 || 17.5 || 3.5 || <font color="gray"><small>''n/a''</small></font>
+|-
+|  Silver  || 1 || 13.7 || <font color="gray"><small>''n/a''</small></font> || 13.5 || 13.5 || 13.5
+|-
+|  Steel  || 3 || 17.5 || 37.5 || 55 || 18.3 || 27.5
+|-
+|  Gold  || 1 || 22.5 || <font color="gray"><small>''n/a''</small></font> || 22.5 || 22.5 || 22.5
+|-
+|  Gold  ||  1 + ''[[goldsmithing gauntlets]]'' || 56.2 || <font color="gray"><small>''n/a''</small></font> || 56.2 || 56.2 || 56.2
+|-
+|  Mithril  || 5 || 30 || 50 || 80 || 16 || 26.7
+|-
+|  Adamant  || 7 || 37.5 || 62.5 || 100 || 14.3 || 25
+|-
+|  Rune  || 9 || 50 || 75 || 125 || 13.8 || 25
+|}
+''Note: *Members can smith gold bars into two quest items at 30 xp per bar, however this in not an effective way to train as the items may fail and only one is allowed which requires the player to continually drop the items after smithing each item singly.''
+
+An additional factor which is often overlooked is the time taken to gain experience.  In this regard both iron ore and gold ore excel.
+
+== Other Uses of Smithing ==
+
+* At levels 20, 40, 60, and 80 smithing, players can make certain items in [[Stealing Creation]].
+
+* At levels 91 to 93, players can smith [[Malevolent armour]] on an anvil from malevolent energy and reinforcing plates: the helm (91), greaves (92) and cuirass (93).
+* At level 60 smithing, players can combine a [[Shield left half|shield left half]] (a rare drop from many monsters) and a [[Shield right half|shield right half]] (obtained from the shop at the [[Legends' Guild]]) to get a [[Dragon sq shield|dragon square shield]].
+
+* At level 70 smithing you can use one of the braziers in the All Fired Up mini game.
+
+* At level 80 smithing, players can combine the 3 [[godsword]] shards (obtained from the [[god wars dungeon]]) into the [[Godsword blade|godsword blade]], and then add one of the four [[Godsword Hilt|hilts]] to make a [[godsword]].
+
+* At level 85 smithing, players can combine any type of sigil with a [[blessed spirit shield]] if they also have level 90 prayer.
+
+* At level 90 smithing, players can combine a [[Draconic Visage]] with an [[anti-dragon shield]] to get a [[dragonfire shield]] and 2000 smithing experience.
+
+* At level 92 smithing, players can combine a [[Ruined dragon armour lump]] with an [[Ruined dragon armour shard]] and a [[Ruined dragon armour slice]] to get a [[Dragon platebody]].
+
+== Tips ==
+[[Image:Runescape controls emotes skillcape smithing.gif|frame|right|A player demonstrating the [[smithing cape]] emote.]]
+* It is not recommended players sell what they make to general stores, as these stores give players low prices.
+* Players should always use a furnace that is close to a bank. Free players should use either the [[furnace]] in [[Al-Kharid]] or the furnace in [[Falador]]. Members should use [[Port Phasmatys]]' furnace if they have completed the [[Ghosts Ahoy]] quest. After completion of [[The Fremennik Isles]] quest, the furnace in [[Neitiznot]] is the fastest way to smelt ore. If players have completed any part of the [[Varrock Diary]], they can use the [[Edgeville]] furnace if they are wearing Varrock armour, which is conveniently located next to the bank. Additionally, there is a chance of smelting two bars simultaneously while using this furnace with Varrock armour on, reducing the amount of time spent at the furnace.
+* For smelting, it is recommended that players [[mining|mine]] as many ores as they want and bank them all, not mine 28 ores, smelt them, and then smith them, unless the furnace is on the way to the bank from the mine, such as in Al Kharid, or the player is using the [[superheat item]] spell on ores.
+* For smithing, it is recommended that players smelt all of their ores and then smith their bars. This is much faster than smelting 28 ores and then smithing 28 bars.
+* For anvils, members are highly recommended to use the anvils on the [[Void Knight Outpost]], in [[Yanille]], or in West [[Varrock]].
+*The dwarven city of [[Keldagrim]] is recognized as the capital of mining and smithing. Because of its large number of smithing features, it is a popular destination for players to smith, particularly in world 58. Inside Keldagrim, there are five anvils, the [[Blast Furnace]], a [[bank]], armour shops, several mines, a pickaxe shop, and the [[Mine cart]] network.
+* A potentially profitable way to train smithing is making cannonballs, provided the player has done the [[Dwarf Cannon]] quest. It is recommended to have {{formatnum:{{#expr: {{:Exchange:Steel bar|View=price}}*1000}}}} coins to purchase 1,000 steel bars ({{formatnum:{{:Exchange:Steel bar|View=price}}}} each) to make the cannonballs.  For every steel bar four cannonballs ({{formatnum:{{:Exchange:Cannonballs|View=price}}}} each) are made and a potential gain of about {{formatnum:{{#expr: ({{:Exchange:Cannonballs|View=price}}*4)-{{:Exchange:Steel bar|View=price}}round 0}}}} coins per bar and 25.5 smithing experience points can be realised.
+
+==Temporary boosts==
+[[Image:Dwarven stout.gif|right]]
+A [[Dwarven Stout]] will raise mining and smithing by 1. It can be bought in [[Falador]], is a common drop from [[Dwarf|dwarves]], and can be bought in several places in [[members]] areas, as well as brewed using the [[Cooking]] skill.  There is also a re-spawn under [[White Wolf Mountain]].<br/>
+
+[[Image:Dwarven Stout (m).png|right]]
+A [[Mature dwarven stout]] will raise mining and smithing by 2.  Two are received as a reward for completing the [[Forgettable Tale of a Drunken Dwarf]] quest, and it can sometimes be brewed using the [[Cooking]] skill.  Using "[[the stuff]]" increases the chance of brewing a mature ale.<br/>
+
+[[Image:Spiceystew.png|right]]
+An orange [[spicy stew]] can raise smithing temporarily by up to 6; however, it can also decrease it by up to 6.
+
+
+== [[Trivia]] ==
+
+*In the early days, smithing was considered one of the best skills for making money. As such, Jagex kept anvils and furnaces far away from each other as an attempt to prevent people from leveling smithing too quickly. However, this practice has often been considered obsolete ever since banks were able to hold items.
+*In early [[2001]], smithing had very different requirements. For example, players needed level 96 smithing to make steel plates rather than 48.
+*On November 5, 2007, the Smith-X option was released. This allowed more than 10 items to be smithed on an anvil at a time.
+
+== See also ==
+*[[Wikipedia:Smith (metalwork)|Smithing]]
+*[[Wikipedia:Smelting|Smelting]]
+*[[Quest experience rewards#Smithing|Quest experience rewards - Smithing]]
+*[[Free-to-play Smithing training]]
+
+
+{{wpalso}}
+{{skills}}
+
+[[Category:Skills]]
+[[Category:Smithing|*]]

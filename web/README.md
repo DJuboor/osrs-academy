@@ -1,0 +1,102 @@
+# web
+
+The public website: what a new player lands on. Home, sign up, download, the world list, the hiscores and the research
+page, with the small JSON APIs they read. One Python file on the standard library, served by its own container
+(`web`, port 7850) beside the wiki; no framework and no build.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `serve.py` | the server: the pages, the APIs, the limits, what it asks of the worlds |
+| `pages/shell.html`, `pages/<name>.html` | the frame every page shares, and each page's body (`{{link.wiki}}`, `{{reel.player}}`, ... are filled from the config) |
+| `static/site.css`, `static/site.js` | the look and the pages' behaviour |
+| `static/reel/` | the two reels and their posters (`player`, `research`; Git LFS), served in ranges so they seek |
+| `test_serve.py` | `just web test` |
+| `server/src/main/platform/live/Hiscores.kt`, `Signup.kt`, `Account.kt`, `Staff.kt` | the world's side: the hiscores table, the signup route, the account routes (email, password, reset links: `platform/accounts/AccountEmail.kt`) and the staff portal's |
+
+## The pages
+
+| Page | Reads |
+|---|---|
+| `/` | `/api/worlds`: who is playing each world (people, AI, RL agents, bots) beside the hiscores, wiki and research; the player reel; the AI card's tool count |
+| `/signup` | `/api/name`, `POST /api/signup` (an email is optional); without a signup token it gives the steps to create an account in the client |
+| `/account` | `POST /api/account/login`, `email`, `password`: log in with the game's name and password; the account's characters on every world (each with its delete), recovery email, password and account deletion |
+| `/forgot`, `/reset?token=`, `/confirm?token=` | `POST /api/account/forgot`, `link`, `reset`, `confirm`: a reset link by mail and the new password; an email's confirmation |
+| `/download` | four cards: Mac, Windows (`/api/downloads`: the zips the last ship placed with the client's build, each at the proxy's file of it; `/download/windows` and `/download/mac` send a visitor there), iPhone (the TestFlight link when `web.testflight` is set, else `/iphone`: building it with a Mac, `just ios phone`) and a world of your own (`just up`, `just aws up`, the repository when `web.repo` is set); each offered system's first-run steps, the visitor's own marked and open |
+| `/worlds` | `/api/worlds`: who plays each listed world (Normal, Express, Quest, Beta) by kind, from its `/api/world` `actors`, asked every 30 s |
+| `/hiscores` | three boards, the URL holding the view. Skills: `/api/hiscores?world=&skill=&who=&page=&name=`, overall and each of the 25 skills, 25 a page, everyone together by default (`who=all`; people, AI residents or bots alone as options), each row with the share of its XP gained with an AI at the controls (% AI). Richest (`?board=wealth`): the same table by wealth (`skill=Wealth`), with each row's % AI of all its XP. Speedruns (`?board=speedruns&quest=`): `/api/speedruns?quest=`, Quest's Standard boards, every quest's record or one quest's fastest runs |
+| `/player?world=&name=` | `/api/player` (the world's `/api/hiscores/player`, `platform/live/Profiles.kt`): every skill with its rank, account value with its most valuable stacks, what it wears and its bank's best, boss kill counts, the collection log's obtained items and the quest speedruns |
+| `/research` | the research reel, the released model's download (`--research`), the repository and write-up links; `/research/view/<file>` shows the card (markdown), the scores (a table), the checksums and the licence as pages, each with its raw file |
+| `/admin` | the staff portal, for an account signed in on `/account` whose role is owner, administrator or moderator: `POST /api/admin/<action>` (the world's `/api/staff`, `platform/live/Staff.kt`; the world reads the account and its role itself). Moderation and the Report Abuse queue, roles (owners set them), world settings (owners), the audit log, account lookup, reset links and deletion on request, every command and action by rank, and two-factor (TOTP) for the signed-in account |
+| `/ai` | bring your own AI: the tools a player's AI may call (a world's public `/mcp/tools`, kept 5 minutes), its one MCP address (the account home's world where it takes players' AIs), and the setup for Claude Code, Claude, ChatGPT and other clients, each of which signs in on the world's own page: no token is copied |
+
+The look is the game's own: the cache's UI sprites (`/sprite/ui/<id>.png`: the button 818, the title art 1407, the skill icons) and a
+panel as its stone tablet, 499's rim with its rounded corners drawn whole at their own size on a card of any size and its
+marble (461) tiled inside, darkened so every text colour on it passes WCAG AA, and its fonts (`server/data/academy/fonts`, the orb's own), as the orb uses them.
+
+## How it stays cheap and safe
+
+- The worlds never face the internet. This server asks their agent layers on the host's own network and keeps each answer for
+  a few seconds (worlds 10 s, a ranking page 15 s, downloads 60 s), so a crowd of visitors is a handful of requests.
+- A world answers a ranking from a table in memory, rebuilt every five minutes from the saves that changed
+  (`Hiscores.kt`): no request reads a save. Wealth is in the same table: what is carried, worn, banked and on the
+  Grand Exchange at the guide price (coins at face value, an untradeable 0); only the total is said. % AI is XP
+  counted as it was granted while an AI held the controls (`platform.agent.Driver.isAi`: a co-pilot session running,
+  or a character the agent layer logged in); XP from before the count began is the person's.
+- Which boards a world keeps is its `boards` in the config (`deploy/config.py`): the rankings on Normal and Express,
+  the speedruns on Quest, none on Beta (a test world). The speedrun boards are the game's own
+  (`content/minigame/questing`): a run is said as its runner, time and day, never its kit.
+- Signup goes to the worlds' account home with the signup token (`SIGNUP_TOKEN` in the host's `secrets.env`, written to
+  each world's `data/academy/signup.token` by `deploy/stack.sh`). The world applies the create window's own rules: its name
+  and password rules, its password hashing, five accounts a day an address (shared with the game's count), 2,000 an hour
+  in all. This server adds ten signups in ten minutes and thirty name checks a minute an address.
+- Accounts: the world keeps an account's optional email and the mailed links (hashed, single-use: a reset 30 minutes,
+  a confirmation a day) beside the accounts; this server never touches the database. The world's answer lists what to
+  mail (`mail`), this server writes and sends it on its own thread and takes the list out of the answer, so a reset
+  request reads the same whether the account exists, has an email or neither. Only a confirmation goes to an address
+  its owner has not confirmed; resets and the notices (changed, removed, password) go to a confirmed one. Setting the
+  email takes the password, not the sign-in alone. A new password ends the account's Remember-me tokens, AI tokens and
+  sessions. Limits here: thirty account actions in ten minutes an address (an IPv6 one by its /64); mail a day: five to
+  an address and 400 in all, with confirmations apart (three to an address, 100 in all) so they never spend the resets'
+  share; in the world: five reset requests an hour an address, three an account, three confirmations a day an account
+  and five an address, ten wrong links or passwords in ten minutes an address.
+- Mail is one sender (`Mail` in `serve.py`): `smtp`, `ses` (Amazon SES by its SMTP endpoint) or `log`, by config.yaml's
+  `mail:`; the SMTP user and password are `MAIL_USER` and `MAIL_PASSWORD` in the host's `secrets.env`. Plain text, no
+  tracking. Without a sender the Forgot page says recovery is not available
+  ([deploy/README.md](../deploy/README.md), Mail).
+- No download passes through this server. The client's zips and the released models' files are the TLS proxy's to
+  serve from the host's disk, in ranges ([deploy/README.md](../deploy/README.md), Players' client): `/api/downloads`
+  says what the last ship placed and where (the config's `downloads`), `/download/<system>` redirects there, and the
+  research page links `/research/files/`. Without a proxy (no `domain`) the zips are the world's own
+  `/api/client/download/<system>` and the released files are not served. Only the site's own films are sent from
+  here, in ranges.
+- The visitor's address is the socket's peer; only a proxy on the host's own network (Caddy) may name another
+  (`X-Forwarded-For`'s last hop).
+- Put Caddy in front for TLS, as for the wiki ([deploy/README.md](../deploy/README.md)).
+
+## Config
+
+`config.yaml`'s `web:` (all optional; `deploy/config.py web-config` renders it):
+
+```yaml
+web:
+  port: 7850
+  worlds: [normal, express, quest, beta]  # the worlds listed (default: these four, where the config names them)
+  wiki_url: https://wiki.example  # the wiki's public address; the MCP page is <wiki_url>/w/Connect_your_AI
+  repo: ""                      # the public repository
+  repo_name: osrs-academy       # its name: the folder a clone makes, in the pages' commands
+  writeup: ""                   # the research write-up
+  testflight: ""                # the iPhone build's TestFlight link
+  contact: ""                   # how to reach the operator (mailto: or a URL): the privacy page's deletion button
+  reel_player: ""               # a video URL for the home page; empty plays the site's own (static/reel/player.mp4)
+  reel_research: ""             # the same for the research page
+  research_dir: ""              # the released models' files on the host (default <data_dir>/web/research): the proxy's /research/files
+```
+
+## Commands
+
+```bash
+just web serve    # here, on config.yaml's worlds: http://localhost:7850
+just web test
+```

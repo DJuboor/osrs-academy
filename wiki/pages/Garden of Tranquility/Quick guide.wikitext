@@ -1,0 +1,1298 @@
+{{Academy note|A step guide for this world, written from its quest code (Queen Ellamaria, the Wise Old Man's diplomacy test, six charmed gardeners, the White Tree, the statues on the trolley, and the King's tour). Steps follow the player's state: the first whose condition holds is the one to do now.}}
+
+<questhelper>
+{
+  "quest": "quest/garden-of-tranquility",
+  "name": "Garden of Tranquility",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's GardenOfTranquility, GardenDialogues and GardenListeners (dialogue from the OSRS transcript), with the OSRS quest helper's step order and places from the knowledge store",
+  "requirements": {
+    "notes": "Charm options show only while the Ring of charos (a) is worn. Gardeners will not watch the crops grown for them; compost those patches.",
+    "quests": [
+      "Creature of Fenkenstrain"
+    ],
+    "skills": {
+      "Farming": 25
+    },
+    "items": [
+      {
+        "item": "Ring of charos",
+        "id": 4202
+      },
+      {
+        "item": "Rake",
+        "id": 5341
+      },
+      {
+        "item": "Seed dibber",
+        "id": 5343
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Secateurs",
+        "id": 5329
+      },
+      {
+        "item": "Watering can(8)",
+        "id": 5340
+      },
+      {
+        "item": "Gardening trowel",
+        "id": 5325
+      },
+      {
+        "item": "Plant cure",
+        "id": 6036,
+        "count": 2
+      },
+      {
+        "item": "Marigold seed",
+        "id": 5096
+      },
+      {
+        "item": "Cabbage seed",
+        "id": 5324,
+        "count": 3
+      },
+      {
+        "item": "Onion seed",
+        "id": 5319,
+        "count": 3
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Rune essence",
+        "id": 1436
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Plant pot",
+        "id": 5354
+      },
+      {
+        "item": "Compost",
+        "id": 6032,
+        "count": 2
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Fishing rod",
+        "id": 307
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Queen Ellamaria in the garden east of Varrock Palace and agree to help. She gives you a list.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/ellamaria",
+        "name": "Ellamaria",
+        "x": 3228,
+        "y": 3477,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "wom",
+      "text": "Wear the Ring of Charos and talk to the Wise Old Man in Draynor Village. Answer his seven diplomacy questions; the right answers are below (the letters change each time, the words do not). He activates the ring.",
+      "when": {
+        "stage": [
+          10,
+          30
+        ]
+      },
+      "target": {
+        "npc": "npc/wise-old-man",
+        "name": "Wise Old Man",
+        "x": 3088,
+        "y": 3255,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ring of charos",
+          "id": 4202
+        }
+      ],
+      "dialogue": [
+        "Queen Ellamaria has sent me to seek your guidance.",
+        "I have returned to you with the Ring of Charos.",
+        "Can I retake the diplomacy test?",
+        "Show them a range of colours so that they can come to a compromise.",
+        "Take his generous gift even though you have no need for it.",
+        "It's absolutely, unquestionably the most interesting thing I've ever done!",
+        "Put on the silly helmet and jump into the cannon.",
+        "You of course Pkmaster0036, no one could ever challenge your greatness!",
+        "Ask me nicely and I might consider it.",
+        "No, especially not that wise old man, who doesn't look at all suspicious.",
+        "Thanks for your help, wise old man.",
+        "More..."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "elstan",
+      "text": "Wearing the Ring of charos (a), talk to Elstan at the farm south of Falador and charm him. Agree to grow marigolds without the charm option.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 0
+        }
+      },
+      "target": {
+        "npc": "npc/elstan",
+        "name": "Elstan",
+        "x": 3056,
+        "y": 3306,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ring of charos(a)",
+          "id": 6465,
+          "worn": true
+        }
+      ],
+      "dialogue": [
+        "Do you have any delphinium seeds to spare?",
+        "[Charm] That is why I have come to an expert for advice.",
+        "[Charm] Not just AN expert, Elstan - they say you are THE expert.",
+        "[Charm] Oh no, I love listening to gardening stories...",
+        "[Charm] Millions? Ah, just what I wanted to hear...",
+        "Okay, I'll grow you some marigolds."
+      ],
+      "expect": {
+        "varbit": {
+          "967": 1
+        }
+      }
+    },
+    {
+      "id": "rake-flowers",
+      "text": "Rake the weeds out of Elstan's flower patch.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 1,
+          "728": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/flower-patch",
+        "name": "Flower Patch",
+        "x": 3054,
+        "y": 3307,
+        "z": 0
+      },
+      "action": {
+        "option": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "728": 3
+        }
+      },
+      "repeat": 30
+    },
+    {
+      "id": "marigolds",
+      "text": "Plant a marigold seed in the raked flower patch with the seed dibber.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 1
+        }
+      },
+      "target": {
+        "loc": "loc/flower-patch",
+        "name": "Flower Patch",
+        "x": 3054,
+        "y": 3307,
+        "z": 0
+      },
+      "action": {
+        "use": "Marigold seed"
+      },
+      "items": [
+        {
+          "item": "Marigold seed",
+          "id": 5096
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "967": 2
+        }
+      }
+    },
+    {
+      "id": "cure-marigolds",
+      "text": "The marigolds are diseased: use a plant cure on them.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 2,
+          "728": [
+            136,
+            139
+          ]
+        }
+      },
+      "target": {
+        "name": "Diseased marigold",
+        "x": 3054,
+        "y": 3307,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "items": [
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "728": [
+            8,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "id": "wait-marigolds",
+      "text": "Wait for the marigolds to grow (four stages; they grow while you are away).",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 2,
+          "728": [
+            8,
+            11
+          ]
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "728": 12
+        }
+      },
+      "repeat": 150
+    },
+    {
+      "id": "marigolds2",
+      "text": "Pick the grown marigolds in Elstan's flower patch.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 2
+        }
+      },
+      "target": {
+        "loc": "loc/flower-patch",
+        "name": "Marigold",
+        "x": 3054,
+        "y": 3307,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "varbit": {
+          "967": 3
+        }
+      }
+    },
+    {
+      "id": "elstan2",
+      "text": "Give the marigolds to Elstan for four delphinium seeds.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "967": 3
+        }
+      },
+      "target": {
+        "npc": "npc/elstan",
+        "name": "Elstan",
+        "x": 3056,
+        "y": 3306,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have those marigolds for you."
+      ],
+      "expect": {
+        "varbit": {
+          "968": 0
+        }
+      }
+    },
+    {
+      "id": "lyra",
+      "text": "Wearing the ring, talk to Lyra at the farm west of Port Phasmatys and charm her. Agree to grow onions without the charm option.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 0
+        }
+      },
+      "target": {
+        "npc": "npc/lyra",
+        "name": "Lyra",
+        "x": 3600,
+        "y": 3527,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any orchid seeds to spare?",
+        "[Charm] If you tell me your problems, I may be able to help you.",
+        "[Charm] Yes, I was wondering about that.",
+        "[Charm] Times must be very hard for you.",
+        "[Charm] Whatever you've done, I'm sure you had just cause.",
+        "[Charm] And what is the nature of this fee that you pay?",
+        "[Charm] If not yours, then whose blood are you offering?",
+        "[Charm] How can you deal with so much guilt?",
+        "That's a deal - I'll grow a patch of onions for you."
+      ],
+      "expect": {
+        "varbit": {
+          "968": 1
+        }
+      }
+    },
+    {
+      "id": "onions-rake",
+      "text": "Rake the weeds off Lyra's north-west allotment.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 1,
+          "969": 0,
+          "714": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Allotment",
+        "x": 3598,
+        "y": 3527,
+        "z": 0,
+        "loc": "loc/allotment"
+      },
+      "action": {
+        "option": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "714": 3
+        }
+      },
+      "repeat": 30
+    },
+    {
+      "id": "onions-plant",
+      "text": "Plant three onion seeds in Lyra's north-west allotment with a seed dibber.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 1,
+          "969": 0
+        }
+      },
+      "target": {
+        "name": "Allotment",
+        "x": 3598,
+        "y": 3527,
+        "z": 0
+      },
+      "action": {
+        "use": "Onion seed"
+      },
+      "items": [
+        {
+          "item": "Onion seed",
+          "id": 5319,
+          "count": 3
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "969": 1
+        }
+      }
+    },
+    {
+      "id": "onions-bank",
+      "text": "Bank what you carry: the grown crop is handed over two to a pack.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 1,
+          "969": 1,
+          "714": 17
+        },
+        "has": [
+          {
+            "item": "Rake",
+            "id": 5341
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      }
+    },
+    {
+      "id": "onions",
+      "text": "Plant three onion seeds in one of Lyra's allotments and wait until they are fully grown (she will not watch them for you), then talk to her.",
+      "when": {
+        "stage": 40,
+        "any": [
+          {
+            "varbit": {
+              "968": 2
+            }
+          },
+          {
+            "varbit": {
+              "968": 1,
+              "969": 1,
+              "714": 17
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lyra",
+        "name": "Lyra",
+        "x": 3600,
+        "y": 3527,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I've grown those onions like you asked."
+      ],
+      "expect": {
+        "varbit": {
+          "968": 3
+        }
+      }
+    },
+    {
+      "id": "onions-cure",
+      "text": "Cure the diseased crop with a plant cure.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 1,
+          "969": 1,
+          "714": [
+            141,
+            144
+          ]
+        }
+      },
+      "target": {
+        "name": "Diseased onions",
+        "x": 3598,
+        "y": 3527,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "items": [
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ],
+      "expect": {
+        "not": {
+          "varbit": {
+            "714": [
+              141,
+              144
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "onions-wait",
+      "text": "Wait for the crop to grow in full: Lyra will not watch it for you.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "968": 1,
+          "969": 1
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "714": 17
+        }
+      },
+      "repeat": 300
+    },
+    {
+      "id": "kragen",
+      "text": "Wearing the ring, talk to Kragen at the farm north of East Ardougne and charm him. Agree to grow cabbages without the charm option.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 0
+        }
+      },
+      "target": {
+        "npc": "npc/kragen",
+        "name": "Kragen",
+        "x": 2664,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any snowdrop seeds to spare?",
+        "[Charm] You seem to be a little irritable, my friend.",
+        "[Charm] I don't like to see a fellow human being so upset.",
+        "[Charm] So what ails you, my friend?",
+        "[Charm] Well, is there anything I can do for you?",
+        "[Charm] So what can I do for you?",
+        "That's a deal - I'll let you know when your cabbages are ready."
+      ],
+      "expect": {
+        "varbit": {
+          "971": 1
+        }
+      }
+    },
+    {
+      "id": "cabbages-rake",
+      "text": "Rake the weeds off Kragen's northern allotment.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 1,
+          "974": 0,
+          "712": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "name": "Allotment",
+        "x": 2665,
+        "y": 3379,
+        "z": 0,
+        "loc": "loc/allotment"
+      },
+      "action": {
+        "option": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "712": 3
+        }
+      },
+      "repeat": 30
+    },
+    {
+      "id": "cabbages-plant",
+      "text": "Plant three cabbage seeds in Kragen's northern allotment with a seed dibber.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 1,
+          "974": 0
+        }
+      },
+      "target": {
+        "name": "Allotment",
+        "x": 2665,
+        "y": 3379,
+        "z": 0
+      },
+      "action": {
+        "use": "Cabbage seed"
+      },
+      "items": [
+        {
+          "item": "Cabbage seed",
+          "id": 5324,
+          "count": 3
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "974": 1
+        }
+      }
+    },
+    {
+      "id": "cabbages-bank",
+      "text": "Bank what you carry: the grown crop is handed over two to a pack.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 1,
+          "974": 1,
+          "712": 24
+        },
+        "has": [
+          {
+            "item": "Rake",
+            "id": 5341
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      }
+    },
+    {
+      "id": "cabbages",
+      "text": "Plant three cabbage seeds in one of Kragen's allotments and wait until they are fully grown, then talk to him.",
+      "when": {
+        "stage": 40,
+        "any": [
+          {
+            "varbit": {
+              "971": 2
+            }
+          },
+          {
+            "varbit": {
+              "971": 1,
+              "974": 1,
+              "712": 24
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/kragen",
+        "name": "Kragen",
+        "x": 2664,
+        "y": 3374,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, I've grown those cabbages like you asked."
+      ],
+      "expect": {
+        "varbit": {
+          "971": 3
+        }
+      }
+    },
+    {
+      "id": "cabbages-cure",
+      "text": "Cure the diseased crop with a plant cure.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 1,
+          "974": 1,
+          "712": [
+            148,
+            151
+          ]
+        }
+      },
+      "target": {
+        "name": "Diseased cabbages",
+        "x": 2665,
+        "y": 3379,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "items": [
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ],
+      "expect": {
+        "not": {
+          "varbit": {
+            "712": [
+              148,
+              151
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "cabbages-wait",
+      "text": "Wait for the crop to grow in full: Kragen will not watch it for you.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "971": 1,
+          "974": 1
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "varbit": {
+          "712": 24
+        }
+      },
+      "repeat": 300
+    },
+    {
+      "id": "dantaera",
+      "text": "Wearing the ring, talk to Dantaera at the Catherby farm and charm her into telling you of the last White Tree.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "976": 0
+        }
+      },
+      "target": {
+        "npc": "npc/dantaera",
+        "name": "Dantaera",
+        "x": 2807,
+        "y": 3464,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know how I could grow a White Tree?",
+        "[Charm] I think that there is something that you are not telling me.",
+        "[Charm] A secret is a dreadful burden to have to keep to yourself.",
+        "[Charm] Unless you allow me to do this she will die anyway."
+      ],
+      "expect": {
+        "varbit": {
+          "976": 1
+        }
+      }
+    },
+    {
+      "id": "shoot",
+      "text": "Use secateurs on the dead White Tree on top of Ice Mountain to cut its shoot. Put the shoot in a filled plant pot (with a gardening trowel) and water it; it grows into a sapling in a few minutes.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "976": 1
+        }
+      },
+      "target": {
+        "name": "White Tree",
+        "x": 3007,
+        "y": 3497,
+        "z": 0
+      },
+      "action": {
+        "use": "Secateurs"
+      },
+      "items": [
+        {
+          "item": "Secateurs",
+          "id": 5329
+        },
+        {
+          "item": "Plant pot",
+          "id": 5354
+        },
+        {
+          "item": "Gardening trowel",
+          "id": 5325
+        },
+        {
+          "item": "Watering can(8)",
+          "id": 5340
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "977": 0
+        }
+      }
+    },
+    {
+      "id": "althric",
+      "text": "Wearing the ring, talk to Brother Althric in the Monastery's rose garden and pick the charm option. He tells you to get rid of the ring.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "977": 0
+        }
+      },
+      "target": {
+        "npc": "npc/brother-althric",
+        "name": "Brother Althric",
+        "x": 3049,
+        "y": 3505,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "[Charm] These are the most beautiful rosebushes I've ever seen."
+      ],
+      "expect": {
+        "varbit": {
+          "977": 1
+        }
+      }
+    },
+    {
+      "id": "well",
+      "text": "Use the Ring of charos (a) on the Edgeville well (or destroy it), then Take-seed from one of the monastery's rosebushes so Brother Althric sees the ring is gone.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "977": 1
+        }
+      },
+      "target": {
+        "loc": "loc/well",
+        "name": "Well",
+        "x": 3083,
+        "y": 3500,
+        "z": 0
+      },
+      "action": {
+        "use": "Ring of charos(a)"
+      },
+      "expect": {
+        "varbit": {
+          "977": 2
+        }
+      }
+    },
+    {
+      "id": "roses",
+      "text": "Take seeds from the red, pink and white rosebushes in the monastery garden. Then get the ring back: use a fishing rod on the Edgeville well until you hook it.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "977": 2
+        }
+      },
+      "target": {
+        "loc": "loc/roses",
+        "name": "Roses",
+        "x": 3052,
+        "y": 3506,
+        "z": 0
+      },
+      "action": {
+        "option": "Take-seed"
+      },
+      "items": [
+        {
+          "item": "Fishing rod",
+          "id": 307
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "988": 0
+        }
+      }
+    },
+    {
+      "id": "bernald",
+      "text": "Wearing the ring, talk to Bernald in the garden behind the Burthorpe pub, charm him and accept his deal. Use one plant cure on his diseased vines; it does nothing, so talk to him again.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "988": 0
+        }
+      },
+      "target": {
+        "npc": "npc/bernald",
+        "name": "Bernald",
+        "x": 2918,
+        "y": 3535,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Plant cure",
+          "id": 6036,
+          "count": 2
+        }
+      ],
+      "dialogue": [
+        "[Charm] But it is the only way that these vines will be cured.",
+        "I accept the deal."
+      ],
+      "expect": {
+        "varbit": {
+          "988": 1
+        }
+      }
+    },
+    {
+      "id": "vines1",
+      "text": "Use a plant cure on Bernald's diseased grapevines.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "988": 1
+        }
+      },
+      "target": {
+        "name": "Diseased Grapevines",
+        "x": 2914,
+        "y": 3534,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "expect": {
+        "varbit": {
+          "988": 2
+        }
+      }
+    },
+    {
+      "id": "alain",
+      "text": "Talk to Alain at the Taverley tree patch, without the charm option, about strong plant cures.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "988": 2
+        }
+      },
+      "target": {
+        "npc": "npc/alain",
+        "name": "Alain",
+        "x": 2934,
+        "y": 3438,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to ask you about strong plant cures.",
+        "Are you sure there's nothing you can suggest?"
+      ],
+      "expect": {
+        "varbit": {
+          "988": 3
+        }
+      }
+    },
+    {
+      "id": "cure",
+      "text": "Use a hammer on rune or pure essence for shards, a pestle and mortar on the shards for rune dust, the dust on a plant cure, and the strong plant cure on Bernald's vines.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "988": 3
+        }
+      },
+      "target": {
+        "name": "Diseased Grapevines",
+        "x": 2914,
+        "y": 3534,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant cure"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Rune essence",
+          "id": 1436
+        },
+        {
+          "item": "Plant cure",
+          "id": 6036
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "988": 4
+        }
+      }
+    },
+    {
+      "id": "bernald2",
+      "text": "Talk to Bernald for four Burthorpe vine seeds.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "988": 4
+        }
+      },
+      "target": {
+        "npc": "npc/bernald",
+        "name": "Bernald",
+        "x": 2918,
+        "y": 3535,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "964": 0
+        }
+      }
+    },
+    {
+      "id": "trolley",
+      "text": "Ask Queen Ellamaria how to move the statues: she gives you a trolley. Use it on the statue of a king outside Lumbridge Castle (the south one), then Push, Pull or Big-push it east over the River Lum bridge; it arrives behind Varrock Palace. Push it east and south into the garden and Place it beside the north-east plinth. You have five minutes.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "964": 0
+        }
+      },
+      "target": {
+        "name": "Statue",
+        "x": 3231,
+        "y": 3217,
+        "z": 0
+      },
+      "action": {
+        "use": "Trolley"
+      },
+      "dialogue": [
+        "How am I supposed to move statues all the way here?"
+      ],
+      "note": "Route: 3232,3218 -> 3235,3218 -> 3235,3226 -> 3252,3226 (bridge); then 3215,3500 -> 3226,3500 -> 3226,3495 -> 3230,3495 -> 3230,3487 -> 3232,3487.",
+      "expect": {
+        "varbit": {
+          "963": 0
+        }
+      }
+    },
+    {
+      "id": "saradomin",
+      "text": "Use the trolley on the statue of Saradomin in Falador square, watch the guards at the north gate, then push the statue north out through the gate; at Varrock push it into the garden and Place it beside the south plinth. Five minutes again.",
+      "when": {
+        "stage": 40,
+        "varbit": {
+          "963": 0
+        }
+      },
+      "target": {
+        "name": "Statue of Saradomin",
+        "x": 2965,
+        "y": 3381,
+        "z": 0
+      },
+      "action": {
+        "use": "Trolley"
+      },
+      "note": "Route: 2965,3383 -> 2965,3402 (north gate); then 3215,3500 -> 3226,3500 -> 3226,3495 -> 3230,3495 -> 3230,3484 -> 3231,3484 -> 3231,3479 -> 3230,3480."
+    },
+    {
+      "id": "plant",
+      "text": "In the Queen's garden: rake every bed, fill both plantpots with compost, and plant everything with a seed dibber (the White Tree sapling with a spade). Use the list on a bed to see what goes there. The beds need no water or compost and cannot die; they grow in 10-15 minutes.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "loc": "loc/delphinium-patch",
+        "name": "Delphinium patch",
+        "x": 3226,
+        "y": 3476,
+        "z": 0
+      },
+      "action": {
+        "use": "Rake"
+      },
+      "items": [
+        {
+          "item": "Rake",
+          "id": 5341
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Compost",
+          "id": 6032,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "queen",
+      "text": "When everything is grown and both statues are placed, talk to Queen Ellamaria.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/ellamaria",
+        "name": "Ellamaria",
+        "x": 3228,
+        "y": 3477,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "king",
+      "text": "Wearing the Ring of charos (a), talk to King Roald in the palace and charm him into following you; he sees the garden.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "npc": "npc/king-roald",
+        "name": "King Roald",
+        "x": 3220,
+        "y": 3471,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ring of charos(a)",
+          "id": 6465,
+          "worn": true
+        }
+      ],
+      "dialogue": [
+        "Would you like to follow me for a minute?",
+        "[Charm] Of course, your majesty - please forgive me.",
+        "[Charm] The Queen asked me to bring you."
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

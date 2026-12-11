@@ -1,0 +1,973 @@
+{{Academy note|A step guide for this world, written from its quest code (King Arthur, Merlin, the crone on Entrana, Galahad's napkin, the whistles in Draynor Manor, the Black Knight Titan, the fisherman's bell, the Fisher King, Sir Percival's sack and the Grail) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/holy-grail",
+  "name": "Holy Grail",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's HolyGrail, HolyGrailListeners and HolyGrailDialogues (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "One fight: the level 120 Black Knight Titan, whose last blow must come from Excalibur (20 Attack to wield). Entrana takes no weapons or armour. Karamja is reached twice: coins for the boat to Brimhaven help.",
+    "quests": [
+      "Merlin's Crystal"
+    ],
+    "skills": {
+      "Attack": 20
+    },
+    "items": [
+      {
+        "item": "Excalibur",
+        "id": 35,
+        "note": "from Merlin's Crystal; the Lady of the Lake replaces it"
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 100,
+        "note": "the boat fares to Brimhaven (30 each way from Ardougne)"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to King Arthur in Camelot Castle and take the quest (\"Tell me of this quest.\", \"I'd enjoy trying that.\").",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/king-arthur",
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tell me of this quest.",
+        "I'd enjoy trying that."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "merlin",
+      "text": "Climb the stairs in Camelot Castle, open the door of the workshop beside the library and talk to Merlin.",
+      "when": {
+        "stage": 2
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in the castle's south-west tower.",
+          "target": {
+            "name": "Staircase",
+            "x": 2751,
+            "y": 3511,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2745,
+              3490,
+              2770,
+              3520,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Open the workshop door south of the library.",
+          "target": {
+            "name": "Door",
+            "x": 2764,
+            "y": 3503,
+            "z": 1
+          },
+          "action": {
+            "option": "Open"
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/merlin",
+        "spawned": true,
+        "name": "Merlin",
+        "x": 2767,
+        "y": 3500,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Bank every weapon and piece of armour, take the monks' boat from Port Sarim to Entrana and talk to the High Priest in the church: a crone tells you of the six heads and the whistles.",
+      "when": {
+        "stage": 3
+      },
+      "route": [
+        {
+          "text": "Deposit all equipment at the Port Sarim bank.",
+          "action": {
+            "bank": "deposit"
+          },
+          "done": {
+            "area": [
+              3020,
+              3210,
+              3110,
+              3280,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Talk to a Monk of Entrana on Port Sarim's north dock for passage.",
+          "target": {
+            "npc": "npc/monk-of-entrana",
+            "name": "Monk of Entrana",
+            "x": 3047,
+            "y": 3234,
+            "z": 0
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "done": {
+            "area": [
+              3020,
+              3210,
+              3110,
+              3280,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/high-priest",
+        "name": "High Priest",
+        "x": 2851,
+        "y": 3348,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I will go searching."
+      ],
+      "note": "Entrana allows no weapons or armour.",
+      "expect": {
+        "stage": [
+          4,
+          100
+        ]
+      }
+    },
+    {
+      "id": "napkin",
+      "text": "Talk to Galahad in his house west of McGrubor's Wood and ask for an item from the realm of the Fisher King: he lends you a napkin.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Holy table napkin",
+            "id": 15
+          },
+          {
+            "item": "Magic whistle",
+            "id": 16
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/galahad",
+        "name": "Galahad",
+        "x": 2613,
+        "y": 3475,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek an item from the realm of the Fisher King."
+      ],
+      "note": "At stage 7 he replaces a lost napkin: \"I have lost the holy table napkin\"."
+    },
+    {
+      "id": "whistles",
+      "text": "With the napkin in your pack, go to the top floor of Draynor Manor, open the door of the small south room and take two magic whistles from the table.",
+      "when": {
+        "stage": [
+          4,
+          8
+        ],
+        "has": [
+          {
+            "item": "Holy table napkin",
+            "id": 15
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Magic whistle",
+            "id": 16
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the main staircase of Draynor Manor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3109,
+            "y": 3364,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3097,
+              3354,
+              3119,
+              3373,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase in the west of the first floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 3105,
+            "y": 3363,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3104,
+              3357,
+              3112,
+              3370,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Open the door: the whistles appear as you do, only while you carry the napkin.",
+          "target": {
+            "name": "Door",
+            "x": 3106,
+            "y": 3361,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/magic-whistle",
+        "spawned": true,
+        "name": "Magic whistle",
+        "x": 3107,
+        "y": 3359,
+        "z": 2
+      },
+      "action": {
+        "option": "Take"
+      },
+      "items": [
+        {
+          "item": "Holy table napkin",
+          "id": 15
+        }
+      ],
+      "note": "Take two: Sir Percival needs one later. Each opening of the door puts two more on the table."
+    },
+    {
+      "id": "cross",
+      "text": "Wield Excalibur, go to Brimhaven and stand under the tower west of the gold mine, where the stone heads face, and Blow a whistle.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "has": [
+          {
+            "item": "Magic whistle",
+            "id": 16
+          }
+        ],
+        "not": {
+          "area": [
+            2752,
+            4672,
+            2815,
+            4735,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Under the tower",
+        "x": 2742,
+        "y": 3236,
+        "z": 0
+      },
+      "action": {
+        "option": "Blow",
+        "item": "Magic whistle"
+      },
+      "items": [
+        {
+          "item": "Magic whistle",
+          "id": 16
+        },
+        {
+          "item": "Excalibur",
+          "id": 35,
+          "worn": true
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 30
+        }
+      ],
+      "note": "The whistle works on the four-by-four patch 2740-2743, 3234-3237.",
+      "expect": {
+        "area": [
+          2792,
+          4708,
+          2815,
+          4735,
+          0
+        ]
+      }
+    },
+    {
+      "id": "titan",
+      "text": "Walk west to the bridge and kill the Black Knight Titan with Excalibur in your hand: you are put on the far side of him.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "area": [
+          2792,
+          4708,
+          2815,
+          4735,
+          0
+        ]
+      },
+      "target": {
+        "npc": "npc/black-knight-titan",
+        "name": "Black Knight Titan",
+        "x": 2791,
+        "y": 4722,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Excalibur",
+          "id": 35,
+          "worn": true
+        }
+      ],
+      "note": "A killing blow without Excalibur wielded heals him fully. Only the last blow needs the sword. Blowing a whistle here returns you to Karamja."
+    },
+    {
+      "id": "fisherman",
+      "text": "Talk to the fisherman by the river south-east of the bridge and ask how to get into the castle: a bell appears outside it. Then take it from the ground north of the castle's broken wall.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2752,
+              4672,
+              2790,
+              4735,
+              0
+            ]
+          },
+          {
+            "area": [
+              2791,
+              4688,
+              2808,
+              4707,
+              0
+            ]
+          },
+          {
+            "area": [
+              2781,
+              4707,
+              2798,
+              4710,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/fisherman",
+        "spawned": true,
+        "name": "Fisherman",
+        "x": 2802,
+        "y": 4706,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Any idea how to get into the castle?"
+      ],
+      "clicks": [
+        {
+          "object": "Grail bell",
+          "x": 2762,
+          "y": 4694,
+          "z": 0,
+          "option": "Take"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "bell",
+      "text": "Take the grail bell from the ground north of the castle's broken wall.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "lacks": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2752,
+              4672,
+              2790,
+              4735,
+              0
+            ]
+          },
+          {
+            "area": [
+              2791,
+              4688,
+              2808,
+              4707,
+              0
+            ]
+          },
+          {
+            "area": [
+              2781,
+              4707,
+              2798,
+              4710,
+              0
+            ]
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/grail-bell",
+        "spawned": true,
+        "name": "Grail bell",
+        "x": 2762,
+        "y": 4694,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "It is there only after the fisherman has told you about it.",
+      "expect": {
+        "has": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ]
+      }
+    },
+    {
+      "id": "ring",
+      "text": "Stand north of the castle wall and Ring the bell: a maiden brings you inside.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "has": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ],
+        "any": [
+          {
+            "area": [
+              2752,
+              4672,
+              2790,
+              4735,
+              0
+            ]
+          },
+          {
+            "area": [
+              2791,
+              4688,
+              2808,
+              4707,
+              0
+            ]
+          },
+          {
+            "area": [
+              2781,
+              4707,
+              2798,
+              4710,
+              0
+            ]
+          }
+        ],
+        "not": {
+          "area": [
+            2756,
+            4675,
+            2780,
+            4692,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Castle wall",
+        "x": 2762,
+        "y": 4694,
+        "z": 0
+      },
+      "action": {
+        "option": "Ring",
+        "item": "Grail bell"
+      },
+      "items": [
+        {
+          "item": "Grail bell",
+          "id": 17
+        }
+      ],
+      "expect": {
+        "area": [
+          2756,
+          4675,
+          2780,
+          4692,
+          0
+        ]
+      }
+    },
+    {
+      "id": "king",
+      "text": "Climb the stairs in the castle and talk to the Fisher King: say he doesn't look too well.",
+      "when": {
+        "stage": [
+          4,
+          7
+        ],
+        "has": [
+          {
+            "item": "Grail bell",
+            "id": 17
+          }
+        ],
+        "area": [
+          2756,
+          4675,
+          2780,
+          4692,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in the south-west of the castle.",
+          "target": {
+            "name": "Staircase",
+            "x": 2761,
+            "y": 4680,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2756,
+              4675,
+              2771,
+              4692,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/the-fisher-king",
+        "name": "The Fisher King",
+        "x": 2762,
+        "y": 4688,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You don't look too well."
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "feather",
+      "text": "Blow a whistle to return to Karamja, go to Camelot and ask King Arthur about Sir Percival: he gives you a magic gold feather.",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Magic gold feather",
+            "id": 18
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-arthur",
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Keep a free inventory space.",
+      "expect": {
+        "has": [
+          {
+            "item": "Magic gold feather",
+            "id": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "sack",
+      "text": "In the Goblin Village north of Falador, go into the north-east hut by its door on the west side, Open the sacks and tell Sir Percival his father wants him: he takes one of your whistles.",
+      "when": {
+        "stage": 8,
+        "has": [
+          {
+            "item": "Magic gold feather",
+            "id": 18
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/sacks-prod-open",
+        "name": "Sacks",
+        "x": 2962,
+        "y": 3505,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "dialogue": [
+        "Your father wishes to speak to you."
+      ],
+      "items": [
+        {
+          "item": "Magic whistle",
+          "id": 16,
+          "note": "two: one for Percival, one for you"
+        }
+      ],
+      "note": "Blow-on the feather to be pointed at the sacks.",
+      "route": [
+        {
+          "text": "Open the hut's door on its west side: the sacks cannot be reached through the walls.",
+          "target": {
+            "name": "Door",
+            "x": 2958,
+            "y": 3506,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2959,
+              3504,
+              2962,
+              3507,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "return",
+      "text": "Go back under the tower on Karamja and Blow your whistle: the realm is healed.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Holy grail",
+            "id": 19
+          }
+        ],
+        "not": {
+          "area": [
+            2624,
+            4672,
+            2687,
+            4735
+          ]
+        }
+      },
+      "target": {
+        "name": "Under the tower",
+        "x": 2742,
+        "y": 3236,
+        "z": 0
+      },
+      "action": {
+        "option": "Blow",
+        "item": "Magic whistle"
+      },
+      "items": [
+        {
+          "item": "Magic whistle",
+          "id": 16
+        }
+      ],
+      "expect": {
+        "area": [
+          2624,
+          4672,
+          2687,
+          4735
+        ]
+      }
+    },
+    {
+      "id": "grail",
+      "text": "Enter the castle by its north doors, climb the stairs in the east tower, then the ladder, and take the Holy Grail from the table.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Holy grail",
+            "id": 19
+          }
+        ],
+        "area": [
+          2624,
+          4672,
+          2687,
+          4735
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the castle's north doors.",
+          "target": {
+            "name": "Large door",
+            "x": 2634,
+            "y": 4693,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          }
+        },
+        {
+          "text": "Climb the staircase in the east tower.",
+          "target": {
+            "name": "Staircase",
+            "x": 2648,
+            "y": 4683,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2646,
+              4681,
+              2652,
+              4687,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder.",
+          "target": {
+            "name": "Ladder",
+            "x": 2651,
+            "y": 4684,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2646,
+              4681,
+              2652,
+              4687,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "obj": "item/holy-grail",
+        "name": "Holy grail",
+        "x": 2649,
+        "y": 4684,
+        "z": 2
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Holy grail",
+            "id": 19
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Blow the whistle to leave, and take the Grail to King Arthur in Camelot.",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Holy grail",
+            "id": 19
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/king-arthur",
+        "name": "King Arthur",
+        "x": 2761,
+        "y": 3512,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Holy grail",
+          "id": 19
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "merlin",
+    "priest",
+    "napkin",
+    "whistles",
+    "cross",
+    "titan",
+    "fisherman",
+    "bell",
+    "ring",
+    "king",
+    "feather",
+    "sack",
+    "return",
+    "grail",
+    "finish"
+  ],
+  "differences": "The whistles on the table in Draynor Manor and the fisherman's bell are yours alone, placed when you open the door with the napkin or hear of the bells. Merlin stays in his workshop. Sir Percival climbs out of the sack for about five minutes. The Titan's tile on the bridge cannot be walked onto: beating him moves you across. The fairy ring code BJR reaches the healed realm once the quest is done."
+}
+</questhelper>
+
+[[Category:Quick guides]]

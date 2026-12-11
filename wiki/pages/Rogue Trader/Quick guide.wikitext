@@ -1,0 +1,302 @@
+{{Academy note|A step guide for this world, written from its miniquest code (Ali Morrisane, Aubury and the rune caskets' puzzle, the Pollnivneach blackjack seller and street urchin, Siamun in Sophanem).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/rogue-trader",
+  "name": "Rogue Trader",
+  "complete": {
+    "attribute": {
+      "rt:done": true
+    }
+  },
+  "members": true,
+  "drafted": "2026-11-12, written from the miniquest code as it was built; no account has walked it yet.",
+  "source": "This world's RogueTrader and Runedoku (dialogue from the OSRS transcript), with places from the knowledge store",
+  "requirements": {
+    "notes": "The Feud done. Rune Mysteries done for Aubury's runes; Icthlarin's Little Helper done to reach Siamun in Sophanem. Bring 100 coins for the street urchin, and three dyes (any colours) or three of one pelt (cowhide, grey wolf fur, snakeskin, bear fur or wool, not noted) for Siamun.",
+    "quests": [
+      "The Feud",
+      "Rune Mysteries",
+      "Icthlarin's Little Helper"
+    ],
+    "items": [
+      {
+        "item": "Red dye",
+        "id": 1763,
+        "note": "any three dyes, or three pelts of one animal, for Siamun"
+      },
+      {
+        "item": "Yellow dye",
+        "id": 1765,
+        "note": "any three dyes, or three pelts of one animal, for Siamun"
+      },
+      {
+        "item": "Blue dye",
+        "id": 1767,
+        "note": "any three dyes, or three pelts of one animal, for Siamun"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Ali Morrisane at his stall in Al Kharid and offer to help him find new suppliers. Ask what's in it for you: his carpets then cost you 100 coins a ride.",
+      "when": {
+        "not": {
+          "attribute": {
+            "rt:started": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/ali-morrisane-toll-gate",
+        "name": "Ali Morrisane",
+        "x": 3304,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So what's in this for me?"
+      ],
+      "expect": {
+        "attribute": {
+          "rt:runes": 1
+        }
+      }
+    },
+    {
+      "id": "aubury",
+      "text": "Talk to Aubury in his rune shop in south-east Varrock and put Ali's business proposal to him.",
+      "when": {
+        "attribute": {
+          "rt:runes": 1
+        }
+      },
+      "target": {
+        "npc": "npc/aubury",
+        "name": "Aubury",
+        "x": 3253,
+        "y": 3403,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Actually, I'm here with a business proposal from Ali Morrisane."
+      ],
+      "expect": {
+        "attribute": {
+          "rt:small": false
+        }
+      }
+    },
+    {
+      "id": "caskets-small",
+      "text": "Back to Ali: ask to see his runes and try a small casket. Force it (Strength and Agility), pick the lock (Thieving, a lockpick helps) or examine the lock for its puzzle; try again until it opens.",
+      "when": {
+        "any": [
+          {
+            "attribute": {
+              "rt:runes": 2
+            }
+          },
+          {
+            "attribute": {
+              "rt:runes": 3
+            }
+          }
+        ],
+        "attribute": {
+          "rt:small": false
+        }
+      },
+      "target": {
+        "npc": "npc/ali-morrisane-toll-gate",
+        "name": "Ali Morrisane",
+        "x": 3304,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I would like to have a look at your selection of runes.",
+        "Try opening a small casket of runes",
+        "Force box."
+      ],
+      "expect": {
+        "attribute": {
+          "rt:small": true
+        }
+      }
+    },
+    {
+      "id": "caskets-large",
+      "text": "Ask Ali for a large casket and examine its lock (it cannot be forced or picked): place runes so that each appears once in every row, column and box, then open the casket.",
+      "when": {
+        "attribute": {
+          "rt:small": true,
+          "rt:large": false
+        }
+      },
+      "target": {
+        "npc": "npc/ali-morrisane-toll-gate",
+        "name": "Ali Morrisane",
+        "x": 3304,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I would like to have a look at your selection of runes.",
+        "Try opening a large casket of runes",
+        "Examine lock."
+      ],
+      "expect": {
+        "attribute": {
+          "rt:large": true
+        }
+      },
+      "puzzle": "runedoku"
+    },
+    {
+      "id": "seller",
+      "text": "Talk to the blackjack seller in Pollnivneach. Either think of a cunning plan (defensive blackjacks) or bet he can't knock you out with two blows (offensive blackjacks; a high Defence helps, and a knock-out costs 3 life points and a retry).",
+      "when": {
+        "attribute": {
+          "rt:bj": 1
+        }
+      },
+      "target": {
+        "npc": "npc/blackjack-seller",
+        "name": "Blackjack seller",
+        "x": 3358,
+        "y": 2987,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "rt:bj": 3
+        }
+      },
+      "dialogue": [
+        "I bet you couldn't knock me out with your blackjack.",
+        "I'm sure. No pain no gain. Grrr!",
+        "Go again."
+      ]
+    },
+    {
+      "id": "urchin",
+      "text": "Talk to the street urchin nearby and pay him 100 coins; walk up to the blackjack seller while he robs the stall, then talk to the seller again.",
+      "when": {
+        "attribute": {
+          "rt:bj": 2
+        }
+      },
+      "target": {
+        "npc": "npc/street-urchin",
+        "name": "Street urchin",
+        "x": 3359,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Fair enough, here you go."
+      ],
+      "expect": {
+        "attribute": {
+          "rt:clothes": 1
+        }
+      }
+    },
+    {
+      "id": "siamun",
+      "text": "Talk to Siamun in Sophanem, by the spinning wheel, with three dyes (Menaphite clothes) or three pelts of one animal (desert clothes).",
+      "when": {
+        "attribute": {
+          "rt:clothes": 1
+        }
+      },
+      "target": {
+        "npc": "npc/siamun",
+        "name": "Siamun",
+        "x": 3316,
+        "y": 2786,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'll get you the materials."
+      ],
+      "items": [
+        {
+          "item": "Red dye",
+          "id": 1763
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Blue dye",
+          "id": 1767
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "rt:clothes": 2
+        }
+      }
+    },
+    {
+      "id": "report",
+      "text": "Talk to Ali Morrisane about each new line of stock. Once runes, blackjacks and clothes are all in, he thanks you and his Discount Wares sell all three.",
+      "when": {},
+      "target": {
+        "npc": "npc/ali-morrisane-toll-gate",
+        "name": "Ali Morrisane",
+        "x": 3304,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Is there anything else I can do for you?",
+        "Who did you want me to talk to again?",
+        "No I'm really too busy."
+      ]
+    }
+  ],
+  "order": [
+    "start",
+    "aubury",
+    "caskets-small",
+    "caskets-large",
+    "seller",
+    "urchin",
+    "siamun",
+    "report"
+  ],
+  "differences": "The urchin charges 100 coins whatever happened in The Feud. Ali can ask for the other kind of blackjack or clothing afterwards: talk to the blackjack seller or Siamun again."
+}
+</questhelper>
+
+[[Category:Quick guides]]

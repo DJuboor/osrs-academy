@@ -1,0 +1,46 @@
+{{Academy note|Jobs as this world runs them, from its jobs code: who gives them, what they ask, and the pay. A job pays 250 coins for each item or kill asked for, so one job is usually worth 5,000 to 7,000 coins: for a new player, strong money while levels are low. The 2009 article follows below; where it disagrees, this section is right.}}
+'''Jobs''' are small paid tasks from the tutors and a few other people around [[Lumbridge]] and [[Draynor Village]]. Use the '''Work-for''' option on an employer (or talk to them and ask for work). They give you a task list item to remind you of the job, then pick a job at random from those your levels allow.
+
+== How a job works ==
+* '''One job at a time''', and '''three jobs a day''' per account. The count is of jobs taken, not finished, and it resets daily.
+* '''Three kinds''': bring items (in your inventory and not noted; you can hand them over a few at a time), bury bones in a named place, or kill a number of a monster (anywhere).
+* '''Pay''': 250 coins for each item or kill the job asked for, paid when you return to the employer with the job done. Most jobs ask for 20 to 28, so 5,000 to 7,000 coins; smithed items and pies or pizzas ask for fewer.
+* '''Experience''' comes from doing the work itself, at this world's rate (x{{World|xp_multiplier}}).
+Pick employers whose jobs you can finish quickly: a combat job from the Melee Tutor (goblins) or a log job from the Woodcutting Tutor takes minutes near Lumbridge.
+
+== Employers and their jobs ==
+A job needs the level shown in its skill.
+{| class="wikitable"
+! Employer !! Where !! Jobs (level needed)
+|-
+| [[Woodcutting Tutor]] || north-east of Lumbridge castle || logs (1), oak logs (15), willow logs (30)
+|-
+| [[Mining Tutor]] || south of Lumbridge Swamp || rune essence (1), copper ore (1), tin ore (1), iron ore (15), coal (30), gold ore (40)
+|-
+| [[Smelting Tutor]] || north-east of the castle || bronze bars (1), iron bars (15), steel bars (30); bronze, iron and steel daggers, helms, chainbodies, platebodies, platelegs, skirts, two-handed swords, scimitars, warhammers and battleaxes (Smithing 1 to 48)
+|-
+| [[Fishing Tutor]] || east of Lumbridge Swamp || raw shrimp (1), raw crayfish (1), raw trout (20), raw salmon (30)
+|-
+| [[Cooking Tutor]] || south-east of the castle || shrimp (1), crayfish (1), trout (15), salmon (25), meat pie (20), plain pizza (35), meat pizza (45), anchovy pizza (55)
+|-
+| [[Crafting Tutor]] || castle first floor || leather cowl (9), leather body (14), leather chaps (18), coif (38)
+|-
+| [[Gillie Groats]] || the cow field north-east of Lumbridge || balls of wool (1), leather gloves (1), redberry pie (Cooking 10), cake (Cooking 40)
+|-
+| [[Hans]] || castle courtyard || cowhides (1), leather boots (1), air runes (Runecrafting 1), water runes (Runecrafting 5)
+|-
+| [[Aggie]] || Draynor Village || ashes (1), earth runes (Runecrafting 9), fire runes (Runecrafting 14)
+|-
+| [[Prayer Tutor]] || by the Lumbridge church || silver ore (Mining 20); bury bones in the Lumbridge graveyard or the wheat field east of Draynor
+|-
+| [[Melee Tutor]] || north of the castle || kill goblins or scorpions
+|-
+| [[Ranged Tutor]] || north of the castle || kill chickens
+|-
+| [[Magic Tutor]] || north of the castle || kill cows or giant spiders
+|}
+
+== The 2009 article ==
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Guides]]

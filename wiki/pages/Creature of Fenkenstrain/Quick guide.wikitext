@@ -1,0 +1,2178 @@
+{{Academy note|A step guide for this world, written from its quest code (the Canifis signpost, Dr Fenkenstrain's interview, the graves, the castle's bookcases and memorial, the Experiment Cave and the mausoleum, the garden shed, the chimney, the lightning conductor and the tower) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/creature-of-fenkenstrain",
+  "name": "Creature of Fenkenstrain",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with an account given the guide's items, Priest in Peril and The Restless Ghost done and all skills 99 by the dev fixture, started by the Canifis signpost: signpost, interview, Ed Lestwit's grave, Roavar's brain, both bookcases, the star amulet on the memorial, an experiment killed for the key (picked up by hand), the entrance, the island graves, the way back by the chest, the hand-ins, the gardener's key, the shed (its cupboard opened by hand before searching, as the note says), three canes, the fireplace, the Port Phasmatys furnace (press_button 438/37), the conductor, the tower and the pickpocket.",
+  "source": "2009scape's CreatureOfFenkenstrain, CreatureOfFenkenstrainListeners, DrFenkenstrainDialogue, BookcaseDialogueFile, GardenerGhostDialogue, LordRologarthDialogue, RoavarDialogueFile and PhasmatysZone (stages 0-7, 100; the body-part, memorial and shed attributes); the 2009-02-01 wiki walkthrough; places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 50
+      },
+      {
+        "item": "Needle",
+        "id": 1733
+      },
+      {
+        "item": "Thread",
+        "id": 1734,
+        "count": 5
+      },
+      {
+        "item": "Bronze wire",
+        "id": 1794,
+        "count": 3
+      },
+      {
+        "item": "Silver bar",
+        "id": 2355,
+        "alt": [
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ]
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 2
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 10,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Crafting": 20,
+      "Thieving": 25
+    },
+    "quests": [
+      "Priest in Peril",
+      "The Restless Ghost"
+    ],
+    "notes": "You must kill a level 51 experiment. The ecto-tokens pay the Port Phasmatys barrier on the way to its furnace; any other furnace casts the conductor too."
+  },
+  "order": [
+    "start",
+    "interview",
+    "head",
+    "brain",
+    "brain-head",
+    "marble",
+    "obsidian",
+    "star",
+    "place-star",
+    "enter-cave",
+    "cavern-key",
+    "to-island",
+    "dig-torso",
+    "dig-arms",
+    "dig-legs",
+    "leave-island",
+    "leave-cave",
+    "give-parts",
+    "needle",
+    "shed-key",
+    "brush",
+    "cane",
+    "extend",
+    "extend-more",
+    "sweep",
+    "cast",
+    "repair",
+    "alive",
+    "creature",
+    "ring"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Read the signpost in the middle of Canifis: a note pinned to it asks for a butler at the castle north-east of the town. Reading it starts the quest (Crafting 20, Thieving 25, Priest in Peril and The Restless Ghost done).",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Signpost",
+        "x": 3488,
+        "y": 3485,
+        "z": 0,
+        "loc": "loc/signpost"
+      },
+      "action": {
+        "option": "Read"
+      },
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "interview",
+      "text": "Talk to Dr Fenkenstrain on the ground floor of his castle, north-east of Canifis, and apply for the job: describe yourself as braindead and your greatest skill as grave-digging (any other answer fails the interview; talk to him again).",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "name": "Dr Fenkenstrain",
+        "x": 3551,
+        "y": 3550,
+        "z": 0,
+        "npc": "npc/dr-fenkenstrain"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes",
+        "Braindead.",
+        "Grave-digging."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "brain-head",
+      "text": "Use the pickled brain on the decapitated head.",
+      "when": {
+        "stage": 2,
+        "has": [
+          {
+            "item": "Decapitated head",
+            "id": 4197
+          },
+          {
+            "item": "Pickled brain",
+            "id": 4199
+          }
+        ]
+      },
+      "action": {
+        "use": "Pickled brain",
+        "on": "Decapitated head"
+      },
+      "items": [
+        {
+          "item": "Pickled brain",
+          "id": 4199
+        },
+        {
+          "item": "Decapitated head",
+          "id": 4197
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are."
+    },
+    {
+      "id": "dig-torso",
+      "text": "Dig up Lady Rolobrae's grave on the mausoleum island: a torso.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3495,
+          3565,
+          3515,
+          3585,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Torso",
+            "id": 4194
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-torso": true
+          }
+        }
+      },
+      "target": {
+        "name": "Grave",
+        "x": 3502,
+        "y": 3576,
+        "z": 0,
+        "loc": "loc/grave"
+      },
+      "action": {
+        "option": "Dig"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "dig-arms",
+      "text": "Dig up Lord Rolomere's grave on the mausoleum island: a pair of arms.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3495,
+          3565,
+          3515,
+          3585,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Arms",
+            "id": 4195
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-arms": true
+          }
+        }
+      },
+      "target": {
+        "name": "Grave",
+        "x": 3504,
+        "y": 3577,
+        "z": 0,
+        "loc": "loc/grave"
+      },
+      "action": {
+        "option": "Dig"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "dig-legs",
+      "text": "Dig up Lord Rolovanne's grave on the mausoleum island: a pair of legs.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3495,
+          3565,
+          3515,
+          3585,
+          0
+        ],
+        "lacks": [
+          {
+            "item": "Legs",
+            "id": 4196
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-legs": true
+          }
+        }
+      },
+      "target": {
+        "name": "Grave",
+        "x": 3506,
+        "y": 3576,
+        "z": 0,
+        "loc": "loc/grave"
+      },
+      "action": {
+        "option": "Dig"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
+    },
+    {
+      "id": "leave-island",
+      "text": "With the torso, arms and legs, search the memorial on the island: it slides open and drops you into the cavern below.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3495,
+          3565,
+          3515,
+          3585,
+          0
+        ]
+      },
+      "target": {
+        "name": "Memorial",
+        "x": 3505,
+        "y": 3571,
+        "z": 0,
+        "loc": "loc/memorial"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "area": [
+          3460,
+          9890,
+          3600,
+          9990,
+          0
+        ]
+      }
+    },
+    {
+      "id": "cavern-key",
+      "text": "Coming in from the castle graveyard you are east of the locked entrance, and its key is on the far side: kill the level 51 Experiments in the cave until one drops a cavern key.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3460,
+          9890,
+          3600,
+          9990,
+          0
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                3494,
+                9955,
+                3510,
+                9975,
+                0
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Cavern key",
+                  "id": 4184
+                }
+              ]
+            }
+          ]
+        },
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ]
+      },
+      "target": {
+        "name": "Experiment",
+        "x": 3525,
+        "y": 9932,
+        "z": 0
+      },
+      "fight": {
+        "npc": "Experiment",
+        "id": 1676,
+        "x": 3525,
+        "y": 9932,
+        "z": 0,
+        "ends": {
+          "has": [
+            {
+              "item": "Cavern key",
+              "id": 4184
+            }
+          ]
+        }
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cavern key",
+            "id": 4184
+          }
+        ]
+      }
+    },
+    {
+      "id": "to-island",
+      "text": "In the Experiment Cave, open the entrance at 3510,9957 with the cavern key (the key is used up) and climb the ladder up to the mausoleum island.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3460,
+          9890,
+          3600,
+          9990,
+          0
+        ],
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the entrance at 3510,9957 with the cavern key (interact Entrance, Open, or use the key on it).",
+          "target": {
+            "name": "Entrance",
+            "x": 3510,
+            "y": 9957,
+            "z": 0,
+            "loc": "loc/entrance-mausoleum"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3494,
+              9955,
+              3510,
+              9975,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ladder",
+        "x": 3504,
+        "y": 9970,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "combat": "Experiments of level 25 and 51 roam the cave; the level 51s hit up to 7. Nothing here needs killing.",
+      "fight": "ambient",
+      "expect": {
+        "area": [
+          3495,
+          3565,
+          3515,
+          3585,
+          0
+        ]
+      }
+    },
+    {
+      "id": "leave-cave",
+      "text": "Leave the cavern: search the chest by the mausoleum ladder for a cavern key, open the entrance with it, and climb the ladder at the cave's east end up to the castle graveyard.",
+      "when": {
+        "stage": 2,
+        "area": [
+          3460,
+          9890,
+          3600,
+          9990,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Search the chest by the ladder: you take a cavern key out of it.",
+          "target": {
+            "name": "Chest",
+            "x": 3500,
+            "y": 9967,
+            "z": 0,
+            "loc": "loc/chest-search-close"
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Cavern key",
+                    "id": 4184
+                  }
+                ]
+              },
+              {
+                "area": [
+                  3460,
+                  9890,
+                  3600,
+                  9990,
+                  0
+                ],
+                "not": {
+                  "area": [
+                    3494,
+                    9955,
+                    3510,
+                    9975,
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the entrance at 3510,9957 with the cavern key.",
+          "target": {
+            "name": "Entrance",
+            "x": 3510,
+            "y": 9957,
+            "z": 0,
+            "loc": "loc/entrance-mausoleum"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3460,
+              9890,
+              3600,
+              9990,
+              0
+            ],
+            "not": {
+              "area": [
+                3494,
+                9955,
+                3510,
+                9975,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Ladder",
+        "x": 3578,
+        "y": 9927,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      }
+    },
+    {
+      "id": "head",
+      "text": "Dig up Ed Lestwit's grave in the Haunted Woods south-east of the castle, with a spade: a decapitated head. (The headless Gardener Ghost in the castle garden can lead you there if you wear a ghostspeak amulet and ask what happened to his head.)",
+      "when": {
+        "stage": 2,
+        "lacks": [
+          {
+            "item": "Decapitated head",
+            "id": 4197
+          },
+          {
+            "item": "Decapitated head",
+            "id": 4198
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-decaphead": true
+          }
+        }
+      },
+      "target": {
+        "name": "Grave",
+        "x": 3608,
+        "y": 3491,
+        "z": 0,
+        "loc": "loc/grave"
+      },
+      "action": {
+        "option": "Dig"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "combat": "Vampires in the Haunted Woods attack low-level players.",
+      "fight": "ambient"
+    },
+    {
+      "id": "brain",
+      "text": "Buy a pickled brain from Roavar, the barman of the Hair of the Dog tavern in Canifis, for 50 coins.",
+      "when": {
+        "stage": 2,
+        "lacks": [
+          {
+            "item": "Pickled brain",
+            "id": 4199
+          },
+          {
+            "item": "Decapitated head",
+            "id": 4198
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-decaphead": true
+          }
+        }
+      },
+      "target": {
+        "name": "Roavar",
+        "x": 3495,
+        "y": 3469,
+        "z": 0,
+        "npc": "npc/roavar"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I buy something to eat?",
+        "I'll buy one."
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 50
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Decapitated head",
+            "id": 4197
+          },
+          {
+            "item": "Pickled brain",
+            "id": 4199
+          }
+        ]
+      }
+    },
+    {
+      "id": "marble",
+      "text": "Search the bookcase in the west room of the castle's first floor and pull out The Joy of Gravedigging: a marble amulet falls out of a secret compartment. The castle's staircases are at 3537,3551 and 3559,3551 on the ground floor.",
+      "when": {
+        "stage": 2,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Marble amulet",
+            "id": 4187
+          },
+          {
+            "item": "Star amulet",
+            "id": 4183
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-amuletonmemorial": true
+          }
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 3542,
+        "y": 3558,
+        "z": 1,
+        "loc": "loc/bookcase"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "The Joy of Gravedigging"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase at 3559,3551 in the castle's east side to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3551,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3525,
+              3540,
+              3570,
+              3570,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "obsidian",
+      "text": "Search the bookcase in the east room of the castle's first floor and pull out Handy Maggot Avoidance Techniques: an obsidian amulet.",
+      "when": {
+        "stage": 2,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Obsidian amulet",
+            "id": 4188
+          },
+          {
+            "item": "Star amulet",
+            "id": 4183
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-amuletonmemorial": true
+          }
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 3555,
+        "y": 3558,
+        "z": 1,
+        "loc": "loc/bookcase"
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Handy Maggot Avoidance Techniques"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase at 3559,3551 in the castle's east side to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3551,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3525,
+              3540,
+              3570,
+              3570,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Marble amulet",
+            "id": 4187
+          },
+          {
+            "item": "Obsidian amulet",
+            "id": 4188
+          }
+        ]
+      }
+    },
+    {
+      "id": "star",
+      "text": "Use the marble amulet on the obsidian amulet: they snap together into a star amulet.",
+      "when": {
+        "stage": 2,
+        "has": [
+          {
+            "item": "Marble amulet",
+            "id": 4187
+          },
+          {
+            "item": "Obsidian amulet",
+            "id": 4188
+          }
+        ]
+      },
+      "action": {
+        "use": "Marble amulet",
+        "on": "Obsidian amulet"
+      },
+      "items": [
+        {
+          "item": "Marble amulet",
+          "id": 4187
+        },
+        {
+          "item": "Obsidian amulet",
+          "id": 4188
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Star amulet",
+            "id": 4183
+          }
+        ]
+      }
+    },
+    {
+      "id": "place-star",
+      "text": "Use the star amulet on the memorial in the graveyard east of the castle, the one with the star-shaped depression.",
+      "when": {
+        "stage": 2,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ],
+        "has": [
+          {
+            "item": "Star amulet",
+            "id": 4183
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-amuletonmemorial": true
+          }
+        }
+      },
+      "target": {
+        "name": "Memorial",
+        "x": 3578,
+        "y": 3527,
+        "z": 0,
+        "loc": "loc/memorial"
+      },
+      "action": {
+        "use": "Star amulet"
+      },
+      "items": [
+        {
+          "item": "Star amulet",
+          "id": 4183
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the staircase at 3559,3552 to the castle's ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3552,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3525,
+                3540,
+                3570,
+                3570,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:creatureoffenkenstrain-amuletonmemorial": true
+        }
+      }
+    },
+    {
+      "id": "enter-cave",
+      "text": "Push the memorial with the star amulet in it: it slides open and you climb down into the Experiment Cave.",
+      "when": {
+        "stage": 2,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Torso",
+                "id": 4194
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-torso": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Arms",
+                "id": 4195
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-arms": true
+              }
+            }
+          },
+          {
+            "lacks": [
+              {
+                "item": "Legs",
+                "id": 4196
+              }
+            ],
+            "not": {
+              "attribute": {
+                "quest:creatureoffenkenstrain-legs": true
+              }
+            }
+          }
+        ],
+        "attribute": {
+          "quest:creatureoffenkenstrain-amuletonmemorial": true
+        }
+      },
+      "target": {
+        "name": "Memorial",
+        "x": 3578,
+        "y": 3527,
+        "z": 0,
+        "loc": "loc/memorial"
+      },
+      "action": {
+        "option": "Push"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "note": "Bring the spade and some food: the island's graves are dug with it.",
+      "expect": {
+        "area": [
+          3460,
+          9890,
+          3600,
+          9990,
+          0
+        ]
+      }
+    },
+    {
+      "id": "give-parts",
+      "text": "Give Dr Fenkenstrain the torso, arms, legs and the head with its brain.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "name": "Dr Fenkenstrain",
+        "x": 3551,
+        "y": 3549,
+        "z": 0,
+        "npc": "npc/dr-fenkenstrain"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I have some body parts for you."
+      ],
+      "items": [
+        {
+          "item": "Torso",
+          "id": 4194
+        },
+        {
+          "item": "Arms",
+          "id": 4195
+        },
+        {
+          "item": "Legs",
+          "id": 4196
+        },
+        {
+          "item": "Decapitated head",
+          "id": 4198
+        }
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "needle",
+      "text": "Give Dr Fenkenstrain a needle and 5 thread: he sews the creature together and sends you to repair the lightning conductor.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "name": "Dr Fenkenstrain",
+        "x": 3551,
+        "y": 3550,
+        "z": 0,
+        "npc": "npc/dr-fenkenstrain"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Needle",
+          "id": 1733
+        },
+        {
+          "item": "Thread",
+          "id": 1734,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "repair",
+      "text": "Climb to the castle's roof (the ladder at 3548,3539 on the first floor, in the southern room) and repair the lightning conductor with the silver conductor.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ]
+      },
+      "target": {
+        "name": "Lightning conductor",
+        "x": 3548,
+        "y": 3536,
+        "z": 2,
+        "loc": "loc/lightning-conductor"
+      },
+      "action": {
+        "option": "Repair"
+      },
+      "items": [
+        {
+          "item": "Conductor",
+          "id": 4201
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase at 3559,3551 in the castle's east side to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3551,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3525,
+                  3540,
+                  3570,
+                  3570,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3540,
+                  3530,
+                  3560,
+                  3545,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the southern room of the first floor, at 3548,3539, to the castle's roof.",
+          "target": {
+            "name": "Ladder",
+            "x": 3548,
+            "y": 3539,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3540,
+              3530,
+              3560,
+              3545,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "cast",
+      "text": "Use the silver bar on the furnace in Port Phasmatys with the conductor mould in your inventory, and cast a conductor (Crafting 20). The town's energy barrier takes 2 ecto-tokens to pass.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ]
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 3688,
+        "y": 3478,
+        "z": 0,
+        "loc": "loc/furnace"
+      },
+      "action": {
+        "use": "Silver bar"
+      },
+      "items": [
+        {
+          "item": "Conductor mould",
+          "id": 4200
+        },
+        {
+          "item": "Silver bar",
+          "id": 2355
+        },
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 2
+        }
+      ],
+      "note": "The furnace opens the silver casting menu: press_button interface 438 component 37 (Lightning conductor).",
+      "route": [
+        {
+          "text": "Climb down the staircase at 3559,3552 to the castle's ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3552,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3525,
+                3540,
+                3570,
+                3570,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "interface": 438,
+          "component": 37
+        }
+      ]
+    },
+    {
+      "id": "silver-bar",
+      "kind": "recovery",
+      "text": "You have the conductor mould but no silver bar: smelt silver ore at a furnace (Smithing 20) or buy a bar on the Grand Exchange.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          },
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/grand-exchange-clerk",
+        "name": "Grand Exchange clerk",
+        "x": 3164,
+        "y": 3488,
+        "z": 0
+      },
+      "action": {
+        "option": "Exchange"
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase at 3559,3552 to the castle's ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3552,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3525,
+                3540,
+                3570,
+                3570,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sweep",
+      "text": "Use the fully extended brush on the fireplace at 3553,3555 on the castle's first floor, east of the locked tower door: a conductor mould falls out of the chimney.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Extended brush",
+            "id": 4193
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ]
+      },
+      "target": {
+        "name": "Fireplace",
+        "x": 3553,
+        "y": 3555,
+        "z": 1,
+        "loc": "loc/fireplace"
+      },
+      "action": {
+        "use": "Extended brush"
+      },
+      "items": [
+        {
+          "item": "Extended brush",
+          "id": 4193
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase at 3559,3551 in the castle's east side to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3551,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3525,
+              3540,
+              3570,
+              3570,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ]
+      }
+    },
+    {
+      "id": "extend",
+      "text": "Use the garden brush on a garden cane to tie them together with bronze wire. Three canes make the brush long enough.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Garden cane",
+            "id": 4189
+          },
+          {
+            "item": "Bronze wire",
+            "id": 1794
+          },
+          {
+            "item": "Garden brush",
+            "id": 4190
+          }
+        ]
+      },
+      "action": {
+        "use": "Garden brush",
+        "on": "Garden cane"
+      },
+      "items": [
+        {
+          "item": "Garden brush",
+          "id": 4190
+        },
+        {
+          "item": "Garden cane",
+          "id": 4189
+        },
+        {
+          "item": "Bronze wire",
+          "id": 1794
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are."
+    },
+    {
+      "id": "extend-more",
+      "text": "Use the extended brush on another garden cane: each cane, tied on with bronze wire, lengthens it; three in all.",
+      "when": {
+        "stage": 4,
+        "has": [
+          {
+            "item": "Garden cane",
+            "id": 4189
+          },
+          {
+            "item": "Bronze wire",
+            "id": 1794
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Extended brush",
+                "id": 4191
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Extended brush",
+                "id": 4192
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "use": "Extended brush",
+        "on": "Garden cane"
+      },
+      "items": [
+        {
+          "item": "Garden cane",
+          "id": 4189
+        },
+        {
+          "item": "Bronze wire",
+          "id": 1794
+        }
+      ],
+      "note": "Inventory items only: do it wherever you are.",
+      "expect": {
+        "has": [
+          {
+            "item": "Extended brush",
+            "id": 4193
+          }
+        ]
+      }
+    },
+    {
+      "id": "cane",
+      "text": "Take a garden cane from the pile of canes outside the garden shed.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Garden cane",
+            "id": 4189
+          },
+          {
+            "item": "Extended brush",
+            "id": 4193
+          },
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Garden brush",
+                "id": 4190
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Extended brush",
+                "id": 4191
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Extended brush",
+                "id": 4192
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Pile of canes",
+        "x": 3551,
+        "y": 3564,
+        "z": 0,
+        "loc": "loc/pile-of-canes"
+      },
+      "action": {
+        "option": "Take-from"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Garden cane",
+            "id": 4189
+          },
+          {
+            "item": "Bronze wire",
+            "id": 1794
+          },
+          {
+            "item": "Garden brush",
+            "id": 4190
+          }
+        ]
+      }
+    },
+    {
+      "id": "brush",
+      "text": "Unlock the garden shed north of the castle with the shed key, open the cupboard inside and search it: a garden brush.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Garden brush",
+            "id": 4190
+          },
+          {
+            "item": "Extended brush",
+            "id": 4191
+          },
+          {
+            "item": "Extended brush",
+            "id": 4192
+          },
+          {
+            "item": "Extended brush",
+            "id": 4193
+          },
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Conductor",
+            "id": 4201
+          },
+          {
+            "item": "Extended brush",
+            "id": 4191
+          },
+          {
+            "item": "Extended brush",
+            "id": 4192
+          }
+        ],
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Shed key",
+                "id": 4186
+              }
+            ]
+          },
+          {
+            "attribute": {
+              "quest:creatureoffenkenstrain-keyonsheddoor": true
+            }
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Open the shed door at 3548,3565 (the key unlocks it).",
+          "target": {
+            "name": "Door",
+            "x": 3548,
+            "y": 3565,
+            "z": 0,
+            "loc": "loc/door"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3542,
+              3560,
+              3547,
+              3567,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Cupboard",
+        "x": 3546,
+        "y": 3563,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Closed, the cupboard is named Cupboard and only opens; open, it is named Open Cupboard and is searched (the click after the action).",
+      "clicks": [
+        {
+          "object": "Open Cupboard",
+          "x": 3546,
+          "y": 3563,
+          "option": "Search"
+        }
+      ]
+    },
+    {
+      "id": "shed-key",
+      "text": "Wearing a ghostspeak amulet, ask the headless Gardener Ghost in the castle garden where the key to the shed is.",
+      "when": {
+        "stage": 4,
+        "lacks": [
+          {
+            "item": "Shed key",
+            "id": 4186
+          },
+          {
+            "item": "Garden brush",
+            "id": 4190
+          },
+          {
+            "item": "Extended brush",
+            "id": 4191
+          },
+          {
+            "item": "Extended brush",
+            "id": 4192
+          },
+          {
+            "item": "Extended brush",
+            "id": 4193
+          },
+          {
+            "item": "Conductor mould",
+            "id": 4200
+          },
+          {
+            "item": "Conductor",
+            "id": 4201
+          }
+        ],
+        "not": {
+          "attribute": {
+            "quest:creatureoffenkenstrain-keyonsheddoor": true
+          }
+        }
+      },
+      "target": {
+        "name": "Gardener Ghost",
+        "x": 3551,
+        "y": 3561,
+        "z": 0,
+        "npc": "npc/gardener-ghost"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you know where the key to the shed is?"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "alive",
+      "text": "Talk to Dr Fenkenstrain: the creature came to life and he locked it in the tower. He gives you the tower key.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Dr Fenkenstrain",
+        "x": 3551,
+        "y": 3550,
+        "z": 0,
+        "npc": "npc/dr-fenkenstrain"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the roof.",
+          "target": {
+            "name": "Ladder",
+            "x": 3548,
+            "y": 3539,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                3530,
+                3560,
+                3545,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase at 3559,3552 to the castle's ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3552,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3525,
+                    3540,
+                    3570,
+                    3570,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    3530,
+                    3560,
+                    3545,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "creature",
+      "text": "Unlock the tower door on the castle's first floor with the tower key, climb the ladder inside and talk to the creature.",
+      "when": {
+        "stage": 6
+      },
+      "route": [
+        {
+          "text": "Climb the staircase at 3559,3551 in the castle's east side to the first floor.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3551,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3525,
+                  3540,
+                  3570,
+                  3570,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3540,
+                  3550,
+                  3560,
+                  3560,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the tower door at 3548,3551 on the first floor (interact Door, Open).",
+          "target": {
+            "name": "Door",
+            "x": 3548,
+            "y": 3551,
+            "z": 1,
+            "loc": "loc/door"
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3546,
+                  3552,
+                  3551,
+                  3557,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3540,
+                  3550,
+                  3560,
+                  3560,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the tower.",
+          "target": {
+            "name": "Ladder",
+            "x": 3548,
+            "y": 3554,
+            "z": 1,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3540,
+              3550,
+              3560,
+              3560,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fenkenstrain's Monster",
+        "x": 3547,
+        "y": 3555,
+        "z": 2,
+        "npc": "npc/fenkenstrains-monster"
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Tower key",
+          "id": 4185
+        }
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "ring",
+      "text": "Pickpocket Dr Fenkenstrain for the Ring of Charos: the quest is done.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "name": "Dr Fenkenstrain",
+        "x": 3551,
+        "y": 3550,
+        "z": 0,
+        "npc": "npc/dr-fenkenstrain"
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder in the tower.",
+          "target": {
+            "loc": "loc/ladder-climb-down",
+            "name": "Ladder",
+            "x": 3548,
+            "y": 3554,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3540,
+                3550,
+                3560,
+                3560,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the staircase at 3559,3552 to the castle's ground floor.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3559,
+            "y": 3552,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3525,
+                    3540,
+                    3570,
+                    3570,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3540,
+                    3550,
+                    3560,
+                    3560,
+                    2
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

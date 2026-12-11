@@ -1,0 +1,2124 @@
+//! TzKal-Zuk (platform.rl.InfernoRl's `zuk` task, the `pvm_inferno` space) as a batch of fights: the Inferno's wave 69
+//! in an arena of the player's own (content.minigame.inferno: Inferno, ZukFight), in the kit the engine's fixture gives
+//! (a zaryte crossbow with ruby dragon bolts (e) and an Elysian, a toxic blowpipe to switch to, Morrigan's leather, Ava's
+//! accumulator; twelve Saradomin brews, ten super restores, four ranging potions; 99s and Rigour). The fight comes 12
+//! ticks after the fixture: the Ancestral Glyph slides a tile a tick east and west in front of Zuk (a 5-tick rest at
+//! each end), Zuk blasts 0-148 every 10 ticks (7 enraged) unless the player stands behind the glyph, the hit landing 4
+//! ticks after with no prayer. One fight a record, stepped a tick a call.
+//!
+//! The engine's world here is the lean one its RL worlds run (platform.rl.Lean): an NPC that is not fighting ticks only
+//! with a player within Space.RADIUS + 10 tiles (its aggression radius + 2 for an aggressive one), so the glyph, which
+//! walks only in its own tick, stands still until the player comes within 25 tiles of its south-west tile.
+//!
+//! The arena is the copy's own ground (zuk_data.txt's `arena` lines), coordinates from its corner (the template's 2240,
+//! 5312). Generators: `r` is RandomFunction.RANDOM (the player's pair, which the arena's monsters and the run's pulse draw
+//! from too: Rolls.area, InfernoRun.begin), `m` the hit chance's draw.
+
+use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
+use crate::duel::{Pool, Slot, P_MAGIC, P_MELEE, P_MISSILES, VIAL};
+use crate::formulas::{chance, Rolls, LONG_RANGE, RANGE_ACCURATE};
+use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, step_open, terrain, tile_to, Combat, Ground, Walker, COMPASS, TERRAIN};
+use crate::rng::{mix, JavaRandom};
+use std::sync::Mutex;
+
+pub const ZUK: i32 = 9015;
+pub const XIL: i32 = 9011;
+pub const ZEK: i32 = 9012;
+pub const JAD: i32 = 9013;
+pub const HURKOT: i32 = 9014;
+pub const GLYPH: i32 = 9016;
+pub const MEJJAK: i32 = 9017;
+pub const ZCB: i32 = 16012;
+pub const BLOWPIPE: i32 = 15703;
+pub const ELYSIAN: i32 = 13742;
+pub const BOLTS: i32 = 16038;
+/// PrayerType.RIGOR's ordinal
+pub const P_RIGOUR: u8 = 27;
+/// WeaponInterface.STYLE_RAPID
+pub const RAPID: i32 = 5;
+
+/// slots the space observes (InfernoRl.SLOTS)
+pub const SLOTS: usize = 10;
+/// heads: attack 12, weapon 3, style 3, prayer 5, boost 3, consume 4, special 2, move 9, tile 9
+pub const HEADS: [usize; 9] = [2 + SLOTS, 3, 3, 5, 3, 4, 2, 9, 9];
+pub const MASKS: usize = 50;
+/// a slot's columns: present, 13 kinds, hitpoints, dx, dy, distance, attacking you, attacking the glyph, healing, its
+/// last swing's three styles, the ticks to its next
+pub const SLOT_COLS: usize = 25;
+/// self 18, npcs 10 x 25, zuk 16, supports 12, fight 4, events 5, terrain 45; privileged 2
+pub const OBS: usize = 18 + SLOTS * SLOT_COLS + 16 + 12 + 4 + 5 + TERRAIN;
+pub const ROW: usize = OBS + 2;
+/// info: dealt, taken, success, died, reset, steps, kills, waves, ticks, Zuk left, return, the start (0 the arena's, 1 in
+/// the glyph's cover, 2 in Jad's phase, 3 both, 4 in the cover with a set up, 5 that with the set weakened, 6 Jad's phase
+/// with Jad weakened), Zuk's hitpoints at it
+pub const INFO: usize = 13;
+pub const BUDGET: i32 = 4000;
+pub(crate) const KILL: f64 = 1.0;
+pub(crate) const DEATH: f64 = -1.0;
+pub(crate) const DAMAGE: f64 = 0.25;
+pub(crate) const SUPPLY: f64 = -0.005;
+pub(crate) const TIME: f64 = -0.0002;
+
+/// InfernoRl's kinds, one-hot in slot priority: zuk, mejjak, hurkot, jad, zek, xil, then the waves' (never in wave 69)
+const KINDS: [i32; 6] = [ZUK, MEJJAK, HURKOT, JAD, ZEK, XIL];
+const NKINDS: usize = 13;
+pub(crate) const BREWS: [i32; 4] = [6685, 6687, 6689, 6691];
+pub(crate) const RESTORES: [i32; 4] = [3024, 3026, 3028, 3030];
+pub(crate) const BOOSTS: [i32; 4] = [2444, 169, 171, 173];
+pub(crate) const OVERHEADS: [u8; 3] = [P_MELEE, P_MISSILES, P_MAGIC];
+pub(crate) const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
+/// the fixture's kit (BossStage's `inferno` zcb kit): worn by slot, then carried
+const WORN: [i32; 14] = [13876, 10499, 6585, ZCB, 13870, ELYSIAN, 0, 13873, 0, 16013, 2577, 0, 6733, BOLTS];
+const PACK: [(i32, usize); 4] = [(BLOWPIPE, 1), (6685, 12), (3024, 10), (2444, 4)];
+/// the dragon darts the fixture loads the blowpipe with: their ranged strength (ZulrahItems.loadedDart's)
+const DART_STRENGTH: i32 = 20;
+
+/// The arena's template tiles (from its corner): where the player starts, Zuk, the glyph's lane and rows, the rows behind
+/// it, where the set and Jad come, the MejJaks.
+pub const START: (i32, i32) = (31, 18);
+pub const ZUK_AT: (i32, i32) = (28, 51);
+pub const GLYPH_LO: i32 = 17;
+pub const GLYPH_HI: i32 = 42;
+pub const GLYPH_Y: i32 = 48;
+pub const SHIELD_Y: (i32, i32) = (44, 46);
+pub const ZEK_AT: (i32, i32) = (18, 37);
+pub const XIL_AT: (i32, i32) = (40, 39);
+pub const JAD_AT: (i32, i32) = (30, 34);
+pub const MEJJAKS: [(i32, i32); 4] = [(24, 51), (26, 52), (36, 52), (38, 51)];
+pub const MAX_HIT: i32 = 148;
+pub const SET_EVERY: i32 = 350;
+/// ticks from the fixture to the wave (Inferno.WAVE_DELAY + 3, two of them spent before the first step)
+const WAVE_AFTER: i32 = 10;
+
+/// Jal.adjacent: `v` beside `n` on a side (not diagonally, not under it).
+fn adjacent(n: (i32, i32), ns: i32, v: (i32, i32), vs: i32) -> bool {
+    let dx = if v.0 + vs - 1 < n.0 { n.0 - (v.0 + vs - 1) } else if v.0 > n.0 + ns - 1 { v.0 - (n.0 + ns - 1) } else { 0 };
+    let dy = if v.1 + vs - 1 < n.1 { n.1 - (v.1 + vs - 1) } else if v.1 > n.1 + ns - 1 { v.1 - (n.1 + ns - 1) } else { 0 };
+    (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
+}
+
+/// JalSwing.gap: tiles from one's nearest edge to the other's.
+fn gap(a: (i32, i32), sa: i32, b: (i32, i32), sb: i32) -> i32 {
+    let dx = (a.0 - (b.0 + sb - 1)).max(b.0 - (a.0 + sa - 1)).max(0);
+    let dy = (a.1 - (b.1 + sb - 1)).max(b.1 - (a.1 + sa - 1)).max(0);
+    dx.max(dy)
+}
+
+/// Jal.meleeType: the attack bonus a Jal monster's melee is read from (stab for Zek and Jad, crush else).
+fn melee_type(id: i32) -> i32 {
+    if matches!(id, ZEK | JAD) { 0 } else { 2 }
+}
+
+fn it(id: i32) -> &'static Item {
+    data().item(id)
+}
+fn b(v: bool) -> f64 {
+    if v { 1.0 } else { 0.0 }
+}
+/// An item's weight (Settings.updateWeight): the table's, but the blowpipe's (item_configs.json: 0.5), which no table here has.
+fn weight(id: i32) -> f64 {
+    if id == BLOWPIPE { 0.5 } else { it(id).weight }
+}
+
+/// The arena's clip and projectile flags from its corner, -1..66 each way (zuk_data.txt).
+pub fn ground() -> &'static Ground {
+    static G: std::sync::OnceLock<Ground> = std::sync::OnceLock::new();
+    G.get_or_init(|| Ground::read(include_str!("../tests/golden/zuk_data.txt"), "arena", -1, 66, -1, 66))
+}
+
+/// An arena monster.
+#[derive(Clone, Copy, Debug)]
+pub struct Mob {
+    /// who it is for the whole fight (a victim names it by this): 1 the glyph, 2 Zuk, then each the run made in turn
+    pub key: i32,
+    pub id: i32,
+    pub size: i32,
+    pub hp: i32,
+    pub max: i32,
+    pub w: Walker,
+    pub c: Combat,
+    /// AggressiveHandler: it picks the player (Zuk's and the set's; the glyph and a MejJak none)
+    pub aggressive: bool,
+    /// the tick it died at, -1 alive
+    pub died: i32,
+    /// its SkillRestore clock: a hitpoint back every 101 ticks
+    pub restore: i32,
+    /// Entity.inCombat's "combat-time": the tick through which it counts as in combat (hit by someone)
+    pub combat_until: i32,
+    /// its JalSwing's last attack's style (0 melee, 1 ranged, 2 magic), -1 before its first
+    pub style: i32,
+    /// what it heals: a Yt-HurKot its Jad's key (Jal.HEALING), a Jal-MejJak Zuk's while it heals (ZukFight.healing); -1 none
+    pub healing: i32,
+    /// Jal.NEXT: a healer's next heal
+    pub next: i32,
+    /// still going for the glyph (ZukFight.onGlyph)
+    pub on_glyph: bool,
+    /// a Jad that has called its healers (Jal.HEALERS)
+    pub healers: bool,
+    /// a MejJak's next lava (ZukFight.lavaAt)
+    pub lava_at: i32,
+}
+
+/// The player in the kit, as the engine holds what this fight reaches of it.
+#[derive(Clone, Copy, Debug)]
+pub struct Player {
+    pub fixed: [i32; 7],
+    pub dynamic: [i32; 7],
+    pub hp: i32,
+    pub prayer_points: f64,
+    pub equip: [Slot; 14],
+    pub inv: [Slot; 28],
+    pub bonus: [i32; 15],
+    /// the attack style (WeaponInterface: 4 accurate, 5 rapid, 6 longrange) and its bonus type
+    pub style: i32,
+    pub bonus_type: i32,
+    /// the weapon's attack speed (Properties.attackSpeed)
+    pub speed: i32,
+    pub prayers: [u8; 8],
+    pub nprayers: usize,
+    pub prayer_ticks: i32,
+    pub next_consume: i32,
+    pub next_drink: i32,
+    pub w: Walker,
+    pub c: Combat,
+    /// what its pulse manager runs: 0 nothing, 1 its combat pulse, 2 a walk
+    pub current: u8,
+    pub walk_on: bool,
+    pub walk_gen: u32,
+    pub walk_to: (i32, i32),
+    pub walk_interact: Option<(i32, i32)>,
+    pub walk_truncated: bool,
+    pub stall_at: Option<(i32, i32)>,
+    pub stall: i32,
+    pub restore: i32,
+    pub spec_restore: i32,
+    pub spec_energy: i32,
+    pub spec_on: bool,
+    /// run toggled (the fixture's), and its energy
+    pub run: bool,
+    pub run_energy: f64,
+    pub dead: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Pulse {
+    /// the run's pulse (InfernoRun.tick, ZukFight.tick within)
+    Run,
+    /// the combat pulse of the player (0) or a monster (its key)
+    Combat(i32),
+    Walk(u32),
+    Item(u8, i32),
+    /// a swing's hit on its way (CombatPulse's impact pulse)
+    Hit(u8),
+    /// a manual hit's pulse (ImpactHandler.manualHit with ticks: Zuk's blast)
+    Late(u8),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Packet {
+    Item(u8, i32),
+    Walk(i32, i32),
+}
+
+/// A hit in flight: by whom, at whom (0 the player, a monster's key), what it lands.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Hit {
+    pub live: bool,
+    pub by: i32,
+    pub at: i32,
+    pub delay: i32,
+    pub passed: i32,
+    pub impact: bool,
+    pub est: i32,
+    /// 0 melee, 1 ranged, 2 magic, 4 a manual hit, 5 a MejJak's lava (its tile in `to`)
+    pub style: i32,
+    /// the player's shot: 0 none (a dart), 1 a ruby bolt's effect rolled at impact, 2 Evoke's that landed (certain), 3
+    /// Evoke's that missed (none)
+    pub bolt: u8,
+    /// a JalAttack read for prayer as it lands (JalTok-Jad's ranged and magic)
+    pub lands: bool,
+    pub to: (i32, i32),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Cfg {
+    /// env_reset's attack_speed (the world's player_attack_speed otherwise)
+    pub attack_speed: f64,
+    /// the world's bolt_effects dial: an enchanted bolt's effect against a monster as if rolled this many times
+    pub bolt_effects: f64,
+}
+
+impl Default for Cfg {
+    fn default() -> Self {
+        Cfg { attack_speed: 1.0, bolt_effects: 1.0 }
+    }
+}
+
+/// One arena's fight.
+#[derive(Clone, Debug)]
+pub struct Fight {
+    pub p: Player,
+    /// the arena's monsters in the world's NPC order (the glyph, Zuk, then the run's in the order it made them)
+    pub mobs: [Mob; 16],
+    pub nmobs: usize,
+    pub keys: i32,
+    pub tick: i32,
+    pub r: JavaRandom,
+    pub m: JavaRandom,
+    pub q: crate::duel::Line<Pulse, 64>,
+    pub packets: crate::duel::Line<Packet, 8>,
+    pub hits: [Hit; 24],
+    pub cfg: Cfg,
+    // the run and ZukFight
+    pub next_wave: i32,
+    pub begun: bool,
+    pub next_attack: i32,
+    pub glyph_dir: i32,
+    pub glyph_pause: i32,
+    pub set_at: i32,
+    pub set_paused: bool,
+    pub paused_at: i32,
+    pub jad_called: bool,
+    pub enraged: bool,
+    // the episode
+    pub steps: i32,
+    pub ticks: i32,
+    pub done: bool,
+    pub returned: f64,
+    pub slots: [i32; SLOTS],
+    pub nslots: usize,
+    pub goal_hp: i32,
+    pub doses: i32,
+    pub dealt_total: i32,
+    pub kills: i32,
+    pub taken: i32,
+    pub step_kills: i32,
+    pub won: bool,
+    pub ev: [f64; 5],
+    /// the player's hitpoints as the agent's watch last saw them
+    pub last_hp: i32,
+    /// the training starts (Fight::start_in): the shares of episodes begun in the glyph's cover, in Jad's phase and with a
+    /// set up, drawn from `c` alone, so with all 0 the fight is the engine's to the draw
+    pub cover: f64,
+    pub late: f64,
+    pub set: f64,
+    pub weak: f64,
+    pub c: JavaRandom,
+    pub start: i32,
+    pub start_hp: i32,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Out {
+    pub reward: f64,
+    pub terminated: bool,
+    pub truncated: bool,
+    pub info: [f32; INFO],
+}
+
+pub(crate) fn dose_count(inv: &[Slot; 28], ids: &[i32; 4]) -> i32 {
+    inv.iter().filter(|s| s.n > 0).map(|s| ids.iter().position(|&x| x == s.id).map_or(0, |k| 4 - k as i32)).sum()
+}
+
+impl Player {
+    pub fn new() -> Player {
+        let mut p = Player { fixed: [99; 7], dynamic: [99; 7], hp: 99, prayer_points: 99.0, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: RANGE_ACCURATE, bonus_type: 4,
+            speed: 4, prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_consume: 0, next_drink: 0, w: Walker::new(START.0, START.1), c: Combat::default(), current: 0, walk_on: false, walk_gen: 0,
+            walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, spec_energy: 100, spec_on: false, run: true, run_energy: 100.0, dead: false };
+        for (k, &id) in WORN.iter().enumerate() {
+            if id > 0 {
+                p.equip[k] = Slot { id, n: if k == 13 { 2000 } else { 1 } };
+            }
+        }
+        let mut s = 0;
+        for &(id, n) in &PACK {
+            for _ in 0..n {
+                p.inv[s] = Slot { id, n: 1 };
+                s += 1;
+            }
+        }
+        p.worn_changed(true);
+        p
+    }
+    /// EquipmentContainer's listener: the worn bonuses, and with the weapon its speed, the settings' first style of its
+    /// interface (the fixture's 0) and the special bar off.
+    pub fn worn_changed(&mut self, weapon: bool) {
+        self.bonus = [0; 15];
+        for s in self.equip.iter().filter(|s| s.n > 0) {
+            for k in 0..15 {
+                self.bonus[k] += it(s.id).bonus[k];
+            }
+        }
+        if weapon {
+            let w = self.equip[3];
+            let d = it(w.id);
+            self.speed = if w.n > 0 { d.speed } else { 4 };
+            (self.style, self.bonus_type) = if w.n > 0 { (d.style0, d.bonus0) } else { (0, 2) };
+            self.spec_on = false;
+        }
+    }
+    pub fn rolls(&self) -> Rolls<'_> {
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false }
+    }
+    pub fn piped(&self) -> bool {
+        self.equip[3].n > 0 && self.equip[3].id == BLOWPIPE
+    }
+    pub fn longrange(&self) -> bool {
+        self.style == LONG_RANGE
+    }
+    pub(crate) fn praying(&self, pr: u8) -> bool {
+        self.prayers[..self.nprayers].contains(&pr)
+    }
+    /// RangeSwingHandler.calculateHit (the blowpipe's: its darts' strength in place of the quiver's): Rigour's strength
+    /// is 0.23 (Prayer.getRangedStrengthBonus), the book's ranged bonus otherwise.
+    pub fn ranged_max(&self, modifier: f64) -> i32 {
+        let l = self.dynamic[RNG] as f64;
+        let bonus = if self.praying(P_RIGOUR) { 0.23 } else { self.rolls().prayer(RNG) };
+        let mut e = (l + bonus * l).floor();
+        if self.style == RANGE_ACCURATE {
+            e += 3.0;
+        }
+        e += 8.0;
+        let mut strength = self.bonus[14];
+        if self.piped() {
+            if self.equip[13].n > 0 {
+                strength -= it(self.equip[13].id).bonus[14];
+            }
+            strength += DART_STRENGTH;
+            return ((0.5 + e.floor() * (strength + 64) as f64 / 640.0).floor() * modifier) as i32;
+        }
+        ((0.5 + e.floor() * (strength + 64) as f64 / 640.0).floor() * modifier) as i32
+    }
+    /// Prayer.toggle (the duel's).
+    pub(crate) fn toggle(&mut self, pr: u8) {
+        let d = &data().prayers[pr as usize];
+        if !(self.prayer_points > 0.0) || self.fixed[PRAY] < d.level || self.fixed[DEF] < d.def_req {
+            return;
+        }
+        if let Some(k) = self.prayers[..self.nprayers].iter().position(|&q| q == pr) {
+            self.prayers.copy_within(k + 1..self.nprayers, k);
+            self.nprayers -= 1;
+            return;
+        }
+        let melee = |s: usize| s == STR || s == ATT;
+        let other = |s: usize| s == MAG || s == RNG;
+        let mut keep = [0u8; 8];
+        let mut n = 0;
+        for &q in &self.prayers[..self.nprayers] {
+            let e = &data().prayers[q as usize];
+            let clash = e.restriction == d.restriction || (e.second >= 0 && e.second == d.second)
+                || e.bonuses.iter().any(|&(bb, _)| d.bonuses.iter().any(|&(dd, _)| dd == bb || (melee(bb) && other(dd)) || (other(bb) && melee(dd))));
+            if !clash {
+                keep[n] = q;
+                n += 1;
+            }
+        }
+        keep[n] = pr;
+        self.prayers = keep;
+        self.nprayers = n + 1;
+    }
+    pub(crate) fn first_of(&self, ids: &[i32]) -> Option<(usize, i32)> {
+        ids.iter().find_map(|&id| self.inv.iter().position(|s| s.n > 0 && s.id == id).map(|k| (k, id)))
+    }
+    pub(crate) fn has(&self, id: i32) -> bool {
+        self.inv.iter().any(|s| s.n > 0 && s.id == id)
+    }
+    pub(crate) fn can_drink(&self, tick: i32) -> bool {
+        self.next_consume < tick && self.next_drink < tick
+    }
+    pub(crate) fn stop_combat(&mut self) {
+        self.c.running = false;
+        self.c.victim = -1;
+    }
+    pub(crate) fn clear_pulse(&mut self) {
+        match self.current {
+            1 if self.c.running => self.stop_combat(),
+            2 => self.walk_on = false,
+            _ => {}
+        }
+        self.current = 0;
+    }
+    pub(crate) fn attacking(&self) -> bool {
+        self.c.victim >= 0 && self.c.running
+    }
+    /// Settings.updateWeight: the inventory's weighing pieces, then what it wears but the ring and the quiver.
+    fn weight(&self) -> f64 {
+        let mut w = 0.0;
+        for s in self.inv.iter().filter(|s| s.n > 0) {
+            if weight(s.id) > 0.0 {
+                w += weight(s.id);
+            }
+        }
+        for s in self.equip[..11].iter().filter(|s| s.n > 0) {
+            w += weight(s.id);
+        }
+        w
+    }
+    /// WalkingQueue.updateRunEnergy: a run's second step drains by the weight carried, any other tick restores at 99 Agility.
+    fn energy(&mut self, running: bool) {
+        if !running && self.run_energy >= 100.0 {
+            return;
+        }
+        let drain = if running {
+            let w = self.weight();
+            let mut rate = 0.55;
+            if w > 0.0 {
+                rate *= 1.0 + w / 100.0;
+            }
+            rate
+        } else {
+            -(100.0 / ((175 - 99) as f64 / 0.6))
+        };
+        self.run_energy = (self.run_energy - drain).clamp(0.0, 100.0);
+    }
+    /// EquipmentContainer.add from the inventory (the Wield or Wear click on `slot`): what comes off goes to the slot.
+    fn wield(&mut self, slot: usize, id: i32) {
+        if self.inv[slot].id != id || self.inv[slot].n == 0 {
+            return;
+        }
+        let d = it(id);
+        if d.slot < 0 || (0..7).any(|k| self.fixed[k] < d.req[k]) {
+            return;
+        }
+        let es = d.slot as usize;
+        let mut off = [0usize; 2];
+        let mut n = 0;
+        if self.equip[es].n > 0 {
+            off[n] = es;
+            n += 1;
+        }
+        if d.two_handed && self.equip[5].n > 0 {
+            off[n] = 5;
+            n += 1;
+        } else if es == 5 && self.equip[3].n > 0 && it(self.equip[3].id).two_handed {
+            off[n] = 3;
+            n += 1;
+        }
+        self.inv[slot] = Slot::default();
+        if self.inv.iter().filter(|s| s.n == 0).count() < n {
+            self.inv[slot] = Slot { id, n: 1 };
+            return;
+        }
+        let mut weapon = es == 3;
+        let mut to = Some(slot);
+        for &s in &off[..n] {
+            let old = self.equip[s];
+            self.equip[s] = Slot::default();
+            let k = to.take().unwrap_or_else(|| self.inv.iter().position(|s| s.n == 0).unwrap());
+            self.inv[k] = old;
+            weapon |= s == 3;
+        }
+        self.equip[es] = Slot { id, n: 1 };
+        self.worn_changed(weapon);
+    }
+}
+
+impl Default for Player {
+    fn default() -> Self {
+        Player::new()
+    }
+}
+
+impl Fight {
+    pub fn new(rolls: i64, index: i64, cfg: Cfg) -> Fight {
+        let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
+        let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), aggressive: false, died: -1, restore: 0, combat_until: -1, style: -1, healing: -1, next: 0, on_glyph: false, healers: false, lava_at: 0 };
+        Fight { p: Player::new(), mobs: [mob; 16], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Run),
+            packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 24], cfg, next_wave: 0, begun: false, next_attack: 0, glyph_dir: 1, glyph_pause: 0, set_at: 0, set_paused: false,
+            paused_at: 0, jad_called: false, enraged: false, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 1200, doses: 0, dealt_total: 0, kills: 0, taken: 0,
+            step_kills: 0, won: false, ev: [0.0; 5], last_hp: -1, cover: 0.0, late: 0.0, set: 0.0, weak: 0.0, c: JavaRandom::new(mix(seed + 2)), start: 0, start_hp: 1200 }
+    }
+
+    fn mob(&self, key: i32) -> Option<usize> {
+        self.mobs[..self.nmobs].iter().position(|m| m.key == key)
+    }
+    fn alive(&self, k: usize) -> bool {
+        self.mobs[k].hp > 0 && self.mobs[k].died < 0
+    }
+    fn find(&self, id: i32) -> Option<usize> {
+        self.mobs[..self.nmobs].iter().position(|m| m.id == id)
+    }
+    pub fn zuk(&self) -> Option<usize> {
+        self.find(ZUK)
+    }
+    /// the glyph, alive or not
+    pub fn find_glyph(&self) -> Option<usize> {
+        self.find(GLYPH)
+    }
+    pub fn glyph(&self) -> Option<usize> {
+        self.find(GLYPH).filter(|&g| self.alive(g))
+    }
+    /// An entity's tile and size: 0 the player, else a monster's key.
+    fn place(&self, key: i32) -> ((i32, i32), i32) {
+        if key == 0 { (self.p.w.at(), 1) } else { self.mob(key).map_or(((0, 0), 1), |k| (self.mobs[k].w.at(), self.mobs[k].size)) }
+    }
+    fn moving(&self, key: i32) -> bool {
+        if key == 0 { self.p.w.moving } else { self.mob(key).map_or(false, |k| self.mobs[k].w.moving) }
+    }
+
+    // ---- an episode ----
+
+    /// The fixture: the player in the kit at the arena's start, the wave WAVE_AFTER ticks on.
+    fn begin(&mut self) {
+        let mut p = Player::new();
+        (p.restore, p.spec_restore) = (self.p.restore, self.p.spec_restore);
+        self.p = p;
+        self.nmobs = 0;
+        self.keys = 0;
+        self.q = crate::duel::Line::new(Pulse::Run);
+        self.packets = crate::duel::Line::new(Packet::Walk(0, 0));
+        self.hits = [Hit::default(); 24];
+        self.q.push(Pulse::Run);
+        self.next_wave = self.tick + WAVE_AFTER;
+        (self.begun, self.next_attack, self.glyph_dir, self.glyph_pause, self.set_at, self.set_paused, self.paused_at, self.jad_called, self.enraged) = (false, 0, 1, 0, 0, false, 0, false, false);
+        (self.steps, self.ticks, self.done, self.returned) = (0, 0, false, 0.0);
+        (self.goal_hp, self.dealt_total, self.kills, self.taken, self.step_kills, self.won) = (1200, 0, 0, 0, 0, false);
+        self.ev = [0.0; 5];
+        self.last_hp = self.p.hp;
+        self.doses = self.all_doses();
+        self.start_in();
+        self.look();
+    }
+
+    /// A training start (C7's curriculum, never the engine's): with share `cover` the fight already begun and the
+    /// player in the middle of the glyph's cover (its x anywhere on its run, either way), and with share `late` Zuk at
+    /// 241-479 hitpoints, so Jad comes on the first tick, the player in the cover too; and with share `set` of the episodes
+    /// not begun in Jad's phase Zuk at 601-1200 with a set (Jal-Xil and Jal-Zek) coming for the glyph on the first tick, the
+    /// player in the cover (zuk-spec2-result: every death came with a monster up, a phase under 1% of its samples); in any,
+    /// Zuk's blast 1-14 ticks off. With share `weak` of the set and Jad-phase starts their monsters are there from the start
+    /// at 1 to their full hitpoints each, drawn evenly (zuk-spec3-result: from a full set or Jad every start died, and none shot a monster).
+    /// All 0: no draw.
+    fn start_in(&mut self) {
+        let draw = |c: &mut JavaRandom, share: f64| share > 0.0 && (c.random(1 << 20) as f64) < share * (1 << 20) as f64;
+        let (cover, late) = (draw(&mut self.c, self.cover), draw(&mut self.c, self.late));
+        let set = !late && draw(&mut self.c, self.set);
+        let cover = cover || late || set; // Jad's phase in cover, as a fight reaches 480 there (zuk-spec: out of it every late start died to the first blast)
+        let weak = (late || set) && draw(&mut self.c, self.weak);
+        self.start = if weak { 5 + late as i32 } else if set { 4 } else { cover as i32 + 2 * late as i32 };
+        self.start_hp = 1200;
+        if self.start == 0 {
+            return;
+        }
+        self.zuk_begin();
+        let gx = GLYPH_LO + self.c.random(GLYPH_HI - GLYPH_LO + 1);
+        let g = self.find(GLYPH).expect("the glyph");
+        self.mobs[g].w = Walker::new(gx, GLYPH_Y);
+        self.glyph_dir = if self.c.random(2) == 0 { 1 } else { -1 };
+        self.next_attack = self.tick + 1 + self.c.random(14);
+        if cover {
+            self.p.w = Walker::new(gx + 1, SHIELD_Y.0 + self.c.random(SHIELD_Y.1 - SHIELD_Y.0 + 1));
+        }
+        if late || set {
+            let z = self.zuk().expect("Zuk");
+            self.mobs[z].hp = if late { 241 + self.c.random(239) } else { 601 + self.c.random(600) };
+            self.goal_hp = self.mobs[z].hp;
+            self.start_hp = self.goal_hp;
+        }
+        if set && !weak {
+            self.set_at = self.tick; // zuk_tick sends the set on the first tick, the next 350 on
+        }
+        if weak {
+            let sent: &[(i32, (i32, i32))] = if set { &[(XIL, XIL_AT), (ZEK, ZEK_AT)] } else { &[(JAD, JAD_AT)] };
+            for &(id, at) in sent {
+                self.minion(id, at);
+                let k = self.nmobs - 1;
+                self.mobs[k].hp = 1 + self.c.random(self.mobs[k].max);
+            }
+            if set {
+                self.set_at = self.tick + SET_EVERY;
+            } else {
+                self.jad_called = true; // the set as zuk_tick's pause and call leave it, 175 later
+                self.set_at += 175;
+            }
+        }
+    }
+
+    fn all_doses(&self) -> i32 {
+        dose_count(&self.p.inv, &BREWS) + dose_count(&self.p.inv, &RESTORES) + dose_count(&self.p.inv, &BOOSTS)
+    }
+
+    /// NPC.create and init at `at`.
+    fn spawn(&mut self, id: i32, at: (i32, i32), aggressive: bool) -> usize {
+        let d = data().npc(id);
+        self.keys += 1;
+        let k = self.nmobs;
+        // its SkillRestore joins the running timers at the end of its first tick's pass (TimerManager.newTimers): -1
+        self.mobs[k] = Mob { key: self.keys, id, size: d.size, hp: d.hp, max: d.hp, w: Walker::new(at.0, at.1), c: Combat::default(), aggressive, died: -1, restore: -1, combat_until: -1, style: -1, healing: -1, next: 0, on_glyph: false, healers: false, lava_at: 0 };
+        self.nmobs += 1;
+        // Entity.init's auto timers: AntiMacro.onRegister draws its first delay before it drops itself from an NPC
+        self.r.random2(3000, 9001);
+        k
+    }
+
+    /// CombatPulse.attack by a monster at `victim` (0 the player, a monster's key).
+    fn mob_attack(&mut self, k: usize, victim: i32) {
+        if victim == self.mobs[k].c.victim && self.mobs[k].c.running {
+            return;
+        }
+        if victim > 0 {
+            if let Some(v) = self.mob(victim) {
+                self.mobs[v].w.reset();
+            }
+        }
+        let m = &mut self.mobs[k];
+        m.c.victim = victim;
+        m.c.prev = None;
+        m.c.timeout = 0;
+        if !m.c.running {
+            m.c.running = true;
+            m.w.reset();
+            let key = m.key;
+            self.q.push(Pulse::Combat(key));
+        }
+    }
+
+    /// The player clicks a monster (its key).
+    fn attack(&mut self, key: i32) {
+        if self.p.c.victim == key && self.p.attacking() {
+            return;
+        }
+        if let Some(v) = self.mob(key) {
+            if self.mobs[v].id != ZUK {
+                self.mobs[v].w.reset();
+            }
+        }
+        let p = &mut self.p;
+        p.c.victim = key;
+        p.c.prev = None;
+        p.c.timeout = 0;
+        if !p.attacking() || !p.c.running {
+            if p.current == 2 {
+                p.walk_on = false;
+            }
+            p.current = 1;
+            p.c.running = true;
+            p.w.reset();
+            self.q.push(Pulse::Combat(0));
+        }
+    }
+
+    // ---- the run and Zuk ----
+
+    /// InfernoRun.tick: the wave when it is due, ZukFight.tick once it came.
+    fn run_pulse(&mut self) {
+        if self.begun {
+            self.zuk_tick();
+        }
+        if !self.begun && self.next_wave <= self.tick {
+            self.zuk_begin();
+        }
+    }
+
+    /// ZukFight.begin: the glyph, then Zuk.
+    fn zuk_begin(&mut self) {
+        self.begun = true;
+        self.spawn(GLYPH, ((GLYPH_LO + GLYPH_HI) / 2, GLYPH_Y), false);
+        self.spawn(ZUK, ZUK_AT, true);
+        self.next_attack = self.tick + 14;
+        self.set_at = self.tick + SET_EVERY;
+    }
+
+    fn zuk_tick(&mut self) {
+        let Some(z) = self.zuk().filter(|&z| self.alive(z)) else { return };
+        let now = self.tick;
+        self.move_glyph();
+        let hp = self.mobs[z].hp;
+        if !self.set_paused && !self.jad_called && hp <= 600 {
+            self.set_paused = true;
+            self.paused_at = now;
+            self.set_at += 175;
+        }
+        if !self.jad_called && hp <= 480 {
+            self.jad_called = true;
+            if self.set_paused {
+                self.set_at += now - self.paused_at;
+            }
+            self.set_paused = false;
+            self.minion(JAD, JAD_AT);
+        }
+        if !self.set_paused && now >= self.set_at {
+            self.set_at = now + SET_EVERY;
+            self.minion(XIL, XIL_AT);
+            self.minion(ZEK, ZEK_AT);
+        }
+        if !self.enraged && hp <= 240 {
+            // enrage: four Jal-MejJak heal him until the player hits them
+            self.enraged = true;
+            let zk = self.mobs[z].key;
+            for at in MEJJAKS {
+                let m = self.spawn(MEJJAK, at, false);
+                self.mobs[m].healing = zk;
+            }
+        }
+        if now >= self.next_attack {
+            self.next_attack = now + if self.enraged { 7 } else { 10 };
+            if !self.shielded() {
+                let hit = self.r.random(MAX_HIT + 1);
+                let zk = self.mobs[z].key;
+                self.late(zk, 0, hit, 4);
+            }
+        }
+        // the minions (the run's monsters but Jad's healers), in the order they came
+        let glyph = self.glyph();
+        for k in 0..self.nmobs {
+            let m = self.mobs[k];
+            if !self.alive(k) || matches!(m.id, ZUK | GLYPH | HURKOT) {
+                continue;
+            }
+            if m.id == MEJJAK && m.healing >= 0 {
+                if now % 3 == 0 {
+                    let heal = self.r.random2(15, 25);
+                    self.mobs[z].hp = (self.mobs[z].hp + heal).min(self.mobs[z].max);
+                }
+            } else if m.id == MEJJAK {
+                self.lava(k, now);
+            } else if m.on_glyph && glyph.is_none() {
+                self.mobs[k].on_glyph = false;
+                self.mob_attack(k, 0);
+            }
+        }
+    }
+
+    /// ZukFight.minion: a monster of the run's that goes for the glyph while it stands, else the player.
+    fn minion(&mut self, id: i32, at: (i32, i32)) {
+        let n = self.spawn(id, at, true);
+        match self.glyph() {
+            Some(g) => {
+                let gk = self.mobs[g].key;
+                self.mobs[n].on_glyph = true;
+                self.mob_attack(n, gk);
+            }
+            None => self.mob_attack(n, 0),
+        }
+    }
+
+    /// Jal.callHealers: a Jad at half its hitpoints calls three Yt-HurKot along its north edge, each beside it.
+    fn call_healers(&mut self, j: usize) {
+        self.mobs[j].healers = true;
+        let (jat, js, jk) = (self.mobs[j].w.at(), self.mobs[j].size, self.mobs[j].key);
+        for i in 0..3 {
+            let h = self.spawn(HURKOT, (jat.0 + i + (js - 3) / 2, jat.1 + js), false);
+            self.mobs[h].healing = jk;
+        }
+    }
+
+    /// Jal.heal: a healer beside its Jad heals it 15-24 every 4 ticks; away from it, it walks back; its Jad gone, it
+    /// comes for the player.
+    fn heal(&mut self, h: usize) {
+        let Some(j) = self.mob(self.mobs[h].healing).filter(|&j| self.alive(j)) else {
+            self.mobs[h].healing = -1;
+            self.mobs[h].aggressive = true;
+            self.mob_attack(h, 0);
+            return;
+        };
+        if self.tick < self.mobs[h].next {
+            return;
+        }
+        let (jat, js) = (self.mobs[j].w.at(), self.mobs[j].size);
+        if !adjacent(self.mobs[h].w.at(), self.mobs[h].size, jat, js) {
+            let w = &mut self.mobs[h].w;
+            w.reset();
+            w.add_path(jat.0, jat.1 - 1);
+            return;
+        }
+        self.mobs[h].next = self.tick + 4;
+        let heal = self.r.random2(15, 25);
+        self.mobs[j].hp = (self.mobs[j].hp + heal).min(self.mobs[j].max);
+    }
+
+    /// ZukFight.lava: a MejJak no longer healing rains lava every 3 ticks on a tile 2-5 south of it, 5-10 to the player
+    /// in its 3x3 as it lands 2 ticks on.
+    fn lava(&mut self, k: usize, now: i32) {
+        if now < self.mobs[k].lava_at {
+            return;
+        }
+        self.mobs[k].lava_at = now + 3;
+        let dx = self.r.random2(-2, 3);
+        let dy = self.r.random2(2, 6);
+        let to = (self.mobs[k].w.x + dx, self.mobs[k].w.y - dy);
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { live: true, by: self.mobs[k].key, at: 0, delay: 2, passed: 0, impact: false, est: 0, style: 5, bolt: 0, lands: false, to };
+        self.q.push(Pulse::Late(slot as u8));
+    }
+
+    /// ZukFight.moveGlyph: a tile a tick (walked in the glyph's own tick), 5 ticks' rest at each end.
+    fn move_glyph(&mut self) {
+        let Some(g) = self.glyph() else { return };
+        if self.glyph_pause > 0 {
+            self.glyph_pause -= 1;
+            return;
+        }
+        let x = self.mobs[g].w.x + self.glyph_dir;
+        let w = &mut self.mobs[g].w;
+        w.reset();
+        w.add_path(x.clamp(GLYPH_LO, GLYPH_HI), GLYPH_Y);
+        if x <= GLYPH_LO || x >= GLYPH_HI {
+            self.glyph_dir = -self.glyph_dir;
+            self.glyph_pause = 5;
+        }
+    }
+
+    /// ZukFight.glyphXIn: the glyph's x in `ticks` ticks as moveGlyph will move it.
+    pub fn glyph_x_in(&self, ticks: i32) -> i32 {
+        let Some(g) = self.find(GLYPH) else { return -1 };
+        let (mut x, mut d, mut p) = (self.mobs[g].w.x, self.glyph_dir, self.glyph_pause);
+        for _ in 0..ticks {
+            if p > 0 {
+                p -= 1;
+            } else {
+                let nx = x + d;
+                x = nx.clamp(GLYPH_LO, GLYPH_HI);
+                if nx <= GLYPH_LO || nx >= GLYPH_HI {
+                    d = -d;
+                    p = 5;
+                }
+            }
+        }
+        x
+    }
+
+    /// ZukFight.shielded: the player behind the glyph now.
+    pub fn shielded(&self) -> bool {
+        let Some(g) = self.glyph() else { return false };
+        let (gx, at) = (self.mobs[g].w.x, self.p.w.at());
+        at.0 >= gx - 1 && at.0 <= gx + 3 && at.1 >= SHIELD_Y.0 && at.1 <= SHIELD_Y.1
+    }
+
+    /// ImpactHandler.manualHit with ticks: a pulse that lands `hit` after `ticks`.
+    fn late(&mut self, by: i32, at: i32, hit: i32, ticks: i32) {
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { live: true, by, at, delay: ticks, passed: 0, impact: false, est: hit, style: 4, bolt: 0, lands: false, to: (0, 0) };
+        self.q.push(Pulse::Late(slot as u8));
+    }
+
+    // ---- swinging ----
+
+    /// RangeSwingHandler.canSwing for the player: 0 no, 1 from where it stands, 2 while its victim moves.
+    fn player_can_swing(&mut self) -> u8 {
+        let v = self.p.c.victim;
+        let ((vx, vy), vs) = self.place(v);
+        let me = self.p.w.at();
+        if !clipped(ground(), me, 1, (vx, vy), vs, false) {
+            return 0;
+        }
+        let mut distance = 7;
+        if self.p.piped() {
+            distance -= 2; // a thrown weapon's interface (91)
+        }
+        if self.p.longrange() {
+            distance += 2;
+        }
+        if self.p.equip[3].id == ZCB && self.p.equip[3].n > 0 {
+            distance += 1;
+        }
+        let reach = (vs >> 1) + distance;
+        let centre = (vx + (vs >> 1), vy + (vs >> 1));
+        let mut kind = 1;
+        let mut good = euclid(centre, me) <= reach as f64;
+        if self.moving(v) && !good {
+            good = euclid(centre, me) <= (reach + 1) as f64;
+            kind = 2;
+        }
+        let inside = me.0 >= vx && me.0 < vx + vs && me.1 >= vy && me.1 < vy + vs;
+        if good && !inside {
+            if kind == 1 {
+                self.p.w.reset();
+            }
+            return kind;
+        }
+        0
+    }
+
+    /// RangeSwingHandler.useAmmo: Ava's accumulator keeps four in five, a third of the rest drop (a draw where the floor
+    /// takes them: not on Zuk's lava). The quiver as the swing found it (`q`).
+    fn use_ammo(&mut self, at: (i32, i32), q: Slot) {
+        let mut rate = 1.0;
+        let cape = self.p.equip[1];
+        if cape.n > 0 && matches!(cape.id, 10498 | 10499) {
+            if self.r.random(100) < 80 {
+                return;
+            }
+            rate = 0.33;
+        }
+        let left = q.n - 1;
+        self.p.equip[13] = if left > 0 { Slot { id: q.id, n: left } } else { Slot::default() };
+        if left <= 0 {
+            self.p.worn_changed(false);
+        }
+        if ground().clip(at.0, at.1) & 0x200000 == 0 {
+            let rate = (5.0 * (1.0 + self.p.dynamic[RNG] as f64 * 0.01) * rate) as i32;
+            if rate >= 1 {
+                self.r.next_int(rate);
+            }
+        }
+    }
+
+    /// The player's swing: the crossbow's shot (Evoke with the bar on: ZaryteCrossbowSpecial) or the blowpipe's dart.
+    fn player_swing(&mut self) -> bool {
+        let v = self.p.c.victim;
+        let Some(vk) = self.mob(v) else { return false };
+        let npc = data().npc(self.mobs[vk].id);
+        let at = self.mobs[vk].w.at();
+        let def = npc.defence(1, self.p.bonus_type);
+        let acc = self.p.rolls().ranged_accuracy();
+        let max = self.p.ranged_max(1.0);
+        let delay = 1 + (euclid(self.p.w.at(), at) * 0.3).ceil() as i32;
+        if self.p.piped() {
+            // ZulrahWeapons.Blowpipe: the dart's roll, capped at the hitpoints; toxicHit's venom draw on a hit (every
+            // Zuk-wave monster is immune); fireBlowpipe: Ava's keeps the dart four in five, a scale a draw
+            let mut est = 0;
+            if self.m.next_double() < chance(acc, def, 1.0) {
+                est = self.r.random(max + 1);
+            }
+            est = est.min(self.mobs[vk].hp);
+            if est > 0 {
+                self.r.random(4);
+            }
+            if self.p.equip[1].n > 0 && self.p.equip[1].id == 10499 {
+                self.r.random(5);
+            }
+            self.r.random(3);
+            self.send(0, v, delay, est, 1, 0);
+            return true;
+        }
+        let quiver = self.p.equip[13];
+        if quiver.n < 1 {
+            self.p.stop_combat();
+            return false;
+        }
+        if self.p.spec_on {
+            // Settings.drainSpecial(75): the bar off either way
+            self.p.spec_on = false;
+            if self.p.spec_energy < 75 {
+                return false;
+            }
+            self.p.spec_energy -= 75;
+            let (est, bolt) = if self.m.next_double() < chance(acc, def, 2.0) { (self.r.random(max + 1), 2) } else { (0, 3) };
+            // useAmmo in the swing and again in postSwing, each from the quiver as the swing found it
+            self.use_ammo(at, quiver);
+            self.use_ammo(at, quiver);
+            self.send(0, v, delay, est, 1, bolt);
+            return true;
+        }
+        let mut est = 0;
+        if self.m.next_double() < chance(acc, def, 1.0) {
+            est = self.r.random(max + 1);
+        }
+        est = est.min(self.mobs[vk].hp);
+        self.use_ammo(at, quiver);
+        self.send(0, v, delay, est, 1, 1);
+        true
+    }
+
+    fn send(&mut self, by: i32, at: i32, delay: i32, est: i32, style: i32, bolt: u8) {
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, bolt, lands: false, to: (0, 0) };
+        self.q.push(Pulse::Hit(slot as u8));
+    }
+
+    // ---- hits landing ----
+
+    /// A hit that is no swing (ImpactHandler.manualHit): capped at the hitpoints, no prayer, no retaliation.
+    fn hurt(&mut self, at: i32, hit: i32) {
+        if at == 0 {
+            if self.p.dead {
+                return;
+            }
+            self.p.hp -= hit.min(self.p.hp);
+            if self.p.hp < 1 {
+                self.player_died();
+            }
+        }
+    }
+
+    /// A swing's hit landing (CombatSwingHandler.impact: the bolt's effect, then handleImpact).
+    fn land(&mut self, h: Hit) {
+        if h.at == 0 {
+            // JalSwing.impact: a hit read as it lands meets the prayer now; capped at the hitpoints
+            if self.p.dead {
+                return;
+            }
+            let mut est = h.est;
+            if h.lands && self.p.praying(OVERHEADS[h.style as usize]) {
+                est = 0;
+            }
+            self.p.hp -= est.min(self.p.hp);
+            if self.p.hp < 1 {
+                self.player_died();
+            }
+            // Entity.onImpact: a player idle when hit fights back, the hit that kills it too (InfernoRl.intercept has
+            // stopped its fight by then)
+            if !self.p.attacking() && self.p.c.next_attack < self.tick && !self.p.w.has_path() && !(self.p.current == 2 && self.p.walk_on) {
+                self.attack(h.by);
+            }
+            return;
+        }
+        let Some(k) = self.mob(h.at) else { return };
+        if self.mobs[k].hp <= 0 {
+            return;
+        }
+        let mut est = h.est;
+        if h.by == 0 {
+            // a ruby bolt's effect (BoltEffect.RUBY): allowed while the player keeps a hitpoint after a tenth of its own;
+            // rolled at the bolt_effects dial's chance, certain for Evoke's that landed
+            let own = (self.p.hp as f64 * 0.10) as i32;
+            let allows = own >= 1 && self.p.hp - own >= 1;
+            let fires = match h.bolt {
+                1 => allows && self.r.next_double() < 1.0 - (1.0 - 6.0 / 100.0f64).powf(self.cfg.bolt_effects),
+                2 => allows,
+                _ => false,
+            };
+            if fires {
+                // BoltEffect.power: a tenth stronger with the crossbow in hand as it lands
+                let power = if self.p.equip[3].n > 0 && self.p.equip[3].id == ZCB { 1.1 } else { 1.0 };
+                est = ((self.mobs[k].hp as f64 * 0.20 * power) as i32).min((100.0 * power).round() as i32);
+                self.hurt(0, own);
+            }
+            self.mobs[k].combat_until = self.tick + 16;
+        }
+        let est = est.min(self.mobs[k].hp);
+        self.mobs[k].hp -= est;
+        if self.mobs[k].hp <= 0 {
+            self.mobs[k].died = self.tick;
+            self.mobs[k].c.running = false;
+            self.won |= self.mobs[k].id == ZUK;
+            if self.p.c.victim == h.at {
+                self.p.stop_combat();
+            }
+            return;
+        }
+        if h.by != 0 {
+            return;
+        }
+        // the player's hit: a healer stops healing and comes for the player (Jal.removeHealing), a minion leaves the
+        // glyph for them, a MejJak stops healing (ZukFight.attacked); one idle fights back (Entity.onImpact)
+        let m = self.mobs[k];
+        if m.id == HURKOT && m.healing >= 0 {
+            self.mobs[k].healing = -1;
+            self.mobs[k].aggressive = true;
+            self.mob_attack(k, 0);
+        }
+        if m.on_glyph {
+            self.mobs[k].on_glyph = false;
+            self.mob_attack(k, 0);
+        }
+        if m.id == MEJJAK {
+            self.mobs[k].healing = -1;
+        }
+        let m = self.mobs[k];
+        if m.id != ZUK && !(m.c.running && m.c.victim >= 0) && m.c.next_attack < self.tick {
+            self.mob_attack(k, 0);
+        }
+    }
+
+    /// InfernoRl.intercept: no death sequence; the player's fight and the monsters' at it stop where they stand.
+    fn player_died(&mut self) {
+        self.p.dead = true;
+        self.p.stop_combat();
+        self.p.current = 0;
+        self.p.walk_on = false;
+        let at = self.p.w.at();
+        for k in 0..self.nmobs {
+            if self.mobs[k].c.victim == 0 && cheb(self.mobs[k].w.at(), at) <= 32 {
+                self.mobs[k].c.running = false;
+                self.mobs[k].c.victim = -1;
+            }
+        }
+    }
+
+    // ---- moving ----
+
+    /// The player's combat pulse's MovementPulse.updatePath toward its victim (jad.rs's).
+    fn player_chase(&mut self) {
+        let v = self.p.c.victim;
+        let (at, vs) = self.place(v);
+        // MovementPulse.checkAllowMovement: a victim walking at the player in its own fight is waited for
+        if let Some(k) = self.mob(v) {
+            let x = &self.mobs[k];
+            let path1 = x.w.qlen == 1 && (x.w.queue[x.w.qhead].x as i32, x.w.queue[x.w.qhead].y as i32) == at;
+            if x.w.has_path() && x.c.running && x.c.victim == 0 && !path1 {
+                return;
+            }
+        }
+        let me = self.p.w.at();
+        let loc = if !self.moving(v) && standing_in(me.0, me.1, 1, 1, at.0, at.1, vs, vs) { border(ground(), me, 1, at, vs) } else { None };
+        if loc.is_some() && self.p.c.prev == loc && self.p.w.has_path() {
+            return;
+        }
+        let to = loc.unwrap_or(at);
+        let mag = euclid(me, to);
+        let (points, _, _) = if mag >= 25.0 {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 25.0, (to.1 - me.1) as f64 / mag * 25.0);
+            self.p.c.truncated = true;
+            smart(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+        } else {
+            self.p.c.interact = None;
+            self.p.c.truncated = false;
+            smart(ground(), me, to, if loc.is_some() { 0 } else { vs })
+        };
+        if !points.is_empty() {
+            self.p.w.reset();
+            for &(x, y) in &points {
+                self.p.w.add_path(x, y);
+            }
+            if self.p.c.interact.is_none() {
+                self.p.c.interact = points.last().copied();
+            }
+        }
+        self.p.c.prev = loc;
+    }
+
+    /// The walk click's MovementPulse.update; true when it ends.
+    fn walk_pulse(&mut self) -> bool {
+        let p = &mut self.p;
+        let me = p.w.at();
+        if p.walk_interact.is_none() || (p.w.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
+            let mag = euclid(me, p.walk_to);
+            let (points, _, _) = if mag >= 25.0 {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+                p.walk_truncated = true;
+                smart(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+            } else {
+                p.walk_interact = None;
+                p.walk_truncated = false;
+                smart(ground(), me, p.walk_to, 0)
+            };
+            if !points.is_empty() {
+                p.w.reset();
+                for &(x, y) in &points {
+                    p.w.add_path(x, y);
+                }
+                if p.walk_interact.is_none() {
+                    p.walk_interact = points.last().copied();
+                }
+            }
+        }
+        if p.walk_interact == Some(me) {
+            return true;
+        }
+        if p.stall_at == Some(me) && p.w.qlen == 0 {
+            p.stall += 1;
+            if p.stall >= 15 {
+                return true;
+            }
+        } else {
+            p.stall_at = Some(me);
+            p.stall = 0;
+        }
+        false
+    }
+
+    /// WalkingQueue.update for the player: a step, a second when it runs, run energy drained or restored.
+    fn player_walk(&mut self) {
+        let p = &mut self.p;
+        p.w.moving = false;
+        let Some(first) = p.w.poll() else {
+            p.energy(false);
+            return;
+        };
+        if p.run_energy < 1.0 {
+            p.run = false;
+        }
+        let point = if first.dir { Some(first) } else { p.w.poll() };
+        let second = if p.run { p.w.poll() } else { None };
+        if point.is_some_and(|pt| !pt.dir) {
+            return;
+        }
+        p.energy(second.is_some());
+        let (mut dx, mut dy) = point.map_or((0, 0), |pt| (pt.dx, pt.dy));
+        if let Some(s) = second {
+            dx += s.dx;
+            dy += s.dy;
+        }
+        if dx != 0 || dy != 0 {
+            p.w.x += dx;
+            p.w.y += dy;
+            p.w.moving = true;
+        }
+    }
+
+    // ---- the tick ----
+
+    fn attack_delay(&self, speed: i32) -> i32 {
+        if self.cfg.attack_speed <= 1.0 { speed } else { ((speed as f64 / self.cfg.attack_speed).floor() as i32).max(1) }
+    }
+
+    /// CombatPulse.pulse for the player; true when it ends.
+    fn player_combat(&mut self) -> bool {
+        let v = self.p.c.victim;
+        let Some(vk) = self.mob(v) else { return true };
+        if self.mobs[vk].hp <= 0 || self.p.dead {
+            return true;
+        }
+        let kind = self.player_can_swing();
+        if kind != 1 {
+            self.player_chase();
+            if kind != 2 {
+                if self.p.w.moving {
+                    return false;
+                }
+                self.p.c.timeout += 1;
+                return self.p.c.timeout - 1 > 10;
+            }
+        }
+        self.p.c.timeout = 0;
+        if self.p.c.next_attack <= self.tick {
+            if !self.player_swing() {
+                return false;
+            }
+            let speed = self.p.speed - (self.p.style == RAPID) as i32;
+            self.p.c.next_attack = self.tick + self.attack_delay(speed);
+            self.mobs[vk].combat_until = self.tick + 16;
+        }
+        self.mobs[vk].hp < 1
+    }
+
+    /// CombatPulse.pulse for a monster; true when it ends.
+    fn mob_combat(&mut self, k: usize) -> bool {
+        let m = self.mobs[k];
+        if !self.alive(k) {
+            return true;
+        }
+        let vdead = if m.c.victim == 0 { self.p.dead } else { self.mob(m.c.victim).map_or(true, |j| !self.alive(j)) };
+        if vdead {
+            return true;
+        }
+        if m.id == ZUK {
+            // his melee never reaches and he never walks (MovementPulse.updatePath leaves a never-walking NPC be): he
+            // counts out his timeout
+            let to = self.mobs[k].c.timeout;
+            self.mobs[k].c.timeout += 1;
+            return to > 10;
+        }
+        let kind = self.mob_can_swing(k);
+        if kind != 1 {
+            self.mob_chase(k);
+            if kind != 2 {
+                if self.mobs[k].w.moving {
+                    return false;
+                }
+                let to = self.mobs[k].c.timeout;
+                self.mobs[k].c.timeout += 1;
+                return to > 10;
+            }
+        }
+        self.mobs[k].c.timeout = 0;
+        if m.c.next_attack <= self.tick {
+            self.mob_swing(k);
+            self.mobs[k].c.next_attack = self.tick + data().npc(m.id).speed;
+            // setCombatFlags: its victim is in combat for 10 seconds
+            if let Some(v) = self.mob(m.c.victim) {
+                self.mobs[v].combat_until = self.tick + 16;
+            }
+        }
+        false
+    }
+
+    /// Jal.pick: the attack a Jal monster would make at its victim now (style, max hit, read for prayer as it lands);
+    /// JalTok-Jad draws it each time. A Jal-MejJak has none of its own: an NPC's default melee.
+    fn pick(&mut self, k: usize) -> (i32, i32, bool) {
+        let m = self.mobs[k];
+        let (v, vs) = self.place(m.c.victim);
+        let close = adjacent(m.w.at(), m.size, v, vs);
+        match m.id {
+            XIL => if close { (0, 19, false) } else { (1, 46, false) },
+            ZEK => if close { (0, 52, false) } else { (2, 70, false) },
+            JAD => match self.r.random(if close { 3 } else { 2 }) {
+                0 => (2, 113, true),
+                1 => (1, 113, true),
+                _ => (0, 113, false),
+            },
+            HURKOT => (0, 18, false),
+            _ => (0, data().npc(m.id).max(0), false),
+        }
+    }
+
+    /// JalSwing.canSwing: a melee from beside its victim (MeleeSwingHandler's), else a clear shot within 15 tiles. It runs
+    /// in the combat pulse, outside the pair's scope: JalTok-Jad's pick there draws from the world's generator, so beside
+    /// its victim (where it may pick melee) it is taken as melee's.
+    fn mob_can_swing(&mut self, k: usize) -> u8 {
+        let m = self.mobs[k];
+        let style = if m.id == JAD {
+            let (v, vs) = self.place(m.c.victim);
+            if adjacent(m.w.at(), m.size, v, vs) { 0 } else { 1 }
+        } else {
+            self.pick(k).0
+        };
+        if style == 0 {
+            return self.melee_can_swing(k);
+        }
+        let m = self.mobs[k];
+        let (v, vs) = self.place(m.c.victim);
+        let me = m.w.at();
+        if !clipped(ground(), me, m.size, v, vs, false) {
+            return 0;
+        }
+        let reach = (m.size >> 1) + (vs >> 1) + 15;
+        if euclid((v.0 + (vs >> 1), v.1 + (vs >> 1)), (me.0 + (m.size >> 1), me.1 + (m.size >> 1))) <= reach as f64 {
+            self.mobs[k].w.reset();
+            return 1;
+        }
+        0
+    }
+
+    /// MeleeSwingHandler.canSwing for a monster (jad.rs's).
+    fn melee_can_swing(&mut self, k: usize) -> u8 {
+        use crate::jad::Fight as J;
+        let m = self.mobs[k];
+        let (v, vs) = self.place(m.c.victim);
+        let me = m.w.at();
+        let mut kind = 1;
+        let mut good = J::can_melee(me, m.size, v, vs);
+        let victim_fights_me = if m.c.victim == 0 { self.p.c.victim == m.key && self.p.c.running } else { self.mob(m.c.victim).map_or(false, |j| self.mobs[j].c.victim == m.key) };
+        if !good && !victim_fights_me && self.moving(m.c.victim) && m.size == 1 {
+            kind = 2;
+            good = euclid(me, v) <= 2.0 || J::can_melee(me, m.size, v, vs);
+        }
+        if !clipped(ground(), me, m.size, v, vs, true) || !J::step_towards(me, m.size, v, vs) {
+            return 0;
+        }
+        let inside = me.0 >= v.0 && me.0 < v.0 + vs && me.1 >= v.1 && me.1 < v.1 + vs;
+        if me == v || inside {
+            return 0;
+        }
+        if m.w.moving && euclid(me, v) <= 2.0 && good {
+            return kind;
+        } else if good {
+            if kind == 1 {
+                self.mobs[k].w.reset();
+            }
+            return kind;
+        }
+        0
+    }
+
+    /// JalSwing.swing (an NPC's default melee for a MejJak): the attack picked again, its accuracy and the player's
+    /// defence by its own style, the hit rolled, then adjustBattleState's prayer and Elysian unless it is read as it lands.
+    fn mob_swing(&mut self, k: usize) {
+        let m = self.mobs[k];
+        let v = m.c.victim;
+        let mut a = self.pick(k);
+        if a.0 == 0 && self.melee_can_swing(k) != 1 {
+            a = self.pick(k);
+            if a.0 == 0 {
+                return; // JalSwing.swing's `return 1`: nothing goes out
+            }
+        }
+        let (style, max, lands) = a;
+        self.mobs[k].style = style;
+        let d = data().npc(m.id);
+        let bt = match style { 2 => 3, 1 => 4, _ => if m.id == MEJJAK { d.bonus_type } else { melee_type(m.id) } };
+        let level = match style { 2 => d.levels[MAG], 1 => d.levels[RNG], _ => d.levels[ATT] };
+        let acc = (level + 9) * (d.bonus[bt as usize] + 64);
+        let def = if v == 0 {
+            if style == 2 { self.p.rolls().magic_defence() } else { self.p.rolls().defence(bt) }
+        } else {
+            let vk = self.mob(v).unwrap();
+            data().npc(self.mobs[vk].id).defence(style, bt)
+        };
+        let mut est = if self.m.next_double() < chance(acc, def, 1.0) { self.r.random(max + 1) } else { 0 };
+        let (vat, vs) = self.place(v);
+        let delay = if lands {
+            4
+        } else if style == 0 {
+            1
+        } else if style == 2 {
+            1 + (1 + gap(m.w.at(), m.size, vat, vs)) / 3
+        } else {
+            1 + (euclid(m.w.at(), vat) * 0.3).ceil() as i32
+        };
+        if !lands && est > 0 && v == 0 {
+            if self.p.praying(OVERHEADS[style as usize]) {
+                est = 0;
+            }
+            est = crate::formulas::elysian(&mut self.r, self.p.equip[5].id * (self.p.equip[5].n > 0) as i32, est);
+        }
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { live: true, by: m.key, at: v, delay: delay - 1, passed: 0, impact: false, est, style, bolt: 0, lands, to: (0, 0) };
+        self.q.push(Pulse::Hit(slot as u8));
+    }
+
+    /// A monster's combat MovementPulse.updatePath toward its victim (jad.rs's: the dumb path, at most 14 tiles a go).
+    fn mob_chase(&mut self, k: usize) {
+        let m = self.mobs[k];
+        let (at, vs) = self.place(m.c.victim);
+        let (vfights, vpath1) = if m.c.victim == 0 {
+            (self.p.c.running && self.p.c.victim == m.key, self.p.w.qlen == 1 && (self.p.w.queue[self.p.w.qhead].x as i32, self.p.w.queue[self.p.w.qhead].y as i32) == at)
+        } else {
+            let x = &self.mobs[self.mob(m.c.victim).unwrap()];
+            (x.c.running && x.c.victim == m.key, x.w.qlen == 1 && (x.w.queue[x.w.qhead].x as i32, x.w.queue[x.w.qhead].y as i32) == at)
+        };
+        let has_path = if m.c.victim == 0 { self.p.w.has_path() } else { self.mob(m.c.victim).map_or(false, |j| self.mobs[j].w.has_path()) };
+        if has_path && vfights && !vpath1 {
+            return;
+        }
+        let me = m.w.at();
+        let loc = if !self.moving(m.c.victim) && standing_in(me.0, me.1, m.size, m.size, at.0, at.1, vs, vs) { border(ground(), me, m.size, at, vs) } else { None };
+        if loc.is_some() && m.c.prev == loc && m.w.has_path() {
+            return;
+        }
+        let to = loc.unwrap_or(at);
+        let mag = euclid(me, to);
+        let (points, _) = if mag >= 14.0 {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 14.0, (to.1 - me.1) as f64 / mag * 14.0);
+            dumb(ground(), me, m.size, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+        } else {
+            dumb(ground(), me, m.size, to, if loc.is_some() { 0 } else { vs })
+        };
+        if !points.is_empty() {
+            let w = &mut self.mobs[k].w;
+            w.reset();
+            for &(x, y) in &points {
+                w.add_path(x, y);
+            }
+            if self.mobs[k].c.interact.is_none() {
+                self.mobs[k].c.interact = points.last().copied();
+            }
+        }
+        self.mobs[k].c.prev = loc;
+    }
+
+    fn packets(&mut self) {
+        for k in 0..self.packets.len() {
+            match self.packets.get(k) {
+                Packet::Item(slot, id) => {
+                    let p = &mut self.p;
+                    if p.inv[slot as usize].id != id || p.inv[slot as usize].n == 0 {
+                        continue;
+                    }
+                    p.clear_pulse();
+                    self.q.push(Pulse::Item(slot, id));
+                }
+                Packet::Walk(x, y) => {
+                    let p = &mut self.p;
+                    p.w.reset();
+                    p.clear_pulse();
+                    p.walk_gen += 1;
+                    p.walk_on = true;
+                    p.walk_to = (x, y);
+                    p.walk_interact = None;
+                    p.walk_truncated = false;
+                    p.stall_at = None;
+                    p.stall = 0;
+                    p.current = 2;
+                    let g = p.walk_gen;
+                    self.q.push(Pulse::Walk(g));
+                }
+            }
+        }
+        self.packets.shift(self.packets.len());
+    }
+
+    /// An item click's pulse: a dose drunk (ConsumableListener) or a piece put on.
+    fn item(&mut self, slot: usize, id: i32) {
+        if it(id).slot >= 0 && ![BREWS, RESTORES, BOOSTS].iter().any(|f| f.contains(&id)) {
+            self.p.wield(slot, id);
+            return;
+        }
+        let tick = self.tick;
+        let p = &mut self.p;
+        if !p.can_drink(tick) {
+            return;
+        }
+        let fams: [&[i32; 4]; 3] = [&BREWS, &RESTORES, &BOOSTS];
+        let Some((kind, dose)) = fams.iter().enumerate().find_map(|(k, ids)| ids.iter().position(|&x| x == id).map(|d| (k, d))) else { return };
+        if p.inv[slot].id == id {
+            p.inv[slot] = Slot { id: if dose < 3 { fams[kind][dose + 1] } else { VIAL }, n: 1 };
+        }
+        fn update(p: &mut Player, s: usize, amount: i32, maximum: i32) {
+            if amount > 0 && p.dynamic[s] > maximum {
+                return;
+            }
+            let l = p.dynamic[s] + amount;
+            p.dynamic[s] = if l < 0 { 0 } else if (amount < 0 && l < maximum) || (amount > 0 && l > maximum) { maximum } else { l };
+        }
+        let boost = |p: &mut Player, s: usize, base: f64, bonus: f64| {
+            let st = p.fixed[s];
+            let delta = (base + bonus * st as f64) as i32;
+            update(p, s, delta, if delta >= 0 { st + delta } else { 0 });
+        };
+        let max = p.fixed[HP];
+        match kind {
+            0 => {
+                let amount = ((max as f64 * 0.15).floor() as i32).min(((1.0 + 0.15) * max as f64 - p.hp as f64) as i32);
+                p.hp += 2 + amount;
+                boost(p, ATT, 0.0, -0.10);
+                boost(p, STR, 0.0, -0.10);
+                boost(p, MAG, 0.0, -0.10);
+                boost(p, RNG, 0.0, -0.10);
+                boost(p, DEF, 2.0, 0.2);
+            }
+            1 => {
+                for s in [ATT, DEF, STR, RNG, PRAY, MAG] {
+                    let st = p.fixed[s];
+                    let b = (8.0 + st as f64 * 0.25) as i32;
+                    if p.dynamic[s] < st {
+                        update(p, s, b, st);
+                    }
+                    if s == PRAY {
+                        p.prayer_points = (p.prayer_points + b as f64).max(0.0).min(st as f64);
+                    }
+                }
+            }
+            _ => boost(p, RNG, 4.0, 0.1),
+        }
+        p.next_drink = tick + 1;
+    }
+
+    /// Whether monster `k` ticks this tick (Lean.ticks): fighting, hit lately, or a player within its reach.
+    fn ticks_now(&self, k: usize) -> bool {
+        let m = &self.mobs[k];
+        if (m.c.running && m.c.victim >= 0) || m.combat_until >= self.tick {
+            return true;
+        }
+        let reach = 15 + if m.aggressive { 10.max(64 + 2) } else { 10 };
+        cheb(self.p.w.at(), m.w.at()) <= reach
+    }
+
+    /// One tick of the world for this arena.
+    pub fn world_tick(&mut self) {
+        self.packets();
+        let n = self.q.len();
+        for k in 0..n {
+            let keep = match self.q.get(k) {
+                Pulse::Run => {
+                    self.run_pulse();
+                    true
+                }
+                Pulse::Combat(0) => {
+                    if !self.p.c.running {
+                        false
+                    } else if self.player_combat() {
+                        if self.p.c.running {
+                            self.p.stop_combat();
+                        }
+                        false
+                    } else {
+                        self.p.c.running
+                    }
+                }
+                Pulse::Combat(key) => match self.mob(key) {
+                    Some(m) if self.mobs[m].c.running => {
+                        if self.mob_combat(m) {
+                            self.mobs[m].c.running = false;
+                            self.mobs[m].c.victim = -1;
+                            false
+                        } else {
+                            self.mobs[m].c.running
+                        }
+                    }
+                    _ => false,
+                },
+                Pulse::Walk(gen) => {
+                    if !self.p.walk_on || self.p.walk_gen != gen {
+                        false
+                    } else if self.walk_pulse() {
+                        self.p.walk_on = false;
+                        false
+                    } else {
+                        true
+                    }
+                }
+                Pulse::Item(slot, id) => {
+                    self.item(slot as usize, id);
+                    false
+                }
+                Pulse::Late(h) => {
+                    let h = h as usize;
+                    self.hits[h].passed += 1;
+                    if self.hits[h].passed < self.hits[h].delay {
+                        true
+                    } else {
+                        self.hits[h].live = false;
+                        let hit = self.hits[h];
+                        if hit.style == 5 {
+                            let at = self.p.w.at();
+                            if (at.0 - hit.to.0).abs() <= 1 && (at.1 - hit.to.1).abs() <= 1 {
+                                let d = self.r.random2(5, 11);
+                                self.hurt(0, d);
+                            }
+                        } else {
+                            self.hurt(hit.at, hit.est);
+                        }
+                        false
+                    }
+                }
+                Pulse::Hit(h) => {
+                    let h = h as usize;
+                    let hit = self.hits[h];
+                    let gone = |f: &Fight, key: i32| if key == 0 { false } else { f.mob(key).map_or(true, |m| f.mobs[m].hp <= 0) };
+                    if gone(self, hit.by) || gone(self, hit.at) {
+                        self.hits[h].live = false;
+                        false
+                    } else {
+                        self.hits[h].passed += 1;
+                        if self.hits[h].passed < hit.delay {
+                            true
+                        } else {
+                            self.hits[h].passed = 0;
+                            if hit.impact || hit.delay == 0 {
+                                self.hits[h].live = false;
+                                self.land(hit);
+                                false
+                            } else {
+                                self.hits[h].delay = 1;
+                                self.hits[h].impact = true;
+                                true
+                            }
+                        }
+                    }
+                }
+            };
+            if keep {
+                let e = self.q.get(k);
+                self.q.push(e);
+            }
+        }
+        self.q.shift(n);
+        // the agent's watch (Agent.watch): what the player lost over the tick's pulses, heals netted
+        if self.last_hp >= 0 && self.p.hp < self.last_hp {
+            self.taken += self.last_hp - self.p.hp;
+        }
+        self.last_hp = self.p.hp;
+        // the monsters' ticks, the lean world's near ones (NPC.tick: its behaviour's tick, its aggression, then its step
+        // and SkillRestore); one made this tick waits for the next
+        for k in 0..self.nmobs {
+            if !self.alive(k) || !self.ticks_now(k) {
+                continue;
+            }
+            match self.mobs[k].id {
+                JAD if !self.mobs[k].healers && self.mobs[k].hp <= self.mobs[k].max / 2 => self.call_healers(k),
+                HURKOT if self.mobs[k].healing >= 0 => self.heal(k),
+                _ => {}
+            }
+            if self.mobs[k].aggressive && !(self.mobs[k].c.running && self.mobs[k].c.victim >= 0) && self.r.next_int(10) <= 2 {
+                self.mob_attack(k, 0);
+            }
+            let mut w = self.mobs[k].w;
+            w.walk();
+            self.mobs[k].w = w;
+            let m = &mut self.mobs[k];
+            let old = m.restore;
+            m.restore += 1;
+            if old >= 100 {
+                if m.hp < m.max {
+                    m.hp += 1;
+                }
+                m.restore = 0;
+            }
+        }
+        self.player_tick();
+        self.tick += 1;
+    }
+
+    fn player_tick(&mut self) {
+        self.player_walk();
+        let p = &mut self.p;
+        let old = p.restore;
+        p.restore += 1;
+        if old >= 100 {
+            for s in [ATT, DEF, STR, RNG, MAG] {
+                p.dynamic[s] += (p.fixed[s] - p.dynamic[s]).signum();
+            }
+            if p.hp < p.fixed[HP] {
+                p.hp += 1;
+            }
+            p.restore = 0;
+        }
+        let old = p.spec_restore;
+        p.spec_restore += 1;
+        if old >= 50 {
+            p.spec_energy = (p.spec_energy + 10).min(100);
+            p.spec_restore = 0;
+        }
+        if p.nprayers > 0 { p.prayer_ticks += 1 } else { p.prayer_ticks = 0 }
+        if p.prayer_ticks > 0 && p.prayer_ticks % 2 == 0 {
+            if p.prayer_points == 0.0 {
+                p.nprayers = 0;
+                return;
+            }
+            let bonus = ((1.0f32 / 30.0f32) * p.bonus[12] as f32) as f64;
+            let mut amount = 0.0;
+            for &q in &p.prayers[..p.nprayers] {
+                amount += 0.6 / (data().prayers[q as usize].drain as f64 * (1.0 + bonus));
+            }
+            p.prayer_points = (p.prayer_points - amount).max(0.0);
+        }
+    }
+
+    // ---- the space ----
+
+    fn kind(id: i32) -> Option<usize> {
+        KINDS.iter().position(|&k| k == id)
+    }
+
+    /// InfernoRl.npcs: the fight's monsters alive (not the glyph), in slot order: by kind, the nearer first among one kind.
+    fn look(&mut self) {
+        let me = self.p.w.at();
+        let mut idx: Vec<usize> = self.listed().into_iter().filter(|&k| self.alive(k) && Self::kind(self.mobs[k].id).is_some()).collect();
+        idx.sort_by_key(|&k| (Self::kind(self.mobs[k].id).unwrap(), cheb(self.mobs[k].w.at(), me)));
+        self.nslots = idx.len().min(SLOTS);
+        for (s, &k) in idx.iter().take(SLOTS).enumerate() {
+            self.slots[s] = self.mobs[k].key;
+        }
+    }
+
+    /// The run's list as InfernoRl reads it: its monsters in the order they came, then Zuk.
+    pub fn listed(&self) -> Vec<usize> {
+        let mut v: Vec<usize> = (0..self.nmobs).filter(|&k| !matches!(self.mobs[k].id, ZUK | GLYPH)).collect();
+        v.extend(self.zuk());
+        v
+    }
+
+    fn zuk_hp(&self) -> i32 {
+        self.zuk().filter(|&z| self.alive(z)).map_or(0, |z| self.mobs[z].hp)
+    }
+
+    pub fn masks(&self, m: &mut [i8]) {
+        let dead = self.p.dead;
+        let open = |v: bool| (v && !dead) as i8;
+        let p = &self.p;
+        m[0] = 1;
+        for s in 0..SLOTS {
+            m[1 + s] = open(s < self.nslots && self.mob(self.slots[s]).map_or(false, |k| self.alive(k)));
+        }
+        m[11] = open(p.attacking() || p.w.has_path());
+        m[12] = 1;
+        m[13] = open(p.piped() && p.has(ZCB));
+        m[14] = open(!p.piped() && p.has(BLOWPIPE));
+        m[15] = 1;
+        m[16] = open(p.longrange());
+        m[17] = open(!p.longrange());
+        let points = p.prayer_points > 0.0;
+        m[18] = 1;
+        for k in 0..3 {
+            m[19 + k] = open(points && p.fixed[PRAY] >= data().prayers[OVERHEADS[k] as usize].level);
+        }
+        m[22] = 1;
+        m[23] = 1;
+        m[24] = open(points && p.fixed[PRAY] >= data().prayers[P_RIGOUR as usize].level);
+        m[25] = 1;
+        let drink = p.can_drink(self.tick);
+        m[26] = 1;
+        m[27] = open(drink && dose_count(&p.inv, &BREWS) > 0);
+        m[28] = open(drink && dose_count(&p.inv, &RESTORES) > 0);
+        m[29] = open(drink && dose_count(&p.inv, &BOOSTS) > 0);
+        m[30] = 1;
+        m[31] = open(!p.piped() && p.spec_energy >= 75 && !p.spec_on);
+        m[32] = 1;
+        for k in 0..8 {
+            m[33 + k] = open(true);
+        }
+        m[41] = 1;
+        for (k, &d) in COMPASS.iter().enumerate() {
+            m[42 + k] = (!dead && step_open(ground(), p.w.at(), d)) as i8;
+        }
+    }
+
+    /// InfernoRl.act: consume, weapon, style, prayer, boost, special, then a move, a tile, or the attack.
+    pub fn act(&mut self, a: &[i32]) {
+        if self.p.dead {
+            return;
+        }
+        match a[5] {
+            1 => if let Some((s, id)) = self.p.first_of(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
+            2 => if let Some((s, id)) = self.p.first_of(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
+            3 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
+            _ => {}
+        }
+        match a[1] {
+            1 => if self.p.piped() {
+                if let Some((s, id)) = self.p.first_of(&[ZCB]) {
+                    self.packets.push(Packet::Item(s as u8, id));
+                    if let Some((s, id)) = self.p.first_of(&[ELYSIAN]) {
+                        self.packets.push(Packet::Item(s as u8, id));
+                    }
+                }
+            },
+            2 => if !self.p.piped() {
+                if let Some((s, id)) = self.p.first_of(&[BLOWPIPE]) {
+                    self.packets.push(Packet::Item(s as u8, id));
+                }
+            },
+            _ => {}
+        }
+        match a[2] {
+            1 => (self.p.style, self.p.bonus_type) = (RAPID, 4),
+            2 => (self.p.style, self.p.bonus_type) = (LONG_RANGE, 4),
+            _ => {}
+        }
+        let points = self.p.prayer_points > 0.0;
+        match a[3] {
+            k @ 1..=3 => {
+                let pr = OVERHEADS[k as usize - 1];
+                if !self.p.praying(pr) && points {
+                    self.p.toggle(pr);
+                }
+            }
+            4 => {
+                for pr in OVERHEADS {
+                    if self.p.praying(pr) {
+                        self.p.toggle(pr);
+                    }
+                }
+            }
+            _ => {}
+        }
+        match a[4] {
+            1 => if !self.p.praying(P_RIGOUR) && points { self.p.toggle(P_RIGOUR) },
+            2 => if self.p.praying(P_RIGOUR) { self.p.toggle(P_RIGOUR) },
+            _ => {}
+        }
+        if a[6] == 1 && !self.p.piped() && self.p.spec_energy >= 75 && !self.p.spec_on {
+            self.p.spec_on = true;
+        }
+        if (1..=8).contains(&a[7]) {
+            let (dx, dy) = DIRS[a[7] as usize - 1];
+            let (x, y) = self.p.w.at();
+            self.packets.push(Packet::Walk(x + dx, y + dy));
+            return;
+        }
+        if let Some(to) = tile_to(ground(), self.p.w.at(), a.get(8)) {
+            self.packets.push(Packet::Walk(to.0, to.1));
+            return;
+        }
+        let k = a[0];
+        if (1..=SLOTS as i32).contains(&k) {
+            let s = (k - 1) as usize;
+            if s < self.nslots {
+                let key = self.slots[s];
+                if self.mob(key).map_or(false, |m| self.alive(m)) && !(self.p.attacking() && self.p.c.victim == key) {
+                    self.attack(key);
+                }
+            }
+        }
+        if k == SLOTS as i32 + 1 {
+            self.p.stop_combat();
+            self.p.w.reset();
+        }
+    }
+
+    /// InfernoRl.settle: what the step paid.
+    pub fn settle(&mut self) -> Out {
+        self.steps += 1;
+        self.ticks += 1;
+        self.look();
+        let killed = self.won;
+        let now = if killed { 0 } else if self.zuk().map_or(false, |z| self.alive(z)) { self.zuk_hp() } else { self.goal_hp };
+        let dealt = (self.goal_hp - now).max(0);
+        self.goal_hp = self.goal_hp.min(now);
+        let doses = self.all_doses();
+        let drank = (self.doses - doses).max(0);
+        self.doses = doses;
+        let taken = self.taken;
+        self.taken = 0;
+        let kills = self.step_kills;
+        self.step_kills = 0;
+        self.kills += kills;
+        self.dealt_total += dealt;
+        let died = self.p.dead;
+        let r = (if killed { KILL } else { 0.0 }) + DAMAGE * dealt as f64 / 1200.0 - DAMAGE * taken as f64 / 99.0 + (if died { DEATH } else { 0.0 }) + SUPPLY * drank as f64 + TIME;
+        let terminated = killed || died;
+        let truncated = !terminated && self.ticks >= BUDGET;
+        self.done = terminated || truncated;
+        self.returned += r;
+        let mut out = Out { reward: r, terminated, truncated, info: [0.0; INFO] };
+        out.info[0] = dealt as f32;
+        out.info[1] = taken as f32;
+        out.info[2] = killed as i32 as f32;
+        out.info[3] = died as i32 as f32;
+        out.info[5] = self.steps as f32;
+        out.info[6] = self.kills as f32;
+        out.info[8] = self.ticks as f32;
+        out.info[9] = (if killed { 0 } else { self.goal_hp }) as f32 / 1200.0;
+        out.info[10] = self.returned as f32;
+        out.info[11] = self.start as f32;
+        out.info[12] = self.start_hp as f32;
+        self.ev = [dealt as f64 / 50.0, taken as f64 / 50.0, 1.0 / 8.0, kills as f64, drank as f64];
+        out
+    }
+
+    /// InfernoRl.arrays: the row, each column worked out as a double and written as a float.
+    pub fn observe(&self, row: &mut [f32]) {
+        let t = self.tick;
+        let p = &self.p;
+        let at = p.w.at();
+        let mut c = 0;
+        let mut put = |row: &mut [f32], v: f64| {
+            row[c] = v as f32;
+            c += 1;
+        };
+        put(row, p.hp as f64 / 99.0);
+        put(row, p.prayer_points / 99.0);
+        for pr in OVERHEADS {
+            put(row, b(p.praying(pr)));
+        }
+        put(row, b(p.praying(P_RIGOUR)));
+        put(row, dose_count(&p.inv, &BREWS) as f64 / 48.0);
+        put(row, dose_count(&p.inv, &RESTORES) as f64 / 40.0);
+        put(row, dose_count(&p.inv, &BOOSTS) as f64 / 8.0);
+        put(row, p.spec_energy as f64 / 100.0);
+        put(row, (at.0 - START.0) as f64 / 32.0);
+        put(row, (at.1 - START.1) as f64 / 32.0);
+        put(row, b(p.attacking()));
+        put(row, p.dynamic[RNG] as f64 / 99.0);
+        put(row, p.dynamic[DEF] as f64 / 99.0);
+        put(row, b(p.piped()));
+        put(row, b(p.longrange()));
+        put(row, b(p.spec_on));
+        let glyph = self.glyph();
+        let gkey = glyph.map_or(-2, |g| self.mobs[g].key);
+        for s in 0..SLOTS {
+            let k = if s < self.nslots { self.mob(self.slots[s]).filter(|&k| self.alive(k)) } else { None };
+            let Some(k) = k else {
+                for _ in 0..SLOT_COLS {
+                    put(row, 0.0);
+                }
+                continue;
+            };
+            let m = &self.mobs[k];
+            put(row, 1.0);
+            let kind = Self::kind(m.id).unwrap();
+            for j in 0..NKINDS {
+                put(row, b(j == kind));
+            }
+            put(row, m.hp as f64 / m.max.max(1) as f64);
+            put(row, (m.w.x - at.0) as f64 / 16.0);
+            put(row, (m.w.y - at.1) as f64 / 16.0);
+            put(row, cheb(m.w.at(), at) as f64 / 16.0);
+            let victim = if m.c.running { m.c.victim } else { -1 };
+            put(row, b(victim == 0));
+            put(row, b(glyph.is_some() && victim == gkey));
+            put(row, b(m.healing >= 0));
+            for s in 0..3 {
+                put(row, b(m.style == s));
+            }
+            put(row, (m.c.next_attack - t).max(0) as f64 / 8.0);
+        }
+        let z = self.zuk().filter(|&z| self.alive(z));
+        let dt = if self.begun { (self.next_attack - t).max(0) } else { 0 };
+        match z {
+            Some(z) => {
+                let covers = |gx: i32| (-1..=3).contains(&(at.0 - gx)) && (0..=2).contains(&(at.1 - SHIELD_Y.0));
+                put(row, 1.0);
+                put(row, self.mobs[z].hp as f64 / 1200.0);
+                put(row, dt as f64 / 10.0);
+                put(row, b(glyph.is_some()));
+                put(row, glyph.map_or(0, |g| self.mobs[g].hp) as f64 / 600.0);
+                put(row, (glyph.map_or(at.0, |g| self.mobs[g].w.x) - at.0) as f64 / 16.0);
+                put(row, (glyph.map_or(at.1, |g| self.mobs[g].w.y) - at.1) as f64 / 16.0);
+                put(row, (if glyph.is_none() { 0 } else { self.glyph_x_in(dt) - at.0 }) as f64 / 16.0);
+                put(row, if glyph.is_none() || self.glyph_pause > 0 { 0.0 } else { self.glyph_dir as f64 });
+                put(row, self.glyph_pause as f64 / 5.0);
+                put(row, b(self.shielded()));
+                put(row, b(glyph.is_some() && covers(self.glyph_x_in(dt))));
+                put(row, (self.set_at - t).max(0) as f64 / 350.0);
+                put(row, b(self.set_paused));
+                put(row, b(self.jad_called));
+                put(row, b(self.enraged));
+            }
+            None => {
+                for _ in 0..16 {
+                    put(row, 0.0);
+                }
+            }
+        }
+        for _ in 0..12 {
+            put(row, 0.0); // the supports: gone at wave 69
+        }
+        put(row, 69.0 / 69.0);
+        put(row, self.listed().into_iter().filter(|&k| self.mobs[k].id != ZUK && self.alive(k)).count() as f64 / 9.0);
+        put(row, self.ticks as f64 / BUDGET as f64);
+        put(row, z.map_or(0, |z| self.mobs[z].hp) as f64 / 1200.0);
+        for v in self.ev {
+            put(row, v);
+        }
+        // terrain: against the monster the player attacks, else the nearest in its slots
+        let alive: Vec<usize> = (0..self.nslots).filter_map(|s| self.mob(self.slots[s]).filter(|&k| self.alive(k))).collect();
+        let foe = alive.iter().find(|&&k| p.c.running && self.mobs[k].key == p.c.victim).or_else(|| alive.iter().min_by_key(|&&k| cheb(self.mobs[k].w.at(), at)))
+            .map(|&k| (self.mobs[k].w.at(), self.mobs[k].size));
+        let range = if p.piped() { if p.longrange() { 7 } else { 5 } } else if p.longrange() { 10 } else { 8 };
+        let mut tv = [0f32; TERRAIN];
+        terrain(ground(), at, foe, range, &mut tv);
+        for v in tv {
+            put(row, v as f64);
+        }
+        put(row, z.map_or(0, |z| self.mobs[z].hp) as f64 / 1000.0);
+        put(row, p.hp as f64 / 1000.0);
+    }
+}
+
+impl Fight {
+    /// env_reset: the episode's first row and masks.
+    pub fn reset(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        self.begin();
+        self.observe(row);
+        self.masks(mask);
+        Out::default()
+    }
+
+    /// A null act: the episode starts over in place, its row the new one's first after the step's tick.
+    pub fn restart(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        self.begin();
+        self.world_tick();
+        self.look();
+        self.observe(row);
+        self.masks(mask);
+        let mut out = Out::default();
+        out.info[4] = 1.0;
+        out
+    }
+
+    /// One step: the act, a tick, what it paid.
+    pub fn step(&mut self, a: &[i32], row: &mut [f32], mask: &mut [i8]) -> Out {
+        self.act(a);
+        self.world_tick();
+        let out = self.settle();
+        self.observe(row);
+        self.masks(mask);
+        out
+    }
+}
+
+/// N arenas stepped together: rows and masks into the caller's arrays, an arena a row.
+pub struct Kernel {
+    pub fights: Vec<Fight>,
+    pub threads: usize,
+    pool: Option<Pool>,
+}
+
+impl Kernel {
+    pub fn new(n: usize, seed: i64, cfg: Cfg, threads: usize) -> Kernel {
+        Kernel { fights: (0..n).map(|k| Fight::new(seed, k as i64, cfg)).collect(), threads: threads.max(1), pool: (threads > 1).then(|| Pool::new(threads - 1)) }
+    }
+
+    fn each<F: Fn(&mut Fight, &mut [f32], &mut [i8], usize) -> Out + Sync, S: Fn(usize, &Out) + Sync>(&mut self, rows: &mut [f32], masks: &mut [i8], f: F, sink: S) {
+        let n = self.fights.len();
+        let Some(pool) = self.pool.as_ref().filter(|_| n >= 64) else {
+            for (k, (fight, (row, mask))) in self.fights.iter_mut().zip(rows.chunks_mut(ROW).zip(masks.chunks_mut(MASKS))).enumerate() {
+                sink(k, &f(fight, row, mask, k));
+            }
+            return;
+        };
+        let per = (n / (self.threads * 16)).clamp(8, 256);
+        let parts = Mutex::new(self.fights.chunks_mut(per).zip(rows.chunks_mut(per * ROW).zip(masks.chunks_mut(per * MASKS))).enumerate());
+        pool.run(&|| loop {
+            let Some((c, (fights, (rows, masks)))) = parts.lock().unwrap().next() else { break };
+            for (k, (fight, (row, mask))) in fights.iter_mut().zip(rows.chunks_mut(ROW).zip(masks.chunks_mut(MASKS))).enumerate() {
+                sink(c * per + k, &f(fight, row, mask, c * per + k));
+            }
+        });
+    }
+
+    pub fn reset_to<S: Fn(usize, &Out) + Sync>(&mut self, rows: &mut [f32], masks: &mut [i8], sink: S) {
+        self.each(rows, masks, |f, row, mask, _| f.reset(row, mask), sink);
+    }
+
+    /// `acts`: HEADS.len() heads an arena; a negative first head starts that arena's episode over.
+    pub fn step_to<S: Fn(usize, &Out) + Sync>(&mut self, acts: &[i32], rows: &mut [f32], masks: &mut [i8], sink: S) {
+        self.each(rows, masks, |f, row, mask, k| {
+            let a = &acts[k * HEADS.len()..(k + 1) * HEADS.len()];
+            if a[0] < 0 { f.restart(row, mask) } else { f.step(a, row, mask) }
+        }, sink);
+    }
+}

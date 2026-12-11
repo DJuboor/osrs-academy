@@ -1,0 +1,687 @@
+{{Academy note|A step guide for this world, written from its quest code (Trufitus and the five herbs: the vines, the palms, the scorched earth, the rock and the cave wall) and its map. Agents read the same steps through quest_helper. Harpie bug swarms by the ardrigal palms can kill a mid-level player.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/jungle-potion",
+  "name": "Jungle Potion",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 following quest_helper with one account (melee 50, Herblore 10 and Druidic Ritual by the dev fixture): Trufitus, the vines' snake weed, the palm's ardrigal, the scorched earth's sito foil, the rock's volencia moss, the cave's rogue's purse, each cleaned and handed in. The harpie bug swarms killed the account twice on the way back from the palms; the fixture brought it back to Trufitus with a clean ardrigal.",
+  "source": "2009scape's JunglePotion, TrufitusJPDialogue, JunglePotionListeners (vines, palms, scorched earth, rocks, cave walls); stages 0, 1 to 11, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 20.6 minutes with no deaths (run 20261107-101925-copilot-qfz98abe-rs09dev-quest-jungle-potion).",
+  "requirements": {
+    "skills": {
+      "Herblore": 3
+    },
+    "quests": [
+      "Druidic Ritual"
+    ],
+    "notes": "Members. Druidic Ritual and Herblore 3 to clean the herbs. The cave has jungle spiders."
+  },
+  "order": [
+    "start",
+    "finish",
+    "give-snake",
+    "clean-snake",
+    "find-snake",
+    "give-ard",
+    "clean-ard",
+    "find-ard",
+    "give-sito",
+    "clean-sito",
+    "find-sito",
+    "give-vol",
+    "clean-vol",
+    "find-vol",
+    "give-rogue",
+    "clean-rogue",
+    "find-rogue"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Trufitus in Tai Bwo Wannai, central Karamja, and agree to gather herbs for a potion to call his gods.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "It's a nice village, but where is everyone?",
+        "Me? How Can I help?",
+        "It sounds like just the challenge for me."
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Trufitus: he makes the potion and speaks to his gods.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "give-snake",
+      "text": "Give Trufitus the clean snake weed.",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "has": [
+          {
+            "item": "Clean snake weed",
+            "id": 1526
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy snake weed",
+            "id": 1525
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean-snake",
+      "text": "Clean the grimy snake weed (its Clean option).",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "has": [
+          {
+            "item": "Grimy snake weed",
+            "id": 1525
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy snake weed"
+      },
+      "items": [
+        {
+          "item": "Grimy snake weed",
+          "id": 1525
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Grimy snake weed",
+              "id": 1525
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-snake",
+      "text": "Search the marshy jungle vines south-west of Tai Bwo Wannai for snake weed (each search has a 1 in 4 chance).",
+      "when": {
+        "stage": [
+          1,
+          2
+        ],
+        "lacks": [
+          {
+            "item": "Grimy snake weed",
+            "id": 1525
+          },
+          {
+            "item": "Clean snake weed",
+            "id": 1526
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/marshy-jungle-vine",
+        "name": "Marshy jungle vine",
+        "x": 2764,
+        "y": 3035,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": [
+          3,
+          100
+        ]
+      }
+    },
+    {
+      "id": "give-ard",
+      "text": "Give Trufitus the clean ardrigal.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ],
+        "has": [
+          {
+            "item": "Clean ardrigal",
+            "id": 1528
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!"
+      ],
+      "combat": "Harpie bug swarms (level 46) swarm the palms and chase you; they cannot be hurt without Slayer 33 and a lit bug lantern. An account with 50 Hitpoints died to them twice between the palms and Trufitus: grab the herb, eat, and run west at once.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy ardrigal",
+            "id": 1527
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean-ard",
+      "text": "Clean the grimy ardrigal (its Clean option).",
+      "when": {
+        "stage": [
+          3,
+          4
+        ],
+        "has": [
+          {
+            "item": "Grimy ardrigal",
+            "id": 1527
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy ardrigal"
+      },
+      "items": [
+        {
+          "item": "Grimy ardrigal",
+          "id": 1527
+        }
+      ],
+      "combat": "Harpie bug swarms (level 46) swarm the palms and chase you; they cannot be hurt without Slayer 33 and a lit bug lantern. An account with 50 Hitpoints died to them twice between the palms and Trufitus: grab the herb, eat, and run west at once.",
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Grimy ardrigal",
+              "id": 1527
+            }
+          ]
+        }
+      },
+      "fight": "ambient"
+    },
+    {
+      "id": "find-ard",
+      "text": "Search the palm trees north-east of Tai Bwo Wannai, towards Musa Point, for ardrigal.",
+      "when": {
+        "stage": [
+          3,
+          4
+        ],
+        "lacks": [
+          {
+            "item": "Grimy ardrigal",
+            "id": 1527
+          },
+          {
+            "item": "Clean ardrigal",
+            "id": 1528
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/palm-tree-search",
+        "name": "Palm tree",
+        "x": 2864,
+        "y": 3118,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "combat": "Harpie bug swarms (level 46) swarm the palms and chase you; they cannot be hurt without Slayer 33 and a lit bug lantern. An account with 50 Hitpoints died to them twice between the palms and Trufitus: grab the herb, eat, and run west at once.",
+      "fight": "ambient",
+      "expect": {
+        "stage": [
+          5,
+          100
+        ]
+      }
+    },
+    {
+      "id": "give-sito",
+      "text": "Give Trufitus the clean sito foil.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "has": [
+          {
+            "item": "Clean sito foil",
+            "id": 1530
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy sito foil",
+            "id": 1529
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean-sito",
+      "text": "Clean the grimy sito foil (its Clean option).",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "has": [
+          {
+            "item": "Grimy sito foil",
+            "id": 1529
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy sito foil"
+      },
+      "items": [
+        {
+          "item": "Grimy sito foil",
+          "id": 1529
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Grimy sito foil",
+              "id": 1529
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-sito",
+      "text": "Search the scorched earth south of Tai Bwo Wannai for sito foil.",
+      "when": {
+        "stage": [
+          5,
+          6
+        ],
+        "lacks": [
+          {
+            "item": "Grimy sito foil",
+            "id": 1529
+          },
+          {
+            "item": "Clean sito foil",
+            "id": 1530
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/scorched-earth",
+        "name": "Scorched earth",
+        "x": 2789,
+        "y": 3047,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": [
+          7,
+          100
+        ]
+      }
+    },
+    {
+      "id": "give-vol",
+      "text": "Give Trufitus the clean volencia moss.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "has": [
+          {
+            "item": "Clean volencia moss",
+            "id": 1532
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy volencia moss",
+            "id": 1531
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean-vol",
+      "text": "Clean the grimy volencia moss (its Clean option).",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "has": [
+          {
+            "item": "Grimy volencia moss",
+            "id": 1531
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy volencia moss"
+      },
+      "items": [
+        {
+          "item": "Grimy volencia moss",
+          "id": 1531
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Grimy volencia moss",
+              "id": 1531
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-vol",
+      "text": "Search the rocks by the Shilo Village mine, south-east of Tai Bwo Wannai, for volencia moss.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "lacks": [
+          {
+            "item": "Grimy volencia moss",
+            "id": 1531
+          },
+          {
+            "item": "Clean volencia moss",
+            "id": 1532
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/rock",
+        "name": "Rock",
+        "x": 2850,
+        "y": 3035,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": [
+          9,
+          100
+        ]
+      }
+    },
+    {
+      "id": "give-rogue",
+      "text": "Give Trufitus the clean rogue's purse.",
+      "when": {
+        "stage": [
+          9,
+          10
+        ],
+        "has": [
+          {
+            "item": "Clean rogue's purse",
+            "id": 1534
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/trufitus",
+        "name": "Trufitus",
+        "x": 2808,
+        "y": 3086,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Of course!"
+      ],
+      "route": [
+        {
+          "text": "Climb out of the cave by the hand holds at 2827,9522.",
+          "target": {
+            "loc": "loc/hand-holds-climb",
+            "name": "Hand holds",
+            "x": 2827,
+            "y": 9522,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2810,
+                9470,
+                2880,
+                9530
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Grimy rogue's purse",
+            "id": 1533
+          }
+        ]
+      }
+    },
+    {
+      "id": "clean-rogue",
+      "text": "Clean the grimy rogue's purse (its Clean option).",
+      "when": {
+        "stage": [
+          9,
+          10
+        ],
+        "has": [
+          {
+            "item": "Grimy rogue's purse",
+            "id": 1533
+          }
+        ]
+      },
+      "action": {
+        "option": "Clean",
+        "item": "Grimy rogue's purse"
+      },
+      "items": [
+        {
+          "item": "Grimy rogue's purse",
+          "id": 1533
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Grimy rogue's purse",
+              "id": 1533
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "find-rogue",
+      "text": "Search the fungus-covered walls of the cave under the rocks north of Tai Bwo Wannai (2824,3118) for rogue's purse (each search has a 1 in 4 chance).",
+      "when": {
+        "stage": [
+          9,
+          10
+        ],
+        "lacks": [
+          {
+            "item": "Grimy rogue's purse",
+            "id": 1533
+          },
+          {
+            "item": "Clean rogue's purse",
+            "id": 1534
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fungus-covered-cavern-wall",
+        "name": "Fungus covered cavern wall",
+        "x": 2857,
+        "y": 9494,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Search the rocks at 2824,3118 north of Tai Bwo Wannai and enter the cave.",
+          "target": {
+            "loc": "loc/rocks-search",
+            "name": "Rocks",
+            "x": 2824,
+            "y": 3118,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Yes, I'll enter the cave."
+          ],
+          "done": {
+            "area": [
+              2810,
+              9470,
+              2880,
+              9530
+            ]
+          }
+        }
+      ],
+      "note": "Leave by the hand holds at 2827,9522 (Climb).",
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,580 @@
+{{Academy note|A step guide for this world, written from its quest code (the Squire's, Reldo's and Thurgo's dialogue, and Sir Vyvin's cupboard) and its map. Agents read the same steps through quest_helper. The blurite is guarded by aggressive ice giants and ice warriors: this is not a quest for a new account.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-knights-sword",
+  "name": "The Knight's Sword",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev from stage 0 to 100 with a fresh account following quest_helper, every trip by travel_to: Squire, Reldo, Thurgo (pie, sword, portrait, materials), Sir Vyvin's cupboard, Squire. The dev fixture gave the redberry pie and the two iron bars (no source a new player can use) and, for the ice dungeon, Mining 10 and raised combat stats; the account mined a blurite ore there, died before it could leave, and the ore and bars were given again by the fixture for the hand-in. The cupboard's exact-tile leg was written from the walk and not walked again.",
+  "source": "2009scape's TheKnightsSword, FaladorSquireDialogue, ReldoDialogue, ThuroDialogue (Thurgo) and FaladorNodePlugin (Sir Vyvin's cupboard); stages 0, 10, 20, 30, 40, 50, 60, 100; places, mining sites and shops from the knowledge store",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 23.0 minutes with no deaths (run 20261107-083229-copilot-qfz4a3uc-rs09dev-quest-the-knights-sword).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Redberry pie",
+        "id": 2325
+      },
+      {
+        "item": "Iron bar",
+        "id": 2351,
+        "count": 2
+      },
+      {
+        "item": "Blurite ore",
+        "id": 668,
+        "note": "mined during the quest"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false
+      }
+    ],
+    "skills": {
+      "Mining": 10
+    },
+    "notes": "Blurite lies in the Asgarnian Ice Dungeon under Mudskipper Point, beside aggressive ice giants (level 53) and ice warriors (level 57): they killed a test account with 50 Attack, Strength and Defence, and again with 99 Defence and Hitpoints while it mined. No shop in this world stocks redberry pies or iron bars for a new player, and the Grand Exchange had none on dev: bake the pie (Cooking 10) and smelt the bars from iron ore at the Falador furnace (Smithing 15, half of them fail), or buy them from other players."
+  },
+  "order": [
+    "start",
+    "reldo",
+    "pie",
+    "thurgo-pie",
+    "thurgo-sword",
+    "squire-picture",
+    "portrait",
+    "thurgo-portrait",
+    "bars",
+    "blurite",
+    "thurgo-make",
+    "finish"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Squire in the courtyard of the White Knights' Castle in Falador and offer to help find his sword.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/squire",
+        "name": "Squire",
+        "x": 2974,
+        "y": 3343,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Chat",
+        "And how is life as a squire?",
+        "I can make a new sword if you like...",
+        "So would these dwarves make another one?",
+        "Ok, I'll give it a go."
+      ],
+      "note": "The Squire's last line repeats when you click on; walk a step away to close it.",
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "reldo",
+      "text": "Ask Reldo in Varrock Palace's library about the Imcando dwarves.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/reldo",
+        "name": "Reldo",
+        "x": 3208,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hello stranger.",
+        "What do you know about Imcando dwarves?"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "thurgo-pie",
+      "text": "Give Thurgo the redberry pie; he lives in the hut on the cliffs of Mudskipper Point, south of Port Sarim.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Redberry pie",
+            "id": 2325
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thurgo",
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Something else.",
+        "Would you like some redberry pie?"
+      ],
+      "items": [
+        {
+          "item": "Redberry pie",
+          "id": 2325
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "pie",
+      "text": "Get a redberry pie for Thurgo: bake one (Cooking 10: pastry dough in a pie dish, redberries from the bushes south-east of Varrock, cooked on a range) or buy one from another player.",
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Redberry pie",
+            "id": 2325
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/redberry-bush-kingdom-of-misthalin",
+        "name": "Redberry bush",
+        "x": 3272,
+        "y": 3375,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick-from"
+      },
+      "note": "Romily Weaklax in the Cooks' Guild sells them too, once you can enter (Cooking 32 and a chef's hat).",
+      "expect": {
+        "has": [
+          {
+            "item": "Redberry pie",
+            "id": 2325
+          }
+        ]
+      }
+    },
+    {
+      "id": "thurgo-sword",
+      "text": "Talk to Thurgo again and ask him to make the special sword.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/thurgo",
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Something else."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "squire-picture",
+      "text": "Tell the Squire that Thurgo needs a picture of the sword.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/squire",
+        "name": "Squire",
+        "x": 2974,
+        "y": 3343,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Chat"
+      ],
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "thurgo-portrait",
+      "text": "Take the portrait to Thurgo.",
+      "when": {
+        "stage": 50,
+        "has": [
+          {
+            "item": "Portrait",
+            "id": 666
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thurgo",
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Portrait",
+          "id": 666
+        }
+      ],
+      "dialogue": [
+        "Something else."
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "portrait",
+      "text": "Take the portrait from Sir Vyvin's cupboard on the top floor of the castle: open the cupboard, then search it.",
+      "when": {
+        "stage": 50,
+        "lacks": [
+          {
+            "item": "Portrait",
+            "id": 666
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2984,
+        "y": 3336,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      },
+      "note": "Once open the cupboard offers Search, which gives the portrait. Sir Vyvin does not stop you in this world.",
+      "route": [
+        {
+          "text": "Climb the staircase in the west of the castle to the first floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2954,
+            "y": 3338,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2940,
+                  3325,
+                  2990,
+                  3360,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2940,
+                  3325,
+                  2990,
+                  3360,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the next staircase to the top floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2960,
+            "y": 3338,
+            "z": 1,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2940,
+              3325,
+              2990,
+              3360,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb to the top floor of the castle and go round through the west door to the tile south of the cupboard: travel there exactly (2984,3335,2). The landing at the top of the stairs is beside the cupboard but cannot reach it.",
+          "target": {
+            "name": "South of the cupboard",
+            "x": 2984,
+            "y": 3335,
+            "z": 2
+          },
+          "done": {
+            "area": [
+              2983,
+              3334,
+              2985,
+              3335,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Portrait",
+            "id": 666
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Give the blurite sword to the Squire.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Blurite sword",
+            "id": 667
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/squire",
+        "name": "Squire",
+        "x": 2974,
+        "y": 3343,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Chat"
+      ],
+      "items": [
+        {
+          "item": "Blurite sword",
+          "id": 667
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    },
+    {
+      "id": "thurgo-make",
+      "text": "Bring Thurgo the blurite ore and two iron bars; he makes the sword.",
+      "when": {
+        "stage": 60,
+        "has": [
+          {
+            "item": "Blurite ore",
+            "id": 668
+          },
+          {
+            "item": "Iron bar",
+            "id": 2351,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thurgo",
+        "name": "Thurgo",
+        "x": 3001,
+        "y": 3144,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Blurite ore",
+          "id": 668
+        },
+        {
+          "item": "Iron bar",
+          "id": 2351,
+          "count": 2
+        }
+      ],
+      "dialogue": [
+        "Something else."
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder out of the Asgarnian Ice Dungeon.",
+          "target": {
+            "name": "Ladder",
+            "x": 3008,
+            "y": 9550,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2980,
+                9530,
+                3080,
+                9600,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blurite sword",
+            "id": 667
+          }
+        ]
+      }
+    },
+    {
+      "id": "bars",
+      "text": "Get two iron bars: smelt iron ore at the Falador furnace (Smithing 15; half the ore is lost), or buy them from another player.",
+      "when": {
+        "stage": 60,
+        "not": {
+          "has": [
+            {
+              "item": "Iron bar",
+              "id": 2351,
+              "count": 2
+            }
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Blurite sword",
+            "id": 667
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/furnace",
+        "name": "Furnace",
+        "x": 2976,
+        "y": 3368,
+        "z": 0
+      },
+      "action": {
+        "option": "Smelt"
+      }
+    },
+    {
+      "id": "blurite",
+      "text": "Mine blurite ore in the Asgarnian Ice Dungeon: climb down the trapdoor north-east of Thurgo's hut and go east to the blurite rocks (Mining 10).",
+      "when": {
+        "stage": 60,
+        "lacks": [
+          {
+            "item": "Blurite ore",
+            "id": 668
+          },
+          {
+            "item": "Blurite sword",
+            "id": 667
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the trapdoor at Mudskipper Point.",
+          "target": {
+            "loc": "loc/trapdoor-climb-down",
+            "name": "Trapdoor",
+            "x": 3008,
+            "y": 3150,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2980,
+              9530,
+              3080,
+              9600,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/rocks",
+        "name": "Rocks",
+        "x": 3049,
+        "y": 9566,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "combat": "Ice giants (level 53) and ice warriors (level 57) attack as soon as you arrive. A test account mining with 99 Defence and Hitpoints was brought to a third of its hitpoints in a few seconds and then could not walk away (the walk was cancelled while it was being hit) and died. Bring a strong account, food, and leave at once.",
+      "note": "Every rock is called Rocks: the blurite ones are at the target tile and at 3059,9564.",
+      "fight": "ambient",
+      "expect": {
+        "has": [
+          {
+            "item": "Blurite ore",
+            "id": 668
+          },
+          {
+            "item": "Iron bar",
+            "id": 2351,
+            "count": 2
+          }
+        ]
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

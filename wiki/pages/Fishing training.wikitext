@@ -1,0 +1,72 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game's tables list, on its own level curve (level 50 is {{XP at level|50}} xp, 99 is {{XP at level|99}}). A shrimp is worth {{XP here|10}} xp here and a lobster {{XP here|90}}, and quest rewards, paid {{World|quest_xp_paid}} rather than at that rate, are worth a few catches. Numbers on this page are computed from the engine; places and walks are this world's map.}}
+'''Fishing''' is trained at fishing spots. Each spot offers one or two options (Net, Bait, Lure, Cage, Harpoon), and each option needs its tool in your backpack or on your [[toolbelt]], and sometimes bait that is used up one per catch. Catches are banked, cooked for [[Cooking]] (see [[Cooking training]]) or sold.
+
+== Fastest route ==
+The quickest spot at each level, from the engine's catch chances<ref name="fish">From the engine's fishing code: a try every 5 ticks catches with a chance rising in a straight line from the fish's low chance at level 1 to its high chance at 99, times the world's success dial; a spot's fish are tried in the game's order (trout before salmon, tuna before swordfish). An hour counts tries until a backpack is full (27 fish on Express, the noted extras beside them, one slot less with bait or feathers; one more on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank.</ref>.
+{| class="wikitable"
+! Levels !! Spot (walk to the bank) !! Express: XP an hour !! Express: time !! Normal: XP an hour
+|-
+| 1–5 || [[Raw shrimps|Shrimps]], small net, south of Al Kharid (29 tiles) || 227,016 || under a minute || 2,196
+|-
+| 5–20 || [[Raw sardine|Sardines]] and [[raw herring|herring]], rod and bait, same spots || 380,346 || under a minute || 3,638
+|-
+| 20–40 || [[Raw trout|Trout]] and [[raw salmon|salmon]], fly rod and feathers, south-west of the Cooks' Guild (61 tiles) || 1,367,326 || under a minute || 15,252; 27,293 at 40
+|-
+| 40–68 || [[Raw lobster|Lobsters]], lobster pot, east of Catherby (40 tiles) || 2,427,263 || 2 minutes || 25,449 at 40
+|-
+| 68–99 || Lobsters at the [[Fishing Guild]] (21 tiles; Fishing 68 for the door) || 3,205,153 || 16 minutes || 31,497
+|}
+* '''Express: 1 to 99 in about 19 minutes.''' Lobsters beat sharks here: with the success dial a lobster pot lands on 74% of tries at 40 and 93% at 70, a harpoon on sharks only 45% to 48% (2,119,746 an hour at 99 at the Guild).
+* '''Without bank trips''', on a [[Skilling master]] task with the [[Skilling master's satchel]], or dropping what you catch, [[raw monkfish|monkfish]] (62, after [[Swan Song]]; Arnold Lydspor banks at the Piscatoris colony) are the best: every try lands from 62 on Express, 5,400,000 an hour, against lobsters' 3,783,237 at 70 and [[raw karambwan|karambwan]]'s 4,725,000 from 65. On Normal the same order holds: monkfish 47,839 an hour at 62, karambwan 69,855 at 65 (a karambwan vessel and raw karambwanji for bait).
+* '''Cheapest''': nets, pots and harpoons cost nothing to use; bait and feathers are used up one a catch.
+
+== How fishing works here ==
+* '''One try every 5 game ticks''' ({{World|duration|5}} on this world). The fish you get is rolled from the option's fish that your level allows; the chance of a catch rises with level, and this world multiplies every skilling success chance by {{World|skill_success_multiplier}}.
+* '''Tools''': a small fishing net (shrimps, anchovies, later monkfish), a fishing rod and fishing bait (sardines, herring, pike), a fly fishing rod and feathers (trout, salmon), a big fishing net (mackerel, cod, bass), a lobster pot, a harpoon (tuna, swordfish, sharks). Bait and feathers are used up, so they stay in your backpack; the toolbelt holds every one of these tools, plus the barbarian rod, karambwan vessel and crayfish cage.
+* '''Spots move''' from time to time; when yours goes, look along the shore.
+* '''A batch of each catch''': every fish you catch comes as {{World|batch}}: one in your backpack, the rest noted beside it. The experience is for the one fish.
+* The '''Fishing Guild''' tops this world's lists for many fish because its bank is close, but its door needs Fishing 68.
+
+== Skilling tasks and gear ==
+* '''Skilling tasks''': the [[Skilling master]] in Falador Park gives Fishing tasks (raw shrimps up to sharks) that pay skilling points on top of the experience. Monkfish tasks need [[Swan Song]], which this world doesn't have.
+* '''[[Gatherer's outfit]]''' (skilling points): up to 2.5% more Fishing experience with all four pieces.
+* '''[[Skilling master's satchel]]''': your task's fish go straight to the bank, with a chance of a bonus fish.
+* '''[[Rich pickings]]''': on task, a golden shoal that never moves may appear beside you for 10 more catches.
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: [[Sea Slug]]'s 7,175 is about {{World|quest_worth|7175|90}} lobsters here.
+* [[Fishing Contest]] (Fishing 10): the tunnel shortcut under White Wolf Mountain, and {{Quest XP here|2437}}.
+* [[Sea Slug]] (Firemaking 30): oyster pearls and {{Quest XP here|7175}}.
+* [[Heroes' Quest]] needs Fishing 53; it opens the Heroes' Guild and pays {{Quest XP here|2725}}.
+
+== You at levels 1-20: shrimps and sardines ==
+Net [[raw shrimps]] (level 1, {{XP here|10}} xp each) with a small fishing net: {{Actions to level|1|10|10}} reach 10 for Fishing Contest, {{Actions to level|1|20|10}} reach 20. Bait fishing with a rod gives sardines from 5 ({{XP here|20}} xp) and herring from 10 ({{XP here|30}} xp), more per catch but each costs a bait.
+* South of [[Al Kharid]]: 3 net and bait spots 29 tiles from the bank, with a range 21 tiles from that bank. The nearest good spot to Lumbridge.
+* [[Catherby]]: net and bait spots 34 tiles from the bank and a range 17 tiles from it; the same town has every sea fish up to sharks, so it is the place to settle later.
+
+== You at levels 20-40: trout and salmon ==
+Fly fish with a fly fishing rod and feathers: [[raw trout]] from 20 ({{XP here|50}} xp), [[raw salmon]] from 30 ({{XP here|70}} xp). The same spots give pike with bait from 25 ({{XP here|60}} xp). 20 to 40 is about {{Actions to level|20|40|50}} trout; salmon cut the second half.
+* [[Lumbridge]]'s river: 3 lure spots 86 tiles from the castle bank, a range 28 tiles from that bank.
+* Trout and salmon cook from level 15 and 25 and heal 7 and 9: good food for [[Combat training]].
+
+== You at levels 40-76: lobsters, tuna and swordfish ==
+* [[Raw lobster]] (level 40, {{XP here|90}} xp) in a lobster pot: no bait, and it heals 12 when cooked.
+* With a harpoon, [[raw tuna]] from 35 ({{XP here|80}} xp) and [[raw swordfish]] from 50 ({{XP here|100}} xp) from the same spot type.
+* East of Catherby has 2 cage-and-harpoon spots 40 tiles from the bank (the range is 17 tiles from the bank). The Fishing Guild has 7 such spots 21 tiles from its bank once you have 68.
+* 40 to 76 on lobsters is about {{Actions to level|40|76|90}} catches.
+
+== You at levels 76-99: sharks for food and money ==
+[[Raw shark]] (level 76, {{XP here|110}} xp, heals 20 cooked) land on under half your tries even at 99, so they train slower than lobsters (see [[#Fastest route|above]]); fish them for food or to sell, with a harpoon from the big-net spots: east of Catherby (49 tiles from the bank) and the Fishing Guild. 76 to 99 is about {{Actions to level|76|99|110}} sharks. Monkfish (62, {{XP here|120}} xp) are in the north-west, by the Piscatoris Fishing Colony.
+* From 85, [[cavefish]] ({{XP here|300}} xp, fishing bait) and from 90 [[rocktail]] ({{XP here|380}} xp, [[living minerals]] as bait) are fished with a rod in the [[Living Rock Caverns]], among aggressive creatures.
+
+== Plan at a glance ==
+{{Training plan|Fishing|1-5 Raw shrimps @south of Al Kharid|5-20 Raw sardine @south of Al Kharid|20-40 Raw trout @south-west of Cooks' Guild|40-68 Raw lobster @Catherby|68-99 Raw lobster @Fishing Guild}}
+
+== Every place ==
+{{Training sites|Fishing}}
+
+== See also ==
+* [[Cooking training]]: what each catch cooks into, and where
+* [[Fishing]], the skill
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

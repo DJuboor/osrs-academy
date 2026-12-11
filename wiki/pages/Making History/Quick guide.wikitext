@@ -1,0 +1,408 @@
+{{Academy note|A step guide for this world, written from its quest code (Jorral and the outpost cutscene, Erin's enchanted key and the buried chest, Blanin and Dron's twelve questions, Droalak and Melina, King Lathas) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+<questhelper>
+{
+  "quest": "quest/making-history",
+  "name": "Making History",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MakingHistory, MakingHistoryDialogues and MakingHistoryListeners (dialogue from the OSRS transcript), with the step order and varbits of the OSRS quest helper",
+  "requirements": {
+    "notes": "The three middle parts (Erin's key, Dron, Droalak) can be done in any order. Port Phasmatys needs Ghosts Ahoy or two ecto-tokens at the gate.",
+    "quests": [
+      "Priest in Peril",
+      "The Restless Ghost"
+    ],
+    "items": [
+      {
+        "item": "Spade",
+        "id": 952,
+        "consumed": false
+      },
+      {
+        "item": "Sapphire amulet",
+        "id": 1694,
+        "note": "strung"
+      },
+      {
+        "item": "Ghostspeak amulet",
+        "id": 552,
+        "worn": true,
+        "consumed": false
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 4,
+        "note": "two for each pass through Port Phasmatys' energy barrier"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Jorral in the outpost north-west of West Ardougne, south of the Gnome Stronghold. Ask him to tell you more: a cutscene shows the outpost. Then agree to make a stand for history.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Tell me more.",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "erin",
+      "text": "Talk to Erin, the silver merchant at the north-west stall of East Ardougne's market, and ask about the outpost. He lends you his great grandfather's enchanted key.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1384": 0
+        }
+      },
+      "target": {
+        "npc": "npc/silver-merchant-east-ardougne",
+        "name": "Silver merchant",
+        "x": 2659,
+        "y": 3316,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the outpost."
+      ],
+      "expect": {
+        "varbit": {
+          "1384": 1
+        }
+      }
+    },
+    {
+      "id": "dig",
+      "text": "Go north of Castle Wars, over both northern bridges, to the spot about four steps north of the east end of the second bridge. Feel the key until it is steaming, then dig there with a spade (the key in your inventory) for a chest.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1384": 1
+        }
+      },
+      "target": {
+        "x": 2442,
+        "y": 3140,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig",
+        "item": "Spade"
+      },
+      "note": "The key says 'The key is steaming. It must be right below your feet.' within one step of the chest.",
+      "expect": {
+        "varbit": {
+          "1384": 2
+        }
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Enchanted key",
+          "id": 6754
+        }
+      ]
+    },
+    {
+      "id": "chest",
+      "text": "Use the enchanted key on the chest for Drozal's journal.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1384": 2
+        }
+      },
+      "action": {
+        "use": "Enchanted key"
+      },
+      "target": {
+        "name": "Chest",
+        "x": 2442,
+        "y": 3140,
+        "z": 0,
+        "spawned": true
+      },
+      "expect": {
+        "varbit": {
+          "1385": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "blanin",
+      "text": "Go to Rellekka and talk to Blanin, east of the longhall: he tells you what his brother Dron will ask.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1385": [
+            0,
+            1
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/blanin",
+        "name": "Blanin",
+        "x": 2675,
+        "y": 3671,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "1385": 2
+        }
+      }
+    },
+    {
+      "id": "dron",
+      "text": "Talk to Dron, north of the longhall, and answer his questions: an iron mace; rats for breakfast; kittens for lunch; bunnies for tea; red spider blood; 36 years, 8 months; the Fifth and Fourth ages; the north-east side of town; his brother Blanin; his cat Fluffy; 5 plus 7 is 12.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1385": 2
+        }
+      },
+      "target": {
+        "npc": "npc/dron",
+        "name": "Dron",
+        "x": 2657,
+        "y": 3701,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm after important answers.",
+        "Why, you're the famous warrior Dron!",
+        "An iron mace",
+        "Breakfast",
+        "Lunch",
+        "Bunnies",
+        "Red",
+        "36",
+        "8",
+        "Fifth and Fourth",
+        "North East side of town",
+        "Blanin",
+        "Fluffy",
+        "12, but what does that have to do with anything?"
+      ],
+      "expect": {
+        "varbit": {
+          "1386": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "droalak",
+      "text": "Wearing a ghostspeak amulet, talk to the ghost Droalak outside Port Phasmatys' general store. He wants his wife Melina to have a strung sapphire amulet.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1386": [
+            0,
+            1
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/droalak",
+        "name": "Droalak",
+        "x": 3657,
+        "y": 3469,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "note": "Without the amulet worn he only says 'wooo wooo'.",
+      "expect": {
+        "varbit": {
+          "1386": 2
+        }
+      },
+      "items": [
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "melina",
+      "text": "Wearing the ghostspeak amulet, give Melina the strung sapphire amulet: talk to her in the building east of the general store, directly south of the pub. She forgives him and passes on.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1386": 2
+        }
+      },
+      "target": {
+        "npc": "npc/melina",
+        "name": "Melina",
+        "x": 3671,
+        "y": 3484,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "1386": 4
+        }
+      },
+      "items": [
+        {
+          "item": "Sapphire amulet",
+          "id": 1694
+        },
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        },
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "droalak-scroll",
+      "text": "Talk to Droalak again for his scroll of the outpost's timeline.",
+      "when": {
+        "stage": 1,
+        "varbit": {
+          "1386": 4
+        }
+      },
+      "target": {
+        "npc": "npc/droalak",
+        "name": "Droalak",
+        "x": 3657,
+        "y": 3469,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "report",
+      "text": "Take what you have found back to Jorral at the outpost: the journal, the scroll and Dron's story are each handed over in turn, and once all three are in he tells the whole story and writes a letter to the king.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "king",
+      "text": "Climb to the first floor of Ardougne Castle in East Ardougne and give King Lathas Jorral's letter.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/king-lathas",
+        "name": "King Lathas",
+        "x": 2577,
+        "y": 3298,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the outpost."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Take the king's reply back to Jorral to finish the quest.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "erin",
+    "dig",
+    "chest",
+    "blanin",
+    "dron",
+    "droalak",
+    "melina",
+    "droalak-scroll",
+    "report",
+    "king",
+    "finish"
+  ],
+  "differences": "Erin hands over another key, free, if the lent one is lost before the chest is found (no source covers it)."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,4 @@
+{{Academy note|Tool leprechauns store your farming tools and note your crops, as in 2009. They also have a '''Rewards''' option, and their dialogue asks "What gear do you sell?". Both answers send you to the masters: the containers and the [[toolbelt]] are not sold for coins. You earn points from the [[Skilling master]] in Falador Park or from a Slayer master, and spend them in that master's Rewards window (see [[Slayer rewards]]).}}
+{{2009 article}}
+
+[[Category:Academy pages]]

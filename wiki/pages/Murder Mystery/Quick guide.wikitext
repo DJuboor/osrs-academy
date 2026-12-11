@@ -1,0 +1,2056 @@
+{{Academy note|A step guide for this world, written from its quest code (the Sinclair Mansion's guard, the clues in the study, the family's silver and poison stories, the poison salesman, flour and flypaper) and its map. Agents read the same steps through quest_helper; the steps follow the murderer the game picked for you.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/murder-mystery",
+  "name": "Murder Mystery",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with a fresh account following quest_helper (the fixture gave only two pots of flour): the guard, the dagger, the thread, the gate, the flypaper twice, the poison salesman, the floured dagger and its print, the murderer's barrel, item and print (the game picked Elizabeth), the match, her poison story and the fountain, and the guard's arrest. The barrel steps for Anna, Bob, Carol and David were then checked with quest_helper by setting the murderer attribute with the fixture; their ask and investigate steps were not walked.",
+  "source": "2009scape's MurderMystery (the random murderer and clue attributes), MurderMysteryListeners (dagger, pot, window, gate, sacks, silver barrels, poison spots, flour and flypaper, print matching), GuardDialogue, the family's dialogues and PoisonSalesman (stages 0, 1, 100); places from the knowledge store",
+  "requirements": {
+    "items": [
+      {
+        "item": "Pot of flour",
+        "id": 1933,
+        "count": 2
+      }
+    ],
+    "notes": "No levels, quests or fighting. The murderer is picked at random when you start and differs between players; the steps below follow the one the game picked for you. Bring two pots of flour for the fingerprints."
+  },
+  "differences": "The game picks the murderer from Anna, Bob, Carol, David and Elizabeth: Frank is never the culprit in this world.",
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the guard at the Sinclair Mansion north of Camelot and offer to help investigate Lord Sinclair's murder.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/guard-344",
+        "name": "Guard",
+        "x": 2741,
+        "y": 3561,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Sure, I'll help."
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": [
+          1,
+          100
+        ]
+      }
+    },
+    {
+      "id": "accuse",
+      "text": "Tell the guard you know who did it: with the thread, the killer's print, the poison lie and the silent guard dog, he arrests the murderer and you get your reward.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ],
+        "attribute": {
+          "quest:murdermystery-poisonclue": 2,
+          "quest:murdermystery-noiseclue": true
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Criminal's thread",
+                "id": 1808
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Criminal's thread",
+                "id": 1809
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Criminal's thread",
+                "id": 1810
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/guard-344",
+        "name": "Guard",
+        "x": 2741,
+        "y": 3561,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I know who did it!"
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dagger",
+      "text": "Take the criminal's dagger from the floor of the study in the mansion's east wing (the room with the smashed window).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Criminal's dagger",
+            "id": 1813
+          },
+          {
+            "item": "Criminal's dagger",
+            "id": 1814
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/criminals-dagger",
+        "name": "Criminal's dagger",
+        "x": 2746,
+        "y": 3578,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thread",
+      "text": "Investigate the smashed window in the study: a piece of thread is caught on it.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Criminal's thread",
+                  "id": 1808
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Criminal's thread",
+                  "id": 1809
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Criminal's thread",
+                  "id": 1810
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/smashed-window",
+        "name": "Smashed window",
+        "x": 2748,
+        "y": 3577,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:murdermystery-noiseclue": false
+        }
+      }
+    },
+    {
+      "id": "noise",
+      "text": "Investigate the sturdy wooden gate by the study: the guard dog barks at strangers, so the killer was someone it knew.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-noiseclue": false
+        }
+      },
+      "target": {
+        "loc": "loc/sturdy-wooden-gate",
+        "name": "Sturdy wooden gate",
+        "x": 2749,
+        "y": 3578,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "note": "Investigate it from the study, inside the mansion (the room with the smashed window, around 2746,3578): use interact on the Sturdy wooden gate with its x,y rather than walking round to the garden side.",
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "flypaper",
+      "text": "Investigate the sacks in the mansion's north-west storeroom for flypaper; you need one sheet for the dagger and one for the suspect's silver item, so come back for the second.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Flypaper",
+            "id": 1811
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/sacks-sinclair-mansion",
+        "name": "Sacks",
+        "x": 2731,
+        "y": 3582,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "dialogue": [
+        "Yes, it might be useful."
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:murdermystery-poisonclue": 0
+        }
+      }
+    },
+    {
+      "id": "salesman",
+      "text": "Ask the poison salesman in the Seers' Village pub who he sold poison to at the house: one of the family bought some. Showing him the pungent pot from the study works too.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-poisonclue": 0
+        }
+      },
+      "target": {
+        "npc": "npc/poison-salesman",
+        "name": "Poison Salesman",
+        "x": 2697,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Murder Mystery Quest",
+        "Who did you sell Poison to at the house?"
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Criminal's dagger",
+            "id": 1814
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger-print",
+      "text": "Use the flypaper on the floury dagger: the unknown print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Criminal's dagger",
+            "id": 1814
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Unknown print",
+            "id": 1822
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Criminal's dagger"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Criminal's dagger",
+            "id": 1813
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger-flour",
+      "text": "Use a pot of flour on the criminal's dagger.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "has": [
+          {
+            "item": "Criminal's dagger",
+            "id": 1813
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Unknown print",
+            "id": 1822
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Criminal's dagger"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Anna's print",
+            "id": 1816
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0
+        }
+      }
+    },
+    {
+      "id": "compare-0",
+      "text": "Use Anna's fingerprint on the unknown print: they match, giving you the killer's print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0
+        },
+        "has": [
+          {
+            "item": "Anna's print",
+            "id": 1816
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ]
+      },
+      "action": {
+        "use": "Anna's print",
+        "on": "Unknown print"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver necklace",
+            "id": 1797
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ]
+      }
+    },
+    {
+      "id": "print-0",
+      "text": "Use the flypaper on the floury silver necklace: Anna's fingerprint.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0
+        },
+        "has": [
+          {
+            "item": "Silver necklace",
+            "id": 1797
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Anna's print",
+            "id": 1816
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Silver necklace"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver necklace",
+            "id": 1796
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ]
+      }
+    },
+    {
+      "id": "flour-0",
+      "text": "Use the pot of flour on Anna's silver necklace.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0
+        },
+        "has": [
+          {
+            "item": "Silver necklace",
+            "id": 1796
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Anna's print",
+            "id": 1816
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Silver necklace"
+      }
+    },
+    {
+      "id": "barrel-0",
+      "text": "Search Anna's barrel in the mansion for her silver necklace: it carries her fingerprints.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0
+        },
+        "lacks": [
+          {
+            "item": "Silver necklace",
+            "id": 1796
+          },
+          {
+            "item": "Silver necklace",
+            "id": 1797
+          },
+          {
+            "item": "Anna's print",
+            "id": 1816
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/annas-barrel",
+        "name": "Anna's barrel",
+        "x": 2733,
+        "y": 3575,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The barrel stands on the mansion's ground floor on its own tile, so you cannot walk onto one: Search it with interact and its x,y.",
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonanna": true
+        }
+      }
+    },
+    {
+      "id": "spot-0",
+      "text": "Investigate the Sinclair Family Compost Heap: Anna said her poison was for it, but it was never used there. That is the lie.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonanna": true
+        }
+      },
+      "target": {
+        "loc": "loc/sinclair-family-compost-heap",
+        "name": "Sinclair Family Compost Heap",
+        "x": 2730,
+        "y": 3572,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "quest:murdermystery-askpoisonanna": false
+        }
+      }
+    },
+    {
+      "id": "ask-0",
+      "text": "Ask Anna why she bought poison.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 0,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonanna": false
+        }
+      },
+      "target": {
+        "npc": "npc/anna",
+        "name": "Anna",
+        "x": 2734,
+        "y": 3575,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why'd you buy poison the other day?"
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-1",
+      "text": "Use Bob's fingerprint on the unknown print: they match, giving you the killer's print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1
+        },
+        "has": [
+          {
+            "item": "Bob's print",
+            "id": 1817
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ]
+      },
+      "action": {
+        "use": "Bob's print",
+        "on": "Unknown print"
+      }
+    },
+    {
+      "id": "print-1",
+      "text": "Use the flypaper on the floury silver cup: Bob's fingerprint.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1
+        },
+        "has": [
+          {
+            "item": "Silver cup",
+            "id": 1799
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bob's print",
+            "id": 1817
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Silver cup"
+      }
+    },
+    {
+      "id": "flour-1",
+      "text": "Use the pot of flour on Bob's silver cup.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1
+        },
+        "has": [
+          {
+            "item": "Silver cup",
+            "id": 1798
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Bob's print",
+            "id": 1817
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Silver cup"
+      }
+    },
+    {
+      "id": "barrel-1",
+      "text": "Search Bob's barrel in the mansion for his silver cup: it carries his fingerprints.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1
+        },
+        "lacks": [
+          {
+            "item": "Silver cup",
+            "id": 1798
+          },
+          {
+            "item": "Silver cup",
+            "id": 1799
+          },
+          {
+            "item": "Bob's print",
+            "id": 1817
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bobs-barrel",
+        "name": "Bob's barrel",
+        "x": 2735,
+        "y": 3579,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The barrel stands on the mansion's ground floor on its own tile, so you cannot walk onto one: Search it with interact and its x,y.",
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot-1",
+      "text": "Investigate the Sinclair Family Beehive: Bob said his poison was for it, but it was never used there. That is the lie.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonbob": true
+        }
+      },
+      "target": {
+        "name": "Sinclair Family Beehive",
+        "x": 2730,
+        "y": 3560,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ask-1",
+      "text": "Ask Bob why he bought poison.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 1,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonbob": false
+        }
+      },
+      "target": {
+        "npc": "npc/bob",
+        "name": "Bob",
+        "x": 2748,
+        "y": 3559,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why'd you buy poison the other day?"
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-2",
+      "text": "Use Carol's fingerprint on the unknown print: they match, giving you the killer's print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2
+        },
+        "has": [
+          {
+            "item": "Carol's print",
+            "id": 1818
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ]
+      },
+      "action": {
+        "use": "Carol's print",
+        "on": "Unknown print"
+      }
+    },
+    {
+      "id": "print-2",
+      "text": "Use the flypaper on the floury silver bottle: Carol's fingerprint.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2
+        },
+        "has": [
+          {
+            "item": "Silver bottle",
+            "id": 1801
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Carol's print",
+            "id": 1818
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Silver bottle"
+      }
+    },
+    {
+      "id": "flour-2",
+      "text": "Use the pot of flour on Carol's silver bottle.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2
+        },
+        "has": [
+          {
+            "item": "Silver bottle",
+            "id": 1800
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Carol's print",
+            "id": 1818
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Silver bottle"
+      }
+    },
+    {
+      "id": "barrel-2",
+      "text": "Search Carol's barrel in the mansion for her silver bottle: it carries her fingerprints.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2
+        },
+        "lacks": [
+          {
+            "item": "Silver bottle",
+            "id": 1800
+          },
+          {
+            "item": "Silver bottle",
+            "id": 1801
+          },
+          {
+            "item": "Carol's print",
+            "id": 1818
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/carols-barrel",
+        "name": "Carol's barrel",
+        "x": 2733,
+        "y": 3580,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The barrels stand upstairs in the mansion (staircase at 2736,3581) on their own tiles, so you cannot walk onto one: Search it with interact and its x,y.",
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot-2",
+      "text": "Investigate the Sinclair Mansion Drain: Carol said her poison was for it, but it was never used there. That is the lie.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisoncarol": true
+        }
+      },
+      "target": {
+        "loc": "loc/sinclair-mansion-drain",
+        "name": "Sinclair Mansion Drain",
+        "x": 2736,
+        "y": 3573,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ask-2",
+      "text": "Ask Carol why she bought poison.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 2,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisoncarol": false
+        }
+      },
+      "target": {
+        "npc": "npc/carol",
+        "name": "Carol",
+        "x": 2734,
+        "y": 3581,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why'd you buy poison the other day?"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-3",
+      "text": "Use David's fingerprint on the unknown print: they match, giving you the killer's print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3
+        },
+        "has": [
+          {
+            "item": "David's print",
+            "id": 1819
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ]
+      },
+      "action": {
+        "use": "David's print",
+        "on": "Unknown print"
+      }
+    },
+    {
+      "id": "print-3",
+      "text": "Use the flypaper on the floury silver book: David's fingerprint.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3
+        },
+        "has": [
+          {
+            "item": "Silver book",
+            "id": 1803
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "David's print",
+            "id": 1819
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Silver book"
+      }
+    },
+    {
+      "id": "flour-3",
+      "text": "Use the pot of flour on David's silver book.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3
+        },
+        "has": [
+          {
+            "item": "Silver book",
+            "id": 1802
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "David's print",
+            "id": 1819
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Silver book"
+      }
+    },
+    {
+      "id": "barrel-3",
+      "text": "Search David's barrel in the mansion for his silver book: it carries his fingerprints.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3
+        },
+        "lacks": [
+          {
+            "item": "Silver book",
+            "id": 1802
+          },
+          {
+            "item": "Silver book",
+            "id": 1803
+          },
+          {
+            "item": "David's print",
+            "id": 1819
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/davids-barrel",
+        "name": "David's barrel",
+        "x": 2733,
+        "y": 3577,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The barrels stand upstairs in the mansion (staircase at 2736,3581) on their own tiles, so you cannot walk onto one: Search it with interact and its x,y.",
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot-3",
+      "text": "Investigate the Spiders' Nest: David said his poison was for it, but it was never used there. That is the lie.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisondavid": true
+        }
+      },
+      "target": {
+        "loc": "loc/spiders-nest",
+        "name": "Spiders' Nest",
+        "x": 2740,
+        "y": 3574,
+        "z": 1
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ask-3",
+      "text": "Ask David why he bought poison.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 3,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisondavid": false
+        }
+      },
+      "target": {
+        "npc": "npc/david",
+        "name": "David",
+        "x": 2739,
+        "y": 3581,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why'd you buy poison the other day?"
+      ],
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-4",
+      "text": "Use Elizabeth's fingerprint on the unknown print: they match, giving you the killer's print.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4
+        },
+        "has": [
+          {
+            "item": "Elizabeth's print",
+            "id": 1820
+          },
+          {
+            "item": "Unknown print",
+            "id": 1822
+          }
+        ]
+      },
+      "action": {
+        "use": "Elizabeth's print",
+        "on": "Unknown print"
+      }
+    },
+    {
+      "id": "print-4",
+      "text": "Use the flypaper on the floury silver needle: Elizabeth's fingerprint.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4
+        },
+        "has": [
+          {
+            "item": "Silver needle",
+            "id": 1805
+          },
+          {
+            "item": "Flypaper",
+            "id": 1811
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Elizabeth's print",
+            "id": 1820
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Flypaper",
+        "on": "Silver needle"
+      }
+    },
+    {
+      "id": "flour-4",
+      "text": "Use the pot of flour on Elizabeth's silver needle.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4
+        },
+        "has": [
+          {
+            "item": "Silver needle",
+            "id": 1804
+          },
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Elizabeth's print",
+            "id": 1820
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "action": {
+        "use": "Pot of flour",
+        "on": "Silver needle"
+      }
+    },
+    {
+      "id": "barrel-4",
+      "text": "Search Elizabeth's barrel in the mansion for her silver needle: it carries her fingerprints.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4
+        },
+        "lacks": [
+          {
+            "item": "Silver needle",
+            "id": 1804
+          },
+          {
+            "item": "Silver needle",
+            "id": 1805
+          },
+          {
+            "item": "Elizabeth's print",
+            "id": 1820
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/elizabeths-barrel",
+        "name": "Elizabeth's barrel",
+        "x": 2747,
+        "y": 3581,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "note": "The barrels stand upstairs in the mansion (staircase at 2736,3581) on their own tiles, so you cannot walk onto one: Search it with interact and its x,y.",
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot-4",
+      "text": "Investigate the Sinclair Family Fountain: Elizabeth said her poison was for it, but it was never used there. That is the lie.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonelizabeth": true
+        }
+      },
+      "target": {
+        "loc": "loc/sinclair-family-fountain",
+        "name": "Sinclair Family Fountain",
+        "x": 2747,
+        "y": 3563,
+        "z": 0
+      },
+      "action": {
+        "option": "Investigate"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ask-4",
+      "text": "Ask Elizabeth why she bought poison.",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "attribute": {
+          "quest:murdermystery-randommurderer": 4,
+          "quest:murdermystery-poisonclue": 1,
+          "quest:murdermystery-askpoisonelizabeth": false
+        }
+      },
+      "target": {
+        "npc": "npc/elizabeth",
+        "name": "Elizabeth",
+        "x": 2746,
+        "y": 3581,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Why'd you buy poison the other day?"
+      ],
+      "route": [
+        {
+          "text": "Climb the staircase in the mansion to the upper floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 0,
+            "loc": "loc/staircase-climb-up"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2720,
+              3550,
+              2760,
+              3595,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "need-flour",
+      "text": "You need pots of flour to dust for fingerprints (two in all: one for the dagger, one for the murderer's silver item). Take From the barrel of flour in the mansion's kitchen with an empty pot in your pack (general stores sell pots).",
+      "when": {
+        "stage": [
+          1,
+          99
+        ],
+        "lacks": [
+          {
+            "item": "Pot of flour",
+            "id": 1933
+          },
+          {
+            "item": "Killer's print",
+            "id": 1815
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Empty pot",
+          "id": 1931
+        }
+      ],
+      "target": {
+        "loc": "loc/barrel-of-flour",
+        "name": "Barrel of flour",
+        "x": 2733,
+        "y": 3582,
+        "z": 0
+      },
+      "action": {
+        "option": "Take From"
+      },
+      "route": [
+        {
+          "text": "Climb back down the mansion's staircase to the ground floor.",
+          "target": {
+            "name": "Staircase",
+            "x": 2736,
+            "y": 3581,
+            "z": 1,
+            "loc": "loc/staircase"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2720,
+                3550,
+                2760,
+                3595,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "accuse",
+    "dagger",
+    "thread",
+    "noise",
+    "flypaper",
+    "salesman",
+    "dagger-print",
+    "dagger-flour",
+    "compare-0",
+    "print-0",
+    "flour-0",
+    "barrel-0",
+    "spot-0",
+    "ask-0",
+    "need-flour"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

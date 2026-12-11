@@ -1,0 +1,26 @@
+{{Academy note|Slayer points in this world follow the world's slayer points dial, x{{World|slayer_points}} here:
+* '''At x1''' points are 2009's: nothing for your first four tasks (unless you have finished Smoking Kills) or for Turael's tasks, then the master's 2009 points.
+* '''Above x1''' every finished task pays, from the first, Turael's too, on a flatter ladder of base points times the dial.
+Every 10th task in a row pays the 10th-task amount instead, and every 50th the 50th-task amount. What a task pays here:
+{| class="wikitable"
+! Master !! Per task here !! 10th task !! 50th task
+|-
+| Turael || {{World|master_points|0}} || {{World|master_points|0|1}} || {{World|master_points|0|2}}
+|-
+| Mazchna || {{World|master_points|1}} || {{World|master_points|1|1}} || {{World|master_points|1|2}}
+|-
+| Vannaka || {{World|master_points|2}} || {{World|master_points|2|1}} || {{World|master_points|2|2}}
+|-
+| Chaeldar || {{World|master_points|3}} || {{World|master_points|3|1}} || {{World|master_points|3|2}}
+|-
+| Sumona || {{World|master_points|4}} || {{World|master_points|4|1}} || {{World|master_points|4|2}}
+|-
+| Duradel || {{World|master_points|5}} || {{World|master_points|5|1}} || {{World|master_points|5|2}}
+|}
+* A [[Superior slayer monster]] kill pays one task's points from your master, as in the first column.
+* You can hold at most 64,000 points.
+* The points are spent in the [[Slayer rewards]] window. Unlocks cost the same on every world; what is paid for per use (cancelling or blocking a task, a ring of slaying, runes and ammunition, Slayer XP) costs more where tasks pay more, so it costs as many tasks everywhere.
+See [[Slayer training]] for the masters and what to buy first.}}
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Slayer]]

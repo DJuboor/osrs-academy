@@ -1,0 +1,8 @@
+{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
+'''Ganodermic runt''' is a young ganodermic beast.
+
+* '''Finding them''': the [[Polypore Dungeon]]'s bottom two floors.
+* '''Level''' 140, '''125''' life points; it casts (max hit 14), and swings at anyone beside it when weakened.
+* '''Slayer''': 95 [[Slayer]] to hurt it. [[Duradel]] gives ganodermic creatures (70-263) to a player with 60 Magic; each kill pays {{XP here|125|Slayer}} Slayer experience.
+* '''Drops''': [[ganodermic flake]]s (30), noted Gorajian mushrooms, flax, blood and death runes, seeds and a grimy herb. Now and then (very rare) a [[starved ancient effigy]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
+* [[Neem oil]] weakens it for 20 seconds: it can no longer cast: it swings, more slowly.

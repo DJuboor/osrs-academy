@@ -1,0 +1,1577 @@
+{{Academy note|A step guide for this world, written from its quest code (Horacio, Wizard Cromperty and the R.P.D.T., Garth, the jade vine maze and its roots, the wild jade vine in Horacio's patch).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/back-to-my-roots",
+  "name": "Back to my Roots",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's BackToMyRoots, its dialogues (the RuneScape wiki transcript, verbatim), JadeVineMaze and JadeVineFight; the maze route is the RuneScape wiki's, mapped to this cache's objects and tiles",
+  "requirements": {
+    "notes": "Bring antipoison and food into the maze: snakes in the trees poison, the branches are slippery and the river vines drop you in the water. The root whose cutting takes is chosen per player; the step names it.",
+    "quests": [
+      "Tribal Totem",
+      "One Small Favour",
+      "Fairytale I - Growing Pains",
+      "The Hand in the Sand"
+    ],
+    "items": [
+      {
+        "item": "Soft clay",
+        "id": 1761
+      },
+      {
+        "item": "Plant pot",
+        "id": 5354,
+        "note": "filled with soil"
+      },
+      {
+        "item": "Empty pot",
+        "id": 1931
+      },
+      {
+        "item": "Spade",
+        "id": 952
+      },
+      {
+        "item": "Secateurs",
+        "id": 5329
+      },
+      {
+        "item": "Machete",
+        "id": 975
+      },
+      {
+        "item": "Rune axe",
+        "id": 1359,
+        "note": "or any hatchet, wielded for the fight"
+      },
+      {
+        "item": "Gardening trowel",
+        "id": 5325
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Horacio in the garden of Handelmort Mansion, north-west of the East Ardougne market, and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/horacio",
+        "name": "Horacio",
+        "x": 2635,
+        "y": 3311,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So... who are you?",
+        "Do you need any help?",
+        "Sure, I enjoy a bit of gardening."
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "cromperty",
+      "text": "Talk to Wizard Cromperty in his house north-east of the market about Back to my Roots.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/wizard-cromperty-talk-to-teleport",
+        "name": "Wizard Cromperty",
+        "x": 2683,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Back to my Roots"
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "rpdt",
+      "text": "Talk to an R.P.D.T. employee at the depot south of the southern bank.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/rpdt-employee",
+        "name": "RPDT employee",
+        "x": 2644,
+        "y": 3274,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "package",
+      "text": "Open the smelly package on the depot's table: a wizard's hand is inside.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "loc": "loc/smelly-package",
+        "name": "Smelly package",
+        "x": 2649,
+        "y": 3276,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "parcel",
+      "text": "Tell Wizard Cromperty his parcel is on its way.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/wizard-cromperty-talk-to-teleport",
+        "name": "Wizard Cromperty",
+        "x": 2683,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Back to my Roots"
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "lid",
+      "text": "Make a new pot lid: spin soft clay into an unfired pot lid on the potter's wheel west across the river from the north bank, and fire it in the pottery oven beside it. A lid made before Cromperty asked will not do.",
+      "when": {
+        "stage": 25,
+        "not": {
+          "attribute": {
+            "backtomyroots:new-lid": true
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/pottery-oven",
+        "name": "Pottery oven",
+        "x": 2588,
+        "y": 3327,
+        "z": 0
+      },
+      "action": {
+        "use": "Unfired pot lid"
+      },
+      "dialogue": [
+        "Pot lid"
+      ],
+      "items": [
+        {
+          "item": "Soft clay",
+          "id": 1761
+        }
+      ],
+      "route": [
+        {
+          "text": "Use the soft clay on the potter's wheel and make an unfired pot lid.",
+          "target": {
+            "loc": "loc/potters-wheel",
+            "name": "Potter's wheel",
+            "x": 2591,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "use": "Soft clay"
+          },
+          "dialogue": [
+            "Unfired pot lid"
+          ],
+          "done": {
+            "has": [
+              {
+                "item": "Unfired pot lid",
+                "id": 4438
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "backtomyroots:new-lid": true
+        }
+      }
+    },
+    {
+      "id": "lid-shown",
+      "text": "Show Wizard Cromperty the new pot lid.",
+      "when": {
+        "stage": 25,
+        "attribute": {
+          "backtomyroots:new-lid": true
+        }
+      },
+      "target": {
+        "npc": "npc/wizard-cromperty-talk-to-teleport",
+        "name": "Wizard Cromperty",
+        "x": 2683,
+        "y": 3323,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about Back to my Roots"
+      ],
+      "items": [
+        {
+          "item": "Pot lid",
+          "id": 4440
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "garth",
+      "text": "Talk to Garth at the fruit tree patch in Brimhaven about taking a root cutting.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/garth",
+        "name": "Garth",
+        "x": 2766,
+        "y": 3211,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the Back to my Roots quest."
+      ],
+      "expect": {
+        "stage": 35
+      }
+    },
+    {
+      "id": "maze",
+      "text": "Go to the jade vine maze east of Shilo Village and make your way to the vine's trunk in its south.",
+      "when": {
+        "stage": 35,
+        "not": {
+          "area": [
+            2900,
+            2968,
+            2912,
+            2978,
+            0
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/vine-climb-up",
+        "name": "Vine",
+        "x": 2888,
+        "y": 3006,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "items": [
+        {
+          "item": "Plant pot",
+          "id": 5354
+        },
+        {
+          "item": "Empty pot",
+          "id": 1931
+        },
+        {
+          "item": "Pot lid",
+          "id": 4440
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Secateurs",
+          "id": 5329
+        },
+        {
+          "item": "Machete",
+          "id": 975
+        },
+        {
+          "item": "Rune axe",
+          "id": 1359
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb up the vine at the maze's north-west corner (2888,3006).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2888,
+            "y": 3006,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2887,
+              3004,
+              2889,
+              3006,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Go east and climb up the vine (2891,3004).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2891,
+            "y": 3004,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2890,
+              3003,
+              2892,
+              3005,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go south-east and climb down (2896,2998).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2896,
+            "y": 2998,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2895,
+              2996,
+              2897,
+              2998,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Go north-west and climb down to the ground (2890,3000).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2890,
+            "y": 3000,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2889,
+              2999,
+              2891,
+              3001,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go south and cut the hanging vines with a machete (2891,2996).",
+          "target": {
+            "loc": "loc/vines-cut",
+            "name": "Vines",
+            "x": 2891,
+            "y": 2996,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "area": [
+              2889,
+              2997,
+              2893,
+              2998,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Crawl through the cut vines to the south.",
+          "target": {
+            "loc": "loc/vines-cut",
+            "name": "Cut vines",
+            "x": 2891,
+            "y": 2996,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Crawl-through"
+          },
+          "done": {
+            "area": [
+              2890,
+              2993,
+              2892,
+              2995,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go south-east and climb up the vine (2898,2993).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2898,
+            "y": 2993,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2897,
+              2993,
+              2899,
+              2994,
+              1
+            ]
+          }
+        },
+        {
+          "text": "The branch you land on does not reach the next vine: go round to the branch beside it (2895,2988).",
+          "target": {
+            "name": "Vine branch",
+            "x": 2895,
+            "y": 2988,
+            "z": 1
+          },
+          "done": {
+            "area": [
+              2894,
+              2987,
+              2896,
+              2989,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the vine to the south-west (2894,2987).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2894,
+            "y": 2987,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2893,
+              2986,
+              2895,
+              2988,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Walk south and swing on the vine hanging in the air to the east (2895,2985).",
+          "target": {
+            "loc": "loc/vine-swing-on",
+            "name": "Vine",
+            "x": 2895,
+            "y": 2985,
+            "z": 2
+          },
+          "action": {
+            "option": "Swing-on"
+          },
+          "done": {
+            "area": [
+              2900,
+              2983,
+              2902,
+              2988,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Walk north and climb down the vine (2900,2990).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2900,
+            "y": 2990,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2899,
+              2990,
+              2901,
+              2992,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb off the vine onto the ground (2903,2990).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2903,
+            "y": 2990,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2902,
+              2988,
+              2904,
+              2990,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Crawl through the vines to the south (2903,2987).",
+          "target": {
+            "loc": "loc/vines-crawl-through",
+            "name": "Vines",
+            "x": 2903,
+            "y": 2987,
+            "z": 0
+          },
+          "action": {
+            "option": "Crawl-through"
+          },
+          "done": {
+            "area": [
+              2902,
+              2984,
+              2904,
+              2986,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Squeeze through the vines to the south (2904,2981).",
+          "target": {
+            "loc": "loc/vines-squeeze-through",
+            "name": "Vines",
+            "x": 2904,
+            "y": 2981,
+            "z": 0
+          },
+          "action": {
+            "option": "Squeeze-through"
+          },
+          "done": {
+            "area": [
+              2903,
+              2979,
+              2905,
+              2980,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Go south-east and climb onto the vine (2905,2978).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2905,
+            "y": 2978,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2904,
+              2977,
+              2906,
+              2979,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the vine to the east (2907,2978).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2907,
+            "y": 2978,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2906,
+              2977,
+              2908,
+              2979,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Cross the vine over the river (2911,2978).",
+          "target": {
+            "loc": "loc/vine-cross",
+            "name": "Vine",
+            "x": 2911,
+            "y": 2978,
+            "z": 2
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "area": [
+              2916,
+              2977,
+              2917,
+              2979,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Climb down the vine (2917,2978).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2917,
+            "y": 2978,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2917,
+              2977,
+              2919,
+              2979,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb off the vine to the ground at the north-east (2921,2980).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2921,
+            "y": 2980,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2920,
+              2978,
+              2922,
+              2981,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Cut the vines to the south (2922,2977).",
+          "target": {
+            "loc": "loc/vines-cut",
+            "name": "Vines",
+            "x": 2922,
+            "y": 2977,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "area": [
+              2920,
+              2978,
+              2924,
+              2978,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Crawl through the cut vines.",
+          "target": {
+            "loc": "loc/vines-cut",
+            "name": "Cut vines",
+            "x": 2922,
+            "y": 2977,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Crawl-through"
+          },
+          "done": {
+            "area": [
+              2921,
+              2975,
+              2923,
+              2976,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb back onto the vine in the south-east (2925,2974).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2925,
+            "y": 2974,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2924,
+              2973,
+              2926,
+              2975,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Walk south, then west, and climb up the vine (2922,2972).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2922,
+            "y": 2972,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2921,
+              2971,
+              2923,
+              2973,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Walk west and climb down the vine (2919,2972).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2919,
+            "y": 2972,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2917,
+              2971,
+              2919,
+              2973,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up again (2917,2975).",
+          "target": {
+            "loc": "loc/vine-climb-up",
+            "name": "Vine",
+            "x": 2917,
+            "y": 2975,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2916,
+              2974,
+              2918,
+              2976,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Cross the vine back over the river (2915,2975).",
+          "target": {
+            "loc": "loc/vine-cross",
+            "name": "Vine",
+            "x": 2915,
+            "y": 2975,
+            "z": 2
+          },
+          "action": {
+            "option": "Cross"
+          },
+          "done": {
+            "area": [
+              2909,
+              2974,
+              2910,
+              2976,
+              2
+            ]
+          }
+        },
+        {
+          "text": "Go a little west, then south, then east, and climb down the vine (2908,2973).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2908,
+            "y": 2973,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2908,
+              2972,
+              2910,
+              2974,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb off it to the ground by the trunk (2908,2971).",
+          "target": {
+            "loc": "loc/vine",
+            "name": "Vine",
+            "x": 2908,
+            "y": 2971,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2900,
+              2968,
+              2912,
+              2978,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "backtomyroots:good-root": 0
+        }
+      }
+    },
+    {
+      "id": "root-1",
+      "text": "Dig the loose soil at 2904,2973 with a spade, cut the root with secateurs and use the root cutting on your plant pot of soil. This is the root whose cutting takes.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "backtomyroots:good-root": 0
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "name": "Plant pot"
+      },
+      "action": {
+        "use": "Root cutting",
+        "on": "Plant pot"
+      },
+      "route": [
+        {
+          "text": "Dig the loose soil with a spade.",
+          "target": {
+            "loc": "loc/loose-soil",
+            "name": "Loose soil",
+            "x": 2904,
+            "y": 2973,
+            "z": 0
+          },
+          "action": {
+            "option": "Dig"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "4058": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "has": [
+                  {
+                    "item": "Root cutting",
+                    "id": 11770
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cut the exposed root with secateurs.",
+          "target": {
+            "loc": "loc/roots-shilo-village",
+            "name": "Roots",
+            "x": 2904,
+            "y": 2973,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Root cutting",
+                "id": 11770
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-2",
+      "text": "Dig the loose soil at 2905,2975 with a spade, cut the root with secateurs and use the root cutting on your plant pot of soil. This is the root whose cutting takes.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "backtomyroots:good-root": 1
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "name": "Plant pot"
+      },
+      "action": {
+        "use": "Root cutting",
+        "on": "Plant pot"
+      },
+      "route": [
+        {
+          "text": "Dig the loose soil with a spade.",
+          "target": {
+            "loc": "loc/loose-soil",
+            "name": "Loose soil",
+            "x": 2905,
+            "y": 2975,
+            "z": 0
+          },
+          "action": {
+            "option": "Dig"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "4059": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "has": [
+                  {
+                    "item": "Root cutting",
+                    "id": 11771
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cut the exposed root with secateurs.",
+          "target": {
+            "loc": "loc/roots-shilo-village",
+            "name": "Roots",
+            "x": 2905,
+            "y": 2975,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Root cutting",
+                "id": 11771
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-3",
+      "text": "Dig the loose soil at 2908,2975 with a spade, cut the root with secateurs and use the root cutting on your plant pot of soil. This is the root whose cutting takes.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "backtomyroots:good-root": 2
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "name": "Plant pot"
+      },
+      "action": {
+        "use": "Root cutting",
+        "on": "Plant pot"
+      },
+      "route": [
+        {
+          "text": "Dig the loose soil with a spade.",
+          "target": {
+            "loc": "loc/loose-soil",
+            "name": "Loose soil",
+            "x": 2908,
+            "y": 2975,
+            "z": 0
+          },
+          "action": {
+            "option": "Dig"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "4060": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "has": [
+                  {
+                    "item": "Root cutting",
+                    "id": 11772
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cut the exposed root with secateurs.",
+          "target": {
+            "loc": "loc/roots-shilo-village",
+            "name": "Roots",
+            "x": 2908,
+            "y": 2975,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Root cutting",
+                "id": 11772
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-4",
+      "text": "Dig the loose soil at 2903,2971 with a spade, cut the root with secateurs and use the root cutting on your plant pot of soil. This is the root whose cutting takes.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "backtomyroots:good-root": 3
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "name": "Plant pot"
+      },
+      "action": {
+        "use": "Root cutting",
+        "on": "Plant pot"
+      },
+      "route": [
+        {
+          "text": "Dig the loose soil with a spade.",
+          "target": {
+            "loc": "loc/loose-soil",
+            "name": "Loose soil",
+            "x": 2903,
+            "y": 2971,
+            "z": 0
+          },
+          "action": {
+            "option": "Dig"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "4061": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "has": [
+                  {
+                    "item": "Root cutting",
+                    "id": 11773
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cut the exposed root with secateurs.",
+          "target": {
+            "loc": "loc/roots-shilo-village",
+            "name": "Roots",
+            "x": 2903,
+            "y": 2971,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Root cutting",
+                "id": 11773
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      }
+    },
+    {
+      "id": "root-5",
+      "text": "Dig the loose soil at 2907,2976 with a spade, cut the root with secateurs and use the root cutting on your plant pot of soil. This is the root whose cutting takes.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "backtomyroots:good-root": 4
+        },
+        "lacks": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "target": {
+        "name": "Plant pot"
+      },
+      "action": {
+        "use": "Root cutting",
+        "on": "Plant pot"
+      },
+      "route": [
+        {
+          "text": "Dig the loose soil with a spade.",
+          "target": {
+            "loc": "loc/loose-soil",
+            "name": "Loose soil",
+            "x": 2907,
+            "y": 2976,
+            "z": 0
+          },
+          "action": {
+            "option": "Dig"
+          },
+          "done": {
+            "any": [
+              {
+                "varbit": {
+                  "4062": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "has": [
+                  {
+                    "item": "Root cutting",
+                    "id": 11774
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Cut the exposed root with secateurs.",
+          "target": {
+            "loc": "loc/roots-shilo-village",
+            "name": "Roots",
+            "x": 2907,
+            "y": 2976,
+            "z": 0
+          },
+          "action": {
+            "option": "Cut"
+          },
+          "done": {
+            "has": [
+              {
+                "item": "Root cutting",
+                "id": 11774
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      }
+    },
+    {
+      "id": "seal",
+      "text": "Once the cutting has taken, use the potted root on the empty pot: Cromperty's lid seals it. Do it before leaving the maze or the cutting dies.",
+      "when": {
+        "stage": 35,
+        "has": [
+          {
+            "item": "Potted root",
+            "id": 11776
+          }
+        ]
+      },
+      "action": {
+        "use": "Potted root",
+        "on": "Empty pot"
+      },
+      "expect": {
+        "stage": 40
+      },
+      "items": [
+        {
+          "item": "Potted root",
+          "id": 11776
+        },
+        {
+          "item": "Empty pot",
+          "id": 1931
+        },
+        {
+          "item": "Pot lid",
+          "id": 4440
+        }
+      ],
+      "repeat": 10,
+      "note": "The cutting takes a few seconds after it is potted; until then the pot says to wait."
+    },
+    {
+      "id": "report",
+      "text": "Take the sealed pot to Horacio.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "npc": "npc/horacio",
+        "name": "Horacio",
+        "x": 2635,
+        "y": 3311,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "plant",
+      "text": "Use the sealed pot on Horacio's patch, east of him, with a gardening trowel in your pack.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "loc": "loc/wild-jade-vine",
+        "name": "Horacio's patch",
+        "x": 2638,
+        "y": 3314,
+        "z": 0
+      },
+      "action": {
+        "use": "Sealed pot"
+      },
+      "items": [
+        {
+          "item": "Sealed pot",
+          "id": 11777
+        },
+        {
+          "item": "Gardening trowel",
+          "id": 5325
+        }
+      ],
+      "expect": {
+        "stage": [
+          50,
+          100
+        ]
+      }
+    },
+    {
+      "id": "fight",
+      "text": "Wield a hatchet and attack the wild jade vine (level 167). Only a hatchet hurts it; it lashes in melee and casts a poisoning spell. Leaving the garden starts the fight again.",
+      "when": {
+        "stage": [
+          50,
+          55
+        ]
+      },
+      "target": {
+        "loc": "loc/wild-jade-vine",
+        "name": "Wild jade vine",
+        "x": 2638,
+        "y": 3314,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Rune axe",
+          "id": 1359,
+          "worn": true
+        },
+        {
+          "item": "Antipoison(4)",
+          "id": 2446
+        }
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "cut",
+      "text": "Cut what is left of the vine with secateurs (talk to Horacio to go back to it if you left).",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "npc": "npc/horacio",
+        "name": "Horacio",
+        "x": 2635,
+        "y": 3311,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Secateurs",
+          "id": 5329
+        }
+      ],
+      "expect": {
+        "stage": 62
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to Horacio with a free space in your pack: he gives you a jade vine seed.",
+      "when": {
+        "stage": 62
+      },
+      "target": {
+        "npc": "npc/horacio",
+        "name": "Horacio",
+        "x": 2635,
+        "y": 3311,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "Messages for the maze's obstacles, the cutting wilting and Horacio's services after the quest are written for this world: no transcript has them. The pot lid has to be fired after Cromperty asks for it."
+}
+</questhelper>
+
+[[Category:Quick guides]]

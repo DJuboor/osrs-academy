@@ -1,0 +1,33 @@
+<!-- RuneScape Wiki Transcript:Strange Old Man, his standard dialogue (the Task System, Farming Guild and Jennica's ring
+     parts are later content, and Conversation 4's crumbling tome is 2012's). Each top heading is prefixed with the NPC. -->
+{{dialogue|npc}}
+
+==Strange Old Man: Standard dialogue==
+===Without a spade in backpack===
+* '''Strange Old Man:'''  Dig, dig, DIG! You want to dig? You need a spade!
+* '''Player:'''  Yes you're right, I probably do. Where can I get one?
+* '''Strange Old Man:'''  Ohh... Spades have cost me so much hassle - always being pestered for them! I ended up giving in and just putting one at each mound for you forgetful adventurers to use.
+
+===Conversation 1===
+* '''Strange Old Man:{{anchor|argh}}''' AAAAAAAAARRRRRRGGGGGHHHHHHHH!
+* {{tselect|Select an Option}}
+** {{topt|What's wrong?}}
+*** '''Player:''' What's wrong?
+*** {{tact|continuea|argh}}
+** {{topt|I'll leave you to it then...}}
+*** '''Player:''' I'll leave you to it then...
+
+===Conversation 2===
+* '''Strange Old Man:''' Pst, wanna hear a secret?
+* {{tselect|Select an Option}}
+** {{topt|Sure!}}
+*** '''Player:'''  Sure!
+*** '''Strange Old Man:''' They're not normal!
+** {{topt|No thanks.}}
+*** '''Player:''' No thanks.
+
+===Conversation 3===
+* '''Strange Old Man:'''  Knock, knock.
+* '''Player:'''  Who's there?
+* '''Strange Old Man:'''  A big scary monster, HAHAHAHAHAHAHAHAHAHA!
+* '''Player:'''  Okay...

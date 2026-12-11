@@ -1,0 +1,4 @@
+{{Academy note|One of this world's [[World presets]].}}
+{{Preset|research}}
+
+[[Category:Academy pages]]

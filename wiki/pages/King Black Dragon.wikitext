@@ -1,0 +1,148 @@
+== Requirements ==
+{| class="wikitable"
+! Need !! Detail
+|-
+| Quests || None.
+|-
+| Levels || None to enter. The lair is reached through level 43 Wilderness, and the dragon has combat level 276, 240 hitpoints and attacks on sight.
+|-
+| Items to enter || None. An [[Anti-dragon shield]] or [[Dragonfire shield]] is what makes the fight survivable: without one a breath hits up to 56.
+|-
+| Prayer || 43 for Protect from Melee, which turns most of his attacks to nothing.
+|}
+
+== Gear and supplies ==
+{| class="wikitable"
+! Item !! Why
+|-
+| [[Anti-dragon shield]] || Cuts breath from 56 to 5 (coloured breaths to 10). Duke Horacio in Lumbridge Castle gives you one once you have started Dragon Slayer, and again after it if you have none in your pack or bank.
+|-
+| [[Dragonfire shield]] (75 Defence) || The same protection with far better defence (+20/+25/+22 melee against the shield's +7/+9/+8). Each breath charges it, up to 50 breaths.
+|-
+| [[Zamorakian spear]], [[Dragon spear]] or [[Dragon dagger(p++)]] || His lowest defences are stab and Ranged (+70, against slash and crush +90, Magic +80). The dagger's poison keeps ticking between hits.
+|-
+| [[Shark]] || Heals 20. Bring enough for the walk out as well.
+|-
+| Prayer potions || Restores 7 points plus a quarter of your Prayer level per dose, and keeps Protect from Melee up.
+|-
+| Super attack and Super strength potions || +5 and 15% to the level, and they replace what a shocking breath drains.
+|-
+| [[Super antipoison(4)]] || Toxic breath and the spiders on the way in poison you. 6 minutes of immunity from one dose.
+|-
+| [[Antifire potion(4)]] || Optional with a shield: removes only the plain fiery breath's 5. Without a shield it barely helps (50 max).
+|-
+| Law, Air and Fire runes (Varrock Teleport) || The lair itself is not Wilderness, so an ordinary teleport works there and saves the walk back through the spiders.
+|}
+Carry only what you can afford to lose until you are in the lair: the walk is Wilderness, where other players can attack you and a death leaves no grave.
+
+== Route ==
+From [[Edgeville]] bank. The gate is in level 42 Wilderness, and revenants roam the way there.
+# Bank at Edgeville bank (3094, 3491).
+# Walk to the Wilderness Ditch at 3082, 3520.
+# Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
+# Walk north to the gate at 3007, 3849 (326 tiles; use travel_to).
+# Gate at 3007, 3849: option '''Open''', then stand on 3008, 3849.
+# Walk to 3017, 3850.
+# Ladder (object 1765) at 3017, 3849: option '''Climb-down'''. You land on 3069, 10257 among poison spiders.
+# Lever (object 1816) at 3067, 10252: option '''Pull'''. You arrive in the lair on 2272, 4680.
+# The dragon spawns at 2273, 4698 and comes to you. Turn Protect from Melee on before he arrives.
+
+'''A faster start.''' With the Ancient spellbook, Ghorrock Teleport (96 Magic) lands on 2972, 3873; walk from there to the gate at 3007, 3849 and go on from step 5.
+
+'''Leaving.'''
+# Cast any ordinary teleport from the lair, or:
+# Lever (object 1817) at 2273, 4680: option '''Pull'''. You land on 3067, 10253.
+# Ladder at 3069, 10256: option '''Climb-up'''. You land on 3017, 3850.
+
+'''Teleblock.''' Teleports are blocked in the dungeon between the ladder and the lever, because it counts as level 43 Wilderness. A revenant's Magic hit teleblocks you for 500 ticks (250 with Protect from Magic on), and while it lasts Lever 1816 does not move you. Climb back up and wait it out, or walk away from the spiders first.
+
+== Private instance ==
+When you pull Lever 1816 at 3067, 10252, the lever asks where you want to go:
+* '''Go into the public room''', which you share with everyone else here.
+* '''Start a private instance''' for 50,000 coins (the OSRS price). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
+* '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
+The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
+Leave by Lever 1817 (you land on 3067, 10253) or by teleport, the same as in the public lair.
+
+A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+
+== What kills you ==
+He picks a new attack each swing. Standing next to him, 7 swings in 10 are melee; anything else, and any swing from range, is a breath. Breath reaches 9 tiles.
+
+{| class="wikitable"
+! Attack !! Style !! Max hit !! Blocked by !! Effect
+|-
+| Bite || Melee || 25 || Protect from Melee, fully || None
+|-
+| Fiery breath || Dragonfire || See below || Shield, potion || None
+|-
+| Shocking breath || Dragonfire || See below || Shield, partly || 3 in 10: 5 levels off Attack, Strength or Defence
+|-
+| Toxic breath || Dragonfire || See below || Shield, partly || Poison starting at 8 a hit
+|-
+| Icy breath || Dragonfire || See below || Shield, partly || Frozen for 7 ticks
+|}
+
+No Protect prayer stops breath. Its max hit depends on what you have on:
+
+{| class="wikitable"
+! Protection !! Fiery breath !! Shocking, toxic, icy
+|-
+| Nothing || 56 || 56
+|-
+| Protect from Magic alone || 22 || 22
+|-
+| Antifire potion alone || 50 || 50
+|-
+| Anti-dragon shield or Dragonfire shield || 5 || 10
+|-
+| Shield and antifire potion || 0 || 10
+|}
+
+Protect from Magic counts only when you have neither shield nor potion. An antifire potion lasts 600 ticks.
+
+== Drops worth having ==
+Every kill drops [[Dragon bones]] and [[Black dragonhide]]. Rates are per kill. He also rolls the rare drop table and hard clue scrolls.
+
+{| class="wikitable"
+! Item !! Amount !! Rate
+|-
+| [[Draconic visage]] || 1 || 1 in 5,000
+|-
+| [[Kbd heads]] || 1 || 1 in 100
+|-
+| [[Rune longsword]] || 1 || 1 in 20
+|-
+| [[Adamant platebody]] || 1 || 1 in 20
+|-
+| [[Rune bolts]] || 1–12 || 1 in 20
+|-
+| [[Dragon bolts]] (unf) || 20–40 || 1 in {{World|rare_one_in|128}}
+|-
+| [[Runite limbs]] || 1 || 1 in 41
+|-
+| [[Yew logs]] (noted) || 100 || 1 in 41
+|-
+| [[Blood rune]] || 15 || 1 in 41
+|-
+| [[Law rune]] || 15 || 1 in 41
+|-
+| [[Death rune]] || 7 || 1 in 41
+|-
+| [[Shark]] || 4 || 1 in 41
+|-
+| [[Crimson charm]] || 4 || 3 in 5
+|-
+| [[Gold charm]] || 4 || 1 in 22
+|-
+| [[Green charm]] || 4 || 1 in 24
+|-
+| [[Blue charm]] || 4 || 1 in 72
+|}
+
+== Strategy ==
+Stay next to him with Protect from Melee on. Every melee swing he takes against you is a swing that does nothing, so a shield and the prayer leave only the 3 swings in 10 that are breath, at 10 or less. From range he breathes every swing, so a Ranged or Magic kill takes more food unless you keep the same shield.
+
+A kill counts towards a Black dragons Slayer task. The lair is multi-way combat and random events do not start in it. If the prayer runs out, the bite (25) becomes the biggest thing on the field.
+
+[[Category:Academy pages]] [[Category:Bosses]]

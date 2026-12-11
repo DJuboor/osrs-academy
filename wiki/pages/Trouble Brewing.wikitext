@@ -1,0 +1,42 @@
+{{Academy note|Trouble Brewing as this world's code runs it: joining, the game, each job in the still, sabotage and repairs, the pay and Honest Jimmy's shop. The 2009 article below describes the original game; where they differ, this note is right.}}
+'''Trouble Brewing''' is a team minigame at the walled east end of [[Mos Le'Harmless]]. Two pirate crews, Fancy Dan's (red, the north still) and San Fan's (blue, the south still), each brew 'rum' and burn the other's still.
+
+== Joining ==
+* You need '''Cooking 40''', an '''empty inventory''', '''nothing on your head''' and no follower. The deposit box beside Honest Jimmy's stall (3814,3021) takes your things.
+* [[Fancy Dan]] (3801,3015) signs you on with the red crew, [[San Fan]] (3824,3015) with the blue crew, and [[Honest Jimmy]]'s "Join-Team" puts you on whichever crew has fewer. Each gives you the crew's hat (a pirate hat for red, a bandana for blue), which stays on for the game.
+* You wait in your crew's room (red to the west, blue to the east); its door takes you back out. A game starts once both rooms hold someone and 3 minutes have passed since the last game.
+* A game lasts '''20 minutes'''. While one runs, the red room is asked every minute whether to join it, and the blue room is sent in at the 10-minute mark. Joining at the 10-minute mark halves your pieces of eight.
+* Scripted pirates sign on with both crews whenever a person waits or plays, so a lone player always has a game. When no person is left in a game, they leave and it ends.
+* Leaving by the portal, the end of the game or logging out takes every item the game gave you. Dying in the game is safe: you wake at your own still with what you carried.
+* You can't attack the other crew. Teleports, cannons and followers don't work inside, and only the tools you carry count.
+
+== The still ==
+* '''Ground floor''': three boilers, the steam pump, the kettle, the log store (75 logs at the start), the tool bench, the workbench, the bottle machine and its conveyor belt, and the rum crates. The water pump stands just outside.
+* '''Top floor''' (the copper ladder): five hoppers, one per ingredient, each under its sign.
+* A bottle needs '''1 bitternut, 1 sweetgrubs, 1 scrapey bark, 5 buckets of water and 3 bowls of your crew's coloured water''', every boiler lit with at least 3 logs (they hold 10, and burn a log every half minute or so whether brewing or not), no hopper burning or damaged and the pipes in working order.
+* A bottle takes about 40 seconds. It must be taken off the belt ("Take-rum") and used on your crew's crate, or it breaks when the next bottle arrives or after about 34 seconds. With everything in, the next bottle waits about 34 seconds, unless someone adds an ingredient or a log.
+* Only someone who has put enough in may take a bottle: each 5 buckets, 3 bowls of coloured water or 1 of anything else is one bottle (water is spent first, up to 10 buckets a bottle).
+* The overlay shows the logs in each boiler, the ingredients in the hoppers (green when there's enough for a bottle), how much repair the hoppers, pipes and bridges need, the scores and the time left.
+
+== Jobs ==
+* '''Tool bench''' ("Take-tool"): bucket, bowl, tinderbox, knife, axe, torch, rat meat, and the still's spare pipe sections, lumber patches and bridge sections (10 of each; parts you don't need can be put back).
+* '''Water''': use buckets on your pump to fill all of them at once. A broken pump sends you to the watering hole on the middle island, a bucket at a time.
+* '''Boilers''': put a log in, light it with a tinderbox, keep adding logs (100 Firemaking xp each once lit). Cut jungle trees with an axe when the log store runs low, and use logs on the store.
+* '''Coloured water''': pick the flowers outside the other crew's still (5 at most), put them in your kettle (it holds 10), fill bowls from it.
+* '''Sweetgrubs''': use rat meat on a sweetgrub mound. One time in five the mound collapses for a while; otherwise one in five brings out a swarm of sweetflies that stings until you run off and keeps everyone off the mound; otherwise you get sweetgrubs (40 Hunter xp).
+* '''Scrapey bark''': cut a scrapey tree, then use a knife on its logs (50 Fletching xp; one time in 50 the sap makes you ill for 4 damage).
+* '''Bitternuts''': catch a monkey (15 Agility and 15 Hunter xp), dye it with a bowl of your coloured water, and use it on a bitternut tree. It throws you a nut (50 Hunter xp); you can hold two. Two crews' monkeys in one tree fight, and the winner's owner gets the nut. With a monkeyspeak amulet, "Talk-To" the dyed monkey to taunt it (faster) or caution it (wins fights).
+* '''Steam pump''': "Pump" adds pressure (needs over 50% run energy, costs 10%, 25 Strength xp, 10 at most). "Vent" sends the steam through your pipes: it puts out burning pipes (leaving them needing full repair) and scalds the other crew standing near your broken pipes, 1 damage per point of pressure.
+
+== Sabotage and repairs ==
+* Light a torch with a tinderbox and use it on the other crew's hoppers, pipes, pump, bridges or trees (only on their half of the island). The chance rises from 5% at Firemaking 1 to 44% at 99; a hit gives 50 Firemaking xp. One time in three the torch burns out. You can carry one torch.
+* A fire grows through three stages and then burns itself out. Put it out with a bucket of water (50 Firemaking xp); then it needs one repair part per stage it reached (three if it burned out): lumber patches for hoppers, pipe sections for pipes and the pump, bridge sections for bridges (12.5 Crafting xp each; 50 for the pump).
+* A burning or damaged hopper stops the still; pipes stop it once past the first burn stage. A broken bridge can't be crossed at all: go round by the stepping logs.
+* Use logs on the workbench to make a bridge section, pipe section or lumber patch (12.5 Crafting xp).
+
+== Rewards ==
+* At the end each crewman gets '''10 pieces of eight per bottle the crew packed''', plus '''1 per contribution''' (each ingredient put in, log thrown on a lit boiler, fire set, fire put out or repair), up to 100.
+* Anyone whose ingredients went into packed bottles also gets 100 Crafting, 250 Cooking and 150 Firemaking xp per bottle they paid for.
+* [[Honest Jimmy]] trades pieces of eight for: naval shirts and navy slacks (1,000 each) and tricorn hats (500) in seven colours; the cutthroat and gilded smile flags (2,000), bronze fist (3,000), lucky shot (4,000), treasure (5,000) and Phasmatys flag (6,000); [[The stuff]] (50) for brewing; and red or blue rum (20), which teleports you back to the stills. For 5,000 pieces of eight he'll sell you a map (a medium clue scroll).
+
+{{2009 article}}

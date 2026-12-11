@@ -1,0 +1,175 @@
+"""World dials: the deployed presets' defaults, formulas stored at build time and filled in for the asking world."""
+
+import importlib.util
+import math
+import re
+from pathlib import Path
+
+import pytest
+
+
+import world  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_defaults_are_the_deployed_worlds(monkeypatch):
+    # Given each world of the example config (deploy/config.py's roles and server/data/academy/presets.json), Then a world
+    # never reached gets its preset's dials. The repo's own worlds: a machine's config.yaml may change its copies.
+    import json
+    spec = importlib.util.spec_from_file_location("config", ROOT / "deploy/config.py")
+    conf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(conf)
+    monkeypatch.setattr(conf, "CONFIG", ROOT / "no-such-config.yaml")  # the example, not this machine's config.yaml
+    c = conf.load()
+    presets = json.loads((ROOT / "server/data/academy/presets.json").read_text())["presets"]
+    for name, w in c["worlds"].items():
+        t = conf.table(c, name)
+        dials = presets[t["preset"]]["dials"]
+        d = world.defaults(w["id"])
+        for key in ("xp_multiplier", "xp_curve_divisor", "skill_success_multiplier"):
+            assert d[key] == float(dials[key]), (name, key)
+        assert d["tick_ms"] == conf.tick_ms(c, name), name
+        assert d["random_events"] == bool(dials["random_events"])
+        assert d["alch_payout_cap"] == dials["payout_cap"]
+        # the skilling dials the skill pages quote, per world
+        for key in ("skill_xp", "free_construction", "clean_all", "instant_resources", "rocks_stay", "instant_farming", "ultra_pouch",
+                    "prayer_bones", "charm_xp", "pouch_capacity", "rune_saving", "smithing_ticks", "mining_ticks", "ammo_retention",
+                    "player_attack_speed", "fairy_rings_no_staff"):
+            assert d[key] == dials[key], (name, key)
+    # And every other dial a page can depend on is prod's preset's value by default
+    prod = presets[conf.table(c, next(iter(c["worlds"])))["preset"]]["dials"]
+    for key in ("slayer_task_size", "slayer_points", "minigame_points", "batch", "drop_multiplier", "drop_cap", "clue_floor",
+                "farming_growth", "respawn", "wait_scale", "coin_drops", "avernic_one_in", "potion_doses", "time_gates"):
+        assert world.DEFAULTS[key] == float(prod[key]), key
+    assert world.DEFAULTS["skip_errands"] == prod["skip_errands"]
+
+
+def test_world_info_dials_reach_the_formulas():
+    # Given world_info with its preset's dials nested under "dials", Then they fill the world's numbers
+    d = world.merged({"world_id": 7, "tick_ms": 100, "dials": {"batch": 1, "drop_multiplier": 1.0}})
+    assert (d["batch"], d["drop_multiplier"], d["tick_ms"]) == (1, 1.0, 100)
+
+
+def test_level_curve_is_the_engines():
+    # Given RuneScape's own divisor, Then the formula gives RuneScape's table (83 for level 2, 13,034,431 for 99)
+    rs = {**world.DEFAULTS, "xp_curve_divisor": 7.0}
+    assert world.xp_for_level(rs, 2) == 83 and world.xp_for_level(rs, 99) == 13034431
+    # And at the academy's: levels read back from experience
+    d = world.DEFAULTS
+    assert world.level_for_xp(d, world.xp_for_level(d, 50)) == 50 and world.level_for_xp(d, world.xp_for_level(d, 50) - 1) == 49
+
+
+def test_a_formula_round_trips_and_follows_the_dials():
+    # Given copper ore's 17.5 xp from level 1 to 15, stored as a formula
+    f = world.formula("actions_to_level", 1, 15, 17.5)
+    assert f == "⟦actions_to_level(1,15,17.5)⟧"
+    # When filled for the academy's x25 and for a world at x5, Then each is that world's count, and x5 takes 5 times as many
+    at25, at5 = (int(world.fill(f"{f} ores", {**world.DEFAULTS, "xp_multiplier": m}).split()[0]) for m in (25.0, 5.0))
+    assert at25 == world.actions(world.DEFAULTS, 1, 15, 17.5) and at5 > 4 * at25
+    # And quest rewards, the tick and alchemy follow theirs
+    dev = world.merged({"world_id": 7, "tick_ms": 100, "quest_xp_multiplier": 2.0, "hours_to_max": None})
+    assert world.fill("⟦seconds(3)⟧ s, ⟦quest_xp_here(100)⟧ xp, paid ⟦quest_xp_paid()⟧", dev) == "0.3 s, 200 xp, paid 2 times what they list"
+    assert world.fill("⟦alch(1,1000,236,2)⟧", world.DEFAULTS) == "728"
+
+
+def test_a_batched_products_value_is_divided_by_the_worlds_batch():
+    # Given a steel bar's value of 629, stored as a formula
+    f = world.formula("priced", 629)
+    # When filled at batch 1 (Authentic) and at prod's 5, Then 629 and 629 // 5
+    assert world.fill(f, {**world.DEFAULTS, "batch": 1}) == "629" and world.fill(f, world.DEFAULTS) == "125"
+    # And alchemy pays 60% of the divided value (Batching.apply divides the alchemy prices too)
+    assert world.fill("⟦alch(1,629,0,1,1)⟧", world.DEFAULTS) == "75"
+    # And a page can say how many one making action yields: a bar a smelt on Authentic, prod's batch on prod
+    assert world.fill("⟦batch()⟧", {**world.DEFAULTS, "batch": 1}) == "1" and world.fill("⟦batch()⟧", world.DEFAULTS) == "5"
+
+
+def test_a_skill_with_its_own_rate_pays_and_levels_at_it():
+    """Given Express's x3 on Mining (skill_xp), Then copper pays 3 times the world's rate there and takes a third as many
+    ores, while Fishing and an unnamed skill stay at the world's; with no skill_xp every skill is at the world's."""
+    d = world.DEFAULTS
+    mining, fishing = world.SKILLS.index("Mining"), world.SKILLS.index("Fishing")
+    assert world.fill(f"⟦xp_here(17.5,{mining})⟧ ⟦xp_here(17.5,{fishing})⟧ ⟦xp_here(17.5)⟧ x⟦skill_xp({mining})⟧", d) == "1,312.5 437.5 437.5 x3"
+    assert world.actions(d, 1, 60, 17.5, mining) == math.ceil(world.xp_for_level(d, 60) / (17.5 * 25 * 3))
+    assert world.fill(f"⟦xp_here(17.5,{mining})⟧", {**d, "skill_xp": {}}) == "437.5"
+    # And bones pay 2009's times prayer_bones, and the switches read on or off
+    assert world.fill("⟦bone_xp(4.5)⟧ ⟦free_construction()⟧ ⟦rocks_stay()⟧", d) == "225 on on"
+    assert world.fill("⟦bones_to_level(1,43,15)⟧", d) == world.num(world.actions(d, 1, 43, 30))
+    assert world.fill("⟦bone_xp(4.5)⟧ ⟦mining_ticks(4)⟧", world.defaults(7)) == "112.5 4"
+    # And a rock is back the next tick with instant_resources, else at the respawn dial's rate
+    assert [world.fill("⟦resource_respawn(15)⟧", x) for x in (d, world.defaults(7))] == ["1", "8"]
+    # And a red chinchompa's trap (level 63) is never certain at 2009's odds but certain from 63 at Express's x3
+    assert [world.fill("⟦trap_certain(63)⟧", x) for x in ({**d, "skill_success_multiplier": 1.0}, d)] == ["never (85% at 99)", "63"]
+
+
+def test_only_known_functions_of_numbers_are_filled():
+    # Given a page naming a function that is not a dial's, or passing it words, Then the build stops on it
+    with pytest.raises(ValueError):
+        world.formula("__import__", 1)
+    with pytest.raises(TypeError):
+        world.formula("xp_here")  # wrong arity
+    # And serving leaves anything that is not a known formula as it was
+    for s in ("⟦open(1)⟧", "⟦xp_here(os)⟧", "⟦xp_here(1);x⟧"):
+        assert world.fill(s, world.DEFAULTS) == s
+
+
+AUTHENTIC = {**world.DEFAULTS, "tick_ms": 600, "drop_multiplier": 1.0, "drop_cap": 0.0, "clue_floor": 0.0, "farming_growth": 1.0,
+             "respawn": 1.0, "minigame_points": 1.0}
+
+
+def test_drop_rates_follow_the_drop_dials():
+    # Given a table of 100: a common item (80), a rare (1), coins (10) and a clue scroll (1) boosted, nothing (8)
+    table = "1,1,10,1,1,2"
+    rate = lambda w, kind, d: world.fill(f"⟦drop_rate({w},100,{kind},{table})⟧", d)
+    # When filled at Express (x10, never past 1 in 4), Then the rare and clue are x10, coins stop at the cap, and the
+    # common item gives up the gain in proportion (80 x (0.88 - 0.33) / 0.88)
+    assert [rate(1, 1, world.DEFAULTS), rate(10, 1, world.DEFAULTS), rate(1, 2, world.DEFAULTS)] == ["10/100", "25/100", "10/100"]
+    assert rate(80, 0, world.DEFAULTS) == "50/100"
+    # And Authentic gives back the table's own rates, while a clue floor alone lifts the clue to 1 in 32
+    assert [rate(1, 1, AUTHENTIC), rate(80, 0, AUTHENTIC)] == ["1/100", "80/100"]
+    assert rate(1, 2, {**AUTHENTIC, "clue_floor": 32.0}) == "3.125/100"
+    # And a table whose boosts would outweigh the rest is left as it is
+    assert world.fill("⟦drop_rate(50,100,0,30,1)⟧", world.DEFAULTS) == "50/100"
+
+
+def test_farming_respawns_and_minigame_points_follow_their_dials():
+    # Given a herb patch (4 stages of 20 minutes), Then Authentic grows it in the real game's 80 minutes, and Express in
+    # one 500-tick farming timer run a stage, since every stage is due within the timer's 4 minutes
+    assert world.fill("⟦crop_time(20,4)⟧", AUTHENTIC) == "1 hour 20 minutes"
+    assert world.fill("⟦crop_time(20,4)⟧", world.DEFAULTS) == "13 minutes 20 seconds"
+    assert world.fill("⟦farm_time(5)⟧", AUTHENTIC) == "5 minutes"
+    # And a respawn halves (rounding half up), and a minigame pays 5 times its points
+    both = "⟦respawn(17)⟧ ⟦minigame_points(2)⟧ ⟦minigame_wins(850,3)⟧"
+    assert (world.fill(both, world.DEFAULTS), world.fill(both, AUTHENTIC)) == ("9 10 57", "17 2 284")
+
+
+def test_task_points_and_rares_follow_the_worlds_dials():
+    """Given prod's dials (slayer points x20, drops x10 capped at 1 in 4), Then a 10-point task pays 200, an unscaled world
+    pays the table's 10, and the avernic's 1 in 200 comes about 1 in 20; with no drop boost it stays 1 in 200."""
+    d = world.DEFAULTS
+    assert world.fill("⟦task_points(10)⟧", d) == "400"  # Express pays 40 times the points
+    assert world.fill("⟦task_points(10)⟧", {**d, "slayer_points": 1}) == "10"
+    assert world.fill("⟦avernic_one_in()⟧", d) == "20"
+    assert world.fill("⟦task_size(100)⟧", d) == "15"  # 100 x 0.153, at least 5
+    assert world.fill("⟦task_size(20)⟧", d) == "5"
+    assert world.fill("⟦rare_one_in(200)⟧", {**d, "drop_multiplier": 1}) == "200"
+
+
+def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():
+    """Given Express (x40 on the flatter ladder), Classic (x10) and Authentic (2009's), Then Turael pays 240 and Duradel
+    600 a task on Express, 2009's 0 and 15 on Authentic; cancel, block, the ring, runes and bought XP cost 2009's points
+    on every one of them (SlayerRewardsInterface)."""
+    express, classic = world.DEFAULTS, {**world.DEFAULTS, "slayer_points": 10, "slayer_task_size": 0.33}
+    authentic = {**world.DEFAULTS, "slayer_points": 1, "slayer_task_size": 1}
+    row = "⟦master_points(0)⟧ ⟦master_points(5)⟧ ⟦master_points(5,2)⟧"
+    assert [world.fill(row, d) for d in (express, authentic)] == ["240 600 9,000", "0 15 225"]
+    prices = "⟦point_price(30)⟧ ⟦point_price(100)⟧ ⟦point_price(75)⟧ ⟦goods_price(35)⟧ ⟦goods_price(400)⟧"
+    # prices are 2009's on every preset: only what a task pays follows the dial
+    assert [world.fill(prices, d) for d in (authentic, classic, express)] == ["30 100 75 35 400"] * 3
+
+
+def test_a_coin_drop_comes_coin_drops_times_as_many():
+    """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
+    table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
+    assert world.drop_value(world.DEFAULTS, 0, 1, 0, *table) == 300
+    assert world.drop_value({**world.DEFAULTS, "coin_drops": 1}, 0, 1, 0, *table) == 30

@@ -1,0 +1,30 @@
+{{Academy note|This world gives '''{{World|xp_multiplier}} times''' the experience RuneScape lists for every action: skilling, combat, minigames, and experience given partway through a quest (the world setting <code>xp_multiplier</code>). Quest rewards and lamps are the exception: they are paid '''{{World|quest_xp_paid}}''' (<code>quest_xp_multiplier</code> {{World|quest_xp_multiplier}}). The level curve is its own (<code>xp_curve_divisor</code> {{World|xp_curve_divisor}}; RuneScape's is 7): level 99 needs {{XP at level|99}} experience instead of 13,034,431, and level 50 needs {{XP at level|50}} instead of 101,333. Skilling actions succeed {{World|skill_success_multiplier}} times as often per attempt as in 2009 (<code>skill_success_multiplier</code>). See the [[Optimal quest guide]] and the [[Skill training guides]].}}
+== Levels and experience here ==
+{| class="wikitable"
+! Level !! Experience here !! In 2009 RuneScape
+|-
+| 10 || {{XP at level|10}} || 1,154
+|-
+| 30 || {{XP at level|30}} || 13,363
+|-
+| 50 || {{XP at level|50}} || 101,333
+|-
+| 70 || {{XP at level|70}} || 737,627
+|-
+| 99 || {{XP at level|99}} || 13,034,431
+|}
+
+== Which rewards are paid as listed ==
+Experience is paid {{World|quest_xp_paid}}, not at the world's rate, while the quest-complete scroll or a lamp's skill choice is open, and for a few rewards handed out in conversation. That covers:
+* '''Every quest's reward''' given when the quest completes: [[Waterfall Quest]]'s 13,750 Attack and 13,750 Strength are {{World|quest_xp_here|13750}} each here, which takes a level 1 skill to {{World|quest_level|13750}}.
+* '''Quest rewards handed out in conversation''': [[The Tourist Trap]]'s two picks of 4,650 from Irena (the same skill can be picked twice), the Abyss miniquest's 1,000 Runecrafting from the Mage of Zamorak, and Wizard Elriss's 1,134.75 Runecrafting per kind of talisman in the Runecrafting Guild.
+* The '''10,000 Slayer experience''' bought with Slayer points, [[Pest Control]] commendation points' experience and [[Fist of Guthix]] tokens' training with the druids: the points and tokens already come at the world's rate.
+* '''Every lamp''': [[Achievement Diary]] lamps, the genie's lamp, [[Troll Stronghold]]'s two 10,000 lamps and the other antique lamps.
+* The '''Book of knowledge''' from the [[Surprise Exam]] random event.
+* '''Larry's experience reward''' in [[Penguin Hide and Seek]].
+
+Everything else gets the world's rate (x{{World|xp_multiplier}}), including:
+* experience earned while doing a quest, before its reward;
+* other minigame rewards that do not use a lamp's skill choice.
+
+[[Category:Academy pages]]

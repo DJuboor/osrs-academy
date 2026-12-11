@@ -1,0 +1,13 @@
+{{Academy note|A world runs one preset: a named set of dials (tick, experience rate, level curve, Slayer task sizes and points, the Grand Exchange bots and more) that sets how long the game takes. The header of every page says which world its numbers are for, and those numbers follow that world's dials. Dials marked planned are in the table but not in the game yet.}}
+== All presets ==
+{{Presets}}
+
+== The presets ==
+* [[2009 rates preset|2009 rates]]: 2009's rates and tick, with the changes every world has. The Normal world (5) runs it.
+* [[Classic preset|Classic]]: about ten times faster. No world runs it now.
+* [[Express preset|Express]]: the fastest; the endgame is most of the game. Express (6), Quest (8, with no quest done at login) and Beta (9) run it.
+* [[Research preset|Research]]: Express on a faster clock, for experiments. The agents' test world (7) runs it.
+
+See [[Worlds]] for what each world is for.
+
+[[Category:Academy pages]]

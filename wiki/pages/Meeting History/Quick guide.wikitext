@@ -1,0 +1,2710 @@
+{{Academy note|A step guide for this world, written from its quest code (Jorral, the enchanted key's travel through time, the first family's farm in two eras, Jack's quiz and the fruit trees, baby Sarah's medicine, Laura's map and brooch) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+<questhelper>
+{
+  "quest": "quest/meeting-history",
+  "name": "Meeting History",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's MeetingHistory, MeetingHistoryDialogues and MeetingHistoryListeners (dialogue from the RS transcript), with the RS quest page and quick guide",
+  "requirements": {
+    "notes": "Bring nothing but the enchanted key: Jorral banks the rest. The family's tasks can be done in any order, except that Laura's brooch follows her map.",
+    "quests": [
+      "Making History",
+      "Druidic Ritual"
+    ],
+    "items": [
+      {
+        "item": "Enchanted key",
+        "consumed": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Jorral in the outpost north-west of West Ardougne, ask if there is anything else you can help with and accept. He gives the enchanted key notes (and the key, if yours is gone). Let him bank everything else: only the key and the notes may be carried or worn to travel, and no follower.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Anything else I can help you with?",
+        "Accept Quest",
+        "Yes"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "laura-first",
+      "text": "You land in the past. Talk to Laura beside the unfinished shed in the north-east of the farm.",
+      "when": {
+        "stage": [
+          10,
+          20
+        ],
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "target": {
+        "name": "Laura",
+        "x": 3303,
+        "y": 5289,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "spot",
+      "text": "At the flowers west of the sheep pen north of East Ardougne (the key says 'The key is steaming! This must be the place.'), with nothing else carried or worn, rub the key.",
+      "when": {
+        "stage": [
+          10,
+          20
+        ],
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "Feel reads freezing (over 200 steps), cold, warm, very hot (under 100), burning hot (under 30), steaming (within one step)."
+    },
+    {
+      "id": "spot-walk",
+      "text": "Run east from the outpost over the river to the flowers west of the sheep pen north of East Ardougne (2592,3365).",
+      "when": {
+        "stage": [
+          10,
+          20
+        ]
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "back-rub",
+      "text": "Rub the enchanted key to return to the present.",
+      "when": {
+        "stage": 30,
+        "area": [
+          3264,
+          5184,
+          3391,
+          5311
+        ]
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            3264,
+            5184,
+            3391,
+            5311
+          ]
+        }
+      }
+    },
+    {
+      "id": "back-first",
+      "text": "Talk to Jorral at the outpost.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "jack-a-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 0
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jack-a-rub",
+      "text": "Rub the enchanted key and choose the key's teeth, Past - A.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 0
+        },
+        "not": {
+          "area": [
+            3264,
+            5248,
+            3327,
+            5311
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 14
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "jack-a",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's teeth, Past - A. Talk to Jack, the boy by the fire pit, and note what he says.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 0
+        }
+      },
+      "target": {
+        "name": "Jack",
+        "x": 3301,
+        "y": 5280,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:jack": 1
+        }
+      }
+    },
+    {
+      "id": "jack-b-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 1
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jack-b-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 1
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "jack-b",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). Talk to Jack, now a young man, and read his mind with the answers below.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 1
+        }
+      },
+      "target": {
+        "name": "Jack",
+        "x": 3364,
+        "y": 5210,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Perhaps you'd spare the time if I read your mind with magic?",
+        "Super Jack the Fantasmic.",
+        "Cosmic, mind, body and fire runes.",
+        "Misalionar.",
+        "Seven.",
+        "Trying to create fire.",
+        "Create chocolate cakes.",
+        "Good.",
+        "Strawberry."
+      ],
+      "expect": {
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 5,
+          "5082": 4,
+          "5080": 2,
+          "5079": 1,
+          "5084": 6,
+          "5081": 3
+        }
+      }
+    },
+    {
+      "id": "jack-story-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 5,
+          "5082": 4,
+          "5080": 2,
+          "5079": 1,
+          "5084": 6,
+          "5081": 3
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "jack-story-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 5,
+          "5082": 4,
+          "5080": 2,
+          "5079": 1,
+          "5084": 6,
+          "5081": 3
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "jack-story",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). The trees grow now. Talk to Jack for his story of runes and magic.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 5,
+          "5082": 4,
+          "5080": 2,
+          "5079": 1,
+          "5084": 6,
+          "5081": 3
+        }
+      },
+      "target": {
+        "name": "Jack",
+        "x": 3364,
+        "y": 5210,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "trees-rub",
+      "text": "Rub the enchanted key and choose the key's teeth, Past - A.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "any": [
+          {
+            "area": [
+              2591,
+              3364,
+              2593,
+              3366,
+              0
+            ]
+          },
+          {
+            "area": [
+              3328,
+              5184,
+              3391,
+              5247
+            ]
+          }
+        ]
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 14
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "From the present the key works only with nothing else carried or worn and no follower."
+    },
+    {
+      "id": "trees-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "not": {
+          "area": [
+            3264,
+            5248,
+            3327,
+            5311
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "trees-spade",
+      "text": "Pick up the spade in the backyard.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Spade",
+              "id": 13579
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Spade",
+        "x": 3287,
+        "y": 5283,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Spade",
+            "id": 13579
+          }
+        ]
+      }
+    },
+    {
+      "id": "trees-pots",
+      "text": "Collect six plant pots from the pile of pots.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Plant pot",
+              "id": 13580,
+              "alt": [
+                {
+                  "item": "Pear tree seedling",
+                  "id": 13581
+                },
+                {
+                  "item": "Mango tree seedling",
+                  "id": 13582
+                },
+                {
+                  "item": "Quince tree seedling",
+                  "id": 13583
+                },
+                {
+                  "item": "Lemon tree seedling",
+                  "id": 13584
+                },
+                {
+                  "item": "Avocado tree seedling",
+                  "id": 13585
+                },
+                {
+                  "item": "Plum tree seedling",
+                  "id": 13586
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/pots-off-the-main-map",
+        "name": "Pots",
+        "x": 3289,
+        "y": 5286,
+        "z": 0
+      },
+      "action": {
+        "option": "Collect"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580,
+            "count": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "trees-plant-avocado",
+      "text": "Plant the avocado tree seedling in its own patch at 3285,5276.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 0
+        },
+        "has": [
+          {
+            "item": "Avocado tree seedling",
+            "id": 13585
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3285,
+        "y": 5276,
+        "z": 0
+      },
+      "action": {
+        "use": "Avocado tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5083": 5
+        }
+      }
+    },
+    {
+      "id": "trees-plant-lemon",
+      "text": "Plant the lemon tree seedling in its own patch at 3281,5276.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5082": 0
+        },
+        "has": [
+          {
+            "item": "Lemon tree seedling",
+            "id": 13584
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3281,
+        "y": 5276,
+        "z": 0
+      },
+      "action": {
+        "use": "Lemon tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5082": 4
+        }
+      }
+    },
+    {
+      "id": "trees-plant-mango",
+      "text": "Plant the mango tree seedling in its own patch at 3281,5281.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5080": 0
+        },
+        "has": [
+          {
+            "item": "Mango tree seedling",
+            "id": 13582
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3281,
+        "y": 5281,
+        "z": 0
+      },
+      "action": {
+        "use": "Mango tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5080": 2
+        }
+      }
+    },
+    {
+      "id": "trees-plant-pear",
+      "text": "Plant the pear tree seedling in its own patch at 3281,5286.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5079": 0
+        },
+        "has": [
+          {
+            "item": "Pear tree seedling",
+            "id": 13581
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3281,
+        "y": 5286,
+        "z": 0
+      },
+      "action": {
+        "use": "Pear tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5079": 1
+        }
+      }
+    },
+    {
+      "id": "trees-plant-plum",
+      "text": "Plant the plum tree seedling in its own patch at 3281,5291.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5084": 0
+        },
+        "has": [
+          {
+            "item": "Plum tree seedling",
+            "id": 13586
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3281,
+        "y": 5291,
+        "z": 0
+      },
+      "action": {
+        "use": "Plum tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5084": 6
+        }
+      }
+    },
+    {
+      "id": "trees-plant-quince",
+      "text": "Plant the quince tree seedling in its own patch at 3285,5291.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5081": 0
+        },
+        "has": [
+          {
+            "item": "Quince tree seedling",
+            "id": 13583
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fruit-tree-patch-38019",
+        "name": "Fruit tree patch",
+        "x": 3285,
+        "y": 5291,
+        "z": 0
+      },
+      "action": {
+        "use": "Quince tree seedling"
+      },
+      "expect": {
+        "varbit": {
+          "5081": 3
+        }
+      }
+    },
+    {
+      "id": "trees-dig-quince",
+      "text": "Use a plant pot on the quince seedling in the patch at 3285,5276 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5083": 3
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/quince-seedling",
+        "name": "Quince seedling",
+        "x": 3285,
+        "y": 5276,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5083": 0
+        }
+      }
+    },
+    {
+      "id": "trees-dig-avocado",
+      "text": "Use a plant pot on the avocado seedling in the patch at 3281,5276 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5082": 5
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/avocado-seedling",
+        "name": "Avocado seedling",
+        "x": 3281,
+        "y": 5276,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5082": 0
+        }
+      }
+    },
+    {
+      "id": "trees-dig-lemon",
+      "text": "Use a plant pot on the lemon seedling in the patch at 3281,5281 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5080": 4
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/lemon-seedling",
+        "name": "Lemon seedling",
+        "x": 3281,
+        "y": 5281,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5080": 0
+        }
+      }
+    },
+    {
+      "id": "trees-dig-mango",
+      "text": "Use a plant pot on the mango seedling in the patch at 3281,5286 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5079": 2
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/mango-seedling",
+        "name": "Mango seedling",
+        "x": 3281,
+        "y": 5286,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5079": 0
+        }
+      }
+    },
+    {
+      "id": "trees-dig-pear",
+      "text": "Use a plant pot on the pear seedling in the patch at 3281,5291 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5084": 1
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pear-seedling",
+        "name": "Pear seedling",
+        "x": 3281,
+        "y": 5291,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5084": 0
+        }
+      }
+    },
+    {
+      "id": "trees-dig-plum",
+      "text": "Use a plant pot on the plum seedling in the patch at 3285,5291 (spade in your pack): it does not belong there.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        },
+        "varbit": {
+          "5081": 6
+        },
+        "has": [
+          {
+            "item": "Plant pot",
+            "id": 13580
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/plum-seedling",
+        "name": "Plum seedling",
+        "x": 3285,
+        "y": 5291,
+        "z": 0
+      },
+      "action": {
+        "use": "Plant pot"
+      },
+      "expect": {
+        "varbit": {
+          "5081": 0
+        }
+      }
+    },
+    {
+      "id": "trees",
+      "text": "Use a pot on each seedling in the six patches west of the house that is in the wrong patch, then plant each seedling in its own patch: avocado 3285,5276; lemon 3281,5276; mango 3281,5281; pear 3281,5286; plum 3281,5291; quince 3285,5291.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:jack": 2
+        }
+      },
+      "judgement": "the seedlings are no longer in the layout the quest starts with, so which seedling stands in which patch has to be read from the patches (Inspect) before it is dug up",
+      "note": "Seedlings dug up into pots stay in the patch layout you leave; time travel takes the pots back.",
+      "expect": {
+        "attribute": {
+          "meetinghistory:roger": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "medicine-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:roger": [
+            0,
+            1
+          ]
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "medicine-rub",
+      "text": "Rub the enchanted key and choose the key's teeth, Past - A.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:roger": [
+            0,
+            1
+          ]
+        },
+        "not": {
+          "area": [
+            3264,
+            5248,
+            3327,
+            5311
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 14
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "medicine",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's teeth, Past - A. Make baby Sarah's medicine: search a side table (south-east of the house) for the pestle and mortar, the bucket of milk and the guam; search the middle south shelves for a bowl; use the bowl on the beehive west of the house; grind the guam; add the milk to the honey, then the ground guam. Use the bowl of milk, honey and guam on baby Sarah for Roger's story.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:roger": [
+            0,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Baby Sarah",
+        "x": 3296,
+        "y": 5287,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Bowl of milk, honey and guam"
+      },
+      "note": "Grown-up Sarah in Past B names the recipe (milk, honey and guam) once Jack has asked about the trees; Roger accepts the finished medicine.",
+      "expect": {
+        "attribute": {
+          "meetinghistory:roger": 2
+        }
+      },
+      "route": [
+        {
+          "text": "Search the side table south-east in the house and take the pestle and mortar.",
+          "target": {
+            "name": "Side table",
+            "x": 3297,
+            "y": 5279,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Pestle and mortar"
+          ],
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Pestle and mortar",
+                    "id": 13587
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search it again for the bucket of milk.",
+          "target": {
+            "name": "Side table",
+            "x": 3297,
+            "y": 5279,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Bucket of milk"
+          ],
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Bucket of milk",
+                    "id": 13571
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk and honey",
+                    "id": 13574
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "And again for the guam.",
+          "target": {
+            "name": "Side table",
+            "x": 3297,
+            "y": 5279,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Guam"
+          ],
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Clean guam",
+                    "id": 13572
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Ground guam",
+                    "id": 13588
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search the short shelves in the middle of the south wall for a bowl.",
+          "target": {
+            "name": "Shelves",
+            "x": 3293,
+            "y": 5277,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Bowl",
+                    "id": 13570
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of honey",
+                    "id": 13573
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk and honey",
+                    "id": 13574
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the bowl on the beehive west of the house.",
+          "target": {
+            "name": "Beehive",
+            "spawned": true
+          },
+          "action": {
+            "use": "Bowl"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Bowl of honey",
+                    "id": 13573
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk and honey",
+                    "id": 13574
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Grind the guam with the pestle and mortar.",
+          "action": {
+            "use": "Pestle and mortar",
+            "on": "Clean guam"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Ground guam",
+                    "id": 13588
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Add the milk to the honey.",
+          "action": {
+            "use": "Bucket of milk",
+            "on": "Bowl of honey"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk and honey",
+                    "id": 13574
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Add the ground guam.",
+          "action": {
+            "use": "Ground guam",
+            "on": "Bowl of milk and honey"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Bowl of milk, honey and guam",
+                    "id": 13575
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "laura-b-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 0
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "laura-b-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 0
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "laura-b",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). Talk to Laura: she wishes she had had a map.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 0
+        }
+      },
+      "target": {
+        "name": "Laura",
+        "x": 3366,
+        "y": 5222,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:laura": 1
+        }
+      }
+    },
+    {
+      "id": "map-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 1
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "map-rub",
+      "text": "Rub the enchanted key and choose the key's teeth, Past - A.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 1
+        },
+        "not": {
+          "area": [
+            3264,
+            5248,
+            3327,
+            5311
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 14
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "map",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's teeth, Past - A. Search the tall shelves in a southern corner of the house for papyrus and charcoal, use the charcoal on the papyrus, and give the map to Laura at her shed.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 1
+        }
+      },
+      "target": {
+        "name": "Laura",
+        "x": 3303,
+        "y": 5289,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:laura": 2
+        }
+      },
+      "route": [
+        {
+          "text": "Search the tall shelves in the south-west corner of the house for papyrus.",
+          "target": {
+            "name": "Shelves",
+            "x": 3291,
+            "y": 5277,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Papyrus."
+          ],
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Papyrus",
+                    "id": 13577
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Map of 2009Scape",
+                    "id": 13576
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Search them again for charcoal.",
+          "target": {
+            "name": "Shelves",
+            "x": 3291,
+            "y": 5277,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "dialogue": [
+            "Charcoal."
+          ],
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Charcoal",
+                    "id": 13578
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Map of 2009Scape",
+                    "id": 13576
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Draw the map: use the charcoal on the papyrus.",
+          "action": {
+            "use": "Charcoal",
+            "on": "Papyrus"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Map of 2009Scape",
+                    "id": 13576
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "laura-brooch-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 2
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "laura-brooch-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 2
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "laura-brooch",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). Talk to Laura again: she lost her brooch.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 2
+        }
+      },
+      "target": {
+        "name": "Laura",
+        "x": 3366,
+        "y": 5222,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:laura": 3
+        }
+      }
+    },
+    {
+      "id": "bury-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 3
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bury-rub",
+      "text": "Rub the enchanted key and choose the key's teeth, Past - A.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 3
+        },
+        "not": {
+          "area": [
+            3264,
+            5248,
+            3327,
+            5311
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 14
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3264,
+          5248,
+          3327,
+          5311
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "bury",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's teeth, Past - A. Search the stone bedside tables in the house for the brooch, then use it on the soil mound west of Laura's shed.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 3
+        }
+      },
+      "target": {
+        "name": "Soil mound",
+        "x": 3302,
+        "y": 5291,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "A brooch"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:laura": 4
+        }
+      },
+      "route": [
+        {
+          "text": "Search the bedside table in the north-west of the house for Laura's brooch.",
+          "target": {
+            "name": "Bedside table",
+            "x": 3291,
+            "y": 5287,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "A brooch",
+                    "id": 13592
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dig-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 4
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "dig-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 4
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "dig",
+      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). Take the spade from Laura's finished shed and use it on the soil mound west of the shed.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 4
+        }
+      },
+      "target": {
+        "name": "Soil mound",
+        "x": 3366,
+        "y": 5227,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "expect": {
+        "attribute": {
+          "meetinghistory:laura": 5
+        }
+      }
+    },
+    {
+      "id": "return-brooch-spot",
+      "text": "Go to the enchanted key's spot (2592,3365), the flowers west of the sheep pen north of East Ardougne.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 5
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            },
+            {
+              "area": [
+                2591,
+                3364,
+                2593,
+                3366,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Enchanted key spot",
+        "x": 2592,
+        "y": 3365,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          2591,
+          3364,
+          2593,
+          3366,
+          0
+        ]
+      }
+    },
+    {
+      "id": "return-brooch-rub",
+      "text": "Rub the enchanted key and choose the key's stem, Past - B.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 5
+        },
+        "not": {
+          "area": [
+            3328,
+            5184,
+            3391,
+            5247
+          ]
+        }
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "clicks": [
+        {
+          "interface": 774,
+          "component": 13
+        }
+      ],
+      "items": [
+        {
+          "item": "Enchanted key",
+          "id": 13591
+        }
+      ],
+      "expect": {
+        "area": [
+          3328,
+          5184,
+          3391,
+          5247
+        ]
+      },
+      "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
+    },
+    {
+      "id": "return-brooch",
+      "text": "Still in Past B, talk to Laura with the brooch for her story.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 5
+        }
+      },
+      "target": {
+        "name": "Laura",
+        "x": 3366,
+        "y": 5222,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "finish-rub",
+      "text": "Rub the enchanted key to return to the present.",
+      "when": {
+        "stage": 90,
+        "any": [
+          {
+            "area": [
+              3264,
+              5248,
+              3327,
+              5311
+            ]
+          },
+          {
+            "area": [
+              3328,
+              5184,
+              3391,
+              5247
+            ]
+          }
+        ]
+      },
+      "action": {
+        "option": "Rub",
+        "item": "Enchanted key"
+      },
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "area": [
+                3264,
+                5248,
+                3327,
+                5311
+              ]
+            },
+            {
+              "area": [
+                3328,
+                5184,
+                3391,
+                5247
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Rub the key to return to the present and tell Jorral everything. He gives an old tome.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "npc": "npc/jorral",
+        "name": "Jorral",
+        "x": 2437,
+        "y": 3347,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "laura-first",
+    "spot",
+    "spot-walk",
+    "back-rub",
+    "back-first",
+    "jack-a",
+    "jack-b",
+    "jack-story",
+    "trees-rub",
+    "trees-spot",
+    "trees-spade",
+    "trees-pots",
+    "trees-plant-avocado",
+    "trees-plant-lemon",
+    "trees-plant-mango",
+    "trees-plant-pear",
+    "trees-plant-plum",
+    "trees-plant-quince",
+    "trees-dig-quince",
+    "trees-dig-avocado",
+    "trees-dig-lemon",
+    "trees-dig-mango",
+    "trees-dig-pear",
+    "trees-dig-plum",
+    "trees",
+    "medicine",
+    "laura-b",
+    "map",
+    "laura-brooch",
+    "bury",
+    "dig",
+    "return-brooch",
+    "finish"
+  ],
+  "differences": "Past A and Past B are this world's map regions 13138 and 13393; the key's screen takes the loop for the present, the stem for Past B and the teeth for Past A."
+}
+</questhelper>
+
+[[Category:Quick guides]]

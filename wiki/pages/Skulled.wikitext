@@ -1,0 +1,25 @@
+{{Academy note|A skull is the white skull shown above a player who attacked another player in the Wilderness. While skulled you keep no items on death (one with Protect Item). You are skulled for attacking a player first in the Wilderness (see [[Player killing]]) or by entering a [[Bounty Hunter]] crater; going deep into the Wilderness never skulls you. The page is titled "Skulled" because [[Skull]] is the quest item.}}
+A player is '''skulled''' when a white skull hangs over their head. The skull is the price of starting a fight: it marks you as the aggressor and takes away the items you would otherwise keep when you die.
+
+== Getting a skull ==
+* '''Attacking a player in the Wilderness.''' When your attack starts, you are skulled unless that player attacked you first. Hitting back at someone who attacked you never skulls you. Each new player you attack restarts the timer; attacking the same player again does not.
+* '''A [[Bounty Hunter]] crater''' skulls you on entry, with a coloured skull for how much you carry.
+
+Nothing else in this world skulls you; no NPC can give you a skull.
+
+== How long it lasts ==
+A skull lasts '''2,000 game ticks''': {{World|duration|2000}} on this world ({{World|tick_ms}} ms ticks). In Old School the same 2,000 ticks are 20 minutes, because its tick is 600 ms. The timer is saved with your account: logging out pauses it, and it carries on from where it stopped when you log back in. Dying removes the skull at once.
+
+== What it costs ==
+{| class="wikitable"
+! !! Not skulled !! Skulled
+|-
+| Items kept on death || 3 || 0
+|-
+| With [[Protect Item]] (Prayer 25) || 4 || 1
+|-
+| [[Gravestone]] || yes, outside the Wilderness || never
+|}
+The kept items are your most valuable ones by high alchemy value, one of each (a stack of 100 arrows keeps 1 arrow). Everything else drops where you died; see [[Player killing#Death]] for who can pick it up.
+
+[[Category:Academy pages]]

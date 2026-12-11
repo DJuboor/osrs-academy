@@ -1,0 +1,35 @@
+{{Academy note|The Ape Atoll course as this world's code runs it: who may use it, the obstacles and their experience at this world's rate, failing, and the pocket after the rope swing that holds Recipe for Disaster's hole to the Tchiki nut bush. The 2009 article below describes the original course; where they differ, this note is right.}}
+The '''Ape Atoll Agility Course''' runs along the south side of [[Marim]] on [[Ape Atoll]]. It is a one-way loop of six obstacles that starts at the stepping stone (2754,2742) and ends by the hut at 2770,2746, a few steps from the start.
+
+== Who may use it ==
+* '''Agility 48'''.
+* '''A ninja monkey''': wield a ninja [[Monkey greegree]], the small one (4024) or the medium one (4025). Zooknock, in the dungeon under the south shore, makes them from a Monkey Archer's bones (3179) or Padulah's (3180), handed over with a [[Monkey talisman]].
+* A human is turned away ("You would need to be a monkey to use this course."), and so are the Karamjan monkey, the gorilla and the other forms ("Only the stealthiest and most agile monkey can use this!").
+* Marim's gate lets only monkeys in, so the greegree is needed to reach the course too.
+
+== Obstacles ==
+{| class="wikitable"
+! # !! Obstacle !! Option !! XP here !! Can fail?
+|-
+| 1 || Stepping stone (2754,2742) || Jump-to || {{XP here|40}} || yes, below 75
+|-
+| 2 || Tropical tree (2752,2741) || Climb || {{XP here|40}} || no
+|-
+| 3 || Monkeybars (at the top of the tree) || Swing Across || {{XP here|40}} || no
+|-
+| 4 || Skull slope (2746,2741) || Climb-up || {{XP here|60}} || no
+|-
+| 5 || Rope (2752,2731) || Swing || {{XP here|100}} || no
+|-
+| 6 || Tropical tree (2757,2734) || Climb-down || {{XP here|300}}, the lap bonus, paid only after the whole lap || yes, below 75
+|}
+A lap is worth {{XP here|580}}. From 48 to 99 is {{Actions to level|48|99|580}} laps.
+
+== Failing ==
+* Below Agility 75 the stepping stone and the climb down each slip (75 − level)% of the time: 27% at 48, 15% at 60, 6% at 69, and never from 75.
+* A slip hits for a twelfth of your current hitpoints, at least 2. Off the stepping stone you fall in the water and are back at its start; off the climb down you drop to the ground at 2764,2740 and miss the lap bonus.
+
+== The pocket after the rope swing ==
+The rope swing lands you in a pocket (2756,2731) with a vine-choked [[Hole]] at 2758,2729. During [[Recipe for Disaster]]'s King Awowogei part, Enter it to reach the Tchiki monkey nut bush; the course is the only way into the pocket. The tropical tree at its north end carries on with the lap.
+
+{{2009 article}}

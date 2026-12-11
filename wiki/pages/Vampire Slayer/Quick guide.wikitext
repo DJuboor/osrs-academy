@@ -1,0 +1,381 @@
+{{Academy note|A step guide for this world, written from its quest code (Morgan and Dr Harlow's dialogue, Morgan's cupboard, the Draynor Manor stairs and coffin, and Count Draynor) and its map. Agents read the same steps through quest_helper. Count Draynor (level 34) can only be hurt with a stake and a hammer in your inventory.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/vampire-slayer",
+  "name": "Vampire Slayer",
+  "members": false,
+  "drafted": "2026-11-06, walked on dev with a fresh account from stage 0 to 100 following quest_helper, travel_to for every trip (Draynor Manor's doors and basement stairs included); the dev fixture gave Attack, Strength, Defence and Hitpoints 30, an iron scimitar, 50 coins and 5 trout. The garlic step was walked too.",
+  "source": "2009scape's MorganDialogue, DrHarlowDialogue, VampireSlayerPlugin (the cupboard, the manor stairs and the coffin) and VampireSlayerNPC: stages 0, 10, 20, 30, 100",
+  "verified": "2026-11-07: a resident following quest_helper completed it on dev, build a2536a6c3, in 15.4 minutes with no deaths (run 20261107-101406-copilot-qfz8zf1u-rs09dev-quest-vampire-slayer).",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 2,
+        "note": "for a beer"
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Garlic",
+        "id": 1550
+      },
+      {
+        "item": "Trout",
+        "id": 333,
+        "count": 5,
+        "note": "or any food",
+        "food": true
+      }
+    ],
+    "notes": "Free to play. Count Draynor (level 34, 40 hitpoints) must be fought with a stake and a hammer in the inventory: without both your hits do nothing and he heals. Garlic in the inventory slows his healing."
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Morgan in his house in the north of Draynor Village and agree to deal with the vampire.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/morgan",
+        "name": "Morgan",
+        "x": 3100,
+        "y": 3268,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ok, I'm up for an adventure."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "harlow",
+      "text": "Find Dr Harlow, Morgan's friend, drinking in the Blue Moon Inn in south Varrock, and tell him Morgan needs help.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/dr-harlow",
+        "name": "Dr Harlow",
+        "x": 3222,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Morgan needs your help!"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "beer",
+      "text": "Buy Dr Harlow a beer from the bartender of the Blue Moon Inn (2 coins).",
+      "dialogue": [
+        "A glass of your finest ale please."
+      ],
+      "when": {
+        "stage": 20,
+        "lacks": [
+          {
+            "item": "Beer",
+            "id": 1917
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/bartender",
+        "name": "Bartender",
+        "x": 3226,
+        "y": 3399,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Beer",
+            "id": 1917
+          }
+        ]
+      }
+    },
+    {
+      "id": "give-beer",
+      "text": "Give the beer to Dr Harlow: he gives you a stake and tells you how to kill a vampire.",
+      "when": {
+        "stage": 20,
+        "has": [
+          {
+            "item": "Beer",
+            "id": 1917
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/dr-harlow",
+        "name": "Dr Harlow",
+        "x": 3222,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Beer",
+          "id": 1917
+        }
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "stake",
+      "text": "Lost the stake? Dr Harlow has another.",
+      "kind": "recovery",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Stake",
+            "id": 1549
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/dr-harlow",
+        "name": "Dr Harlow",
+        "x": 3222,
+        "y": 3398,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "hammer",
+      "text": "Buy a hammer (1 coin) from the Varrock general store, just north of the Blue Moon Inn (any general store sells them).",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Hammer",
+            "id": 2347
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/shop-assistant",
+        "name": "Shop assistant",
+        "x": 3217,
+        "y": 3411,
+        "z": 0
+      },
+      "action": {
+        "option": "Trade"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stake",
+            "id": 1549
+          },
+          {
+            "item": "Hammer",
+            "id": 2347
+          }
+        ]
+      }
+    },
+    {
+      "id": "garlic",
+      "optional": true,
+      "text": "Take a clove of garlic from the cupboard upstairs in Morgan's house: carried, it slows the vampire's healing.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Garlic",
+            "id": 1550
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 3096,
+        "y": 3269,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Climb up the staircase in Morgan's house.",
+          "target": {
+            "loc": "loc/staircase-climb-up",
+            "name": "Staircase",
+            "x": 3099,
+            "y": 3266,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3095,
+              3264,
+              3104,
+              3272,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coffin",
+      "text": "Go down to the basement of Draynor Manor, north of Draynor Village, and open the coffin. Count Draynor rises and attacks: kill him with the stake and hammer in your inventory.",
+      "when": {
+        "stage": 30,
+        "has": [
+          {
+            "item": "Stake",
+            "id": 1549
+          },
+          {
+            "item": "Hammer",
+            "id": 2347
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the staircase in Morgan's house.",
+          "target": {
+            "loc": "loc/staircase",
+            "name": "Staircase",
+            "x": 3100,
+            "y": 3266,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3095,
+                3264,
+                3104,
+                3272,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk down the stairs in the manor's north-east room.",
+          "target": {
+            "loc": "loc/stairs-walk-down",
+            "name": "Stairs",
+            "x": 3115,
+            "y": 3357,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-down"
+          },
+          "done": {
+            "area": [
+              3070,
+              9760,
+              3085,
+              9780,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/coffin",
+        "name": "Coffin",
+        "x": 3077,
+        "y": 9775,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Stake",
+          "id": 1549
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ],
+      "combat": "Count Draynor is level 34 with 40 hitpoints; bring some food. Stay within 15 tiles of him or he goes back to his coffin.",
+      "fight": {
+        "npc": "Count Draynor",
+        "id": 757,
+        "appears": "opening the coffin",
+        "ends": {
+          "stage": 100
+        },
+        "requires": {
+          "note": "A stake and a hammer must be in your inventory: without them he heals and goes back to his coffin instead of dying."
+        }
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "harlow",
+    "beer",
+    "give-beer",
+    "stake",
+    "hammer",
+    "garlic",
+    "coffin"
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

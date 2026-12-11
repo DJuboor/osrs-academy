@@ -1,0 +1,212 @@
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp), Quest rewards are paid {{World|quest_xp_paid}}, not at that rate: [[Druidic Ritual]] unlocks Herblore and leaves you at level 3, and all six Herblore quests together reach 30, so potions do the work. Herblore has no failure chance, so the skilling success dial does not touch it. Numbers on this page are computed from the engine.}}
+'''Herblore''' is trained by cleaning grimy herbs and mixing potions. You cannot do either until you finish [[Druidic Ritual]]: the engine checks it on every herb you clean and every potion you mix. On Express every quest is done as you leave Tutorial Island, so Druidic Ritual is already done there and Herblore starts at level 5, without the quests' experience (see [[Worlds]]).
+
+== Fastest route ==
+Herblore is limited by herbs, not time: a potion is mixed every 3 ticks whichever you make, so the route is the best potion your level and your herbs allow<ref name="hb">XP each is the game's listed figure for a mixed potion. Counts are the experience between the levels on each world's curve over a potion's experience there (Express starts at Herblore 5, Normal's quests reach 3); times are those counts at one potion every 3 ticks (400 ms ticks on Express, 600 on Normal), unfinished potions made beforehand and no bank trips: the least the route can take.</ref>.
+{| class="wikitable"
+! Levels !! Mix !! XP each (as listed) !! Express: potions (time) !! Normal: potions (time)
+|-
+| 5–46 || [[Attack potion]] (guam, eye of newt) || 25 || 39 (47 s) || 2,704 (81 min)
+|-
+| 46–55 || [[Super attack]] (irit, eye of newt) || 100 || 9 (11 s) || 987 (30 min)
+|-
+| 55–66 || [[Super strength]] (kwuarm, limpwurt root) || 125 || 18 (22 s) || 2,637 (79 min)
+|-
+| 66–72 || [[Super defence]] (cadantine, white berries) || 160 || 14 (17 s) || 2,519 (76 min)
+|-
+| 72–81 || [[Ranging potion]] (dwarf weed, wine of zamorak) || 162.5 || 33 (40 s) || 7,961 (4.0 h)
+|-
+| 81–99 || [[Saradomin brew]] (toadflax, crushed nest) || 180 || 159 (3 min) || 60,232 (30.1 h)
+|}
+* '''Express: 272 potions from 5 to 99''', and each mix makes 5 potions of 4 doses. Buy the herbs grimy and clean them all in one click: 159 brews need 159 [[grimy toadflax]] ({{Price|bot sells|Grimy toadflax}} each from the bots), 159 [[crushed nest]]s ({{Price|bot sells|Crushed nest}}) and vials of water.
+* '''Cheapest''': attack potions to 46 on guam ({{Price|bot sells|Grimy guam}}) and eye of newt (sold by [[Jatix]] in Taverley); from there the potion whose herb you have.
+* '''Normal''': herbs come from drops and Farming (no shop sells them); the [[herb sack]] holds what you pick up.
+
+== How herblore works here ==
+* '''Cleaning''' a grimy herb (its Clean option) takes one game tick and pays the herb's experience: guam {{XP here|2.5}} xp here, up to torstol {{XP here|15}}. Each herb has a level to clean it. With "clean every herb at once" (this world: {{World|clean_all}}), one Clean cleans every grimy herb of that kind in your backpack, with the experience for each.
+* '''Unfinished potion''': use a clean herb on a [[vial of water]]. It pays '''no experience'''. Making several, you get one each game tick.
+* '''Finished potion''': use the secondary ingredient on the unfinished potion. You get a {{World|potion_doses}}-dose potion (2009 made 3) and the experience, one every 3 game ticks ({{World|duration|3}} on this world). Nothing fails: every potion pays.
+* A [[Herblore cape]] or Max cape, worn or carried, gives the secondary back 10% of the time ([[Skillcape]]).
+* '''A batch of potions''': each finished potion comes as {{World|batch}}: one in your backpack, the rest noted beside it, from one unfinished potion and one secondary. The experience is for the one mix.
+* So each mix costs one herb, one vial of water and one secondary, and makes {{World|batch}} potions. Herbs are the bottleneck: no shop in this world sells them.
+* A [[herb sack]] (Slayer or skilling points) holds your grimy herbs in one backpack slot, and the herbs you pick up go straight into it.
+* A [[pestle and mortar]] (carried or on your [[toolbelt]]) grinds secondaries: unicorn horn to [[unicorn horn dust]], chocolate bar to [[chocolate dust]], blue dragon scale to [[dragon scale dust]], bird's nest to [[crushed nest]], desert goat horn to [[goat horn dust]].
+
+== Quests that unlock things for this skill ==
+Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_multiplier}}: all six below together give 7,350 Herblore, which takes the skill from 1 to {{World|quest_level|7350}}, about {{World|quest_worth|7350|100}} super attacks' worth. [[Druidic Ritual]] is the one that matters: without it you cannot clean a herb or mix a potion.
+{| class="wikitable"
+! Quest !! Needs !! Herblore here !! Opens
+|-
+| [[Druidic Ritual]] || nothing; start with Kaqemeex at the Druids' Circle north of Taverley || {{Quest XP here|250}} || the skill
+|-
+| [[Jungle Potion]] || Herblore 3, Druidic Ritual || {{Quest XP here|775}} || needed for Zogre Flesh Eaters
+|-
+| [[The Dig Site]] || Agility 10, Herblore 10, Thieving 25 || {{Quest XP here|2000}} || 15,300 Mining as well; needed for Desert Treasure
+|-
+| [[Recruitment Drive]] || Black Knights' Fortress, Druidic Ritual || {{Quest XP here|1000}} || the Temple Knight initiate helm
+|-
+| [[Zogre Flesh Eaters]] || Big Chompy Bird Hunting, Jungle Potion; Smithing 4, Herblore 8, Ranged 30 || {{Quest XP here|2000}} || cure disease potions (relicym's balm) and brutal arrows
+|-
+| [[Heroes' Quest]] || 55 quest points, Cooking 53, Fishing 53, Herblore 25, Mining 50 and four quests || {{Quest XP here|1325}} || the Heroes' Guild
+|}
+Druidic Ritual asks for raw bear meat, raw chicken, raw rat meat and raw beef, dipped in the Cauldron of Thunder in the dungeon south of Taverley.
+
+== Training plan ==
+{| class="wikitable"
+! Levels !! Make !! XP each here !! How many !! Ingredients
+|-
+| 1-{{World|quest_level|250}} || [[Druidic Ritual]] || {{World|quest_xp_here|250}} once || 1 quest ||
+|-
+| 3-46 || [[Attack potion]]s || {{XP here|25}} || {{Actions to level|3|46|25}} potions || [[guam leaf]], [[eye of newt]]
+|-
+| 46-55 || [[Super attack]] || {{XP here|100}} || {{Actions to level|46|55|100}} || [[irit leaf]], eye of newt
+|-
+| 55-66 || [[Super strength]] || {{XP here|125}} || {{Actions to level|55|66|125}} || [[kwuarm]], [[limpwurt root]]
+|-
+| 66-72 || [[Super defence]] || {{XP here|160}} || {{Actions to level|66|72|160}} || [[cadantine]], [[white berries]]
+|-
+| 72-81 || [[Ranging potion]] || {{XP here|162.5}} || {{Actions to level|72|81|162.5}} || [[dwarf weed]], [[wine of zamorak]]
+|-
+| 81-96 || [[Saradomin brew]] || {{XP here|180}} || {{Actions to level|81|96|180}} || [[toadflax]], [[crushed nest]]
+|-
+| 96-99 || [[Overload]] || {{XP here|450}} || {{Actions to level|96|99|450}} || [[Torstol potion (unf)]] and the five combat potions
+|}
+
+== You at levels 1-46 ==
+Do Druidic Ritual first: it is the key to the skill, and its reward leaves you at level 3, enough for [[attack potion]]s. They are the easy start: guam is the most common herb from monsters (a quarter of herb drops) and eye of newt is sold, 1,000 at a time, by [[Jatix]] in Taverley. 3 to 46 is about {{Actions to level|3|46|25}} attack potions.
+
+== You at levels 46-72 ==
+* Brewing, [[super attack]] (45) is the steady choice: irit plus eye of newt from Jatix, {{XP here|100}} xp each. [[Prayer potion]]s (38, ranarr and snape grass, {{XP here|87.5}} xp) sell for more and you will want them yourself.
+* Super strength (55, {{XP here|125}} xp) uses limpwurt roots: [[Hill Giant]]s drop one about every 12 kills.
+
+== You at levels 72-99 ==
+* [[Ranging potion]] (72, {{XP here|162.5}} xp): dwarf weed and wine of zamorak.
+* [[Magic potion]] (76, {{XP here|172.5}} xp): lantadyme and potato cactus.
+* [[Zamorak brew]] (78, {{XP here|175}} xp): torstol and jangerberries. Torstol comes only from Farming.
+* [[Saradomin brew]] (81, {{XP here|180}} xp): toadflax and a crushed nest. Bird's nests fall while cutting trees ([[Woodcutting training]]).
+* [[Extreme potions]] (88-92, {{XP here|220}} to {{XP here|260}} xp) and [[super prayer]] (94, {{XP here|270}} xp): a secondary on a finished (3) super, ranging, magic or prayer potion. They can't be traded.
+* [[Overload]] (96, {{XP here|450}} xp): a torstol potion (unf) with a super attack, super strength, super defence, ranging potion and magic potion, all of one dose. Each overload uses five whole potions and a torstol: six herbs, and the five potions pay their own XP as you make them. The potion boosts all five combat skills by 5 + 15% for 5 minutes.
+Pick by what herbs you have: every potion from 63 up pays 142.5 to 180, so the herb supply matters more than the recipe.
+
+== Where the ingredients come from ==
+* '''Herbs''': monsters with the herb drop table, and Farming. [[Chaos druid]]s (level 13, they attack on sight) roll it often: about one herb every two kills; ten stand in the Edgeville dungeon and six under the Druids' Circle. Of herb-table drops, guam is 25%, marrentill 19%, tarromin 14%, harralander 11%, ranarr 9%, irit 6%, avantoe 5%, kwuarm 4%, cadantine 3%, lantadyme and dwarf weed 2% each. Toadflax, snapdragon, spirit weed and torstol are not on that table: grow them (herb patches grow every herb) or kill the few monsters that drop them.
+* '''Vials of water''': [[Obli]]'s store in Shilo Village (1,000), [[Jiminua]]'s Jungle Store in Brimhaven (300), [[Sigmund the Merchant]] in Rellekka (310). Or buy empty vials from Jatix (300) and fill them at a fountain, sink or well.
+* '''Eye of newt''': Jatix (Taverley, 1,000) and Betty's Magic Emporium (Port Sarim, 100).
+* '''Chocolate''': chocolate bars from the Ardougne baker's stall (100) and other food shops, ground to dust (energy potions).
+* '''Drop-only secondaries''': limpwurt root (hill giants), red spiders' eggs, snape grass, white berries, wine of zamorak, jangerberries, potato cactus, unicorn horn (unicorns always drop one). Some of these also lie on the ground: wine of zamorak in the Chaos Temple, snape grass at the Crafting Guild, white berries on Red Dragon Isle.
+* The [[Grand Exchange]] bots always sell: what they hold at the guide price, then any amount at 1.25 times it.
+
+== Herbs ==
+{| class="wikitable"
+! Herb !! Clean at !! XP to clean here !! Unfinished potion at
+|-
+| [[Guam leaf|Guam]] || 3 || {{XP here|2.5}} || 3
+|-
+| [[Marrentill]] || 5 || {{XP here|3.8}} || 5
+|-
+| [[Tarromin]] || 11 || {{XP here|5}} || 12
+|-
+| [[Harralander]] || 20 || {{XP here|6.3}} || 22
+|-
+| [[Ranarr weed|Ranarr]] || 25 || {{XP here|7.5}} || 30
+|-
+| [[Toadflax]] || 30 || {{XP here|8}} || 34
+|-
+| [[Spirit weed]] || 35 || {{XP here|7.8}} || 40
+|-
+| [[Irit leaf|Irit]] || 40 || {{XP here|8.8}} || 45
+|-
+| [[Avantoe]] || 48 || {{XP here|10}} || 50
+|-
+| [[Kwuarm]] || 54 || {{XP here|11.3}} || 55
+|-
+| [[Snapdragon]] || 59 || {{XP here|11.8}} || 63
+|-
+| [[Cadantine]] || 65 || {{XP here|12.5}} || 66
+|-
+| [[Lantadyme]] || 67 || {{XP here|13.1}} || 69
+|-
+| [[Dwarf weed]] || 70 || {{XP here|13.8}} || 72
+|-
+| [[Torstol]] || 75 || {{XP here|15}} || 75
+|-
+| [[Fellstalk]] || 91 || {{XP here|16.8}} || 91
+|}
+
+== Potions to level 45 ==
+Value is the item's value (3 doses). Shops pay 40% of it; the [[Grand Exchange]] bots pay 80% of the guide price for a potion no shop stocks: see the [[Money making guide]].
+{| class="wikitable"
+! Potion !! Level !! Herb !! Secondary !! XP each here !! Value (3 doses)
+|-
+| [[Attack potion]] || 3 || guam || eye of newt || {{XP here|25}} || {{Price|value|Attack potion(3)}}
+|-
+| [[Antipoison]] || 5 || marrentill || unicorn horn dust || {{XP here|37.5}} || {{Price|value|Antipoison(3)}}
+|-
+| [[Strength potion]] || 12 || tarromin || limpwurt root || {{XP here|50}} || {{Price|value|Strength potion(3)}}
+|-
+| [[Restore potion]] || 22 || harralander || red spiders' eggs || {{XP here|62.5}} || {{Price|value|Restore potion(3)}}
+|-
+| [[Energy potion]] || 26 || harralander || chocolate dust || {{XP here|67.5}} || {{Price|value|Energy potion(3)}}
+|-
+| [[Defence potion]] || 30 || ranarr || white berries || {{XP here|45}} || {{Price|value|Defence potion(3)}}
+|-
+| [[Agility potion]] || 34 || toadflax || toad's legs || {{XP here|80}} || {{Price|value|Agility potion(3)}}
+|-
+| [[Combat potion]] || 36 || harralander || goat horn dust || {{XP here|84}} || {{Price|value|Combat potion(3)}}
+|-
+| [[Prayer potion]] || 38 || ranarr || snape grass || {{XP here|87.5}} || {{Price|value|Prayer potion(3)}}
+|-
+| [[Summoning potion]] || 40 || spirit weed || cockatrice egg || {{XP here|92}} ||
+|-
+| [[Super attack]] || 45 || irit || eye of newt || {{XP here|100}} || {{Price|value|Super attack(3)}}
+|}
+
+== Potions from level 48 ==
+{| class="wikitable"
+! Potion !! Level !! Herb !! Secondary !! XP each here !! Value (3 doses)
+|-
+| [[Super antipoison]] || 48 || irit || unicorn horn dust || {{XP here|106.3}} ||
+|-
+| [[Fishing potion]] || 50 || avantoe || snape grass || {{XP here|112.5}} || 200
+|-
+| [[Super energy]] || 52 || avantoe || mort myre fungus || {{XP here|117.5}} || 230
+|-
+| [[Hunter potion]] || 53 || avantoe || kebbit teeth dust || {{XP here|120}} ||
+|-
+| [[Super strength]] || 55 || kwuarm || limpwurt root || {{XP here|125}} || 220
+|-
+| [[Weapon poison]] || 60 || kwuarm || dragon scale dust || {{XP here|137.5}} || 144
+|-
+| [[Super restore]] || 63 || snapdragon || red spiders' eggs || {{XP here|142.5}} || 240
+|-
+| [[Super defence]] || 66 || cadantine || white berries || {{XP here|160}} || 264
+|-
+| [[Antifire potion]] || 69 || lantadyme || dragon scale dust || {{XP here|157.5}} || 264
+|-
+| [[Ranging potion]] || 72 || dwarf weed || wine of zamorak || {{XP here|162.5}} || 288
+|-
+| [[Magic potion]] || 76 || lantadyme || potato cactus || {{XP here|172.5}} || 250
+|-
+| [[Zamorak brew]] || 78 || torstol || jangerberries || {{XP here|175}} || 175
+|-
+| [[Saradomin brew]] || 81 || toadflax || crushed nest || {{XP here|180}} || 175
+|-
+| [[Extreme potions|Extreme attack]] || 88 || super attack(3) || clean avantoe || {{XP here|220}} ||
+|-
+| [[Extreme potions|Extreme strength]] || 89 || super strength(3) || clean dwarf weed || {{XP here|230}} ||
+|-
+| [[Extreme potions|Extreme defence]] || 90 || super defence(3) || clean lantadyme || {{XP here|240}} ||
+|-
+| [[Extreme potions|Extreme magic]] || 91 || magic potion(3) || ground mud runes || {{XP here|250}} ||
+|-
+| [[Extreme potions|Extreme ranging]] || 92 || ranging potion(3) || 5 grenwall spikes || {{XP here|260}} ||
+|-
+| [[Super prayer]] || 94 || prayer potion(3) || wyvern bonemeal || {{XP here|270}} ||
+|-
+| [[Prayer renewal]] || 94 || fellstalk (unf) || morchella mushroom || {{XP here|190}} ||
+|-
+| [[Overload]] || 96 || torstol (unf) || super attack, super strength, super defence, ranging and magic potions of one dose || {{XP here|450}} ||
+|}
+Strong and super-strong antipoison and weapon poison (68 to 82) start from coconut milk instead of a vial of water.
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

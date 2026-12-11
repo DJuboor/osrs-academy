@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The client jar, target/client-1.0.0.jar (the name the install and the test client expect): the client's classes
+     with every dependency unpacked beside them, so `java -jar` runs it alone. Built from pom.xml; javac finds Lombok's
+     processor on the classpath. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>rt4</groupId>
+        <artifactId>rt4-client-build</artifactId>
+        <version>1.0.0</version>
+        <relativePath>pom.xml</relativePath>
+    </parent>
+    <artifactId>client</artifactId>
+    <packaging>jar</packaging>
+
+    <dependencies>
+        <!-- RuneLite's look for the plugin panels (RuneLite builds on its own fork of 3.2.5) -->
+        <dependency><groupId>com.formdev</groupId><artifactId>flatlaf</artifactId><version>3.2.5</version></dependency>
+        <!-- RuneLite's plugin API (net.runelite) as its plugins are written: Guava, JSR-330 @Inject, slf4j; Lombok at compile time only -->
+        <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>33.0.0-jre</version></dependency>
+        <dependency><groupId>javax.inject</groupId><artifactId>javax.inject</artifactId><version>1</version></dependency>
+        <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId><version>1.7.36</version></dependency>
+        <!-- RuneLite code's logs (info and up) to stderr -->
+        <dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId><version>1.7.36</version></dependency>
+        <!-- and commons-lang3: RuneLite's Text and plugins' StringUtils -->
+        <dependency><groupId>org.apache.commons</groupId><artifactId>commons-text</artifactId><version>1.10.0</version></dependency>
+        <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>1.18.30</version><scope>provided</scope></dependency>
+        <!-- lib/: gson and JOGL with its natives, as jars in the tree -->
+        <dependency><groupId>lib</groupId><artifactId>gson</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gson.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>gluegen-rt</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gluegen-rt.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>gluegen-rt-natives-windows-amd64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gluegen-rt-natives-windows-amd64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>gluegen-rt-natives-linux-amd64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gluegen-rt-natives-linux-amd64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>gluegen-rt-natives-macosx-universal</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gluegen-rt-natives-macosx-universal.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>gluegen-rt-natives-linux-aarch64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/gluegen-rt-natives-linux-aarch64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>jogl-all</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/jogl-all.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>jogl-all-natives-linux-aarch64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/jogl-all-natives-linux-aarch64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>jogl-all-natives-windows-amd64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/jogl-all-natives-windows-amd64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>jogl-all-natives-linux-amd64</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/jogl-all-natives-linux-amd64.jar</systemPath></dependency>
+        <dependency><groupId>lib</groupId><artifactId>jogl-all-natives-macosx-universal</artifactId><version>0</version><scope>system</scope><systemPath>${project.basedir}/lib/jogl-all-natives-macosx-universal.jar</systemPath></dependency>
+
+        <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <finalName>client-1.0.0-classes</finalName>
+        <!-- academy: the sprites and the title's art the jar was built with, inside it (rt4.AcademyBundled): an update moves in a
+             jar, and the Mac app's launcher copied its own older sprites beside it at each start, so a sprite renumbered
+             since the download drew blank (a player's bank Sort) -->
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource><directory>sprites</directory><targetPath>bundled/sprites</targetPath></resource>
+            <resource><directory>title</directory><targetPath>bundled/title</targetPath>
+                <includes><include>*.png</include><include>sprites.json</include></includes></resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.2</version>
+            </plugin>
+            <!-- the jar Maven makes is the classes alone (client-1.0.0-classes.jar); client-1.0.0.jar is those classes with
+                 every runtime dependency and lib/'s jars unpacked beside them (Lombok and the tests' are left out) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.7.1</version>
+                <executions>
+                    <execution>
+                        <id>jar-with-dependencies</id>
+                        <phase>package</phase>
+                        <goals><goal>single</goal></goals>
+                        <configuration>
+                            <finalName>client-1.0.0</finalName>
+                            <appendAssemblyId>false</appendAssemblyId>
+                            <archive><manifest><mainClass>rt4.client</mainClass></manifest></archive>
+                            <inlineDescriptors>
+                                <inlineDescriptor>
+                                    <id>all</id>
+                                    <formats><format>jar</format></formats>
+                                    <includeBaseDirectory>false</includeBaseDirectory>
+                                    <dependencySets>
+                                        <dependencySet><scope>runtime</scope><unpack>true</unpack><outputDirectory>/</outputDirectory></dependencySet>
+                                        <dependencySet><scope>system</scope><unpack>true</unpack><useProjectArtifact>false</useProjectArtifact><outputDirectory>/</outputDirectory></dependencySet>
+                                    </dependencySets>
+                                </inlineDescriptor>
+                            </inlineDescriptors>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

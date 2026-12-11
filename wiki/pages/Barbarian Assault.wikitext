@@ -1,0 +1,44 @@
+{{Academy note|Barbarian Assault as this world's code runs it: the way in, forming a team, the four roles and their calls, the waves and the Penance Queen, honour points and Commander Connad's rewards, and the barbarians who fill empty roles. The 2009 article below is the original.}}
+'''Barbarian Assault''' is a team minigame under the [[Barbarian Outpost]] (north of the [[Baxtorian Falls]]). A team of up to five plays four roles: an '''attacker''', a '''defender''', a '''collector''' and a '''healer''' (the fifth player is a second attacker) fight ten waves of the Penance, and the queen on the tenth.
+
+== Getting in ==
+* Speak to '''[[Captain Cain]]''' by the ladder first. He offers his training (the '''Tutorial''' option opens it again): ten lessons, the last of which lets you into the wave rooms. You may skip it.
+* The ladder takes you down to the '''lobby''': ten wave rooms, one per wave. You can enter a wave's room once you have reached that wave; your wave goes up by one for every wave you win, and back to 1 after the queen (Cain or [[Commander Connad]] will also reset it).
+* '''No food, runes, arrows, logs, cannon parts, Saradomin brews or followers''' go down: the arena hands out its own. Everything the arena gives you is taken back when you leave it.
+
+== Forming a team ==
+* '''On your own''': climb down a wave room's ladder and pick a role. Barbarians take the other three.
+* '''With others''': take a recruitment scroll from the room's table, right-click it to '''Write-Role''' your own role, and use it on the players you want. Each is offered a place and picks a role. When you climb down, everyone of your team in the room comes with you, and barbarians fill the roles nobody took. A person always takes a role before a barbarian.
+* After a won wave the team waits in the next wave's room: the next wave starts by itself after 60 seconds, or when the leader climbs down. Leaving the room leaves the team.
+
+== Calling ==
+Every 30 seconds (50 game ticks) the Penance change their weakness. Each role is told its weakness by its partner, through the horn in the pack, and tells its partner theirs:
+* attacker and collector call to each other: the collector calls the '''attack style''' (Controlled/Bronze/Wind, Accurate/Iron/Water, Aggressive/Steel/Earth, Defensive/Mithril/Fire); the attacker calls the '''egg colour''' (red, green, blue);
+* defender and healer call to each other: the healer calls the '''bait''' (tofu, worms, crackers); the defender calls the '''poisoned food''' (tofu, worms, meat).
+The screen at the top shows the wave, what you were told and what you must call (yellow once you have called it right). '''Medic''' on any horn alerts the healer. The '''Horn of Glory''' in the south-east corner calls anything for anyone, until the queen appears. A barbarian acts on what it was called: one whose partner never calls has to wait.
+
+== The roles ==
+* '''Attacker''': kills the Penance '''fighters and rangers''', which only the attacker may hit. Only the called style hurts them: melee by attack style, ranged by arrow (bronze, iron, steel, mithril), magic by element. A wrong hit does nothing to them, 2 damage to you and costs the team a point (the first one each wave is free). The attacker machine gives arrows and runes.
+* '''Collector''': picks up the '''eggs''' the Penance drop (two of each colour), only the called colour; a wrong egg explodes for 5 damage. Eggs go into the collection bag first, then the pack, and are loaded into the '''egg launchers''' on the two hills (five of each colour at most, one stock for both).
+* '''Defender''': keeps the '''runners''' out of the lure cave in the south wall. Drop bait from the defender machine: bait dropped on the right call is good for ever, any other bad. A runner that eats good bait on or beside a '''trap''' dies; a trap takes two, then the defender fixes it. Bad bait sends a runner north. A defender may also block a Penance cave for a while.
+* '''Healer''': kills the Penance '''healers''' by using the called poisoned food on them (4 damage, then poison that fades 4, 4, 3, 3, 2, 2, 1, 1); the wrong food costs the team. Fill the healing vial at the spring and use it on teammates (by healer level: 10, 15, 20, 25 or 35 hitpoints); only the healer may drink from the spring.
+* '''The egg launcher''': anyone may fire it at no cost. Red eggs explode (3, and 0-1 to Penance around), green poison, blue stun (and slow the wave down).
+
+== The waves ==
+Each wave sends fighters and rangers from the north-west caves and healers and runners from the north-east, a few at a time, with more held back until one dies (the numbers are the OSRS wiki's wave table). A runner that escapes is replaced. The wave ends when every creature is dead.
+
+== The Penance Queen ==
+Wave 10 is fought in the queen's arena. The queen rises from the trapdoor when her Penance are dead, or after 4 minutes. She hits everyone at range, and anyone close in melee, and calls up queen spawns, which anyone may fight. Only '''omega eggs''' hurt her, eight of them: the collector picks up her '''yellow eggs''' and gives them to the healer, who dunks them in a '''poison crater'''; the attacker pushes in '''spikes''' from a '''petrified mushroom'''; the defender dunks them in a '''lava crater'''; the collector loads the omega eggs and anyone fires them. Use an egg on a teammate to pass it. Commander Connad gives out the '''Queen help book'''.
+
+== Honour points ==
+Each won wave gives every player points in their own role: team points for the wave less the team's penalties (escaped runners, wrong attacks, wrong poisoned food), plus their own role's: the attacker per fighter and ranger killed, the collector per egg collected, the defender per runner killed, the healer per Penance healer killed and hitpoints healed. Killing the queen gives '''80''' in your role and '''5''' in each other. Points cap at 5,000 a role. The blackboard in the outpost shows yours.
+
+== Commander Connad's rewards ==
+* '''Role levels''' 2 to 5: 200, 300, 400 and 500 points of that role. Attacker: +1 to +5 damage. Collector: a bag of 2, 4, 6, 7, 8 eggs. Defender: a lure range of 4, then 5. Healer: stronger vial and spring.
+* '''Penance armour''', points in every role: the four hats 275 and the '''fighter torso''' and '''Penance skirt''' 375 (all need a queen kill), runner boots 100, Penance gloves 150. A '''granite body''' is 95,000 coins and a queen kill. Use a piece on Connad to sell it back for 80% of its points.
+* '''Gambles''' of one role's points: low 200, medium 400, high 500, a random prize of herbs, seeds, ores, logs, runes, armour or coins; a high gamble has a 1 in 16,000 chance each of a dragon med helm and a '''dragon chainbody'''.
+
+== Barbarians ==
+A few barbarians wait in the lobby. They take any role a team leaves empty and play it as people do: they call, stock from the machines, drop bait at the traps, poison the healers, pick up and load eggs, fire the launcher when their own work is done, and pass eggs along for the queen. They vary from clumsy to sharp. A barbarian that falls is back on its feet at the south end of the arena; a person who falls returns to the lobby, losing nothing.
+
+{{2009 article}}

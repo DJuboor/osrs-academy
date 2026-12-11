@@ -1,0 +1,30 @@
+{{Academy note|Rich pickings is a one-off unlock from the [[Skilling master]] for 150 skilling points. With it, a gather that counts towards your skilling task sometimes brings a bountiful node beside you: ten more gathers that are yours alone, and skilling points when it's spent.}}
+'''Rich pickings''' is bought on the Unlock tab of the [[Skilling master]]'s rewards window, for 150 skilling points.
+
+== How it works ==
+Each successful gather that counts towards your current skilling task has a 1 in 200 chance to bring rich pickings. Runecrafting never does. You can have one at a time, and a gather from a bountiful node doesn't roll for another.
+
+{| class="wikitable"
+! Task !! What appears
+|-
+| Mining || '''A glittering vein''': a copy of the rock you are mining, on a free tile beside you, glinting gold
+|-
+| Woodcutting || '''An ancient tree''': a copy of the tree, beside you, glinting gold
+|-
+| Fishing || '''A golden shoal''': a copy of the fishing spot, on the water beside both you and the spot. It doesn't move
+|-
+| Pickpocketing || '''A rich mark''': a copy of the person, beside you. It doesn't wander, can only be attacked by you, and drops nothing
+|-
+| Hunter, Farming, stalls || '''A bumper haul''': your next catch or theft of that kind gives 3 more of what it yields, with their XP; your next harvest gives half as many more crops again (at least 1)
+|}
+A node gives 10 gathers. Each is a normal gather, with its resources, XP and count towards your task, and the node never depletes before the tenth. When it is spent you get {{World|task_points|10}} skilling points (a task's base points at this world's dial). A bumper haul pays the same points when it is used.
+
+The chat tells you, in orange: "Rich pickings! A glittering vein appears beside you. It's yours for 2 minutes." or "Rich pickings! Your next catch will be a bumper one.", then "A bumper haul!" when it lands.
+
+== Limits ==
+* A node lasts 200 game ticks ({{World|duration|200}} on this world).
+* Only you can gather from it; anyone else is told "This isn't yours to gather."
+* It goes if you log out, die, teleport, change floor or move more than 16 tiles away.
+* It only appears on a free tile: never on a door or next to one, never where it would block a path. If there is no free tile for a rock, tree, spot or person, you get a bumper haul instead.
+
+[[Category:Academy pages]]

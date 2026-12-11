@@ -1,0 +1,568 @@
+{{Academy note|A step guide for this world, written from its quest code (Grubfoot, Zanik and Oldak, the goblin guards, the Make-over Mage, the secret temple's priests and enclaves, Aggie and the Hemenster whitefish, the crypt's dead high priests, Oldak's machine and Yu'biusk) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+<questhelper>
+{
+  "quest": "quest/land-of-the-goblins",
+  "name": "Land of the Goblins",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's LandOfTheGoblins, its listeners and dialogues (the RuneScape transcript word for word), the OSRS quest helper's order, and places from the knowledge store",
+  "requirements": {
+    "notes": "Five undead high priests to fight in the crypt (levels 35 to 75; Strongbones summons skoblins). Teleports to Draynor, Falador and Dorgesh-Kaan save walking.",
+    "quests": [
+      "Another Slice of H.A.M",
+      "Fishing Contest"
+    ],
+    "skills": {
+      "Agility": 38,
+      "Fishing": 40,
+      "Thieving": 45,
+      "Herblore": 48
+    },
+    "items": [
+      {
+        "item": "Toadflax potion(unf)",
+        "id": 3002
+      },
+      {
+        "item": "Goblin mail",
+        "id": 288
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233
+      },
+      {
+        "item": "Vial",
+        "id": 229
+      },
+      {
+        "item": "Yellow dye",
+        "id": 1765
+      },
+      {
+        "item": "Blue dye",
+        "id": 1767
+      },
+      {
+        "item": "Orange dye",
+        "id": 1769
+      },
+      {
+        "item": "Purple dye",
+        "id": 1773
+      },
+      {
+        "item": "Coins",
+        "id": 995
+      },
+      {
+        "item": "Slimy eel",
+        "id": 3379
+      },
+      {
+        "item": "Fishing rod",
+        "id": 307
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Grubfoot beside Mistag in the Dorgeshuun mines, outside Dorgesh-Kaan's gate. Ask Mistag why Grubfoot can't come in, vouch for him, and accept. Dismiss any familiar first or he won't follow.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/grubfoot",
+        "name": "Grubfoot",
+        "x": 3317,
+        "y": 9611,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Mistag, why won't you let Grubfoot into the city?",
+        "I'll take responsibility for Grubfoot.",
+        "Accept Quest"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "zanik",
+      "text": "With Grubfoot following, enter Dorgesh-Kaan and go to Oldak's workshop in the north-west; talk to Zanik. Ask why he has come, then about his new dream; after the dream promise to keep the temple secret, and tell Zanik you're ready.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2703,
+        "y": 5366,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So why have you come to talk to Zanik?",
+        "What was this new dream?",
+        "How do you know your dream was true?",
+        "I don't know.",
+        "I promise not to tell anyone where the temple is.",
+        "I'm ready."
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "promise",
+      "text": "Talk to Zanik again in Oldak's workshop and promise to keep the temple secret.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2703,
+        "y": 5366,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How do you know your dream was true?",
+        "I think it must mean something.",
+        "I promise not to tell anyone where the temple is.",
+        "I'm ready."
+      ],
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "ready",
+      "text": "Tell Zanik you're ready: Oldak's sphere takes you both to the goblin cave by the Fishing Guild.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2703,
+        "y": 5366,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I'm ready."
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "guards",
+      "text": "Walk north-west through the goblin cave to the two goblin guards at the stairs (2581,9852) and talk to them with Zanik: they let her in, not you.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "npc": "npc/goblin-guard-talk-to",
+        "name": "Goblin guard",
+        "x": 2580,
+        "y": 9851,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "oldak",
+      "text": "Back in Dorgesh-Kaan, tell Oldak in his workshop that they wouldn't let you in.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/oldak",
+        "name": "Oldak",
+        "x": 2704,
+        "y": 5366,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "They wouldn't let me into the temple."
+      ],
+      "route": [
+        {
+          "text": "Leave the goblin cave and go to Lumbridge: Dorgesh-Kaan is reached from its castle's cellar through the swamp caves and the Dorgeshuun mines.",
+          "target": {
+            "name": "Lumbridge Castle courtyard",
+            "x": 3222,
+            "y": 3218,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3100,
+                  3100,
+                  3400,
+                  9800
+                ]
+              },
+              {
+                "area": [
+                  2688,
+                  5184,
+                  2751,
+                  5439
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "mage",
+      "text": "Talk to the Make-over Mage south-west of Falador. Choose [More...], ask to be turned into a goblin and keep asking: they give you pharmakos berries.",
+      "when": {
+        "stage": 6
+      },
+      "target": {
+        "npc": "npc/make-over-mage",
+        "name": "Make-over Mage",
+        "x": 2914,
+        "y": 3322,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "[More...]",
+        "Can you turn me into a goblin?",
+        "I need to slip past some goblin guards.",
+        "I promised not to tell anyone.",
+        "Can you turn me into a goblin or not?"
+      ],
+      "expect": {
+        "stage": 7
+      }
+    },
+    {
+      "id": "potion",
+      "text": "Use the pharmakos berries on a toadflax potion (unf) for a goblin potion. Pick a black mushroom by the temple stairs and grind it with a pestle and mortar beside an empty vial for black mushroom ink. Take off everything but goblin mail, then in the goblin cave drink the potion, pick a goblin, and talk to the guards: agree to the name they guess.",
+      "when": {
+        "stage": 7
+      },
+      "target": {
+        "npc": "npc/goblin-guard-talk-to",
+        "name": "Goblin guard",
+        "x": 2580,
+        "y": 9851,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Me want get into temple.",
+        "Yes, I'm"
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "sphere",
+      "text": "Inside the temple: dye your goblin mail black with the ink and wear it to pass the Huzamogaarb guard into the north-east enclave. Search the crate there for Oldak's sphere, then Talk-through the prison door and give Zanik the sphere.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "loc": "loc/prison-door-27525",
+        "name": "Prison door",
+        "x": 2792,
+        "y": 4278,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-through"
+      },
+      "dialogue": [
+        "I have a teleport sphere here."
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "test",
+      "text": "Talk to the high priest at the north end of the temple, ask about Yu'biusk and take his test: True, commands it; False, not mighty warriors before; False, commandment; victory over the world. Then ask where Yu'biusk is.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "npc": "npc/high-priest-6489",
+        "name": "High priest",
+        "x": 2787,
+        "y": 4266,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you tell me about Yu'biusk?",
+        "I understand the ways of the Big High War God.",
+        "I'm ready for the test.",
+        "True.",
+        "The Big High War God commands it.",
+        "False.",
+        "Goblins were not mighty warriors before he chose us.",
+        "False.",
+        "That's one of the commandments.",
+        "Lead goblins to victory over the whole world.",
+        "Where is Yu'biusk?"
+      ]
+    },
+    {
+      "id": "keys",
+      "text": "Collect the six tribal keys by picking each tribal priest's pocket while wearing that tribe's colour: black (north-east), then Aggie in Draynor strips your mail white for a Hemenster whitefish and 5 coins (catch the fish with slimy eels at the Fishing Contest spots after asking Morris at the gate); white (west), yellow (north-west), purple (south-west), orange (south-east), blue (east). Open the crypt door north of the altar with all six.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "loc": "loc/door",
+        "name": "Door",
+        "x": 2783,
+        "y": 4268,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "priest0",
+      "text": "In the crypt, Say-name Snothead over his grave, defeat him (no combat experience here), then talk to him and ask his predecessor's name.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "loc": "loc/grave-say-name",
+        "name": "Grave",
+        "x": 2458,
+        "y": 4257,
+        "z": 0
+      },
+      "action": {
+        "option": "Say-name"
+      },
+      "dialogue": [
+        "Snothead",
+        "What was your predecessor's name?",
+        "Goodbye."
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "priest1",
+      "text": "In the crypt, Say-name Snailfeet over his grave, defeat him (no combat experience here), then talk to him and ask his predecessor's name.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "loc": "loc/grave-say-name",
+        "name": "Grave",
+        "x": 2466,
+        "y": 4257,
+        "z": 0
+      },
+      "action": {
+        "option": "Say-name"
+      },
+      "dialogue": [
+        "Snailfeet",
+        "What was your predecessor's name?",
+        "Goodbye."
+      ],
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "priest2",
+      "text": "In the crypt, Say-name Mosschin over his grave, defeat him (no combat experience here), then talk to him and ask his predecessor's name.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "loc": "loc/grave-say-name",
+        "name": "Grave",
+        "x": 2458,
+        "y": 4262,
+        "z": 0
+      },
+      "action": {
+        "option": "Say-name"
+      },
+      "dialogue": [
+        "Mosschin",
+        "What was your predecessor's name?",
+        "Goodbye."
+      ],
+      "expect": {
+        "stage": 13
+      }
+    },
+    {
+      "id": "priest3",
+      "text": "In the crypt, Say-name Redeyes over his grave, defeat him (no combat experience here), then talk to him and ask his predecessor's name.",
+      "when": {
+        "stage": 13
+      },
+      "target": {
+        "loc": "loc/grave-say-name",
+        "name": "Grave",
+        "x": 2466,
+        "y": 4262,
+        "z": 0
+      },
+      "action": {
+        "option": "Say-name"
+      },
+      "dialogue": [
+        "Redeyes",
+        "What was your predecessor's name?",
+        "Goodbye."
+      ],
+      "expect": {
+        "stage": 14
+      }
+    },
+    {
+      "id": "priest4",
+      "text": "In the crypt, Say-name Strongbones over his grave, defeat him (no combat experience here), then talk to him and ask where Yu'biusk is.",
+      "when": {
+        "stage": 14
+      },
+      "target": {
+        "loc": "loc/grave-say-name",
+        "name": "Grave",
+        "x": 2462,
+        "y": 4266,
+        "z": 0
+      },
+      "action": {
+        "option": "Say-name"
+      },
+      "dialogue": [
+        "Strongbones",
+        "Where is Yu'biusk?",
+        "Goodbye."
+      ],
+      "expect": {
+        "stage": 15
+      }
+    },
+    {
+      "id": "tell",
+      "text": "Return to Oldak's workshop in Dorgesh-Kaan and talk to Zanik.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2703,
+        "y": 5366,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 16
+      }
+    },
+    {
+      "id": "machine",
+      "text": "Meet Oldak and Zanik at the fungus ring in the caves south of Dorgesh-Kaan (fairy ring AJQ, or down from the agility course). Talk to Oldak, then Adjust the machine: outer 9, second 4, inner 1, and Confirm.",
+      "when": {
+        "stage": 16
+      },
+      "target": {
+        "loc": "loc/machine",
+        "name": "Machine",
+        "x": 2738,
+        "y": 5218,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Adjust"
+      },
+      "expect": {
+        "stage": 17
+      }
+    },
+    {
+      "id": "box",
+      "text": "In Yu'biusk, walk north-west with Zanik to the strange box and Open it.",
+      "when": {
+        "stage": 17
+      },
+      "target": {
+        "loc": "loc/strange-box",
+        "name": "Strange box",
+        "x": 2192,
+        "y": 4260,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "differences": "The enclave guards throw out anyone not wearing their tribe's colour; taking off the mail inside an enclave gets you thrown out at the next step. The disguise ends in sunlight, when you wear anything but goblin mail, and when you fight."
+}
+</questhelper>
+
+[[Category:Quick guides]]

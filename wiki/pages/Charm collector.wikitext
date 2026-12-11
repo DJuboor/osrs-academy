@@ -1,0 +1,47 @@
+{{Academy note|An imp in a box that collects Summoning charms. Charms you pick up go into it, and from its second tier the charms your kills drop go in without your picking them up. At the top tier it can turn charms into Summoning XP as they drop. It needs [[Wolf Whistle]]. You unlock it with Slayer or skilling points.}}
+The '''charm collector''' holds the Summoning charms that monsters drop, so they don't fill your inventory or get left on the ground.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You must have completed [[Wolf Whistle]] first. Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the collector in your inventory. It is untradeable, and its tier belongs to your account.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Charm collector || 400 || Holds 250 of each charm. Charms you pick up go into it.
+|-
+| Charm magnet || 200 || Charms your kills drop go straight into it, without landing on the ground.
+|-
+| Large charm collector || 300 || Holds 5,000 of each charm.
+|-
+| Charm converter || 400 || Can turn charms into Summoning XP as they are collected. You choose this with Check.
+|}
+
+== Options ==
+* '''Check''' lists the charms it holds. From the Charm converter tier, it also asks whether to '''store the charms''' or '''turn charms into Summoning experience'''. The setting stays until you change it.
+* '''Empty''' takes the charms out into your inventory. If a bank is open, they go into the bank instead.
+
+== Converting charms ==
+While it is set to convert, each charm the collector takes becomes Summoning XP and is not stored. This world's charm converter dial pays {{World|charm_xp}} times the charming imp's rate, and the Summoning rate on top:
+
+{| class="wikitable"
+! Charm !! Summoning XP each (the charming imp's) !! Here
+|-
+| Gold || 4 || {{World|charm_xp_here|4}}
+|-
+| Green || 8 || {{World|charm_xp_here|8}}
+|-
+| Crimson || 12 || {{World|charm_xp_here|12}}
+|-
+| Blue || 16 || {{World|charm_xp_here|16}}
+|-
+| Abyssal, talon beast, obsidian || 6 || {{World|charm_xp_here|6}}
+|}
+Ravager, shifter, spinner and torcher charms give no XP, so the collector always stores them.
+
+== Losing it ==
+The charm collector is not one of the items always kept on death. When you die somewhere that costs you items, the charms in a collector you are carrying drop where you died. The collector itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost collector before you can buy its next tier.
+
+== Dropping it in PvP ==
+Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Summoning]]

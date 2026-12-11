@@ -1,0 +1,1413 @@
+{{Academy note|A step guide for this world, written from its quest code (Mistag, Zanik and her tour of Lumbridge, the H.A.M. hideout and its store rooms, Juna and the Tears, the water mill cellar) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/death-to-the-dorgeshuun",
+  "name": "Death to the Dorgeshuun",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Death to the Dorgeshuun (DeathToTheDorgeshuun, DttdZanik, DttdStoreroom, DttdMill), with the step order and puzzle answers of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "notes": "Zanik follows you for most of the quest; if she is not with you she waits in the Lumbridge castle cellar. The store rooms and the mill cellar are private copies, so their tiles are the rooms' own places. Bring a light source for the swamp caves and the Tears of Guthix cave, and combat gear (melee and magic) for Sigmund (level 50) and three level 22 guards; a death in the mill cellar costs nothing.",
+    "quests": [
+      "The Lost Tribe"
+    ],
+    "skills": {
+      "Agility": 23,
+      "Thieving": 23
+    },
+    "items": [
+      {
+        "item": "Ham shirt",
+        "id": 4298,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Ham robe",
+        "id": 4300,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Ham hood",
+        "id": 4302,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Ham cloak",
+        "id": 4304,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "H.a.m logo",
+        "id": 4306,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Gloves",
+        "id": 4308,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Boots",
+        "id": 4310,
+        "count": 2,
+        "note": "two full sets; you wear one, Zanik the other"
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "tied in Lumbridge Swamp's dark hole once, to climb down into the caves"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Go down into the Lumbridge castle cellar, through the hole in its east wall, and follow the tunnels (or Kazgar) east to Mistag in the Dorgeshuun mines. Accept his favour.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/mistag",
+        "name": "Mistag",
+        "x": 3314,
+        "y": 9612,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What is this favour?",
+        "Yes."
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "meet",
+      "text": "Talk to Zanik in the Lumbridge castle cellar.",
+      "when": {
+        "stage": 1
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'm",
+        "OK"
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "robes",
+      "text": "Bring Zanik two full sets of H.A.M. robes (shirt, robe, hood, cloak, gloves, boots and logo: pickpocket H.A.M. members in the hideout west of Lumbridge, or buy them). She takes one set and follows you.",
+      "when": {
+        "stage": 2
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 3
+      },
+      "items": [
+        {
+          "item": "Ham shirt",
+          "id": 4298,
+          "count": 2
+        },
+        {
+          "item": "Ham robe",
+          "id": 4300,
+          "count": 2
+        },
+        {
+          "item": "Ham hood",
+          "id": 4302,
+          "count": 2
+        },
+        {
+          "item": "Ham cloak",
+          "id": 4304,
+          "count": 2
+        },
+        {
+          "item": "H.a.m logo",
+          "id": 4306,
+          "count": 2
+        },
+        {
+          "item": "Gloves",
+          "id": 4308,
+          "count": 2
+        },
+        {
+          "item": "Boots",
+          "id": 4310,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "fetch_tour",
+      "text": "Zanik is waiting in the castle cellar: talk to her and say Yes to carry on the tour.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2264": 1
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "varbit": {
+          "2259": 0
+        }
+      }
+    },
+    {
+      "id": "duke",
+      "text": "With Zanik following, talk to Duke Horacio on the castle's first floor.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2259": 0
+        }
+      },
+      "target": {
+        "npc": "npc/duke-horacio",
+        "name": "Duke Horacio",
+        "x": 3212,
+        "y": 3220,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2263": 0
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "text": "Walk out of the castle with Zanik into Lumbridge to show her the sky.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2263": 0
+        }
+      },
+      "target": {
+        "name": "Outside Lumbridge Castle",
+        "x": 3233,
+        "y": 3219,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "varbit": {
+          "2263": 1
+        }
+      }
+    },
+    {
+      "id": "citizens",
+      "text": "Talk to any man or woman in Lumbridge with Zanik beside you.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2262": 0
+        }
+      },
+      "target": {
+        "npc": "npc/man",
+        "name": "Man",
+        "x": 3222,
+        "y": 3221,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2260": 0
+        }
+      }
+    },
+    {
+      "id": "priest",
+      "text": "Talk to Father Aereck in the church with Zanik.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2260": 0
+        }
+      },
+      "target": {
+        "npc": "npc/father-aereck",
+        "name": "Father Aereck",
+        "x": 3244,
+        "y": 3205,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2261": 0
+        }
+      }
+    },
+    {
+      "id": "goblins",
+      "text": "Walk Zanik up to the goblins east of the castle, across the river bridge to the north-east; she talks to one.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2261": 0
+        }
+      },
+      "target": {
+        "npc": "npc/goblin",
+        "name": "Goblin",
+        "x": 3247,
+        "y": 3240,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "varbit": {
+          "2261": 1
+        }
+      }
+    },
+    {
+      "id": "shop",
+      "text": "Talk to the shop keeper or assistant in the Lumbridge general store with Zanik.",
+      "when": {
+        "stage": 3,
+        "varbit": {
+          "2265": 0
+        }
+      },
+      "target": {
+        "npc": "npc/shop-assistant",
+        "name": "Shop assistant",
+        "x": 3217,
+        "y": 3240,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "story",
+      "text": "Talk to Zanik in Lumbridge and ask whether she has seen enough; hear her story.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3222,
+        "y": 3219,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Have you seen enough of Lumbridge yet?",
+        "Yes please!"
+      ],
+      "expect": {
+        "stage": [
+          4,
+          100
+        ]
+      }
+    },
+    {
+      "id": "fetch_ham",
+      "text": "Zanik is waiting in the castle cellar: talk to her and say Yes.",
+      "when": {
+        "stage": [
+          4,
+          5
+        ],
+        "varbit": {
+          "2264": 1
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ]
+    },
+    {
+      "id": "wear_ham_shirt",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the shirt.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Ham shirt",
+              "id": 4298
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ham shirt"
+      },
+      "items": [
+        {
+          "item": "Ham shirt",
+          "id": 4298
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Ham shirt",
+            "id": 4298
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham_robe",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the robe.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Ham robe",
+              "id": 4300
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ham robe"
+      },
+      "items": [
+        {
+          "item": "Ham robe",
+          "id": 4300
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Ham robe",
+            "id": 4300
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the hood.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Ham hood",
+              "id": 4302
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ham hood"
+      },
+      "items": [
+        {
+          "item": "Ham hood",
+          "id": 4302
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Ham hood",
+            "id": 4302
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham_cloak",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the cloak.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Ham cloak",
+              "id": 4304
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Ham cloak"
+      },
+      "items": [
+        {
+          "item": "Ham cloak",
+          "id": 4304
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Ham cloak",
+            "id": 4304
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham_logo",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the logo.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "H.a.m logo",
+              "id": 4306
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "H.a.m logo"
+      },
+      "items": [
+        {
+          "item": "H.a.m logo",
+          "id": 4306
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "H.a.m logo",
+            "id": 4306
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham_gloves",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the gloves.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Gloves",
+              "id": 4308
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Gloves"
+      },
+      "items": [
+        {
+          "item": "Gloves",
+          "id": 4308
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Gloves",
+            "id": 4308
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear_ham_boots",
+      "text": "Wear your full set of H.A.M. robes (all seven pieces): the boots.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "worn": [
+            {
+              "item": "Boots",
+              "id": 4310
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Boots"
+      },
+      "items": [
+        {
+          "item": "Boots",
+          "id": 4310
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Boots",
+            "id": 4310
+          }
+        ]
+      }
+    },
+    {
+      "id": "enter_ham",
+      "text": "With Zanik following, pick the lock of the trapdoor west of the Lumbridge general store and go down into the H.A.M. hideout.",
+      "when": {
+        "stage": 4,
+        "not": {
+          "area": [
+            3140,
+            9600,
+            3190,
+            9655
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 3166,
+        "y": 3252,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick-lock"
+      },
+      "expect": {
+        "area": [
+          3140,
+          9600,
+          3190,
+          9655
+        ]
+      },
+      "clicks": [
+        {
+          "object": "Trapdoor",
+          "x": 3166,
+          "y": 3252,
+          "option": "Climb-down"
+        }
+      ]
+    },
+    {
+      "id": "johanhus",
+      "text": "Talk to Johanhus Ulsbrecht south-east of the stage, and ask about the cave goblins.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "2269": 0
+        }
+      },
+      "target": {
+        "npc": "npc/johanhus-ulsbrecht",
+        "name": "Johanhus Ulsbrecht",
+        "x": 3170,
+        "y": 9621,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Are you planning to do anything about the cave goblins?",
+        "That's good."
+      ],
+      "expect": {
+        "varbit": {
+          "2268": 0
+        }
+      }
+    },
+    {
+      "id": "deacon",
+      "text": "Stand just south of the stage until Zanik remarks on the speaker.",
+      "when": {
+        "stage": 4,
+        "varbit": {
+          "2268": 0
+        }
+      },
+      "target": {
+        "name": "Stage (south side)",
+        "x": 3166,
+        "y": 9623,
+        "z": 0
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "varbit": {
+          "2268": 1
+        }
+      }
+    },
+    {
+      "id": "rubble",
+      "text": "Stand by the rubble south of the stage until Zanik spots the hidden trapdoor.",
+      "when": {
+        "stage": 4
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Rubble",
+        "x": 3166,
+        "y": 9623,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "picklock",
+      "text": "Pick the lock of the hidden trapdoor (23 Thieving).",
+      "when": {
+        "stage": 5,
+        "not": {
+          "varbit": {
+            "2270": 2
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Hidden trapdoor",
+        "x": 3166,
+        "y": 9622,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick-lock"
+      },
+      "note": "Your own copy of the store rooms: the tiles below are the rooms' own places.",
+      "expect": {
+        "varbit": {
+          "2270": 2
+        }
+      }
+    },
+    {
+      "id": "trapdoor-down",
+      "text": "Climb down the trapdoor with Zanik following.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2270": 2
+        },
+        "not": {
+          "any": [
+            {
+              "near": {
+                "npc": "Guard",
+                "radius": 15
+              }
+            },
+            {
+              "area": [
+                2560,
+                5184,
+                2623,
+                5247,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 3166,
+        "y": 9622,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "near": {
+          "npc": "Guard",
+          "radius": 15
+        }
+      },
+      "route": [
+        {
+          "text": "From the field east of Lumbridge, Pick-lock the H.A.M. trapdoor.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3165,
+            "y": 3252,
+            "z": 0
+          },
+          "action": {
+            "option": "Pick-lock"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3140,
+                  9600,
+                  3190,
+                  9680,
+                  0
+                ]
+              },
+              {
+                "not": {
+                  "varp": {
+                    "174": 0
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open it to climb down into the hideout.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 3165,
+            "y": 3252,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              3140,
+              9600,
+              3190,
+              9680,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard1",
+      "text": "Walk round to the tile behind the first guard (the store room's 2569,5189) and talk to him; Zanik shoots him.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2275": 0
+        }
+      },
+      "target": {
+        "npc": "npc/guard",
+        "name": "Guard",
+        "x": 2570,
+        "y": 5189,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2275": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Walk round to the tile behind the first guard.",
+          "target": {
+            "name": "Store room",
+            "x": 2569,
+            "y": 5189,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2569,
+              5189,
+              2569,
+              5189,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard2",
+      "text": "Squeeze through the crack beside you (23 Agility), wait for the guard in the corridor to walk away, go round to the tile north of the second guard (2566,5193) and talk to him.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2277": 0
+        }
+      },
+      "target": {
+        "npc": "npc/guard",
+        "name": "Guard",
+        "x": 2566,
+        "y": 5192,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "varbit": {
+          "2277": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Go round to the tile north of the second guard.",
+          "target": {
+            "name": "Store room",
+            "x": 2566,
+            "y": 5193,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2566,
+              5193,
+              2566,
+              5193,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard3",
+      "text": "Talk to Zanik and say Now! while the patrolling guard is walking away from her (his back to you).",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2278": 0
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2566,
+        "y": 5193,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Now!"
+      ],
+      "expect": {
+        "varbit": {
+          "2278": 1
+        }
+      }
+    },
+    {
+      "id": "guard4",
+      "text": "Stand at the east end of the central corridor (2576,5195), tell Zanik to wait there, then go round west, south and east to the bottom of the east corridor (2577,5191): the fourth guard walks south past Zanik.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2280": 0
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2576,
+        "y": 5195,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Wait here."
+      ],
+      "expect": {
+        "varbit": {
+          "2280": 1
+        }
+      },
+      "puzzle": "dttd-lure",
+      "repeat": 30
+    },
+    {
+      "id": "guard5",
+      "text": "Tell Zanik to follow, stand at 2577,5200 and tell her to wait there, then go round to the west end of the north corridor (2566,5201): the last guard comes at you and Zanik shoots him.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "2282": 0
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 2577,
+        "y": 5200,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Follow me!",
+        "Wait here."
+      ],
+      "expect": {
+        "varbit": {
+          "2282": 1
+        }
+      },
+      "puzzle": "dttd-lure",
+      "repeat": 30
+    },
+    {
+      "id": "listen",
+      "text": "Listen at the large double doors north of the rooms.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "loc": "loc/large-door",
+        "name": "Large door",
+        "x": 2571,
+        "y": 5204,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Listen-at"
+      },
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "cell",
+      "text": "Pick the lock of your cell door, climb out of the hideout and inspect Zanik's body just outside.",
+      "when": {
+        "stage": 6,
+        "varbit": {
+          "2271": 1
+        }
+      },
+      "target": {
+        "loc": "loc/zanik",
+        "name": "Zanik",
+        "x": 3161,
+        "y": 3245,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Inspect"
+      },
+      "route": [
+        {
+          "text": "Pick the lock of the cell door (3183,9611) to get out.",
+          "target": {
+            "name": "Door",
+            "x": 3183,
+            "y": 9611,
+            "z": 0
+          },
+          "action": {
+            "option": "Pick-lock"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3183,
+                9609,
+                3186,
+                9612,
+                0
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "swamp-rope",
+      "text": "Tie a rope in Lumbridge Swamp's dark hole (use the rope on it): the caves below are climbed into on it, and it stays tied.",
+      "when": {
+        "stage": [
+          6,
+          7
+        ],
+        "swamp_rope": false
+      },
+      "target": {
+        "loc": "loc/dark-hole-lumbridge-swamp",
+        "name": "Dark hole",
+        "x": 3169,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "swamp_rope": true
+      }
+    },
+    {
+      "id": "juna",
+      "text": "Take Zanik's body to Juna in the Tears of Guthix cave (Lumbridge Swamp caves, or a games necklace): talk to her with both hands free and say Yes.",
+      "when": {
+        "stage": [
+          6,
+          7
+        ]
+      },
+      "target": {
+        "loc": "loc/juna",
+        "name": "Juna",
+        "x": 3252,
+        "y": 9516,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "note": "In the cave, collect twenty blue tears from the weeping walls; green tears take one away.",
+      "expect": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "If no rope hangs in the dark hole east of Lumbridge yet, use a rope on it (once: it stays tied).",
+          "target": {
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "done": {
+            "swamp_rope": true
+          }
+        },
+        {
+          "text": "Climb down the dark hole into the Lumbridge Swamp caves.",
+          "target": {
+            "name": "Dark hole",
+            "x": 3169,
+            "y": 3172,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3140,
+                  9490,
+                  3270,
+                  9600,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3140,
+                  9490,
+                  3270,
+                  9600,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cellar_mill",
+      "text": "Wear your H.A.M. robes, bring combat gear, and talk to Zanik in the castle cellar.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Let's go!"
+      ],
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "fetch_mill",
+      "text": "Zanik is waiting in the castle cellar: talk to her and say Let's go!",
+      "when": {
+        "stage": 9,
+        "varbit": {
+          "2264": 1
+        }
+      },
+      "target": {
+        "npc": "npc/zanik",
+        "name": "Zanik",
+        "x": 3212,
+        "y": 9620,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Let's go!"
+      ]
+    },
+    {
+      "id": "crate",
+      "text": "With both hands free and Zanik following, search one of the empty crates south of the water mill, east of the river; Zanik hides in it and you carry her.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Crate with zanik",
+            "id": 8871
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 3228,
+        "y": 3280,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "I don't know, what are you thinking?",
+        "Good idea."
+      ]
+    },
+    {
+      "id": "mill_down",
+      "text": "Wearing your full H.A.M. robes, go down the trapdoor beside the mill carrying the crate.",
+      "when": {
+        "stage": 9
+      },
+      "target": {
+        "loc": "loc/trapdoor",
+        "name": "Trapdoor",
+        "x": 3230,
+        "y": 3286,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-down"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "sigmund",
+      "text": "Kill the three guards (Zanik helps), then Sigmund. He prays against whatever hit him last and against missiles once Zanik shoots him: switch between melee and magic.",
+      "when": {
+        "stage": 10
+      },
+      "target": {
+        "npc": "npc/sigmund",
+        "name": "Sigmund",
+        "x": 2000,
+        "y": 5087,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "smash",
+      "text": "Smash the drilling machine.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "loc": "loc/drilling-machine",
+        "name": "Drilling machine",
+        "x": 1997,
+        "y": 5087,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Smash"
+      },
+      "expect": {
+        "stage": 12
+      }
+    },
+    {
+      "id": "tunnel",
+      "text": "Walk south out of the cellar along Sigmund's tunnel and unblock the tunnel to the mines.",
+      "when": {
+        "stage": 12
+      },
+      "target": {
+        "loc": "loc/tunnel",
+        "name": "Tunnel",
+        "x": 3245,
+        "y": 9661,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Unblock"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>

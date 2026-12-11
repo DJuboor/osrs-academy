@@ -1,0 +1,41 @@
+{{Academy note|World-gorger Shukarhazh is a boss of Dungeoneering, later content brought into this world: it reached RuneScape in 2010, after this world's 2009 snapshot. Its fight is the 2010-11 one; the numbers are this world's.}}
+'''World-gorger Shukarhazh''' is one of the six bosses of [[Daemonheim]]'s Warped floors. It can guard any floor from 54 to 60 of [[Dungeoneering]]; floor 54 asks Dungeoneering level 107, and the Warped floors are for members. Three '''famished eyes''' in its room's walls limit how hard it can be hit until they are closed.
+
+== Getting there ==
+* It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
+* Its combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows. The eyes' levels are set the same way.
+
+== The fight ==
+'''The World-gorger'''
+* '''Its swings''': its tail (melee) or a spell (magic), one at random each swing. Protect from Melee stops the tail whole. Protect from Magic cuts the spell to 60% of itself, not to nothing.
+* '''The stomp''': while anyone stands under it, every fourth tick they take anything up to the most its melee can hit, through prayer ("The creature crushes you as you move underneath it.").
+* '''The cap on your hits''': with all three eyes open, no hit on it does more than 50. With one eye closed, no hit does more than 150. With two or three closed there is no limit.
+* While an eye is closed, hits of that eye's style do a tenth of their damage to the World-gorger.
+
+'''The famished eyes'''
+* There are three, each in a wall: a warrior's (melee), a ranger's (ranged) and a mage's (magic). They don't move.
+* Each eye fires its first ball 5 to 15 ticks into the fight and another every 5 to 35 ticks after, at a player picked at random. The ball lands 2 ticks later on the tile that player stood on and bursts over the 3 by 3 tiles round it. Everyone there takes 25% to 100% of the most the eye's magic can hit. Protect from Missiles stops it whole.
+* A hit on an eye in its own style does full damage. A hit in either other style does a fifth.
+* An eye never dies. The hit that would finish it closes it instead ("The creature shifts, and one of its many eyes closes.").
+* A closed eye can't be hurt and doesn't fire. After 45 ticks it opens again at full life points ("The creature shifts, and one of its many eyes opens.").
+* The eyes go when the World-gorger dies.
+
+== Killing it ==
+* With all three eyes open no hit does more than 50, so close eyes first. Two closed lifts the limit.
+* Hit each eye in its own style: melee on the warrior's, ranged on the ranger's, magic on the mage's. Any other style does a fifth.
+* Close the eyes of the styles you won't use on the World-gorger. A closed eye's style does only a tenth to it.
+* The eyes open again 45 ticks after they close: close the second soon after the first, then put everything into the World-gorger.
+* Step off your tile when an eye fires, by 2 tiles or more, or pray Protect from Missiles. Spread out so one ball doesn't catch several of you.
+* Don't stand under it.
+
+== Drops ==
+* A '''spear''', lying where it died for the party to take: usually of the tier of its combat level, one tier for every 13 levels (Novite below level 26, then Bathus, Marmaros, Kratonite, Fractite, Zephyrium, Argonite, Katagon, Gorgonite, Promethium, and Primal from level 143).
+* One kill in ten the spear is of any of the eleven tiers instead, the Primal one included.
+* The eyes drop nothing.
+* A ladder appears by the far wall ("The boss is dead: a ladder out of the dungeon has appeared."): climb it to end the floor.
+
+== See also ==
+* [[Blink]], [[Warped Gulega]], [[Dreadnaut]], [[Hope devourer]] and [[Kal'Ger the Warmonger]], Warped's other bosses
+* [[Dungeoneering]]
+
+[[Category:Academy pages]] [[Category:Bosses]] [[Category:Dungeoneering bosses]]

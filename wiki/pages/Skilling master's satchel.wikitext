@@ -1,0 +1,24 @@
+{{Academy note|The Skilling master's satchel sends your skilling task's ore, logs, fish or crops straight to your bank as you gather them, so a task needs no bank trips, and sometimes adds a bonus one. It costs 300 skilling points from the [[Skilling master]] and can be set into the [[Skilling master's cape]].}}
+The '''Skilling master's satchel''' is a moss-green satchel bought on the Buy tab of the [[Skilling master]]'s rewards window for 300 skilling points.
+
+'''How to get it''': buy it from the [[Skilling master]] for 300 skilling points.
+
+== What it does ==
+Carried in your backpack or worn (shield slot), it works on your current skilling task's resource only:
+* Each one you gather goes to your bank instead of your backpack. The first time on each task it says "Your satchel sends your ''task'' to the bank." If the bank is full, it goes to your backpack as normal.
+* Each one has a chance of a '''bonus haul''', one more of it, also banked: 1%, plus 0.5% for every task you have completed in a row, up to 15% (reached at 28 in a row). "Your satchel finds you a bonus haul."
+* It works for [[Mining]] (ore and pure essence), [[Woodcutting]] (logs), [[Fishing]] (fish) and [[Farming]] (the crops of a harvest). Hunter, Thieving and Runecrafting tasks are counted but their takings still go to your backpack.
+* Anything that isn't your task, and anything once your task is done, goes to your backpack as normal. With a [[mining bag]] carried as well, the satchel takes the task's ore first; coal or gems off task go into the bag.
+
+== Options ==
+* '''Check''': your task, what is left, and how many tasks you have done in a row.
+* '''Get new task''': a task from the Skilling master without walking to him. With a task still going, it offers to cancel it for {{World|point_price|30}} skilling points and give a new one at once, or to keep it.
+
+== In the cape ==
+Use the satchel on a [[Skilling master's cape]] to set it in. The cape, carried or worn, then does everything above and gets Check, Get new task and Remove satchel; Remove satchel gives the satchel back. See [[Skilling master's cape]].
+
+== Other facts ==
+* No requirements and no stats.
+* Can't be traded. Always kept on death [[Death#Items always kept|outside player-versus-player]].
+
+[[Category:Academy pages]]

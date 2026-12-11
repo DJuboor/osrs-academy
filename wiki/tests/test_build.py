@@ -1,0 +1,224 @@
+"""The site build's links: 2009 titles moved since, case, game things by name, category pages and what is left searching."""
+
+import gzip
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+import pytest
+
+
+import build  # noqa: E402
+import world  # noqa: E402
+
+ARTICLES = {
+    "Lumbridge": "[[Hitpoints]] [[Lumbridge Castle]] [[Cat]] [[Nowhere]] [[Category:Towns]]",
+    "Constitution": "The 2009 Hitpoints article, stored under its current title.",
+    "Lumbridge castle": "A castle.",
+}
+CAT = {"slug": "npc/cat", "kind": "npc", "title": "Cat (1234)", "name": "Cat", "ids": [], "facts": {},
+       "links": [{"rel": "drops", "to": "Robe top"}]}
+QUEST = {"slug": "quest/cooks-assistant", "kind": "quest", "title": "Cook's Assistant", "name": "Cook's Assistant", "ids": [],
+         "facts": {}, "links": []}
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory) -> sqlite3.Connection:
+    """Given a snapshot of three articles, the 2009 redirect Hitpoint -> Hitpoints, one game thing and the later move
+    Hitpoints -> Constitution, When the site is built"""
+    d = tmp_path_factory.mktemp("site")
+    with gzip.open(d / "snap.jsonl.gz", "wt") as f:
+        f.write(json.dumps({"meta": {"snapshot_date": "2009-02-01T00:00:00Z"}}) + "\n")
+        for t, w in ARTICLES.items():
+            f.write(json.dumps({"title": t, "revid": 1, "timestamp": "2009-01-01", "redirect_to_or_null": None, "text": w,
+                                "source_url": ""}) + "\n")
+        f.write(json.dumps({"title": "Hitpoint", "redirect_to_or_null": "Hitpoints", "text": "#REDIRECT [[Hitpoints]]"}) + "\n")
+    (d / "facts.json").write_text(json.dumps({"pages": [CAT, QUEST]}))
+    (d / "moves.json").write_text(json.dumps({"Hitpoints": "Constitution"}))
+    argv = sys.argv
+    sys.argv = ["build.py", "--snapshot", str(d / "snap.jsonl.gz"), "--pages", str(d / "none"), "--dokuwiki", str(d / "none.jsonl.gz"), "--facts", str(d / "facts.json"),
+                "--moves", str(d / "moves.json"), "--out", str(d / "wiki.db")]
+    try:
+        build.main()
+    finally:
+        sys.argv = argv
+    return sqlite3.connect(d / "wiki.db")
+
+
+def page(db: sqlite3.Connection, title: str) -> str:
+    return db.execute("select html from pages where title=?", (title,)).fetchone()[0]
+
+
+def redirect(db: sqlite3.Connection, title: str) -> str | None:
+    r = db.execute("select target from redirects where title=?", (title,)).fetchone()
+    return r and r[0]
+
+
+def test_a_title_moved_since_2009_redirects_to_its_page(site):
+    # Then the 2009 link to Hitpoints is a page link, and the page is the one stored under its current title
+    assert '<a href="/w/Hitpoints">' in page(site, "Lumbridge") and redirect(site, "Hitpoints") == "Constitution"
+
+
+def test_a_2009_redirect_to_a_moved_title_reaches_the_page(site):
+    assert redirect(site, "Hitpoint") == "Constitution"
+
+
+def test_a_title_differing_only_in_case_redirects_to_the_page(site):
+    assert '<a href="/w/Lumbridge_Castle">' in page(site, "Lumbridge") and redirect(site, "Lumbridge Castle") == "Lumbridge castle"
+
+
+def test_a_game_thing_by_its_exact_name_is_linked_to_its_page(site):
+    # Then [[Cat]], with no 2009 article, reaches the page of the NPC named Cat
+    assert '<a href="/w/Cat">' in page(site, "Lumbridge") and redirect(site, "Cat") == "Cat (1234)"
+
+
+def test_a_quest_is_found_by_the_names_agents_ask_for_it(site):
+    # Then "<quest> quest" and "<quest> quest guide" reach the quest's page (it has no step guide here)
+    assert redirect(site, "Cook's Assistant quest") == "Cook's Assistant" and redirect(site, "Cook's Assistant quest guide") == "Cook's Assistant"
+
+
+def test_categories_get_a_page_listing_their_articles(site):
+    assert '<a href="/w/Lumbridge">Lumbridge</a>' in page(site, "Category:Towns")
+
+
+def test_links_to_no_page_are_plain_words_in_articles_and_boxes(site):
+    # Then neither the article's link nor the "In this world" box's link to a thing without a page leads anywhere dead
+    assert "Nowhere" in page(site, "Lumbridge") and "/w/Nowhere" not in page(site, "Lumbridge")
+    assert "Robe top" in page(site, "Cat (1234)") and "/w/Robe_top" not in page(site, "Cat (1234)")
+
+
+def test_a_made_item_shows_how_it_is_made_at_this_worlds_xp_and_what_it_makes():
+    # Given a steel bar smelted from an iron ore and two coal, and used to smith a platebody
+    pages = {s: {"slug": s, "kind": "item", "title": t, "facts": {}} for s, t in
+             (("item/iron-ore", "Iron ore"), ("item/coal", "Coal"), ("item/steel-platebody", "Steel platebody"))}
+    bar = {"slug": "item/steel-bar", "kind": "item", "title": "Steel bar", "links": [], "facts": {
+        "made": [{"skill": "Smithing", "level": 30, "xp": 17.5, "amount": 1, "station": "furnace",
+                  "inputs": [{"item": "item/iron-ore", "amount": 1}, {"item": "item/coal", "amount": 2}]}],
+        "usedToMake": [{"item": "item/steel-platebody", "skill": "Smithing", "level": 48}]}}
+    pages[bar["slug"]] = bar
+    # When its "In this world" section is drawn
+    html_ = build.world_sections(bar, {s: p["title"] for s, p in pages.items()}, pages)
+    # Then the table gives the level, 17.5 xp at Smithing's rate (x25, and Express's own x3), the materials with amounts and the station, and the product it makes
+    assert "How it's made" in html_ and "<td>30</td><td>1,312.5</td>" in world.fill(html_, world.DEFAULTS)
+    assert '<a href="/w/Iron_ore">Iron ore</a>, <a href="/w/Coal">Coal</a> ×2' in html_ and "furnace" in html_
+    assert "Used to make" in html_ and '<a href="/w/Steel_platebody">Steel platebody</a>' in html_
+
+
+def test_a_drop_rate_is_the_asking_worlds():
+    # Given a monster whose table of 128 holds a hammer (120) and eight rares (1 each)
+    roll = [[2347, 120.0, "item/hammer"]] + [[1000 + i, 1.0, f"item/rare-{i}"] for i in range(8)]
+    # When its rates are drawn, Then each gives the table's own rate at Authentic and the boosted one at Express
+    hammer, rare = build.rate_here("120/128", "item/hammer", [roll]), build.rate_here("1/128", "item/rare-0", [roll])
+    authentic = {**world.DEFAULTS, "drop_multiplier": 1.0, "clue_floor": 0.0}
+    assert (world.fill(hammer, authentic), world.fill(rare, authentic)) == ("120/128", "1/128")
+    assert (world.fill(hammer, world.DEFAULTS), world.fill(rare, world.DEFAULTS)) == ("48/128", "10/128")
+    # And a guaranteed drop stays "always"
+    assert build.rate_here("always", "item/bones", [roll]) == "always"
+
+
+def test_the_game_facts_lead_the_agents_text():
+    # Given a monster and a quest the game knows, Then the agents' lead starts with their facts in words
+    import build
+    npc = {"name": "Hill Giant", "kind": "npc", "facts": {"level": 28, "hitpoints": 35, "aggressive": True, "options": ["Attack"]}}
+    quest = {"name": "Dragon Slayer", "kind": "quest", "facts": {"points": 2, "requirements": {"questPoints": 32}}}
+    assert build.facts_line(npc) == "In this world (Hill Giant, npc): combat level 28; hitpoints 35; aggressive."
+    assert "32 quest points" in build.facts_line(quest)
+
+
+def test_a_batched_products_value_line_fills_per_world():
+    # Given a steel bar, priced per unit of a batch (Batching.priced), with its 629 value
+    bar = {"name": "Steel bar", "kind": "item", "facts": {"value": 629, "batchPriced": True, "batched": True}}
+    # When its facts line is served to a world at batch 5 and one at batch 1, Then each gets its own value
+    line = build.facts_line(bar)
+    assert world.fill(line, world.DEFAULTS) == "In this world (Steel bar, item): value 125."
+    assert world.fill(line, {**world.DEFAULTS, "batch": 1}) == "In this world (Steel bar, item): value 629."
+
+
+def test_a_tradeable_items_facts_line_carries_its_exchange_prices():
+    # Given yew logs, which no shop stocks and the Grand Exchange trades at a 465 guide
+    logs = {"slug": "item/yew-logs", "name": "Yew logs", "kind": "item", "ids": ["1515"], "facts": {"value": 465, "tradeable": True}}
+    price = build.money.prices([logs])["item/yew-logs"]
+    # When its facts line is served, Then it gives the guide, the bots' ask and their bid
+    assert world.fill(build.facts_line(logs, price), world.DEFAULTS) == (
+        "In this world (Yew logs, item): value 465; tradeable; Grand Exchange guide 465, bots sell at 581, bots pay 372.")
+
+
+def test_the_thing_named_as_the_page_speaks_for_it():
+    # Given the 2009 Lobster article, which the store joins to the burnt and raw lobster too (all unplaced)
+    burnt, raw, lobster = ({"slug": f"item/{s}", "name": n, "kind": "item"}
+                           for s, n in (("burnt-lobster", "Burnt lobster"), ("raw-lobster", "Raw lobster"), ("lobster", "Lobster")))
+    # When the page's things are ordered, Then Lobster leads, whatever the store's order
+    assert build.page_things("Lobster", [burnt, raw, lobster])[0] is lobster
+
+
+def test_a_quick_guide_the_harness_has_not_passed_is_marked_unverified(tmp_path):
+    # Given two quick guides, one listed as passing the harness, When the site is built
+    for q in ("Walked", "Unwalked"):
+        (tmp_path / "pages" / q).mkdir(parents=True)
+        (tmp_path / "pages" / q / "Quick guide.wikitext").write_text(
+            f'Steps.\n<questhelper>{{"quest": "quest/{q.lower()}", "steps": []}}</questhelper>\n')
+    (tmp_path / "verified.txt").write_text("# passing\nWalked\n")
+    (tmp_path / "facts.json").write_text(json.dumps({"pages": []}))
+    with gzip.open(tmp_path / "snap.jsonl.gz", "wt") as f:
+        f.write(json.dumps({"meta": {"snapshot_date": "2009-02-01T00:00:00Z"}}) + "\n")
+    argv = sys.argv
+    sys.argv = ["build.py", "--snapshot", str(tmp_path / "snap.jsonl.gz"), "--pages", str(tmp_path / "pages"),
+                "--dokuwiki", str(tmp_path / "none.jsonl.gz"), "--facts", str(tmp_path / "facts.json"),
+                "--moves", str(tmp_path / "none.json"), "--verified", str(tmp_path / "verified.txt"),
+                "--out", str(tmp_path / "wiki.db")]
+    try:
+        build.main()
+    finally:
+        sys.argv = argv
+    db = sqlite3.connect(tmp_path / "wiki.db")
+    # Then only the guide not listed carries the notice
+    assert "Unverified" in page(db, "Unwalked/Quick guide") and "Unverified" not in page(db, "Walked/Quick guide")
+
+
+def test_a_academy_page_naming_a_code_path_stops_the_build(tmp_path):
+    # Given an academy page whose text names a source file, When the site is built, Then the build stops on it
+    (tmp_path / "pages").mkdir()
+    (tmp_path / "pages" / "Mining notes.wikitext").write_text("Swings: see server/src/main/content/skill/mining/MiningListener.kt.\n")
+    (tmp_path / "facts.json").write_text(json.dumps({"pages": []}))
+    with gzip.open(tmp_path / "snap.jsonl.gz", "wt") as f:
+        f.write(json.dumps({"meta": {"snapshot_date": "2009-02-01T00:00:00Z"}}) + "\n")
+    argv = sys.argv
+    sys.argv = ["build.py", "--snapshot", str(tmp_path / "snap.jsonl.gz"), "--pages", str(tmp_path / "pages"),
+                "--dokuwiki", str(tmp_path / "none.jsonl.gz"), "--facts", str(tmp_path / "facts.json"),
+                "--moves", str(tmp_path / "none.json"), "--out", str(tmp_path / "wiki.db")]
+    try:
+        with pytest.raises(ValueError, match="code paths on a wiki page"):
+            build.main()
+    finally:
+        sys.argv = argv
+
+
+def test_no_page_in_the_repository_names_a_code_path():
+    # Given every page in wiki/pages, Then none names a repository path or source file where a reader sees it (a quick
+    # guide's questhelper block is the agents' data, never shown)
+    pages = Path(__file__).resolve().parents[1] / "pages"
+    found = {}
+    for p in pages.rglob("*.wikitext"):
+        shown = re.sub(r"<questhelper>.*?</questhelper>", "", p.read_text(), flags=re.S)
+        if paths := build.code_paths(shown):
+            found[str(p.relative_to(pages))] = paths[:3]
+    assert not found, found
+    # And the detector tells a path from a URL: a wiki link stays
+    assert build.code_paths("see https://oldschool.runescape.wiki/w/Halo and deploy/config.py") == ["deploy/config.py"]
+
+
+def test_every_page_of_an_added_thing_says_where_to_get_it():
+    # Given each academy page named for an item or NPC added past 530's own (the cache tool's first new obj, 14659, and npc,
+    # 8591), Then it has a line or section saying where to get or find it
+    root = Path(__file__).resolve().parents[2]
+    configs = root / "server/data/configs"
+    added = {build.name_key(x["name"]) for f, first in (("item_configs.json", 14659), ("npc_configs.json", 8591))
+             for x in json.loads((configs / f).read_text()) if x.get("name") and int(x["id"]) >= first}
+    # the wiki's own wordings: "== Getting one ==", "'''Making it'''", a monster's "== Getting there ==", ...
+    where = re.compile(r"('''|==\s*)(where to (find|get) (it|them)|how to get (it|one|them)|(getting|making) (it|one|them)"
+                       r"|getting (in|there)|finding (it|them))('''|\s*==)", re.I)
+    missing = sorted(t for t, text in build.load_academy_pages(root / "wiki/pages").items()
+                     if build.name_key(t) in added and not text.lstrip().upper().startswith("#REDIRECT") and not where.search(text))
+    assert not missing, ", ".join(missing)

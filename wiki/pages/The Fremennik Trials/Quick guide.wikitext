@@ -1,0 +1,3174 @@
+{{Academy note|A step guide for this world, written from its quest code (Brundt and the seven council members who vote: Manni's drinking contest, Olaf's concert, Sigmund's chain of trades, Sigli's Draugen, Swensen's maze, Peer's house and Thorvald's Koschei) and its map. Agents read the same steps through quest_helper, which follows the quest's saved attributes for each vote.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/the-fremennik-trials",
+  "name": "The Fremennik Trials",
+  "members": true,
+  "drafted": "2026-11-07, walked on dev from stage 0 to 100 with one account following quest_helper (and its saved-attribute conditions, which dev already reads); the dev fixture set Woodcutting 40, Crafting 40, Fletching 25, melee 70, Magic 40, the starting pack (6000 coins, raw shark, axe, knife, tinderbox), a rune scimitar for the Draugen and lobsters for Koschei. All seven trials were walked: Manni (salesman, workman, pipe, kegs), Olaf (swaying tree, Lalli, Askeladden, the stew, Seers' spinning wheel, the altar, the stage), Sigmund's 13 trades out and back, Sigli's Draugen, Swensen's maze, Peer's riddle (TIME) and house, Thorvald's Koschei, then Brundt. Exception: both visits to the sailor, who answers only on the Etceteria dock (fixture teleport there and back).",
+  "source": "2009scape's FremennikTrials, ChieftanBrundtDialogue, ManniDialogue, OlafTheBard, SigmundDialogue and the trade chain's dialogues (FremennikSailorDialogue, YrsaDialogue, SkulgrimenDialogue, FishermanDialogue, ThoraDialogue, AskeladdenDialogue), SigliTheHuntsman, HunterTalismanListener, Draugen, SwensenTheNavigator, PeerTheSeerDialogue, SeersHouseListeners, SeerLockInterfaceListener, ThorvaldDialogue, KoscheiNPC, TFTInteractionListeners, PoisonSalesman, LalliDialogue, CouncilWorkerFTDialogue; stage 0, 10, 100, with saved attributes for each vote",
+  "requirements": {
+    "items": [
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 5250
+      },
+      {
+        "item": "Raw shark",
+        "id": 383
+      },
+      {
+        "item": "Bronze axe",
+        "id": 1351,
+        "alt": [
+          "Iron axe",
+          "Steel axe",
+          "Mithril axe",
+          "Adamant axe",
+          "Rune axe"
+        ]
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      }
+    ],
+    "skills": {
+      "Woodcutting": 40,
+      "Crafting": 40,
+      "Fletching": 25
+    },
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 15,
+        "note": "food for the Draugen and Koschei",
+        "food": true
+      }
+    ],
+    "notes": "Members. Bring 5250 coins, a raw shark, an axe, a knife and a tinderbox. Seven votes needed: Manni, Olaf, Sigmund, Sigli, Swensen, Peer, Thorvald; any order works and they are kept across logouts. Peer's house and Koschei's fight take no gear, so leave those two with an empty pack. The steps read saved quest attributes."
+  },
+  "order": [
+    "start",
+    "finish",
+    "manni-accept",
+    "manni-drink",
+    "manni-mix",
+    "manni-keg",
+    "manni-lowalc",
+    "manni-pipe",
+    "manni-light",
+    "manni-worker",
+    "manni-beer",
+    "olaf-vote",
+    "olaf-accept",
+    "olaf-concert",
+    "olaf-altar",
+    "olaf-string",
+    "olaf-spin",
+    "olaf-carve",
+    "olaf-branch",
+    "olaf-fleece",
+    "olaf-pick-onion",
+    "olaf-pick-potato",
+    "olaf-pick-cabbage",
+    "olaf-stew-onion",
+    "olaf-stew-potato",
+    "olaf-stew-cabbage",
+    "olaf-stew-rock",
+    "olaf-rock",
+    "olaf-lalli",
+    "sigmund-start",
+    "sigmund-done",
+    "back-0",
+    "back-1",
+    "back-2",
+    "back-3",
+    "back-4",
+    "back-5",
+    "back-6",
+    "back-7",
+    "back-8",
+    "back-9",
+    "back-10",
+    "back-11",
+    "there-1",
+    "there-2",
+    "there-3",
+    "there-4",
+    "there-5",
+    "there-6",
+    "there-7",
+    "there-8",
+    "there-9",
+    "there-10",
+    "there-11",
+    "there-12",
+    "there-13",
+    "sigli-vote",
+    "sigli-draugen",
+    "sigli-hunt",
+    "sigli-accept",
+    "swensen-vote",
+    "swensen-maze",
+    "swensen-accept",
+    "peer-out",
+    "peer-key",
+    "peer-freeze",
+    "peer-seal",
+    "peer-fill",
+    "peer-disks",
+    "peer-vase",
+    "peer-accept",
+    "thorvald-fight",
+    "thorvald-accept"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to Brundt the Chieftain in the longhall in the middle of Rellekka and ask to become a Fremennik. Seven council members must vote for you, and seven trials win them: Manni, Olaf, Sigmund, Sigli, Swensen, Peer and Thorvald.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have any quests?",
+        "Yes, I am interested.",
+        "I want to become a Fremennik!"
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "thorvald-down",
+      "kind": "recovery",
+      "text": "After Koschei you wake on the upper floor of Thorvald's building: climb down the ladder.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "area": [
+          2660,
+          3688,
+          2672,
+          3698,
+          1
+        ]
+      },
+      "target": {
+        "loc": "loc/ladder-rellekka",
+        "name": "Ladder",
+        "x": 2667,
+        "y": 3694,
+        "z": 1
+      },
+      "action": {
+        "option": "Climb-down"
+      }
+    },
+    {
+      "id": "finish",
+      "text": "You have seven votes: talk to Brundt in the longhall and become a Fremennik.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:votes": [
+            7,
+            99
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:manni-accepted": false
+        }
+      }
+    },
+    {
+      "id": "manni-accept",
+      "text": "Talk to Manni the Reveller in the longhall and accept his drinking contest.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:manni-accepted": false
+        }
+      },
+      "target": {
+        "npc": "npc/manni-the-reveller",
+        "name": "Manni the Reveller",
+        "x": 2656,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Keg of beer",
+            "id": 3711
+          }
+        ],
+        "attribute": {
+          "fremtrials:keg-mixed": true
+        }
+      }
+    },
+    {
+      "id": "manni-drink",
+      "text": "Talk to Manni with your mixed keg of beer and start the contest: this time he falls over first.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:keg-mixed": true
+        },
+        "has": [
+          {
+            "item": "Keg of beer",
+            "id": 3711
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/manni-the-reveller",
+        "name": "Manni the Reveller",
+        "x": 2656,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "note": "Lost the keg? Take a new one from the table: the mix is remembered.",
+      "expect": {
+        "has": [
+          {
+            "item": "Low alcohol keg",
+            "id": 3712
+          }
+        ],
+        "attribute": {
+          "fremtrials:cherrybomb": true
+        }
+      }
+    },
+    {
+      "id": "manni-mix",
+      "text": "Inside the longhall, use the low alcohol keg on the keg of beer: the bomb in the pipe covers you.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": true
+        },
+        "has": [
+          {
+            "item": "Keg of beer",
+            "id": 3711
+          },
+          {
+            "item": "Low alcohol keg",
+            "id": 3712
+          }
+        ]
+      },
+      "action": {
+        "use": "Low alcohol keg",
+        "on": "Keg of beer"
+      }
+    },
+    {
+      "id": "manni-keg",
+      "text": "Take a keg of beer from the table in the longhall.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": true
+        },
+        "lacks": [
+          {
+            "item": "Keg of beer",
+            "id": 3711
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/keg-of-beer",
+        "name": "Keg of beer",
+        "x": 2660,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "note": "If the table is bare the keg respawns shortly.",
+      "expect": {
+        "attribute": {
+          "fremtrials:keg-mixed": false
+        }
+      }
+    },
+    {
+      "id": "manni-lowalc",
+      "text": "Buy a low alcohol keg (250 coins) from the poison salesman in the Seers' Village pub.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:keg-mixed": false
+        },
+        "lacks": [
+          {
+            "item": "Low alcohol keg",
+            "id": 3712
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/poison-salesman",
+        "name": "Poison salesman",
+        "x": 2697,
+        "y": 3496,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Talk about the The Fremennik Trials",
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 250
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Lit strange object",
+            "id": 3714
+          }
+        ],
+        "attribute": {
+          "fremtrials:cherrybomb": false
+        }
+      }
+    },
+    {
+      "id": "manni-pipe",
+      "text": "Put the lit object in the pipe on the longhall's east wall (Put-inside).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": false
+        },
+        "has": [
+          {
+            "item": "Lit strange object",
+            "id": 3714
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/pipe-rellekka",
+        "name": "Pipe",
+        "x": 2663,
+        "y": 3674,
+        "z": 0
+      },
+      "action": {
+        "option": "Put-inside"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Strange object",
+            "id": 3713
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      }
+    },
+    {
+      "id": "manni-light",
+      "text": "Go to the pipe on the longhall's east wall, and there use a tinderbox on the strange object.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": false
+        },
+        "has": [
+          {
+            "item": "Strange object",
+            "id": 3713
+          },
+          {
+            "item": "Tinderbox",
+            "id": 590
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Strange object"
+      },
+      "items": [
+        {
+          "item": "Strange object",
+          "id": 3713
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Beer",
+            "id": 3803,
+            "alt": [
+              {
+                "item": "Beer",
+                "id": 1917
+              }
+            ]
+          }
+        ],
+        "attribute": {
+          "fremtrials:keg-mixed": false
+        }
+      }
+    },
+    {
+      "id": "manni-worker",
+      "text": "Give a beer to the council workman at the bridge south of Rellekka (use the beer on him): he hands you a strange object.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": false,
+          "fremtrials:keg-mixed": false
+        },
+        "has": [
+          {
+            "item": "Beer",
+            "id": 3803,
+            "alt": [
+              {
+                "item": "Beer",
+                "id": 1917
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Strange object",
+            "id": 3713
+          },
+          {
+            "item": "Lit strange object",
+            "id": 3714
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/council-workman",
+        "name": "Council workman",
+        "x": 2652,
+        "y": 3588,
+        "z": 0
+      },
+      "action": {
+        "use": "Beer"
+      }
+    },
+    {
+      "id": "manni-beer",
+      "text": "Take a beer from the table in the longhall, for the council workman.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:manni-vote": false,
+          "fremtrials:cherrybomb": false,
+          "fremtrials:keg-mixed": false
+        },
+        "lacks": [
+          {
+            "item": "Beer",
+            "id": 3803,
+            "alt": [
+              {
+                "item": "Beer",
+                "id": 1917
+              }
+            ]
+          },
+          {
+            "item": "Strange object",
+            "id": 3713
+          },
+          {
+            "item": "Lit strange object",
+            "id": 3714
+          }
+        ]
+      },
+      "target": {
+        "obj": "item/beer-rellekka",
+        "name": "Beer",
+        "x": 2658,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "lyreConcertPlayed": true
+        }
+      }
+    },
+    {
+      "id": "olaf-vote",
+      "text": "You played the concert: talk to Olaf the Bard for his vote.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "lyreConcertPlayed": true
+        }
+      },
+      "target": {
+        "npc": "npc/olaf-the-bard",
+        "name": "Olaf the Bard",
+        "x": 2672,
+        "y": 3683,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:olaf-accepted": false
+        }
+      }
+    },
+    {
+      "id": "olaf-accept",
+      "text": "Talk to Olaf the Bard, east of the longhall, and agree to play a concert.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:olaf-accepted": false
+        }
+      },
+      "target": {
+        "npc": "npc/olaf-the-bard",
+        "name": "Olaf the Bard",
+        "x": 2672,
+        "y": 3683,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "LyreEnchanted": true,
+          "lyreConcertPlayed": false
+        }
+      }
+    },
+    {
+      "id": "olaf-concert",
+      "text": "Go round to the longhall's backstage door (2667,3683, east side, outside), Open it (the bouncer lets you in), step onto the stage at 2660,3683 and Play the enchanted lyre.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "LyreEnchanted": true,
+          "lyreConcertPlayed": false
+        }
+      },
+      "action": {
+        "option": "Play",
+        "item": "Enchanted lyre(2)"
+      },
+      "items": [
+        {
+          "item": "Enchanted lyre(2)",
+          "id": 6125,
+          "alt": [
+            {
+              "item": "Enchanted lyre",
+              "id": 3690
+            },
+            {
+              "item": "Enchanted lyre(3)",
+              "id": 6126
+            },
+            {
+              "item": "Enchanted lyre(4)",
+              "id": 6127
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "lyreConcertPlayed": true
+        }
+      },
+      "route": [
+        {
+          "text": "Open the longhall's backstage door (east side, outside): the bouncer lets you in.",
+          "target": {
+            "loc": "loc/door",
+            "name": "Door",
+            "x": 2667,
+            "y": 3683,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2655,
+              3680,
+              2666,
+              3686,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Step onto the stage.",
+          "target": {
+            "name": "Longhall stage",
+            "x": 2660,
+            "y": 3683,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              2655,
+              3682,
+              2662,
+              3685,
+              0
+            ]
+          }
+        }
+      ],
+      "note": "The lyre's Play option gives the concert only while you stand on the stage. Olaf's offering of a raw shark or bass leaves an Enchanted lyre(2); a manta ray (3) or sea turtle (4) works the same."
+    },
+    {
+      "id": "olaf-altar",
+      "text": "Use a raw shark on the strange altar on the point west of the bridge (Lyre in your pack): the fossegrimen enchants your lyre.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "LyreEnchanted": false
+        },
+        "has": [
+          {
+            "item": "Lyre",
+            "id": 3689
+          },
+          {
+            "item": "Raw shark",
+            "id": 383
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/strange-altar",
+        "name": "Strange altar",
+        "x": 2626,
+        "y": 3598,
+        "z": 0
+      },
+      "action": {
+        "use": "Raw shark"
+      },
+      "items": [
+        {
+          "item": "Lyre",
+          "id": 3689
+        },
+        {
+          "item": "Raw shark",
+          "id": 383
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb down the ladder from the spinning wheel's floor.",
+          "target": {
+            "name": "Ladder",
+            "x": 2715,
+            "y": 3470,
+            "z": 1,
+            "loc": "loc/ladder-climb-down"
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2705,
+                3462,
+                2722,
+                3478,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Unstrung lyre",
+            "id": 3688
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          }
+        ]
+      }
+    },
+    {
+      "id": "olaf-string",
+      "text": "Use the golden wool on the unstrung lyre (Fletching 25).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false
+        },
+        "has": [
+          {
+            "item": "Unstrung lyre",
+            "id": 3688
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          }
+        ]
+      },
+      "action": {
+        "use": "Golden wool",
+        "on": "Unstrung lyre"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          }
+        ]
+      }
+    },
+    {
+      "id": "olaf-spin",
+      "text": "Use the golden fleece on a spinning wheel: the nearest is in Seers' Village, upstairs.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false
+        },
+        "has": [
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/spinning-wheel",
+        "name": "Spinning wheel",
+        "x": 2710,
+        "y": 3471,
+        "z": 1
+      },
+      "action": {
+        "use": "Golden fleece"
+      },
+      "note": "Stand on its east side (2711,3471): from the west door you cannot reach it.",
+      "route": [
+        {
+          "text": "Climb the ladder in the Seers' Village house with the spinning wheel.",
+          "target": {
+            "name": "Ladder",
+            "x": 2715,
+            "y": 3470,
+            "z": 0,
+            "loc": "loc/ladder"
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2705,
+              3462,
+              2722,
+              3478,
+              1
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Branch",
+            "id": 3692
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ]
+      }
+    },
+    {
+      "id": "olaf-carve",
+      "text": "Use a knife on the branch to carve an unstrung lyre (Crafting 40).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false
+        },
+        "has": [
+          {
+            "item": "Branch",
+            "id": 3692
+          },
+          {
+            "item": "Knife",
+            "id": 946
+          }
+        ]
+      },
+      "action": {
+        "use": "Knife",
+        "on": "Branch"
+      },
+      "expect": {
+        "attribute": {
+          "LyreEnchanted": false
+        }
+      }
+    },
+    {
+      "id": "olaf-branch",
+      "text": "Cut a branch from the swaying tree east of Rellekka (Woodcutting 40; bring an axe and knife).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "LyreEnchanted": false
+        },
+        "lacks": [
+          {
+            "item": "Branch",
+            "id": 3692
+          },
+          {
+            "item": "Unstrung lyre",
+            "id": 3688
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/swaying-tree",
+        "name": "Swaying tree",
+        "x": 2738,
+        "y": 3638,
+        "z": 0
+      },
+      "action": {
+        "option": "Cut-branch"
+      },
+      "items": [
+        {
+          "item": "Bronze axe",
+          "id": 1351,
+          "alt": [
+            {
+              "item": "Iron axe",
+              "id": 1349
+            },
+            {
+              "item": "Steel axe",
+              "id": 1353
+            },
+            {
+              "item": "Black axe",
+              "id": 1361
+            },
+            {
+              "item": "Mithril axe",
+              "id": 1355
+            },
+            {
+              "item": "Adamant axe",
+              "id": 1357
+            },
+            {
+              "item": "Rune axe",
+              "id": 1359
+            },
+            {
+              "item": "Dragon axe",
+              "id": 6739
+            }
+          ]
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ]
+    },
+    {
+      "id": "olaf-fleece",
+      "text": "With all four things in the stew, talk to Lalli: he eats it. Talk to him again: he hands over the golden fleece.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "LyreEnchanted": false
+        },
+        "lacks": [
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ],
+        "any": [
+          {
+            "attribute": {
+              "lalliStewOnionAdded": true,
+              "lalliStewPotatoAdded": true,
+              "lalliStewCabbageAdded": true,
+              "lalliStewRockAdded": true
+            }
+          },
+          {
+            "attribute": {
+              "lalliEatStew": true
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lalli",
+        "name": "Lalli",
+        "x": 2770,
+        "y": 3624,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "hasWool": false,
+          "lalliStewOnionAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-pick-onion",
+      "text": "Pick a onion in the field in the south-east of Rellekka (its door is at 2671,3652).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "hasWool": false,
+          "lalliStewOnionAdded": false
+        },
+        "lacks": [
+          {
+            "item": "Onion",
+            "id": 1957
+          },
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/onion-pick",
+        "name": "Onion",
+        "x": 2677,
+        "y": 3655,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "attribute": {
+          "lalliStewPotatoAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-pick-potato",
+      "text": "Pick a potato in the field in the south-east of Rellekka (its door is at 2671,3652).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "hasWool": false,
+          "lalliStewPotatoAdded": false
+        },
+        "lacks": [
+          {
+            "item": "Potato",
+            "id": 1942
+          },
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/potato",
+        "name": "Potato",
+        "x": 2677,
+        "y": 3653,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "attribute": {
+          "lalliStewCabbageAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-pick-cabbage",
+      "text": "Pick a cabbage in the field in the south-east of Rellekka (its door is at 2671,3652).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "hasWool": false,
+          "lalliStewCabbageAdded": false
+        },
+        "lacks": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          },
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/cabbage",
+        "name": "Cabbage",
+        "x": 2677,
+        "y": 3651,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Onion",
+            "id": 1957
+          }
+        ],
+        "attribute": {
+          "lalliStewOnionAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-stew-onion",
+      "text": "Put the onion in Lalli's stew (use it on the stew).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "lalliStewOnionAdded": false
+        },
+        "has": [
+          {
+            "item": "Onion",
+            "id": 1957
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/lallis-stew",
+        "name": "Lalli's stew",
+        "x": 2772,
+        "y": 3623,
+        "z": 0
+      },
+      "action": {
+        "use": "Onion"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Potato",
+            "id": 1942
+          }
+        ],
+        "attribute": {
+          "lalliStewPotatoAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-stew-potato",
+      "text": "Put the potato in Lalli's stew (use it on the stew).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "lalliStewPotatoAdded": false
+        },
+        "has": [
+          {
+            "item": "Potato",
+            "id": 1942
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/lallis-stew",
+        "name": "Lalli's stew",
+        "x": 2772,
+        "y": 3623,
+        "z": 0
+      },
+      "action": {
+        "use": "Potato"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          }
+        ],
+        "attribute": {
+          "lalliStewCabbageAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-stew-cabbage",
+      "text": "Put the cabbage in Lalli's stew (use it on the stew).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "lalliStewCabbageAdded": false
+        },
+        "has": [
+          {
+            "item": "Cabbage",
+            "id": 1965
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/lallis-stew",
+        "name": "Lalli's stew",
+        "x": 2772,
+        "y": 3623,
+        "z": 0
+      },
+      "action": {
+        "use": "Cabbage"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Pet rock",
+            "id": 3695
+          }
+        ],
+        "attribute": {
+          "lalliStewRockAdded": false
+        }
+      }
+    },
+    {
+      "id": "olaf-stew-rock",
+      "text": "Put the pet rock in Lalli's stew (use it on the stew).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:askeladden-talkedto": true,
+          "lalliEatStew": false,
+          "lalliStewRockAdded": false
+        },
+        "has": [
+          {
+            "item": "Pet rock",
+            "id": 3695
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/lallis-stew",
+        "name": "Lalli's stew",
+        "x": 2772,
+        "y": 3623,
+        "z": 0
+      },
+      "action": {
+        "use": "Pet rock"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:lalli-talkedto": true,
+          "fremtrials:askeladden-talkedto": false,
+          "LyreEnchanted": false
+        }
+      }
+    },
+    {
+      "id": "olaf-rock",
+      "text": "Ask Askeladden, outside the longhall, how he tricked Lalli: he gives you a pet rock.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:lalli-talkedto": true,
+          "fremtrials:askeladden-talkedto": false,
+          "LyreEnchanted": false
+        }
+      },
+      "target": {
+        "npc": "npc/askeladden",
+        "name": "Askeladden",
+        "x": 2659,
+        "y": 3657,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:olaf-accepted": true,
+          "fremtrials:lalli-talkedto": false
+        }
+      }
+    },
+    {
+      "id": "olaf-lalli",
+      "text": "Talk to Lalli the troll by the golden apple tree, east of the swaying tree, about the golden fleece: he brags about a human who tricked him.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:olaf-vote": false,
+          "fremtrials:olaf-accepted": true,
+          "fremtrials:lalli-talkedto": false,
+          "LyreEnchanted": false
+        },
+        "lacks": [
+          {
+            "item": "Golden fleece",
+            "id": 3693
+          },
+          {
+            "item": "Golden wool",
+            "id": 3694
+          },
+          {
+            "item": "Lyre",
+            "id": 3689
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/lalli",
+        "name": "Lalli",
+        "x": 2770,
+        "y": 3624,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Other human?"
+      ],
+      "expect": {
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-started": false
+        }
+      }
+    },
+    {
+      "id": "sigmund-start",
+      "text": "Talk to Sigmund the Merchant in the market west of the longhall and accept his trade: he wants an exotic flower. It takes 13 people there and 13 back.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-started": false
+        }
+      },
+      "target": {
+        "npc": "npc/sigmund-the-merchant",
+        "name": "Sigmund the Merchant",
+        "x": 2640,
+        "y": 3681,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Exotic flower",
+            "id": 3698
+          }
+        ]
+      }
+    },
+    {
+      "id": "sigmund-done",
+      "text": "Give Sigmund the exotic flower.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Exotic flower",
+            "id": 3698
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sigmund-the-merchant",
+        "name": "Sigmund the Merchant",
+        "x": 2640,
+        "y": 3681,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ballad",
+            "id": 3699
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-0",
+      "text": "Take the Ballad to Sailor: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Ballad",
+            "id": 3699
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sailor",
+        "name": "Sailor",
+        "x": 2629,
+        "y": 3693,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sturdy boots",
+            "id": 3700
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-1",
+      "text": "Take the Sturdy boots to Olaf the Bard: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Sturdy boots",
+            "id": 3700
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/olaf-the-bard",
+        "name": "Olaf the Bard",
+        "x": 2672,
+        "y": 3683,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Fiscal statement",
+            "id": 3708
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-2",
+      "text": "Take the Fiscal statement to Yrsa: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Fiscal statement",
+            "id": 3708
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/yrsa",
+        "name": "Yrsa",
+        "x": 2623,
+        "y": 3675,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Tracking map",
+            "id": 3701
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-3",
+      "text": "Take the Tracking map to Brundt the Chieftain: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Tracking map",
+            "id": 3701
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Custom bow string",
+            "id": 3702
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-4",
+      "text": "Take the Custom bow string to Sigli the Huntsman: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Custom bow string",
+            "id": 3702
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sigli-the-huntsman",
+        "name": "Sigli the Huntsman",
+        "x": 2661,
+        "y": 3651,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Unusual fish",
+            "id": 3703
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-5",
+      "text": "Take the Unusual fish to Skulgrimen: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Unusual fish",
+            "id": 3703
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/skulgrimen",
+        "name": "Skulgrimen",
+        "x": 2664,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sea fishing map",
+            "id": 3704
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-6",
+      "text": "Take the Sea fishing map to Fisherman: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Sea fishing map",
+            "id": 3704
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/fisherman",
+        "name": "Fisherman",
+        "x": 2641,
+        "y": 3699,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Weather forecast",
+            "id": 3705
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-7",
+      "text": "Take the Weather forecast to Swensen the Navigator: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Weather forecast",
+            "id": 3705
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/swensen-the-navigator",
+        "name": "Swensen the Navigator",
+        "x": 2647,
+        "y": 3660,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Warriors' contract",
+            "id": 3710
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-8",
+      "text": "Take the Warriors' contract to Peer the Seer: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Warriors' contract",
+            "id": 3710
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/peer-the-seer",
+        "name": "Peer the Seer",
+        "x": 2634,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Champions' token",
+            "id": 3706
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-9",
+      "text": "Take the Champions' token to Thorvald the Warrior: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Champions' token",
+            "id": 3706
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thorvald-the-warrior",
+        "name": "Thorvald the Warrior",
+        "x": 2667,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Legendary cocktail",
+            "id": 3707
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-10",
+      "text": "Take the Legendary cocktail to Manni the Reveller: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Legendary cocktail",
+            "id": 3707
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/manni-the-reveller",
+        "name": "Manni the Reveller",
+        "x": 2656,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Promissory note",
+            "id": 3709
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-11",
+      "text": "Take the Promissory note to Thora the Barkeep: it buys the next trade.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "has": [
+          {
+            "item": "Promissory note",
+            "id": 3709
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/thora-the-barkeep",
+        "name": "Thora the Barkeep",
+        "x": 2662,
+        "y": 3674,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk to"
+      },
+      "expect": {
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 1,
+          "sigmundreturning": false
+        }
+      }
+    },
+    {
+      "id": "there-1",
+      "text": "Ask the Sailor on Rellekka's pier (the flower is his, and he wants a ballad).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 1,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/sailor",
+        "name": "Sailor",
+        "x": 2629,
+        "y": 3693,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 2
+        }
+      }
+    },
+    {
+      "id": "there-2",
+      "text": "Ask Olaf the Bard (a ballad: he wants boots).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 2,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/olaf-the-bard",
+        "name": "Olaf the Bard",
+        "x": 2672,
+        "y": 3683,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 3
+        }
+      }
+    },
+    {
+      "id": "there-3",
+      "text": "Ask Yrsa (boots: she wants lower taxes).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 3,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/yrsa",
+        "name": "Yrsa",
+        "x": 2623,
+        "y": 3675,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 4
+        }
+      }
+    },
+    {
+      "id": "there-4",
+      "text": "Ask Brundt the Chieftain (lower taxes: he wants Sigli's hunting grounds).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 4,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/brundt-the-chieftain",
+        "name": "Brundt the Chieftain",
+        "x": 2658,
+        "y": 3673,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 5
+        }
+      }
+    },
+    {
+      "id": "there-5",
+      "text": "Ask Sigli the Huntsman (his hunting map: he wants a bow string).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 5,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/sigli-the-huntsman",
+        "name": "Sigli the Huntsman",
+        "x": 2661,
+        "y": 3651,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 6
+        }
+      }
+    },
+    {
+      "id": "there-6",
+      "text": "Ask Skulgrimen (a bow string: he wants a rare fish).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 6,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/skulgrimen",
+        "name": "Skulgrimen",
+        "x": 2664,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 7
+        }
+      }
+    },
+    {
+      "id": "there-7",
+      "text": "Ask Fisherman (the fish: he wants a fishing map).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 7,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/fisherman",
+        "name": "Fisherman",
+        "x": 2641,
+        "y": 3699,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 8
+        }
+      }
+    },
+    {
+      "id": "there-8",
+      "text": "Ask Swensen the Navigator (a fishing map: he wants a forecast).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 8,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/swensen-the-navigator",
+        "name": "Swensen the Navigator",
+        "x": 2647,
+        "y": 3660,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 9
+        }
+      }
+    },
+    {
+      "id": "there-9",
+      "text": "Ask Peer the Seer (a forecast: he wants a bodyguard).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 9,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/peer-the-seer",
+        "name": "Peer the Seer",
+        "x": 2634,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 10
+        }
+      }
+    },
+    {
+      "id": "there-10",
+      "text": "Ask Thorvald the Warrior (to be a bodyguard: he wants a seat at the Champions' table).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 10,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/thorvald-the-warrior",
+        "name": "Thorvald the Warrior",
+        "x": 2667,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 11
+        }
+      }
+    },
+    {
+      "id": "there-11",
+      "text": "Ask Manni the Reveller (for a seat: he wants Thora's cocktail).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 11,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/manni-the-reveller",
+        "name": "Manni the Reveller",
+        "x": 2656,
+        "y": 3676,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 12
+        }
+      }
+    },
+    {
+      "id": "there-12",
+      "text": "Ask Thora the Barkeep (for the cocktail: she wants Askeladden kept out).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 12,
+          "sigmundreturning": false
+        }
+      },
+      "target": {
+        "npc": "npc/thora-the-barkeep",
+        "name": "Thora the Barkeep",
+        "x": 2662,
+        "y": 3674,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk to"
+      },
+      "expect": {
+        "attribute": {
+          "sigmund-steps": 13
+        }
+      }
+    },
+    {
+      "id": "there-13",
+      "text": "Pay Askeladden 5000 coins to sign the promise to stay out of the longhall: the promissory note starts the trades back.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigmund-vote": false,
+          "sigmund-steps": 13
+        }
+      },
+      "target": {
+        "npc": "npc/askeladden",
+        "name": "Askeladden",
+        "x": 2659,
+        "y": 3657,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5000
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3697
+          }
+        ],
+        "attribute": {
+          "fremtrials:sigli-vote": false
+        }
+      }
+    },
+    {
+      "id": "sigli-vote",
+      "text": "Take the charged talisman to Sigli the Huntsman south of the longhall for his vote.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigli-vote": false
+        },
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3697
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/sigli-the-huntsman",
+        "name": "Sigli the Huntsman",
+        "x": 2661,
+        "y": 3651,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3696
+          }
+        ]
+      }
+    },
+    {
+      "id": "sigli-draugen",
+      "text": "The Draugen has appeared beside you: kill it with fire spells or melee. Its essence charges the talisman.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigli-vote": false
+        },
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3696
+          }
+        ],
+        "near": {
+          "npc": "The Draugen",
+          "radius": 10
+        }
+      },
+      "target": {
+        "npc": "npc/the-draugen",
+        "name": "The Draugen",
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "The Draugen",
+        "id": 1279,
+        "appears": "Locate on the hunters' talisman within 5 tiles of where it hides brings it out beside you about 3 ticks later",
+        "ends": {
+          "has": [
+            {
+              "item": "Hunters' talisman",
+              "id": 3697
+            }
+          ]
+        }
+      },
+      "combat": "The Draugen is level 69 and hits hard.",
+      "expect": {
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3697
+          }
+        ]
+      }
+    },
+    {
+      "id": "sigli-hunt",
+      "text": "Use the talisman's Locate option and walk the way it pulls you (the first Locate picks its hiding place; quest_helper then gives it as the target). Within 5 tiles the Draugen appears.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigli-vote": false
+        },
+        "has": [
+          {
+            "item": "Hunters' talisman",
+            "id": 3696
+          }
+        ]
+      },
+      "action": {
+        "option": "Locate",
+        "item": "Hunters' talisman"
+      },
+      "puzzle": "fremtrials-draugen",
+      "items": [
+        {
+          "item": "Hunters' talisman",
+          "id": 3696
+        }
+      ],
+      "expect": {
+        "near": {
+          "npc": "The Draugen",
+          "radius": 10
+        }
+      },
+      "note": "It hides at one of 2625,3608, 2602,3628, 2668,3714, 2711,3602 or 2664,3592; the talisman says which way.",
+      "fight": {
+        "npc": "The Draugen",
+        "id": 1279,
+        "appears": "the talisman's Locate within 5 tiles of its hiding place",
+        "ends": {
+          "has": [
+            {
+              "item": "Hunters' talisman",
+              "id": 3697
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sigli-accept",
+      "text": "Talk to Sigli the Huntsman south of the longhall and accept his hunt for the Draugen.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:sigli-vote": false
+        }
+      },
+      "target": {
+        "npc": "npc/sigli-the-huntsman",
+        "name": "Sigli the Huntsman",
+        "x": 2661,
+        "y": 3651,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's a Draugen?",
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "fremtrials:swensen-vote": false,
+          "fremtrials:maze-complete": true
+        }
+      }
+    },
+    {
+      "id": "swensen-vote",
+      "text": "You got through the maze: climb the ladder and talk to Swensen for his vote (he wanders out of his house).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:swensen-vote": false,
+          "fremtrials:maze-complete": true
+        }
+      },
+      "target": {
+        "npc": "npc/swensen-the-navigator",
+        "name": "Swensen the Navigator",
+        "x": 2647,
+        "y": 3660,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the maze's last room up to Rellekka.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 2665,
+            "y": 10037,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2620,
+                10000,
+                2675,
+                10045,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "fremtrials:swensen-accepted": true
+        }
+      }
+    },
+    {
+      "id": "swensen-maze",
+      "text": "Climb down the ladder in Swensen's house and use the portals in the order of his name: South, West, East, North, South, East, North. Then come up and talk to him.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:swensen-vote": false,
+          "fremtrials:swensen-accepted": true
+        }
+      },
+      "target": {
+        "name": "Swensen's ladder",
+        "x": 2644,
+        "y": 3657,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "note": "In each room Use the portal on the side the name says."
+    },
+    {
+      "id": "swensen-accept",
+      "text": "Talk to Swensen the Navigator south-west of the market and take his maze challenge.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:swensen-vote": false
+        }
+      },
+      "target": {
+        "npc": "npc/swensen-the-navigator",
+        "name": "Swensen the Navigator",
+        "x": 2647,
+        "y": 3660,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Seer's key",
+            "id": 3745
+          }
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        }
+      }
+    },
+    {
+      "id": "peer-out",
+      "text": "Open the door on the north wall of the house's east room with the Seer's key: Peer votes for you. Everything you picked up inside stays behind.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Seer's key",
+            "id": 3745
+          }
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 2636,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "route": [
+        {
+          "text": "Open the trapdoor in the upstairs east room and climb down it into the east room.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2630,
+                3660,
+                2640,
+                3666,
+                2
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Frozen key",
+            "id": 3741
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-key",
+      "text": "Use the frozen key on the range upstairs to thaw it into the Seer's key.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Frozen key",
+            "id": 3741
+          }
+        ]
+      },
+      "target": {
+        "name": "Range",
+        "x": 2629,
+        "y": 3663,
+        "z": 2
+      },
+      "action": {
+        "use": "Frozen key"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sealed vase",
+            "id": 3739
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-freeze",
+      "text": "Use the sealed vase of water on the frozen table upstairs: inside the frozen vase is a frozen key. Shake or open what the game offers until you hold the key.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Sealed vase",
+            "id": 3739
+          }
+        ]
+      },
+      "target": {
+        "name": "Frozen table",
+        "x": 2638,
+        "y": 3665,
+        "z": 2
+      },
+      "action": {
+        "use": "Sealed vase"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vase of water",
+            "id": 3735
+          },
+          {
+            "item": "Vase lid",
+            "id": 3737
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-seal",
+      "text": "Put the vase lid on the vase of water.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Vase of water",
+            "id": 3735
+          },
+          {
+            "item": "Vase lid",
+            "id": 3737
+          }
+        ]
+      },
+      "action": {
+        "use": "Vase of water",
+        "on": "Vase lid"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-fill",
+      "text": "Fill the vase at the tap upstairs.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Vase lid",
+            "id": 3737
+          }
+        ]
+      },
+      "target": {
+        "name": "Tap",
+        "x": 2629,
+        "y": 3661,
+        "z": 2
+      },
+      "action": {
+        "use": "Vase"
+      },
+      "route": [
+        {
+          "text": "Climb the ladder in the west room upstairs.",
+          "target": {
+            "name": "Ladder",
+            "x": 2631,
+            "y": 3663,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              3660,
+              2640,
+              3666,
+              2
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "PeerStarted": true
+        }
+      }
+    },
+    {
+      "id": "peer-disks",
+      "text": "Get the vase lid. Upstairs study the Unicorn's head (2632,3660) for a red disk and the Bull's head (2634,3660) for a wooden disk; search the bookcase (2634,3665) for a red herring, cook it on the range for sticky red goop, and use the goop on the wooden disk. Then go down the east ladder and use both red disks on the abstract mural (2634,3663): the lid is behind it.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "PeerStarted": true,
+          "fremtrials:peer-vote": false
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Vase lid",
+            "id": 3737
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/abstract-mural",
+        "name": "Abstract mural",
+        "x": 2634,
+        "y": 3663,
+        "z": 0
+      },
+      "action": {
+        "use": "Red disk"
+      }
+    },
+    {
+      "id": "peer-vase",
+      "text": "Upstairs in the house, get the vase by weighing the balance chest: search the cupboard for the 5 bucket and the chest for the 3 jug, then: fill the bucket at the tap, pour bucket into jug, empty the jug down the drain, pour the bucket (2/5) into the jug, fill the bucket, pour bucket into jug. The bucket is now 4/5 full: use it on the balance chest for a vase.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "PeerStarted": true,
+          "fremtrials:peer-vote": false
+        },
+        "lacks": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Vase lid",
+            "id": 3737
+          },
+          {
+            "item": "Vase of water",
+            "id": 3735
+          },
+          {
+            "item": "Sealed vase",
+            "id": 3739
+          },
+          {
+            "item": "Frozen key",
+            "id": 3741
+          },
+          {
+            "item": "Seer's key",
+            "id": 3745
+          }
+        ]
+      },
+      "target": {
+        "name": "Balance chest",
+        "x": 2638,
+        "y": 3662,
+        "z": 2
+      },
+      "action": {
+        "use": "4/5ths full bucket"
+      },
+      "route": [
+        {
+          "text": "From outside: Open the west door of the house, choose Solve the riddle and set the lock to the word in the riddle (Read the riddle first). The word is LIFE, MIND, TIME or WIND (saved attribute PeerRiddle 0, 1, 2 or 3). Click each letter forward with press_button interface 298: components 40, 36, 32, 28 (first to fourth letter), then 1 to enter. Then climb the ladder.",
+          "target": {
+            "name": "West door",
+            "x": 2631,
+            "y": 3667,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2630,
+                  3662,
+                  2633,
+                  3666,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2630,
+                  3660,
+                  2640,
+                  3666,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the west room upstairs.",
+          "target": {
+            "name": "Ladder",
+            "x": 2631,
+            "y": 3663,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2630,
+              3660,
+              2640,
+              3666,
+              2
+            ]
+          }
+        }
+      ],
+      "note": "Upstairs: cupboard 2629,3660 (Open, then Search), chest 2635,3660 (Open, then Search), tap 2629,3661, drain 2629,3662, balance chest 2632,3665. You may carry nothing into the house."
+    },
+    {
+      "id": "peer-accept",
+      "text": "Talk to Peer the Seer at his house south-west of the longhall: accept the test, and let him send your things to your bank (you may carry nothing in; you fetch them from the Seers' Village bank afterwards).",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false
+        }
+      },
+      "target": {
+        "npc": "npc/peer-the-seer",
+        "name": "Peer the Seer",
+        "x": 2634,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "attribute": {
+          "fremtrials:thorvald-vote": false,
+          "fremtrials:warrior-accepted": true
+        }
+      }
+    },
+    {
+      "id": "thorvald-fight",
+      "text": "With no weapon, armour, runes or anything else wearable on you, climb down the ladder by Thorvald and fight Koschei the Deathless. Beat his forms until he finishes you: that wins the vote either way.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:thorvald-vote": false,
+          "fremtrials:warrior-accepted": true
+        }
+      },
+      "target": {
+        "loc": "loc/ladder-rellekka",
+        "name": "Ladder",
+        "x": 2667,
+        "y": 3694,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "combat": "Koschei appears about 20 ticks after you arrive and fights in four forms; bare hands with high melee stats beat all four. Food is allowed.",
+      "note": "Peer's bank spell empties your pack and worn gear too, which is a quick way to be allowed down.",
+      "fight": {
+        "npc": "Koschei the deathless",
+        "id": 1290,
+        "appears": "about 20 ticks after you climb down",
+        "ends": {
+          "attribute": {
+            "fremtrials:thorvald-vote": true
+          }
+        },
+        "requires": {
+          "phases": 4,
+          "note": "Nothing wearable or any rune may be carried down. The forms are NPCs 1290 to 1293; the vote is won whether the fourth form dies or defeats you."
+        }
+      }
+    },
+    {
+      "id": "thorvald-accept",
+      "text": "Talk to Thorvald the Warrior in the north of Rellekka and accept his battle challenge.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:thorvald-vote": false
+        }
+      },
+      "target": {
+        "npc": "npc/thorvald-the-warrior",
+        "name": "Thorvald the Warrior",
+        "x": 2667,
+        "y": 3692,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>
+
+[[Category:Quick guides]]

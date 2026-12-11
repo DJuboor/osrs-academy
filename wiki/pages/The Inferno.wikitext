@@ -1,0 +1,82 @@
+{{Academy note|The Inferno is later content brought into this world: it reached Old School RuneScape in 2017. Its waves, monsters and TzKal-Zuk fight as they do there, with each monster's defences set so that this world's best gear hits it as often as Old School's does. The prize is the [[Infernal cape]].}}
+'''The Inferno''' is a solo combat minigame beneath [[Mor Ul Rek]], the TzHaar's inner city: 69 waves of the Jal, alone, ending with '''TzKal-Zuk'''. It is the hardest fight in this world.
+
+== Why play ==
+* '''[[Infernal cape]].''' Killing TzKal-Zuk gives the cape: Strength +8, every attack bonus +4 (Magic and Ranged +1), every defence +12, Prayer +2. It cannot be traded.
+* '''Tokkul.''' Leaving or dying after N waves pays 3 × N × (N + 1) Tokkul (6 for the first wave, 14,076 after 68); killing TzKal-Zuk pays 16,440 in all, with the cape.
+* '''Jal-Nib-Rek.''' Every TzKal-Zuk kill has a 1 in 100 chance of the pet, and so does every infernal cape handed back to TzHaar-Ket-Keh.
+* '''Safe deaths.''' You keep everything you brought when you die or leave.
+
+== Getting in ==
+# Go to [[Mor Ul Rek]], through [[TzHaar City]] under the Karamja Volcano. Its hot vent doors need a [[Fire cape]] or an Infernal cape, worn or carried.
+# Talk to '''TzHaar-Ket-Keh''', beside the Inferno's mouth (about 2496, 5115), and give him a fire cape. He takes it once, for good: "The sacrifice is accepted." Without it: "TzHaar-Ket-Keh will not let you in until you have offered him a fire cape."
+# ''Jump-in'' the '''Inferno''' mouth. You fight in your own copy of the arena.
+# The arena's cave exit (''Exit'', or ''Quick-exit'' without the warning), a death or a win puts you back beside the mouth. Leaving ends the run: the next starts at wave 1.
+
+There is a bank chest, a deposit box and the banker TzHaar-Ket-Yil in Mor Ul Rek, a short walk from the mouth.
+
+== How it works ==
+* The first wave comes 12 ticks after you jump in; each later wave comes 9 ticks after the last monster of the one before dies.
+* The arena is multi-combat: every monster of a wave attacks you at once, and you can hit any of them.
+* Followers, cannons and random events are off inside.
+* '''Logging out''': the first logout request is held until the current wave ends, then the run pauses and you return to the next wave when you log in ("You return to the Inferno."). If you log out sooner, you repeat the wave.
+* '''The rocky supports.''' Three pillars stand in the arena to hide behind. Only Jal-Nibs damage them. A pillar that falls takes half the hitpoints of anyone beside it. All three come down, harmlessly, once wave 66 is cleared.
+
+=== The monsters ===
+{| class="wikitable"
+! Monster !! Hitpoints !! Max hit !! Style and behaviour
+|-
+| Jal-Nib || 10 || 4 || Melee. Goes for the rocky supports while any stand, then for you.
+|-
+| Jal-MejRah || 25 || 19 || Ranged, every 3 ticks. A hit you are not praying against drains 3 run energy and one level of Attack, Strength, Defence, Ranged or Magic.
+|-
+| Jal-Ak || 40 || 29 || Ranged or Magic (melee too from beside you), every 6 ticks. It reads the protection prayer you had on 3 ticks earlier and attacks with a style that prayer does not cover. When it dies it splits into a Jal-AkRek-Mej (Magic), a Jal-AkRek-Xil (Ranged) and a Jal-AkRek-Ket (melee): 15 hitpoints each, up to 18.
+|-
+| Jal-ImKot || 75 || 49 || Melee. If it has not fought you, it burrows 50 ticks into the wave, and every 40 to 60 ticks after, and comes up beside you.
+|-
+| Jal-Xil || 125 || 46 || Ranged; melee up to 19 from beside you.
+|-
+| Jal-Zek || 220 || 70 || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
+|-
+| JalTok-Jad || 350 || 113 || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
+|}
+
+=== The waves ===
+Every wave up to 66 comes with three Jal-Nibs, except the four waves of six Jal-Nibs alone (3, 8, 17 and 34). Each new monster then comes with every combination of the weaker ones before it.
+{| class="wikitable"
+! Waves !! What comes
+|-
+| 1–2 || One Jal-MejRah, then two
+|-
+| 4–7 || A Jal-Ak: alone, with one Jal-MejRah, with two, then two Jal-Aks
+|-
+| 9–16 || A Jal-ImKot with each combination below it; wave 16 is two Jal-ImKots
+|-
+| 18–33 || A Jal-Xil with each combination below it; wave 33 is two Jal-Xils
+|-
+| 35–66 || A Jal-Zek with each combination below it (wave 50 is a Jal-Zek and a Jal-Xil); wave 66 is two Jal-Zeks
+|-
+| 67 || JalTok-Jad
+|-
+| 68 || Three JalTok-Jads, each attacking every 9 ticks
+|-
+| 69 || TzKal-Zuk
+|}
+
+== TzKal-Zuk ==
+TzKal-Zuk has 1,200 hitpoints and stands behind the lava at the arena's north end. Only Ranged and Magic reach him.
+* '''His blast.''' Every 10 ticks he throws a blast of up to 148 that no prayer stops. The '''Ancestral Glyph''', a shield sliding east and west in front of him (a tile a tick, resting 5 ticks at each end), stops it for anyone standing behind it. Stay behind the glyph for every blast.
+* '''The sets.''' Every 350 ticks a Jal-Xil and a Jal-Zek come. They attack the glyph, which has 600 hitpoints against them, until you hit them; then they turn on you.
+* '''At 600 hitpoints''' the set timer stops and gains 175 ticks. It runs again once Jad comes.
+* '''At 480''' a JalTok-Jad comes; at half his hitpoints, three Yt-HurKot. He too goes for the glyph until you hit him.
+* '''At 240''' TzKal-Zuk enrages: his blasts come every 7 ticks, and four '''Jal-MejJak''' (75 hitpoints) rise beside him and heal him 15 to 24 every 3 ticks until you hit them. A Jal-MejJak you have hit rains lava in front of it instead: 5 to 10 to the 3×3 tiles where it lands.
+* When he dies, everything else in the arena dies with him.
+
+== Tips ==
+* Bring your best Ranged weapon. The zaryte crossbow reaches 8 tiles, 10 on Longrange, a tile further than other crossbows; ruby bolts (e) hit up to 100 on any target, 110 from the zaryte crossbow.
+* On the waves, stand where a rocky support hides you from all but one monster, and pray against that one.
+* Against a Jal-Ak, keep one protection prayer on: it then never uses that style.
+* At TzKal-Zuk, hit each monster of a set once as it comes, so it leaves the glyph, and step out from behind the glyph only between two blasts.
+* Hit each healer once to stop it healing.
+
+[[Category:Academy pages]] [[Category:Minigames]]

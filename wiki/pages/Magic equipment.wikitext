@@ -1,0 +1,43 @@
+{{Academy note|Staves and magic armour in this world, from the game's item data and its spell code. The best Magic attack per slot is on [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]].}}
+For a caster, gear does two jobs: '''Magic attack''' makes spells land, and an '''elemental staff''' pays for runes. It does not make spells hit harder: a player's combat spell hits up to the spell's own base damage, and players cast every 5 ticks whatever they hold. So the choices are accuracy, rune savings, and how much damage you take.
+
+== Staves ==
+A staff of an element counts as an unlimited supply of that element's runes for any spell (the game checks the wielded staff before taking runes from the pack):
+{| class="wikitable"
+! Staff !! Replaces
+|-
+| Staff of air, Air battlestaff, Mystic air staff || Air runes
+|-
+| Staff of water, Water battlestaff, Mystic water staff || Water runes
+|-
+| Staff of earth, Earth battlestaff, Mystic earth staff || Earth runes
+|-
+| Staff of fire, Fire battlestaff, Mystic fire staff || Fire runes
+|-
+| Lava battlestaff, mystic lava staff || Fire and Earth runes
+|-
+| Mud battlestaff, mystic mud staff || Water and Earth runes
+|-
+| Steam battlestaff, mystic steam staff || Fire and Water runes
+|}
+Pick the staff for the element your spell uses most: Fire Strike takes 3 fire and 2 air runes, Fire Bolt 4 fire and 3 air, so a staff of fire saves more on them than a staff of air (every fire spell still needs its air runes). The Saradomin, Guthix and Zamorak staves stand in for themselves as the rune of their god spell.
+
+{{Gear table|magic weapon|Staff|Magic staff|Staff of fire|Battlestaff|Fire battlestaff|Lava battlestaff|Mystic fire staff|Ancient staff|Slayer's staff|Ahrim's staff}}
+Battlestaves need 30 Attack and 30 Magic, mystic staves 40 of each. The [[Ancient staff]] needs [[Desert Treasure]]. Staves are also crush weapons, and battlestaves and better carry a large Strength bonus (+32 to +68), so a caster's staff is not useless in melee.
+
+== Robes ==
+Magic armour gives Magic attack and Magic defence and nothing against melee; the higher sets need Defence too.
+{{Gear table|magic armour|Wizard hat|Wizard robe|Blue skirt|Mystic hat|Mystic robe top|Mystic robe bottom|Infinity hat|Infinity top|Infinity bottoms}}
+{{Gear table|magic armour|Splitbark helm|Splitbark body|Splitbark legs|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Zamorak robe}}
+Splitbark and Ahrim's add real melee defence to the Magic bonuses (Ahrim's needs 70 Defence and 70 Magic and wears down like other Barrows armour); Mystic and Infinity are pure magic. Wizard robes are the free-to-play set.
+
+== Other slots ==
+{{Gear table|magic armour|Amulet of magic|Saradomin cape|Guthix cape|Zamorak cape|Mystic gloves|Infinity gloves|Mystic boots|Infinity boots|Wizard boots|Seers ring}}
+
+== Magic defence ==
+A player's defence against spells is 70% Magic level and 30% Defence level, times (Magic defence bonus + 64). Raising Magic protects you from spells far more than Defence does, and the Magic defence of robes adds to it, while metal armour's negative Magic defence takes a little away.
+
+== Not in reach ==
+The knowledge store finds no source in this world for Iban's staff, the Master wand or the Mage's book, so the Highest bonuses tables leave them out.
+
+[[Category:Academy pages]] [[Category:Equipment]]

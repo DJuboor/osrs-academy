@@ -1,0 +1,124 @@
+package platform.bots.minigames
+
+import core.game.bots.AIPlayer
+import core.game.node.entity.player.Player
+import core.game.world.GameWorld
+import core.game.world.map.Location
+import core.game.world.map.zone.ZoneBorders
+import core.game.world.repository.Repository
+import kotlin.random.Random
+
+/**
+ * Keeps one minigame populated, all the time (the bots are the world's regulars, there before a person arrives and
+ * after they go): it logs bots in at [spawnArea] up to the configured count; it runs each bot's [think] once a tick; it
+ * retires a bot that has played its games or is no longer wanted, once the bot is out of any game ([committed]).
+ * Subclasses say where people are, which side wants bots ([botsWanted] does the arithmetic), and how a role plays.
+ */
+abstract class PopulationController(val key: String) {
+    val bots = ArrayList<MinigameBot>()
+    private var nextSpawn = 0
+
+    /** Where a new bot logs in: around the lobby. */
+    abstract val spawnArea: ZoneBorders
+
+    /** A person (not a bot) is at the lobby, waiting, or in a game. */
+    abstract fun peopleAround(): Boolean
+
+    /** A fresh profile for a bot that is about to log in. */
+    abstract fun newProfile(): BotProfile
+
+    /** The brain: called once a tick for each bot. */
+    abstract fun think(bot: MinigameBot)
+
+    /** True while the bot is in a game (or queued for one) and must not log out yet. */
+    abstract fun committed(bot: MinigameBot): Boolean
+
+    /** How many bots to keep while a person is about: the configured count, unless a game keeps a crowd as well. */
+    open fun population() = MinigameBots.count(key)
+
+    /** False while a retiring bot still has somewhere to walk out of first (a pen); it logs out once this is true. */
+    open fun readyToLeave(bot: MinigameBot) = true
+
+    /** Gear and inventory a bot arrives with. */
+    open fun dress(bot: MinigameBot) {}
+
+    /** A bot is about to log out for good: what it holds can be accounted for. */
+    open fun leaving(bot: MinigameBot) {}
+
+    /** Once a tick before the bots think: hand out sides, count games played. */
+    open fun organise() {}
+
+    val now: Int get() = GameWorld.ticks
+
+    fun isPerson(p: Player?) = p != null && p.isActive && !p.isArtificial
+
+    fun people(): List<Player> = Repository.players.filter { isPerson(it) }
+
+    fun tick() {
+        // the bots live here whether or not a person is about: someone who walks up finds the place as busy as it will
+        // be, not a lobby that fills while they watch
+        // fewer as the world fills with people (MinigameBots.share): a bot never holds the slot a person logs into
+        val wanted = if (MinigameBots.enabled) (population() * MinigameBots.share).toInt() else 0
+        val active = bots.count { !it.retiring }
+        if (active < wanted && now >= nextSpawn) {
+            spawn()
+            // a world coming up fills quickly; after that a replacement logs in every few ticks, as people do
+            nextSpawn = now + if (active < wanted * 3 / 4) 1 else Random.nextInt(2, 7)
+        }
+        var surplus = active - wanted
+        for (b in bots) {
+            if (b.retiring || committed(b)) continue
+            if (surplus > 0 || b.gamesPlayed >= b.gamesToPlay) { b.retiring = true; surplus-- }
+        }
+        organise()
+        for (b in bots.toList()) {
+            if (!b.player.isActive) { bots.remove(b); BotNames.release(b.name); platform.bots.BotTalk.unregister(b); continue }
+            if (b.retiring && !committed(b) && readyToLeave(b)) { despawn(b); continue }
+            // one bot's exception is that bot's: the rest of the game's bots still think this tick
+            try { b.specials(); think(b) } catch (e: Exception) { MinigameBots.failed("$key ${b.name}", e) }
+        }
+    }
+
+    fun spawn(at: Location = spawnArea.randomWalkableLoc): MinigameBot {
+        val profile = newProfile()
+        val player = AIPlayer(at, BotNames.next())
+        // a uid of its own: the impact logs, and the games that score from them, tell players apart by it
+        player.details.accountInfo.uid = BOT_UID_BASE + nextUid++
+        val bot = MinigameBot(player, profile)
+        platform.bots.BotTalk.register(bot, key) // spoken to, it answers (platform.bots.BotTalk)
+        bot.applyLevels()
+        dress(bot)
+        bot.acted(Random.nextInt(0, 5))
+        bots.add(bot)
+        return bot
+    }
+
+    /** Logs the bot out as a disconnect would: the world's logout listeners first (an AIPlayer skips them), then gone. */
+    fun despawn(bot: MinigameBot) {
+        bots.remove(bot)
+        platform.bots.BotTalk.unregister(bot)
+        leaving(bot)
+        val p = bot.player
+        try { GameWorld.logoutListeners.forEach { it.logout(p) } } catch (e: Exception) { core.api.log(this::class.java, core.tools.Log.ERR, "bot logout ${bot.name}: $e") }
+        AIPlayer.deregister((p as AIPlayer).uid)
+        BotNames.release(bot.name)
+    }
+
+    /** Every bot out, now (tests, and the feature switched off with no game running). */
+    fun clear() { for (b in bots.toList()) despawn(b) }
+
+    companion object {
+        /** far above any account's uid (the database counts from 1) */
+        const val BOT_UID_BASE = 1_500_000_000
+        private var nextUid = 0
+
+        /**
+         * Bots wanted per side: each side is filled to [perSide] players, people first; if people on one side
+         * outnumber that, the other sides grow to match, up to [max].
+         */
+        fun <S> botsWanted(people: Map<S, Int>, perSide: Int, max: Int): Map<S, Int> {
+            val size = maxOf(perSide, people.values.maxOrNull() ?: 0).coerceAtMost(max)
+            return people.mapValues { (size - it.value).coerceAtLeast(0) }
+        }
+    }
+}

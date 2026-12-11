@@ -1,0 +1,31 @@
+{{Academy note|A bag for coal, and later uncut gems, in one inventory slot. Ore you mine goes into it first, and furnaces and Superheat Item use its coal directly, so you never have to take the coal out to smelt. You unlock it with Slayer or skilling points.}}
+The '''mining bag''' combines Old School's coal bag and gem bag in a single item.
+
+== Getting one ==
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the bag in your inventory. The bag is untradeable, and its tier belongs to your account.
+
+{| class="wikitable"
+! Tier !! Points !! What it adds
+|-
+| Coal bag || 600 || Holds 27 coal, or 36 while you wear a Smithing cape or a Max cape. Coal you mine goes into it.
+|-
+| Gem bag || 300 || Also holds 60 of each uncut gem: opal, jade, red topaz, sapphire, emerald, ruby, diamond, dragonstone and onyx. Gems you mine go into it.
+|-
+| Prospector's bag || 300 || Coal and uncut gems your kills drop go straight into it, without landing on the ground.
+|}
+
+== Options ==
+* '''Fill''' moves the coal (and, with the gem bag tier, the uncut gems) in your inventory into the bag, then shows what it holds.
+* '''Check''' shows how much coal it holds and, with the gem bag tier, how many of each gem.
+* '''Empty''' takes everything out into your inventory, as far as there is room. If a bank is open, everything goes into the bank instead.
+* '''Use''' coal or an uncut gem on the bag to put all of it in.
+* While the bag is in your inventory, coal and gems you mine go into it before your inventory. The [[Skilling master]]'s satchel takes your task's ore first.
+* Furnaces and Superheat Item take the coal a bar needs from your inventory first, then from a carried bag.
+
+== Losing it ==
+The mining bag is not one of the items always kept on death. When you die somewhere that costs you items, the coal and gems in a bag you are carrying drop where you died. The bag itself is kept or lost under the normal rules. If you lose it, choose '''Reclaim''' on its cell in either master's Rewards window to get it back empty, at the tier you had. You must reclaim a lost bag before you can buy its next tier.
+
+== Dropping it in PvP ==
+Dropped in a player-versus-player zone, what it holds falls out beside it (yours alone at first, then anyone's). Dropped elsewhere, a death within the next 60 seconds still drops what it held.
+
+[[Category:Academy pages]] [[Category:Containers]] [[Category:Mining]]

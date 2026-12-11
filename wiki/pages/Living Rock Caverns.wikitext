@@ -1,0 +1,53 @@
+{{Academy note|September 2009's Living Rock Caverns, as the wiki gave them in 2010: the cavern's four map squares, its creatures, deposits and shoals come from the game's December 2009 cache. Farli has nothing to say: no record of his talk survives. There is no Living Rock music track (it came after this world's music) and no Slayer task (Kuradal, who gave it, isn't in this world).}}
+The '''Living Rock Caverns''' lie under the [[Dwarven Mine]], for high-level [[Mining]], [[Fishing]] and [[Cooking]]. Aggressive Living Rock Creatures guard them, so come in armour.
+
+== Getting there ==
+Climb down the rope in the north of the Dwarven Mine, east of the [[Keldagrim]] mine cart and south of the ladder to [[Ice Mountain]]. You arrive at Farli's camp, beside the rope back up. No quest or skill is needed to enter.
+
+== Farli's camp ==
+* The '''pulley lift''' works as a [[deposit box]]: everything you deposit goes to your bank.
+* The creatures leave you alone inside the camp.
+
+== Mining ==
+{| class="wikitable"
+! Rock !! Level !! What it gives !! XP each here
+|-
+| Concentrated coal deposit (8) || 77 || [[Coal]], one at a time and sometimes two || {{XP here|50|Mining}}
+|-
+| Concentrated gold deposit (4) || 80 || [[Gold ore]], one at a time and sometimes two || {{XP here|65|Mining}}
+|-
+| [[#Creatures|Living rock remains]] || 73 || 5 to 24 [[living minerals]] || {{XP here|25|Mining}}
+|}
+* A deposit never runs out under your pickaxe. Each one collapses now and then, for half a minute to a minute and a half, then opens again; any number of people can mine one at once.
+* [[Varrock armour]] adds an ore now and then, as on other rocks (coal from the first armour, gold from the second).
+* Remains are left where a creature dies. Its killer can mine them at once; anyone else can after a minute. They crumble after two minutes, or when mined.
+
+== Fishing and cooking ==
+{| class="wikitable"
+! Fish !! Fishing !! Bait !! XP here !! Cooking !! XP here !! Heals
+|-
+| [[Cavefish]] || 85 || [[fishing bait]] || {{XP here|300}} || 88 || {{XP here|214|Cooking}} || 20, and 2 to one of Attack, Strength, Defence, Ranged or Magic
+|-
+| [[Rocktail]] || 90 || [[living minerals]] || {{XP here|380}} || 93 || {{XP here|225|Cooking}} || 23, up to 10 past your life points
+|}
+* Both are caught with a [[fishing rod]] at the shoals, which move around the cavern. There's no fire or range down here: bring logs and a tinderbox, or cook them above.
+* Neither stops burning without [[cooking gauntlets]]; in gauntlets cavefish stop at 94 and rocktail at 95.
+
+== Creatures ==
+{| class="wikitable"
+! Creature !! Level !! Life points !! Attacks !! Drops
+|-
+| Living rock protector || 120 || 200 || melee || runes, noted ores and gems, mithril and adamant pickaxes
+|-
+| Living rock striker || 140 || 275 || melee up close, a thrown rock from further off || as the protector, plus noted runite ore and a rune pickaxe now and then
+|-
+| Living rock patriarch || 200 || 400 || melee || always 3 runite ore, 8 uncut diamonds, 125 blood runes and 125 mud runes (all noted where they can be)
+|-
+| Rock critter || – || – || can't be attacked || –
+|}
+* Protectors and strikers attack you only when you're right next to them. The patriarch never starts a fight, and it comes back about an hour after it dies.
+* None of them can be poisoned. Crush attacks work best on them.
+* They don't drop the [[starved ancient effigy]].
+* A deposit stays open for 2 to 5 minutes before it collapses, and one swing in four that mines an ore mines a second.
+
+[[Category:Academy pages]] [[Category:Dungeons]]

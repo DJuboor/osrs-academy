@@ -1,0 +1,360 @@
+{{Academy note|A step guide for this world, written from its quest code (the catapult guard, General Hining, the engineer and his schematics, Rolad, Thaki and the drunken sailor, the catapult builder and the firing test).}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/catapult-construction",
+  "name": "Catapult Construction",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's CatapultConstruction, its dialogues, CatapultBuilder and CatapultTesting (stages are the cache's varbit 4396; dialogue the RuneScape wiki transcript; the builder's solution measured from the RuneScape wiki's two solution screenshots; the firing settings from its quick guide)",
+  "requirements": {
+    "notes": "Regicide completed, level 42 Fletching and 44 Construction. No fights. The forest around the camp has traps and poisonous creatures: antipoison and food help.",
+    "quests": [
+      "Regicide"
+    ],
+    "items": [
+      {
+        "item": "Mahogany plank",
+        "id": 8782,
+        "count": 10
+      },
+      {
+        "item": "Mithril nails",
+        "id": 4822,
+        "count": 90,
+        "note": "or adamantite or rune nails"
+      },
+      {
+        "item": "Hammer",
+        "id": 2347
+      },
+      {
+        "item": "Saw",
+        "id": 8794
+      },
+      {
+        "item": "Knife",
+        "id": 946
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Antipoison(4)",
+        "id": 2446
+      },
+      {
+        "item": "Amulet of glory(4)",
+        "id": 1712,
+        "note": "Draynor for Port Sarim, Edgeville for Ice Mountain"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Tyras guard beside the catapult north of the Tyras Camp. Choose \"What do you suggest?\", then \"Alright, I'll go and speak to General Hining.\"",
+      "when": {
+        "stage": [
+          0,
+          5
+        ]
+      },
+      "target": {
+        "npc": "npc/tyras-guard-talk-to",
+        "name": "Tyras guard",
+        "spawned": true,
+        "x": 2181,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you suggest?",
+        "Alright, I'll go and speak to General Hining."
+      ],
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "hining",
+      "text": "Talk to General Hining at the back of the Tyras Camp. Choose \"So, the Tyras Camp catapult is broken?\", \"Perhaps I can help to repair it?\", then \"General, I believe I can be of service to you.\" He gives you the engineer's letter (keep a free slot).",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/general-hining",
+        "name": "General Hining",
+        "x": 2189,
+        "y": 3148,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "So, the Tyras Camp catapult is broken?",
+        "Perhaps I can help to repair it?",
+        "General, I believe I can be of service to you."
+      ],
+      "expect": {
+        "stage": [
+          10,
+          100
+        ]
+      }
+    },
+    {
+      "id": "engineer",
+      "text": "Find the catapult engineer in the clearing north of the catapult (the path runs north-west from the camp past the rabbits, over the leaves and sticks traps). Give him the letter, choose \"General Hining asked me to find you.\", then \"I'm quite an experienced carpenter.\" He gives you the catapult schematics.",
+      "when": {
+        "stage": [
+          10,
+          16
+        ]
+      },
+      "target": {
+        "npc": "npc/catapult-engineer",
+        "name": "Catapult engineer",
+        "x": 2185,
+        "y": 3199,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "General Hining asked me to find you.",
+        "I'm quite an experienced carpenter."
+      ],
+      "expect": {
+        "stage": [
+          18,
+          100
+        ]
+      }
+    },
+    {
+      "id": "parts",
+      "text": "With a hammer, a saw, a knife, 10 mahogany planks and 90 mithril nails (or adamantite or rune) in your pack, Read the catapult schematics and choose \"Make the repair parts.\" Then talk to the engineer again and choose \"Can I read the letter?\"",
+      "when": {
+        "stage": [
+          18,
+          19
+        ]
+      },
+      "target": {
+        "npc": "npc/catapult-engineer",
+        "name": "Catapult engineer",
+        "x": 2185,
+        "y": 3199,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I read the letter?"
+      ],
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "rolad",
+      "text": "Talk to Rolad in the east building of the Dwarven Mine camp on the south side of Ice Mountain and choose \"Can I have the metal parts for the Tyras Camp catapult please?\"",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "npc": "npc/rolad",
+        "name": "Rolad",
+        "x": 3020,
+        "y": 3452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can I have the metal parts for the Tyras Camp catapult please?"
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "thaki",
+      "text": "Talk to Thaki the delivery dwarf in the Rusty Anchor in Port Sarim and choose \"You're right, I'm not a sailor.\"",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "npc": "npc/thaki-the-delivery-dwarf",
+        "name": "Thaki the delivery dwarf",
+        "x": 3050,
+        "y": 3259,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You're right, I'm not a sailor."
+      ],
+      "expect": {
+        "stage": 30
+      }
+    },
+    {
+      "id": "hat",
+      "text": "Search the drunken sailor outside the pub for a sailor's hat, wear it, and talk to Thaki again for the metal catapult parts.",
+      "when": {
+        "stage": 30,
+        "lacks": [
+          {
+            "item": "Sailor's hat",
+            "id": 12595
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/drunken-sailor",
+        "name": "Drunken sailor",
+        "x": 3055,
+        "y": 3254,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "thaki2",
+      "text": "Wearing the sailor's hat, talk to Thaki the delivery dwarf for the metal catapult parts.",
+      "when": {
+        "stage": 30
+      },
+      "target": {
+        "npc": "npc/thaki-the-delivery-dwarf",
+        "name": "Thaki the delivery dwarf",
+        "x": 3050,
+        "y": 3259,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
+      },
+      "items": [
+        {
+          "item": "Sailor's hat",
+          "id": 12595,
+          "worn": true
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "text": "With the metal catapult parts and all ten mahogany catapult parts, talk to the Tyras guard by the catapult; he opens the builder. Fit both sides: select a piece in the tray, turn it with the round arrows and move it with the four arrows on the side panel, and use the pictures at the left and right (or the yellow arrow) to change side. The purple side takes the short planks and both three-square L and T pieces, the four-square L and the four-square plank; the orange side takes the long plank, both four-square T pieces and the zig-zag. The helper names every click.",
+      "when": {
+        "stage": [
+          35,
+          40
+        ]
+      },
+      "target": {
+        "npc": "npc/tyras-guard-talk-to",
+        "name": "Tyras guard",
+        "spawned": true,
+        "x": 2181,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "puzzle": "catcon-repair",
+      "expect": {
+        "stage": [
+          45,
+          100
+        ]
+      }
+    },
+    {
+      "id": "test",
+      "text": "Talk to the Tyras guard and choose \"Yes, I'll have a go.\" Turn the catapult until the boulder sits above the arrow at the bottom of the screen, set the counterweight and Fire: the middle boulder with an empty counterweight, the left one with five bars, the right one with six.",
+      "when": {
+        "stage": [
+          45,
+          50
+        ]
+      },
+      "target": {
+        "npc": "npc/tyras-guard-talk-to",
+        "name": "Tyras guard",
+        "spawned": true,
+        "x": 2181,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, I'll have a go."
+      ],
+      "puzzle": "catcon-fire",
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "finish",
+      "text": "Talk to the Tyras guard with two free inventory slots to finish the quest.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "npc": "npc/tyras-guard-talk-to",
+        "name": "Tyras guard",
+        "spawned": true,
+        "x": 2181,
+        "y": 3184,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "hining",
+    "engineer",
+    "parts",
+    "rolad",
+    "thaki",
+    "hat",
+    "thaki2",
+    "build",
+    "test",
+    "finish"
+  ],
+  "differences": "The 2012 quest-accept screen the transcript shows is not part of 2009: the quest starts when the guard explains his trouble. The builder's frames are this world's reading of the solution screenshots on the interface's 18-pixel grid; any arrangement that fills both frames is accepted."
+}
+</questhelper>
+
+[[Category:Quick guides]]

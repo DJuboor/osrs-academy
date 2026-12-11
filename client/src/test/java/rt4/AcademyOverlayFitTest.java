@@ -1,0 +1,96 @@
+package rt4;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+public class AcademyOverlayFitTest {
+	// a 1000 x 700 canvas: 746's minimap layer (220 x 186) at x 780, the wiki banner at 177, 172 in it
+	private static final int[] WIKI = {957, 172, 40, 14};
+	private static final int[] RING = {836, 0, 164, 164};
+	private static final int[] HP_ORB = {791, 38, 57, 34};
+	private static final int[] SPEC_ORB = {855, 162, 57, 34}; // its place down the ring while the summoning orb shows
+
+	@Test
+	public void theMultiCombatSwordsStepLeftOfTheWikiBanner() {
+		// 746:17 at 880, 172; 745:1 at 57, 0 in it
+		int shift = AcademyOverlayFit.shiftLeft(new int[] {937, 172, 25, 25}, new int[][] {WIKI, RING, HP_ORB, SPEC_ORB});
+		assertEquals(9, shift); // 928..953: the banner's 4 px to its right, the spec orb's 16 to its left
+	}
+
+	@Test
+	public void aTopRightPanelMovesLeftOfTheMinimapAndItsOrbs() {
+		// Bounty Hunter's target panel (653), right-anchored at the top
+		int shift = AcademyOverlayFit.shiftLeft(new int[] {816, 0, 184, 63}, new int[][] {WIKI, RING, HP_ORB, SPEC_ORB});
+		assertEquals(816 - (791 - AcademyOverlayFit.GAP - 184), shift);
+	}
+
+	@Test
+	public void anOverlayClearOfTheClusterOrOneThatCannotClearItStays() {
+		assertEquals(0, AcademyOverlayFit.shiftLeft(new int[] {10, 10, 100, 50}, new int[][] {WIKI, RING, HP_ORB}));
+		assertEquals(0, AcademyOverlayFit.shiftLeft(new int[] {100, 0, 900, 40}, new int[][] {RING}));
+	}
+
+	@Test
+	public void aBottomRightOverlayMovesUpClearOfTheSidePanel() {
+		// a 1024 x 740 canvas: the side panel (746:73) and the two rows of tabs (746:24); Clan Wars' "On death" (789:0)
+		int[][] panel = {{824, 397, 200, 271}, {793, 668, 231, 72}};
+		assertEquals(333 - (397 - AcademyOverlayFit.GAP - 74), AcademyOverlayFit.shiftUp(new int[] {961, 333, 58, 74}, panel));
+		assertEquals(0, AcademyOverlayFit.shiftUp(new int[] {362, 5, 300, 50}, panel));
+		assertEquals(0, AcademyOverlayFit.shiftUp(new int[] {900, 300, 100, 500}, panel)); // no room above: it stays
+	}
+
+	@Test
+	public void theAreaStatusSlotsOverlayIsMovedEachFrameAndOnlyItsShownPartsCount() {
+		Component[][] saved = InterfaceList.components;
+		int savedTop = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.components = new Component[747][];
+			Component[] top = new Component[19];
+			for (int i = 0; i < top.length; i++) {
+				top[i] = part(746, i, -1, 0, 0, 0, 0, 0);
+			}
+			top[7] = part(746, 7, -1, 0, 780, 0, 220, 186);
+			top[17] = part(746, 17, -1, 0, 880, 172, 115, 35);
+			top[18] = part(746, 18, 746 << 16 | 7, 5, 177, 172, 40, 14); // the wiki banner
+			top[18].spriteId = 1;
+			InterfaceList.components[746] = top;
+			Component root = part(745, 0, -1, 0, 0, 0, 82, 25);
+			Component swords = part(745, 1, root.id, 5, 57, 0, 25, 25);
+			swords.spriteId = 442;
+			Component skull = part(745, 3, root.id, 5, 0, 0, 25, 25);
+			skull.spriteId = 1576;
+			skull.hidden = true;
+			InterfaceList.components[745] = new Component[] {root, swords, null, skull};
+			ComponentPointer ptr = new ComponentPointer();
+			ptr.interfaceId = 745;
+			InterfaceList.openInterfaces.put(ptr, 746 << 16 | 17);
+			InterfaceList.topLevelInterface = 746;
+
+			AcademyOverlayFit.update();
+			assertEquals(-9, root.x);
+			AcademyOverlayFit.update(); // from its own place again, not 9 more
+			assertEquals(-9, root.x);
+			swords.hidden = true;
+			AcademyOverlayFit.update();
+			assertEquals(0, root.x);
+			ptr.unlink();
+		} finally {
+			InterfaceList.components = saved;
+			InterfaceList.topLevelInterface = savedTop;
+		}
+	}
+
+	private static Component part(int iface, int index, int overlayer, int type, int x, int y, int w, int h) {
+		Component c = new Component();
+		c.if3 = true;
+		c.id = iface << 16 | index;
+		c.overlayer = overlayer;
+		c.type = type;
+		c.baseX = c.x = x;
+		c.baseY = c.y = y;
+		c.baseWidth = c.width = w;
+		c.baseHeight = c.height = h;
+		return c;
+	}
+}

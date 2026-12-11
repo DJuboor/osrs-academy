@@ -1,0 +1,214 @@
+package content.minigame.barbassault
+
+import content.minigame.barbassault.BarbAssault.Role
+import core.api.*
+import core.api.TickListener
+import core.game.node.entity.player.Player
+import core.game.node.item.Item
+import platform.bots.minigames.barbassault.BarbAssaultBots
+
+/**
+ * A team forming in a wave room: its leader (who holds the recruitment scroll), each member's role, and the
+ * countdown to the next wave once a wave is won (60 seconds, cancelled by walking out of the room).
+ */
+class BATeam(var leader: Player, var wave: Int) {
+    val roles = LinkedHashMap<Player, Role?>()
+    var countdown = -1
+    fun humans() = roles.keys.filter { !it.isArtificial }
+    /** A role is full once someone holds it; a team of five has two attackers. */
+    fun taken(role: Role, except: Player? = null) = roles.count { it.value == role && it.key !== except } >= (if (role == Role.ATTACKER) 2 else 1)
+}
+
+/**
+ * The lobby under the outpost: ten wave rooms, each with a scroll table and a ladder down. Teams form by scroll (OSRS
+ * wiki, "Forming a team"); a player alone simply climbs down and picks a role; every role nobody holds is filled by
+ * a bot (playable solo; people always get the seat, rule M4). After a won wave the team waits in the next wave's
+ * room for a minute and goes down together.
+ */
+object BALobby {
+    val teams = ArrayList<BATeam>()
+    private const val INVITE = "ba:invite"
+    /** 60 seconds of the 2009 game: 100 ticks. */
+    const val NEXT_WAVE = 100
+
+    fun teamOf(p: Player): BATeam? = teams.firstOrNull { p in it.roles }
+
+    fun lead(p: Player, room: Int): BATeam {
+        teamOf(p)?.let { if (it.leader === p) { it.wave = room; return it } else leaveTeam(p) }
+        val t = BATeam(p, room)
+        t.roles[p] = null
+        teams.add(t)
+        showTeam(p)
+        return t
+    }
+
+    fun setLeaderRole(p: Player, role: Role) {
+        val t = teamOf(p)?.takeIf { it.leader === p } ?: lead(p, BarbAssault.roomAt(p.location).coerceAtLeast(1))
+        if (t.taken(role, p)) { sendMessage(p, "Someone in your team is already the ${role.title.lowercase()}."); return }
+        t.roles[p] = role
+        sendMessage(p, "You write your role on the scroll: ${role.title}.")
+        refresh(t)
+    }
+
+    /** The leader uses the scroll on [target]: they are offered a place (interface 493), the leader sees the team (492). */
+    fun recruit(leader: Player, target: Player) {
+        val t = teamOf(leader)?.takeIf { it.leader === leader } ?: run { sendMessage(leader, "Take a scroll from the table first."); return }
+        if (target === leader) return
+        if (BarbAssault.roomAt(target.location) != t.wave) { sendMessage(leader, "${target.username} isn't in this wave room."); return }
+        if (teamOf(target) != null) { sendMessage(leader, "${target.username} is already in a team."); return }
+        if (t.roles.size >= 5) { sendMessage(leader, "Your team is full."); return }
+        if (BarbAssault.wave(target) < t.wave) { sendMessage(leader, "${target.username} hasn't reached wave ${t.wave} yet."); return }
+        if (target.isArtificial) {
+            // a barbarian volunteer: takes the first role the team lacks
+            val role = Role.values().firstOrNull { !t.taken(it) } ?: run { sendMessage(leader, "Every role is taken."); return }
+            t.roles[target] = role
+            refresh(t)
+            return
+        }
+        setAttribute(target, INVITE, t)
+        BAInterfaces.recruitScreen(target, t)
+        BAInterfaces.leaderScreen(leader, t)
+        sendMessage(leader, "You offer ${target.username} a place in your team.")
+    }
+
+    /** The recruit's answer from interface 493. */
+    fun answer(p: Player, role: Role?) {
+        val t = getAttribute<BATeam?>(p, INVITE, null) ?: return
+        removeAttribute(p, INVITE)
+        closeInterface(p)
+        if (role == null || t !in teams) { sendMessage(t.leader, "${p.username} declined your offer."); return }
+        if (t.taken(role)) { sendMessage(p, "That role is already taken."); return }
+        if (t.roles.size >= 5) { sendMessage(p, "That team is full."); return }
+        t.roles[p] = role
+        sendMessage(t.leader, "${p.username} joins your team as the ${role.title.lowercase()}.")
+        refresh(t)
+    }
+
+    fun kick(leader: Player, index: Int) {
+        val t = teamOf(leader)?.takeIf { it.leader === leader } ?: return
+        val p = t.roles.keys.filter { it !== leader }.getOrNull(index) ?: return
+        removeMember(t, p)
+        sendMessage(p, "You have been removed from the team.")
+        refresh(t)
+    }
+
+    fun leaveTeam(p: Player) {
+        val t = teamOf(p) ?: return
+        if (t.leader === p) disband(p) else { removeMember(t, p); refresh(t) }
+    }
+
+    private fun removeMember(t: BATeam, p: Player) {
+        t.roles.remove(p)
+        if (p.isArtificial) BarbAssaultBots.release(p) else closeOverlay(p)
+    }
+
+    fun disband(leader: Player) {
+        val t = teamOf(leader) ?: return
+        teams.remove(t)
+        removeItem(leader, Item(BarbAssault.SCROLL))
+        for (m in t.roles.keys) if (m.isArtificial) BarbAssaultBots.release(m) else { closeOverlay(m); if (m !== leader) sendMessage(m, "Your team has been disbanded.") }
+    }
+
+    fun enteredRoom(p: Player, wave: Int) {
+        if (p.isArtificial) return
+        BAInterfaces.roomCount(p, wave)
+    }
+
+    fun leftRoom(p: Player) {
+        closeOverlay(p)
+        if (teamOf(p) != null) { sendMessage(p, "You leave your team."); leaveTeam(p) }
+    }
+
+    fun showTeam(p: Player) {
+        val t = teamOf(p) ?: run { sendMessage(p, "You aren't in a team."); return }
+        BAInterfaces.teamOverlay(p, t)
+    }
+
+    private fun refresh(t: BATeam) { for (m in t.humans()) BAInterfaces.teamOverlay(m, t) }
+
+    /** The wave room's ladder: the leader takes the team down; someone alone picks a role and goes with bots. */
+    fun climbDown(p: Player, room: Int) {
+        if (room == 0 || BASessions.of(p) != null) return
+        val t = teamOf(p)
+        if (t != null && t.leader !== p) { sendMessage(p, "Only your team's leader can start the wave."); return }
+        if (t == null) {
+            if (cantGo(p)) return
+            sendDialogueOptions(p, "Which role will you play?", "Attacker", "Defender", "Collector", "Healer")
+            addDialogueAction(p) { pl, button ->
+                pl.dialogueInterpreter.close()
+                val role = Role.values().getOrNull(button - 2) ?: return@addDialogueAction
+                start(room, linkedMapOf(pl to role), null)
+            }
+            return
+        }
+        val leaderRole = t.roles[p] ?: run { sendMessage(p, "Write your own role on the scroll first (right-click it)."); return }
+        val present = LinkedHashMap<Player, Role>()
+        present[p] = leaderRole
+        for ((m, r) in t.roles) if (m !== p && r != null && (m.isArtificial || BarbAssault.roomAt(m.location) == room)) present[m] = r
+        for (m in present.keys) if (!m.isArtificial && cantGo(m)) { if (m !== p) sendMessage(p, "${m.username} isn't ready to go down."); return }
+        teams.remove(t)
+        start(room, present, t)
+    }
+
+    private fun cantGo(p: Player): Boolean {
+        val why = BarbAssault.forbidden(p) ?: return false
+        sendNPCDialogue(p, BarbAssault.CAIN, "Wait a minute! I'm not giving a tutorial to someone carrying that stuff. Use that bank chest over there first!")
+        sendMessage(p, why)
+        return true
+    }
+
+    /** Fills every empty role with a bot and starts the wave. */
+    fun start(wave: Int, people: LinkedHashMap<Player, Role>, team: BATeam?) {
+        val all = LinkedHashMap(people)
+        for (role in Role.values()) {
+            if (role in all.values) continue
+            val bot = BarbAssaultBots.draft(role, BarbAssault.roomSpot(wave)) ?: continue
+            all[bot] = role
+        }
+        for (p in all.keys) if (!p.isArtificial) { closeOverlay(p); removeItem(p, Item(BarbAssault.SCROLL)) }
+        BASessions.start(wave, all)
+    }
+
+    /** A wave has ended: the winners wait in the next wave's room, everyone else returns to the lobby. */
+    fun afterWave(team: Map<Player, Role>, next: Int) {
+        val humans = team.keys.filter { !it.isArtificial && it.isActive }
+        if (next == 0 || humans.isEmpty()) {
+            for (p in team.keys) if (p.isArtificial) BarbAssaultBots.release(p) else if (p.isActive) teleport(p, BarbAssault.LOBBY)
+            return
+        }
+        val t = BATeam(humans.first(), next)
+        for ((p, r) in team) if (p.isActive) { t.roles[p] = r; teleport(p, BarbAssault.roomSpot(next).transform((0..2).random(), (0..2).random(), 0)) }
+        t.countdown = NEXT_WAVE
+        teams.add(t)
+        addItem(t.leader, BarbAssault.SCROLL)
+        for (h in humans) sendMessage(h, "The next wave starts in 60 seconds. Leave the room to drop out of the team.")
+    }
+
+    /** Once a tick (BALobbyTicker): the countdowns, and members who wandered off. */
+    fun tick() {
+        for (t in teams.toList()) {
+            for (m in t.roles.keys.toList()) {
+                if (!m.isActive || (!m.isArtificial && BarbAssault.roomAt(m.location) != t.wave && BASessions.of(m) == null)) removeMember(t, m)
+            }
+            if (t.humans().isEmpty()) { teams.remove(t); for (m in t.roles.keys) BarbAssaultBots.release(m); continue }
+            if (t.leader !in t.roles) t.leader = t.humans().first()
+            if (t.countdown < 0) continue
+            t.countdown--
+            if (t.countdown % 5 == 0) for (h in t.humans()) BAInterfaces.countdown(h, t.countdown)
+            if (t.countdown <= 0) {
+                val present = LinkedHashMap<Player, Role>()
+                val lr = t.roles[t.leader]
+                if (lr != null) present[t.leader] = lr
+                for ((m, r) in t.roles) if (m !== t.leader && r != null) present[m] = r
+                if (present.keys.any { !it.isArtificial && BarbAssault.forbidden(it) != null }) { t.countdown = -1; continue }
+                teams.remove(t)
+                start(t.wave, present, t)
+            }
+        }
+    }
+}
+
+/** Drives [BALobby.tick] from the world's tick. */
+class BALobbyTicker : TickListener {
+    override fun tick() = BALobby.tick()
+}

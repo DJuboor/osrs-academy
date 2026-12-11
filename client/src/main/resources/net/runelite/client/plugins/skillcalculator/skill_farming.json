@@ -1,0 +1,359 @@
+{
+ "bonuses": [],
+ "actions": [
+  {
+   "name": "Potato",
+   "level": 1,
+   "xp": 8.0,
+   "icon": 1942
+  },
+  {
+   "name": "Marigolds",
+   "level": 2,
+   "xp": 8.5,
+   "icon": 6010
+  },
+  {
+   "name": "Barley",
+   "level": 3,
+   "xp": 8.5,
+   "icon": 6006
+  },
+  {
+   "name": "Hammerstone hops",
+   "level": 4,
+   "xp": 9.0,
+   "icon": 5994
+  },
+  {
+   "name": "Onion",
+   "level": 5,
+   "xp": 9.5,
+   "icon": 1957
+  },
+  {
+   "name": "Cabbage",
+   "level": 7,
+   "xp": 10.0,
+   "icon": 1965
+  },
+  {
+   "name": "Asgarnian hops",
+   "level": 8,
+   "xp": 10.9,
+   "icon": 5996
+  },
+  {
+   "name": "Guam",
+   "level": 9,
+   "xp": 11.0,
+   "icon": 199
+  },
+  {
+   "name": "Redberry bush",
+   "level": 10,
+   "xp": 75.5,
+   "icon": 5101
+  },
+  {
+   "name": "Rosemary",
+   "level": 11,
+   "xp": 12.0,
+   "icon": 6014
+  },
+  {
+   "name": "Tomato",
+   "level": 12,
+   "xp": 12.5,
+   "icon": 1982
+  },
+  {
+   "name": "Jute fibre",
+   "level": 13,
+   "xp": 13.0,
+   "icon": 5931
+  },
+  {
+   "name": "Marrentill",
+   "level": 14,
+   "xp": 13.5,
+   "icon": 201
+  },
+  {
+   "name": "Oak tree",
+   "level": 15,
+   "xp": 481.3,
+   "icon": 5370
+  },
+  {
+   "name": "Yanillian hops",
+   "level": 16,
+   "xp": 14.5,
+   "icon": 5998
+  },
+  {
+   "name": "Tarromin",
+   "level": 19,
+   "xp": 16.0,
+   "icon": 203
+  },
+  {
+   "name": "Sweetcorn",
+   "level": 20,
+   "xp": 17.0,
+   "icon": 5986
+  },
+  {
+   "name": "Krandorian hops",
+   "level": 21,
+   "xp": 17.5,
+   "icon": 6000
+  },
+  {
+   "name": "Cadavaberry bush",
+   "level": 22,
+   "xp": 120.5,
+   "icon": 5102
+  },
+  {
+   "name": "Nasturtiums",
+   "level": 24,
+   "xp": 19.5,
+   "icon": 6012
+  },
+  {
+   "name": "Woad leaf",
+   "level": 25,
+   "xp": 20.5,
+   "icon": 1793
+  },
+  {
+   "name": "Harralander",
+   "level": 26,
+   "xp": 21.5,
+   "icon": 205
+  },
+  {
+   "name": "Limpwurt root",
+   "level": 26,
+   "xp": 21.5,
+   "icon": 225
+  },
+  {
+   "name": "Apple tree",
+   "level": 27,
+   "xp": 1221.5,
+   "icon": 5496
+  },
+  {
+   "name": "Wildblood hops",
+   "level": 28,
+   "xp": 23.0,
+   "icon": 6002
+  },
+  {
+   "name": "Goutweed",
+   "level": 29,
+   "xp": 105.0,
+   "icon": 3261
+  },
+  {
+   "name": "Willow tree",
+   "level": 30,
+   "xp": 1481.5,
+   "icon": 5371
+  },
+  {
+   "name": "Strawberry",
+   "level": 31,
+   "xp": 26.0,
+   "icon": 5504
+  },
+  {
+   "name": "Ranarr",
+   "level": 32,
+   "xp": 27.0,
+   "icon": 207
+  },
+  {
+   "name": "Banana tree",
+   "level": 33,
+   "xp": 1778.5,
+   "icon": 5497
+  },
+  {
+   "name": "Spirit weed",
+   "level": 36,
+   "xp": 32.0,
+   "icon": 12174
+  },
+  {
+   "name": "Dwellberry bush",
+   "level": 36,
+   "xp": 209.0,
+   "icon": 5103
+  },
+  {
+   "name": "Toadflax",
+   "level": 38,
+   "xp": 34.0,
+   "icon": 3049
+  },
+  {
+   "name": "Orange tree",
+   "level": 39,
+   "xp": 2505.7,
+   "icon": 5498
+  },
+  {
+   "name": "Evil turnip",
+   "level": 42,
+   "xp": 41.0,
+   "icon": 12134
+  },
+  {
+   "name": "Curry tree",
+   "level": 42,
+   "xp": 2946.9,
+   "icon": 5499
+  },
+  {
+   "name": "Irit",
+   "level": 44,
+   "xp": 43.0,
+   "icon": 209
+  },
+  {
+   "name": "Maple tree",
+   "level": 45,
+   "xp": 3448.4,
+   "icon": 5372
+  },
+  {
+   "name": "Watermelon",
+   "level": 47,
+   "xp": 48.5,
+   "icon": 5982
+  },
+  {
+   "name": "Jangerberry bush",
+   "level": 48,
+   "xp": 335.0,
+   "icon": 5104
+  },
+  {
+   "name": "Avantoe",
+   "level": 50,
+   "xp": 54.5,
+   "icon": 211
+  },
+  {
+   "name": "Pineapple plant",
+   "level": 51,
+   "xp": 4662.7,
+   "icon": 5500
+  },
+  {
+   "name": "White lily",
+   "level": 52,
+   "xp": 42.0,
+   "icon": 14583
+  },
+  {
+   "name": "Mushroom",
+   "level": 53,
+   "xp": 61.5,
+   "icon": 6004
+  },
+  {
+   "name": "Cactus",
+   "level": 55,
+   "xp": 440.5,
+   "icon": 5280
+  },
+  {
+   "name": "Kwuarm",
+   "level": 56,
+   "xp": 69.0,
+   "icon": 213
+  },
+  {
+   "name": "Papaya tree",
+   "level": 57,
+   "xp": 6218.4,
+   "icon": 5501
+  },
+  {
+   "name": "Whiteberry bush",
+   "level": 59,
+   "xp": 515.5,
+   "icon": 5105
+  },
+  {
+   "name": "Yew tree",
+   "level": 60,
+   "xp": 7150.9,
+   "icon": 5373
+  },
+  {
+   "name": "Snapdragon",
+   "level": 62,
+   "xp": 87.5,
+   "icon": 3051
+  },
+  {
+   "name": "Cave nightshade",
+   "level": 63,
+   "xp": 91.0,
+   "icon": 2398
+  },
+  {
+   "name": "Cadantine",
+   "level": 67,
+   "xp": 106.5,
+   "icon": 215
+  },
+  {
+   "name": "Palm tree",
+   "level": 68,
+   "xp": 10260.6,
+   "icon": 5502
+  },
+  {
+   "name": "Poison ivy bush",
+   "level": 70,
+   "xp": 795.0,
+   "icon": 5106
+  },
+  {
+   "name": "Calquat tree",
+   "level": 72,
+   "xp": 12226.5,
+   "icon": 5503
+  },
+  {
+   "name": "Lantadyme",
+   "level": 73,
+   "xp": 134.5,
+   "icon": 2485
+  },
+  {
+   "name": "Magic tree",
+   "level": 75,
+   "xp": 13913.8,
+   "icon": 5374
+  },
+  {
+   "name": "Dwarf weed",
+   "level": 79,
+   "xp": 170.5,
+   "icon": 217
+  },
+  {
+   "name": "Torstol",
+   "level": 85,
+   "xp": 199.5,
+   "icon": 219
+  }
+ ]
+}

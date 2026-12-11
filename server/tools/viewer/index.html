@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tier-90 items: 3D viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #1b1a17; --panel: #26241f; --line: #3a372f; --text: #e8e2d4; --dim: #a39c8b; --accent: #e0b04c; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+  #app { display: grid; grid-template-columns: 260px 1fr 300px; height: 100%; }
+  aside { background: var(--panel); padding: 12px; overflow: auto; border-right: 1px solid var(--line); }
+  aside.right { border-right: 0; border-left: 1px solid var(--line); }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 14px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  select, button, input[type=range] { width: 100%; margin: 2px 0; }
+  select, button { background: #1f1d19; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 6px; font: inherit; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  .row { display: flex; gap: 6px; } .row > * { flex: 1; }
+  #stage { position: relative; min-width: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; left: 10px; bottom: 8px; color: var(--dim); font-size: 12px; pointer-events: none; }
+  .item { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .item:hover .nm { color: var(--accent); }
+  .item.sel .nm { color: var(--accent); }
+  .ico { width: 72px; height: 64px; background: #3e3529; display: grid; place-items: center; border-radius: 3px; }
+  .ico img { image-rendering: pixelated; width: 72px; height: 64px; object-fit: contain; }
+  .cap { font-size: 10px; color: var(--dim); text-align: center; }
+  .nm { font-size: 13px; }
+  .note { color: var(--dim); font-size: 12px; }
+  .srcbig { width: 100%; margin-top: 6px; background: #2e2b25; border-radius: 4px; display: block; }
+  label.chk { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 4px 0; }
+  /* a phone: the model on top, the controls and items below it */
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; height: auto; }
+    #stage { order: -1; height: 62vh; }
+    aside, aside.right { border: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h2>Outfit</h2>
+    <select id="outfit"></select>
+    <h2>Animation</h2>
+    <select id="anim"></select>
+    <label class="chk"><input type="checkbox" id="cycle"> Cycle animations</label>
+    <div class="row"><button id="play">Pause</button><button id="step">Step</button></div>
+    <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
+    <h2>Speed</h2>
+    <input type="range" id="speed" min="0.1" max="2" step="0.1" value="1">
+    <div class="note" id="speedv">1.0x (a client tick = 20 ms)</div>
+    <h2>Frame</h2>
+    <input type="range" id="frame" min="0" max="0" value="0">
+    <h2>View</h2>
+    <div class="row"><button data-yaw="0">Front</button><button data-yaw="90">Side</button><button data-yaw="180">Back</button></div>
+    <label class="chk"><input type="checkbox" id="grid" checked> Floor grid</label>
+    <h2>Source</h2>
+    <div id="srcbox"></div>
+    <p class="note">Models, colours and frames come from the 530 cache, applied as the 530 client applies them.
+      Icons are rendered offline from each item's zoom, rotation and offsets, at the client's 36 x 32 size.</p>
+  </aside>
+  <div id="stage"><div id="hud"></div></div>
+  <aside class="right">
+    <h2>Items worn (click to spin)</h2>
+    <div id="worn"></div>
+    <h2>All items: ours | source</h2>
+    <div id="all"></div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// data files call VIEWER.add(key, payload); they load on demand as script tags (works in a sandboxed iframe)
+window.VIEWER = { store: {}, wait: {}, add(k, v) { this.store[k] = v; (this.wait[k] || []).forEach(f => f(v)); delete this.wait[k]; } };
+function need(key) {
+  if (VIEWER.store[key]) return Promise.resolve(VIEWER.store[key]);
+  return new Promise((res, rej) => {
+    (VIEWER.wait[key] = VIEWER.wait[key] || []).push(res);
+    if (VIEWER.wait[key].length > 1) return;
+    const s = document.createElement('script'); s.src = 'data/' + key + '.js'; s.onerror = () => rej(new Error(key));
+    document.head.appendChild(s);
+  });
+}
+async function unpack(b64, Type) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return new Type(buf);
+}
+</script>
+<script src="data/index.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2a2823);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 20000);
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-0.5, 0.7, 0.5); scene.add(sun);
+const grid = new THREE.GridHelper(512, 4, 0x555044, 0x403c33); scene.add(grid);
+const root = new THREE.Group(); scene.add(root);
+
+// orbit camera: drag to turn, wheel to zoom, right-drag or shift-drag to pan
+const orbit = { yaw: 0, pitch: 10, dist: 520, target: new THREE.Vector3(0, 110, 0) };
+function place() {
+  const y = orbit.yaw * Math.PI / 180, p = orbit.pitch * Math.PI / 180;
+  camera.position.set(orbit.target.x + orbit.dist * Math.sin(y) * Math.cos(p), orbit.target.y + orbit.dist * Math.sin(p),
+    orbit.target.z + orbit.dist * Math.cos(y) * Math.cos(p));
+  camera.lookAt(orbit.target);
+}
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey }; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    const r = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), u = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    const k = orbit.dist / 600; orbit.target.addScaledVector(r, -dx * k).addScaledVector(u, dy * k);
+  } else { orbit.yaw -= dx * 0.5; orbit.pitch = Math.max(-85, Math.min(85, orbit.pitch + dy * 0.4)); }
+  place();
+});
+renderer.domElement.addEventListener('pointerup', () => drag = null);
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); orbit.dist = Math.max(60, Math.min(4000, orbit.dist * Math.exp(e.deltaY * 0.001))); place(); }, { passive: false });
+document.querySelectorAll('[data-yaw]').forEach(b => b.onclick = () => { orbit.yaw = +b.dataset.yaw; place(); });
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+window.addEventListener('resize', resize);
+
+// a 530 texture's image, repeating, scrolled each frame by its (du, dv) a client cycle (tick below)
+const TEX = {};
+function texture(id) {
+  if (TEX[id]) return TEX[id];
+  const info = VIEWER.index.textures[id], src = (VIEWER.img && VIEWER.img[info.img]) || info.img;
+  const t = new THREE.TextureLoader().load(src);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.userData = info;
+  return TEX[id] = t;
+}
+// a mesh: client axes (y down) turned to three's (y up) by a half turn about x; one colour per face, flat; a textured
+// face draws its texture (white under it) at its (u, v) corners; back faces culled, as the client does
+async function buildMesh(d, opacity) {
+  const f = await unpack(d.f, d.f32 ? Uint32Array : Uint16Array), c = await unpack(d.c, Uint8Array), v = await unpack(d.v, Int16Array);
+  const tx = d.tx ? await unpack(d.tx, Uint16Array) : null, pr = d.pr ? await unpack(d.pr, Uint8Array) : null;
+  let underMesh = null;
+  const nf = f.length / 3, pos = new Float32Array(nf * 9), col = new Float32Array(nf * 9);
+  for (let i = 0; i < nf; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++)
+    col[i * 9 + k * 3 + j] = tx && tx[i] !== 65535 ? 1 : c[i * 3 + j] / 255;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (tx) g.setAttribute('uv', new THREE.BufferAttribute(await unpack(d.uv, Float32Array), 2));
+  const opts = { vertexColors: true, side: THREE.FrontSide, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 };
+  let mat = new THREE.MeshLambertMaterial(opts);
+  if (d.gl || tx || pr) {  // glowing faces draw unlit, at their full colour; textured ones their texture: one group per run
+    const gl = d.gl ? new Set(await unpack(d.gl, d.f32 ? Uint32Array : Uint16Array)) : new Set();
+    const mats = [mat, new THREE.MeshBasicMaterial(opts)], slot = {};
+    const kind = i => {
+      if (tx && tx[i] !== 65535) {
+        const t = tx[i];
+        if (!(t in slot)) { slot[t] = mats.length; mats.push(new THREE.MeshLambertMaterial({ ...opts, map: texture(t) })); }
+        return slot[t];
+      }
+      return gl.has(i) ? 1 : 0;
+    };
+    // the client paints a model's priority-0 faces before all its others, which cover them wherever they overlap on
+    // screen, however near: here they draw first (a child mesh drawn ahead), without the depth test, writing no depth
+    const under = pr && pr.some(p => p > 0) ? mats.length : -1;
+    if (under >= 0) mats.push(new THREE.MeshLambertMaterial({ ...opts, depthTest: false, depthWrite: false }));
+    const key = i => under >= 0 && pr[i] === 0 && !(tx && tx[i] !== 65535) && !gl.has(i) ? under : kind(i);
+    for (let i = 0; i < nf;) { let j = i; const k = key(i); while (j < nf && key(j) === k) j++; g.addGroup(i * 3, (j - i) * 3, k); i = j; }
+    mat = mats;
+    if (under >= 0) {
+      const hidden = new THREE.MeshBasicMaterial({ visible: false });
+      underMesh = new THREE.Mesh(g, mats.map((x, k) => k === under ? x : hidden)); underMesh.renderOrder = -1;
+      mat = mats.map((x, k) => k === under ? hidden : x);
+    }
+  }
+  const mesh = new THREE.Mesh(g, mat);
+  if (underMesh) mesh.add(underMesh);
+  const m = { mesh, f, v, nv: d.nv, scale: d.scale || 1, scaleY: d.scaleY || d.scale || 1, height: d.height || 0 };
+  setFrame(m, v, 0);
+  return m;
+}
+function setFrame(m, frames, k) {
+  const pos = m.mesh.geometry.attributes.position.array, f = m.f, o = k * m.nv * 3, s = m.scale, sy = m.scaleY;
+  for (let i = 0; i < f.length; i++) {
+    const b = o + f[i] * 3;
+    pos[i * 3] = frames[b] * s; pos[i * 3 + 1] = -(frames[b + 1] * sy) + m.height; pos[i * 3 + 2] = -frames[b + 2] * s;
+  }
+  m.mesh.geometry.attributes.position.needsUpdate = true;
+  m.mesh.geometry.computeVertexNormals(); m.mesh.geometry.computeBoundingSphere();
+}
+
+// playback
+const P = { body: null, spot: null, anim: null, spotAnim: null, step: 0, t: 0, sstep: 0, st: 0, playing: true };
+function clear() { while (root.children.length) { const c = root.children.pop(); c.geometry.dispose(); [].concat(c.material).forEach(x => x.dispose()); } }
+async function showOutfit(name, animName) {
+  const o = VIEWER.index.outfits.find(o => o.name === name);
+  const [mesh, an] = await Promise.all([need(name), need(name + '.' + animName.replace(/ /g, '_'))]);
+  clear(); P.item = null;
+  P.body = await buildMesh(mesh, 1); root.add(P.body.mesh);
+  P.anim = { frames: await unpack(an.frames, Int16Array), seq: an.seq, lens: an.lens, seqid: an.seqid };
+  P.spot = null; P.spotAnim = null;
+  if (an.spot) {
+    P.spot = await buildMesh(an.spot, 1 - an.spot.alpha / 255); root.add(P.spot.mesh);
+    if (an.spot.anim) P.spotAnim = { frames: await unpack(an.spot.anim.frames, Int16Array), seq: an.spot.anim.seq, lens: an.spot.anim.lens };
+  }
+  P.step = 0; P.t = 0; P.sstep = 0; P.st = 0; P.played = 0;
+  if (o.view) { orbit.dist = o.view.dist; orbit.pitch = o.view.pitch; orbit.yaw = o.view.yaw || 0; orbit.target.set(0, o.view.y, 0); place(); }
+  if (o.room !== undefined) { $('grid').checked = !o.room; grid.visible = !o.room; }
+  $('frame').max = P.anim.seq.length - 1;
+  apply();
+  wornList(o);
+  // the source's equipped renders: the armour's, then the held item's (the last worn that has one)
+  const held = o.items.slice().reverse().map(i => (VIEWER.index.sources[i] || {}).equipped).find(Boolean);
+  showSources([].concat(VIEWER.index.outfitSources[name] || [], held || []));
+}
+// a new outfit without a view of its own: the camera turns on the model's middle and backs off to take it in, sized
+// by its animation's frames (the box three quarters of them fit in: a big NPC, one that bursts out of the ground, not
+// the odd frame that throws a part far off)
+function fit(m, name) {
+  if (P.fitted === name) return; P.fitted = name;
+  if (VIEWER.index.outfits.find(o => o.name === name).view) return;
+  const f = P.anim.frames, n = m.nv * 3, boxes = [];
+  for (let o = 0; o < f.length; o += n) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (const v of m.f) for (let j = 0; j < 3; j++) { const x = f[o + v * 3 + j]; lo[j] = Math.min(lo[j], x); hi[j] = Math.max(hi[j], x); }
+    boxes.push({ lo, hi, r: Math.hypot(...hi.map((x, j) => x - lo[j])) / 2 });
+  }
+  boxes.sort((a, b) => a.r - b.r);
+  const b = boxes[Math.floor((boxes.length - 1) * 0.75)], c = b.lo.map((x, j) => (x + b.hi[j]) / 2);
+  orbit.target.set(c[0] * m.scale, Math.max(110, -c[1] * m.scaleY + m.height), -c[2] * m.scale);
+  orbit.dist = Math.max(520, b.r * m.scale * 3); place();
+}
+async function showItem(id) {
+  P.anim = null; P.spot = null; P.item = id;
+  const d = await need('item.' + id);
+  clear(); P.body = await buildMesh(d, 1); root.add(P.body.mesh);
+  P.body.mesh.geometry.computeBoundingBox();
+  const bb = P.body.mesh.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());
+  P.body.mesh.position.sub(c); P.body.mesh.position.y += 110;
+  $('hud').textContent = 'item ' + id + ' alone: its inventory model (drag to turn)';
+  const s = VIEWER.index.sources[id] || {}; showSources([s.detail || s.inv, s.equipped].filter(Boolean));
+  document.querySelectorAll('.item').forEach(e => e.classList.toggle('sel', +e.dataset.id === id));
+}
+function showSources(list) {
+  const box = $('srcbox'); box.innerHTML = '';
+  list.forEach(src => { const im = document.createElement('img'); im.src = src; im.className = 'srcbig'; box.appendChild(im); });
+  if (!list.length) box.innerHTML = '<p class="note">No source picture.</p>';
+}
+function apply() {
+  if (!P.anim) return;
+  setFrame(P.body, P.anim.frames, P.anim.seq[P.step]); fit(P.body, $('outfit').value);
+  if (P.spot && P.spotAnim) setFrame(P.spot, P.spotAnim.frames, P.spotAnim.seq[P.sstep]);
+  $('frame').value = P.step;
+  $('hud').textContent = `${$('anim').value}: seq ${P.anim.seqid}  step ${P.step + 1}/${P.anim.seq.length}  (${P.anim.lens[P.step]} ticks)`;
+}
+let last = performance.now();
+function tick(now) {
+  const dt = (now - last) * +$('speed').value; last = now;
+  if (P.playing && P.anim && !P.busy) {
+    P.t += dt; P.played += dt; let moved = false;
+    while (P.t >= P.anim.lens[P.step] * 20) {
+      P.t -= P.anim.lens[P.step] * 20; P.step++; moved = true;
+      if (P.step >= P.anim.seq.length && $('cycle').checked && P.played >= 3000) { P.step = P.anim.seq.length - 1; nextAnim(); break; }
+      if (P.step >= P.anim.seq.length) { if ($('loop').checked || $('cycle').checked) { P.step = 0; P.sstep = 0; P.st = 0; } else { P.step = P.anim.seq.length - 1; P.playing = false; $('play').textContent = 'Play'; break; } }
+    }
+    if (P.spotAnim) {
+      P.st += dt;
+      while (P.st >= P.spotAnim.lens[P.sstep] * 20 && P.sstep < P.spotAnim.seq.length - 1) { P.st -= P.spotAnim.lens[P.sstep] * 20; P.sstep++; moved = true; }
+    }
+    if (moved) apply();
+  }
+  for (const id in TEX) { const t = TEX[id], k = now / 20; t.offset.set(t.userData.du * k % 1, t.userData.dv * k % 1); } // rt4: row r shows row r + speed * cycles
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+// item lists: our icon | the source's
+function itemRow(it) {
+  const s = VIEWER.index.sources[it.id] || {};
+  const el = document.createElement('div'); el.className = 'item'; el.dataset.id = it.id;
+  el.innerHTML = `<div class="nm">${it.name}<div class="cap">${it.id}</div></div>
+    <div><div class="ico"><img src="data/icon.${it.id}.png" alt=""></div><div class="cap">ours</div></div>
+    <div><div class="ico">${s.inv ? `<img src="${s.inv}" alt="">` : '<span class="cap">no source</span>'}</div><div class="cap">source</div></div>`;
+  el.onclick = () => showItem(it.id);
+  return el;
+}
+function wornList(o) {
+  const w = $('worn'); w.innerHTML = '';
+  o.items.forEach(id => w.appendChild(itemRow(VIEWER.index.items.find(i => i.id === id) || { id, name: String(id) })));
+  if (!o.items.length) w.innerHTML = '<p class="note">Nothing worn.</p>';
+}
+
+const I = VIEWER.index; I.sources = I.sources || {}; I.outfitSources = I.outfitSources || {}; if (I.title) document.title = I.title;
+I.outfits.forEach(o => $('outfit').add(new Option(o.label, o.name)));
+function fillAnims() {
+  const o = I.outfits.find(o => o.name === $('outfit').value), cur = $('anim').value;
+  $('anim').innerHTML = ''; o.anims.forEach(a => $('anim').add(new Option(a, a)));
+  if (o.anims.includes(cur)) $('anim').value = cur;
+}
+$('outfit').onchange = () => { fillAnims(); showOutfit($('outfit').value, $('anim').value); };
+$('anim').onchange = () => { $('cycle').checked = false; showOutfit($('outfit').value, $('anim').value); };
+// cycle: each animation plays through, a short one loops for about 3 s, then the next in the list (wrapping)
+function nextAnim() {
+  const opts = [...$('anim').options], i = opts.findIndex(o => o.value === $('anim').value);
+  $('anim').value = opts[(i + 1) % opts.length].value;
+  P.busy = true; showOutfit($('outfit').value, $('anim').value).then(() => { P.busy = false; });
+}
+$('cycle').onchange = () => { if ($('cycle').checked) { P.played = 0; if (!P.playing) $('play').click(); } };
+$('play').onclick = () => { if (P.playing) $('cycle').checked = false; P.playing = !P.playing; $('play').textContent = P.playing ? 'Pause' : 'Play'; if (P.playing && P.anim && P.step === P.anim.seq.length - 1) { P.step = 0; P.sstep = 0; } };
+$('step').onclick = () => { if (!P.anim) return; P.playing = false; $('play').textContent = 'Play'; P.step = (P.step + 1) % P.anim.seq.length; P.t = 0; apply(); };
+$('frame').oninput = () => { if (!P.anim) return; P.playing = false; $('play').textContent = 'Play'; P.step = +$('frame').value; P.t = 0; apply(); };
+$('speed').oninput = () => $('speedv').textContent = (+$('speed').value).toFixed(1) + 'x (a client tick = 20 ms)';
+$('grid').onchange = () => grid.visible = $('grid').checked;
+I.items.forEach(it => $('all').appendChild(itemRow(it)));
+const q = new URLSearchParams(location.search || location.hash.slice(1));
+window.addEventListener("hashchange", () => location.reload());
+if (q.get('outfit')) $('outfit').value = q.get('outfit');
+fillAnims(); if (q.get('anim')) $('anim').value = q.get('anim');
+if (q.get('frame')) P.playing = false;
+if (q.get('cycle') === '1') $('cycle').checked = true;
+resize(); place();
+// a link's camera (yaw, pitch, dist, target tx ty tz) over the outfit's own view; item=<id> opens that item alone
+function camera_from_link() {
+  for (const k of ['yaw', 'pitch', 'dist']) if (q.get(k)) orbit[k] = +q.get(k);
+  if (q.get('tx')) orbit.target.set(+q.get('tx'), +q.get('ty'), +q.get('tz'));
+  place();
+}
+showOutfit($('outfit').value, $('anim').value).then(async () => {
+  if (q.get('item')) await showItem(+q.get('item'));
+  if (q.get('frame') && P.anim) { P.step = +q.get('frame'); apply(); }
+  camera_from_link();
+});
+requestAnimationFrame(tick);
+</script>
+<script src="../report.js"></script>
+</body>
+</html>

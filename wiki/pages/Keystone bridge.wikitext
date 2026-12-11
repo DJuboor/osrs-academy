@@ -1,0 +1,35 @@
+{{Academy note|The keystone bridge room is a puzzle room of Dungeoneering, later content brought into this world (RuneScape, 2010). This page tells how the room is solved in this world.}}
+The '''keystone bridge''' room is one of the puzzle rooms of [[Dungeoneering]]'s floors, on every theme. The bridge to the doors on has lost its keystone, and a new one must be cut from the rock.
+
+== Getting there ==
+Puzzle rooms come on [[Dungeoneering]] floors of complexity 3 and up, in every theme: one room a floor at complexities 3 to 5, about a sixth of the floor's rooms at complexity 6. Which puzzle a room holds is settled when the floor is made. The door you came in by stays open; the others say "The door is locked. You can't see any obvious keyhole or mechanism." until the room is solved.
+
+== The room ==
+* A '''Mining rock'''.
+* The '''Damaged bridge''' over the pit.
+
+== Solving it ==
+# ''Mine'' the mining rock with a pickaxe you can use: "You mine a rock."
+# ''Carve'' the '''Rock''' with a hammer: "You carve the rock into a keystone." You hold a '''Carved keystone'''.
+# ''Repair'' the damaged bridge with the keystone: "The keystone settles into place, and you hear a click. All the doors in the room are now unlocked."
+# Walk over the mended bridge.
+
+== What can go wrong ==
+* A failed swing at the rock: "You fail to mine the rock, and some rocks fall on you." It costs a tenth of your maximum life points.
+* A failed carving: "The rock splits as you carve it, and a shard catches you." The rock is lost, and it costs a tenth of your maximum life points. Mine another.
+* "The bridge is missing its keystone.": you carry none.
+* Setting the keystone never fails, and needs no tool.
+
+== Skills and experience ==
+* '''Mining''' to mine the rock, '''Crafting''' to carve it, '''Construction''' to set the keystone.
+* Each level is set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party; in a room off it, anything from 30 to 105. Boosts count. Each skill gives five experience a level asked, plus ten, for its first four uses in the room.
+* The mining and the carving can fail. A try that can fail does so 30% of the time at exactly the level asked, and 3% less for each level you have above it: never at ten levels above.
+
+== See also ==
+* [[Dungeoneering]]: every puzzle room, and the floors they stand on
+* [[Plank bridge]]
+* [[Statue bridge]]
+* [[Winch bridge]]
+* [[Grapple tightrope]]
+
+[[Category:Academy pages]] [[Category:Dungeoneering puzzles]]

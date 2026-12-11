@@ -1,0 +1,1038 @@
+{{Academy note|A step guide for this world, written from its quest code (the mercenary, Drezel and the columbarium, the conspiracy on Paterdomus' top floor, Veliaf, Flaygian's flail, the furnace house, the laboratory and the cavern, the Ivandis flail and the funeral pyres) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/legacy-of-seergaze",
+  "name": "Legacy of Seergaze",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's LegacyOfSeergaze, SeergazeListeners, SeergazeScenes and SeergazeDialogues (dialogue from the RuneScape wiki transcript), with the 2009 wiki walkthrough's order",
+  "requirements": {
+    "notes": "Two level 80 bodyguards that switch protection prayers (bring two combat styles) and a level 110+ Vyrewatch, which only the Ivandis flail can hurt. Meiyerditch is reached as in The Darkness of Hallowvale.",
+    "quests": [
+      "Darkness of Hallowvale"
+    ],
+    "items": [
+      {
+        "item": "Teak pyre logs",
+        "id": 6211,
+        "note": "or maple, arctic, eucalyptus, yew or magic pyre logs"
+      },
+      {
+        "item": "Tinderbox",
+        "id": 590
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "note": "any pickaxe"
+      },
+      {
+        "item": "Chisel",
+        "id": 1755,
+        "note": "the hideout's tool rack has one"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Talk to the Mercenary Adventurer at the Burgh de Rott Ramble start, east of Paterdomus. Accept, and hear him out about the strangers.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "name": "Mercenary Adventurer",
+        "x": 3437,
+        "y": 3486,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Accept Quest",
+        "What do you mean, strange stuff near Paterdomus?"
+      ],
+      "expect": {
+        "stage": 5
+      }
+    },
+    {
+      "id": "drezel",
+      "text": "Go down the trapdoor in Paterdomus and talk to Drezel by the well: he has found a columbarium.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Who do you think these suspicious people are?",
+        "Okay, thanks."
+      ],
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "talisman",
+      "text": "Optional: down the new stairway north of the well, search the sparkling wall storage east of the stairs.",
+      "when": {
+        "stage": 10,
+        "not": {
+          "attribute": {
+            "seergaze:talisman-seen": true
+          }
+        }
+      },
+      "target": {
+        "name": "Wall storage",
+        "x": 3425,
+        "y": 9961,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "top",
+      "text": "Climb to the top floor of the Paterdomus temple. After the meeting, fight Fistandantilus and Zaromark Sliver: once hit, each prays against the style that last hurt him, so switch between two styles every blow (poison and recoil get through). A beaten guard kneels out of the fight; when both are down they teleport away. If you leave, both come back at full health.",
+      "when": {
+        "stage": [
+          10,
+          15
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3409,
+        "y": 3484,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "stage": 20
+      }
+    },
+    {
+      "id": "report",
+      "text": "Back to Drezel: tell him about the spies, then ask what to do now.",
+      "when": {
+        "stage": 20
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I've defeated some Zamorakian spies in Paterdomus!",
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "table",
+      "text": "Search the crude table in the north-west of the temple's top floor for a glove and a torn book page.",
+      "when": {
+        "stage": 25,
+        "lacks": [
+          {
+            "item": "Glove",
+            "id": 13148
+          }
+        ]
+      },
+      "target": {
+        "name": "Crude table",
+        "x": 3406,
+        "y": 3491,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "evidence",
+      "text": "Give Drezel the glove and the book page.",
+      "when": {
+        "stage": 25
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you think this has anything to do with the Guthixian Edicts?"
+      ],
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
+      }
+    },
+    {
+      "id": "escort",
+      "text": "Talk to the Mercenary Adventurer and lead him through Mort Myre to Burgh de Rott; stay within a few steps of him or he goes back to Paterdomus.",
+      "when": {
+        "stage": [
+          30,
+          35
+        ]
+      },
+      "target": {
+        "name": "Mercenary Adventurer",
+        "x": 3437,
+        "y": 3486,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "You still want to go to Burgh de Rott?",
+        "I can take you to Burgh de Rott."
+      ],
+      "expect": {
+        "stage": 40
+      }
+    },
+    {
+      "id": "veliaf",
+      "text": "In the Burgh de Rott inn's basement, talk to Veliaf and ask for a job: he gives a crate for the Meiyerditch Myreque.",
+      "when": {
+        "stage": 40
+      },
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Do you have a job for me?",
+        "Okay, thanks."
+      ],
+      "expect": {
+        "stage": 45
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Take the boat to Meiyerditch and go to the Myreque hideout. Give Flaygian Screwte, in the north room, the crate.",
+      "when": {
+        "stage": 45
+      },
+      "target": {
+        "name": "Flaygian Screwte",
+        "x": 3627,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 50
+      }
+    },
+    {
+      "id": "flaygian",
+      "text": "Ask Flaygian how the research goes, then how you can help, then what to do now.",
+      "when": {
+        "stage": 50
+      },
+      "target": {
+        "name": "Flaygian Screwte",
+        "x": 3627,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "How's the research going?",
+        "Can I help in some way?",
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 55
+      }
+    },
+    {
+      "id": "fighter",
+      "text": "Ask Andiess Juip or Kael Forshaw, in the same room, about weapons.",
+      "when": {
+        "stage": 55,
+        "not": {
+          "attribute": {
+            "seergaze:asked-fighter": true
+          }
+        }
+      },
+      "target": {
+        "name": "Andiess Juip",
+        "x": 3623,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Hi there, I was wondering if I could ask some questions?"
+      ]
+    },
+    {
+      "id": "book",
+      "text": "Search the middle bunk bed on the north wall of the eastern bunk room for a combat book.",
+      "when": {
+        "stage": 55,
+        "lacks": [
+          {
+            "item": "Combat book",
+            "id": 13151
+          }
+        ]
+      },
+      "target": {
+        "name": "Bunk bed",
+        "x": 3631,
+        "y": 9632,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "page",
+      "text": "Give Flaygian the book: the page about flails is 77.",
+      "when": {
+        "stage": 55
+      },
+      "target": {
+        "name": "Flaygian Screwte",
+        "x": 3627,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "77"
+      ],
+      "expect": {
+        "stage": 60
+      }
+    },
+    {
+      "id": "post",
+      "text": "In the north of Meiyerditch, in the house south of the furnace house, use the hammer on the middle wooden post with 10 steel nails in your pack (Construction 20).",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "4573": 0
+        }
+      },
+      "target": {
+        "name": "Wooden post",
+        "x": 3635,
+        "y": 3318,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Hammer"
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347,
+          "consumed": false
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4573": 1
+        }
+      }
+    },
+    {
+      "id": "post-climb",
+      "text": "Climb the wooden post you nailed into a ladder.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "4573": 1,
+          "4575": 0
+        },
+        "not": {
+          "any": [
+            {
+              "area": [
+                3620,
+                3305,
+                3650,
+                3335,
+                1
+              ]
+            },
+            {
+              "area": [
+                3620,
+                3305,
+                3650,
+                3335,
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wooden-post-climb-up",
+        "name": "Wooden post",
+        "x": 3635,
+        "y": 3318,
+        "z": 0
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          1
+        ]
+      }
+    },
+    {
+      "id": "furnace-house",
+      "text": "Jump across the floorboards east, then north, and jump west through the damaged wall. Climb the ladder, search the trough, and take coal from the barrel.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "4575": 0
+        }
+      },
+      "target": {
+        "name": "Trough",
+        "x": 3635,
+        "y": 3324,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "debris",
+      "text": "Bring a pickaxe: go down to the ground floor and excavate the mass of debris three times. Use the coal on the furnace, then a tinderbox.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Mass of debris",
+        "x": 3635,
+        "y": 3325,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Excavate"
+      },
+      "expect": {
+        "stage": 65
+      }
+    },
+    {
+      "id": "lit",
+      "text": "Tell Flaygian the furnace works.",
+      "when": {
+        "stage": 65
+      },
+      "target": {
+        "name": "Flaygian Screwte",
+        "x": 3627,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 70
+      }
+    },
+    {
+      "id": "materials",
+      "text": "Search the barrel on the north wall (2 silver, 2 mithril bars), the shelf on the south-west wall (blessed silver sickle), and the crate in the room east of the entrance ladder (chain link mould). Smelt a silver bar at the Meiyerditch furnace with the mould for a silvthril chain.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Silvthril chain",
+            "id": 13154
+          }
+        ]
+      },
+      "target": {
+        "name": "Barrel",
+        "x": 3624,
+        "y": 9647,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "head",
+      "text": "Use the blessed silver sickle on Flaygian (with the chain in your pack) and suggest it as the flail-head.",
+      "when": {
+        "stage": 70
+      },
+      "target": {
+        "name": "Flaygian Screwte",
+        "x": 3627,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "dialogue": [
+        "How about using this as the head for the flail?"
+      ],
+      "action": {
+        "use": "Silver sickle(b)"
+      },
+      "items": [
+        {
+          "item": "Silver sickle(b)",
+          "id": 2963
+        },
+        {
+          "item": "Silvthril chain",
+          "id": 13154
+        }
+      ],
+      "expect": {
+        "stage": 75
+      }
+    },
+    {
+      "id": "safalaan",
+      "text": "Tell Safalaan the flail is underway. Take a saw from the tool rack on the west wall.",
+      "when": {
+        "stage": 75
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3625,
+        "y": 9645,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 80
+      }
+    },
+    {
+      "id": "lab",
+      "text": "Go to the laboratory south-east of the furnace (through the slashed tapestry, down the stairs). Look at one of the bodies, then search the south door and pick the saw.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Door",
+        "x": 3629,
+        "y": 9680,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Saw"
+      ],
+      "expect": {
+        "stage": [
+          82,
+          100
+        ]
+      }
+    },
+    {
+      "id": "through",
+      "text": "Climb through the door and follow the tunnels north (skeletal hands, mutated bloodvelds) to the large cavern.",
+      "when": {
+        "stage": [
+          82,
+          84
+        ]
+      },
+      "target": {
+        "name": "Door",
+        "x": 3629,
+        "y": 9680,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-thru"
+      },
+      "expect": {
+        "stage": 86
+      }
+    },
+    {
+      "id": "stones",
+      "text": "Optional: search the corpse by the rocks for runes (Lvl-2 Enchant). Search the strange stones in the north of the cavern.",
+      "when": {
+        "stage": 86
+      },
+      "target": {
+        "name": "Strange stones",
+        "x": 3560,
+        "y": 9780,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "stage": 88
+      }
+    },
+    {
+      "id": "ambush",
+      "text": "Talk to Safalaan. Two Vyrewatch attack; nothing hurts them. Wait for Safalaan's power.",
+      "when": {
+        "stage": 88
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3552,
+        "y": 9775,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 90
+      }
+    },
+    {
+      "id": "parts",
+      "text": "With four free slots, talk to Safalaan for the flail's parts.",
+      "when": {
+        "stage": 90
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3625,
+        "y": 9645,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 91
+      }
+    },
+    {
+      "id": "flail",
+      "text": "With a chisel: emerald on the blessed sickle, cast Lvl-2 Enchant on it, then use the chain on it (with the Rod of Ivandis in your pack). Show Safalaan the flail.",
+      "when": {
+        "stage": 91
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3625,
+        "y": 9645,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 92
+      }
+    },
+    {
+      "id": "vyre",
+      "text": "Wield the Ivandis flail and kill a Vyrewatch (one roosts by the furnace house). Pick up its corpse and bring it to Safalaan.",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "Vyrewatch",
+        "x": 3638,
+        "y": 3327,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "stage": 94
+      }
+    },
+    {
+      "id": "brief",
+      "text": "Brief Veliaf in Burgh de Rott; ask what to do now.",
+      "when": {
+        "stage": 94
+      },
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ],
+      "expect": {
+        "stage": 95
+      }
+    },
+    {
+      "id": "drezel-corpse",
+      "text": "Show Drezel the Vyrewatch corpse.",
+      "when": {
+        "stage": 95
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 96
+      }
+    },
+    {
+      "id": "cremate",
+      "text": "In the columbarium, use teak or better pyre logs on a stone stand.",
+      "when": {
+        "stage": 96,
+        "has": [
+          {
+            "item": "Vyre corpse",
+            "id": 13157
+          },
+          {
+            "item": "Teak pyre logs",
+            "id": 6211,
+            "alt": [
+              {
+                "item": "Maple pyre logs",
+                "id": 3444
+              },
+              {
+                "item": "Arctic pyre logs",
+                "id": 10808
+              },
+              {
+                "item": "Eucalyptus pyre logs",
+                "id": 12583
+              },
+              {
+                "item": "Yew pyre logs",
+                "id": 3446
+              },
+              {
+                "item": "Magic pyre logs",
+                "id": 3448
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Stone stand",
+        "x": 3416,
+        "y": 9951,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Teak pyre logs"
+      },
+      "items": [
+        {
+          "item": "Teak pyre logs",
+          "id": 6211,
+          "alt": [
+            {
+              "item": "Maple pyre logs",
+              "id": 3444
+            },
+            {
+              "item": "Arctic pyre logs",
+              "id": 10808
+            },
+            {
+              "item": "Eucalyptus pyre logs",
+              "id": 12583
+            },
+            {
+              "item": "Yew pyre logs",
+              "id": 3446
+            },
+            {
+              "item": "Magic pyre logs",
+              "id": 3448
+            }
+          ]
+        },
+        {
+          "item": "Vyre corpse",
+          "id": 13157
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        }
+      ],
+      "note": "Teak needs 40 Firemaking. A loaded pyre goes back to a bare stand after a minute: lay the corpse and light it at once."
+    },
+    {
+      "id": "cremate-corpse",
+      "text": "Use the Vyre corpse on the funeral pyre you laid.",
+      "when": {
+        "stage": 96,
+        "has": [
+          {
+            "item": "Vyre corpse",
+            "id": 13157
+          }
+        ]
+      },
+      "target": {
+        "name": "Funeral pyre",
+        "x": 3416,
+        "y": 9951,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Vyre corpse"
+      },
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Vyre corpse",
+              "id": 13157
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cremate-light",
+      "text": "Light the funeral pyre with a tinderbox in your pack: the freed spirit leaves a key on the stand.",
+      "when": {
+        "stage": 96
+      },
+      "target": {
+        "name": "Funeral pyre",
+        "x": 3416,
+        "y": 9951,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Light"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "stage": 97
+      }
+    },
+    {
+      "id": "cremate-key",
+      "text": "Take the ornate tomb key from the stand.",
+      "when": {
+        "stage": 97,
+        "not": {
+          "has": [
+            {
+              "item": "Ornate tomb key",
+              "id": 13159
+            }
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/ornate-tomb-key",
+        "name": "Ornate tomb key",
+        "x": 3416,
+        "y": 9951,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ornate tomb key",
+            "id": 13159
+          }
+        ]
+      }
+    },
+    {
+      "id": "storage",
+      "text": "Open the sparkling wall storage with the ornate key: a blood talisman. Drezel blesses you.",
+      "when": {
+        "stage": 97
+      },
+      "target": {
+        "name": "Wall storage",
+        "x": 3425,
+        "y": 9961,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "stage": [
+          98,
+          100
+        ]
+      }
+    },
+    {
+      "id": "drezel-final",
+      "text": "Talk to Drezel and ask what to do now.",
+      "when": {
+        "stage": [
+          98,
+          99
+        ]
+      },
+      "target": {
+        "name": "Drezel",
+        "x": 3440,
+        "y": 9895,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What should I do now?"
+      ]
+    },
+    {
+      "id": "finish",
+      "text": "Report to Veliaf in Burgh de Rott.",
+      "when": {
+        "stage": 99
+      },
+      "target": {
+        "name": "Veliaf Hurtz",
+        "x": 3506,
+        "y": 9838,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ]
+}
+</questhelper>

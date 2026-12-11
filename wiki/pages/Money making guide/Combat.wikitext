@@ -1,0 +1,47 @@
+{{Academy note|Monsters ranked by what their drops are worth in this world, worked out from the game's drop tables at this world's drop rates and the [[Grand Exchange]] bots' prices. Trades between players move the live guide, so read the exchange's offer screen before counting on a price.}}
+How to read it: each figure is the coins a kill is worth on average at this world's drop rates and prices; per 100 hitpoints divides that by how much damage the kill takes, so it ranks monsters whatever your damage, and a faster kill earns more an hour.
+
+* '''Per kill (bots)''' sells every drop to the bots at {{World|ge_bot_bid}} of its guide price. Coins count as themselves: they drop as often as the table says, {{World|coin_drops}} times the table's stack. Drops the bots don't buy (untradeables, a guide over 1,000,000) count as nothing.
+* '''Per kill (alch)''' casts High Level Alchemy on any drop where that pays more than the bots, less the nature rune bought from them; that is mostly drops the bots don't buy.
+* '''Top drops''' are the three worth most a kill, with their chance here; ×n is the average count.
+* Shared tables (gems, herbs, the rare drop table, clue scrolls) roll their own loot and are not counted, so monsters that use them are worth a little more than shown. What the bots buy stops at an hourly cap per item from each account (see [[Money making guide]]).
+* The order is worked out at prod's drop rates; every number is this world's.
+
+See also the [[Money making guide]] and the [[Beginner money making guide]].
+
+== Kill coins (Express) ==
+On Express every monster a person kills also drops coins by its combat level, on top of everything below<ref>From the engine's kill coins (on in Express): each kill pays 50% to 150% of the average, never under 2,000; bots get none. The averages include that floor.</ref>. They are not in the tables below, which count the drop tables only.
+{| class="wikitable"
+! Monster's combat level !! Kill coins, on average
+|-
+| 1 || 3,437
+|-
+| 10 || 7,250
+|-
+| 20 || 11,500
+|-
+| 30 || 15,750
+|-
+| 40 || 20,000
+|-
+| 70 || 22,752
+|-
+| 100 || 25,505
+|-
+| 149 || 30,000
+|-
+| 150 and up || 55,000
+|}
+Below level 40 the coins climb 425 a level, then only about 92 a level to 149, and jump to 55,000 at 150. So the best kill coins per point of damage are low-hitpoint monsters in the 30s (Burthorpe's level 37 guards: 18,725 a kill on 10 hitpoints) and, for a strong character, anything of level 150 or more. The [[Money making guide#Express|money making guide]] ranks them.
+
+== Best overall ==
+{{Combat money}}
+
+== Under level 50 ==
+{{Combat money|under 50}}
+
+== Level 50 to 100 ==
+{{Combat money|50-100}}
+
+== Level 100 and over ==
+{{Combat money|100+}}

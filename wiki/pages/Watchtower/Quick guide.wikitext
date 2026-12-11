@@ -1,0 +1,2017 @@
+{{Academy note|A step guide for this world, written from its quest code (the Watchtower Wizard, Og, Grew and Toban, Gu'Tanoth's guards, the skavids, the shamans' enclave) and its map. Agents read the same steps through quest_helper.}}
+The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
+
+<questhelper>
+{
+  "quest": "quest/watchtower",
+  "name": "Watchtower",
+  "members": true,
+  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "source": "This world's Watchtower, WatchtowerListeners and WatchtowerDialogues (translated from the 2004 script), with the step order of the OSRS quest helper and places from the knowledge store",
+  "requirements": {
+    "skills": {
+      "Magic": 14,
+      "Thieving": 15,
+      "Agility": 25,
+      "Herblore": 14,
+      "Mining": 40
+    },
+    "notes": "Gorad (level 68) must be killed. The enclave holds blue dragons (level 111) and greater demons (level 92): an anti-dragon shield and food help. The skavid caves need the map and a lit light source. Bat bones drop from the giant bats in the enclave; jangerberries grow on Grew's island.",
+    "items": [
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "used up on the branch to Grew's island; bring two"
+      },
+      {
+        "item": "Dragon bones",
+        "id": 536
+      },
+      {
+        "item": "Gold bar",
+        "id": 2357
+      },
+      {
+        "item": "Death rune",
+        "id": 560
+      },
+      {
+        "item": "Coins",
+        "id": 995,
+        "count": 20,
+        "note": "per jump over the bridge"
+      },
+      {
+        "item": "Lit candle",
+        "id": 33,
+        "consumed": false,
+        "note": "or any lit light source"
+      },
+      {
+        "item": "Guam potion(unf)",
+        "id": 91
+      },
+      {
+        "item": "Jangerberries",
+        "id": 247
+      },
+      {
+        "item": "Bat bones",
+        "id": 530
+      },
+      {
+        "item": "Pestle and mortar",
+        "id": 233,
+        "consumed": false
+      },
+      {
+        "item": "Bronze pickaxe",
+        "id": 1265,
+        "consumed": false,
+        "note": "or any pickaxe"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Anti-dragon shield",
+        "id": 1540,
+        "worn": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "start",
+      "text": "Climb the trellis on the north wall of the Watchtower, north-west of Yanille (18 Agility), then the ladder to the top floor, and talk to the Watchtower Wizard. Ask what the matter is, why the spell doesn't work, and offer to help.",
+      "when": {
+        "stage": 0
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What's the matter?",
+        "So how come the spell doesn't work?",
+        "Can I be of help?"
+      ],
+      "expect": {
+        "stage": 1
+      }
+    },
+    {
+      "id": "bush",
+      "text": "Search the bush at the north-west corner of the bushes north of the tower for fingernails. The other marked bushes hold a robe, a dagger, armour and an eye patch, none of them evidence.",
+      "when": {
+        "stage": 1,
+        "lacks": [
+          {
+            "item": "Fingernails",
+            "id": 2384
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/bush",
+        "name": "Bush",
+        "x": 2544,
+        "y": 3134,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Fingernails",
+            "id": 2384
+          }
+        ]
+      }
+    },
+    {
+      "id": "fingernails",
+      "text": "Take the fingernails to the Watchtower Wizard and ask what to do. The tower's ground-floor ladder (2544,3111) is open to you once the quest is started; climb both ladders to the top floor.",
+      "when": {
+        "stage": 1,
+        "has": [
+          {
+            "item": "Fingernails",
+            "id": 2384
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you suggest I do?",
+        "So what do I do?"
+      ],
+      "expect": {
+        "stage": 2
+      }
+    },
+    {
+      "id": "og",
+      "text": "Talk to Og, the chieftain north-west of Yanille: he gives a key to Toban's chest.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 0
+        }
+      },
+      "target": {
+        "npc": "npc/og",
+        "name": "Og",
+        "x": 2506,
+        "y": 3115,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek entrance to the city of ogres."
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:grew": 0
+        }
+      }
+    },
+    {
+      "id": "grew",
+      "text": "Use a rope on the branch west of Yanille to swing to Grew's island and talk to him: he wants one of Gorad's teeth. Swing back on the ropeswing north of him.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:grew": 0
+        }
+      },
+      "target": {
+        "npc": "npc/grew",
+        "name": "Grew",
+        "x": 2511,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Don't eat me; I can help you."
+      ],
+      "route": [
+        {
+          "text": "If the branch west of Yanille has no rope yet, use a rope on it.",
+          "target": {
+            "loc": "loc/branch",
+            "name": "Branch",
+            "x": 2499,
+            "y": 3087,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "items": [
+            {
+              "item": "Rope",
+              "id": 954
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 2325,
+                  "x": 2499,
+                  "y": 3087,
+                  "z": 0
+                }
+              },
+              {
+                "area": [
+                  2505,
+                  3079,
+                  2519,
+                  3092,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Swing on the ropeswing to Grew's island.",
+          "target": {
+            "name": "Ropeswing",
+            "x": 2499,
+            "y": 3087,
+            "z": 0
+          },
+          "action": {
+            "option": "Swing-on"
+          },
+          "done": {
+            "area": [
+              2505,
+              3079,
+              2519,
+              3092,
+              0
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:grew": 1
+        }
+      }
+    },
+    {
+      "id": "toban",
+      "text": "Enter the cave entrance south of Gu'Tanoth (2499,2989): the tunnel comes up on Toban's island. Talk to Toban: he wants dragon bones.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:toban": 0
+        }
+      },
+      "target": {
+        "npc": "npc/toban",
+        "name": "Toban",
+        "x": 2576,
+        "y": 3027,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek entrance to the city of ogres.",
+        "I could do something for you..."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dragon bones",
+            "id": 536
+          }
+        ],
+        "attribute": {
+          "watchtower:toban": 1
+        }
+      }
+    },
+    {
+      "id": "toban-bones",
+      "text": "Give Toban the dragon bones (talk to him, on his island through the cave entrance at 2499,2989) for the third relic part.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:toban": 1
+        },
+        "has": [
+          {
+            "item": "Dragon bones",
+            "id": 536
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/toban",
+        "name": "Toban",
+        "x": 2576,
+        "y": 3027,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "watchtower:og": 1
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "text": "On Toban's island, open the chest with Og's key for Toban's gold.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 1
+        },
+        "lacks": [
+          {
+            "item": "Toban's gold",
+            "id": 2393
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/chest",
+        "name": "Chest",
+        "x": 2575,
+        "y": 3031,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Toban's key",
+          "id": 2378
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:grew": 1
+        }
+      }
+    },
+    {
+      "id": "gorad",
+      "text": "On Toban's island, kill Gorad (level 68): he drops a tooth into your pack.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:grew": 1
+        },
+        "lacks": [
+          {
+            "item": "Ogre tooth",
+            "id": 2377
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/gorad",
+        "name": "Gorad",
+        "x": 2577,
+        "y": 3021,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Toban's gold",
+            "id": 2393
+          }
+        ],
+        "attribute": {
+          "watchtower:og": 1
+        }
+      }
+    },
+    {
+      "id": "og-gold",
+      "text": "Take Toban's gold back to Og for the first relic part.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 1
+        },
+        "has": [
+          {
+            "item": "Toban's gold",
+            "id": 2393
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/og",
+        "name": "Og",
+        "x": 2506,
+        "y": 3115,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ogre tooth",
+            "id": 2377
+          }
+        ],
+        "attribute": {
+          "watchtower:grew": 1
+        }
+      }
+    },
+    {
+      "id": "grew-tooth",
+      "text": "Swing back to Grew (rope on the branch at 2499,3087) and give him the tooth: a relic part and the first crystal.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:grew": 1
+        },
+        "has": [
+          {
+            "item": "Ogre tooth",
+            "id": 2377
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/grew",
+        "name": "Grew",
+        "x": 2511,
+        "y": 3085,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:toban": 1
+        }
+      },
+      "route": [
+        {
+          "text": "If the branch west of Yanille has no rope yet, use a rope on it.",
+          "target": {
+            "loc": "loc/branch",
+            "name": "Branch",
+            "x": 2499,
+            "y": 3087,
+            "z": 0
+          },
+          "action": {
+            "use": "Rope"
+          },
+          "items": [
+            {
+              "item": "Rope",
+              "id": 954
+            }
+          ],
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 2325,
+                  "x": 2499,
+                  "y": 3087,
+                  "z": 0
+                }
+              },
+              {
+                "area": [
+                  2505,
+                  3079,
+                  2519,
+                  3092,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Swing on the ropeswing to Grew's island.",
+          "target": {
+            "name": "Ropeswing",
+            "x": 2499,
+            "y": 3087,
+            "z": 0
+          },
+          "action": {
+            "option": "Swing-on"
+          },
+          "done": {
+            "area": [
+              2505,
+              3079,
+              2519,
+              3092,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "toban-fetch",
+      "text": "Fetch dragon bones for Toban: buy them, or kill a blue dragon.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:toban": 1
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Dragon bones",
+              "id": 536
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Dragon bones",
+          "id": 536
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dragon bones",
+            "id": 536
+          }
+        ]
+      }
+    },
+    {
+      "id": "relic-1",
+      "text": "Use relic part 1 on the Watchtower Wizard. The tower's ground-floor ladder (2544,3111) is open to you once the quest is started; climb both ladders to the top floor.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 2,
+          "watchtower:grew": 2,
+          "watchtower:toban": 2
+        },
+        "has": [
+          {
+            "item": "Relic part 1",
+            "id": 2373
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "use": "Relic part 1"
+      },
+      "expect": {
+        "lacks": [
+          {
+            "item": "Relic part 1",
+            "id": 2373
+          }
+        ]
+      }
+    },
+    {
+      "id": "relic-2",
+      "text": "Use relic part 2 on the Watchtower Wizard.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 2,
+          "watchtower:grew": 2,
+          "watchtower:toban": 2
+        },
+        "has": [
+          {
+            "item": "Relic part 2",
+            "id": 2374
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "use": "Relic part 2"
+      },
+      "expect": {
+        "lacks": [
+          {
+            "item": "Relic part 2",
+            "id": 2374
+          }
+        ]
+      }
+    },
+    {
+      "id": "relic-3",
+      "text": "Use relic part 3 on the Watchtower Wizard. With all three he assembles the ogre relic.",
+      "when": {
+        "stage": 2,
+        "attribute": {
+          "watchtower:og": 2,
+          "watchtower:grew": 2,
+          "watchtower:toban": 2
+        },
+        "has": [
+          {
+            "item": "Relic part 3",
+            "id": 2375
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "use": "Relic part 3"
+      },
+      "expect": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "gate",
+      "text": "Talk to an ogre guard at Gu'Tanoth's north-west gate. The first time he asks for a sign of friendship and throws you down the hill; talk again with the ogre relic and he lets you in.",
+      "when": {
+        "stage": 3
+      },
+      "target": {
+        "npc": "npc/ogre-guard",
+        "name": "Ogre guard",
+        "x": 2507,
+        "y": 3062,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Ogre relic",
+          "id": 2372
+        }
+      ],
+      "expect": {
+        "stage": 4
+      }
+    },
+    {
+      "id": "riddle",
+      "text": "Talk to a city guard and ask for passage into the skavid caves: he sets a riddle.",
+      "when": {
+        "stage": 4,
+        "area": [
+          2526,
+          3027,
+          2545,
+          3036
+        ]
+      },
+      "target": {
+        "npc": "npc/city-guard",
+        "name": "City guard",
+        "x": 2543,
+        "y": 3031,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I seek passage into the skavid caves."
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:cake": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "cake",
+      "text": "In the market, steal a rock cake from the counter while the ogre trader is more than two squares away (15 Thieving).",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "watchtower:cake": [
+            0,
+            1
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Rock cake",
+            "id": 2379
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/counter-gutanoth",
+        "name": "Counter",
+        "x": 2513,
+        "y": 3036,
+        "z": 0
+      },
+      "action": {
+        "option": "Steal-from"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Rock cake",
+            "id": 2379
+          }
+        ]
+      },
+      "repeat": 15,
+      "note": "The trader catches a theft within two squares; step away and try again."
+    },
+    {
+      "id": "battlement-ask",
+      "text": "Talk to an ogre guard at the battlement in the south-west of the city and say you are a friend to ogres: he wants a gift from the market.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "watchtower:cake": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-guard",
+        "name": "Ogre guard",
+        "x": 2503,
+        "y": 3011,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "But I am a friend to ogres..."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rock cake",
+            "id": 2379
+          }
+        ],
+        "attribute": {
+          "watchtower:cake": 1
+        }
+      }
+    },
+    {
+      "id": "battlement-cake",
+      "text": "Talk to the battlement guard again with the rock cake.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "watchtower:cake": 1
+        },
+        "has": [
+          {
+            "item": "Rock cake",
+            "id": 2379
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ogre-guard",
+        "name": "Ogre guard",
+        "x": 2503,
+        "y": 3011,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "watchtower:cake": 2
+        }
+      }
+    },
+    {
+      "id": "jump",
+      "text": "Climb over the battlement, follow the path east and jump the gap in the bridge (25 Agility): the guard's toll is 20 coins.",
+      "when": {
+        "stage": 4,
+        "attribute": {
+          "watchtower:cake": 2
+        }
+      },
+      "target": {
+        "loc": "loc/gap-gutanoth",
+        "name": "Gap",
+        "x": 2530,
+        "y": 3026,
+        "z": 0
+      },
+      "action": {
+        "option": "Jump-over"
+      },
+      "dialogue": [
+        "Okay, I'll pay it."
+      ],
+      "route": [
+        {
+          "text": "Climb over the battlement.",
+          "target": {
+            "loc": "loc/battlement",
+            "name": "Battlement",
+            "x": 2507,
+            "y": 3011,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 20
+        }
+      ],
+      "expect": {
+        "area": [
+          2526,
+          3027,
+          2545,
+          3036
+        ]
+      }
+    },
+    {
+      "id": "rune",
+      "text": "Use a death rune on a city guard (the riddle's answer): he gives the skavid map. From the south gate jump the gap in the bridge again if you left.",
+      "when": {
+        "stage": 5
+      },
+      "target": {
+        "npc": "npc/city-guard",
+        "name": "City guard",
+        "x": 2543,
+        "y": 3031,
+        "z": 0
+      },
+      "action": {
+        "use": "Death rune"
+      },
+      "items": [
+        {
+          "item": "Death rune",
+          "id": 560
+        }
+      ],
+      "expect": {
+        "stage": 6
+      }
+    },
+    {
+      "id": "scared",
+      "text": "The skavid caves' entrances are outside the city guards' platform: jump back over the gap, climb back over the battlement and follow the paths round the city. With the skavid map and a lit light source, enter the cave entrance in east Gu'Tanoth (2553,3033) and talk to the scared skavid; say you won't hurt him and he teaches the common words.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:skavid": false
+        }
+      },
+      "target": {
+        "npc": "npc/scared-skavid",
+        "name": "Scared skavid",
+        "x": 2499,
+        "y": 9433,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Okay, okay, I'm not going to hurt you."
+      ],
+      "route": [
+        {
+          "text": "From the city guards' platform, jump back over the gap in the bridge.",
+          "target": {
+            "name": "Gap",
+            "x": 2531,
+            "y": 3029,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump-over"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2527,
+                3027,
+                2545,
+                3036,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "With the skavid map and a lit light source, enter the cave entrance in east Gu'Tanoth (2553,3033).",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2553,
+            "y": 3033,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376,
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "consumed": false,
+          "note": "or any lit light source"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:cur": false
+        }
+      }
+    },
+    {
+      "id": "skavid-cur",
+      "text": "Enter the cave entrance north of the last and talk to the skavid inside. Answer: Cur.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:cur": false
+        }
+      },
+      "target": {
+        "npc": "npc/skavid",
+        "name": "Skavid",
+        "x": 2500,
+        "y": 9451,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cur."
+      ],
+      "route": [
+        {
+          "text": "Enter the cave entrance with the skavid map and a lit light source.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2552,
+            "y": 3052,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376,
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "consumed": false,
+          "note": "or any lit light source"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:ar": false
+        }
+      }
+    },
+    {
+      "id": "skavid-ar",
+      "text": "Enter the next cave entrance west and talk to the skavid inside. Answer: Ar.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:ar": false
+        }
+      },
+      "target": {
+        "npc": "npc/skavid",
+        "name": "Skavid",
+        "x": 2515,
+        "y": 9452,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ar."
+      ],
+      "route": [
+        {
+          "text": "Enter the cave entrance with the skavid map and a lit light source.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2539,
+            "y": 3052,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376,
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "consumed": false,
+          "note": "or any lit light source"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:ig": false
+        }
+      }
+    },
+    {
+      "id": "skavid-ig",
+      "text": "Enter the cave entrance in the north-west, by the city gate, and talk to the skavid inside. Answer: Ig.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:ig": false
+        }
+      },
+      "target": {
+        "npc": "npc/skavid",
+        "name": "Skavid",
+        "x": 2530,
+        "y": 9465,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ig."
+      ],
+      "route": [
+        {
+          "text": "Enter the cave entrance with the skavid map and a lit light source.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2522,
+            "y": 3068,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376,
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "consumed": false,
+          "note": "or any lit light source"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:nod": false
+        }
+      }
+    },
+    {
+      "id": "skavid-nod",
+      "text": "Enter the cave entrance in the far east of the city (2560,3022, on foot south-east from the scared skavid's cave) and talk to the skavid inside. Answer: Nod.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:nod": false
+        }
+      },
+      "target": {
+        "npc": "npc/skavid",
+        "name": "Skavid",
+        "x": 2503,
+        "y": 9415,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Nod."
+      ],
+      "route": [
+        {
+          "text": "Enter the cave entrance with the skavid map and a lit light source.",
+          "target": {
+            "loc": "loc/cave-entrance-2804",
+            "name": "Cave entrance",
+            "x": 2560,
+            "y": 3022,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376,
+          "consumed": false
+        },
+        {
+          "item": "Lit candle",
+          "id": 33,
+          "consumed": false,
+          "note": "or any lit light source"
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:gold": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "gold",
+      "text": "The gate with two ogre guards east of the city guards' platform is reached from outside the city, not from the platform: jump back over the gap, leave by the north-west gate and follow the path round the north and east of the city. Talk to an ogre guard there: he wants a gold bar and throws you out. Come back and talk to him with the bar.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:gold": [
+            0,
+            1
+          ]
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-guard",
+        "name": "Ogre guard",
+        "x": 2549,
+        "y": 3029,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Gold bar",
+          "id": 2357
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "watchtower:gold": 2
+        }
+      }
+    },
+    {
+      "id": "mad",
+      "text": "Go through the gate, follow the path to the cave entrance in the south and talk to the mad skavid. Reply to what he says: 'Ar cur' - Gor; 'Bidith ig' - Cur; 'Cur tanath' - Bidith; 'Gor nod' - Tanath. A wrong reply costs nothing: talk again. He gives the second crystal. Take the cave nightshade from the floor of his cave.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:gold": 2
+        }
+      },
+      "target": {
+        "loc": "loc/cave-entrance-2804",
+        "name": "Cave entrance",
+        "x": 2527,
+        "y": 3011,
+        "z": 0
+      },
+      "action": {
+        "option": "Enter"
+      },
+      "items": [
+        {
+          "item": "Skavid map",
+          "id": 2376
+        }
+      ]
+    },
+    {
+      "id": "nightshade-get",
+      "text": "Pick up cave nightshade: it lies in the mad skavid's cave, in the north-west skavid cave (the entrance by the city gate) and in the market.",
+      "when": {
+        "any": [
+          {
+            "stage": 7
+          },
+          {
+            "stage": 10,
+            "lacks": [
+              {
+                "item": "Crystal",
+                "id": 2383
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Cave nightshade",
+            "id": 2398
+          }
+        ],
+        "not": {
+          "area": [
+            2560,
+            9400,
+            2625,
+            9475
+          ]
+        }
+      },
+      "target": {
+        "obj": "item/cave-nightshade",
+        "name": "Cave nightshade",
+        "x": 2517,
+        "y": 3049,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Cave nightshade",
+            "id": 2398
+          }
+        ]
+      }
+    },
+    {
+      "id": "enclave",
+      "text": "Use the cave nightshade on an enclave guard in the market: you run past him into the shamans' enclave. Don't talk to the shamans.",
+      "when": {
+        "stage": 7,
+        "has": [
+          {
+            "item": "Cave nightshade",
+            "id": 2398
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/enclave-guard",
+        "name": "Enclave guard",
+        "x": 2507,
+        "y": 3036,
+        "z": 0
+      },
+      "action": {
+        "use": "Cave nightshade"
+      },
+      "expect": {
+        "stage": 8
+      }
+    },
+    {
+      "id": "wizard-shamans",
+      "text": "Leave the enclave by the cave exit in the north and tell the Watchtower Wizard: he names the potion. The tower's ground-floor ladder (2544,3111) is open to you once the quest is started; climb both ladders to the top floor.",
+      "when": {
+        "stage": 8
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 9
+      }
+    },
+    {
+      "id": "potion-bones",
+      "text": "Use the ground bat bones on the vial of jangerberries and guam: the potion.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Potion",
+            "id": 2394
+          }
+        ],
+        "has": [
+          {
+            "item": "Vial",
+            "id": 2390
+          },
+          {
+            "item": "Ground bat bones",
+            "id": 2391
+          }
+        ]
+      },
+      "action": {
+        "use": "Ground bat bones",
+        "on": "Vial"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Potion",
+            "id": 2394
+          }
+        ]
+      }
+    },
+    {
+      "id": "potion-grind",
+      "text": "Grind the bat bones with a pestle and mortar.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Potion",
+            "id": 2394
+          }
+        ],
+        "has": [
+          {
+            "item": "Bat bones",
+            "id": 530
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Ground bat bones",
+              "id": 2391
+            }
+          ]
+        }
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Bat bones"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233,
+          "consumed": false
+        },
+        {
+          "item": "Bat bones",
+          "id": 530
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ground bat bones",
+            "id": 2391
+          }
+        ]
+      }
+    },
+    {
+      "id": "potion",
+      "text": "Make the potion in this order (14 Herblore): jangerberries on a guam potion (unf), then ground bat bones on the result. Any other order explodes.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Potion",
+            "id": 2394
+          }
+        ]
+      },
+      "action": {
+        "use": "Jangerberries",
+        "on": "Guam potion(unf)"
+      },
+      "items": [
+        {
+          "item": "Guam potion(unf)",
+          "id": 91
+        },
+        {
+          "item": "Jangerberries",
+          "id": 247
+        },
+        {
+          "item": "Ground bat bones",
+          "id": 2391
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Vial",
+            "id": 2390
+          }
+        ]
+      }
+    },
+    {
+      "id": "enchant",
+      "text": "Take the potion to the Watchtower Wizard: he enchants it. The tower's ground-floor ladder (2544,3111) is open to you once the quest is started; climb both ladders to the top floor.",
+      "when": {
+        "stage": 9,
+        "has": [
+          {
+            "item": "Potion",
+            "id": 2394
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": 10
+      }
+    },
+    {
+      "id": "shamans",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3131": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2590,
+        "y": 9438,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3131": 1
+        }
+      }
+    },
+    {
+      "id": "shamans-2",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3132": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2579,
+        "y": 9436,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3132": 1
+        }
+      }
+    },
+    {
+      "id": "shamans-3",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3133": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2578,
+        "y": 9450,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3133": 1
+        }
+      }
+    },
+    {
+      "id": "shamans-4",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3134": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2600,
+        "y": 9461,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3134": 1
+        }
+      }
+    },
+    {
+      "id": "shamans-5",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3135": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2608,
+        "y": 9450,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3135": 1
+        }
+      }
+    },
+    {
+      "id": "shamans-6",
+      "text": "In the enclave, use the magic ogre potion on each of the six ogre shamans (14 Magic); blue dragons and greater demons roam the cave. The sixth drops the third crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "varbit": {
+          "3136": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ogre-shaman",
+        "name": "Ogre shaman",
+        "x": 2610,
+        "y": 9435,
+        "z": 0
+      },
+      "action": {
+        "use": "Magic ogre potion"
+      },
+      "items": [
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "3136": 1
+        }
+      }
+    },
+    {
+      "id": "rock",
+      "text": "Mine the Rock of Dalgroth in the middle of the enclave (40 Mining, any pickaxe) for the last crystal.",
+      "when": {
+        "stage": 10,
+        "area": [
+          2560,
+          9400,
+          2625,
+          9475
+        ],
+        "has": [
+          {
+            "item": "Crystal",
+            "id": 2382
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2383
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/rock-of-dalgroth",
+        "name": "Rock of Dalgroth",
+        "x": 2590,
+        "y": 9449,
+        "z": 0
+      },
+      "action": {
+        "option": "Mine"
+      }
+    },
+    {
+      "id": "enclave-again",
+      "text": "Use another cave nightshade on an enclave guard to get back into the enclave.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Crystal",
+            "id": 2383
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/enclave-guard",
+        "name": "Enclave guard",
+        "x": 2507,
+        "y": 3036,
+        "z": 0
+      },
+      "action": {
+        "use": "Cave nightshade"
+      },
+      "items": [
+        {
+          "item": "Cave nightshade",
+          "id": 2398
+        },
+        {
+          "item": "Magic ogre potion",
+          "id": 2395
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Crystal",
+            "id": 2383
+          }
+        ]
+      }
+    },
+    {
+      "id": "crystals",
+      "text": "With all four crystals, talk to the Watchtower Wizard. The tower's ground-floor ladder (2544,3111) is open to you once the quest is started; climb both ladders to the top floor.",
+      "when": {
+        "stage": 10,
+        "has": [
+          {
+            "item": "Crystal",
+            "id": 2383
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/watchtower-wizard",
+        "name": "Watchtower Wizard",
+        "x": 2544,
+        "y": 3114,
+        "z": 2
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Crystal",
+          "id": 2380
+        },
+        {
+          "item": "Crystal",
+          "id": 2381
+        },
+        {
+          "item": "Crystal",
+          "id": 2382
+        },
+        {
+          "item": "Crystal",
+          "id": 2383
+        }
+      ],
+      "expect": {
+        "stage": 11
+      }
+    },
+    {
+      "id": "lever",
+      "text": "On the top floor use each crystal on its pillar (Grew's on the south-west pillar, the skavid's on the north-east, the shamans' on the north-west, the rock's on the south-east), then pull the lever. The lever also works with the crystals still in your pack.",
+      "when": {
+        "stage": 11
+      },
+      "target": {
+        "loc": "loc/lever",
+        "name": "Lever",
+        "x": 2543,
+        "y": 3115,
+        "z": 2
+      },
+      "action": {
+        "option": "Pull"
+      },
+      "expect": {
+        "stage": 100
+      }
+    }
+  ],
+  "order": [
+    "start",
+    "bush",
+    "fingernails",
+    "og",
+    "grew",
+    "toban",
+    "toban-bones",
+    "chest",
+    "gorad",
+    "og-gold",
+    "grew-tooth",
+    "toban-fetch",
+    "relic-1",
+    "relic-2",
+    "relic-3",
+    "gate",
+    "riddle",
+    "cake",
+    "battlement-ask",
+    "battlement-cake",
+    "jump",
+    "rune",
+    "scared",
+    "skavid-cur",
+    "skavid-ar",
+    "skavid-ig",
+    "skavid-nod",
+    "gold",
+    "mad",
+    "nightshade-get",
+    "enclave",
+    "wizard-shamans",
+    "potion-bones",
+    "potion-grind",
+    "potion",
+    "enchant",
+    "shamans",
+    "shamans-2",
+    "shamans-3",
+    "shamans-4",
+    "shamans-5",
+    "shamans-6",
+    "rock",
+    "enclave-again",
+    "crystals",
+    "lever"
+  ],
+  "differences": "The skavid caves stay shut without a lit light source, where 2004 dropped you in a dark cave to find a rope. The tower keeps one top floor: when the lever is pulled the four pillars light for you alone. The crystals go on the pillars before the lever, as in 2009; a crystal still in your pack when you pull the lever counts. After the quest read the spell scroll; the Watchtower Teleport needs the quest done."
+}
+</questhelper>
+
+[[Category:Quick guides]]

@@ -1,0 +1,23 @@
+[project]
+name = "rs-rl"
+version = "0.1.0"
+description = "The game as reinforcement-learning environments: a fast Rust combat kernel and the lockstep worlds behind one Gymnasium contract (README.md)"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "gymnasium>=1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+llm = [
+    "transformers>=4.51",
+]
+train = [
+    "torch>=2.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "train"]  # the tests import torch: a fresh venv failed the gate without it

@@ -1,0 +1,40 @@
+{{Academy note|The Curse of Arrav is later content brought into this world: it reached RuneScape on 21 July 2009, after this world's February 2009 snapshot. Its dialogue and steps are 2009's. Two things differ here: the vault's keypad takes its four digits typed into a box, and Defender of Varrock's locked door leads straight into Zemouregal's inner base.}}
+'''The Curse of Arrav''' is the third of this world's four Mahjarrat quests. Ali the Wise in [[Nardah]] sends you through Lamistard's tunnels under Trollweiss to Zemouregal's fort, where the undead hero Arrav is held by his master. Arrav points you to the plans and key of Zemouregal's inner base, where his heart is kept; Senliten gives you a canopic jar to carry it in, and the rest is a heist.
+
+== Starting it ==
+Talk to '''Ali the Wise''' in Nardah (about 3438, 2912) and accept his quest.
+
+== Requirements ==
+* [[Slayer]] 37, [[Summoning]] 41, [[Agility]] 61, [[Ranged]] 64, [[Strength]] 64, [[Mining]] 64 and [[Thieving]] 66.
+* [[Defender of Varrock]], [[Shades of Mort'ton]], [[Troll Romance]], [[The Tale of the Muspah]] and [[Missing My Mummy]].
+
+== Items ==
+* A pickaxe.
+* For the canopic jar: sacred oil (any dose), 3 dwellberries and a ring of life.
+* Insulated boots, for the base's sewers.
+* A familiar with remote view: a macaw or ravenous locust pouch.
+* A mith grapple and any crossbow.
+* Armour and good food for Arrav.
+
+== What to expect ==
+* '''Arrav''' fights in melee until his life points are down to three quarters; then he stops, speaks, and his master calls him away.
+* In the base, the sewers shock anyone without insulated boots, a patrolling zombie or a detection spell sends you back to the entrance, and the fire rays burn.
+* The vault's code is your own: read the code key's letters against the decoder strips, then type the four digits.
+
+== Rewards ==
+* 1 Quest Point
+* {{Quest XP here|30000}} Mining and {{Quest XP here|14000}} Thieving experience
+* {{Quest XP here|9000}} experience each in Ranged, Agility and Strength
+* {{Quest XP here|4000}} Summoning and {{Quest XP here|2500}} Slayer experience
+* It is needed for [[The Temple at Senntisten]].
+
+== Guide ==
+[[The Curse of Arrav/Quick guide]] has every step: Ali the Wise, Lamistard's tunnels, Arrav in Zemouregal's fort, Senliten's canopic jar, and the heist in the inner base under the Chaos Temple. On a world where quests are done for you ([[Worlds|Express]]) the quest is already complete.
+
+== The Mahjarrat quests ==
+# [[The Tale of the Muspah]]
+# [[Missing My Mummy]]
+# '''The Curse of Arrav''' (needs both of the above)
+# [[The Temple at Senntisten]], which gives the [[Ancient Curses]]
+
+[[Category:Academy pages]] [[Category:Quests]]

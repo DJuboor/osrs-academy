@@ -1,0 +1,18 @@
+{{Academy note|The Skilling master's cape is a cosmetic cape from the [[Skilling master]] for 500 skilling points. It becomes the trimmed cape once you have done 100 skilling tasks, and the [[Skilling master's satchel]] can be set into it so the cape does the satchel's work.}}
+The '''Skilling master's cape''' is bought on the Buy tab of the [[Skilling master]]'s rewards window for 500 skilling points. It is earth brown with leaf-green trim and a crossed pickaxe and hatchet emblem.
+
+'''How to get it''': buy it from the [[Skilling master]] for 500 skilling points.
+
+== The cape and the trimmed cape ==
+* '''Skilling master's cape''': no stats and no requirements to wear. Its emote is the Woodcutting cape's.
+* '''Skilling master's cape (t)''': the same cape with gold edging. Once you have completed 100 skilling tasks, the plain cape becomes the trimmed one: at your next task completed, or as soon as you wear it. Every plain cape you hold in your backpack, worn or in your bank is swapped, with the message "Your Skilling master's cape gains its trim." Buying the cape after 100 tasks gives the trimmed one.
+* Both can't be traded and are always kept on death [[Death#Items always kept|outside player-versus-player]]. In bank presets and placeholders the two count as one item.
+
+== The satchel in the cape ==
+Use the [[Skilling master's satchel]] on the cape (or the cape on the satchel) to fasten it in: "You fasten the satchel to your Skilling master's cape." The satchel leaves your backpack and the cape, carried or worn, then does everything the satchel does: your task's resources go to the bank with the chance of a bonus haul. The cape gets three options while it holds the satchel:
+* '''Check''': your task, what is left, and your tasks in a row.
+* '''Get new task''': a new task, or with one still going, the offer to cancel it for {{World|point_price|30}} skilling points.
+* '''Remove satchel''': gives the satchel back to your backpack (needs a free space).
+The satchel stays set when the cape trims, and goes with whichever Skilling master's cape you carry.
+
+[[Category:Academy pages]]

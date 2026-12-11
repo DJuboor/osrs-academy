@@ -1,0 +1,9 @@
+{{Academy note|September 2009's rocktail, as the wiki gave it in 2010.}}
+'''Rocktail''' heals 23 life points, and can take you up to 10 past your maximum: the best single bite of food in this world.
+
+* '''Where to get it''': caught at the rocktail shoals in the [[Living Rock Caverns]], below, or bought on the [[Grand Exchange]].
+* '''Catching''': 90 [[Fishing]], {{XP here|380}} xp, with a [[fishing rod]] and [[living minerals]] as bait at the rocktail shoals in the [[Living Rock Caverns]]. A shoal takes one mineral per fish.
+* '''Cooking''': 93 [[Cooking]], {{XP here|225|Cooking}} xp. It never stops burning on a fire or range; in [[cooking gauntlets]] it stops at 95.
+* Raw and cooked rocktail can be traded; burnt rocktail can't.
+
+[[Category:Academy pages]] [[Category:Fish]] [[Category:Food]]

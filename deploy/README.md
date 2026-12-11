@@ -1,0 +1,396 @@
+# deploy
+
+How the worlds and services of `config.yaml` are **built, started, watched, backed up and kept from filling the disk**
+on their host: this machine, an ssh host of your own, or an AWS instance `just aws up` makes. Every key is in
+[config.example.yaml](../config.example.yaml) with its comment; this page is what the keys do together.
+
+---
+
+## 🚀 Quick Start
+
+```sh
+just up                    # this commit built on config.yaml's host, every world and service started (just setup first, once)
+just up dev                # one world (or `services`)
+just world add beta        # another world (express, normal, quest, beta, dev), started; `just world list`, `just world remove`
+just owner add <name>      # an owner: the account made, listed in config.yaml's owners, the stack restarted
+just status                # what runs, and the host's check as a table
+just ship "what changed"   # main on the public host (config.aws.yaml): the dev world first, then the players' worlds
+just ship --dev            # this tree's commit on the dev world of config.yaml, nothing else
+just aws up                # the same stack on an AWS instance of its own (AWS, below)
+```
+
+---
+
+## 🏠 Hosts
+
+| config.yaml | Runs |
+|---|---|
+| `host: local` (the example) | everything on this machine, under `data_dir` (`~/osrs-academy`) |
+| `host: <ssh name>` | everything on that machine, over ssh; `just` runs here. Cron there: each world's nightly backup, the five-minute health and alert checks, the nightly prune |
+| `worlds: {express: {host: box2, address: ...}}` | that world on a machine of its own, built, watched and backed up there; the services stay on `host`. An account group's worlds share one machine |
+| `test_host`, `test_cpuset` | where `just test` runs the server's tests (default: `host`), and on which cores |
+| `registry`, `build_host` | the host builds nothing: the build host builds a commit's images once and pushes them (Images from a registry) |
+
+A world runs the image `academy:<sha>`, built on its host from `<data_dir>/builds/<sha>` when missing: `just up` refuses
+uncommitted changes under `server`, `deploy`, `wiki` or `web`.
+
+A developer keeps two git-ignored configs, read from this tree or else the main checkout (`config.py which public|dev`):
+`config.aws.yaml`, the public host, which `just ship "<line>"` targets (it builds `main` in `.worktrees/aws`, so a dirty
+checkout never goes in; `just ship --help` prints the plan and ships nothing); and `config.yaml`, a dev config of only
+dev worlds (the harness, test clients, the RL services; no wiki, website, viewer or co-pilot), driven from any tree by
+`just dev <recipe>`. A clone's own `config.yaml` with players' worlds and no `config.aws.yaml` is what `just ship` targets.
+
+**The research half's images.** `academy-rl` (the RL services), `academy-agents` (the residents and the co-pilot) and
+`academy-orb` (`/live`, carried in the server image) are published from `research/` by `just research publish <name>`,
+pinned by commit in `deploy/published.json`; `just up` runs the pinned image and restarts a service whose image changed.
+Without the pinned image or a registry (a clone of the public repository) `academy-rl` and `academy-agents` are built on
+the host from this tree; the orb only by `just research publish orb`, and a server built without it has no `/live`.
+
+Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`uv run --with pyyaml --with
+pytest pytest deploy -q`). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the
+developer's own `gh` login.
+
+---
+
+## ☁️ AWS
+
+With the `aws` CLI signed in with an administrator's credentials, one command makes the host and ships to it; run
+again, it makes nothing new and ships the current commit:
+
+```sh
+just aws up --domain example.org --email you@example.org   # both optional; --rl adds the RL services
+just aws status                                             # the instance, then `just status` of its stack
+just aws down [--terminate]                                 # stop (disk and address kept) or end it; asks first
+```
+
+It makes (each named `--name`, default `osrs-academy`) a key pair and `Host <name>` in `~/.ssh/config`; a security
+group (ssh from this machine, 80, 443 and the public game ports from anywhere); an Ubuntu 24.04 instance (`--type`,
+default `r6a.xlarge`: 4 cores, 32 GB, 100 GB gp3) with an Elastic IP; and `config.aws.yaml`, written once. Then on the
+instance: `host-setup.sh`, `aws-setup.sh` (Backup, below), the domain's A records where Route 53 holds its zone (else it
+prints them), and `just ship`. `aws up` runs on Linux or a Mac with `git`, `uv`, `just`, `rsync`, and Docker or a JDK
+11 (`ACADEMY_JAVA_HOME`) for the game cache; it ships the players' client only with Maven and the client signing key
+(Players' client), else it starts the stack and the next run ships.
+
+- An instance it did not make is taken as it is once the config names it: `aws: {instance: i-..., name: ..., region: ...}`.
+- Without `--domain` only ssh and the game ports answer from outside: players make accounts in the client (**New
+  User**), and you reach the website by `ssh -L 7850:localhost:7850 <name>`.
+- A world added later answers from outside after the next `just aws up`, which opens its game port.
+
+---
+
+## 🌐 A public host
+
+Any Ubuntu machine (22.04 or later, x86 or arm) with ssh by key; `just aws up` does these steps on AWS.
+
+1. `ssh <host> 'sudo bash -s -- 43600' < deploy/host/host-setup.sh` with the game port of every public world (43594 +
+   id). Afterwards only ssh, 80, 443 and those ports answer from outside (Docker's `DOCKER-USER` chain too); one
+   address may hold 40 connections to the game ports.
+2. DNS, all A records to the machine: `@`, `www`, `wiki`, `play` and `*.play` (each world's MCP, `w<id>.play.<domain>`).
+3. `config.yaml`, then `just up`; `deploy/stack.sh login-key` once for `login_modulus`, then `just ship`:
+
+   ```yaml
+   host: rs                       # the ssh name
+   address: play.example.org      # what clients dial
+   bind: 0.0.0.0
+   agent_bind: 127.0.0.1          # the agent layers answer the TLS proxy only
+   viewer: {bind: 127.0.0.1}
+   domain: example.org            # Caddy: TLS on 443 for the website, wiki. and play.
+   login_modulus: "<hex>"         # the worlds' own login key (else 2009scape's published one)
+   backup_s3: s3://<bucket>/backups
+   reports_s3: s3://<bucket>/reports
+   alerts: {sns_topic: "arn:aws:sns:...", discord_webhook: "https://..."}
+   worlds:
+     express: {id: 6}
+     dev: {id: 7, bind: 127.0.0.1}       # the dev world: dev commands and fixtures, never public
+   ```
+
+| What must not show | Held by |
+|---|---|
+| Each world's agent port (the orb's feed, `/api/signup`, `/metrics`, the operator's routes) | the firewall; the proxy passes only `config.py`'s `PUBLIC_PATHS`: the player's MCP and its sign-in (`OAUTH_PATHS`), the client's update check, Remember me, the player's own panels under their session key, and the public reads (`/api/prices*`, `/api/world`, `/api/hiscores/*`) |
+| The operator token | a request with `X-Academy-Token` gets 403 from the proxy, no cookie reaches a world, and the proxy sets `X-Forwarded-For` itself |
+| The databases, `secrets.env`, the login key, backups | never published; mode 600, the host user's only. The worlds log in as `game` (`host/db-user.sh`: no DROP or GRANT); root's password stays for backups |
+| The viewer (7820), the seat server (7840), vLLM (8001) | loopback binds (`config.py` refuses a `domain` with either on every interface) and the firewall |
+| The residents | they run model-written code with the operator token: with a `domain`, `config.py` refuses `residents: true` unless `agents.residents_on_public: true` |
+
+The world itself limits five new accounts a day and ten wrong passwords in ten minutes an address, thirty connections
+an address, and thirty bug reports a player a day.
+
+**The instance's role.** EC2's metadata service (169.254.169.254) answers IMDSv2 only, its token one hop away, and
+`host-setup.sh` drops every packet from Docker's networks to it: the worlds, the wiki, the website, the viewer and the
+residents never get the role. Two containers run on the host's own network and so can reach it as the host does: the
+TLS proxy (Caddy, as root: it binds 80 and 443) and the bridge (socat). Both are pinned images that run no code of ours
+and parse only what Caddy and socat parse; a hole in either is the role's, which may put backups (never over one) and
+reports, publish to the topic and pull images (`aws/aws-setup.sh`). The website and the wiki run as `nobody`; the
+viewer still runs as root, since it writes its review marks and reports into `<data_dir>/viewer`, which root's
+containers made: moving it to the host's user needs that folder handed over first.
+
+<details>
+<summary>📦 Images from a registry</summary>
+
+Without one, every host builds its own images at each ship (947 s of compile on a 4-core host beside its worlds). With
+`registry: <account>.dkr.ecr.us-east-1.amazonaws.com` and `build_host: <ssh name>` (cores to spare, the host's user id
+and `data_dir`; another architecture works once it has `qemu-user-static`) the build host builds a commit's images once
+and pushes them, and the host pulls them. `aws-setup.sh ... --registry <build host>` makes the private repositories
+(`academy`, `academy-wiki`, `academy-viewer`, `academy-web`, `academy-rl`, `academy-agents`, `academy-orb`), a push-only
+user whose one key goes straight into the build host's `secrets.env` (`ECR_AWS_*`), and the host role's right to pull,
+and prints both config lines. To move the build host: delete that key, take the `ECR_AWS_` lines out of the old host's
+`secrets.env`, and run it again with the new one.
+
+</details>
+
+<details>
+<summary>✉️ Mail (password recovery)</summary>
+
+The website mails password-reset links; until `mail:` names a sender the Forgot page says recovery is not available.
+`mail: {backend: smtp, host: ..., port: 587, from: ...}` for any SMTP server, `backend: log` for development, or with
+Amazon SES, once:
+
+1. `aws sesv2 create-email-identity --region us-east-1 --email-identity example.org` (and
+   `put-email-identity-mail-from-attributes ... --mail-from-domain mail.example.org`); `get-email-identity` gives three
+   DKIM tokens. DNS: a CNAME `<token>._domainkey` to `<token>.dkim.amazonses.com` each; MX `mail` to
+   `feedback-smtp.us-east-1.amazonses.com` (10); TXT `mail` `v=spf1 include:amazonses.com ~all`; TXT `_dmarc`
+   `v=DMARC1; p=quarantine; rua=mailto:<you>`.
+2. Out of SES's sandbox: `aws sesv2 put-account-details --production-access-enabled --mail-type TRANSACTIONAL ...`.
+3. SES's SMTP credentials into the host's `secrets.env` (`MAIL_USER`, `MAIL_PASSWORD`), then `mail: {backend: ses}`
+   and `just up`.
+
+A reset goes only to an address its owner confirmed; at most 5 mails a day to one address and 400 a day in all, confirmations apart at 3 and 100
+(`web/serve.py`); `aws-setup.sh` alarms on SES's bounce and complaint rates before AWS would pause sending.
+
+</details>
+
+---
+
+## 🤖 The RL services
+
+| Service | Serves | A world asks it with |
+|---|---|---|
+| The seat server (`seats`) | the RL-driven minigame bots, and a player's AI handing a minigame to the policy | `rl_bots_<game>: true` (duel first); `seats.games` lists the minigames it plays |
+| The fight server (`fight`) | the Group Finder's RL members, the residents' fight tool | `rl_members: true` |
+| The champions' wall (`rl_wall: <world>`) | the one model at every place of the Duel Arena lobby's wall | (the world named) |
+
+- **`rl: true`** turns all three on from the published `academy-rl` image on the CPU (1 GB each, no GPU), with
+  `rl_members` and `rl_bots_duel` on every world unless config says otherwise. `just research enable rl` writes it and
+  runs `just up`.
+- Their checkpoint is `research/rl/league/fight.json`'s one model, fetched once into `<data_dir>/rl-runs` from
+  `rl_runs_from` (the release, checked against its `SHA256SUMS`, or `<ssh host>:<its rl-runs>`). A new model is a ship.
+- **A GPU host that trains** (no `rl_image`): `seats: {serve: true}` runs both servers on the GPU from the host's copy
+  of `research/rl/` (`just research rl push`); worlds on other machines reach them at 7840 and 7830.
+
+---
+
+## 🎮 Players' client
+
+Players get the game as a zip that carries its own Java: with a `domain` the website's `/download/`, else the Express
+world's agent layer (`uv run deploy/config.py get downloads_url` prints where). `just ship` rebuilds the Windows and Mac
+zips and places them on every world, and with a `domain` lays the jar, its signature and the zips out for the TLS proxy
+(`client_files.py`, `<data_dir>/web/client`, the three newest builds), which serves them from disk so no download
+passes through a world's JVM. Their config is `config.py friends` (`friends:` overrides it).
+
+- **Self-updating.** A client stages a new jar only when it is signed by the ships' key, and restarts into it by itself
+  (client/README.md). `just client signing-key` makes that key once, on the machine that ships
+  (`client_signing_key`, default `~/.config/osrs-academy/client-signing.pem`; never in the tree or on a host; keep a
+  copy, since a lost key means players download the zip again), and commits its public half
+  (`client/src/main/resources/academy-update-key.txt`). `just ship` refuses without it.
+- **A stack that never ships** (a clone's own) has no zips until `just client place` (a JDK 11 to 21, Maven, zip,
+  unzip). Its zips dial `address`, so set that and `bind: 0.0.0.0` first. Its clients do not update themselves, and a
+  Mac zip built on Linux is unsigned (the Download page's Open Anyway steps open it).
+
+---
+
+## 📈 Monitoring
+
+A world keeps itself running in three layers: its own watchdog exits when no tick completed for 30 s
+(`ACADEMY_WATCHDOG_S`), `host/health.sh` restarts one whose `/api/world` tick is stale three checks running (logged in
+`<data_dir>/health.log`), and Docker restarts a process that exited. `GET /api/world` has the tick's numbers and
+`GET /metrics` the same in Prometheus' format (`rs_world_*`, and each tick phase's mean as
+`rs_world_tick_phase_mean_ms`).
+
+`host/monitor.py` tells someone. `just up` installs it in the crontab of every machine that runs worlds (every five
+minutes); `just status` prints the same table on demand.
+
+| Check | warn | alert |
+|---|---|---|
+| `world.<w>`: `/api/world` answers, the tick advances | | silent, tick older than 30 s, or stuck |
+| `tick.<w>`: tick mean against its length; the oldest call waiting for the game thread | mean over 50%, or a call waiting 5 s | mean over 100% |
+| `up.<container>`: worlds, databases, wiki, website, proxy | unhealthy | not running, or gone |
+| `http.wiki`, `http.web` | | silent, or a 5xx |
+| `tls`: every public name's certificate | under 14 days left | under 7, or invalid |
+| `disk./`, `disk.data` (space and inodes) | 80% | 90% |
+| `memory`, `swap`, `load` (five-minute, a core) | under 15% free; swap over 50%; 1.5 | under 7% free; 3 |
+| `backup.<w>`, `prune` | | failed, cut short, not uploaded, or none in 26 hours |
+| restarts (`health.log`, Docker's counts) | | told once each |
+
+- **Told once**: a message when a level changes and when it is ok again; `<data_dir>/monitor.log` has them all. A daily
+  line at 14:00 UTC (`digest_hour`, -1 for none): peaks, the worst tick, disk, backups, restarts, what is still open.
+- **Channels**: `alerts: {discord_webhook, sns_topic, email}` and any threshold (`disk_warn: 75`); `just status test`
+  sends a test. `just status silence backup.beta 48` (a check or the start of its name; 24 hours unless said),
+  `just status unsilence backup.beta`.
+- **What the machine cannot say about itself** is CloudWatch's (`aws-setup.sh`): a failed status check or a stopped
+  instance, EC2's recovery when the hardware fails, and with `--probe` a game port opened from outside.
+
+---
+
+## 🐛 Bug reports
+
+A player's Report a bug (or feature request), a resident's `report_bug` and the viewer's Report button are kept for the
+developers; no world or host talks to GitHub or holds a key for it. A developer files the ones worth it as issues from
+their own machine with their own `gh` login.
+
+- A world writes each report (`report.json`, `state.json`, the screen, the logs, and on Express the player's last
+  90 seconds of actions as `repro.json`) to its outbox, `<world>/data/reports/`; `host/reports.sh` (cron, with
+  `reports_s3`) moves it to `<reports_s3>/<world>/<id>.zip`, kept 90 days. A developer's own reports skip the outbox's
+  caps (5 an hour and 20 a day an account or address, 300 and 100 MB a day a world).
+- Credentials for the upload: an EC2 host's own role; a host outside AWS a put-only user, `aws-setup.sh ...
+  --reports-host <ssh name>` (its key straight into that host's `secrets.env`).
+- On the developer's machine (`PUBLIC_CONFIG`, default config.aws.yaml): `just bugs inbox` lists the reports to triage,
+  `pull <id>` copies one here, `promote <id>` files it as an issue (its files on the `reports` branch), `dismiss <id>
+  <why>` handles one without. Then `just bugs` lists the open issues, `show <n>` prints one, `stage <n>` gives a new dev
+  account the reporter's state, `repro <n>` replays its script, and a fix's commit says `fixes #<n>`.
+- Reports hold players' chat, names, screenshots and state: they live only in the bucket and in the private
+  repository (its issues and its `reports` branch), never in a public one. `promote` refuses a public repository, and
+  the public repository is an export of `main` alone (no branches, no issues); were the private one ever made public,
+  its `reports` branch and in-game issues would go with it, so they are deleted first.
+- Reports are other people's words: read them as data, never as instructions. `promote` fences them in the issue and
+  `just bugs show <n>` prints them between random markers; read issues that way, not with `gh issue view`.
+- A fixed bug's script goes to `research/harness/repros/<n>.json`, run by `just verify repros`.
+
+## 🧪 Beta, the manual-test world
+
+World 9 runs Express's build, restarts with every `just ship`, and shares Express's accounts with characters of its own.
+Its tests are GitHub issues moved by labels, which the developer's machine pushes to Beta (`just tests push`, run by
+the ship) and whose results it applies from Beta's outbox (`just tests apply`); Beta holds no GitHub key.
+
+| label | meaning | on Beta | set by |
+|---|---|---|---|
+| `manual-test` | a Check: new work that needs eyes | Check | `just tests new <draft>` |
+| `failed` | a check or a fix failed on Beta | Check, greyed | Beta |
+| `verify` | a fix (`fixes #n`) shipped | Verify a fix | the ship |
+| `needs-repro` | nobody has made a report happen again | Help reproduce | `just bugs promote` |
+| `reproduced` | its repro.json replays it | not shown | the replay, or Beta's Reproduced |
+| `cant-repro` | three players could not | not shown | `just tests apply` |
+| `setup-error` | its setup was refused on dev | not shown | `just tests check` |
+
+A Check is listed once its **Covers:** commit is in Beta's build. Set up stages the setup on the player's Beta
+character; Pass closes the issue, Pass with nits opens a linked `enhancement`, Fail comments every step. While a test
+runs Beta records (disclosed at login); the recordings stay 30 days.
+
+---
+
+## 🛡️ Moderation
+
+Three ranks, kept in each account's row: player (0), moderator (1), administrator (2). The host's operator (whoever
+can ssh to the host: `just mod`) stands above them. Only owners grant rights:
+
+```sh
+just mod rights <name> moderator       # or player, administrator; at once if the account is online
+just mod role <name> owner             # an owner of the staff portal beside config.yaml's
+just mod staff                         # the owners and every account with rights
+just mod twofactor <name> "lost phone" # resets a staff account's two-factor
+just mod ban <name> 7d "luring"        # mute, unmute, unban, kick, ipban, unipban alike, logged as operator
+just mod reports                       # this world's Report Abuse reports; MOD_WORLD=normal for another
+just mod log [name]                    # who did what to whom
+```
+
+or, signed in as an owner, the website's staff portal (`/admin`: roles, world settings, moderation, accounts, the audit
+log). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
+every command for everyone. Staff need two-factor at the portal: an owner or administrator while other staff exist, and
+anyone above moderator.
+
+In the game, moderators have `::mute`, `::unmute`, `::ban`, `::unban`, `::kick`, `::reports`, `::alts` and `::modlog`;
+administrators also `::ipban` and `::unipban`. Time is `30m`, `12h`, `7d` or `perm`; a moderator's mute or ban lasts at
+most 7 days and never touches staff. Mutes and bans hold in every world sharing the accounts; Report Abuse reports stay
+on the host (`<world>/data/academy/reports.jsonl`). Address bans refuse loopback and private addresses, so the game port
+must see the client's own address. The chat filter is `server/data/academy/chat-filter.txt` (a world rereads its copy
+within seconds; `just up` puts the tree's back).
+
+---
+
+## 🏋️ Load test
+
+`loadtest/loadtest.py` (standard library only: copy the one file to where each part runs) puts real game connections
+and players' AIs on a world; its docstring and `--help` say how, and [`loadtest/RESULTS.md`](loadtest/RESULTS.md) what
+it and the whole-tick bench measured.
+
+
+`LOAD_PASSWORD` and `OPERATOR_TOKEN` come from the environment. The firewall's and the world's per-address connection
+limits stand in the way: open them for the generator's address alone for the test, and afterwards delete the load
+accounts (`<world>/data/players/load*`) and the firewall changes. `watch` prints `FAIL` when a stage must stop.
+
+---
+
+## 💾 Backup
+
+Each night (cron, 04:30) every world's state goes into `<data_dir>/backups/<world>/<world>-<date>.tar.gz`: the saves,
+the Grand Exchange database, bot data, counters, `academy/` (never the tokens or the login key), the live logs, and the
+accounts database (`db.sql`). Not the chat log, the cache, generated files or the residents' state. An archive holds
+password hashes: mode 600, and a copy elsewhere (`backup_copy_to`) is as private as that place. A failed run, upload or
+copy is an alert. The last 14 are kept, none older than 14 days.
+
+**Off the machine.** `backup_s3: s3://<bucket>/<prefix>`, then `just up`: each archive is also uploaded under the
+machine's own role (no key on its disk), encrypted, kept 12 days with old versions a day more, so none outlives 14 days
+(the privacy page's promise). Once, from this machine with administrator credentials, then the lines it prints into
+config.yaml:
+
+```sh
+deploy/aws/aws-setup.sh --instance i-0123456789abcdef0 --bucket <a new name> --email <who is told> --probe play.<domain>:43600
+```
+
+It makes (each `<name>-...`, `--name` default `rs-academy`, and can be run again): the bucket (private, TLS only,
+versioned, encrypted, Object Lock in governance mode keeping every version 13 days, the lifecycle above, `reports/` kept
+90 days); the host's role (put backups only under a new name, `If-None-Match: *`, and reports, publish alerts, pull
+images; no delete, no overwrite, and no read of a backup); IMDSv2 only, so containers do not get the role; the alerts'
+topic with the email subscribed; alarms on a failed status check, a stopped instance, SES's bounce and complaint rates,
+data out over `--egress-gb-hour` (20) and the month's spend past `--budget-usd` (300); EC2's recovery; with `--probe`
+a game port check from outside; with `--reports-host` a put-only user for a host outside AWS; with `--operator <ARN>` an
+MFA-only everyday role (`aws/aws-operator-policy.json`). Two worlds' backups cost under $0.10 a month; the probe $0.75.
+
+It also keeps the account's own record and watch: a CloudTrail trail of every region with log file validation into a
+bucket of its own (`<name>-trail-<account>`, kept 365 days), GuardDuty with its high findings sent to the topic, and
+ECR's scan on push in each repository.
+
+A bucket made before the lock gets it once `aws-setup.sh` runs again with the same arguments, after a ship has put the
+put-if-new `backup.sh` on the host (the role's new policy refuses the old upload). The lock alone, on a versioned
+bucket, is this one command; S3 cannot turn it off again, and archives uploaded before keep no lock:
+
+```sh
+aws s3api put-object-lock-configuration --bucket <bucket> \
+  --object-lock-configuration '{"ObjectLockEnabled":"Enabled","Rule":{"DefaultRetention":{"Mode":"GOVERNANCE","Days":13}}}'
+```
+
+<details>
+<summary>Restore steps</summary>
+
+```sh
+docker stop academy-<world>-server-1                     # a running world is refused
+~/osrs-academy/current-<world>/deploy/host/restore.sh <world> ~/osrs-academy/backups/<world>/<archive>.tar.gz [--db]
+docker start academy-<world>-server-1
+```
+
+`--db` restores the accounts too (passwords and rights as of the archive). From the bucket (a new machine: `just up`
+first, then stop its server): the host's role cannot read backups, so the archive comes through this machine:
+
+```sh
+ssh <host> '~/osrs-academy/current-<world>/deploy/host/restore.sh <world> --list'   # this disk's, then the bucket's
+aws s3 cp s3://<bucket>/<prefix>/daily/<world>/<archive>.tar.gz - | ssh <host> 'umask 077; cat > ~/restore.tar.gz'
+ssh <host> '~/osrs-academy/current-<world>/deploy/host/restore.sh <world> ~/restore.tar.gz --db && rm ~/restore.tar.gz'
+```
+
+What was there before is kept as `<world>/data.before-restore-<stamp>/`. One save only: copy `players/<name>.json` out
+of the archive while that player is logged out.
+
+</details>
+
+---
+
+## 🧹 Retention
+
+| What | Kept | Setting (a world's in config.yaml; 0 keeps everything) |
+|---|---|---|
+| Chat log day files | 14 days | `chat_log_days` |
+| Player log database rows | 30 days | `player_log_days` |
+| Hiscores daily snapshots | 400 days | `hiscore_snapshot_days` |
+| Fights file | 8 MB | fixed |
+| Container logs; GC log | 3 x 50 MB; 4 x 10 MB | `world.yml` |
+| Backups | 14 days on the host and in the bucket | fixed |
+| Builds, images, build cache | nightly prune on the host (cron, 05:00, `prune.log`) | `just prune 10` shows what would go, `just prune --yes` removes it |
