@@ -137,14 +137,19 @@ object BarbAssault {
         Location(2582, 5282, 0), Location(2590, 5282, 0), Location(2601, 5282, 0), Location(2609, 5282, 0),
         Location(2582, 5272, 0), Location(2590, 5272, 0))
 
+    /** Each wave room's door, on the north edge of the room's top row (the map's walls), wave 1 first. */
+    val ROOM_DOOR_TILES = arrayOf(Location(2579, 5298, 0), Location(2587, 5298, 0), Location(2599, 5298, 0), Location(2607, 5298, 0),
+        Location(2579, 5288, 0), Location(2587, 5288, 0), Location(2599, 5288, 0), Location(2607, 5288, 0),
+        Location(2579, 5278, 0), Location(2587, 5278, 0))
+
     /** Where a team waits for its wave: beside its room's ladder. */
     fun roomSpot(wave: Int): Location = ROOM_LADDERS[wave - 1].transform(1, 0, 0)
 
-    /** The wave room [loc] is in, or 0: within the room's walls around its ladder. */
+    /** The wave room [loc] is in, or 0: inside the room's walls, eight tiles square, the door's row its top. */
     fun roomAt(loc: Location): Int {
         for (i in ROOM_LADDERS.indices) {
             val l = ROOM_LADDERS[i]
-            if (loc.z == 0 && loc.x in l.x - 6..l.x + 3 && loc.y in l.y - 2..l.y + 5) return i + 1
+            if (loc.z == 0 && loc.x in l.x - 6..l.x + 1 && loc.y in l.y - 1..l.y + 6) return i + 1
         }
         return 0
     }

@@ -35,7 +35,7 @@ import platform.bots.minigames.stealingcreation.StealingCreationBots
  */
 object MinigameBots {
     /** Bots per game when its key is not set: a whole game's worth (both sides) for the team games. */
-    val DEFAULTS = mapOf("sc" to 40, "cw" to 10, "bh" to 36, "clanwars" to 51, "duel" to 4, "fog" to 100, "ffa" to 60, "ba" to 6, "sw" to 20, "pc" to 60,
+    val DEFAULTS = mapOf("sc" to 40, "cw" to 10, "bh" to 36, "clanwars" to 51, "duel" to 4, "fog" to 100, "ffa" to 60, "ba" to 8, "sw" to 20, "pc" to 60,
         "world" to platform.bots.world.WorldBots.DEFAULT) // the everyday world's residents (platform.bots.world.WorldBots), whose own key is `world_bots`
 
     /** Tests and the server switch this; null means "read the world config". */

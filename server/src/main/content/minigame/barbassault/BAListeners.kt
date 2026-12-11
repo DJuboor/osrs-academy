@@ -359,15 +359,15 @@ class BAListeners : InteractionListener {
     private fun passDoor(p: Player, door: Scenery) {
         val i = door.id - BarbAssault.ROOM_DOORS[0]
         val wave = if (i in 0..9) i + 1 else 0
-        val inside = p.location.y < door.location.y
+        // the door is on its tile's north edge: the tile itself is the room's, the one north of it the corridor's
+        val inside = p.location.y <= door.location.y
         if (!inside && wave > 0) {
             if (BarbAssault.tutorial(p) < 2) { sendMessage(p, "You should finish Captain Cain's training before you join a wave."); return }
             if (BarbAssault.wave(p) < wave) { sendMessage(p, "You haven't reached wave $wave yet. You are on wave ${BarbAssault.wave(p)}."); return }
         }
-        val to = Location(door.location.x, door.location.y + if (inside) 1 else -1, 0)
+        val to = Location(door.location.x, door.location.y + if (inside) 1 else 0, 0)
         p.walkingQueue.reset()
-        teleport(p, to)
-        if (inside) BALobby.leftRoom(p) else if (wave > 0) BALobby.enteredRoom(p, wave)
+        teleport(p, to) // the lobby's tick shows or shuts the room's overlays once the move is made (BALobby.rooms)
     }
 
     companion object {

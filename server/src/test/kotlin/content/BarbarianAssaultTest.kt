@@ -10,6 +10,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.GameWorld
+import core.game.world.map.Location
 import core.plugin.ClassScanner
 import platform.bots.minigames.barbassault.BarbAssaultBots
 import org.junit.jupiter.api.AfterEach
@@ -30,6 +31,7 @@ class BarbarianAssaultTest {
     fun tidy() {
         for (s in BASessions.running.toList()) s.end(false)
         BALobby.teams.clear()
+        BALobby.inRooms.clear()
         BarbAssaultBots.clear()
     }
 
@@ -48,6 +50,93 @@ class BarbarianAssaultTest {
         ready(p)
         BALobby.start(wave, linkedMapOf(p to role), null)
         return BASessions.of(p)!!
+    }
+
+    /** Moves [p] by its pending teleport, a tick at a time, [ticks] times. */
+    private fun walk(p: Player, ticks: Int) = repeat(ticks) { settle(1, p) }
+
+    @Test
+    fun a_wave_rooms_door_lets_a_player_out_from_beside_it_and_back_in() {
+        TestUtils.getMockPlayer("ba-door").use { p ->
+            ready(p)
+            BarbAssault.setWave(p, 1)
+            val door = core.api.getScenery(Location(2579, 5298, 0))!!
+            assertEquals(20199, door.id)
+            // Given a player in wave room 1 a step from its door, When they pass it, Then they are out in the corridor
+            p.location = Location(2579, 5297, 0)
+            assertEquals(1, BarbAssault.roomAt(p.location))
+            TestUtils.simulateInteraction(p, door, 0)
+            walk(p, 6)
+            assertEquals(0, BarbAssault.roomAt(p.location), "still in the room at ${p.location}")
+            assertEquals(Location(2579, 5299, 0), p.location)
+            // When they pass it again, Then they are back in the room
+            TestUtils.simulateInteraction(p, door, 0)
+            walk(p, 6)
+            assertEquals(1, BarbAssault.roomAt(p.location), "not back in at ${p.location}")
+        }
+    }
+
+    @Test
+    fun the_rooms_overlays_count_who_is_in_and_shut_when_a_teleport_takes_the_player_away() {
+        TestUtils.getMockPlayer("ba-tele").use { p ->
+            TestUtils.getMockPlayer("ba-tele2").use { q ->
+                ready(p); ready(q)
+                p.location = BarbAssault.roomSpot(1); q.location = BarbAssault.roomSpot(1).transform(-1, 0, 0)
+                settle(2, p, q)
+                assertEquals(BAInterfaces.ROOM, p.interfaceManager.overlay?.id)
+                assertEquals("# Players in room: 2", core.api.getAttribute<List<String>?>(p, "ba:room-sent", null)?.first(), "the count once both are in")
+                BALobby.lead(p, 1)
+                assertNotNull(BALobby.teamOf(p))
+                // When a teleport takes the leader away, Then the room's and the team's overlays are shut and the team gone
+                p.location = Location(3093, 3493, 0)
+                settle(2, p, q)
+                assertNull(p.interfaceManager.overlay, "an overlay stayed up: ${p.interfaceManager.overlay?.id}")
+                assertNull(BALobby.teamOf(p))
+                assertFalse(p in BALobby.inRooms)
+            }
+        }
+    }
+
+    @Test
+    fun the_lobbys_bots_wait_in_a_persons_room_to_be_recruited() {
+        platform.bots.minigames.MinigameBots.enabledOverride = true
+        for (k in platform.bots.minigames.MinigameBots.DEFAULTS.keys + listOf("bh_crowd", "clanwars_crowd", "tb")) platform.bots.minigames.MinigameBots.countOverride[k] = 0
+        platform.bots.minigames.MinigameBots.countOverride["ba"] = 4
+        try {
+            TestUtils.getMockPlayer("ba-recruiter").use { p ->
+                ready(p)
+                p.location = BarbAssault.roomSpot(1)
+                var inRoom = emptyList<Player>()
+                for (i in 0 until 300) {
+                    inRoom = BarbAssaultBots.bots.map { it.player }.filter { BarbAssault.roomAt(it.location) == 1 }
+                    if (inRoom.size >= 3) break
+                    settle(1, p)
+                }
+                assertTrue(inRoom.size >= 3, "bots in the room: ${BarbAssaultBots.bots.map { "${it.player.username} @${it.player.location} ${it.task}" }}")
+                // When the person leads a team and recruits one with the scroll, Then it joins
+                BALobby.lead(p, 1)
+                BALobby.recruit(p, inRoom[0])
+                assertEquals(p, BALobby.teamOf(inRoom[0])?.leader)
+            }
+        } finally {
+            platform.bots.minigames.MinigameBots.enabledOverride = null
+            platform.bots.minigames.MinigameBots.countOverride.clear()
+        }
+    }
+
+    @Test
+    fun a_group_finder_groups_bots_are_the_team_that_goes_down() {
+        TestUtils.getMockPlayer("ba-grouped").use { p ->
+            ready(p)
+            val bot = BarbAssaultBots.spawn(BarbAssault.roomSpot(1)).player
+            val g = content.system.groupfinder.GroupFinder.create(p, content.system.groupfinder.Activities.get("ba")!!)!!
+            try {
+                g.members.add(content.system.groupfinder.GroupFinder.Member(bot.name, bot, content.system.groupfinder.GroupFinder.Kind.BOT, "Healer", null, false))
+                BALobby.start(1, linkedMapOf(p to Role.ATTACKER), null)
+                val s = BASessions.of(p)!!
+                assertEquals(Role.HEALER, s.role(bot), "the group's bot took the role the group gave it")
+            } finally { content.system.groupfinder.GroupFinder.clear() }
+        }
     }
 
     @Test
