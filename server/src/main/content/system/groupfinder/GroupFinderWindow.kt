@@ -216,8 +216,9 @@ object GroupFinderWindow {
         repeat(g.room.coerceAtLeast(0)) {
             rows.add(row("E", left, when {
                 fill.isEmpty() || left < 0 -> "A person may take it."
-                left > 0 -> "A person may take it for ${GroupFinder.clock(left)}, then a ${fill.joinToString(" or ")}."
-                else -> "Filling from: ${fill.joinToString(", ")}."
+                // one line of the row's width: the group's Fills names who takes it after
+                left > 0 -> "A person may take it for ${GroupFinder.clock(left)}, then it fills."
+                else -> "Filling now."
             }))
         }
         val isLeader = g.leader == p.name
