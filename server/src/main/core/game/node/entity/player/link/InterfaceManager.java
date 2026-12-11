@@ -608,7 +608,21 @@ public final class InterfaceManager {
 			overlay.getDefinition().setWalkable(true);
 		}
 		overlay.open(player);
+		if (component.getId() == Components.FADE_FROM_BLACK_170) {
+			// academy: the fade back in plays once and leaves nothing on screen, so it is closed once played; kept, it
+			// showed as the open overlay for the rest of the session
+			core.game.world.GameWorld.getPulser().submit(new core.game.system.task.Pulse(FADE_IN_TICKS, player) {
+				@Override
+				public boolean pulse() {
+					if (overlay == component) closeOverlay();
+					return true;
+				}
+			});
+		}
 	}
+
+	/** Ticks the fade back in from black (170) takes to play. */
+	public static final int FADE_IN_TICKS = 8;
 
 	/**
 	 * Closes the current overlay.
