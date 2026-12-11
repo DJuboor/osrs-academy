@@ -91,7 +91,8 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   `advise` and `copilot_wait`; a new tool is not a player's until it is named there. No fixture, harness, dispatcher or
   RL tool is on it, and `chat` is public chat only.
 - One driver a character, and the person wins. Nobody at a client: `login` plays the character
-  with no client (never a staff account); the person's client login takes it back (the first attempt is told "already
+  with no client (a staff account's too, as its own person's AI: no staff rights are in force while an AI drives a
+  character, `PlayerDetails.getRights`; an operator's agent never logs one in); the person's client login takes it back (the first attempt is told "already
   online" and logs the AI's session out), and five minutes without a call logs it out.
 - The person at a client: they still win. Their AI can act on the logged-in character: its first action starts a
   co-pilot session (`Copilot.take`), and a client login during its clientless play hands that session
