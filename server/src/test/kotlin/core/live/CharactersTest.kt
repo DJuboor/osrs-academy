@@ -357,7 +357,7 @@ class CharactersTest {
         Characters.seen("greenthumb", 6)
         val save = File(saves, "greenthumb.json").apply { writeText("{}") }
         val n = core.game.node.entity.skill.Skills.SKILL_NAME.size
-        val cache = File(saves, "levels.tsv").apply { writeText("greenthumb\t${save.lastModified()}\t${List(n) { 60 }.joinToString(",")}\t${List(n) { 300000 }.joinToString(",")}\t0\t\n") }
+        val cache = File(saves, "levels.tsv").apply { writeText("greenthumb\t${save.lastModified()}\t${List(n) { 60 }.joinToString(",")}\t${List(n) { 300000 }.joinToString(",")}\t0\t\t0\t${List(n) { 0 }.joinToString(",")}\n") }
         Hiscores.levelsFilled = false
         Hiscores.refresh(saves, cache) { emptyList() }
         @Suppress("UNCHECKED_CAST")
