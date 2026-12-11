@@ -14,7 +14,7 @@ class SirTiffyCashienDialogueFile : DialogueBuilderFile() {
                 .npc(FacialExpression.FRIENDLY, "Ah, @name!", "Amik told me all about you, dontchaknow!", "Spliffing job you you did with the old Black Knights there,", "absolutely first class.")
                 .playerl(FacialExpression.GUILTY, "...Thanks I think.")
                 // .npcl(FacialExpression.FRIENDLY, "Well, not in those exact words, but you get my point, what?")
-                .npc(FacialExpression.FRIENDLY, "Well, a top-notch filly like yourself is just the right sort", "we've been looking for for our organisation.")
+                .npc(FacialExpression.FRIENDLY, "Well, a top-notch @g[fellow,filly] like yourself is just the right sort", "we've been looking for for our organisation.")
                 .npcl(FacialExpression.FRIENDLY, "So, are you ready to begin testing?")
                 .let { path ->
                     val originalPath = b.placeholder()
