@@ -20,7 +20,8 @@ import java.util.concurrent.TimeUnit
  * and the characters online, and each ranking is sorted once per table, when first asked for. The parsed rows are kept in
  * data/logs/live/hiscores.tsv, so a restart parses only what changed while the world was down. It says levels, XP,
  * the share of that XP an AI gained (`ai`, a percent: [Copilot.gained] counts it as it is granted, so XP from before the
- * count began is the person's; a resident's or a bot's is 100), wealth and its [TOP] most valuable stacks (the richest
+ * count began is the person's; a resident's or an RL fighter's is 100, a scripted bot's none: it is no AI), the time played and in each skill
+ * (`time`, seconds: [platform.scaling.Telemetry]; a scripted bot's none), wealth and its [TOP] most valuable stacks (the richest
  * board's top slots; none from the bank where its player keeps it private): never a whole bank or a place. A character's own page is [Profiles].
  *
  * Wealth is everything carried, worn and banked plus what stands on the Grand Exchange (an open offer's unsold items or
@@ -44,7 +45,9 @@ object Hiscores {
      *  it carries, wears and banks is worth. */
     class Row(val name: String, val who: String, val levels: IntArray, val xp: IntArray, val stamp: Long, val wealth: Long = 0,
               /** its [TOP] most valuable stacks, worn, carried or banked: item id to how many */
-              val top: List<Pair<Int, Int>> = emptyList()) {
+              val top: List<Pair<Int, Int>> = emptyList(),
+              /** seconds played, and in each skill by id */
+              val played: Long = 0, val skillSeconds: LongArray = LongArray(xp.size)) {
         val total = levels.sum()
         val totalXp = xp.sumOf { it.toLong() }
     }
@@ -81,13 +84,13 @@ object Hiscores {
      *  people; a person's own AI playing their character keeps it a person, its XP the share under an AI. */
     fun who(name: String, actor: String): String = when {
         actor == Actor.BOT || platform.rl.Duel.arenaName(name) -> Actor.BOT
-        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) -> Actor.RESIDENT
+        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) && !Academy.isPerson(name) -> Actor.RESIDENT
         else -> Actor.PERSON
     }
 
     private fun row(c: Academy.Char, stamp: Long, guides: Map<Int, Int>) =
         Row(c.name, who(c.name, c.actor), c.levels.copyOf(), IntArray(c.xp.size) { c.xp[it].toInt() }, stamp, Prices.worth(c.owned + c.wornCounts, guides),
-            shown(c, guides, TOP))
+            shown(c, guides, TOP), c.played, if (c.skillSeconds.size == c.xp.size) c.skillSeconds.copyOf() else LongArray(c.xp.size))
 
     /** [c]'s [n] most valuable stacks a page may show: of everything it owns, or of what it wears and carries where its
      *  player keeps the bank private (its wealth still counts the bank, so its rank stands). */
@@ -149,7 +152,7 @@ object Hiscores {
             val r = if (old != null && old.stamp == stamp) old else Academy.saved(f)?.let { row(it, stamp, guides) } ?: old ?: continue
             // an agent's name is learned after its first save: who plays a kept row is asked again every build
             val w = who(name, if (Academy.kind(name) == "resident") Actor.RESIDENT else Actor.PERSON)
-            rows[name] = if (r.who == w) r else Row(r.name, w, r.levels, r.xp, r.stamp, r.wealth, r.top)
+            rows[name] = if (r.who == w) r else Row(r.name, w, r.levels, r.xp, r.stamp, r.wealth, r.top, r.played, r.skillSeconds)
         }
         // a scripted bot has no account, so nothing on the exchange is its own
         val ge = if (held.isEmpty()) emptyMap() else rows.values.filter { it.who != Actor.BOT }.mapNotNull { r -> held[uid(r.name)]?.let { r.name to it } }.toMap()
@@ -158,11 +161,12 @@ object Hiscores {
 
     private val file = File("data/logs/live/hiscores.tsv")
 
-    /** The rows read from saves, a line each: name, the save's time, the levels, the XP, the wealth, the top stacks (id:count,...). */
+    /** The rows read from saves, a line each: name, the save's time, the levels, the XP, the wealth, the top stacks
+     *  (id:count,...), the seconds played, the seconds in each skill. */
     fun write(f: File, rows: Collection<Row>) {
         f.parentFile?.mkdirs()
         val tmp = File(f.path + ".new")
-        tmp.bufferedWriter().use { w -> for (r in rows) if (r.stamp != 0L) w.write("${r.name}\t${r.stamp}\t${r.levels.joinToString(",")}\t${r.xp.joinToString(",")}\t${r.wealth}\t${r.top.joinToString(",") { "${it.first}:${it.second}" }}\n") }
+        tmp.bufferedWriter().use { w -> for (r in rows) if (r.stamp != 0L) w.write("${r.name}\t${r.stamp}\t${r.levels.joinToString(",")}\t${r.xp.joinToString(",")}\t${r.wealth}\t${r.top.joinToString(",") { "${it.first}:${it.second}" }}\t${r.played}\t${r.skillSeconds.joinToString(",")}\n") }
         tmp.renameTo(f)
     }
 
@@ -174,9 +178,10 @@ object Hiscores {
             val p = l.split('\t')
             val levels = p[2].split(',').map { it.toInt() }.toIntArray()
             val xp = p[3].split(',').map { it.toInt() }.toIntArray()
-            // a line from before the top stacks' column is left out: its save is read again
+            // a line short of a column is left out: its save is read again
             val top = p[5].split(',').filter { it.isNotEmpty() }.map { s -> s.split(':').let { it[0].toInt() to it[1].toInt() } }
-            if (levels.size == n && xp.size == n) out[p[0]] = Row(p[0], Actor.PERSON, levels, xp, p[1].toLong(), p[4].toLong(), top)
+            val skillSeconds = p[7].split(',').map { it.toLong() }.toLongArray()
+            if (levels.size == n && xp.size == n && skillSeconds.size == n) out[p[0]] = Row(p[0], Actor.PERSON, levels, xp, p[1].toLong(), p[4].toLong(), top, p[6].toLong(), skillSeconds)
         } catch (_: Exception) {} }
         return out
     }
@@ -218,7 +223,7 @@ object Hiscores {
 
     /** A renamed character keeps its row, now under [new] (platform.accounts.Rename): its save moves too, its time kept. */
     @Synchronized fun rename(old: String, new: String, cache: File = keptIn ?: file) {
-        fun Row.named() = if (name == old) Row(new, who, levels, xp, stamp, wealth, top) else this
+        fun Row.named() = if (name == old) Row(new, who, levels, xp, stamp, wealth, top, played, skillSeconds) else this
         val was = kept ?: read(cache)
         kept = was.mapKeys { (k, _) -> if (k == old) new else k }.mapValues { (_, r) -> r.named() }
         try { write(cache, kept!!.values) } catch (_: Exception) {}
@@ -238,9 +243,16 @@ object Hiscores {
         return Academy.SKILLS.indexOfFirst { it.equals(name, true) }.takeIf { it >= 0 }
     }
 
+    /** Whether [r] is a scripted bot: a bot that is not the RL arena's (whose trained fighters are an AI's). */
+    fun scripted(r: Row) = r.who == Actor.BOT && !platform.rl.Duel.arenaName(r.name)
+
+    /** [r]'s seconds played (skill -1) or in [skill]; null for a scripted bot, which is not counted. */
+    fun time(r: Row, skill: Int): Long? = if (scripted(r)) null else if (skill < 0) r.played else r.skillSeconds.getOrElse(skill) { 0L }
+
     /** The percent of [r]'s XP in [skill] (-1: of all its XP) an AI gained, [ai] being its count per skill: a resident's
      *  or a bot's is all of it; a person's is what was counted, so XP from before the count is their own. */
-    fun share(r: Row, skill: Int, ai: DoubleArray?): Int {
+    fun share(r: Row, skill: Int, ai: DoubleArray?): Int? {
+        if (scripted(r)) return null
         if (r.who != Actor.PERSON) return 100
         val part = if (ai == null) 0.0 else if (skill < 0) ai.sum() else ai[skill]
         val of = if (skill < 0) r.totalXp.toDouble() else r.xp[skill].toDouble()
@@ -248,7 +260,7 @@ object Hiscores {
     }
 
     /**
-     * One page of a ranking: {at, skill, who, total, page, pages, size, rows: [{rank, name, level, xp, ai}], found}; the
+     * One page of a ranking: {at, skill, who, total, page, pages, size, rows: [{rank, name, level, xp, time, ai}], found}; the
      * richest's rows are {rank, name, wealth, ai, top} (ai: of all its XP; top: its most valuable stacks, [item]'s at the table's prices). With [name], the page is the one that character is on and `found` is its
      * {rank, page}, or null when it is not ranked. [ai] is an account's XP gained under an AI, per skill (a lookup in
      * memory, asked for the page's rows only).
@@ -265,7 +277,7 @@ object Hiscores {
             if (skill == BY_WEALTH) mapOf("rank" to i + 1, "name" to r.name, "wealth" to t.wealth(r), "ai" to share(r, -1, ai(r.name)),
                 "top" to r.top.map { (id, n) -> item(id, n, t.guides) })
             else mapOf("rank" to i + 1, "name" to r.name, "level" to (if (skill < 0) r.total else r.levels[skill]), "xp" to (if (skill < 0) r.totalXp else r.xp[skill].toLong()),
-                "ai" to share(r, skill, ai(r.name)))
+                "time" to time(r, skill), "ai" to share(r, skill, ai(r.name)))
         }
         return mapOf("at" to t.at, "skill" to (when { skill == BY_WEALTH -> WEALTH; skill < 0 -> OVERALL; else -> Academy.SKILLS[skill] }), "skills" to listOf(OVERALL) + Academy.SKILLS, "who" to who,
             "total" to order.size, "page" to p, "pages" to pages, "size" to n, "rows" to rows,

@@ -27,6 +27,10 @@ object Academy {
         val wornCounts: List<Pair<Int, Int>> = worn.map { it to 1 },
         /** its player keeps the bank off the public hiscores ([Profiles.BANK_PRIVATE]) */
         val bankPrivate: Boolean = false,
+        /** seconds played ([platform.scaling.Telemetry.played]) */
+        val played: Long = 0,
+        /** seconds spent in each skill, by skill id ([platform.scaling.Telemetry.skillMs]) */
+        val skillSeconds: LongArray = LongArray(0),
     ) {
         /** what is carried: [owned] is that, then the bank */
         val carried: List<Pair<Int, Int>> get() = owned.subList(0, owned.size - bank.size)
@@ -40,10 +44,24 @@ object Academy {
 
     /** Called with the roster: an agent's name is remembered, so it stays a resident while offline. */
     fun sawAgent(name: String) {
-        if (agents.add(name)) try { dir.mkdirs(); agentsFile.appendText("$name\n") } catch (_: Exception) {}
+        if (name !in people && agents.add(name)) try { dir.mkdirs(); agentsFile.appendText("$name\n") } catch (_: Exception) {}
     }
 
-    fun kind(name: String) = if (name in agents) "resident" else "person"
+    /** The names a person has played at a game client: never a resident, though the agent layer logs them in too (a
+     *  test, a quest run, the owner's own AI). */
+    private val peopleFile = File(dir, "people.txt")
+    private val people: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>().also { s ->
+        try { if (peopleFile.isFile) s.addAll(peopleFile.readLines().filter { it.isNotBlank() }) } catch (_: Exception) {}
+    })
+
+    /** [name] is at a game client now. */
+    fun sawPerson(name: String) {
+        if (people.add(name)) try { dir.mkdirs(); peopleFile.appendText("$name\n") } catch (_: Exception) {}
+    }
+
+    fun isPerson(name: String) = name in people
+
+    fun kind(name: String) = if (name in agents && name !in people) "resident" else "person"
 
     /** An alt is named "<owner> <role><n>" ("thorn_pker1" in the engine; the agents daemon's convention, e.g. "thorn pker1"); anyone else has no owner. */
     fun owner(name: String): String? = Regex("""^([a-z0-9]+)[ _][a-z]+\d+$""").find(name)?.groupValues?.get(1)
@@ -53,14 +71,18 @@ object Academy {
 
     fun live(p: Player): Char {
         val n = Skills.SKILL_NAME.size
+        val actor = Actor.of(p)
+        if (actor == Actor.PERSON || actor == Actor.COPILOT) sawPerson(Live.key(p))
+        val played = platform.scaling.Telemetry.played(p).toLong()
+        val skillSeconds = LongArray(n) { platform.scaling.Telemetry.skillMs(p, it) / 1000 }
         val bank = p.bank.toArray().filterNotNull().map { it.id to it.amount }
         val inv = p.inventory.toArray().filterNotNull().map { it.id to it.amount }
         // a person fighting in a duel task's kit is their own self here, not the kit (platform.rl.Seat)
         platform.rl.Seat.own(p)?.let { o -> return Char(Live.key(p), true, o.levels, o.xp, o.worn, o.carried + bank, bank, p.bank.capacity(), p.questRepository.points,
-            p.location.x, p.location.y, p.location.z, Actor.of(p), o.worn.map { it to 1 }, Profiles.bankPrivate(p)) }
+            p.location.x, p.location.y, p.location.z, actor, o.worn.map { it to 1 }, Profiles.bankPrivate(p), played, skillSeconds) }
         return Char(Live.key(p), true, IntArray(n) { p.skills.getStaticLevel(it) }, DoubleArray(n) { p.skills.getExperience(it) },
             p.equipment.toArray().filterNotNull().map { it.id }, inv + bank, bank, p.bank.capacity(), p.questRepository.points,
-            p.location.x, p.location.y, p.location.z, Actor.of(p), p.equipment.toArray().filterNotNull().map { it.id to it.amount }, Profiles.bankPrivate(p))
+            p.location.x, p.location.y, p.location.z, actor, p.equipment.toArray().filterNotNull().map { it.id to it.amount }, Profiles.bankPrivate(p), played, skillSeconds)
     }
 
     private fun num(v: Any?) = v?.toString()?.toDoubleOrNull() ?: 0.0
@@ -80,10 +102,13 @@ object Academy {
         val core = d["core_data"] as? Map<*, *> ?: emptyMap<Any, Any>()
         val bank = items(core["bank"])
         val loc = core["location"]?.toString()?.split(",")?.map { it.trim().toIntOrNull() ?: 0 } ?: listOf(0, 0, 0)
+        val attrs = (d["attributes"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.associate { it["key"].toString() to it["value"] }
+        val played = num(attrs["academy:played-s"]).toLong()
+        val skillSeconds = LongArray(n) { num(attrs["academy:skill-ms:$it"]).toLong() / 1000 }
         Char(f.nameWithoutExtension, false, levels, xp, items(core["equipment"]).map { it.first }, items(core["inventory"]) + bank, bank, 516,
             num((d["quests"] as? Map<*, *>)?.get("points")).toInt(), loc.getOrElse(0) { 0 }, loc.getOrElse(1) { 0 }, loc.getOrElse(2) { 0 },
             if (kind(f.nameWithoutExtension) == "resident") Actor.RESIDENT else Actor.PERSON, items(core["equipment"]),
-            (d["attributes"] as? List<*>).orEmpty().any { (it as? Map<*, *>)?.let { a -> a["key"] == Profiles.BANK_PRIVATE.removePrefix("/save:") && a["value"] == true } == true })
+            attrs[Profiles.BANK_PRIVATE.removePrefix("/save:")] == true, played, skillSeconds)
     } catch (e: Exception) { null }
 
     /** Everyone: online characters read live (on the game thread; the scripted bots too, which have no save), the rest from their saves. */

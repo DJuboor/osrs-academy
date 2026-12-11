@@ -141,7 +141,7 @@ def test_a_players_page_has_the_ais_share_of_each_skill_boss_and_log(base):
     # Then the website passes it on whole, and the page has a column for each share
     assert site.player({"name": "bramble"}) == (200, {**page, "world": 6})
     html = ask(base + "/player")[2].decode()
-    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th>% AI</th>' in html
+    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th><abbr title="Overall: time played; a skill: time spent training it">Time</abbr></th><th>% AI</th>' in html
     assert '<th>Boss</th><th>Kills</th><th>With an AI</th>' in html
 
 

@@ -75,9 +75,9 @@ object Profiles {
         fun rank(skill: Int) = t.order(Hiscores.EVERYONE, skill).indexOf(at).takeIf { it >= 0 }?.plus(1)
         // what an AI did, each counted from its own day on: XP per skill, kills per boss, log items (platform.agent.Copilot)
         val ai = Copilot.xpOf(r.name); val aiKills = Copilot.kills.of(r.name); val aiItems = Copilot.items.of(r.name)
-        val skills = listOf(mapOf("skill" to Hiscores.OVERALL, "level" to r.total, "xp" to r.totalXp, "rank" to rank(-1), "ai" to Hiscores.share(r, -1, ai), "aiXp" to (ai?.sum() ?: 0.0).toLong())) +
+        val skills = listOf(mapOf("skill" to Hiscores.OVERALL, "level" to r.total, "xp" to r.totalXp, "rank" to rank(-1), "time" to Hiscores.time(r, -1), "ai" to Hiscores.share(r, -1, ai), "aiXp" to (ai?.sum() ?: 0.0).toLong())) +
             Academy.SKILLS.indices.map { i -> mapOf("skill" to Academy.SKILLS[i], "level" to r.levels[i], "xp" to r.xp[i].toLong(), "rank" to rank(i),
-                "ai" to Hiscores.share(r, i, ai), "aiXp" to (ai?.get(i) ?: 0.0).toLong()) }
+                "time" to Hiscores.time(r, i), "ai" to Hiscores.share(r, i, ai), "aiXp" to (ai?.get(i) ?: 0.0).toLong()) }
         val c = details?.char
         val worn = c?.let { ch -> Academy.gear(ch, wornOnly = true).filter { it["id"] != null }.map { g -> g + ("value" to Hiscores.item(g["id"] as Int, 1, t.guides)["value"]) } }
         val private = c?.bankPrivate == true
@@ -95,7 +95,7 @@ object Profiles {
             // never whether it is online: polled, it would time a player-killer's or scammer's approach
             "name" to r.name, "who" to r.who, "at" to t.at, "tickMs" to core.ServerConstants.TICK_MS,
             "combat" to c?.let(Academy::combat), "questPoints" to c?.questPoints,
-            "skills" to skills, "ai" to Hiscores.share(r, -1, ai), "aiXp" to (ai?.sum() ?: 0.0).toLong(), "aiSince" to Copilot.xpSince,
+            "skills" to skills, "ai" to Hiscores.share(r, -1, ai), "aiXp" to (ai?.sum() ?: 0.0).toLong(), "aiSince" to Copilot.xpSince, "timeSince" to platform.scaling.Telemetry.SKILL_TIME_SINCE,
             "wealth" to mapOf("value" to t.wealth(r), "exchange" to t.exchange(r), "rank" to rank(Hiscores.BY_WEALTH),
                 "top" to top.map { (id, n) -> Hiscores.item(id, n, t.guides) }, "worn" to worn, "bank" to bank, "bankPrivate" to private),
             "kills" to details?.kills.orEmpty().filterValues { it > 0 }.map { (boss, n) -> mapOf("boss" to boss, "count" to n, "ai" to (aiKills[boss] ?: 0)) },

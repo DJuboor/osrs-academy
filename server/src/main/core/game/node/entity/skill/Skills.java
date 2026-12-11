@@ -245,6 +245,7 @@ public final class Skills {
 			}
 		}
 		if (player != null) platform.agent.Copilot.gained(player, slot, this.experience[slot] - xpBefore); // academy: XP gained while a co-pilot holds the controls (the hiscores' share)
+		if (player != null && this.experience[slot] > xpBefore) platform.scaling.Telemetry.gained(player, slot); // academy: time in each skill (the hiscores')
 		experienceGained += experienceAdd;
 		XPGainPlugins.run(player,slot,experienceAdd);
 		int newLevel = getStaticLevelByExperience(slot);
