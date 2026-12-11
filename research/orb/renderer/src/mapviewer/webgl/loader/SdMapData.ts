@@ -55,4 +55,6 @@ export type SdMapData = {
     npcs: NpcData[];
 
     loadedTextures: Map<number, Int32Array>;
+
+    academyLocs: number; // academy: the square's locs built (the map's loc check counts them)
 };

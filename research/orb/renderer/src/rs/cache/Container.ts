@@ -13,6 +13,12 @@ export class Container {
         const compression: CompressionType = buffer.readUnsignedByte();
         const size = buffer.readInt();
         if (Xtea.isValidKey(key)) {
+            // academy: a copy is decrypted, never the bytes read: those are the store's own (the website's map keeps
+            // each archive it fetched and reads a square's twice, in a dry run first), and a second decrypt of
+            // decrypted bytes left every keyed square without its locs
+            const copy = new ByteBuffer(buffer._data.slice());
+            copy.offset = buffer.offset;
+            buffer = copy;
             Xtea.decrypt(buffer, buffer.offset, buffer.offset + 4 + size, key);
         }
         switch (compression) {

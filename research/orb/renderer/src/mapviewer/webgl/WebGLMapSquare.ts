@@ -42,6 +42,7 @@ export class WebGLMapSquare {
     readonly id: number;
 
     npcDataTextureOffsets: number[];
+    academyLocs = 0; // academy: the square's locs built
     academyHeights?: Int16Array; // academy: the heightmap on the CPU, for the academy's ground heights (AcademyRenderer.groundY)
 
     static load(
@@ -300,6 +301,7 @@ export class WebGLMapSquare {
             npcs,
         );
         square.academyHeights = mapData.heightMapTextureData; // academy
+        square.academyLocs = mapData.academyLocs;
         return square;
     }
 
