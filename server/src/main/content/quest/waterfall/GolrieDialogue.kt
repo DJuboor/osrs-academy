@@ -11,6 +11,21 @@ import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 
 class GolrieDialogue : InteractionListener {
+    companion object {
+        /**
+         * The pebble for Golrie's key: the key goes first, so a full pack takes the pebble in its slot; one with no room
+         * puts it on the floor and says so. True if the key was given.
+         */
+        fun takePebble(player: core.game.node.entity.player.Player): Boolean {
+            val gave = removeItem(player, Items.A_KEY_293)
+            if (!addItem(player, Items.GLARIALS_PEBBLE_294)) {
+                core.game.node.item.GroundItemManager.create(core.game.node.item.Item(Items.GLARIALS_PEBBLE_294), player)
+                sendMessage(player, "You have no room for the pebble, so you put it on the floor.")
+            }
+            return gave
+        }
+    }
+
     override fun defineListeners() {
         on(NPCs.GOLRIE_306, IntType.NPC, "talk-to") { player, node ->
             if (content.quest.pathofglouphrie.PathOfGlouphrieDialogues.golrie(player, node as NPC)) return@on true // academy: The Path of Glouphrie
@@ -64,8 +79,7 @@ class GolrieDialogueFile(val startLabel: String?) : DialogueLabeller() {
         label("got_pebble")
             player(ChatAnim.NEUTRAL, "Could I take this old pebble?")
             afterClose { player ->
-                addItemOrDrop(player, Items.GLARIALS_PEBBLE_294)
-                if (removeItem(player, Items.A_KEY_293)) {
+                if (GolrieDialogue.takePebble(player)) {
                     sendMessage(player, "You give Golrie the key.")
                     queueScript(player, 2, QueueStrength.NORMAL) {
                         DialogueLabeller.open(player, GolrieDialogueFile("thanks"),
