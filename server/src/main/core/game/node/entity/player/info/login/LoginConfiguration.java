@@ -145,6 +145,8 @@ public final class LoginConfiguration {
         }
         if(ServerConstants.RULES_AND_INFO_ENABLED)
             RulesAndInfo.openFor(player);
+        // academy: saved mid-death (a world's stop, or a session cleared while dying): the death finishes now, its drop and respawn
+        if (player.getSkills().getLifepoints() < 1) core.game.node.entity.combat.DeathTask.startDeath(player, null);
     }
 
     /**

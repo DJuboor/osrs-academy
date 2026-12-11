@@ -1,5 +1,6 @@
 package content
 
+import MockPlayer
 import TestUtils
 import content.minigame.castlewars.*
 import content.data.skill.SkillingTool
@@ -347,6 +348,50 @@ class CastleWarsTest {
             assertEquals(1, p.inventory.getAmount(Items.TINDERBOX_590), "the tinderbox brought in stays, the arena's goes")
             assertEquals(1, p.inventory.getAmount(Items.BUCKET_1925) + p.inventory.getAmount(Items.BUCKET_OF_WATER_1929), "one bucket brought, one left")
             for (id in CastleWars.cwTableItemRewardMap.values.toSet()) assertFalse(inInventory(p, id), "${ItemDefinition.forId(id).name} taken back")
+        }
+    }
+
+    /** A Saradomin player alone in a started game. */
+    private fun inGame(name: String, rights: core.game.node.entity.player.info.Rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER): MockPlayer =
+        TestUtils.getMockPlayer(name, rights = rights).also { p ->
+            lobby(p)
+            click(p, CastleWars.joinSaradominTeamPortal, Location(2438, 3096, 0), "Enter")
+            CastleWarsGame.startGame()
+            settle(p)
+            assertEquals(CastleWarsTeam.SARADOMIN, CastleWarsGame.teamOf(p))
+        }
+
+    @Test
+    fun the_standard_carried_as_the_game_ends_goes_back_to_its_stand_not_into_the_lobby() {
+        inGame("cw-flag-end").use { p ->
+            p.location = Location(2370, 3132, 3)
+            click(p, CastleWars.zamorakStand, CastleWarsTeam.ZAMORAK.standLocation, "Capture")
+            assertTrue(inEquipment(p, CastleWars.zamorakFlag), "carries the banner")
+            CastleWarsGame.endGame()
+            settle(p)
+            assertTrue(CastleWars.lobbyBankArea.insideBorder(p.location), "in the lobby, got ${p.location}")
+            assertFalse(inEquipment(p, CastleWars.zamorakFlag) || inInventory(p, CastleWars.zamorakFlag), "the banner stays in the arena")
+            assertEquals(FlagState.SAFE, CastleWarsGame.flagState[CastleWarsTeam.ZAMORAK])
+        }
+    }
+
+    @Test
+    fun a_death_under_way_as_the_game_ends_loses_nothing_and_respawns_in_the_lobby() {
+        inGame("cw-last-tick").use { p ->
+            p.inventory.add(Item(Items.RUNE_SCIMITAR_1333, 1)); p.inventory.add(Item(Items.LOBSTER_379, 5)); p.inventory.add(Item(Items.COINS_995, 10_000))
+            p.inventory.add(Item(Items.ABYSSAL_WHIP_4151, 1)); p.inventory.add(Item(Items.DRAGON_DAGGER_1215, 1))
+            core.api.impact(p, p.skills.lifepoints)
+            TestUtils.advanceTicks(1, false)
+            assertTrue(core.game.node.entity.combat.DeathTask.isDead(p), "dying")
+            CastleWarsGame.endGame() // the game's last tick
+            TestUtils.advanceTicks(TestUtils.PLAYER_DEATH_TICKS, false)
+            assertFalse(core.game.node.entity.combat.DeathTask.isDead(p))
+            for ((id, n) in listOf(Items.RUNE_SCIMITAR_1333 to 1, Items.LOBSTER_379 to 5, Items.COINS_995 to 10_000, Items.ABYSSAL_WHIP_4151 to 1, Items.DRAGON_DAGGER_1215 to 1))
+                assertEquals(n, p.inventory.getAmount(id), "${ItemDefinition.forId(id).name} kept: nobody loses anything in Castle Wars")
+            assertNull(core.game.node.entity.combat.graves.GraveController.activeGraves[p.details.uid], "no grave")
+            settle(p)
+            assertTrue(CastleWars.lobbyBankArea.insideBorder(p.location), "respawns in the lobby, got ${p.location}")
+            assertFalse(p.properties.isSafeZone, "out of the game, deaths are ordinary again")
         }
     }
 

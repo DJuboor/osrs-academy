@@ -30,7 +30,8 @@ import java.io.File
 /**
  * The economy's dupes and repairs: a worn item keeps its charge through the bank, a
  * trade and a stake, and the exchange and the shops take no used one; nothing is added or taken in negative amounts; the
- * exchange checks every path's offer; a collection box's coins stop at Int.MAX; a login waits for no save still writing.
+ * exchange checks every path's offer; a collection box's coins stop at Int.MAX; a login waits for no save still writing;
+ * an amount typed into a prompt moves only what is there when it is answered; a dropped client's trade hands nothing over.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class EconomyIntegrityTest {
     companion object {
@@ -38,6 +39,7 @@ import java.io.File
         init {
             TestUtils.preTestSetup(); File(DB).delete(); GEDB.init(DB)
             ClassScanner.definePlugins(TradeInterfacePlugin(), DuelSession(null, null, false))
+            content.skill.farming.ToolLeprechaunInterface().defineInterfaceListeners()
         }
         @AfterAll @JvmStatic fun cleanup() { File(DB).delete() }
         const val RAPIER = content.item.tier90.Tier90.RAPIER // a Drygore rapier: its charge is its wear
@@ -180,5 +182,57 @@ import java.io.File
         content.skill.slayer.GearTiers.dropped(victim, content.system.LootingBag.IDS[0]) // put down a tick before dying
         content.system.LootingBag.onDeath(victim, killer)
         assertTrue(content.system.Collectors.of(victim).loot.isEmpty, "the loot went to the floor for the killer")
+    }
+
+    /** The tool leprechaun's Withdraw-X takes what is stored when the amount is typed: a Withdraw-All clicked while the
+     *  prompt is open leaves nothing for it to take again. */
+    @Test fun aToolLeprechaunsWithdrawXTakesOnlyWhatIsStillStored() {
+        val p = player("eco-lep")
+        core.api.setVarbit(p, 1441, 10) // ten buckets stored
+        core.api.openInterface(p, 125)
+        sameTick(Packet.IfAction(p, 199, 0, 125, 39, -1)) // Withdraw-X: the prompt
+        sameTick(Packet.IfAction(p, 124, 0, 125, 39, -1)) // Withdraw-All while it is open
+        sameTick(Packet.InputPromptResponse(p, 10))
+        assertEquals(10, p.inventory.getAmount(Items.BUCKET_1925))
+        assertEquals(0, core.api.getVarbit(p, 1441))
+    }
+
+    /** One side's client drops with a trade on its second screen: each keeps their own offer, nothing more. */
+    @Test fun aTradeLeftByADroppedClientGivesEachTheirOwnOfferBack() {
+        val a = player("eco-tradedrop-a"); val b = player("eco-tradedrop-b")
+        a.inventory.add(Item(Items.COINS_995, 1000)); b.inventory.add(Item(Items.LOBSTER_379, 5))
+        TradeModule(a, b).open(a, b)
+        TradeModule.getExtension(a)!!.container!!.offer(a.inventory.getSlot(Item(Items.COINS_995)), 1000)
+        TradeModule.getExtension(b)!!.container!!.offer(b.inventory.getSlot(Item(Items.LOBSTER_379)), 5)
+        sameTick(click(a, 335, 16), click(b, 335, 16))
+        assertEquals(1, TradeModule.getExtension(a)!!.stage, "the second screen")
+        sameTick(click(b, 334, 20)) // b accepts the second screen, then a's client drops
+        try {
+            Repository.disconnectionQueue.add(a)
+            TestUtils.advanceTicks(4, false)
+            assertNull(Repository.getPlayerByName(a.name), "a is gone")
+            assertEquals(1000, a.inventory.getAmount(Items.COINS_995)); assertEquals(0, a.inventory.getAmount(Items.LOBSTER_379))
+            assertEquals(5, b.inventory.getAmount(Items.LOBSTER_379)); assertEquals(0, b.inventory.getAmount(Items.COINS_995))
+            assertNull(TradeModule.getExtension(b), "b's trade is closed")
+        } finally { Repository.disconnectionQueue.remove(a.name) }
+    }
+
+    /** Managing Miscellania's coffers take and give only what is there, whatever amount is typed. */
+    @Test fun theCoffersMoveOnlyWhatIsThereWhateverIsTyped() {
+        val p = player("eco-coffer")
+        val kingdom = content.quest.throneofmiscellania.MiscKingdom
+        fun coffer() = kingdom.coffer(p)
+        fun answer(v: Any) = sameTick(Packet.InputPromptResponse(p, v))
+        p.inventory.add(Item(Items.COINS_995, 1000))
+        for (typed in listOf<Any>(-5, 0, "-5", "0")) { kingdom.deposit(p); answer(typed) }
+        assertEquals(0, coffer()); assertEquals(1000, p.inventory.getAmount(Items.COINS_995))
+        kingdom.deposit(p); answer(Int.MAX_VALUE)
+        assertEquals(1000, coffer(), "what was carried"); assertEquals(0, p.inventory.getAmount(Items.COINS_995))
+        for (typed in listOf<Any>(-5, 0, "-1000")) { kingdom.withdraw(p); answer(typed) }
+        assertEquals(1000, coffer())
+        p.inventory.add(Item(Items.COINS_995, Int.MAX_VALUE - 10))
+        kingdom.withdraw(p); answer(Int.MAX_VALUE)
+        assertEquals(Int.MAX_VALUE, p.inventory.getAmount(Items.COINS_995), "a full stack")
+        assertEquals(990, coffer(), "the rest stays in the coffers")
     }
 }

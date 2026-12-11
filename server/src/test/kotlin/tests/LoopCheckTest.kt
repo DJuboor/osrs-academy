@@ -170,6 +170,46 @@ class LoopCheckTest {
         }
     }
 
+    /**
+     * No coin shop sells an item, at its cheapest (full stock, with the diary discount), for less than high alchemy pays
+     * for it less a nature rune: buying out a shop and alching it never pays.
+     */
+    @Test fun nothingAShopSellsHighAlchsForMoreThanItCosts() {
+        val db = File("loop_check_shop_alch.db").also { it.delete() }
+        core.game.ge.GEDB.init(db.path)
+        for (preset in listOf("express", "authentic")) {
+            val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
+            try {
+                Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
+                platform.market.Values.apply()
+                Batching.apply()
+                platform.market.Classes.valuesChanged()
+                val nature = minOf(platform.market.BotMarket.ask(Items.NATURE_RUNE_561), platform.market.Classes.shopPrice[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE)
+                val open = Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in platform.market.Classes.UNOPENED_SHOPS }.values
+                val loops = ArrayList<String>()
+                // a buyer wearing Varrock armour 1 in Varrock: the diary's discount on every price
+                val p = TestUtils.getMockPlayer("shop-alch-$preset")
+                p.equipment.replace(Item(core.game.node.entity.player.link.diary.DiaryType.VARROCK.rewards[0][0].id), core.game.container.impl.EquipmentContainer.SLOT_CHEST)
+                p.location = core.game.world.map.Location(3229, 3437, 0)
+                assertTrue(content.diary.DiaryPerks.shopPerk(p))
+                for (shop in open) for ((slot, si) in shop.stock.withIndex()) {
+                    val d = ItemDefinition.forId(si.itemId) ?: continue
+                    if (!d.isTradeable && !d.isAlchemizable) continue // the spell refuses it
+                    p.setAttribute("shop-cont", shop.getContainer(p))
+                    val buy = shop.getBuyPrice(p, slot).amount
+                    val gain = d.getAlchemyValue(true) - nature - buy
+                    if (gain > 0) loops.add("${d.name} (${d.id}) at ${shop.title}: costs $buy, alchs for ${d.getAlchemyValue(true)}")
+                }
+                assertEquals(emptyList<String>(), loops.distinct().take(40), "$preset: ${loops.distinct().size} shop items alch for more than they cost")
+            } finally {
+                for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
+                platform.market.Classes.valuesChanged()
+                Preset.apply(ServerConfigParser.tomlData!!)
+            }
+        }
+        db.delete()
+    }
+
     /** Varrock armour 1 worn in Horvik's shop: buying a mithril platebody and selling it back gains nothing. */
     @Test fun horvikMithrilPlatebodyLoopGainsNothing() {
         val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
