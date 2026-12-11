@@ -36,6 +36,19 @@ class DeathToTheDorgeshuunTest {
     private fun stage(p: Player, stage: Int) = p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.DEATH_TO_THE_DORGESHUUN), stage)
     private fun done(p: Player, q: Quests) = p.questRepository.getQuest(q)?.let { p.questRepository.setStageNonmonotonic(it, 100) }
 
+    // the city's north-west stairs said "The ladder doesn't seem to lead anywhere."
+    @Test
+    fun the_city_s_north_west_stairs_climb_up() {
+        TestUtils.getMockPlayer("dk-stairs").use { p ->
+            val stairs = RegionManager.getObject(Location.create(2720, 5359, 0))!!
+            p.location = Location.create(2720, 5357, 0)
+            core.game.global.action.ClimbActionHandler.climbLadder(p, stairs, "climb-up")
+            TestUtils.advanceTicks(4, false)
+            assertEquals(1, p.location.z, "at ${p.location}")
+            assertFalse(RegionManager.isClipped(p.location))
+        }
+    }
+
     @Test
     fun mistag_starts_it_only_with_the_lost_tribe_and_23_agility_and_thieving() {
         TestUtils.getMockPlayer("dttd-start").use { p ->
