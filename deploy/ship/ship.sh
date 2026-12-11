@@ -39,7 +39,7 @@ plan() {
   if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
   elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
   else echo "ship: main $SHA, built in $tree, with config $RA_CONFIG (host $host)"
-    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer, held up to 10:00 for the boss fights, floors and rounds under way) and the services"
+    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer, held up to 5:00 for the boss fights, floors and rounds under way) and the services"
     registry=$(cfg get registry); [ -z "$registry" ] || echo "  images built on $(cfg get build_host) for $host and pulled from $registry"
     echo "  places the client jar for the worlds, pushes main$([ "$required" = true ] && echo ', older clients refused at login')"; fi
 }

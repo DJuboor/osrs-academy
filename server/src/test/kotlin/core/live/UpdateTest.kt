@@ -69,7 +69,7 @@ class UpdateTest {
         }
     }
 
-    /** A person inside a boss fight holds the countdown at a minute or more, two minutes at a time, never past ten
+    /** A person inside a boss fight holds the countdown at a minute or more, two minutes at a time, never past five
      *  minutes from its start; once they are out it runs on. */
     @Test fun theCountdownWaitsForThoseInsideUpToItsCap() {
         TestUtils.getMockPlayer("upd_inside").use { p ->
