@@ -254,9 +254,11 @@ object McpTokens {
 
     /** Whether [password] is [account]'s, and the account may hold a token (a test puts its own check here). */
     @Volatile var password: (String, String) -> Boolean = { account, password ->
-        val (answer, _) = GameWorld.authenticator.checkLogin(account, password)
-        // already online says the password was right: a player makes a token while playing
-        answer == core.auth.AuthResponse.Success || answer == core.auth.AuthResponse.AlreadyOnline
+        // the RL environment's characters sign in nowhere but through it
+        !core.net.registry.AccountRegister.reserved(account) && GameWorld.authenticator.checkLogin(account, password).first.let { answer ->
+            // already online says the password was right: a player makes a token while playing
+            answer == core.auth.AuthResponse.Success || answer == core.auth.AuthResponse.AlreadyOnline
+        }
     }
     /** Whether [account] is a staff account, which is linked to no other (a test puts its own answer here). */
     @Volatile var staff: (String) -> Boolean = { account ->

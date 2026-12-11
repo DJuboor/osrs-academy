@@ -277,6 +277,15 @@ public class AccountRegister {
 	 */
 	public static boolean invalidUsername(final String username) {
 		Matcher matcher = PATTERN.matcher(username);
-		return !matcher.matches() || platform.live.ChatFilter.hits(username); // academy: nor a name the chat filter would star out
+		// academy: nor a name the chat filter would star out, nor one of the RL environment's
+		return !matcher.matches() || platform.live.ChatFilter.hits(username) || reserved(username);
+	}
+
+	/**
+	 * academy: whether [name] is one of the RL environment's own characters' (rl_: platform.rl.Env's and the Group Finder's
+	 * RL members): nobody registers one, and none logs in but through the environment.
+	 */
+	public static boolean reserved(final String name) {
+		return name != null && name.trim().toLowerCase().replace(' ', '_').startsWith("rl_");
 	}
 }
