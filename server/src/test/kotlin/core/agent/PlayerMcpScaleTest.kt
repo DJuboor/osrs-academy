@@ -53,8 +53,8 @@ class PlayerMcpScaleTest {
 
     @Test fun farMoreWaitersThanThreadsAndCallsStillAnswer() {
         // Given 100 accounts' AIs, each with its two calls a character waiting for its player (copilot_wait, 15 s) on 8 threads.
-        // A wait outlasts parking all 200: on a loaded test host a batch of 20 took up to 0.6 s to park, and 4 s waits
-        // ended before the last batch parked (the gate, 2026-12-10)
+        // A wait outlasts parking all 200: on a loaded test host a batch of 20 takes up to 0.6 s to park, and 4 s waits
+        // end before the last batch parks
         val tokens = (0 until 100).map { McpTokens.issue("scale$it", "")!! }
         val waits = ArrayList<CompletableFuture<HttpResponse<String>>>()
         val started = System.currentTimeMillis()
