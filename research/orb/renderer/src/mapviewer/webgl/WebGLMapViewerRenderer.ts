@@ -852,6 +852,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         if (!this.academyLive?.update(deltaTime, moved, wheelDelta)) {
             this.handleWheelInput(wheelDelta);
         }
+        this.clampCameraHeight();
         if (this.autoRenderDistance) {
             this.updateRenderDistance(deltaTime);
         }

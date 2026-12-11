@@ -812,6 +812,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
                 mapY,
 
                 cacheName: state.cache.info.name,
+                academyLocs: sceneModels.length,
 
                 maxLevel,
                 loadObjs,

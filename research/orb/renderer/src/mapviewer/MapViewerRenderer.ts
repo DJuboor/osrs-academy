@@ -1,3 +1,4 @@
+import { mat4, vec4 } from "gl-matrix";
 import { Schema } from "leva/dist/declarations/src/types";
 
 import { Renderer } from "../components/renderer/Renderer";
@@ -12,9 +13,15 @@ import { MapViewerRendererType } from "./MapViewerRenderers";
 
 // academy (from rs-world): the automatic render distance, in tiles: base + per tile of camera height above the ground,
 // clamped, and eased so the fog edge doesn't jump when the ground under the camera changes.
-const AUTO_RENDER_DISTANCE_BASE = 48;
-const AUTO_RENDER_DISTANCE_PER_HEIGHT = 3.25;
+export const AUTO_RENDER_DISTANCE_BASE = 48;
+export const AUTO_RENDER_DISTANCE_PER_HEIGHT = 3.25;
 const AUTO_RENDER_DISTANCE_EASE_MS = 250;
+// academy: an orbit (a right or middle drag, a two-finger twist) keeps the camera looking down, between these pitches
+const ORBIT_MIN_PITCH = -500;
+const ORBIT_MAX_PITCH = -16;
+const viewInverse = mat4.create();
+const rayNear = vec4.create();
+const rayFar = vec4.create();
 
 export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends Renderer {
     abstract type: MapViewerRendererType;
@@ -25,6 +32,11 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
     autoRenderDistanceMax: number = 512;
     // Last known ground height under the camera (fine units), for when that map isn't loaded.
     private lastCameraGroundY: number = 0;
+    // academy: the camera's height above the ground under it (tiles) stays within these (clampCameraHeight)
+    minCameraHeight: number = 0;
+    maxCameraHeight: number = Infinity;
+    // academy: while set (the live map following someone), an orbit only turns the camera: the follow places it
+    academyTurnOnly: boolean = false;
 
     mapManager: MapManager<T>;
 
@@ -84,6 +96,23 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             return;
         }
         const camera = this.mapViewer.camera;
+        // academy: zoom toward the ground under the pointer: the camera slides along the line to it, its height above
+        // that ground scaled (about 16% a wheel notch) and kept between the camera's height limits
+        const input = this.mapViewer.inputManager;
+        const target =
+            camera.projectionType === ProjectionType.PERSPECTIVE
+                ? this.groundAt(input.wheelX, input.wheelY) ?? this.groundAt(this.canvas.offsetWidth / 2, this.canvas.offsetHeight / 2)
+                : undefined;
+        if (target) {
+            const height = Math.max(target[1] - camera.getPosY(), 0.01);
+            const scale = clamp(height * Math.exp(wheelDelta * 0.0015), this.minCameraHeight, this.maxCameraHeight) / height;
+            camera.pos[0] = target[0] + (camera.pos[0] - target[0]) * scale;
+            camera.pos[1] = target[1] + (camera.pos[1] - target[1]) * scale;
+            camera.pos[2] = target[2] + (camera.pos[2] - target[2]) * scale;
+            camera.updated = true;
+            camera.updatedPosition = true;
+            return;
+        }
         if (camera.projectionType === ProjectionType.ORTHO) {
             camera.orthoZoom = clamp(camera.orthoZoom * Math.exp(-wheelDelta * 0.0015), 1, 60);
             camera.updated = true;
@@ -97,9 +126,25 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         }
     }
 
-    // Right drag (one finger on a touch screen): slide the camera over the ground so the ground follows the pointer.
+    // Left drag (one finger on a touch screen): slide the camera over the ground so the ground follows the pointer.
     panCamera(deltaX: number, deltaY: number) {
         const camera = this.mapViewer.camera;
+        // academy: the ground grabbed stays under the pointer: the camera moves by the ground between where the pointer
+        // was and where it is, both on the level of the ground it was over
+        const input = this.mapViewer.inputManager;
+        const from = this.groundAt(input.mouseX - deltaX, input.mouseY - deltaY);
+        const to = from && this.rayAt(input.mouseX, input.mouseY);
+        if (camera.projectionType === ProjectionType.PERSPECTIVE && from && to) {
+            const hit = this.planeHit(to, from[1]);
+            const dx = from[0] - hit[0],
+                dz = from[2] - hit[2];
+            const far = Math.max(Math.hypot(dx, dz) / 32, 1); // near the horizon a pixel is many tiles: at most 32 a frame
+            camera.pos[0] += dx / far;
+            camera.pos[2] += dz / far;
+            camera.updated = true;
+            camera.updatedPosition = true;
+            return;
+        }
         // Ground distance per screen pixel up/down grows as the camera looks closer to level.
         const lookDown = Math.max(Math.sin(-camera.pitch * RS_TO_RADIANS), 0.2);
         let tilesPerPixel: number;
@@ -114,6 +159,79 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             tilesPerPixel = viewHeight / Math.max(this.canvas.offsetHeight, 1);
         }
         camera.move(deltaX * tilesPerPixel, 0, (-deltaY * tilesPerPixel) / lookDown);
+    }
+
+    // academy: where the line from the camera through a point of the canvas (CSS pixels) meets the ground, in tiles
+    // ([x, y, z], y down as the camera's), or undefined where it looks above the horizon
+    groundAt(px: number, py: number): [number, number, number] | undefined {
+        const d = this.rayAt(px, py);
+        if (!d) return undefined;
+        const camera = this.mapViewer.camera;
+        let groundY = (this.getGroundHeight(camera.getPosX(), camera.getPosZ()) ?? this.lastCameraGroundY) / 128;
+        let hit = this.planeHit(d, groundY);
+        for (let i = 0; i < 2; i++) {
+            groundY = (this.getGroundHeight(hit[0], hit[2]) ?? groundY * 128) / 128;
+            hit = this.planeHit(d, groundY);
+        }
+        return hit;
+    }
+
+    // academy: the direction from the camera through a point of the canvas (CSS pixels), or undefined where it looks
+    // above the horizon
+    private rayAt(px: number, py: number): [number, number, number] | undefined {
+        const camera = this.mapViewer.camera;
+        const w = this.canvas.offsetWidth,
+            h = this.canvas.offsetHeight;
+        if (px < 0 || py < 0 || !w || !h || !mat4.invert(viewInverse, camera.viewProjMatrix)) return undefined;
+        const nx = (px / w) * 2 - 1,
+            ny = 1 - (py / h) * 2;
+        vec4.transformMat4(rayNear, vec4.set(rayNear, nx, ny, -1, 1), viewInverse);
+        vec4.transformMat4(rayFar, vec4.set(rayFar, nx, ny, 1, 1), viewInverse);
+        const dx = rayFar[0] / rayFar[3] - rayNear[0] / rayNear[3],
+            dy = rayFar[1] / rayFar[3] - rayNear[1] / rayNear[3],
+            dz = rayFar[2] / rayFar[3] - rayNear[2] / rayNear[3];
+        const len = Math.hypot(dx, dy, dz);
+        return dy / len < 0.02 ? undefined : [dx / len, dy / len, dz / len];
+    }
+
+    // academy: where a ray from the camera meets the level y (tiles), at most 512 tiles off
+    private planeHit(d: [number, number, number], y: number): [number, number, number] {
+        const camera = this.mapViewer.camera;
+        const t = Math.min(Math.max((y - camera.getPosY()) / d[1], 0), 512);
+        return [camera.getPosX() + d[0] * t, y, camera.getPosZ() + d[2] * t];
+    }
+
+    // academy: a turn and tilt around the ground the view's middle rests on, as map apps orbit
+    orbitCamera(deltaYaw: number, deltaPitch: number) {
+        const camera = this.mapViewer.camera;
+        const pivot =
+            this.academyTurnOnly || camera.projectionType !== ProjectionType.PERSPECTIVE
+                ? undefined
+                : this.groundAt(this.canvas.offsetWidth / 2, this.canvas.offsetHeight / 2);
+        const distance = pivot ? Math.hypot(pivot[0] - camera.getPosX(), pivot[1] - camera.getPosY(), pivot[2] - camera.getPosZ()) : 0;
+        camera.updateYaw(camera.yaw, deltaYaw);
+        camera.pitch = clamp(camera.pitch + deltaPitch, ORBIT_MIN_PITCH, ORBIT_MAX_PITCH);
+        camera.updated = true;
+        if (!pivot) return;
+        const yaw = (camera.yaw - 1024) * RS_TO_RADIANS;
+        const pitch = camera.pitch * RS_TO_RADIANS;
+        camera.pos[0] = pivot[0] + Math.cos(pitch) * Math.sin(yaw) * distance;
+        camera.pos[1] = pivot[1] + Math.sin(pitch) * distance;
+        camera.pos[2] = pivot[2] + Math.cos(pitch) * Math.cos(yaw) * distance;
+        camera.updatedPosition = true;
+    }
+
+    // academy: the camera's height above the ground under it kept within minCameraHeight and maxCameraHeight
+    clampCameraHeight() {
+        const camera = this.mapViewer.camera;
+        if (camera.projectionType !== ProjectionType.PERSPECTIVE) return;
+        const ground = (this.getGroundHeight(camera.getPosX(), camera.getPosZ()) ?? this.lastCameraGroundY) / 128;
+        const y = clamp(camera.pos[1], ground - this.maxCameraHeight, ground - this.minCameraHeight);
+        if (y !== camera.pos[1]) {
+            camera.pos[1] = y;
+            camera.updated = true;
+            camera.updatedPosition = true;
+        }
     }
 
     // Ground height (fine units, negative is up) at a tile position, if that map is loaded.
@@ -153,23 +271,6 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             cameraSpeedMult = 0.1;
         }
 
-        const deltaPitch = 64 * 5 * deltaTimeSec;
-        const deltaYaw = 64 * 5 * deltaTimeSec;
-
-        // camera direction controls
-        if (inputManager.isKeyDown("ArrowUp")) {
-            camera.updatePitch(camera.pitch, deltaPitch);
-        }
-        if (inputManager.isKeyDown("ArrowDown")) {
-            camera.updatePitch(camera.pitch, -deltaPitch);
-        }
-        if (inputManager.isKeyDown("ArrowRight")) {
-            camera.updateYaw(camera.yaw, deltaYaw);
-        }
-        if (inputManager.isKeyDown("ArrowLeft")) {
-            camera.updateYaw(camera.yaw, -deltaYaw);
-        }
-
         // camera position controls
         let deltaX = 0;
         let deltaY = 0;
@@ -178,19 +279,19 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         const deltaPos = 16 * (this.mapViewer.cameraSpeed * cameraSpeedMult) * deltaTimeSec;
         const deltaHeight = 8 * (this.mapViewer.cameraSpeed * cameraSpeedMult) * deltaTimeSec;
 
-        if (inputManager.isKeyDown("KeyW")) {
+        if (inputManager.isKeyDown("KeyW") || inputManager.isKeyDown("ArrowUp")) {
             // Forward
             deltaZ -= deltaPos;
         }
-        if (inputManager.isKeyDown("KeyA")) {
+        if (inputManager.isKeyDown("KeyA") || inputManager.isKeyDown("ArrowLeft")) {
             // Left
             deltaX += deltaPos;
         }
-        if (inputManager.isKeyDown("KeyS")) {
+        if (inputManager.isKeyDown("KeyS") || inputManager.isKeyDown("ArrowDown")) {
             // Back
             deltaZ += deltaPos;
         }
-        if (inputManager.isKeyDown("KeyD")) {
+        if (inputManager.isKeyDown("KeyD") || inputManager.isKeyDown("ArrowRight")) {
             // Right
             deltaX -= deltaPos;
         }
@@ -228,17 +329,14 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             this.mapViewer.closeMenu();
         }
 
-        // mouse/touch controls
-        const deltaMouseX = inputManager.getDeltaMouseX();
-        const deltaMouseY = inputManager.getDeltaMouseY();
-
-        if (deltaMouseX !== 0 || deltaMouseY !== 0) {
-            if (inputManager.isTouch) {
-                camera.move(0, clamp(-deltaMouseY, -100, 100) * 0.004, 0);
-            } else {
-                camera.updatePitch(camera.pitch, deltaMouseY * 0.9);
-                camera.updateYaw(camera.yaw, deltaMouseX * -0.9);
-            }
+        // academy: a right or middle drag, or a two-finger twist or slide, orbits
+        const [orbitYaw, orbitPitch] = inputManager.takeOrbit();
+        if (orbitYaw !== 0 || orbitPitch !== 0) {
+            this.orbitCamera(orbitYaw, orbitPitch);
+        }
+        if (inputManager.isPointerLock()) {
+            camera.updatePitch(camera.pitch, inputManager.getDeltaMouseY() * 0.9);
+            camera.updateYaw(camera.yaw, inputManager.getDeltaMouseX() * -0.9);
         }
     }
 
