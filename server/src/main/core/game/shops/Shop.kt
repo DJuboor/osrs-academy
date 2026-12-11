@@ -213,8 +213,12 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             }
         }
 
-        return Item(currency, content.diary.DiaryPerks.shopPrice(player, price, true)) // academy: Karamja gloves and Varrock armour prices
+        return Item(currency, alchFloor(visibleItem.id, content.diary.DiaryPerks.shopPrice(player, price, true))) // academy: Karamja gloves and Varrock armour prices
     }
+
+    /** academy: a coin shop sells nothing for less than high alchemy pays for it, the diary discount included: the item values'
+     *  remap (platform.market.Values) put some stock under its alchemy, and buying it out to alch made coins (E1). */
+    private fun alchFloor(id: Int, price: Int): Int = if (currency == Items.COINS_995) max(price, itemDefinition(id).getAlchemyValue(true)) else price
 
     fun getSellPrice(player: Player, slot: Int): Pair<Container?,Item>
     {
@@ -351,7 +355,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                         v >= level -> v - level + 1
                         else -> (v - (30L * v / level * level + 29) / 30 + 1).toInt()
                     }
-                    content.diary.DiaryPerks.shopPrice(player, getGPCost(Item(item.id, 1), level, v), true).toLong() to minOf(want - units, same)
+                    alchFloor(item.id, content.diary.DiaryPerks.shopPrice(player, getGPCost(Item(item.id, 1), level, v), true)).toLong() to minOf(want - units, same)
                 }
             }
             val k = minOf(run.toLong(), (can - total) / next).toInt()
