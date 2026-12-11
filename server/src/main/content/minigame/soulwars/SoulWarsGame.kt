@@ -115,7 +115,9 @@ object SoulWarsGame {
 
     // ---- lobby and clock ------------------------------------------------------------------------------------------
 
-    private fun readyToStart() = if (solo()) waiting.values.any { it.isNotEmpty() } else SoulWarsTeam.values().all { waiting.getValue(it).isNotEmpty() }
+    /** A person waits (the bots in the rooms never start a game of their own) and, off solo, both rooms hold someone. */
+    private fun readyToStart() = waiting.values.any { side -> side.any { !it.isArtificial } } &&
+        (solo() || SoulWarsTeam.values().all { waiting.getValue(it).isNotEmpty() })
 
     fun tick() {
         if (running) {
@@ -292,8 +294,8 @@ object SoulWarsGame {
 
     private fun spawnCreatures() {
         for (team in SoulWarsTeam.values()) avatars[team] = SoulWarsAvatar.spawn(team)
-        repeat(3) { SoulWars.JELLY_AREAS.forEach { creatures.add(SoulWarsCreature.spawn(SoulWars.JELLY, it.randomWalkableLoc)) } }
-        repeat(3) { SoulWars.PYREFIEND_AREAS.forEach { creatures.add(SoulWarsCreature.spawn(SoulWars.PYREFIEND, it.randomWalkableLoc)) } }
+        repeat(SoulWars.CREATURES_PER_AREA) { SoulWars.JELLY_AREAS.forEach { creatures.add(SoulWarsCreature.spawn(SoulWars.JELLY, it.randomWalkableLoc)) } }
+        repeat(SoulWars.CREATURES_PER_AREA) { SoulWars.PYREFIEND_AREAS.forEach { creatures.add(SoulWarsCreature.spawn(SoulWars.PYREFIEND, it.randomWalkableLoc)) } }
     }
 
     private fun clearField() {
@@ -465,6 +467,9 @@ object SoulWarsGame {
         }
         for (i in lines.indices) if (sent[i] != lines[i]) { sendString(player, lines[i], SoulWars.OVERLAY, i); sent[i] = lines[i] }
     }
+
+    /** The creatures on the field now (the tests'). */
+    fun creatures(): List<NPC> = creatures.toList()
 
     /** For the tests: everything forgotten. */
     fun reset() {

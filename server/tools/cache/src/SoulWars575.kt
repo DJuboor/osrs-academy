@@ -15,7 +15,7 @@ private val SW_IDS = Rs575Ids(models = 80000..80999, locs = 59430..59599, npcs =
 private val SW_FIELD_IDS = SW_IDS.copy(locs = 63000..63399)
 
 private fun swLoc(rs575: Int, id: Int, note: String, options: List<String?>? = null) = Rs575Loc(rs575, SW_IDS, id = id, options = options, note = note)
-private fun swNpc(rs575: Int, id: Int, bas: Int, note: String) = Rs575Npc(rs575, SW_IDS, id = id, bas = bas, note = note)
+private fun swNpc(rs575: Int, id: Int, bas: Int?, note: String, bas530: Boolean = false) = Rs575Npc(rs575, SW_IDS, id = id, bas = bas, bas530 = bas530, note = note)
 private fun swObj(rs575: Int, id: Int, note: String) = Rs575Obj(rs575, SW_IDS, id = id, note = note)
 private fun swSeq(rs575: Int, id: Int, note: String) = Rs575Seq(rs575, SW_IDS, id = id, note = note)
 
@@ -54,8 +54,9 @@ val SOULWARS_575: List<Rs575Port> = listOf(
     swNpc(8613, 9101, 1701, "Zimberfizz"),
     swNpc(8596, 9102, 1702, "Avatar of Destruction"),
     swNpc(8597, 9103, 1703, "Avatar of Creation"),
-    swNpc(8598, 9104, 1704, "pyrefiend"),
-    swNpc(8599, 9105, 1705, "jelly"),
+    // 530's own models (the pyrefiend's and a jelly's) on 530's own BAS (8, 12): 530's stands and walks move them right
+    swNpc(8598, 9104, null, "pyrefiend", bas530 = true),
+    swNpc(8599, 9105, null, "jelly", bas530 = true),
     swNpc(8600, 9106, 1706, "barricade, red"),
     swNpc(8601, 9107, 1707, "barricade, blue"),
     swNpc(8623, 9108, 1708, "ghost"),

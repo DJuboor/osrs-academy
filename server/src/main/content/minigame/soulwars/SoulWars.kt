@@ -81,10 +81,12 @@ object SoulWars {
     val OBELISK_AREA = ZoneBorders(1874, 3219, 1899, 3243)
     val OBELISK_TILE = Location(1886, 3231, 0)
 
-    /** The 2010 wiki: the jellies and pyrefiends wander the ruins around the battlefield (academy: jellies north and south of
-     *  the obelisk, pyrefiends about each graveyard; three to each). */
+    /** The wiki: the jellies and pyrefiends wander the ruins around the battlefield, twelve of each. The pyrefiends' ruins
+     *  are where the world's NPC dump stood them (north-west of the west graveyard, south-east of the east one); the jellies
+     *  north and south of the obelisk (academy). Six to each. */
     val JELLY_AREAS = listOf(ZoneBorders(1866, 3245, 1906, 3256), ZoneBorders(1866, 3206, 1906, 3217))
-    val PYREFIEND_AREAS = listOf(ZoneBorders(1830, 3226, 1860, 3250), ZoneBorders(1915, 3212, 1945, 3236))
+    val PYREFIEND_AREAS = listOf(ZoneBorders(1836, 3241, 1858, 3254), ZoneBorders(1920, 3208, 1935, 3219))
+    const val CREATURES_PER_AREA = 6
 
     /** Whether the cache holds the island (its port, server/tools/cache SoulWars575.kt): no bots or Group Finder trips before. */
     fun ported() = core.cache.def.impl.SceneryDefinition.forId(BANK_CHEST).name.let { it != null && it != "null" }

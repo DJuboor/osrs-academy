@@ -284,6 +284,51 @@ class MinigameBotsTest {
     }
 
     @Test
+    fun soul_wars_bots_wait_in_both_rooms_before_a_person_joins_and_start_no_game_alone() {
+        SoulWarsGame.lobbyTicks = 20
+        SoulWarsGame.reset()
+        only("sw", 10)
+        TestUtils.getMockPlayer("sw-looker").use { person ->
+            // Given a person in the camp who has joined no side, Then bots wait in both rooms
+            person.location = Location(1891, 3170, 0)
+            until(400, "bots in both rooms: ${SoulWarsGame.waiting.mapValues { it.value.size }}") {
+                SoulWarsTeam.values().all { t -> SoulWarsGame.waiting.getValue(t).size >= 3 }
+            }
+            // and no game starts while no person waits
+            TestUtils.advanceTicks(SoulWarsGame.lobbyTicks + 5, false)
+            assertFalse(SoulWarsGame.running, "the bots started a game alone")
+        }
+    }
+
+    @Test
+    fun a_soul_wars_defender_bot_fights_the_enemy_who_comes_for_its_avatar() {
+        SoulWarsGame.lobbyTicks = 5
+        SoulWarsGame.gameTicks = 500
+        SoulWarsGame.reset()
+        only("sw", 0)
+        val p = core.game.bots.AIPlayer(SoulWarsTeam.BLUE.lobbyOut, "sw-defender")
+        val bot = platform.bots.minigames.MinigameBot(p, SoulWarsBots.profile(platform.bots.minigames.soulwars.SwRole.DEFENDER))
+        TestUtils.getMockPlayer("sw-raider").use { raider ->
+            try {
+                SoulWarsListeners.passLobbyBarrier(p, SoulWarsTeam.BLUE)
+                p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null }
+                raider.location = SoulWarsTeam.RED.lobbyOut
+                SoulWarsListeners.passLobbyBarrier(raider, SoulWarsTeam.RED)
+                raider.properties.teleportLocation?.let { raider.location = it; raider.properties.teleportLocation = null }
+                until(SoulWarsGame.lobbyTicks + 5, "the game starts") { SoulWarsGame.running }
+                // Given the defender beside its avatar and a red raider in blue's base
+                p.properties.teleportLocation = null; raider.properties.teleportLocation = null
+                p.location = SoulWarsTeam.BLUE.avatarSpawn.transform(0, 6, 0)
+                raider.location = SoulWarsTeam.BLUE.avatarSpawn.transform(3, -6, 0)
+                // When its brain runs, Then it goes for the raider
+                bot.nextAct = 0
+                SoulWarsBots.play(bot, SoulWarsTeam.BLUE)
+                assertSame(raider, p.properties.combatPulse.getVictim(), "the defender let the raider be: ${bot.task}")
+            } finally { SoulWarsGame.reset(); p.clear() }
+        }
+    }
+
+    @Test
     fun a_castle_wars_bot_of_any_role_holding_the_enemy_standard_keeps_it_through_a_fight_takes_it_home_and_breaks_a_barricade_in_its_way() {
         CastleWarsGame.waitTicks = 5
         CastleWarsGame.gameTicks = 500

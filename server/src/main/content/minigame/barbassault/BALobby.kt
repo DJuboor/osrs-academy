@@ -5,6 +5,7 @@ import core.api.*
 import core.api.TickListener
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.world.repository.Repository
 import platform.bots.minigames.barbassault.BarbAssaultBots
 
 /**
@@ -99,24 +100,40 @@ object BALobby {
 
     private fun removeMember(t: BATeam, p: Player) {
         t.roles.remove(p)
-        if (p.isArtificial) BarbAssaultBots.release(p) else closeOverlay(p)
+        if (p.isArtificial) BarbAssaultBots.release(p) else BAInterfaces.closeLobby(p)
     }
 
     fun disband(leader: Player) {
         val t = teamOf(leader) ?: return
         teams.remove(t)
         removeItem(leader, Item(BarbAssault.SCROLL))
-        for (m in t.roles.keys) if (m.isArtificial) BarbAssaultBots.release(m) else { closeOverlay(m); if (m !== leader) sendMessage(m, "Your team has been disbanded.") }
+        for (m in t.roles.keys) if (m.isArtificial) BarbAssaultBots.release(m) else { BAInterfaces.closeLobby(m); if (m !== leader) sendMessage(m, "Your team has been disbanded.") }
     }
 
-    fun enteredRoom(p: Player, wave: Int) {
-        if (p.isArtificial) return
-        BAInterfaces.roomCount(p, wave)
+    /** The people in a wave room, by room: what their room-count overlay shows, kept as people come and go. */
+    val inRooms = HashMap<Player, Int>()
+
+    /**
+     * Once a tick: a person who stepped into a wave room gets its count (489), refreshed as the room fills; one out of it
+     * by any way (the door, a teleport, a logout, the ladder down) has the room's overlays shut and leaves their team.
+     */
+    fun rooms() {
+        for (p in Repository.players) {
+            if (p.isArtificial || !p.isActive || BASessions.of(p) != null) continue
+            val room = BarbAssault.roomAt(p.location)
+            if (room > 0 && inRooms[p] != room) { inRooms[p] = room; BAInterfaces.roomCount(p, room, open = true) }
+        }
+        for ((p, room) in inRooms.toList()) {
+            if (p.isActive && BASessions.of(p) == null && BarbAssault.roomAt(p.location) == room) { BAInterfaces.roomCount(p, room, open = false); continue }
+            inRooms.remove(p)
+            if (!p.isActive) continue
+            if (BASessions.of(p) == null) leftRoom(p, room)
+        }
     }
 
-    fun leftRoom(p: Player) {
-        closeOverlay(p)
-        if (teamOf(p) != null) { sendMessage(p, "You leave your team."); leaveTeam(p) }
+    private fun leftRoom(p: Player, room: Int) {
+        BAInterfaces.closeLobby(p)
+        if (teamOf(p)?.wave == room) { sendMessage(p, "You leave your team."); leaveTeam(p) }
     }
 
     fun showTeam(p: Player) {
@@ -157,15 +174,17 @@ object BALobby {
         return true
     }
 
-    /** Fills every empty role with a bot and starts the wave. */
+    /** Fills every empty role with a bot, the Group Finder group's own first, and starts the wave. */
     fun start(wave: Int, people: LinkedHashMap<Player, Role>, team: BATeam?) {
         val all = LinkedHashMap(people)
+        val grouped = BarbAssaultBots.groupBots(people.keys)
         for (role in Role.values()) {
             if (role in all.values) continue
-            val bot = BarbAssaultBots.draft(role, BarbAssault.roomSpot(wave)) ?: continue
+            val bot = grouped[role]?.firstOrNull { it !in all && BASessions.of(it) == null && teamOf(it) == null }?.also { BarbAssaultBots.draft(it, role) }
+                ?: BarbAssaultBots.draft(role, BarbAssault.roomSpot(wave)) ?: continue
             all[bot] = role
         }
-        for (p in all.keys) if (!p.isArtificial) { closeOverlay(p); removeItem(p, Item(BarbAssault.SCROLL)) }
+        for (p in all.keys) if (!p.isArtificial) { BAInterfaces.closeLobby(p); removeItem(p, Item(BarbAssault.SCROLL)) }
         BASessions.start(wave, all)
     }
 
@@ -209,7 +228,7 @@ object BALobby {
     }
 }
 
-/** Drives [BALobby.tick] from the world's tick. */
+/** Drives [BALobby.tick] and [BALobby.rooms] from the world's tick. */
 class BALobbyTicker : TickListener {
-    override fun tick() = BALobby.tick()
+    override fun tick() { BALobby.tick(); BALobby.rooms() }
 }

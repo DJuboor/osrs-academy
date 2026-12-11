@@ -13,6 +13,7 @@ import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import core.plugin.Initializable
 
 /**
@@ -51,7 +52,18 @@ class SoulWarsAvatar(id: Int = 0, location: Location? = null) : AbstractNPC(id, 
 
     override fun tick() {
         super.tick()
-        if (!isActive || properties.combatPulse.isAttacking) return
+        if (!isActive) return
+        // the wiki: it never leaves its enclosure; a foe who steps out of the pen is let go, not chased, and an avatar
+        // drawn out of it walks back to its spot (anywhere in the pen it may stand and fight)
+        properties.combatPulse.getVictim()?.let { if (!team.avatarPen.insideBorder(it.location)) properties.combatPulse.stop() }
+        if (!team.avatarPen.insideBorder(location)) {
+            properties.combatPulse.stop()
+            if (!walkingQueue.isMoving) Pathfinder.find(this, properties.spawnLocation).let {
+                if (it.isSuccessful && !it.isMoveNear) it.walk(this) else teleport(properties.spawnLocation) // no way back in on foot
+            }
+            return
+        }
+        if (properties.combatPulse.isAttacking) return
         val target = RegionManager.getLocalPlayers(location, 12).filter {
             team.avatarPen.insideBorder(it.location) && SoulWarsGame.teamOf(it) == team.other && !SoulWarsGame.isGhost(it)
         }.minByOrNull { it.location.getDistance(location) } ?: return
