@@ -16,6 +16,7 @@ import net.runelite.client.game.LootManager;
  */
 public final class AcademyLoot {
 	static final String PREFIX = "academy-loot:", PICKPOCKET = "academy-pickpocket:";
+	private static final java.util.regex.Pattern INTERNAL = java.util.regex.Pattern.compile("academy-[a-z]+(-[a-z]+)*:");
 
 	/** Chat.add's: true when [message] is the world's loot message (and so not shown). */
 	public static boolean received(int type, JagString message) {
@@ -25,7 +26,8 @@ public final class AcademyLoot {
 		String text = message.toString();
 		Object loot = text.startsWith(PICKPOCKET) ? parsePickpocket(text) : parse(text);
 		if (loot == null) {
-			return false;
+			// any other line of the world's for this client alone ("academy-<kind>:...") is no chat either, read or not
+			return INTERNAL.matcher(text).lookingAt();
 		}
 		if (RuneLite.isRunning()) {
 			RuneLite.eventBus().post(loot);
