@@ -380,18 +380,21 @@ class AgentToolGapsTest {
     @Test fun aCoPilotsLargeTradeWaitsForItsPerson() {
         agent("gapgivea").use { a -> agent("gapgiveb").use { b ->
             a.inventory.add(Item(Items.COINS_995, 500_000))
+            // the co-pilot takes the controls first (a staff character's open screens close as it does)
+            platform.agent.Copilot.command(a, "give the coins away")
+            platform.agent.Copilot.attach(platform.agent.Copilot.session("gapgivea")!!.id)
+            assertEquals("running", platform.agent.Copilot.session("gapgivea")?.state)
             a.requestManager.request(b, RequestType.TRADE)
             b.requestManager.request(a, RequestType.TRADE)
             call("trade", "gapgivea", "action" to "offer", "item" to "Coins", "amount" to "all")
             call("trade", "gapgiveb", "action" to "accept")
             assertEquals("confirm", call("trade", "gapgivea", "action" to "accept")["screen"])
-            platform.agent.Copilot.command(a, "give the coins away")
-            platform.agent.Copilot.attach(platform.agent.Copilot.session("gapgivea")!!.id)
+            assertEquals("running", platform.agent.Copilot.session("gapgivea")?.state, "the co-pilot has the controls")
             call("trade", "gapgiveb", "action" to "accept")
             call("trade", "gapgivea", "action" to "accept")
-            assertEquals(500_000, a.inventory.getAmount(Items.COINS_995), "the AI's Accept waits")
-            assertEquals(0, b.inventory.getAmount(Items.COINS_995))
-            // the person's own click (no AI's packet): it pauses the AI and accepts
+            assertEquals(0, b.inventory.getAmount(Items.COINS_995), "the AI's Accept waits")
+            assertEquals("confirm", call("trade", "gapgivea")["screen"], "the trade still open")
+            // the person's own click (no AI's packet) accepts it
             core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.IfAction(a, 155, 0, 334, 20, -1))
             TestUtils.advanceTicks(2, false)
             assertEquals(500_000, b.inventory.getAmount(Items.COINS_995))

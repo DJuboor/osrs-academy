@@ -74,6 +74,10 @@ object Copilot {
     // ---- packets: the agent's own are marked, so whatever else reaches a running session's player is the human's ----
 
     private val injected: MutableSet<Packet> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
+    /** A co-pilot's interface clicks at a person's client, until processed ([mark], [seen]). */
+    private val clicks: MutableSet<Packet> = Collections.synchronizedSet(Collections.newSetFromMap(IdentityHashMap()))
+    /** Whose co-pilot's click the packet being processed is (the game thread's), or null for a person's own. */
+    @Volatile private var clicking: Player? = null
 
     /** Whose packet this is, when it is one that pauses a session: a walk or an act on the world. Null for the rest. */
     private fun actor(pkt: Packet): Player? = when (pkt) {
@@ -94,6 +98,9 @@ object Copilot {
      * every packet would be kept from the first session on, for good).
      */
     fun mark(packet: Packet) {
+        // an interface button a co-pilot presses at a person's client (it pauses nothing, as theirs does not): kept so a
+        // button that waits for the person can tell its click from theirs ([holdsBack])
+        if (packet is Packet.IfAction && packet.player.session !is AgentSession && sessions[Live.key(packet.player.username)]?.state == "running") clicks.add(packet)
         val p = actor(packet) ?: return
         // a headless agent's click while its player watches it (platform.live.Watch): no session to pause, only to show
         if (p.session is AgentSession) { if (platform.live.Watch.watched(p)) Spectate.acted(p, packet); return }
@@ -109,6 +116,7 @@ object Copilot {
      *: tabs, interface buttons, moving items in the inventory, dialogue clicks; the camera never reaches the server.
      */
     @JvmStatic fun seen(pkt: Packet) {
+        clicking = if (pkt is Packet.IfAction && clicks.remove(pkt)) pkt.player else null
         if (sessions.isEmpty()) return
         val p = actor(pkt) ?: return
         if (injected.remove(pkt)) return
@@ -139,12 +147,12 @@ object Copilot {
 
     /**
      * Whether an Accept that hands over [given] (against [got] coming back; none for a stake, where all of it is at risk)
-     * waits for the person: while a co-pilot has the controls of their client and it gives more than [GIVE_MAX] away.
-     * They are at the client, so the screen is in front of them: their own click accepts it (and pauses the AI, [seen]).
-     * A clientless login is its own player's, and is not held. [what] names it in the messages.
+     * waits for the person: the click is a co-pilot's at their client ([clicking]) and gives more than [GIVE_MAX] away.
+     * They are at the client, so the screen is in front of them: their own click accepts it. A clientless login is its
+     * own player's, and is not held. [what] names it in the messages.
      */
     @JvmStatic fun holdsBack(p: Player, given: core.game.container.Container?, got: core.game.container.Container?, what: String): Boolean {
-        if (p.session is AgentSession || sessions[Live.key(p.username)]?.state != "running") return false
+        if (clicking !== p) return false
         val away = worth(given) - worth(got)
         if (away <= GIVE_MAX) return false
         p.sendMessage("Co-pilot: this $what gives away about ${"%,d".format(away)} gp: your player accepts it themselves, at their client.")
