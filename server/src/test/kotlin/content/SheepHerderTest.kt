@@ -7,6 +7,7 @@ import content.quest.sheepherder.SheepHerding
 import core.game.node.item.Item
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** Sheep Herder: the quest helper's herding answer (where to Prod from, the feed in the pen, the bones to burn). */
@@ -40,5 +41,34 @@ class SheepHerderTest {
             assertEquals("Incinerator", (SheepHerding.move(p, "red")!!["action"] as Map<*, *>)["on"])
             penned.clear()
         }
+    }
+
+    // the player on the sheep's own tile prodded it nowhere: the push had no direction
+    @Test
+    fun a_sheep_under_the_player_is_pushed_the_way_they_face() {
+        TestUtils.getMockPlayer("herder-under").use { p ->
+            p.location = Location.create(2610, 3343, 0)
+            p.equipment.replace(Item(SheepHerder.CATTLE_PROD.id), core.game.container.impl.EquipmentContainer.SLOT_WEAPON)
+            p.direction = core.game.world.map.Direction.NORTH
+            val sheep = HerderSheepNPC(SheepHerder.RED_FLOCK, Location.create(2610, 3343, 0)).also { it.isRespawn = false; it.init() }
+            content.quest.sheepherder.ProdActionHandler().handleProd(p, sheep)
+            TestUtils.advanceTicks(8, false)
+            assertTrue(sheep.location.y > 3343, "the sheep stayed at ${sheep.location}")
+            sheep.clear()
+        }
+    }
+
+    // a straight line west from the red field meets its fence: the helper's prods walk the sheep round to the gate
+    @Test
+    fun the_helpers_prods_take_a_red_sheep_from_its_field_to_the_gate() {
+        var at = Location.create(2610, 3344, 0)
+        repeat(40) {
+            if (at.withinMaxnormDistance(SheepHerding.GATE, 2)) return
+            val stand = SheepHerding.prodFrom(at, SheepHerding.toward(at)) ?: error("nowhere to stand at $at")
+            val push = at.transform((at.x - stand.x) * 4, (at.y - stand.y) * 4, 0)
+            val walk = core.game.world.map.path.Pathfinder.find(at, push).points.toList()
+            at = walk.lastOrNull()?.let { Location.create(it.x, it.y, 0) } ?: error("stuck at $at, pushed to $push")
+        }
+        assertTrue(at.withinMaxnormDistance(SheepHerding.GATE, 2), "after 40 prods the sheep is at $at")
     }
 }

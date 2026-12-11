@@ -22,7 +22,9 @@ public class HerderSheepNPC extends NPC {
     @Override
     public void handleTickActions() {
         if(getAttribute("recently-prodded",false)) {
-            if(getLocation().withinDistance(Location.create(2593, 3362, 0),2)){
+            // academy: two tiles either way of the gate: a straight-line two left the fence's corner by it (2594,3360)
+            // short, with no tile to prod it from
+            if(getLocation().withinMaxnormDistance(Location.create(2593, 3362, 0),2)){
                 getProperties().setTeleportLocation(Location.create(2599, 3360, 0));
             }
             if (ticksTilReturn < GameWorld.getTicks()) {

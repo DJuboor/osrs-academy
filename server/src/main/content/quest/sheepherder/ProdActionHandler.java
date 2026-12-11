@@ -41,6 +41,9 @@ public class ProdActionHandler extends PluginInteraction {
     }
 
     public void handleProd(Player p, HerderSheepNPC n){
+        // academy: a player standing on the sheep pushes it the way they face (it walked under them); from its own tile
+        // the push had no direction and the sheep stayed put
+        final core.game.world.map.Direction facing = p.getDirection();
         p.faceLocation(n.getLocation());
         Pulse prodPulse = new Pulse() {
             @Override
@@ -50,6 +53,10 @@ public class ProdActionHandler extends PluginInteraction {
                     p.getAnimator().animate(new Animation(412));
                     int diffX = n.getLocation().getX() - p.getLocation().getX();
                     int diffY = n.getLocation().getY() - p.getLocation().getY();
+                    if (diffX == 0 && diffY == 0 && facing != null) {
+                        diffX = facing.getStepX();
+                        diffY = facing.getStepY();
+                    }
                     int steps = RandomFunction.random(3,5);
                     Location destination = n.getLocation().transform((diffX) * steps, (diffY) * steps,0);
                     n.sendChat("BAAAAA!");
