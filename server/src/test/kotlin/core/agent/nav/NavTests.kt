@@ -534,6 +534,25 @@ class NavTests {
         assertTrue(crossings(out).none { it.kind == EdgeKind.STAIRS }, "out by the stairs: ${out.legs}")
     }
 
+    /** Port Sarim's sink (Prince Ali Rescue's water) stands against its house's south wall: the tile to stand on for it is
+     *  inside the house, where a bucket used on it fills. */
+    @Test @Order(14) fun theTileBesideTheSarimSinkIsInsideItsHouse() {
+        val sink = Location(3025, 3259, 0)
+        val near = platform.agent.Tools.nearestWalkable(sink)!!
+        assertTrue(Nav.map!!.reaches(near.x, near.y, sink.x, sink.y, 0), "$near is across the wall from the sink")
+        content.item.WaterSourceListener().defineListeners()
+        TestUtils.getMockPlayer("navsink").use { p ->
+            p.location = near
+            p.inventory.clear()
+            p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.BUCKET_1925))
+            TestUtils.advanceTicks(2, false)
+            core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.UseWithScenery(p, org.rs09.consts.Items.BUCKET_1925, 0, 40063, sink.x, sink.y))
+            core.net.packet.PacketProcessor.processQueue()
+            TestUtils.advanceTicks(10, false)
+            assertTrue(p.inventory.contains(org.rs09.consts.Items.BUCKET_OF_WATER_1929, 1), "from $near: ${p.inventory.toArray().filterNotNull()}")
+        }
+    }
+
     /** Auto-retaliate stops a trip's walk whenever a hit lands as the player stands a tick: the trip clicks on at once, as a
      *  person does, and a fight going on as it starts is left for the walk (Black Knights' Fortress: 48 ticks, no tile). */
     @Test @Order(10) fun travelWalksOnFromAFightAutoRetaliateStarted() {

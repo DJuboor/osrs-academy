@@ -1361,6 +1361,12 @@ object Tools {
     fun nearestWalkable(l: Location): Location? {
         val map = platform.agent.nav.Nav.map ?: return null
         if (map.walkable(l.x, l.y, l.z)) return null
+        // beside it first on a side with no wall between: Port Sarim's sink stands against its house's south wall, and the
+        // tile south of it is outside the house, where a bucket used on it cannot reach
+        for (dx in -1..1) for (dy in -1..1) {
+            if ((dx != 0 || dy != 0) && map.walkable(l.x + dx, l.y + dy, l.z) && map.reaches(l.x + dx, l.y + dy, l.x, l.y, l.z) &&
+                platform.agent.nav.Nav.planner?.enclosed(l.x + dx, l.y + dy, l.z, 0) == null) return Location.create(l.x + dx, l.y + dy, l.z)
+        }
         for (r in 1..10) for (dx in -r..r) for (dy in -r..r) {
             if (max(abs(dx), abs(dy)) != r) continue
             // not a walled-in tile nothing leads onto (the gap between the rocks beside Grimgnash, the nook by the camp's winch)
