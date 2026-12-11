@@ -23,6 +23,7 @@ class Tool(val name: String, val description: String, val properties: Map<String
     /** The call as every caller makes it (the MCP, a player's AI, lockstep): a parked answer's failure is read as the
      *  call's own, so a character gone mid-wait is said as that too. */
     fun start(args: Map<String, Any?>): Any? = try {
+        args["player"]?.let { Driver.toolActed(it.toString()) }
         body(args).let { v ->
             if (v !is Parked) v
             else Parked(v.future.handle { r, e -> if (e == null) r else throw java.util.concurrent.CompletionException(gone(args, unwrap(e))) })

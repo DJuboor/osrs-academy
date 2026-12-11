@@ -148,6 +148,12 @@ class CopilotTest {
             assertTrue(p.isAfkLogout != true, "the AI is playing")
             Copilot.command(p, "stop")
         }
+        // an AI playing the character through the tools with no co-pilot session of its own is playing too
+        TestUtils.getMockPlayer("cpafk3", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
+            platform.agent.Driver.toolActed(p.username)
+            afk(p)
+            assertTrue(p.isAfkLogout != true, "a tool acted on the character a moment ago")
+        }
         TestUtils.getMockPlayer("cpafk2", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
             afk(p)
             assertTrue(p.isAfkLogout == true, "with no AI playing, an idle player still goes")

@@ -387,7 +387,7 @@ object PacketProcessor {
             is Packet.TrackingAfkTimeout -> {
                 // academy: a player whose AI is at the controls is not idle, though their own mouse has been still for five
                 // minutes: the client in the background would log them out mid-task
-                if (pkt.player.details.rights != Rights.ADMINISTRATOR && !platform.agent.Driver.isAi(pkt.player))
+                if (pkt.player.details.rights != Rights.ADMINISTRATOR && !platform.agent.Driver.isAi(pkt.player) && !platform.agent.Driver.recentlyPlayed(pkt.player))
                 {
                     pkt.player.isAfkLogout = true
                     pkt.player.packetDispatch.sendLogout()
