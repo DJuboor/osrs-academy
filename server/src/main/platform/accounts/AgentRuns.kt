@@ -214,8 +214,8 @@ object AgentRuns {
 
     /**
      * From the player's own client (its session key and login secret), with the code their machine's terminal shows:
-     * POST /api/devices/look {player, code} answers what that sign-in is ({device: {code, machine, what, from}}: what it
-     * would be let do, the address it began from), for the person to check before POST /api/devices/approve|deny.
+     * POST /api/devices/approve {player, code, check: true} answers what that sign-in is ({device: {code, machine, what, from}}: what it
+     * would be let do, the address it began from) and approves nothing, for the person to check before approving or denying it.
      */
     fun device(ex: HttpExchange) {
         if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST"), 405)
@@ -223,15 +223,12 @@ object AgentRuns {
         val account = Characters.owner(McpTokens.owner(ex, b) ?: return)
         val address = platform.live.Access.address(ex)
         val code = b["code"]?.toString() ?: ""
-        when (ex.requestURI.path.removePrefix("/api/devices/")) {
-            "look" -> OAuth.look(code, address).let { (d, why) -> if (d == null) Http.json(ex, mapOf("error" to why), 409) else Http.json(ex, mapOf("device" to d)) }
-            "approve", "deny" -> {
-                val allow = ex.requestURI.path.endsWith("/approve")
-                OAuth.decide(account, address, code, allow)?.let { return Http.json(ex, mapOf("error" to it), 409) }
-                Http.json(ex, mapOf((if (allow) "approved" else "denied") to true))
-            }
-            else -> Http.json(ex, mapOf("error" to "POST /api/devices/look, /approve or /deny"), 404)
-        }
+        val action = ex.requestURI.path.removePrefix("/api/devices/")
+        if (action !in setOf("approve", "deny")) return Http.json(ex, mapOf("error" to "POST /api/devices/approve or /deny"), 404)
+        if (action == "approve" && b["check"] == true) return OAuth.look(code, address).let { (d, why) -> if (d == null) Http.json(ex, mapOf("error" to why), 409) else Http.json(ex, mapOf("device" to d)) }
+        val allow = action == "approve"
+        OAuth.decide(account, address, code, allow)?.let { return Http.json(ex, mapOf("error" to it), 409) }
+        Http.json(ex, mapOf((if (allow) "approved" else "denied") to true))
     }
 
     // ---- the routes (AccountAgents.handle hands them here) ----

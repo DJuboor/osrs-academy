@@ -19,7 +19,7 @@ package rt4;
  * a page): it copies each AI app's setup (Claude Code's line, the /mcp address, Cursor's JSON, the uvx line that runs
  * the player's own model), takes the code a machine's terminal shows and, once the world has said what that machine is
  * and where it signed in from, approves or denies it, and lists the connected AIs with Disconnect
- * (POST /api/devices/look|approve|deny, /api/mcp-token/revoke, signed with this login's secret).
+ * (POST /api/devices/approve with check, then approve or deny; /api/mcp-token/revoke; signed with this login's secret).
  * While that AI is connected the goals run here go to it, and the dot says so.
  */
 public final class AcademyCopilot {
@@ -390,7 +390,7 @@ public final class AcademyCopilot {
 			+ " asks to " + (v.what == null || v.what.isEmpty() ? "play your characters" : v.what) + ".";
 	}
 
-	/** POST /api/devices/look with the typed code, off the game thread: the sign-in it names in [looked], or the world's
+	/** POST /api/devices/approve with check and the typed code, off the game thread: the sign-in it names in [looked], or the world's
 	 *  refusal on the note line. */
 	private static void look(String typed) {
 		if (acting || PlayerList.self == null || PlayerList.self.username == null) {
@@ -400,7 +400,8 @@ public final class AcademyCopilot {
 		java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
 		m.put("player", PlayerList.self.username.toString().replace('_', ' '));
 		m.put("code", typed);
-		String json = new com.google.gson.Gson().toJson(m), url = GlobalJsonConfig.agentUrl() + "/api/devices/look";
+		m.put("check", true); // what it is: approves nothing
+		String json = new com.google.gson.Gson().toJson(m), url = GlobalJsonConfig.agentUrl() + "/api/devices/approve";
 		ownNote = "...";
 		new Thread(() -> {
 			try {
