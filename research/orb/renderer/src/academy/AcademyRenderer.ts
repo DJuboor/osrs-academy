@@ -19,6 +19,7 @@ import { renderDataLoaderSerializer } from "../mapviewer/worker/RenderDataLoader
 import { RenderDataWorkerPool } from "../mapviewer/worker/RenderDataWorkerPool";
 import { Bzip2 } from "../rs/compression/Bzip2";
 import { Gzip } from "../rs/compression/Gzip";
+import { checkMobile, isIos, isTouchDevice } from "../util/DeviceUtil";
 import { Look, PlayerDraw, Players } from "./Players";
 
 export type Entity = { n: string; x: number; y: number; z: number; dir?: number; anim?: number; hp?: number; maxHp?: number; chat?: string; look?: Look; id?: number; name?: string; target?: string | null; hits?: { damage: number; type: number }[]; gfx?: number; gfxH?: number; gfxD?: number };
@@ -46,6 +47,9 @@ export type ViewOptions = {
 };
 
 const TICK_MS = 600;
+/** A phone or tablet (rs-world's checks): a phone's browser ends a tab that holds too much, and a 530 map square holds up
+ *  to 10 MB of geometry, so it runs two workers, sees a shorter way and drops a square as soon as no view loads it. */
+export const PHONE = isTouchDevice || isIos || checkMobile();
 const NO_CACHE = { match: async () => undefined, matchAll: async () => [], put: async () => undefined } as unknown as Cache;
 
 /** A hit as the feed sent it, with when it landed (performance.now()). */
@@ -95,7 +99,7 @@ export class View {
         this.yaw = o.yaw ?? 0;
         this.height = o.height ?? -8; // tiles above the ground, about the game's default zoom
         this.back = o.back ?? 8;
-        this.renderDistance = o.renderDistance ?? 48;
+        this.renderDistance = o.renderDistance ?? (PHONE ? 32 : 48);
         this.overlay = o.overlay;
         this.roofs = o.roofs ?? true;
         this.w = o.w ?? 512;
@@ -138,7 +142,7 @@ export class AcademyRenderer {
         Bzip2.initWasm();
         Gzip.initWasm();
         registerSerializer(renderDataLoaderSerializer);
-        const workerPool = RenderDataWorkerPool.create(4);
+        const workerPool = RenderDataWorkerPool.create(PHONE ? 2 : 4);
         const cacheList = await fetchCacheList();
         if (!cacheList) throw new Error("no caches.json at /caches/");
         const info = cacheList.latest;
@@ -169,7 +173,7 @@ export class AcademyRenderer {
         holder.appendChild(canvas);
         document.body.appendChild(holder);
         await this.renderer.init();
-        this.players = new Players(this.mapViewer);
+        this.players = new Players(this.mapViewer, (PHONE ? 48 : 192) << 20);
         this.renderer.academyPlayers = this.players;
         say("scene ready");
         this.ready = true;
@@ -358,7 +362,7 @@ export class AcademyRenderer {
 
     private frame = (time: number): void => {
         this.loop = requestAnimationFrame(this.frame);
-        if (time - this.lastUnload > 5000) {
+        if (time - this.lastUnload > (PHONE ? 1000 : 5000)) {
             this.lastUnload = time;
             this.unloadUnseen();
         }
@@ -400,12 +404,17 @@ export class AcademyRenderer {
         this.renderer.onFrameEnd();
     };
 
-    /** Map squares farther from every view's camera than that view loads (its render distance and a square) go. */
+    /** Map squares no view loads go: on a phone those outside every view's render distance (the squares MapManager
+     *  loads for it), elsewhere those a square further still, so a camera that turns back finds them. */
     private unloadUnseen(): void {
         const mm: any = (this.renderer as any).mapManager;
         if (!mm) return;
         for (const sq of [...mm.mapSquares.values()]) {
             const near = this.views.some((v) => {
+                if (PHONE) {
+                    const x = v.cam.pos[0], z = v.cam.pos[2], d = v.renderDistance;
+                    return sq.mapX >= Math.floor((x - d) / 64) && sq.mapX < Math.ceil((x + d) / 64) && sq.mapY >= Math.floor((z - d) / 64) && sq.mapY < Math.ceil((z + d) / 64);
+                }
                 const r = Math.ceil(v.renderDistance / 64) + 1;
                 return Math.abs(sq.mapX - Math.floor(v.cam.pos[0] / 64)) <= r && Math.abs(sq.mapY - Math.floor(v.cam.pos[2] / 64)) <= r;
             });

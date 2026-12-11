@@ -1,6 +1,7 @@
 // The live map (/map): a world drawn in 3D from the game's own cache by the orb's renderer (research/orb/renderer,
 // built for this page at /map/renderer/), its players on it as the game draws them, five minutes behind. A character
 // can be followed (its name in the chip, its Skills, Worn and Inventory panels at the side) or the camera set free.
+// It opens free over Lumbridge, following no one until a ?follow= link or a click names someone.
 // Roofs are never drawn: following, the planes stop at the character's own; free, at the plane the camera looks at.
 // Data: /api/map/worlds (the worlds and who plays them), /api/map/players?world= (the frames of a few seconds that
 // ended five minutes ago, played back here a second apart) and /api/map/player?world=&name= (the followed one's panels).
@@ -136,7 +137,6 @@ async function poll() {
         const rows = d.players || [];
         for (const p of rows) st.players.set(p.n, p);
         for (const f of d.frames || []) if (f.t > st.fed) st.frames.set(f.t, f.p.map(([i, x, y, z]) => ({ ...rows[i], x, y, z })));
-        if (!st.follow && !st.chose) choose(rows);
         counts();
         names_list();
         if (!(d.frames || []).length) $('lmcount').textContent = 'The map fills in five minutes after the world starts';
@@ -156,12 +156,6 @@ function play() {
     st.fed = due;
     R.tick({ tick: due, t: due, players: rows.map(p => ({ n: p.n, x: p.x, y: p.y, z: p.z, look: p.look })) });
     inset();
-}
-/** With no one named, a person to follow: someone at the client, else an AI, else anyone. */
-function choose(rows) {
-    const by = k => rows.filter(p => p.kind === k);
-    const pick = [...by('people'), ...by('ai'), ...rows][0];
-    if (pick) { st.chose = true; follow(pick.n); }
 }
 function counts() {
     const c = st.counts || {};
@@ -189,7 +183,7 @@ $('lmworlds').addEventListener('click', e => {
     if (!b || Number(b.dataset.w) === st.world) return;
     st.world = Number(b.dataset.w);
     for (const n of R ? R.entities() : []) R.forget(n);
-    st.frames.clear(); st.players.clear(); st.fed = 0; st.chose = false;
+    st.frames.clear(); st.players.clear(); st.fed = 0;
     $('lmnames').innerHTML = '';
     worlds();
     follow('');

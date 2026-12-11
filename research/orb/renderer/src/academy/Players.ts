@@ -51,8 +51,14 @@ const FEMALE_FEATURES = [7, 8, 9, 10, 11, 12, 13, 15];
 const DEFAULT_BAS = 1426;
 const CLIENT_TICK_MS = 20;
 const SLOTS = 1024; // players and NPCs drawn at once
+// rs-world's page budget: a look's frames are cheap to bake again, GPU memory is not (a 530 body with its stand and walk
+// is about 1 MB, and a busy world shows hundreds). Over the budget, looks not drawn for IDLE_MS go, least recently
+// drawn first. Bakes run on the page's thread, so a frame bakes a few, nearest first; the rest wait undrawn.
+const IDLE_MS = 2000;
+const BAKES_PER_FRAME = 4;
 
-type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; size: number };
+type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; size: number; bytes: number; used: number };
+type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number };
 
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
 export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; anim?: { seq: number; t0: number; hold?: boolean } };
@@ -69,14 +75,23 @@ export class Players {
     private data = new Uint16Array(SLOTS * 4);
     private calls = new Map<number, DrawCall>(); // a draw call per map square's heightmap, reused across frames
     private draws: PlayerDraw[] = [];
+    /** This frame's draws within the render distance, nearest first (their order is their slot in the data texture). */
+    private near: PlayerDraw[] = [];
+    private bakes = 0;
+    private lastEvict = 0;
+    /** The GPU bytes of every baked look and sequence. */
+    bytes = 0;
     private npcs: NpcModelLoader;
     private spots: IndexTypeLoader<SpotAnimType>;
     private bodies = new Map<string, Model>();
     /** A look playing one sequence (an attack, a skill, eating): baked when first seen, the oldest dropped past a limit. */
-    private seqs = new Map<string, { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void } | null>();
+    private seqs = new Map<string, BakedSeq | null>();
     private static readonly SEQS_KEPT = 200;
 
-    constructor(private mv: MapViewer) {
+    constructor(
+        private mv: MapViewer,
+        private budget: number,
+    ) {
         const cs = mv.cacheSystem;
         this.idk = new ArchiveTypeLoader(IdkType, mv.loadedCache.info, cs.getIndex(IndexType.DAT2.configs).getArchive(ConfigType.DAT2.identkits));
         this.models = new IndexModelLoader(cs.getIndex(IndexType.DAT2.models));
@@ -229,11 +244,25 @@ export class Players {
         return false;
     }
 
+    /** The baked frames' buffers on the GPU, counted against the budget. */
+    private upload(buf: SceneBuffer): { vao: VertexArray; free: () => void; bytes: number } {
+        const app = (this.mv.renderer as any).app;
+        const verts = buf.vertexBuf.byteArray(), indices = new Int32Array(buf.indices);
+        const vb = app.createInterleavedBuffer(12, verts);
+        const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, indices);
+        const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
+        const bytes = verts.byteLength + indices.byteLength;
+        this.bytes += bytes;
+        return { vao, bytes, free: () => { vao.delete(); vb.delete(); ib.delete(); this.bytes -= bytes; } };
+    }
+
     private bake(look: Look): Baked | undefined {
         const key = JSON.stringify(look);
         const have = this.baked.get(key);
         if (have || this.failed.has(key)) return have;
+        if (this.bakes >= BAKES_PER_FRAME) return undefined;
         if (!this.warm(look)) return undefined;
+        this.bakes++;
         const r = this.mv.renderer as any;
         if (!this.textureIdIndexMap.size && r.textureIds?.length) (r.textureIds as number[]).forEach((id, i) => this.textureIdIndexMap.set(id, i));
         try {
@@ -254,11 +283,7 @@ export class Players {
                 const still = { frames: [buf.addModelAnimFrame(model, false)], framesAlpha: undefined };
                 idle = still;
             }
-            const app = r.app;
-            const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
-            const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
-            const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
-            const b: Baked = { vao, idle, walk, idleSeq, walkSeq, size: 1, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+            const b: Baked = { ...this.upload(buf), idle, walk, idleSeq, walkSeq, size: 1, used: 0 };
             this.baked.set(key, b);
             return b;
         } catch (e) {
@@ -296,21 +321,18 @@ export class Players {
             if (!m) throw new Error(`no model for npc ${id}`);
             idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined };
         }
-        const app = r.app;
-        const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
-        const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
-        const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
-        return { vao, idle, walk, idleSeq, walkSeq, size: type.size || 1, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+        return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, size: type.size || 1, used: 0 };
     }
 
     /** The look with every frame of one sequence (the feed's animation), or null when it cannot be built. */
-    private bakeSeq(look: Look, seqId: number) {
+    private bakeSeq(look: Look, seqId: number): BakedSeq | null {
         const key = JSON.stringify(look) + "|" + seqId;
         if (this.seqs.has(key)) return this.seqs.get(key)!;
+        if (this.bakes >= BAKES_PER_FRAME) return null;
         if (!this.warm(look, seqId)) return null;
-        let out = null;
+        this.bakes++;
+        let out: BakedSeq | null = null;
         try {
-            const r = this.mv.renderer as any;
             const seq = this.mv.seqTypeLoader.load(seqId);
             if (seq && seq.frameIds?.length) {
                 const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
@@ -337,11 +359,7 @@ export class Players {
                 if (frames) {
                     let ms = 0;
                     for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
-                    const app = r.app;
-                    const vb = app.createInterleavedBuffer(12, buf.vertexBuf.byteArray());
-                    const ib = app.createIndexBuffer(PicoGL.UNSIGNED_INT, new Int32Array(buf.indices));
-                    const vao = app.createVertexArray().vertexAttributeBuffer(0, vb, { type: PicoGL.UNSIGNED_INT, size: 3, stride: 12, integer: true as any }).indexBuffer(ib);
-                    out = { vao, frames, seq, ms, free: () => { vao.delete(); vb.delete(); ib.delete(); } };
+                    out = { ...this.upload(buf), frames, seq, ms, used: 0 };
                 }
             }
         } catch (e) {
@@ -378,9 +396,20 @@ export class Players {
         const app = r.app;
         const time = performance.now();
         if (!transparent) {
+            // who is drawn: those on a loaded square within the render distance of the camera, as the map draws its own
+            const cam = this.mv.camera, cx = cam.getPosX(), cz = cam.getPosZ(), far = this.mv.renderDistance;
+            const dist = (d: PlayerDraw) => Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz));
+            this.near = this.draws.filter((d) => dist(d) <= far && r.mapManager.getMap(Math.floor(d.x / 64), Math.floor(d.z / 64)));
+            this.near.sort((a, b) => dist(a) - dist(b));
+            if (this.near.length > SLOTS) this.near.length = SLOTS;
+            this.bakes = 0;
+            if (time - this.lastEvict > 500) {
+                this.lastEvict = time;
+                this.evict(time);
+            }
             // the per-player data the shader reads: local position in the square (1/128 tile), facing and plane
-            for (let i = 0; i < Math.min(this.draws.length, SLOTS); i++) {
-                const d = this.draws[i];
+            for (let i = 0; i < this.near.length; i++) {
+                const d = this.near[i];
                 const half = ((this.bake(d.look)?.size ?? 1) * 128) / 2; // an NPC of n tiles stands centred on its n x n
                 const lx = Math.round((d.x - (Math.floor(d.x / 64) * 64)) * 128 + half);
                 const lz = Math.round((d.z - (Math.floor(d.z / 64) * 64)) * 128 + half);
@@ -393,15 +422,17 @@ export class Players {
             else this.dataTexture.data(this.data);
         }
         if (!this.dataTexture) return;
-        for (let i = 0; i < Math.min(this.draws.length, SLOTS); i++) {
-            const d = this.draws[i];
+        for (let i = 0; i < this.near.length; i++) {
+            const d = this.near[i];
             const mapX = Math.floor(d.x / 64), mapY = Math.floor(d.z / 64);
             const square = r.mapManager.getMap(mapX, mapY);
             if (!square) continue;
             const b = this.bake(d.look);
             if (!b) continue;
+            b.used = time;
             // the feed's animation plays once from when it started, then the stand or walk again
             const played = d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
+            if (played) played.used = time;
             const playing = played && d.anim && (d.anim.hold || time - d.anim.t0 < played.ms); // a held one stays on its last frame
             const anim = playing ? played!.frames : d.moving && b.walk ? b.walk : b.idle!;
             const seq = playing ? played!.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
@@ -427,9 +458,21 @@ export class Players {
         }
     }
 
-    /** Drops the baked looks (their GPU buffers) no tracked player wears any more. */
-    prune(keep: Look[]): void {
-        const keys = new Set(keep.map((l) => JSON.stringify(l)));
-        for (const [k, b] of this.baked) if (!keys.has(k)) { b.free(); this.baked.delete(k); }
+    /** Over the budget, the looks and sequences not drawn for IDLE_MS go (their GPU buffers), least recently drawn first. */
+    private evict(time: number): void {
+        if (this.bytes <= this.budget) return;
+        const idle: [string, Baked | BakedSeq, boolean][] = [];
+        for (const [k, b] of this.baked) if (time - b.used > IDLE_MS) idle.push([k, b, false]);
+        for (const [k, b] of this.seqs) if (b && time - b.used > IDLE_MS) idle.push([k, b, true]);
+        idle.sort((a, b) => a[1].used - b[1].used);
+        for (const [k, b, seq] of idle) {
+            if (this.bytes <= this.budget) break;
+            b.free();
+            if (seq) this.seqs.delete(k);
+            else {
+                this.baked.delete(k);
+                this.bodies.delete(k);
+            }
+        }
     }
 }
