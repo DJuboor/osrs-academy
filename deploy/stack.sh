@@ -328,9 +328,9 @@ up_services() {
   cfg wiki-worlds | put "$b/wiki-worlds.json"
   cfg web-config | put "$b/web-config.json"
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
-  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), made here as the
+  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py) and the monitor's status file's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
-  on "mkdir -p $data/web/client 2>/dev/null || true"
+  on "mkdir -p $data/web/client $data/web/status 2>/dev/null || true"
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name

@@ -141,3 +141,16 @@ def test_an_alert_reaches_the_webhook_and_one_nothing_took_is_kept_for_the_next_
     run("silence", "disk", "2")
     run("table")
     assert "[silenced]" in capsys.readouterr().out
+
+
+def test_the_websites_status_file_says_a_ships_window_and_the_worlds_down_outside_one(tmp_path):
+    cfg = {"data_dir": str(tmp_path), "worlds": [{"name": "express", "id": 6}, {"name": "normal", "id": 5}]}
+    state = {"levels": {"world.express": {"level": "alert", "since": 1000.0, "runs": 0}, "world.normal": {"level": "ok", "since": 0, "runs": 0},
+                        "disk./": {"level": "alert", "since": 5.0, "runs": 0}}}
+    read = lambda: json.loads((tmp_path / "web/status/status.json").read_text())
+    # Given Express down and no ship, Then it is the one incident (the disk is no player's business)
+    monitor.publish(cfg, tmp_path, state, {})
+    assert read()["updating"] == 0 and read()["incidents"] == [{"world": 6, "since": 1000, "text": "not answering"}]
+    # Given a ship's silence on the worlds' checks, Then the window is said and its restarts are no incident
+    monitor.publish(cfg, tmp_path, state, {"world.": 5000.0, "up.": 5000.0})
+    assert read() == {"at": read()["at"], "updating": 5000, "incidents": []}

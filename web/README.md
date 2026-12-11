@@ -24,7 +24,8 @@ page, with the small JSON APIs they read. One Python file on the standard librar
 | `/account` | `POST /api/account/login`, `email`, `password`: log in with the game's name and password; the account's characters on every world (each with its delete), recovery email, password and account deletion |
 | `/forgot`, `/reset?token=`, `/confirm?token=` | `POST /api/account/forgot`, `link`, `reset`, `confirm`: a reset link by mail and the new password; an email's confirmation |
 | `/download` | four cards: Mac, Windows (`/api/downloads`: the zips the last ship placed with the client's build, each at the proxy's file of it; `/download/windows` and `/download/mac` send a visitor there), iPhone (the TestFlight link when `web.testflight` is set, else `/iphone`: building it with a Mac, `just ios phone`) and a world of your own (`just up`, `just aws up`, the repository when `web.repo` is set); each offered system's first-run steps, the visitor's own marked and open |
-| `/worlds` | `/api/worlds`: who plays each listed world (Normal, Express, Quest, Beta) by kind, from its `/api/world` `actors`, asked every 30 s |
+| `/worlds` | `/api/worlds`: who plays each listed world (Normal, Express, Quest, Beta) by kind, from its `/api/world` `actors`, asked every 30 s; each world online, "updating, back shortly" (its update timer runs, or it is down while a ship restarts the worlds) or offline; and the host's current incidents |
+| `/credits` | `credits.json` here: the players whose reports were fixed, a name and one line each, an exploit without its details (`just bugs credit <n> "<line>"`, or `--exploit`) |
 | `/hiscores` | three boards, the URL holding the view. Skills: `/api/hiscores?world=&skill=&who=&page=&name=`, overall and each of the 25 skills, 25 a page, everyone together by default (`who=all`; people, AI residents or bots alone as options), each row with the share of its XP gained with an AI at the controls (% AI). Richest (`?board=wealth`): the same table by wealth (`skill=Wealth`), with each row's % AI of all its XP. Speedruns (`?board=speedruns&quest=`): `/api/speedruns?quest=`, Quest's Standard boards, every quest's record or one quest's fastest runs |
 | `/player?world=&name=` | `/api/player` (the world's `/api/hiscores/player`, `platform/live/Profiles.kt`): every skill with its rank, account value with its most valuable stacks, what it wears and its bank's best, boss kill counts, the collection log's obtained items and the quest speedruns |
 | `/research` | the research reel, the released model's download (`--research`), the repository and write-up links; `/research/view/<file>` shows the card (markdown), the scores (a table), the checksums and the licence as pages, each with its raw file |
@@ -47,6 +48,14 @@ marble (461) tiled inside, darkened so every text colour on it passes WCAG AA, a
 - Which boards a world keeps is its `boards` in the config (`deploy/config.py`): the rankings on Normal and Express,
   the speedruns on Quest, none on Beta (a test world). The speedrun boards are the game's own
   (`content/minigame/questing`): a run is said as its runner, time and day, never its kit.
+- Signup carries a Cloudflare Turnstile token when the host's `secrets.env` has `TURNSTILE_SITE_KEY` and
+  `TURNSTILE_SECRET` (a Turnstile widget made in Cloudflare's dashboard for the site's domain, Managed mode): the widget
+  shows only when Cloudflare wants a click, and this server checks the token with Cloudflare, with the visitor's address,
+  before the world is asked. Without both keys there is no challenge. The game client's own create window has none: the
+  world's per-address limits hold it.
+- A world's state on `/worlds` reads the host's status file (`<data_dir>/web/status/status.json`, mounted read-only):
+  `deploy/host/monitor.py` writes it each run and whenever a check is silenced, so a ship's silence of the worlds'
+  checks (`just ship`, an hour at most) says "updating" at once, and a world down outside a ship is listed as an incident.
 - Signup goes to the worlds' account home with the signup token (`SIGNUP_TOKEN` in the host's `secrets.env`, written to
   each world's `data/academy/signup.token` by `deploy/stack.sh`). The world applies the create window's own rules: its name
   and password rules, its password hashing, five accounts a day an address (shared with the game's count), 2,000 an hour

@@ -21,6 +21,9 @@ marked block with a warning, `inbox` and `pull` say so too, and `promote` fences
                            stages, saved varps, position) through the agent layer's setup, run on the worlds' host;
                            prints the login
     bugs.py done <n>       close issue n (a fix's commit closes it with "fixes #<n>")
+    bugs.py credit <n> <line> | --exploit   credit issue n's reporter on the website's Bug hunters page
+                           (web/credits.json, shipped with the site): their name and <line>, your own words, never
+                           the report's; an exploit by its kind only
     bugs.py repro <n> [--label]   replay issue n's repro.json (its recorded actions as agent-layer calls) on a new
                            dev account, under the dials of the world it was filed on (lent through world_dials,
                            the dev world's own put back after), and compare the end with its `expect`; --label labels it reproduced (the
@@ -60,6 +63,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BRANCH = "reports"
@@ -150,6 +154,23 @@ def list_reports(which: str) -> None:
             out.append(f"#{r['number']}  {kind}  {world}  {player}  {age(r['createdAt'])}{mark}  {r['title']}")
         out.append(f"{len(of_kind)} {shown}{noun}")
     print(fenced("\n".join(out)))  # titles, worlds and players are the reports' own words
+
+
+CREDITS = Path(__file__).resolve().parents[2] / "web/credits.json"
+
+
+def credit(n: str, line: str, exploit: bool) -> None:
+    """Adds issue n's reporter to web/credits.json: their name and [line] (the owner's words: the title is a player's,
+    and may say how an exploit works), or for an exploit no line at all."""
+    name = row(issue(n)["body"], "Player").split(" at ")[0].strip()
+    if not re.fullmatch(r"[A-Za-z0-9_ ]{1,12}", name):
+        raise SystemExit(f"bugs: issue #{n} names no reporter")
+    if not exploit and not line.strip():
+        raise SystemExit("bugs: credit <n> <line>, or --exploit")
+    rows = json.loads(CREDITS.read_text()) if CREDITS.exists() else []
+    rows.append({"name": name, **({"exploit": True} if exploit else {"title": line.strip()[:120]})})
+    CREDITS.write_text(json.dumps(rows, indent=1) + "\n")
+    print(f"credited #{n}'s reporter in {CREDITS.relative_to(CREDITS.parents[1])}: commit it with the fix")
 
 
 def fetch(n: str) -> None:
@@ -588,6 +609,8 @@ def main(argv: list[str]) -> None:
             print(f"#{n} is closed")
         else:
             stage(n, scratch_port())
+    elif cmd == "credit" and len(args) >= 2:
+        credit(args[0].lstrip("#"), " ".join(a for a in args[1:] if a != "--exploit"), "--exploit" in args)
     elif cmd == "repro" and args:
         repro(args[0].lstrip("#"), scratch_port(), "--label" in args)
     elif cmd == "replay" and len(args) == 1:

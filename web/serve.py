@@ -14,7 +14,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
     GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
     GET  /api/name?name=                              whether an account name is free
-    POST /api/signup {name, password, email?}         makes the account on the worlds' account home
+    POST /api/signup {name, password, email?, turnstile?}  makes the account on the worlds' account home (the Turnstile
+                                                      token, when the challenge is on: checked with Cloudflare first)
     POST /api/account/login|email|password            the Account page: an account's email (set, change, delete) and password
     POST /api/account/forgot {account}                asks for a reset link; the answer never says whether one was mailed
     POST /api/account/link|reset|confirm {token}      a mailed link: whose it is, the new password, the address confirmed
@@ -26,7 +27,14 @@ The worlds never face the internet: this server is the only thing that does, and
 (SIGNUP_TOKEN in its environment; the world refuses a signup without it). The config (deploy/config.py web-config) names
 the worlds, the links, the reels and the mail sender (`mail`: smtp, ses or log; MAIL_USER and MAIL_PASSWORD in the
 environment). The world decides what is mailed (its answers' `mail`); this server writes and sends it and never passes
-that list to a visitor. Without a sender the site says recovery is not available.
+that list to a visitor. Without a sender the site says recovery is not available. With TURNSTILE_SITE_KEY and
+TURNSTILE_SECRET in its environment a signup carries a Cloudflare Turnstile token, checked with Cloudflare (and the
+visitor's address) before the world is asked; without them there is no challenge.
+
+The world list says each world's state: online, updating (the world's own update timer runs, or the host's status file
+says a ship is restarting the worlds) or offline. The status file (--status: deploy/host/monitor.py writes it, the ship
+through its silences) also lists the current incidents, shown on /worlds. /credits lists the players whose reports
+were fixed, from credits.json beside this file: a name and a line each, an exploit as no more than that.
 
 No download passes through here: the client's zips and the released models' files (/research/files/) are the TLS proxy's
 to serve from disk (deploy/config.py caddyfile). This server says what there is (the world's build and sums, the
@@ -60,10 +68,10 @@ from urllib.request import Request, urlopen
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
-PAGES = {"/": "home", "/signup": "signup", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
+PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin"}
-TITLES = {"home": "OSRS Academy", "signup": "Create an account", "download": "Download", "worlds": "Worlds",
+TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
           "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
@@ -143,8 +151,13 @@ AI = ("residents", "own", "copilots")
 # where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
 # also takes the documentation and other reserved ranges)
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
+# Cloudflare Turnstile: the signup's challenge, its script and frame from Cloudflare, its token checked here
+TURNSTILE = "https://challenges.cloudflare.com"
+TURNSTILE_VERIFY = TURNSTILE + "/turnstile/v0/siteverify"
+SHIP_KEPT = 3600  # seconds a ship's "updating" stands at most (the monitor's silence's own hour), so a ship that died says offline again
 SECURITY = {
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "Content-Security-Policy": f"default-src 'self'; script-src 'self' {TURNSTILE}; frame-src {TURNSTILE}; img-src 'self' data: https:; media-src 'self' https:;"
+                               " frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY",
 }
 
@@ -244,8 +257,12 @@ def fetch(url: str, headers: dict | None = None, body: bytes | None = None) -> t
 class Site:
     """The config, and everything asked of the worlds."""
 
-    def __init__(self, config: dict, token: str = "", fetch=fetch, mail: Mail | None = None):
+    def __init__(self, config: dict, token: str = "", fetch=fetch, mail: Mail | None = None, turnstile: tuple[str, str] = ("", ""),
+                 status: Path | None = None, now=time.time):
         self.worlds = {int(w["id"]): w for w in config.get("worlds", [])}
+        # the signup's challenge, on only with both its keys: (site key, secret)
+        self.turnstile = turnstile if all(turnstile) else ("", "")
+        self.status_file, self.now, self.statuses = status, now, Cache(10)
         self.signup_url = config.get("signup") or ""
         self.links = {k: str(v or "") for k, v in (config.get("links") or {}).items()}
         self.reels = {k: str(v or "") for k, v in (config.get("reels") or {}).items()}
@@ -296,23 +313,55 @@ class Site:
         rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
         return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
 
+    def status(self) -> dict:
+        """The host's status file (deploy/host/monitor.py): `updating`, until when a ship restarts the worlds (epoch
+        seconds; 0 none), and `incidents`, [{world, since, text}]. Kept 10 s; none, or unreadable, is no news."""
+        def read() -> dict:
+            try:
+                d = json.loads(self.status_file.read_text()) if self.status_file else {}
+            except (OSError, ValueError):
+                return {}
+            return d if isinstance(d, dict) else {}
+        return self.statuses.get("status", read)
+
+    def shipping(self) -> bool:
+        """Whether a ship is restarting the worlds now (the status file's `updating`, an hour at most)."""
+        until = self.status().get("updating") or 0
+        return isinstance(until, (int, float)) and self.now() < until <= self.now() + SHIP_KEPT
+
     def world_list(self) -> list[dict]:
         """Each listed world: its name, what it is, the boards it keeps, whether it answers, how many people play there
         now (`players`) and who plays by kind (`kinds`: people, ai, rl, bots; `ai` the sum of `aiParts`: residents,
-        players' own AIs, co-pilots). A world too old to count kinds says its people and bots only."""
+        players' own AIs, co-pilots). A world too old to count kinds says its people and bots only. `status` is online,
+        updating (its update timer runs, or it is down while a ship restarts the worlds) or offline."""
         def one(w: dict) -> dict:
             row = {"id": w["id"], "number": w.get("number", w["id"]), "name": w["name"], "about": w.get("about", ""), "boards": w.get("boards", RANKED), "online": False, "players": 0,
-                   "kinds": {"people": 0, "ai": 0, "rl": 0, "bots": 0}, "aiParts": dict.fromkeys(AI, 0)}
+                   "kinds": {"people": 0, "ai": 0, "rl": 0, "bots": 0}, "aiParts": dict.fromkeys(AI, 0), "status": "offline"}
             try:
                 _, d = self.fetch(w["url"] + "/api/world")
                 a = d.get("actors") or {"people": d.get("people", 0), "bots": d.get("bots", 0)}
                 parts = {k: int(a.get(k, 0)) for k in AI}
-                row.update(online=True, players=int(d.get("people", 0)), aiParts=parts,
+                row.update(online=True, players=int(d.get("people", 0)), aiParts=parts, status="updating" if d.get("updating") else "online",
                            kinds={"people": int(a.get("people", 0)), "ai": sum(parts.values()), "rl": int(a.get("rl", 0)), "bots": int(a.get("bots", 0))})
-            except Exception as e:  # down or restarting: listed as offline
+            except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs
                 log.warning("world %s: no answer (%s)", w["id"], e)
+                if self.shipping():
+                    row["status"] = "updating"
             return row
         return self.counts.get("worlds", lambda: [one(w) for w in self.worlds.values()])
+
+    def incidents(self) -> list[dict]:
+        """The status file's current incidents, each as {world (its name, or ""), since, text}; none while a ship runs (its
+        restarts are the ship's, said as updating)."""
+        if self.shipping():
+            return []
+        out = []
+        for i in self.status().get("incidents") or []:
+            if not isinstance(i, dict) or not i.get("text"):
+                continue
+            w = self.worlds.get(i.get("world")) if isinstance(i.get("world"), int) else None
+            out.append({"world": w["name"] if w else "", "since": int(i.get("since") or 0), "text": str(i["text"])[:200]})
+        return out
 
     def ai_worlds(self) -> list[dict]:
         """The listed worlds where a player's own AI may play (the config's `mcp`: their /mcp as the internet reaches it)."""
@@ -404,9 +453,25 @@ class Site:
             log.warning("name check failed (%s)", e)
             return 502, {"error": "unavailable"}
 
-    def signup(self, name: str, password: str, address: str, email: str = "") -> tuple[int, dict]:
+    def human(self, token: str, address: str) -> bool:
+        """Whether Cloudflare takes [token] as this visitor's solved Turnstile challenge; true when the challenge is off.
+        Cloudflare not answering is a no: the signup is refused rather than let through unchecked."""
+        if not self.turnstile[1]:
+            return True
+        if not token or len(token) > 2048:
+            return False
+        body = json.dumps({"secret": self.turnstile[1], "response": token, "remoteip": address}).encode()
+        try:
+            _, d = self.fetch(TURNSTILE_VERIFY, {"Content-Type": "application/json"}, body)
+        except Exception as e:
+            log.warning("turnstile: Cloudflare did not answer (%s)", e)
+            return False
+        return d.get("success") is True
+
+    def signup(self, name: str, password: str, address: str, email: str = "", turnstile: str = "") -> tuple[int, dict]:
         """Passes a signup to the worlds' account home with the visitor's address; the world applies the game's rules.
-        An email is optional and only passed on when it looks like one; the world keeps it for password recovery."""
+        An email is optional and only passed on when it looks like one; the world keeps it for password recovery. With
+        the challenge on, the visitor's Turnstile token is checked with Cloudflare first ([human])."""
         if not self.token or not self.signup_url:
             return 503, {"error": "closed"}
         email = email.strip()
@@ -414,6 +479,8 @@ class Site:
             return 400, {"error": "email"}
         if not self.signups.allow(address):
             return 429, {"error": "limit"}
+        if not self.human(turnstile, address):
+            return 403, {"error": "challenge"}
         body = json.dumps({"name": name[:40], "password": password[:254], "address": address, **({"email": email} if email else {})}).encode()
         try:
             status, d = self.fetch(self.signup_url + "/api/signup", {"X-Signup-Token": self.token, "Content-Type": "application/json"}, body)
@@ -713,6 +780,23 @@ def tool_list(tools: list[dict]) -> str:
             + group("Play", "While you are away, or on a goal you hand it from the game.", [t for t in tools if not t.get("looks")]))
 
 
+def credit_list(path: Path) -> str:
+    """The credits page's list: each fixed report's player and its one line, newest first; an exploit by its kind only,
+    never what it was. credits.json: [{name, title, exploit?}], appended as reports are fixed (deploy/issues/bugs.py credit)."""
+    try:
+        rows = json.loads(path.read_text())
+    except (OSError, ValueError):
+        rows = []
+    items = [f'<li><b>{html.escape(shown_name(str(r.get("name", ""))))}</b> {"an exploit, reported privately" if r.get("exploit") else html.escape(str(r.get("title", "")))}</li>'
+             for r in reversed(rows) if isinstance(r, dict) and r.get("name")]
+    return f'<ul class="credits">{"".join(items)}</ul>' if items else '<p class="dim">No one yet: the first fixed report puts its finder here.</p>'
+
+
+def shown_name(name: str) -> str:
+    """An account name as the game shows it: underscores as spaces, each word capitalised."""
+    return " ".join(w.capitalize() for w in name.replace("_", " ").split())
+
+
 class Handler(BaseHTTPRequestHandler):
     timeout = 60  # seconds a socket may sit idle: a connection that sends half a request, or reads nothing, is dropped, not kept on its thread
     site: Site
@@ -787,7 +871,7 @@ class Handler(BaseHTTPRequestHandler):
         """A page of pages/ in the shell, or with [doc] (title, body) a page made here, put in after the fill so its
         text is never read as a {{key}}."""
         s = self.site
-        fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "",
+        fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
                 "reel.research": reel(s.reels.get("research", ""), "research"),
@@ -802,6 +886,8 @@ class Handler(BaseHTTPRequestHandler):
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
         fill["nav.admin"] = '<a href="/admin" data-nav="admin">Admin</a>' if staff else ""
         fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Open the staff portal</a></p>' if staff else ""
+        if name == "credits":
+            fill["credits.list"] = credit_list(HERE / "credits.json")
         if name in ("ai", "home"):
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
@@ -822,7 +908,7 @@ class Handler(BaseHTTPRequestHandler):
             if path in PAGES:
                 return self.page(PAGES[path])
             if path == "/api/worlds":
-                return self.json(200, {"worlds": self.site.world_list()}, "max-age=10")
+                return self.json(200, {"worlds": self.site.world_list(), "incidents": self.site.incidents()}, "max-age=10")
             if path == "/api/hiscores":
                 return self.json(*self.site.hiscores(q), "max-age=15")
             if path == "/api/player":
@@ -867,10 +953,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(*self.site.staff(staff, b, self.address(), self.cookies().get(SESSION_COOKIE, ""))) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
                 if action:
                     return self.account(action, b) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
-                name, password, email = str(b["name"]), str(b["password"]), str(b.get("email") or "")
+                name, password, email, turnstile = str(b["name"]), str(b["password"]), str(b.get("email") or ""), str(b.get("turnstile") or "")
             except (ValueError, KeyError, TypeError, AttributeError):
                 return self.json(400, {"error": "bad request"})
-            self.json(*self.site.signup(name, password, self.address(), email))
+            self.json(*self.site.signup(name, password, self.address(), email, turnstile))
         except (BrokenPipeError, ConnectionResetError):
             pass
         except Exception:
@@ -934,15 +1020,20 @@ def main() -> None:
     ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the research page's block and /research/view")
+    ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=7850)
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     config = json.loads(args.config.read_text())
-    Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")))
+    turnstile = (os.environ.get("TURNSTILE_SITE_KEY", ""), os.environ.get("TURNSTILE_SECRET", ""))
+    Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")),
+                        turnstile=turnstile, status=args.status)
     Handler.sprites, Handler.fonts, Handler.research = args.sprites, args.fonts, args.research
     if not Handler.site.token:
         log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
+    if any(turnstile) and not all(turnstile):
+        log.warning("Turnstile needs both TURNSTILE_SITE_KEY and TURNSTILE_SECRET: signup has no challenge")
     if not Handler.site.mail.on:
         log.warning("no mail sender (config.yaml mail:): password recovery is closed")
     log.info("web on %s:%d, worlds %s", args.host, args.port, sorted(Handler.site.worlds))

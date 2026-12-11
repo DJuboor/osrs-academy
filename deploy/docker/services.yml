@@ -53,12 +53,15 @@ services:
     restart: unless-stopped
     logging: *logging
     ports: ["${BIND}:${WEB_PORT:-7850}:7850"]
-    environment: {SIGNUP_TOKEN: "${SIGNUP_TOKEN:-}", MAIL_USER: "${MAIL_USER:-}", MAIL_PASSWORD: "${MAIL_PASSWORD:-}"}   # the mail sender's SMTP credentials (config.yaml mail:)
+    # the mail sender's SMTP credentials (config.yaml mail:); the signup's Cloudflare Turnstile keys (both, or no challenge)
+    environment: {SIGNUP_TOKEN: "${SIGNUP_TOKEN:-}", MAIL_USER: "${MAIL_USER:-}", MAIL_PASSWORD: "${MAIL_PASSWORD:-}",
+                  TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}", TURNSTILE_SECRET: "${TURNSTILE_SECRET:-}"}
     volumes:
       - ./web-config.json:/web.json:ro   # the listed worlds, links and reels (deploy/config.py web-config)
       # the released models' files (research/rl/rs_rl/release.py), for the research page's block and /research/view (the
       # files themselves are the TLS proxy's to serve): config.yaml web.research_dir
       - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/research:ro
+      - ${DATA_DIR}/web/status:/status:ro   # the host's status file (deploy/host/monitor.py): a ship's restart window, the incidents
 
   viewer:   # the 3D viewer's sets built from this tree (server/tools/viewer); the owner's review marks stay in
     # <data_dir>/viewer; its Report button keeps a report in <data_dir>/viewer/data/reports/ for deploy/host/reports.sh viewer

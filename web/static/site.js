@@ -22,10 +22,16 @@ async function worlds() {
     const cells = w => KINDS.map(([k]) => `<td>${fmt((w.kinds || {})[k] || 0)}</td>`).join('');
     const parts = w => { const a = w.aiParts || {}; return `${fmt(a.residents || 0)} residents, ${fmt(a.own || 0)} players' own, ${fmt(a.copilots || 0)} co-pilots`; };
     box.innerHTML = '<table class="who"><thead><tr><th>World</th>' + KINDS.map(([, name, about]) => `<th><abbr title="${esc(about)}">${name}</abbr></th>`).join('') + '</tr></thead><tbody>'
-        + list.map(w => `<tr class="${w.online ? '' : 'off'}"><td><i class="dot"></i><b>World ${esc(String(w.number ?? w.id))} - ${esc(w.name)}</b><small>${esc(w.about)}</small></td>`
-            + (w.online ? cells(w) : `<td class="n" colspan="${KINDS.length}">Offline</td>`) + '</tr>').join('')
+        + list.map(w => `<tr class="${w.status === 'updating' ? 'updating' : w.online ? '' : 'off'}"><td><i class="dot"></i><b>World ${esc(String(w.number ?? w.id))} - ${esc(w.name)}</b><small>${esc(w.about)}</small></td>`
+            + (w.online && w.status !== 'updating' ? cells(w) : `<td class="n" colspan="${KINDS.length}">${w.status === 'updating' ? 'Updating, back shortly' : 'Offline'}</td>`) + '</tr>').join('')
         + '</tbody>' + (on.length > 1 ? '<tfoot><tr><td>All worlds</td>' + KINDS.map(([k]) => `<td>${fmt(sum(k))}</td>`).join('') + '</tr></tfoot>' : '') + '</table>';
-    for (const [i, w] of list.entries()) if (w.online) box.querySelectorAll('tbody tr')[i].children[2].title = parts(w);
+    for (const [i, w] of list.entries()) if (w.online && w.status !== 'updating') box.querySelectorAll('tbody tr')[i].children[2].title = parts(w);
+    // the host's current incidents (its monitor's status file): one line each
+    const news = $('#incidents'), incidents = d.incidents || [];
+    if (news) {
+        news.innerHTML = incidents.map(i => `<p><b>${esc(i.world || 'All worlds')}</b> ${esc(i.text)}${i.since ? ` <small>since ${esc(new Date(i.since * 1000).toUTCString().slice(5, 22))} UTC</small>` : ''}</p>`).join('');
+        news.hidden = !incidents.length;
+    }
     const online = $('#online');
     if (online && on.length) {
         const total = KINDS.reduce((n, [k]) => n + sum(k), 0);
@@ -96,6 +102,7 @@ const RULE = {
     login: 'That username and password do not match.', link: 'This link has expired or was already used.',
     limit: 'Too many tries from this connection. Try again later.', unavailable: 'The world is not answering. Try again in a minute.',
     closed: 'This is not available right now.', failed: 'That did not work. Try again in a minute.',
+    challenge: 'The check that you are a person did not pass. Try again.',
 };
 const plain = s => s.toLowerCase().replace(/[_ ]/g, '');
 const NAME = /^[A-Za-z0-9_ ]{1,12}$/, LOOKS_LIKE_EMAIL = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}$/;
@@ -154,8 +161,26 @@ const firstBad = form => [...form.querySelectorAll('input')].find(bad);
 const shownDone = el => { el.hidden = false; const h = $('[tabindex="-1"]', el); if (h) h.focus(); };
 
 // ---- sign up ----
+// Cloudflare Turnstile, when the site has its keys (data-turnstile: the site key): drawn only when Cloudflare wants a
+// click (interaction-only), its token sent with the signup and checked by the server
+function turnstile(box) {
+    const key = document.body.dataset.turnstile;
+    let id = null, token = '', waiting = [];
+    if (!key) return { token: async () => '', reset() {} };
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = () => { id = window.turnstile.render(box, { sitekey: key, appearance: 'interaction-only',
+        callback: t => { token = t; waiting.splice(0).forEach(f => f(t)); }, 'expired-callback': () => { token = ''; } }); };
+    document.head.append(s);
+    return {
+        // the solved token, or a wait for it (at most 30 s: then the server says the check did not pass)
+        token: () => token ? Promise.resolve(token) : new Promise(done => { waiting.push(done); setTimeout(() => done(''), 30000); }),
+        reset() { token = ''; if (id !== null) window.turnstile.reset(id); },
+    };
+}
 function signup() {
-    const form = $('#signup'), go = $('button[type=submit]', form);
+    const form = $('#signup'), go = $('button[type=submit]', form), challenge = turnstile($('#challenge'));
     const closed = () => { form.hidden = true; $('#signup-closed').hidden = false; };
     const taken = d => note(form.name, RULE.taken + ' Try ' + (d.suggestions || []).map(s => `<button type="button" data-name="${esc(s)}">${esc(shown(s))}</button>`).join(' '), 'bad');
     let asked = 0, free = '';
@@ -191,11 +216,12 @@ function signup() {
         if (!NAME.test(name)) note(form.name, RULE.name, 'bad');
         pw.check(); email();
         if (firstBad(form)) return firstBad(form).focus();
-        const body = JSON.stringify({ name, password: form.password.value, email: form.email.value.trim() });
+        const body = JSON.stringify({ name, password: form.password.value, email: form.email.value.trim(), turnstile: await challenge.token() });
         const [status, d] = await busy(go, 'Creating account...', async () => {
             const r = await fetch('/api/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => null);
             return r ? [r.status, await r.json().catch(() => ({}))] : [0, { error: 'unavailable' }];
         });
+        challenge.reset(); // a token is good for one signup
         if (status === 503) return closed();
         if (d.ok) return done(d.name);
         // the world's refusal goes to the field it is about; nothing typed is lost
@@ -245,6 +271,12 @@ function account() {
         $('#email-sum').textContent = !d.email ? 'None' : d.email + (d.verified ? ' · confirmed' : document.body.dataset.mail ? ' · not confirmed' : '');
         $('#email-delete').hidden = !d.email;
         $('#email-state').textContent = !d.email ? 'No email: a forgotten password cannot be recovered.' : d.verified ? 'Confirmed.' : document.body.dataset.mail ? 'Not confirmed yet: open the link we mailed you.' : '';
+        // a ban: the game's login only says there is one and sends its player here for the reason and the end
+        if (d.ban) {
+            const until = d.ban.until ? 'until ' + new Date(d.ban.until).toUTCString().slice(5, 22) + ' UTC' : 'permanently';
+            $('#ban').textContent = `${d.ban.address ? 'Your address' : 'This account'} is banned ${until}.` + (d.ban.reason ? ` Reason: ${d.ban.reason}` : '');
+            $('#ban').hidden = false;
+        }
     }
     login.addEventListener('submit', async e => {
         e.preventDefault();
