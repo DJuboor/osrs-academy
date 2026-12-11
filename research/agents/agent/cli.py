@@ -213,6 +213,8 @@ def start(args: argparse.Namespace) -> str:
     argv = [sys.executable, "-m", "agent.cli", "run", args.goal, "--world", args.world, "--as", name]
     argv += ["--agent", agent, "--loop", args.loop]
     argv += ["--model", "claude" if driver.kind == "claude" else driver.url]
+    if args.compact is not None:
+        argv += ["--compact" if args.compact else "--no-compact"]
     for flag in ("persona", "traits"):
         if getattr(args, flag):
             argv += [f"--{flag}", getattr(args, flag)]
