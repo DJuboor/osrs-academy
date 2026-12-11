@@ -46,8 +46,11 @@ object Agents {
         val source = p.impactHandler.lastSource
         if (source === p) return null
         return (source ?: p.getAttribute<core.game.node.entity.Entity?>("combat-attacker", null)?.takeIf { it.isActive && it.properties.combatPulse.getVictim() === p }
-            ?: p.properties.combatPulse.getVictim()?.takeIf { p.properties.combatPulse.isAttacking })?.name
+            ?: p.properties.combatPulse.getVictim()?.takeIf { p.properties.combatPulse.isAttacking })
+            ?.let(::shownName)
     }
+    /** The name players see: a bot's entity name carries its internal "/aip<n>:" prefix. */
+    @JvmStatic fun shownName(e: core.game.node.entity.Entity): String = (e as? Player)?.username ?: e.name
     /** How long the oldest closure still waiting has waited: under a tick on a healthy world. */
     fun oldestWaitMs(now: Long = System.currentTimeMillis()): Long = tasks.peek()?.let { now - it.first } ?: 0L
 

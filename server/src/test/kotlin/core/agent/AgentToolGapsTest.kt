@@ -837,6 +837,27 @@ class AgentToolGapsTest {
         }
     }
 
+    /** Brimhaven Dungeon's vines: Chop-down from the passage's side cuts the vine and walks the player through it. */
+    @Test fun theBrimhavenDungeonsVinesChopWithAWieldedAxe() {
+        content.area.brimhaven.BrimhavenDungeonListeners().defineListeners()
+        agent("gapvine").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            p.skills.setStaticLevel(Skills.WOODCUTTING, 99)
+            p.equipment.replace(Item(org.rs09.consts.Items.IRON_AXE_1349), core.game.container.impl.EquipmentContainer.SLOT_WEAPON)
+            p.location = core.game.world.map.Location(2683, 9570, 0); TestUtils.advanceTicks(2, false)
+            val r = call("interact", "gapvine", "target" to "Vines", "option" to "Chop-down", "x" to 2683, "y" to 9569, "maxTicks" to 30)
+            assertEquals(core.game.world.map.Location(2683, 9568, 0), p.location, "through the cut vine; $r")
+        }
+    }
+
+    /** A bot's hit named it by its internal entity name ("/aip3096:Ordas128"), not the name players see. */
+    @Test fun aBotsHitNamesTheBotAsShown() {
+        val bot = core.game.bots.AIPlayer(core.game.world.map.Location(3222, 3218, 0))
+        assertTrue(bot.name.startsWith("/aip"), bot.name)
+        assertEquals(bot.username, Agents.shownName(bot))
+        assertFalse(Agents.shownName(bot).startsWith("/aip"))
+    }
+
     @Test fun fixturesSetPointsAndVarsReadThemBack() {
         val conf = ServerConfigParser.tomlData
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
