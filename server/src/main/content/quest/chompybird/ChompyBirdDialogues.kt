@@ -445,7 +445,9 @@ class RantzChompyBirdDialogue(val quest: Quest) : DialogueFile() {
     }
   }
 
-  private fun assignRandomIngredients(player: Player) {
+  /** The family's three ingredients, drawn once: every click of Rantz's lines drew them again, so what he named did not stay. */
+  fun assignRandomIngredients(player: Player) {
+    if (getAttribute(player, ChompyBird.ATTR_ING_RANTZ, -1) != -1) return
     val possibleIngredients = arrayListOf(
       Items.ONION_1957,
       Items.DOOGLE_LEAVES_1573,
