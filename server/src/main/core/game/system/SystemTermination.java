@@ -102,5 +102,13 @@ public final class SystemTermination {
 		}
 		Repository.getDisconnectionQueue().update();
 		Repository.getDisconnectionQueue().clear();
+		// academy: update() hands each logout's save to a saving thread; the process waits for them, or exits with the
+		// files from the last autosave (a quest speedrun gone after a restart, with what the character did since)
+		start = System.currentTimeMillis();
+		while (!Repository.getDisconnectionQueue().getPendingSaves().isEmpty() && System.currentTimeMillis() - start < 15000L) {
+			try {
+				Thread.sleep(50);
+			} catch (Exception ignored) {}
+		}
 	}
 }
