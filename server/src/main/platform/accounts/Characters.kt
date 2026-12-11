@@ -226,9 +226,10 @@ object Characters {
      * A new character [raw] on world [world] for [account]: a name the account owns gets the world added; a free name is
      * made a login of its own (a password nobody knows: the account's logs it in) and linked to the account. At most
      * [MAX] characters an account and [PER_DAY] new a day ([address] is the caller's, kept for the log). The character is
-     * made in the world at its first login.
+     * made in the world at its first login. [fresh]: only a name with no character on any world (an agent's: a name of
+     * the player's on another world would be the agent's, and kept online it would turn the player's own login away).
      */
-    fun create(account: String, world: Int, raw: String, address: String, now: Long = System.currentTimeMillis()): Char {
+    fun create(account: String, world: Int, raw: String, address: String, now: Long = System.currentTimeMillis(), fresh: Boolean = false): Char {
         val owner = key(account)
         val name = key(raw)
         if (AccountRegister.invalidUsername(name)) throw Refused("names are 1-12 letters, numbers and spaces")
@@ -238,6 +239,7 @@ object Characters {
         if (mine.size >= MAX) throw Refused("an account holds at most $MAX characters")
         if (madeSince(owner, now - DAY_MS) >= PER_DAY) throw Refused("at most $PER_DAY new characters a day; try again tomorrow")
         val owned = name in names(owner)
+        if (fresh && owned) throw Refused("an agent makes only new names: $name is a character of this account already")
         if (!owned) {
             if (owner(name) != name || !free(name)) throw Refused("$name is taken")
             // a signed-in account's characters count against its own limits above ([PER_DAY], [MAX]), not the address's
@@ -395,9 +397,9 @@ object Characters {
         if (ex.requestURI.path.endsWith("/link")) {
             val other = key(b["character"]?.toString() ?: "")
             // its password is a guess like any other: counted by the caller's address and by the name guessed at
-            if (McpTokens.guesses.blocked(address) || McpTokens.targets.blocked(other)) return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+            if (McpTokens.guesses.blocked(address) || McpTokens.targets.blocked(McpTokens.target(other, address))) return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
             if (other.isEmpty() || !McpTokens.password(other, b["characterPassword"]?.toString() ?: "")) {
-                McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(other)
+                McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(McpTokens.target(other, address))
                 return platform.live.Http.json(ex, mapOf("error" to "wrong name or password for that character"), 401)
             }
             return McpTokens.link(account, other)?.let { platform.live.Http.json(ex, mapOf("error" to it), 409) }

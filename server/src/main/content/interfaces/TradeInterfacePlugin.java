@@ -36,6 +36,10 @@ public final class TradeInterfacePlugin extends ComponentPlugin {
 		case 334:// second accept screen
 			switch (button) {
 			case 20:// acept
+				// academy: a co-pilot giving much away leaves this Accept to its person, at their client
+				if (platform.agent.Copilot.holdsBack(player, module.getContainer(), TradeModule.getExtension(module.getTarget()).getContainer(), "trade")) {
+					break;
+				}
 				module.setAccepted(true, true);
 				break;
 			case 21:// decline

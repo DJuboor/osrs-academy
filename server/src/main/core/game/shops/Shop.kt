@@ -331,18 +331,34 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         val fixedPrice = if (currency == Items.COINS_995) fixedPriceItems[item.id] else null
         val held = amountInInventory(player, cost.id).toLong()
         val want = maxOf(item.amount, 1) // a full backpack asks for one, and is refused for its space below
+        // A run of units at one price is counted in one step: one at a time, a Buy-X of a general store's 50M would stall the tick
+        val level = stockAmount(slot)
+        val can = minOf(held, Int.MAX_VALUE.toLong())
         var inStockAmt = inStock.amount
         var total = 0L
         var units = 0
         while (units < want) {
-            val next = when {
-                currency != Items.COINS_995 || (fixedPrice == null && units == 0) -> cost.amount.toLong()
-                fixedPrice != null -> content.diary.DiaryPerks.shopPrice(player, fixedPrice, true).toLong() // academy: the diary price on every unit
-                else -> content.diary.DiaryPerks.shopPrice(player, getGPCost(Item(item.id, 1), stockAmount(slot), --inStockAmt), true).toLong()
+            val (next, run) = when {
+                currency != Items.COINS_995 -> cost.amount.toLong() to want - units
+                fixedPrice != null -> content.diary.DiaryPerks.shopPrice(player, fixedPrice, true).toLong() to want - units // academy: the diary price on every unit
+                units == 0 -> cost.amount.toLong() to 1
+                else -> {
+                    // getGPCost's price holds while the stock left is at or over its level (a sold item's level is 0), and
+                    // under it while 30 x stock / level (its markup) stays the same
+                    val v = inStockAmt - 1
+                    val same = when {
+                        level == 0 -> want - units
+                        v >= level -> v - level + 1
+                        else -> (v - (30L * v / level * level + 29) / 30 + 1).toInt()
+                    }
+                    content.diary.DiaryPerks.shopPrice(player, getGPCost(Item(item.id, 1), level, v), true).toLong() to minOf(want - units, same)
+                }
             }
-            if (total + next > held || total + next > Int.MAX_VALUE) break
-            total += next
-            units++
+            val k = minOf(run.toLong(), (can - total) / next).toInt()
+            if (k < 1) break
+            if (units > 0) inStockAmt -= k
+            total += k * next
+            units += k
         }
         if (units == 0) {
             sendMessage(player, "You don't have enough ${cost.name.lowercase()} to buy that many.")
@@ -420,6 +436,11 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             return TransactionStatus.Failure("Attempt to sell an untradeable - ${playerInventory.id}.")
         }
 
+        if (player.inventory.holdsUsed(item.id)) {
+            sendMessage(player, "The shop won't buy a used ${item.name.lowercase()}.")
+            return TransactionStatus.Failure("Attempt to sell a used item - ${playerInventory.id}.")
+        }
+
         val (container,profit) = getSellPrice(player, slot)
         if(profit.amount == -1) sendMessage(player, "This item can't be sold to this shop.").also { return TransactionStatus.Failure("Can't sell this item to this shop - ${playerInventory.id}, general: $general, price: $profit") }
         if(amount > player.inventory.getAmount(item.id))
@@ -488,7 +509,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
     /**
      * academy: what this shop pays for one [id] (unnoted) priced [price] before the diary [perk]. In coins it is never more than
-     * the least anyone can buy one for (lowestBuy), perk or not: with the perk on buys and sales, buying and selling back looped.
+     * the least anyone can buy one for (lowestBuy), perk or not: with the perk on buys and sales, buying and selling back would loop.
      */
     fun pays(id: Int, price: Int, perk: Boolean): Int {
         val coins = currency == Items.COINS_995

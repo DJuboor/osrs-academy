@@ -157,6 +157,19 @@ class AgentGrantsTest {
         assertEquals("out_of_scope", call(machine("agowner"), "create_character", mapOf("world" to "express", "name" to "Nope"))["error"])
     }
 
+    /** An agent makes only new names: never a name of its player's on another world, which would be the agent's (and,
+     *  kept online there, turn the player's own login away); the player's own grant may. */
+    @Test fun anAgentMakesOnlyNewNames() {
+        Characters.rows = { listOf(WorldRow(6, "Express", "127.0.0.1", "Express", "live", false, false, false, 2), WorldRow(8, "Quest", "127.0.0.1", "Quest", "live", false, true, true, 3)) }
+        Characters.seen("freshme", 6)
+        val agent = agentToken(machine("freshme"), "miner")
+        val refused = call(agent, "create_character", mapOf("world" to "quest", "name" to "Freshme"))
+        assertEquals("refused", refused["error"], refused.toString())
+        assertNull(AccountAgents.owner("freshme", 8))
+        assertEquals("minerbob@quest", call(agent, "create_character", mapOf("world" to "quest", "name" to "Minerbob"))["character"])
+        assertEquals("freshme@quest", call(player("freshme"), "create_character", mapOf("world" to "quest", "name" to "Freshme"))["character"])
+    }
+
     /** The player hands one of their characters to an agent (in the game, on /connect or the website), which moves it;
      *  take back returns it. */
     @Test fun aHandOverMovesACharacterAndTakeBackReturnsIt() {
@@ -303,10 +316,10 @@ class AgentGrantsTest {
         val d = http("POST", "/device_authorization", form("client_id" to OAuth.AGENT, "scope" to "agents", "machine" to "spark", "login_hint" to "Approver"), "application/x-www-form-urlencoded").second
         assertNull(platform.accounts.AgentRuns.panel("approver")["devices"], "no approval waits on the page")
         val who = mapOf("player" to "approver", "password" to "hunter22")
-        val (code, look) = http("POST", "/api/devices/look", JSONValue.toJSONString(who + ("code" to d["user_code"])))
+        val (code, look) = http("POST", "/api/devices/approve", JSONValue.toJSONString(who + ("code" to d["user_code"]) + ("check" to true)))
         assertEquals(200, code, look.toString())
         assertEquals(listOf(d["user_code"], "spark", "run your agents and be your co-pilot", "127.0.0.1"), (look["device"] as Map<*, *>).let { listOf(it["code"], it["machine"], it["what"], it["from"]) })
-        assertEquals(409, http("POST", "/api/devices/look", JSONValue.toJSONString(who + ("code" to "BCDF-GHJK"))).first, "a code nobody started")
+        assertEquals(409, http("POST", "/api/devices/approve", JSONValue.toJSONString(who + ("code" to "BCDF-GHJK") + ("check" to true))).first, "a code nobody started")
         assertEquals(409, http("POST", "/api/devices/approve", JSONValue.toJSONString(who + ("code" to "BCDF-GHJK"))).first, "a code that is not waiting")
         assertEquals(401, http("POST", "/api/devices/approve", JSONValue.toJSONString(mapOf("player" to "approver", "password" to "x", "code" to d["user_code"]))).first)
         assertEquals(200, http("POST", "/api/devices/approve", JSONValue.toJSONString(who + ("code" to d["user_code"]))).first)

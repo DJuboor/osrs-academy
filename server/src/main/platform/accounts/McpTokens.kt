@@ -55,13 +55,16 @@ object McpTokens {
     private val cache = ConcurrentHashMap<String, Pair<String, Long>>()
     /** Wrong passwords at the token routes, per address (a person's secret: platform.live.Guesses). */
     @Volatile var guesses = Guesses()
-    /** Wrong passwords by the account guessed at, from anywhere: ten in ten minutes, then its token routes wait (its
-     *  game login is not touched, so nobody is locked out of playing by someone guessing here). */
+    /** Wrong passwords by the account guessed at and the address guessing ([target]): ten in ten minutes, then that
+     *  address waits for that account. Counted by account alone, anyone could lock a named person out of their own
+     *  sign-in; per address too, the person elsewhere is never held back by a stranger's guesses. */
     @Volatile var targets = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
 
     @Volatile private var made: Any? = null
 
     private fun key(account: String) = account.trim().lowercase().replace(' ', '_')
+    /** What [targets] counts a guess at [account] from [address] under. */
+    fun target(account: String, address: String) = key(account) + "@" + Access.group(address)
     internal fun hash(token: String) = MessageDigest.getInstance("SHA-256").digest(token.toByteArray()).joinToString("") { "%02x".format(it) }
 
     /** The account database (the login tokens': Auth.configure, or a test's); null: no tokens on this world. */
@@ -251,9 +254,11 @@ object McpTokens {
 
     /** Whether [password] is [account]'s, and the account may hold a token (a test puts its own check here). */
     @Volatile var password: (String, String) -> Boolean = { account, password ->
-        val (answer, _) = GameWorld.authenticator.checkLogin(account, password)
-        // already online says the password was right: a player makes a token while playing
-        answer == core.auth.AuthResponse.Success || answer == core.auth.AuthResponse.AlreadyOnline
+        // the RL environment's characters sign in nowhere but through it
+        !core.net.registry.AccountRegister.reserved(account) && GameWorld.authenticator.checkLogin(account, password).first.let { answer ->
+            // already online says the password was right: a player makes a token while playing
+            answer == core.auth.AuthResponse.Success || answer == core.auth.AuthResponse.AlreadyOnline
+        }
     }
     /** Whether [account] is a staff account, which is linked to no other (a test puts its own answer here). */
     @Volatile var staff: (String) -> Boolean = { account ->
@@ -269,9 +274,9 @@ object McpTokens {
         // secret, as login tokens do
         if (account.isNotEmpty() && pass.isEmpty() && Access.player(ex, account) && Access.hasLogin(ex, account)) return account
         val address = Access.address(ex)
-        if (guesses.blocked(address) || targets.blocked(account)) { Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429); return null }
+        if (guesses.blocked(address) || targets.blocked(target(account, address))) { Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429); return null }
         if (account.isEmpty() || pass.isEmpty() || !password(account, pass)) {
-            guesses.wrong(address); if (account.isNotEmpty()) targets.wrong(account)
+            guesses.wrong(address); if (account.isNotEmpty()) targets.wrong(target(account, address))
             Http.json(ex, mapOf("error" to "wrong name or password"), 401)
             return null
         }
@@ -332,8 +337,8 @@ object McpTokens {
                     // the linked account's password is a guess like any other: a caller signed with a session key came
                     // past owner()'s count, and guessed here without limit at anyone's password, a staff account's too
                     // (403 for a right one)
-                    guesses.blocked(address) || targets.blocked(other) -> Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
-                    other.isEmpty() || !password(other, body["characterPassword"]?.toString() ?: "") -> { guesses.wrong(address); if (other.isNotEmpty()) targets.wrong(other); Http.json(ex, mapOf("error" to "wrong name or password for the account to link"), 401) }
+                    guesses.blocked(address) || targets.blocked(target(other, address)) -> Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+                    other.isEmpty() || !password(other, body["characterPassword"]?.toString() ?: "") -> { guesses.wrong(address); if (other.isNotEmpty()) targets.wrong(target(other, address)); Http.json(ex, mapOf("error" to "wrong name or password for the account to link"), 401) }
                     staff(other) || staff(account) -> Http.json(ex, mapOf("error" to "a staff account can't be linked"), 403)
                     else -> link(account, other).let { why -> if (why == null) Http.json(ex, mapOf("linked" to other, "characters" to linked(account))) else Http.json(ex, mapOf("error" to why), 409) }
                 }

@@ -52,16 +52,21 @@ class PlayerMcpScaleTest {
     private fun structured(r: HttpResponse<String>) = ((JSONValue.parse(r.body()) as Map<*, *>)["result"] as Map<*, *>)["structuredContent"] as Map<*, *>
 
     @Test fun farMoreWaitersThanThreadsAndCallsStillAnswer() {
-        // Given 100 accounts' AIs, each with its two calls a character waiting for its player (copilot_wait, 4 s) on 8 threads
+        // Given 100 accounts' AIs, each with its two calls a character waiting for its player (copilot_wait, 15 s) on 8 threads.
+        // A wait outlasts parking all 200: on a loaded test host a batch of 20 took up to 0.6 s to park, and 4 s waits
+        // ended before the last batch parked (the gate, 2026-12-10)
         val tokens = (0 until 100).map { McpTokens.issue("scale$it", "")!! }
         val waits = ArrayList<CompletableFuture<HttpResponse<String>>>()
         val started = System.currentTimeMillis()
+        val parked = ArrayList<String>()
         for (batch in tokens.chunked(10)) {
-            for (t in batch) repeat(2) { waits.add(call(t, "copilot_wait", mapOf("maxSeconds" to 4))) }
+            for (t in batch) repeat(2) { waits.add(call(t, "copilot_wait", mapOf("maxSeconds" to 15))) }
             val until = System.currentTimeMillis() + 5000
             while (Waits.size() < waits.size && System.currentTimeMillis() < until) Thread.sleep(10)
+            parked.add("${Waits.size()}/${waits.size} at ${System.currentTimeMillis() - started} ms")
         }
-        assertEquals(200, Waits.size(), "every wait parked")
+        assertEquals(200, Waits.size(), "every wait parked: $parked; answered already ${waits.count { it.isDone }}, the first: " +
+            waits.firstOrNull { it.isDone }?.handle { r, e -> r?.let { "${it.statusCode()} ${it.body().take(300)}" } ?: "$e" }?.get())
         // When another AI calls while they all wait
         val t0 = System.currentTimeMillis()
         val tasks = call(McpTokens.issue("scaleother", "")!!, "fight_tasks").get()
@@ -72,7 +77,7 @@ class PlayerMcpScaleTest {
         assertTrue(answered < 2000, "answered in $answered ms")
         val done = waits.map { it.get() }
         assertTrue(done.all { it.statusCode() == 200 && structured(it)["state"] == "none" }, done.firstOrNull { it.statusCode() != 200 }?.body())
-        assertTrue(System.currentTimeMillis() - started >= 4000)
+        assertTrue(System.currentTimeMillis() - started >= 15_000)
         assertEquals(0, Waits.size())
     }
 }

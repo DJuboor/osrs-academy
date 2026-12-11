@@ -344,7 +344,7 @@ object Live {
         val said = text.trim().take(160)
         if (said.isEmpty()) return null
         val line = Lines.add("bots", who, said, mapOf("observer" to true, "human" to true, "actor" to Actor.PERSON))
-        for (a in Agents.online.values) a.log.add("chat", mapOf("channel" to "bots", "from" to who, "observer" to true, "text" to said))
+        for (a in Agents.online.values) a.log.add("chat", mapOf("channel" to "bots", "from" to who, "observer" to true, "text" to said, platform.agent.Agent.UNTRUSTED to true))
         return line
     }
 

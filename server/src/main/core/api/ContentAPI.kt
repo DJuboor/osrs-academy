@@ -2426,7 +2426,7 @@ fun dumpContainer(player: Player, container: core.game.container.Container): Int
                     }
                 }
 
-                container.remove(item)
+                if (!container.remove(item)) return@forEach // academy: banks only what came out (an unequip hook may have taken it)
                 bank.deposit(unnote(item), false) // academy: into the viewed tab, as one-by-one deposits
                 dumpedCount++
             }

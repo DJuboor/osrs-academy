@@ -159,6 +159,38 @@ class WatchTest {
         }
     }
 
+    /** The RL environment's characters (rl_) are reached only through it: a game client's login as one is refused
+     *  whatever the password, before it is checked, as a login and as a watch. */
+    @Test fun aClientLoginAsAnRlCharacterIsRefused() {
+        // the load generator's login block (LoginTests.aLoadGeneratorsLoginDecodes) with its name made rl_x: the RSA block
+        // opened with the world's key, the name's 8 bytes swapped, and sealed again with the public exponent
+        val rsa = "804aa8a090ea0bc3ff014523fce8009e2e505b5bd1d9b555289e2be7125a09fd8de265048d241c195de564abbc25810015d9fbb6c1f6d8984819b24b3b11ea73" +
+            "1a3ceed9f94eccb4cb073276f873182df2ae74ddc5ee180cfc3a533abeddd0a5276804265296618dce3408a918e7c997a26ae0aa43bcf0e526b0a7e0582e956cb5"
+        val load = ("100125000002120001010102fd01f7" + "00".repeat(152) + rsa).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val at = load.size - 129
+        val key = platform.accounts.LoginKey.key()
+        val plain = java.math.BigInteger(load.copyOfRange(at + 1, load.size)).modPow(key.exponent, key.modulus).toByteArray()
+        val was = ByteBuffer.allocate(8).putLong(core.tools.StringUtils.stringToLong("load0001")).array()
+        val i = (0..plain.size - 8).first { plain.copyOfRange(it, it + 8).contentEquals(was) }
+        ByteBuffer.wrap(plain).putLong(i, core.tools.StringUtils.stringToLong("rl_x"))
+        val sealed = java.math.BigInteger(plain).modPow(java.math.BigInteger.valueOf(65537), key.modulus).toByteArray()
+        val bytes = load.copyOfRange(0, at) + byteArrayOf(sealed.size.toByte()) + sealed
+        ByteBuffer.wrap(bytes).putShort(1, (bytes.size - 3).toShort())
+        val keyed = 0x0102030405060708L
+        assertEquals("rl_x", Login.decodeFromBuffer(ByteBuffer.wrap(bytes.copyOf()), keyed).second!!.username)
+        for (op in listOf(bytes[0].toInt(), Watch.LOGIN)) {
+            val c = Client()
+            c.serverKey = keyed
+            c.producer = core.net.producer.LoginEventProducer()
+            val buf = ByteBuffer.wrap(bytes.copyOf().also { it[0] = op.toByte() })
+            LoginReadEvent(c, buf).read(c, buf)
+            // the block is opened on the login pool: its reply comes from there
+            val until = System.currentTimeMillis() + 5_000
+            while (c.replies.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(20)
+            assertEquals(listOf<Any>(AuthResponse.InvalidCredentials), c.replies, "opcode $op")
+        }
+    }
+
     @Test fun anAccountWatchesAtMostFiveAtOnce() {
         val p = ai("watch_ai3")
         repeat(Watch.PER_ACCOUNT) { watcher(p, "watch_acct") }

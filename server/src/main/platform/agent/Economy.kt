@@ -286,7 +286,8 @@ object Economy {
         val slot = records.offerRecords.indexOfFirst { it == null }
         if (slot < 0) throw ToolError("every offer slot is in use: collect or abort one (ge_status)")
         val id = itemId(item).let { ItemDefinition.forId(it).let { d -> if (d.isUnnoted) it else d.noteId } }
-        if (!ItemDefinition.forId(id).isTradeable) throw ToolError("${ItemDefinition.forId(id).name} cannot be traded on the exchange")
+        if (!ItemDefinition.forId(id).isTradeable || !core.game.ge.PriceIndex.canTrade(id)) throw ToolError("${ItemDefinition.forId(id).name} cannot be traded on the exchange")
+        if (quantity < 1 || price < 1) throw ToolError("quantity and price must each be at least 1")
         val o = GrandExchangeOffer()
         o.itemID = id; o.amount = quantity; o.offeredValue = price; o.sell = side.equals("sell", true)
         o.player = p // writeNew records the slot on this player (the interface's ge-temp offer carries it)

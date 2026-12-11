@@ -85,8 +85,9 @@ object OAuth {
     @Volatile var deviceStarts = Guesses(perAddress = 30, inAll = Int.MAX_VALUE, windowMs = 600_000L)
     /** Device sign-ins begun naming an account (login_hint), by that account: nobody floods one person with requests. */
     @Volatile var hinted = Guesses(perAddress = 5, inAll = Int.MAX_VALUE, windowMs = 600_000L)
-    /** Wrong user codes typed at /device, by address. */
-    @Volatile var userCodes = Guesses(perAddress = 10, inAll = 1_000, windowMs = 600_000L)
+    /** Wrong user codes typed at /device (and in the game client's My AI), by address (an IPv6 /64 as one: Access.group).
+     *  No cap for all addresses together: one would let a stranger close /device for everyone. */
+    @Volatile var userCodes = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
     /** Wrong codes, verifiers, device codes and refresh tokens at /token, by address. */
     @Volatile var grants = Guesses(perAddress = 20, inAll = Int.MAX_VALUE, windowMs = 600_000L)
     @Volatile var clock: () -> Long = System::currentTimeMillis
@@ -136,13 +137,16 @@ object OAuth {
         return connect().use { c ->
             if (made !== connect) {
                 c.createStatement().use {
-                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $CLIENTS (id VARCHAR(40) NOT NULL PRIMARY KEY, name VARCHAR(64) NOT NULL, redirects TEXT NOT NULL, created BIGINT NOT NULL)")
+                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $CLIENTS (id VARCHAR(40) NOT NULL PRIMARY KEY, name VARCHAR(64) NOT NULL, redirects TEXT NOT NULL, created BIGINT NOT NULL, used BIGINT NOT NULL DEFAULT 0)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $REFRESH (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, client VARCHAR(40) NOT NULL, access CHAR(64) NOT NULL, created BIGINT NOT NULL, family CHAR(64), spent BIGINT NOT NULL DEFAULT 0)")
                 }
                 // a table from before refresh families gets their columns (SQLite has no ADD COLUMN IF NOT EXISTS)
                 val columns = c.prepareStatement("SELECT * FROM $REFRESH WHERE 1 = 0").use { s -> s.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
                 if ("family" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN family CHAR(64)") }
                 if ("spent" !in columns) c.createStatement().use { it.executeUpdate("ALTER TABLE $REFRESH ADD COLUMN spent BIGINT NOT NULL DEFAULT 0") }
+                // and one from before unused clients were swept, its `used` (a client there then counts as used: kept)
+                val clientColumns = c.prepareStatement("SELECT * FROM $CLIENTS WHERE 1 = 0").use { s -> s.executeQuery().use { r -> (1..r.metaData.columnCount).map { r.metaData.getColumnLabel(it).lowercase() } } }
+                if ("used" !in clientColumns) c.createStatement().use { it.executeUpdate("ALTER TABLE $CLIENTS ADD COLUMN used BIGINT NOT NULL DEFAULT 1") }
                 made = connect
             }
             block(c)
@@ -160,10 +164,15 @@ object OAuth {
         }
     }
 
-    /** Registers a client; null when this world keeps no accounts. */
+    /** A registered client that got no token in this long is forgotten (a registration is free: rows must not pile up). */
+    const val UNUSED_MS = 86_400_000L
+
+    /** Registers a client; null when this world keeps no accounts. Clients registered over [UNUSED_MS] ago that never got
+     *  a token go first. */
     fun register(name: String, redirects: List<String>, now: Long = clock()): Client? {
         val client = Client("c_" + secret(24), name, redirects)
         return db { c ->
+            c.prepareStatement("DELETE FROM $CLIENTS WHERE used = 0 AND created < ?").use { it.setLong(1, now - UNUSED_MS); it.executeUpdate() }
             c.prepareStatement("INSERT INTO $CLIENTS (id, name, redirects, created) VALUES (?, ?, ?, ?)").use {
                 it.setString(1, client.id); it.setString(2, name); it.setString(3, redirects.joinToString("\n")); it.setLong(4, now); it.executeUpdate()
             }
@@ -206,12 +215,11 @@ object OAuth {
         return MessageDigest.isEqual(made.toByteArray(), challenge.toByteArray())
     }
 
-    /** The origin the caller reached: its Host, and the proxy's X-Forwarded-Proto where a proxy on this machine or a
-     *  private network sent it (as Access.address believes X-Forwarded-For). Every URL this answers with is under it. */
+    /** The origin the caller reached: its Host, and the proxy's X-Forwarded-Proto where a trusted proxy sent it (as
+     *  Access.address believes X-Forwarded-For: Access.trustedProxies). Every URL this answers with is under it. */
     fun origin(ex: HttpExchange): String {
         val host = ex.requestHeaders.getFirst("Host")?.trim()?.takeIf { HOST.matches(it) } ?: "localhost:${ex.localAddress.port}"
-        val peer = ex.remoteAddress.address
-        val proxied = peer.isLoopbackAddress || peer.isSiteLocalAddress || peer.isLinkLocalAddress
+        val proxied = Access.proxy(ex.remoteAddress.address)
         val proto = ex.requestHeaders.getFirst("X-Forwarded-Proto")?.trim()?.lowercase()?.takeIf { proxied && (it == "http" || it == "https") } ?: "http"
         return "$proto://$host"
     }
@@ -247,6 +255,7 @@ object OAuth {
         val access = McpTokens.issue(account, label, now, McpTokens.Grant(kind)) ?: return null
         val refresh = REFRESH_PREFIX + secret(40)
         db { c ->
+            c.prepareStatement("UPDATE $CLIENTS SET used = ? WHERE id = ? AND used = 0").use { it.setLong(1, now); it.setString(2, client.id); it.executeUpdate() }
             // a refresh token whose access token has gone (revoked, pushed out) is no one's: swept as the account's next comes;
             // a used one is kept a token's life, to know it if it comes again
             c.prepareStatement("DELETE FROM $REFRESH WHERE account = ? AND ((spent = 0 AND access NOT IN (SELECT hash FROM ${McpTokens.TABLE} WHERE account = ?)) OR (spent > 0 AND spent < ?))").use {
@@ -381,7 +390,7 @@ object OAuth {
     /** POST /register (RFC 7591): a public client, its name and its redirect URIs. */
     fun registration(ex: HttpExchange) {
         if (elsewhere(ex, "/register") || only(ex, "POST")) return
-        val address = Access.address(ex)
+        val address = Access.group(Access.address(ex))
         if (registrations.blocked(address)) return error(ex, "invalid_request", "too many registrations from this address; wait an hour", 429)
         registrations.wrong(address)
         val body = try { JSONValue.parse(String(ex.requestBody.readNBytes(16 * 1024))) as? Map<*, *> } catch (e: Exception) { null }
@@ -440,7 +449,7 @@ object OAuth {
         val q = params(ex) ?: return OAuthPages.enterCode(ex, o, "", "That did not read; type the code again.", 400)
         if (ex.requestMethod == "GET") return OAuthPages.enterCode(ex, o, (q["user_code"] ?: "").take(12), null)
         if (q["request"] != null) return step(ex, o, q, device = true)
-        val address = Access.address(ex)
+        val address = Access.group(Access.address(ex))
         val typed = (q["user_code"] ?: "").uppercase().filter { it in USER_LETTERS }
         if (userCodes.blocked(address)) return OAuthPages.enterCode(ex, o, "", "Too many wrong codes: wait ten minutes.", 429)
         val d = users[typed]?.takeIf { it.expires >= clock() && it.account == null && !it.denied }
@@ -459,11 +468,11 @@ object OAuth {
             "signin" -> {
                 val name = key(f["username"] ?: "").take(12)
                 val password = f["password"] ?: ""
-                if (LoginGuard.wrong.blocked(address) || McpTokens.targets.blocked(name)) return OAuthPages.signIn(ex, o, p, "Too many wrong attempts: wait ten minutes.", 429)
+                if (LoginGuard.wrong.blocked(address) || McpTokens.targets.blocked(McpTokens.target(name, address))) return OAuthPages.signIn(ex, o, p, "Too many wrong attempts: wait ten minutes.", 429)
                 if (name.isEmpty() || password.isEmpty()) return OAuthPages.signIn(ex, o, p, "Enter your username and password.", 400)
                 if (!LoginGuard.mayTry(name, address)) return OAuthPages.signIn(ex, o, p, "Too many attempts at this account: wait ten minutes.", 429)
                 if (!McpTokens.password(name, password)) {
-                    LoginGuard.wrong.wrong(address); McpTokens.targets.wrong(name)
+                    LoginGuard.wrong.wrong(address); McpTokens.targets.wrong(McpTokens.target(name, address))
                     return OAuthPages.signIn(ex, o, p, "Wrong username or password.", 401)
                 }
                 LoginGuard.succeeded(name, address)
@@ -509,12 +518,12 @@ object OAuth {
         val client = client(clientId(ex, f)) ?: return error(ex, "invalid_client", "unknown client_id", 401)
         val kind = kind(f["scope"]) ?: return error(ex, "invalid_scope", "$SCOPE (play your own characters) or $AGENTS (run your agents)")
         val address = Access.address(ex)
-        if (deviceStarts.blocked(address)) return error(ex, "slow_down", "too many sign-ins begun from this address; wait a few minutes", 429)
+        if (deviceStarts.blocked(Access.group(address))) return error(ex, "slow_down", "too many sign-ins begun from this address; wait a few minutes", 429)
         // the machine's name (a hostname: letters, digits, - . _) for its token's label, and the account it is for
         val machine = f["machine"]?.filter { it.isLetterOrDigit() || it in "-._" }?.take(24)?.ifEmpty { null }
         val hint = f["login_hint"]?.let { key(it).take(12) }?.ifEmpty { null }
         if (hint != null && hinted.blocked(hint)) return error(ex, "slow_down", "too many sign-ins begun for this account; wait a few minutes", 429)
-        deviceStarts.wrong(address)
+        deviceStarts.wrong(Access.group(address))
         if (hint != null) hinted.wrong(hint)
         val now = clock()
         sweep(now)
@@ -541,7 +550,7 @@ object OAuth {
     /** The device sign-in waiting under the typed [code], or null; a wrong code counts against [address] as at /device. */
     private fun typed(code: String, address: String, now: Long = clock()): Device? {
         val d = users[code.uppercase().filter { it in USER_LETTERS }]?.takeIf { it.expires >= now && it.account == null && !it.denied }
-        if (d == null) userCodes.wrong(address)
+        if (d == null) userCodes.wrong(Access.group(address))
         return d
     }
 
@@ -550,7 +559,7 @@ object OAuth {
     /** The device sign-in [code] typed in the game client, as its approval shows it: the code, the machine, what it would
      *  be let do and the address it began from; else why not. */
     fun look(code: String, address: String, now: Long = clock()): Pair<Map<String, Any?>?, String?> {
-        if (userCodes.blocked(address)) return null to "too many wrong codes: wait ten minutes"
+        if (userCodes.blocked(Access.group(address))) return null to "too many wrong codes: wait ten minutes"
         val d = typed(code, address, now) ?: return null to NO_CODE
         return linkedMapOf("code" to shown(d.userCode), "machine" to (d.machine ?: d.client.name), "what" to what(d.kind),
             "from" to (d.address ?: "an unknown address"), "age" to (now - d.begun) / 1000) to null
@@ -558,7 +567,7 @@ object OAuth {
 
     /** [account] approves (or denies) the device sign-in [code], typed in its client: null, else why not. */
     fun decide(account: String, address: String, code: String, allow: Boolean): String? {
-        if (userCodes.blocked(address)) return "too many wrong codes: wait ten minutes"
+        if (userCodes.blocked(Access.group(address))) return "too many wrong codes: wait ten minutes"
         val d = typed(code, address) ?: return NO_CODE
         if (allow) d.account = key(account) else d.denied = true
         return null

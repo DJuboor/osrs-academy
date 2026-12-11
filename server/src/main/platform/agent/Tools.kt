@@ -910,7 +910,7 @@ object Tools {
             when (args["channel"]?.toString()?.lowercase() ?: "public") {
                 "public" -> game { a.send(Packet.ChatMessage(a.player!!, 0, text, channel = 'p')) }
                 // the layer's own channel: the rail picks the event up from the agents' logs (Lines.tick)
-                "bots" -> for (other in Agents.online.values) other.log.add("chat", mapOf("channel" to "bots", "from" to a.name, "text" to text))
+                "bots" -> for (other in Agents.online.values) other.log.add("chat", mapOf("channel" to "bots", "from" to a.name, "text" to text, Agent.UNTRUSTED to true))
                 else -> throw ToolError("no channel \"${args["channel"]}\"; channels: public, bots")
             }
             game { status(a, a.player!!, a.log.last) }

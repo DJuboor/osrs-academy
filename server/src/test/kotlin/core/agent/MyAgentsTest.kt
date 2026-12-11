@@ -61,9 +61,10 @@ class MyAgentsTest {
         Characters.guesses = was[6] as Guesses
     }
 
-    private fun http(method: String, path: String, body: Map<String, Any?>? = null): Pair<Int, Map<*, *>> {
+    private fun http(method: String, path: String, body: Map<String, Any?>? = null, headers: Map<String, String> = emptyMap()): Pair<Int, Map<*, *>> {
         val c = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection
         c.requestMethod = method
+        headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
         if (body != null) { c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(JSONValue.toJSONString(body).toByteArray()) } }
         val code = c.responseCode
         val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.readText() ?: ""
@@ -110,6 +111,15 @@ class MyAgentsTest {
         assertEquals(401, http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to "A".repeat(20))).first, "a wrong token")
         assertEquals(401, http("POST", "/api/agents/mine", mapOf("player" to "woox", "token" to token)).first, "zander's token for woox")
         assertEquals(401, http("POST", "/api/agents/mine/pause", mapOf("player" to "zander", "character" to "woody_alt@quest")).first, "a command with nothing")
+        // the session key travels in the clear: alone it pauses, resumes or stops nothing; with this login's secret it does
+        TestUtils.getMockPlayer("zander").use { p ->
+            val secret = "0123456789abcdef0123456789abcdef"
+            p.session.loginSecret = secret
+            val key = Access.issue(p)
+            val body = mapOf("player" to "zander", "character" to "woody_alt@quest")
+            for (cmd in listOf("pause", "resume", "stop")) assertEquals(401, http("POST", "/api/agents/mine/$cmd", body, mapOf(Access.KEY_HEADER to key)).first, cmd)
+            assertEquals(404, http("POST", "/api/agents/mine/pause", body, mapOf(Access.KEY_HEADER to key, Access.LOGIN_HEADER to secret)).first, "let through: no run plays it")
+        }
     }
 
     /** Each character's world and status: an agent run's (and its pause), an AI-driven mark, the person online, offline. */

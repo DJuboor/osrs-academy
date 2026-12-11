@@ -67,21 +67,27 @@ class GrandExchangeOffer() {
     fun addWithdrawItem(id: Int, amount: Int)
     {
         if(amount == 0) return
+        // academy: a stack in the box stops at Int.MAX (a seller paid by many buyers would wrap negative); the rest takes the box's
+        // other slot, a second stack that is collected as the first is (to the bank when the pack can't take it)
+        var left = amount.toLong()
         //loop checking if the item is already present first
         for(item in withdraw)
             if(item != null && item.id == id)
             {
-                item.amount += amount
-                return
+                val add = minOf(left, Int.MAX_VALUE.toLong() - item.amount)
+                item.amount += add.toInt()
+                left -= add
+                if (left == 0L) return
             }
 
         //if we make it to this point, the item was not present. Loop to find first null slot and stick item there.
         for((index,item) in withdraw.withIndex())
             if(item == null)
             {
-                withdraw[index] = Item(id, amount)
+                withdraw[index] = Item(id, left.toInt())
                 return
             }
+        core.tools.SystemLogger.logGE("[WARN] offer $uid: no room in the box for $left of item $id")
 
         //send container update packet to player if they exist (are online)
         if ( player != null )

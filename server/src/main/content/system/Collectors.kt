@@ -364,8 +364,10 @@ object LootingBag {
      * the player died, for the player who killed them (or for the player, as this world drops the rest).
      */
     @JvmStatic fun onDeath(player: Player, looter: Player) {
-        val bag = IDS.firstOrNull { Collectors.carries(player, it) } ?: return
-        player.inventory.remove(Item(bag))
+        val bag = IDS.firstOrNull { Collectors.carries(player, it) }
+        // academy: a bag dropped within a minute counts as carried (GearTiers.droppedLately): putting it down a tick before saves nothing
+        if (bag == null && !content.skill.slayer.GearTiers.droppedLately(player, content.skill.slayer.Gear.LOOTING_BAG)) return
+        if (bag != null) player.inventory.remove(Item(bag))
         for (item in takeAll(player)) GroundItemManager.create(item, player.location, looter)
     }
 }

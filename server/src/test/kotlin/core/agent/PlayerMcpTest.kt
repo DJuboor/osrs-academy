@@ -48,6 +48,7 @@ class PlayerMcpTest {
         Access.file = { operator }; Access.open = { false }
         McpTokens.password = { _, password -> password == "hunter22" }
         McpTokens.staff = { it == "pmstaff" }
+        Access.trustedProxies = { "127.0.0.1" } // the tests' requests name their visitor as the TLS proxy does
         Mcp.start(0)
         Mcp.context("/api/mcp-token") { McpTokens.handle(it) }
         ticker.start()
@@ -58,11 +59,12 @@ class PlayerMcpTest {
         LoginTokens.connect = null; db.delete()
         Access.file = was.first; Access.open = was.second
         McpTokens.password = was.third.first; McpTokens.staff = was.third.second
+        Access.trustedProxies = { "" }
     }
 
     private fun post(path: String, body: Map<String, Any?>, headers: Map<String, String> = emptyMap()): Pair<Int, Map<*, *>> {
         val c = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection
-        c.requestMethod = "POST"; c.doOutput = true
+        c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json")
         headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
         c.outputStream.use { it.write(JSONValue.toJSONString(body).toByteArray()) }
         val code = c.responseCode
@@ -258,7 +260,10 @@ class PlayerMcpTest {
             driven(p, token, "fishing")
             Copilot.command(p, "bank the fish first")
             assertTrue(messages(p).any { "sent to your AI" in it })
-            assertTrue(call(token, "run", mapOf("on" to false)).endsWith("\n\nyour player says: bank the fish first"))
+            // in a block of its own after the tool's text, never a line inside it
+            val blocks = (rpc(token, "tools/call", mapOf("name" to "run", "arguments" to mapOf("on" to false))).second["result"] as Map<*, *>)["content"] as List<*>
+            assertEquals(listOf("your player says: bank the fish first"), blocks.drop(1).map { (it as Map<*, *>)["text"] })
+            assertFalse("your player says" in (blocks.first() as Map<*, *>)["text"].toString())
             assertFalse(call(token, "run", mapOf("on" to true)).contains("your player says"))
             Copilot.command(p, "stop")
         }
@@ -398,22 +403,32 @@ class PlayerMcpTest {
             // five wrong passwords for another account from one address, and the sixth is refused before it is checked
             repeat(5) { assertEquals(401, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "guess$it")).first) }
             assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "hunter22")).first)
-            // and an account guessed at ten times is refused whoever asks next
+            // and an account guessed at ten times from an address is refused from there, never to its person elsewhere
             McpTokens.guesses = platform.live.Guesses(perAddress = Int.MAX_VALUE, inAll = Int.MAX_VALUE)
             repeat(5) { assertEquals(401, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "more$it")).first) }
             assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "hunter22")).first)
             assertEquals(429, post("/api/mcp-token/list", mapOf("player" to "pm_victim", "password" to "hunter22")).first)
+            assertEquals(200, post("/api/mcp-token/list", mapOf("player" to "pm_victim", "password" to "hunter22"), mapOf("X-Forwarded-For" to "198.51.100.7")).first)
         } finally { McpTokens.guesses = was.first; McpTokens.targets = was.second }
     }
 
     @Test fun aVisitorNamesItsOwnAddressOnlyThroughAProxy() {
         val direct = java.net.InetAddress.getByName("203.0.113.9")
         val proxy = java.net.InetAddress.getByName("127.0.0.1")
+        val gateway = java.net.InetAddress.getByName("172.18.0.1")
         // connecting directly, the header is the visitor's to write: it is not believed
         assertEquals("203.0.113.9", Access.address(direct, "198.51.100.1"))
-        // a proxy on this machine names the visitor as its last hop, whatever the visitor put before it
+        // a proxy the config names names the visitor as its last hop, whatever the visitor put before it
         assertEquals("203.0.113.9", Access.address(proxy, "1.2.3.4, 203.0.113.9"))
         assertEquals("127.0.0.1", Access.address(proxy, null))
+        // a private-network peer the config does not name (a published port's Docker gateway, which every visitor is
+        // seen as) is no proxy: it names nobody
+        assertEquals("172.18.0.1", Access.address(gateway, "198.51.100.1"))
+        Access.trustedProxies = { "" }
+        assertEquals("127.0.0.1", Access.address(proxy, "198.51.100.1"), "none trusted by default")
+        Access.trustedProxies = { "10.0.0.5, 172.16.0.0/12" }
+        assertEquals("198.51.100.1", Access.address(gateway, "198.51.100.1"), "a CIDR block")
+        assertEquals("127.0.0.1", Access.address(proxy, "198.51.100.1"))
     }
 
     @Test fun aTokenReachesNoFixtureOrOperatorTool() {

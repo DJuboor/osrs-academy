@@ -221,7 +221,7 @@ class LiveTests {
     private fun code(path: String, vararg headers: Pair<String, String>, post: String? = null): Int {
         val c = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection
         headers.forEach { c.setRequestProperty(it.first, it.second) }
-        if (post != null) { c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(post.toByteArray()) } }
+        if (post != null) { c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("Content-Type", "application/json"); c.outputStream.use { it.write(post.toByteArray()) } }
         return c.responseCode
     }
 
@@ -234,6 +234,42 @@ class LiveTests {
         val ticks = Thread { while (!done.get()) { platform.agent.Agents.tick(); Thread.sleep(10) } }.apply { isDaemon = true; start() }
         Access.file = { file }; Access.open = { open }
         try { block() } finally { Access.file = wasFile; Access.open = wasOpen; done.set(true); ticks.join(); file.delete() }
+    }
+
+    /** A request as written by hand: its Host and headers as given (HttpURLConnection keeps Host to itself); the status. */
+    private fun raw(method: String, path: String, host: String, headers: Map<String, String> = emptyMap(), body: String = ""): Int =
+        java.net.Socket("127.0.0.1", Mcp.port!!).use { s ->
+            val head = "$method $path HTTP/1.1\r\nHost: $host\r\nConnection: close\r\nContent-Length: ${body.toByteArray().size}\r\n" +
+                headers.entries.joinToString("") { "${it.key}: ${it.value}\r\n" } + "\r\n"
+            s.getOutputStream().write((head + body).toByteArray())
+            s.getInputStream().bufferedReader().readLine().split(' ')[1].toInt()
+        }
+
+    /** Another site's page gets nowhere: on an open world a name this world is not (DNS rebinding) is refused; a write
+     *  from another origin is refused without a bearer token; /mcp takes JSON only. */
+    @Test
+    fun anotherSitesPageIsRefused() {
+        val file = java.io.File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }
+        val here = "127.0.0.1:${Mcp.port}"
+        val list = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""
+        val json = mapOf("Content-Type" to "application/json")
+        withAccess(file, open = true) {
+            assertEquals(421, raw("GET", "/api/world", "rebound.example"), "a name pointed here")
+            for (host in listOf(here, "localhost:${Mcp.port}", "academy-dev-server-1:7797", "[::1]:${Mcp.port}")) assertEquals(200, raw("GET", "/api/world", host), host)
+            assertEquals(200, raw("POST", "/mcp", here, json, list))
+            assertEquals(403, raw("POST", "/mcp", here, json + ("Origin" to "http://localhost:9999"), list), "a page on another port")
+            assertEquals(403, raw("POST", "/mcp", here, json + ("Origin" to "null"), list))
+            assertEquals(200, raw("POST", "/mcp", here, json + ("Origin" to "http://$here"), list), "the world's own page")
+            assertEquals(415, raw("POST", "/mcp", here, mapOf("Content-Type" to "text/plain"), list), "a form or plain text")
+        }
+        // withAccess deletes its token file: the enforced world has one of its own
+        withAccess(java.io.File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }, open = false) {
+            assertEquals(200, raw("GET", "/api/world", "play.example.org"), "where every route takes a credential, any name")
+            val token = mapOf("Content-Type" to "application/json", Access.TOKEN_HEADER to "s3cret")
+            assertEquals(403, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://evil.example"), list))
+            assertEquals(200, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://play.example.org"), list))
+            assertEquals(200, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://example.org"), list), "the website beside it")
+        }
     }
 
     /** Every route is public, a player's own or the operator's (rule M1): each class refuses a request without
@@ -267,12 +303,22 @@ class LiveTests {
             assertEquals(200, code("/mcp", token, post = list))
 
             // a player's own: that player's session key (or the operator's token), never another player's key
-            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/panel?player=", "/api/copilot/spectate?player=", "/api/quest-helper?player=")) {
+            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/spectate?player=", "/api/quest-helper?player=")) {
                 assertEquals(401, code(path + "keyholder"), path)
                 assertEquals(401, code(path + "keyholder", Access.KEY_HEADER to "0000000000000000"), path)
                 assertEquals(401, code(path + "someone_else", Access.KEY_HEADER to key), "$path for someone else")
                 assertEquals(200, code(path + "Keyholder", Access.KEY_HEADER to key), path)
                 assertEquals(200, code(path + "keyholder", token), "$path as the operator")
+            }
+            // the co-pilot panel (its signed-in AIs): the key travels in the clear, so this login's secret comes with it
+            TestUtils.getMockPlayer("panelholder").use { p ->
+                val secret = "0123456789abcdef0123456789abcdef"
+                p.session.loginSecret = secret
+                val own = Access.issue(p)
+                assertEquals(401, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own), "the key alone")
+                assertEquals(401, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own, Access.LOGIN_HEADER to "f".repeat(32)))
+                assertEquals(200, code("/api/copilot/panel?player=panelholder", Access.KEY_HEADER to own, Access.LOGIN_HEADER to secret))
+                assertEquals(200, code("/api/copilot/panel?player=panelholder", token), "as the operator")
             }
         }
     }

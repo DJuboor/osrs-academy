@@ -52,13 +52,13 @@ public final class TradeContainer extends Container {
 			player.getPacketDispatch().sendMessage("You can't trade this item.");
 			return;
 		}
-		Item remove = new Item(item.getId(), amount);
+		Item remove = new Item(item.getId(), amount, item.getCharge()); // academy: at its own charge, with the copies like it (Container.removeHash)
 		remove.setAmount(stabalizeAmount(remove, amount, player.getInventory()));
 		if (!checkCapacity(remove, this)) {
 			player.getPacketDispatch().sendMessage("You must accept the current items before adding any more.");
 			return;
 		}
-		if (player.getInventory().remove(remove, slot, true) && super.add(remove)) {
+		if (player.getInventory().removeHash(remove, slot, true) && super.add(remove)) {
 			if (TradeModule.getExtension(player).isAccepted() || TradeModule.getExtension(TradeModule.getExtension(player).getTarget()).isAccepted()) {
 				TradeModule.getExtension(player).setAccepted(false, true);
 				TradeModule.getExtension(TradeModule.getExtension(player).getTarget()).setAccepted(false, true);
@@ -81,13 +81,13 @@ public final class TradeContainer extends Container {
 		if (!validatedItem(item, slot, amount, this)) {
 			return;
 		}
-		Item remove = new Item(item.getId(), amount);
+		Item remove = new Item(item.getId(), amount, item.getCharge());
 		remove.setAmount(stabalizeAmount(remove, amount, this));
 		if (!checkCapacity(remove, player.getInventory())) {
 			player.getPacketDispatch().sendMessage("You don't have enough space in your inventory.");
 			return;
 		}
-		if (super.remove(remove, slot, true) && player.getInventory().add(remove)) {
+		if (super.removeHash(remove, slot, true) && player.getInventory().add(remove)) {
 			shift();
 			TradeModule.getExtension(player).setModified(true);
 			if (TradeModule.getExtension(player).isAccepted() || TradeModule.getExtension(TradeModule.getExtension(player).getTarget()).isAccepted()) {
@@ -141,7 +141,7 @@ public final class TradeContainer extends Container {
 	 * @return the stabalized amount if over.
 	 */
 	private int stabalizeAmount(final Item item, int amount, final Container container) {
-		int maximum = container.getAmount(item);
+		int maximum = container.getAmountHash(item);
 		return (amount > maximum ? maximum : amount);
 	}
 

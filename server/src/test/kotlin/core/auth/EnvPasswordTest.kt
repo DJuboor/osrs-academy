@@ -6,8 +6,11 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import core.net.registry.AccountRegister
 import platform.accounts.LoginTokens
+import platform.accounts.McpTokens
 import platform.rl.Env
 
 /** The RL environment's characters log in with a password of the host's own, not the one in the source (platform.rl.Env). */
@@ -43,5 +46,12 @@ class EnvPasswordTest {
         // And the person's account is not the environment's, and keeps its password
         assertEquals(AuthResponse.InvalidCredentials, Env.account("rl_person", mine).first)
         assertEquals(AuthResponse.Success, auth.checkLogin("rl_person", "theirown1").first)
+        // And an rl_ name is the environment's alone: nobody registers one, and no sign-in but the environment's (a token
+        // route, OAuth, Remember me; a game client's: tests.WatchTest) takes its password, the old public one least of all
+        assertTrue(AccountRegister.invalidUsername("rl_mred"))
+        assertFalse(AccountRegister.invalidUsername("carl_mred"))
+        assertFalse(McpTokens.password("rl_old", mine))
+        assertEquals(AuthResponse.InvalidCredentials, LoginTokens.signIn("rl_old", mine))
+        assertEquals(AuthResponse.Success, Env.account("rl_old", mine).first, "the environment's own login still works")
     }
 }

@@ -32,6 +32,12 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
                 session.write(response)
                 return
             }
+            // academy: the RL environment's characters (rl_) are reached only through it, never from a game client, whatever
+            // the password: one not used since its password moved still had the old, public one (platform.rl.Env)
+            if (core.net.registry.AccountRegister.reserved(info.username)) {
+                session.write(AuthResponse.InvalidCredentials)
+                return
+            }
             // academy: with more logins waiting for their tick step than the world takes in 20 s, the next is turned away
             // before anything is checked or counted (platform.accounts.LoginBudget)
             if (platform.accounts.LoginBudget.full()) {

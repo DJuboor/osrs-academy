@@ -239,6 +239,20 @@ class StockMarket : InterfaceListener {
 
     fun confirmOffer(player: Player, offer: GrandExchangeOffer, index: Int) : OfferConfirmResult
     {
+        // academy: every path's checks here, the legacy screen's and the agents' too: a quantity under 1 (a negative buy's
+        // refund would take coins), and an item the exchange doesn't list or an admin took off it
+        if(offer.amount < 1)
+        {
+            playAudio(player, Sounds.GE_TRADE_ERROR_4039)
+            sendMessage(player, "You must choose the quantity you wish to ${if(offer.sell) "sell" else "buy"}!")
+            return OfferConfirmResult.OfferPlacementError
+        }
+        if(!PriceIndex.canTrade(offer.itemID))
+        {
+            playAudio(player, Sounds.GE_TRADE_ERROR_4039)
+            sendMessage(player, "That item can't be traded on the Grand Exchange.")
+            return OfferConfirmResult.OfferPlacementError
+        }
         if(offer.offeredValue < 1)
         {
             playAudio(player, Sounds.GE_TRADE_ERROR_4039)
@@ -271,17 +285,24 @@ class StockMarket : InterfaceListener {
                 sendMessage(player, "offer.")
                 return OfferConfirmResult.NotEnoughItemsOrCoins
             }
+            if (player.inventory.holdsUsed(offer.itemID) || player.inventory.holdsUsed(itemDefinition(offer.itemID).noteId)) {
+                playAudio(player, Sounds.GE_TRADE_ERROR_4039)
+                sendMessage(player, "The exchange only takes unused items: bank or drop the used one first.")
+                return OfferConfirmResult.ItemRemovalFailure
+            }
             val amountUnnoted = min(amountInInventory(player, offer.itemID), offer.amount)
             val amountLeft = offer.amount - amountUnnoted
             val removedUnnoted = if (amountUnnoted > 0) removeItem(player, Item(offer.itemID, amountUnnoted)) else true
             val removeNoted = if (amountLeft > 0) removeItem(player, Item(itemDefinition(offer.itemID).noteId, amountLeft)) else true
             if (!removedUnnoted || !removeNoted) return OfferConfirmResult.ItemRemovalFailure
+            reserve(player, index)
             if(GrandExchange.dispatch(player, offer))
             {
                 player.removeAttribute("ge-temp")
             }
             else
             {
+                release(player, index)
                 if (amountUnnoted > 0)
                     addItem(player, offer.itemID, offer.amount - amountLeft)
                 if (amountLeft > 0)
@@ -302,12 +323,14 @@ class StockMarket : InterfaceListener {
             // academy: the coins come out first, and must: taken after the offer stood, a removal that failed left it standing
             // for free, and an offer that failed to stand was still answered Success
             if (!removeItem(player, Item(995, total))) return OfferConfirmResult.ItemRemovalFailure
+            reserve(player, index)
             if(GrandExchange.dispatch(player, offer))
             {
                 player.removeAttribute("ge-temp")
             }
             else
             {
+                release(player, index)
                 addItem(player, 995, total)
                 sendMessage(player, "Unable to place GE offer. Please try again.")
                 return OfferConfirmResult.OfferPlacementError
@@ -316,7 +339,21 @@ class StockMarket : InterfaceListener {
         playAudio(player, Sounds.GE_PLACE_ITEM_4043)
         offer.visualize(player)
         toMainInterface(player)
+        // academy: the save that took the offer's items or coins is queued now, right behind the offer's own write: left to the
+        // next autosave, a crash in between gives back the items with the offer still standing
+        if (!player.isArtificial) core.game.node.entity.player.info.login.PlayerSaver(player).saveLater()
         return OfferConfirmResult.Success
+    }
+
+    // academy: the slot is this offer's from now, on the game thread: its record is written on the exchange's thread after,
+    // and a second offer in the same tick (two agent calls, or an agent and the screen) would take the same slot. A bot's offer has none
+    private fun reserve(player: Player, index: Int) {
+        if (!player.isArtificial) GrandExchangeRecords.getInstance(player).offerRecords[index] = GrandExchangeRecords.OfferRecord(0, index)
+    }
+
+    private fun release(player: Player, index: Int) {
+        val records = GrandExchangeRecords.getInstance(player).offerRecords
+        if (records[index]?.uid == 0L) records[index] = null
     }
 
     fun getInventoryAmount(player: Player, itemId: Int): Int {

@@ -97,7 +97,11 @@ object LoginTokens {
      *   may end it, and a guess at one is a guess at 119 bits.
      */
     /** The world's answer to [account] with [password] (a test puts its own here). */
-    @Volatile var signIn: (String, String) -> core.auth.AuthResponse = { account, password -> core.game.world.GameWorld.authenticator.checkLogin(account, password).first }
+    @Volatile var signIn: (String, String) -> core.auth.AuthResponse = { account, password ->
+        // the RL environment's characters sign in nowhere but through it
+        if (core.net.registry.AccountRegister.reserved(account)) core.auth.AuthResponse.InvalidCredentials
+        else core.game.world.GameWorld.authenticator.checkLogin(account, password).first
+    }
 
     fun handle(ex: HttpExchange) {
         if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST"), 405)

@@ -88,6 +88,7 @@ class CharactersTest {
             Characters.forward = wasChars[4] as (Int, String, String, Map<String, String>) -> Pair<Int, String>?
         }
         ServerConstants.PLAYER_SAVE_PATH = wasSaves; Signup.file = wasSignup; ServerConfigParser.tomlData = wasToml
+        platform.live.Access.trustedProxies = { "" }
     }
 
     private fun login(name: String, password: String = "hunter22") = assertTrue(auth.createAccountWith(UserAccountInfo.createDefault().also { it.username = name; it.password = password }))
@@ -316,6 +317,7 @@ class CharactersTest {
     @Test fun theSignInSlowsGuessesSpreadOverAddresses() {
         served
         login("guarded")
+        platform.live.Access.trustedProxies = { "127.0.0.1" } // the requests name their visitor as the TLS proxy does
         fun signIn(password: String, from: String): Int {
             val c = URL("http://127.0.0.1:${Mcp.port}/api/login-token/password").openConnection() as HttpURLConnection
             c.requestMethod = "POST"; c.doOutput = true; c.setRequestProperty("X-Forwarded-For", from)
