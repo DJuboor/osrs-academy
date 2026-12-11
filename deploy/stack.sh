@@ -295,7 +295,7 @@ up_services() {
   envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
   lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
   if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
-    web=$(git diff --name-only "$lastw" "$sha" -- web server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/fonts | sed -n 1p || true)
+    web=$(git diff --name-only "$lastw" "$sha" -- web research/orb/renderer server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/fonts | sed -n 1p || true)
   fi
   # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
   last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
