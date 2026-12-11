@@ -235,11 +235,12 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
 function LivePanel({ live }: { live: LiveMap }): JSX.Element {
     useVersion(live);
     const [search, setSearch] = useState(live.playerFilter);
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(isTouchDevice); // on a phone the panel opens folded: the map is the page
     const [shown, setShown] = useState(50);
     const players = live.listPlayers();
     const followed = live.followName;
-    const total = KINDS.reduce((n, [k]) => n + (live.counts[k] || 0), 0);
+    // the feed carries at most its cap of players; the world list counts everyone on the world
+    const total = live.worlds.find((w) => w.id === live.world)?.players ?? KINDS.reduce((n, [k]) => n + (live.counts[k] || 0), 0);
     return (
         <div className={"live-panel rs-border rs-background" + (collapsed ? " collapsed" : "")}>
             <div className="live-header" onClick={() => setCollapsed(!collapsed)}>
