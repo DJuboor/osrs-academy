@@ -43,9 +43,11 @@ class RasoloDialogueFile : DialogueBuilderFile() {
                             .end()
                 }
 
+        // the cross errand is the diamond hunt's (stage 9): past it, a quest finished with no errand on record (a world that
+        // completes quests) gets the thanks, his shop and a ring for one lost
         b.onPredicate { player ->
             DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) == 0 &&
-                    getQuestStage(player, DesertTreasure.questName) >= 9
+                    getQuestStage(player, DesertTreasure.questName) == 9
         }
                 .npc("Greetings friend.", "I am Rasolo, the famous merchant.", "Would you care to see my wares?")
                 .options()
@@ -106,7 +108,7 @@ class RasoloDialogueFile : DialogueBuilderFile() {
 
         b.onPredicate { player ->
             DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) in 1 .. 2 &&
-                    getQuestStage(player, DesertTreasure.questName) >= 9
+                    getQuestStage(player, DesertTreasure.questName) == 9
         }
                 .npcl("Have you retrieved my gilded cross for me yet?")
                 .branch { player ->
@@ -158,7 +160,7 @@ class RasoloDialogueFile : DialogueBuilderFile() {
 
         b.onPredicate { player ->
             DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) == 3 &&
-                    getQuestStage(player, DesertTreasure.questName) >= 9
+                    getQuestStage(player, DesertTreasure.questName) == 9
         }
                 .npcl("So how goes your quest? Did you managed to find the Diamond you were looking for yet?")
             .branch { player ->

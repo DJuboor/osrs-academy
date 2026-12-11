@@ -38,6 +38,19 @@ object Knowledge {
 
     private var pages: List<Page>? = null
 
+    /**
+     * Places the map's labels misname: the Mage Training Arena's rooms lie 6,400 tiles north of the Duel Arena, not
+     * under it, and are reached only through the Arena's portals.
+     */
+    private val AREAS = listOf(Triple(3328..3391, 9600..9727, "Mage Training Arena"))
+
+    /** Where [l] is: an instance's tile (a copied region) is named by the tile it copies. */
+    fun place(l: core.game.world.map.Location): Map<String, Any?> {
+        val copied = (core.game.world.map.RegionManager.forId(l.regionId) as? core.game.world.map.build.DynamicRegion)?.regionId ?: -1
+        if (copied < 0) return place(l.x, l.y)
+        return place((((copied shr 8) and 0xFF) shl 6) + (l.x and 63), ((copied and 0xFF) shl 6) + (l.y and 63))
+    }
+
     /** The world map's own labels (towns size 1, landmarks 0), as the knowledge build names places with them. */
     class Label(val name: String, val x: Int, val y: Int, val size: Int)
     private var labels: List<Label> = emptyList()
@@ -47,6 +60,7 @@ object Knowledge {
      * a near tie with a landmark; underground (y >= 6400) by the surface above. Its distance says how near.
      */
     fun place(x: Int, y: Int): Map<String, Any?> {
+        AREAS.firstOrNull { (xs, ys, _) -> x in xs && y in ys }?.let { return mapOf("name" to it.third, "tiles" to 0) }
         load()
         if (y in 4000 until 6400) return mapOf("name" to "off the main map")
         val under = y >= 6400

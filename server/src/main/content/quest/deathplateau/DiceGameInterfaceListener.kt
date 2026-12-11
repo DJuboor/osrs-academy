@@ -22,6 +22,7 @@ class DiceGameInterfaceListener : InterfaceListener {
         const val ATTRIBUTE_PLAYER_DICE_1 = "deathplateau:player1"
         const val ATTRIBUTE_PLAYER_DICE_2 = "deathplateau:player2"
         const val ATTRIBUTE_WIN_STATE = "deathplateau:winstate"
+        const val CLOSE_CALLBACK = "deathplateau:dicegameclose"
     }
 
     override fun defineInterfaceListeners() {
@@ -59,19 +60,18 @@ class DiceGameInterfaceListener : InterfaceListener {
         on(Components.DEATH_DICE_99){ player, _, _, buttonID, _, _ ->
             when(buttonID) {
                 10 -> submitRollPulse(player, false)
-                12 -> {
-                    closeInterface(player)
-                    val callback: (() -> Unit)? =
-                        getAttribute(player, "deathplateau:dicegameclose", null)
-                    callback?.invoke()
-                }
+                12 -> closeInterface(player)
             }
             return@on true
         }
 
+        // the game goes on to Harold's payout however the window closes: Continue, or its close button, which kept the stake
         onClose(Components.DEATH_DICE_99){ player, _ ->
             setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
             setComponentVisibility(player, Components.DEATH_DICE_99, 11, true)
+            val callback: (() -> Unit)? = getAttribute(player, CLOSE_CALLBACK, null)
+            removeAttribute(player, CLOSE_CALLBACK)
+            callback?.invoke()
             return@onClose true
         }
     }

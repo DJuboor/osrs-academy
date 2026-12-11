@@ -173,6 +173,12 @@ public enum CookableItems {
 		return (intentionalBurnMap.get(id) != null);
 	}
 	
+	/** Food cooked in a bowl: a batch of it would empty into bowls that never went in, so it cooks one a bowl. */
+	public static boolean inBowl(int raw) {
+		CookableItems item = cookingMap.get(raw);
+		return raw == Items.BOWL_OF_WATER_1921 || (item != null && item.name().startsWith("BOWL_"));
+	}
+
 	public static Item getIntentionalBurn(int id) {
 		return new Item(intentionalBurnMap.get(id).burnt);
 	}

@@ -1,8 +1,10 @@
 package core.game.activity
 
 import TestUtils
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rs09.consts.Components
 import org.rs09.consts.NPCs
 
 /** A cutscene's copy of a region comes without the region's own NPCs unless the scene keeps them. */
@@ -25,6 +27,20 @@ class CutsceneTest {
             scene.loadRegion(9033, keepNpcs = true)
             assertTrue(NPCs.KING_BLACK_DRAGON_50 in copied(scene), "${copied(scene)}")
             (0 until 4).flatMap { scene.region.assembleNpcList(it) }.forEach { it.clear() }
+        }
+    }
+
+    // the fading end stopped at its teleport, before the fade back in: the black (120) stayed as the open overlay
+    @Test
+    fun a_fading_end_fades_back_in_and_leaves_no_overlay() {
+        TestUtils.getMockPlayer("cutscene-fade").use { p ->
+            val scene = Bare(p)
+            scene.start()
+            scene.end()
+            TestUtils.advanceTicks(12, false)
+            assertEquals(Components.FADE_FROM_BLACK_170, p.interfaceManager.overlay?.id)
+            TestUtils.advanceTicks(core.game.node.entity.player.link.InterfaceManager.FADE_IN_TICKS + 8, false)
+            assertEquals(null, p.interfaceManager.overlay)
         }
     }
 }

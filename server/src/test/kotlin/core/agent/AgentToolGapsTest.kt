@@ -255,6 +255,20 @@ class AgentToolGapsTest {
         }
     }
 
+    /** A hit drops a home teleport's channel: the caster under attack is told, not left standing in the fight. */
+    @Test fun aHomeTeleportCutShortByAnAttackSaysSo() {
+        agent("gaphomehit").use { p ->
+            p.location = core.game.world.map.Location(2660, 2660, 0); TestUtils.advanceTicks(1, false)
+            content.skill.magic.homeTeleport(p, core.game.world.map.Location(3222, 3218, 0))
+            TestUtils.advanceTicks(3, false)
+            p.setAttribute("combat-time", platform.clock.GameClock.millis() + 10_000) // under attack
+            p.scripts.removeWeakScripts() // as an attacker's swing does
+            TestUtils.advanceTicks(5, false)
+            assertEquals(core.game.world.map.Location(2660, 2660, 0), p.location)
+            assertTrue(content.skill.magic.INTERRUPTED in events("gaphomehit", "message").map { it["text"] }, "${events("gaphomehit", "message")}")
+        }
+    }
+
     /** A way to pass chat in bulk, as a person holding the continue, never faster: one line a tick, every
      *  line read back, stopping at the question. */
     @Test fun dialogueIsClickedThroughALineATickUpToItsQuestion() {
@@ -401,6 +415,16 @@ class AgentToolGapsTest {
             // a minigame's overlay is read like any interface: the lander's points and boat
             val text = rows(screen("gapfx", "overlay"), "text").map { it["text"].toString() }
             assertTrue(text.contains("Points: 0") && text.contains("Novice"), "$text")
+        }
+    }
+
+    /** The loot lines the academy client keeps out of its chat box (a pickpocket's takings) are not the agent's messages either. */
+    @Test fun theClientsHiddenLootLinesNeverReachTheAgent() {
+        agent("gaploot").use { p ->
+            p.packetDispatch.sendMessage("You pick the man's pocket.")
+            p.packetDispatch.sendMessage("academy-pickpocket:Man|2|995:3")
+            val said = events("gaploot", "message").map { it["text"].toString() }
+            assertEquals(listOf("You pick the man's pocket."), said.filter { "pocket" in it || "academy-" in it })
         }
     }
 
@@ -1113,6 +1137,45 @@ class AgentToolGapsTest {
             assertEquals(0, p.inventory.getAmount(Items.KEBAB_1971), "every kebab eaten")
             assertEquals(3, s.food)
             assertEquals(3, s.taken, "the hurt counted as damage taken")
+        }
+    }
+
+    /** A fight session ends when a cutscene locks the player (the last sniper of Another Slice of H.A.M. dying), and
+     *  leaves the scene's dialogue open: its next Attack click closed it, and the scene waited on it for ever. */
+    @Test fun aFightSessionEndsWhenACutsceneStarts() {
+        agent("gapscene").use { p ->
+            NPC.create(org.rs09.consts.NPCs.COW_81, p.location.transform(2, 0, 0)).init()
+            val s = platform.agent.Fights.start("gapscene", "Cow", platform.agent.Fights.Until(5, null, null, false))
+            p.setAttribute("cutscene", "a scene")
+            p.lock()
+            core.api.sendDialogue(p, "The scene's line.")
+            val end = System.currentTimeMillis() + 30_000
+            while (s.ended == null && System.currentTimeMillis() < end) { Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5) }
+            assertEquals("a cutscene is playing", s.ended)
+            assertNotNull(Tools.dialogueBox(p), "the scene's dialogue stays open")
+        }
+    }
+
+    /** The Mage Training Arena's rooms, and the Telekinetic Theatre's instance, were named by the Duel Arena and Isafdar. */
+    @Test fun theArenasRoomsAreNamedTheArena() {
+        assertEquals("Mage Training Arena", Knowledge.place(3360, 9640)["name"]) // the Enchantment Chamber
+        val theatre = core.game.world.map.build.DynamicRegion.create(13463)
+        val inside = core.game.world.map.Location(theatre.borders.southWestX + 20, theatre.borders.southWestY + 20, 0)
+        assertEquals("Mage Training Arena", Knowledge.place(inside)["name"])
+    }
+
+    /** The Enchantment Chamber's piles: a second Take-from, from across the room, did nothing. */
+    @Test fun theEnchantmentChambersPileGivesAShapeEachTake() {
+        content.minigame.mta.MageTrainingArenaPlugin().newInstance(null)
+        val pile = (3335..3389).flatMap { x -> (9612..9663).mapNotNull { y -> core.game.world.map.RegionManager.getObject(core.game.world.map.Location(x, y, 0)) } }
+            .first { it.id == 10799 }
+        agent("gappile").use { p ->
+            p.location = core.game.world.map.Location(3363, 9638, 0); TestUtils.advanceTicks(2, false)
+            val first = call("interact", "gappile", "target" to pile.name, "option" to "Take-from", "x" to pile.location.x, "y" to pile.location.y, "maxTicks" to 30)
+            assertEquals(1, p.inventory.getAmount(6899), "$first")
+            p.location = core.game.world.map.Location(3363, 9638, 0); TestUtils.advanceTicks(1, false)
+            val again = call("interact", "gappile", "target" to pile.name, "option" to "Take-from", "x" to pile.location.x, "y" to pile.location.y, "maxTicks" to 30)
+            assertEquals(2, p.inventory.getAmount(6899), "$again")
         }
     }
 

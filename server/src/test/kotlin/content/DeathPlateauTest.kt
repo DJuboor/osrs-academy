@@ -11,7 +11,20 @@ import org.rs09.consts.Items
 
 /** Death Plateau: the quest helper's moves for the stone mechanism. */
 class DeathPlateauTest {
-    companion object { init { TestUtils.preTestSetup(); core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.deathplateau.DeathPlateau()) } }
+    companion object { init { TestUtils.preTestSetup(); core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.deathplateau.DeathPlateau()); content.quest.deathplateau.DiceGameInterfaceListener().defineInterfaceListeners() } }
+
+    // the window's close button left the game unsettled: the stake gone, no payout
+    @Test
+    fun closing_the_dice_window_any_way_settles_the_game_once() {
+        TestUtils.getMockPlayer("dp-dice").use { p ->
+            var settled = 0
+            setAttribute(p, content.quest.deathplateau.DiceGameInterfaceListener.CLOSE_CALLBACK, { settled++; Unit })
+            core.api.openInterface(p, org.rs09.consts.Components.DEATH_DICE_99)
+            p.interfaceManager.close() // the close button
+            p.interfaceManager.close()
+            assertEquals(1, settled)
+        }
+    }
 
     @Test
     fun the_helper_puts_a_carried_ball_on_its_plate_and_takes_the_rest_from_the_wall() {

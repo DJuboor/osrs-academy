@@ -383,8 +383,8 @@ abstract class Cutscene(val player: Player) {
             override fun pulse(): Boolean {
                 if (fade) {
                     when (tick++) {
-                        8 -> player.properties.teleportLocation = exitLocation
-                        9 -> fadeFromBlack()
+                        8 -> { player.properties.teleportLocation = exitLocation; return false }
+                        9 -> { fadeFromBlack(); return false }
                         16 -> return true
                         else -> return false
                     }

@@ -32,6 +32,17 @@ class WildernessWarningTest {
         }
     }
 
+    // the overlay's close went out, but the server kept it as the open overlay: a lever out showed 'Level: 51' in Ardougne
+    @Test fun leavingTheWildernessClearsItsLevelOverlay() {
+        TestUtils.getMockPlayer("wild-leave").use { p ->
+            p.location = Location.create(3154, 3923, 0)
+            core.game.world.map.zone.impl.WildernessZone.show(p)
+            assertEquals(381, p.interfaceManager.overlay?.id)
+            core.game.world.map.zone.impl.WildernessZone.getInstance().leave(p)
+            assertEquals(null, p.interfaceManager.overlay)
+        }
+    }
+
     @Test fun theWarningCannotBeTurnedOffBeforeItHasBeenSeenEnough() {
         TestUtils.getMockPlayer("wild-early").use { p ->
             WarningMessages.seen(p, WILDERNESS_DITCH)

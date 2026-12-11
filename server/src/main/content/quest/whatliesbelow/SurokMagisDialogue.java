@@ -454,17 +454,8 @@ public class SurokMagisDialogue extends DialoguePlugin {
 				ActivityManager.start(player, "What Lies below", false);
 				break;
 			case 10:
-				close();
-				player.unlock();
-				cutscene.getKing().unlock();
-				cutscene.reset();
-				player.getInterfaceManager().restoreTabs();
-				cutscene.getKing().getProperties().getCombatPulse().attack(player);
-				stage = 11;
-				break;
 			case 11:
-				close();
-				stage = 12;
+				close(); // the cutscene starts the king's fight
 				break;
 			case 12:
 				player.lock();

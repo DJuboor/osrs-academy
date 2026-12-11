@@ -37,6 +37,25 @@ private const val CHANNEL = "home-teleport:tick"
  */
 fun homeTeleporting(player: Player): Boolean = getAttribute(player, CHANNEL, -10) >= getWorldTicks() - 1
 
+/**
+ * A hit, poison or the fight's own start drops the channel's script (a weak one) without a word, and the caster stood
+ * there taking hits: once it stops a tick short of landing in a fight, the caster is told.
+ */
+private fun watchInterruption(player: Player) {
+    core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(1, player) {
+        override fun pulse(): Boolean {
+            val last = getAttribute(player, CHANNEL, -10)
+            if (last == -10) return true // landed
+            if (last >= getWorldTicks() - 2) return false
+            removeAttribute(player, CHANNEL)
+            if (player.inCombat() || core.api.isPoisoned(player)) sendMessage(player, INTERRUPTED)
+            return true
+        }
+    })
+}
+
+const val INTERRUPTED = "You are under attack: your home teleport was interrupted."
+
 /** [arrived] runs when the teleport lands (not on a Daemonheim floor): the book's own task, as Varrock's Ancient home teleport. */
 @JvmOverloads
 fun homeTeleport(player: Player, home: Location, arrived: (Player) -> Unit = {}) {
@@ -59,11 +78,17 @@ fun homeTeleport(player: Player, home: Location, arrived: (Player) -> Unit = {})
     // but the caster's own click to walk or to use something ends it, as it ends the surface's weak one (nothing did,
     // and the caster was taken to the start room however far they had walked): such a click runs a movement pulse
     val before = player.pulseManager.current
+    setAttribute(player, CHANNEL, getWorldTicks())
+    watchInterruption(player)
     queueScript(player, 0, if (dungeon != null) QueueStrength.SOFT else QueueStrength.WEAK) { stage ->
         // academy: the speedy home teleport (the Questing shop's scroll): OSRS's one sequence over the same 18 ticks, and its arrival
         val speedy = content.minigame.questing.QuestingItems.speedy(player)
-        if (dungeon != null && content.minigame.dungeoneering.Dungeon.of(player) !== dungeon) return@queueScript stopExecuting(player)
+        if (dungeon != null && content.minigame.dungeoneering.Dungeon.of(player) !== dungeon) {
+            removeAttribute(player, CHANNEL)
+            return@queueScript stopExecuting(player)
+        }
         if (dungeon != null && player.pulseManager.current.let { it !== before && it is MovementPulse }) {
+            removeAttribute(player, CHANNEL)
             resetAnimator(player)
             player.packetDispatch.sendGraphic(-1)
             return@queueScript stopExecuting(player)

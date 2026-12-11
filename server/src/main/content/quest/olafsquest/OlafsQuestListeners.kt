@@ -124,6 +124,8 @@ class OlafsQuestListeners : InteractionListener, InterfaceListener {
         fun stage(player: Player) = OlafsQuest.stage(player)
         fun done(player: Player) = isQuestComplete(player, Quests.OLAFS_QUEST)
         fun keyOf(player: Player): Int? = KEYS.firstOrNull { inInventory(player, it) }
+        /** On the gate's west tile, where its lock is turned. */
+        fun atGate(player: Player): Boolean = player.location == GATE_WEST
 
         /** After either gift: both given moves the quest on to Olaf's cold camp. */
         @JvmStatic
@@ -155,6 +157,7 @@ class OlafsQuestListeners : InteractionListener, InterfaceListener {
         fun fall(player: Player, message: String) {
             if (getAttribute(player, "olaf:falling", false)) return
             setAttribute(player, "olaf:falling", true)
+            closeInterface(player) // the gate's lock, open as the barrel twisted, is not answered from the shore
             player.walkingQueue.reset()
             lock(player, 5)
             animate(player, SLIP_ANIM)
@@ -533,6 +536,7 @@ class OlafsQuestListeners : InteractionListener, InterfaceListener {
         on(LOCK_IFACE) { player, _, _, buttonID, _, _ ->
             val fits = LOCK_BUTTONS[buttonID] ?: return@on true
             closeInterface(player)
+            if (!atGate(player)) return@on true // the lock is turned at the gate, not from wherever the panel was left open
             val key = keyOf(player) ?: return@on true
             if (fits != key) {
                 fall(player, "The barrel twists under your feet, sending you into the water!")

@@ -26,6 +26,7 @@ class OlafsQuestTest {
             // its package is content.quest.thefremenniktrials, outside the packages TestUtils scans for quests
             QuestRepository.register(content.quest.thefremenniktrials.FremennikTrials())
             OlafsQuestListeners().defineListeners()
+            OlafsQuestListeners().defineInterfaceListeners()
         }
     }
 
@@ -70,6 +71,30 @@ class OlafsQuestTest {
             val click = OlafsQuestListeners.lockClicks(p)!!.single()
             assertEquals(11041, OlafsQuestListeners.LOCK_BUTTONS[click["component"] as Int])
         }
+    }
+
+    // a slip as the lock opened left it open on the shore, and a lock clicked there took the key and walked the player
+    // over the sea towards the gate
+    @Test
+    fun the_lock_turns_only_at_the_gate_and_a_fall_closes_it() {
+        TestUtils.getMockPlayer("olaf-fall").use { p ->
+            p.inventory.add(Item(11041))
+            p.location = OlafsQuestListeners.GATE_WEST
+            core.api.openInterface(p, OlafsQuestListeners.LOCK_IFACE)
+            OlafsQuestListeners.fall(p, "The barrel twists under your feet, sending you into the water!")
+            assertEquals(null, p.interfaceManager.opened)
+            p.location = OlafsQuestListeners.SHORE
+            val button = OlafsQuestListeners.LOCK_BUTTONS.entries.single { it.value == 11041 }.key
+            core.game.interaction.InterfaceListeners.run(p, core.game.component.Component(OlafsQuestListeners.LOCK_IFACE), 0, button, -1, -1)
+            assertTrue(p.inventory.contains(11041, 1), "the key is kept")
+        }
+    }
+
+    // the walkway was crossed east of the gate without a lock chosen
+    @Test
+    fun the_closed_gate_holds_the_walkway() {
+        val path = core.game.world.map.path.Pathfinder.find(OlafsQuestListeners.GATE_WEST, OlafsQuestListeners.GATE_EAST.transform(1, 0, 0))
+        assertFalse(path.isSuccessful && !path.isMoveNear, "walked through the gate: ${path.points}")
     }
 
     @Test

@@ -283,7 +283,7 @@ object BugReports {
         val im = p.interfaceManager
         return linkedMapOf(
             "name" to p.username, "x" to p.location.x, "y" to p.location.y, "z" to p.location.z,
-            "place" to try { Knowledge.place(p.location.x, p.location.y) } catch (e: Exception) { null },
+            "place" to try { Knowledge.place(p.location) } catch (e: Exception) { null },
             "combatLevel" to p.properties.currentCombatLevel, "hitpoints" to sk.lifepoints, "maxHitpoints" to sk.maximumLifepoints,
             "runEnergy" to p.settings.runEnergy.toInt(), "running" to p.settings.isRunToggled, "rights" to p.rights.toString(), "ironman" to p.ironmanManager.mode.name,
             "skills" to Skills.SKILL_NAME.indices.associate { Skills.SKILL_NAME[it] to mapOf("level" to sk.getLevel(it), "max" to sk.getStaticLevel(it), "xp" to sk.getExperience(it).toLong()) },

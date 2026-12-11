@@ -29,6 +29,19 @@ class BatchingTest {
         }
     }
 
+    @Test fun foodCooksABatchButABowlCooksOne() = at("express") {
+        val range = core.game.node.scenery.Scenery(114, core.game.world.map.Location.create(3211, 3215, 0))
+        fun cook(raw: Int, cooked: Int, name: String) = TestUtils.getMockPlayer(name).use { p ->
+            p.inventory.add(core.game.node.item.Item(raw))
+            content.skill.cooking.StandardCookingPulse(p, range, raw, cooked, 1).cook(p, range, false, raw, cooked)
+            ItemDefinition.forId(cooked).noteId.let { note -> p.inventory.getAmount(cooked) + (if (note > -1) p.inventory.getAmount(note) else 0) }
+        }
+        assertEquals(5, cook(Items.RAW_SHRIMPS_317, Items.SHRIMPS_315, "shrimper"))
+        // five teas from one bowl would empty into five bowls
+        assertEquals(1, cook(Items.NETTLE_WATER_4237, Items.NETTLE_TEA_4239, "teamaker"))
+        assertEquals(1, cook(Items.BOWL_OF_WATER_1921, Items.BOWL_OF_HOT_WATER_4456, "boiler"))
+    }
+
     @Test fun expressMakesFourDosePotions() {
         at("express") { assertEquals(Items.ATTACK_POTION4_2428, Batching.dose(Items.ATTACK_POTION3_121)) }
         at("authentic") { assertEquals(Items.ATTACK_POTION3_121, Batching.dose(Items.ATTACK_POTION3_121)) }

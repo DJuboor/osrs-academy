@@ -127,6 +127,18 @@ public abstract class CutscenePlugin extends ActivityPlugin {
 	/**
 	 * Method used to end the cutscene.
 	 */
+	/**
+	 * academy: clears the world's NPCs the copied region brought with it, for a scene that shows only its own: an aggressive
+	 * copy attacked the locked player, and each hit closed the scene's dialogue.
+	 */
+	protected void clearCopiedNpcs() {
+		for (int z = 0; z < 4; z++) {
+			for (NPC npc : region.assembleNpcList(z)) {
+				npc.clear();
+			}
+		}
+	}
+
 	public void end() {
 		if (region != null) {
 			for (int z = 0; z < 4; z++) {

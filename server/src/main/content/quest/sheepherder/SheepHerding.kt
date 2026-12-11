@@ -22,12 +22,32 @@ object SheepHerding {
 
     fun inPen(l: Location) = l.x in 2595..2609 && l.y in 3351..3364
 
-    /** The tile to Prod a sheep at [sheep] from: beside it, on the side away from the gate, along the longer way. */
-    fun prodFrom(sheep: Location, walkable: (Location) -> Boolean = { !RegionManager.isClipped(it) }): Location? {
+    /**
+     * The tile to Prod a sheep at [sheep] from: beside it, on the side away from [toward] (the way round the fields'
+     * fences, [toward]); else away from the gate, along the longer way.
+     */
+    fun prodFrom(sheep: Location, toward: Location? = null, walkable: (Location) -> Boolean = { !RegionManager.isClipped(it) }): Location? {
         val dx = GATE.x - sheep.x
         val dy = GATE.y - sheep.y
         val ways = listOf(dx.sign to 0, 0 to dy.sign).filter { it != 0 to 0 }.sortedByDescending { (x, y) -> if (x != 0) abs(dx) else abs(dy) }
-        return ways.map { (x, y) -> sheep.transform(-x, -y, 0) }.firstOrNull(walkable)
+        val routed = toward?.let { listOf((it.x - sheep.x).sign to (it.y - sheep.y).sign) }.orEmpty().filter { it != 0 to 0 }
+        // by the pen's fence neither side may stand free: then any push that brings it nearer the gate
+        val nearer = (-1..1).flatMap { x -> (-1..1).map { y -> x to y } }.filter { it != 0 to 0 }
+            .filter { (x, y) -> sheep.transform(x, y, 0).getDistance(GATE) < sheep.getDistance(GATE) }
+            .sortedBy { (x, y) -> sheep.transform(x, y, 0).getDistance(GATE) }
+        return (routed + ways + nearer).map { (x, y) -> sheep.transform(-x, -y, 0) }.firstOrNull(walkable)
+    }
+
+    /**
+     * A few tiles along the walk from [sheep] to the gate: a straight line to the gate meets the fields' fences (west of
+     * the red field), and a prod pushes the sheep in a straight line, so it is pushed along the walk instead.
+     */
+    fun toward(sheep: Location): Location? {
+        val path = core.game.world.map.path.Pathfinder.find(sheep, GATE)
+        if (!path.isSuccessful) return null
+        val points = path.points.toList()
+        val p = points.getOrNull(minOf(3, points.size - 1)) ?: return null
+        return Location.create(p.x, p.y, sheep.z)
     }
 
     fun move(p: Player, colour: String): Map<String, Any>? {
@@ -42,7 +62,7 @@ object SheepHerding {
         val name = sheep.getShownNPC(p).name
         val at = sheep.location
         if (inPen(at)) return mapOf("action" to mapOf("use" to SheepHerder.POISON.name), "target" to mapOf("name" to name, "x" to at.x, "y" to at.y, "z" to at.z))
-        val stand = prodFrom(at) ?: return null
+        val stand = prodFrom(at, toward(at)) ?: return null
         return mapOf("action" to mapOf("option" to "Prod"), "target" to mapOf("name" to name, "x" to stand.x, "y" to stand.y, "z" to stand.z, "exact" to true))
     }
 }

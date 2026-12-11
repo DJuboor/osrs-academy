@@ -242,6 +242,8 @@ object Fights {
                 s.stop -> "stopped"
                 p == null || !p.isActive -> "logged out"
                 Tools.pausedNow(a) -> "paused by your player"
+                // its next Attack click would close the scene's dialogue, which the scene waits on
+                p != null && p.getAttribute<Any?>("cutscene", null) != null && p.locks.isInteractionLocked -> "a cutscene is playing"
                 else -> null
             }
             if (why != null) return@park why

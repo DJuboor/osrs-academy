@@ -29,6 +29,16 @@ class WaterfallScriptsTest {
         assertTrue(InteractionListeners.run(p.inventory[0], target, IntType.SCENERY, p), "the rope goes on ${target.id}")
     }
 
+    // the pebble was given before the key was taken: a full pack dropped it on the floor without a word
+    @Test fun golriesPebbleTakesTheKeysSlotInAFullPack() {
+        TestUtils.getMockPlayer("golrie-pebble").use { p ->
+            p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.A_KEY_293))
+            p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.BRONZE_DAGGER_1205, 27))
+            org.junit.jupiter.api.Assertions.assertTrue(content.quest.waterfall.GolrieDialogue.takePebble(p))
+            org.junit.jupiter.api.Assertions.assertTrue(p.inventory.contains(org.rs09.consts.Items.GLARIALS_PEBBLE_294, 1))
+        }
+    }
+
     @Test fun aCrossingPutsTheRiverBack() {
         Region.load(RegionManager.forId(rock.regionId))
         val before = river()

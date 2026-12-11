@@ -191,9 +191,11 @@ public final class WildernessZone extends MapZone {
 	 * @param p the player.
 	 */
 	public final void leave(final Player p) {
-		Component overlay = new Component(381);
-		if (overlay.getId() == 381) {
-			p.getInterfaceManager().close(overlay);
+		Component overlay = p.getInterfaceManager().getOverlay();
+		if (overlay != null && overlay.getId() == 381) {
+			p.getInterfaceManager().closeOverlay(); // academy: closed as the open overlay, or the server still holds it open
+		} else {
+			p.getInterfaceManager().close(new Component(381));
 		}
 		p.getInteraction().remove(Option._P_ATTACK);
 		p.getSkullManager().setWilderness(false);

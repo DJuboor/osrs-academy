@@ -177,7 +177,7 @@ public class StandardCookingPulse extends Pulse {
         if (player.getInventory().remove(initialItem)) {
             if (!burned) {
                 player.getInventory().add(productItem);
-                platform.scaling.Batching.gathered(player, productItem.getId(), 1); // academy: a batch of food per cook, the extras noted
+                if (!CookableItems.inBowl(initial)) platform.scaling.Batching.gathered(player, productItem.getId(), 1); // academy: a batch of food per cook, the extras noted
                 player.dispatch(new ResourceProducedEvent(productItem.getId(), 1, object, initialItem.getId()));
                 player.getSkills().addExperience(Skills.COOKING, experience, true);
                 content.skill.SkillingTasks.gathered(player, content.skill.Kind.COOK, product, 1); // academy: the Skilling master's task, food cooked
