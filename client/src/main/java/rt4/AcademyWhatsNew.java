@@ -17,10 +17,24 @@ final class AcademyWhatsNew extends OverlayPanel {
 	private final List<String> lines;
 	private long until;
 
+	/** The most ship lines shown: the newest, as a client many updates behind would otherwise cover the game. */
+	static final int MOST = 5;
+
 	AcademyWhatsNew(List<String> lines) {
-		this.lines = lines;
+		this.lines = shown(lines);
 		setPosition(OverlayPosition.TOP_CENTER);
 		panelComponent.setPreferredSize(new Dimension(260, 0));
+	}
+
+	/** The newest [MOST] lines (the list runs oldest first), and a line counting the rest. */
+	static List<String> shown(List<String> lines) {
+		if (lines.size() <= MOST) {
+			return lines;
+		}
+		List<String> out = new java.util.ArrayList<>(lines.subList(lines.size() - MOST, lines.size()));
+		int rest = lines.size() - MOST;
+		out.add("and " + rest + " earlier update" + (rest == 1 ? "" : "s"));
+		return out;
 	}
 
 	@Override
