@@ -370,6 +370,8 @@ def play_think(
         objectives=[{"text": args.goal}],
         owners=[account] if account else [],  # the player's own chat and `osrs-agent say` are instructions
         thinking=driver.local,  # a local reasoning model's switch; hosted APIs decide for themselves
+        # a small local model gets one fresh prompt a call, not the rolling conversation (48k tokens a turn)
+        compact=driver.local if args.compact is None else args.compact,
         llm_url=driver.url,
         llm_model=driver.model,
         max_tokens=4000 if driver.local else 2000,
@@ -750,6 +752,9 @@ def crew_members(roster: dict[str, Any]) -> list[list[str]]:
             model = c.get("model") or a.get("model") or roster.get("model")
             if model:
                 argv += ["--model", str(model)]
+            compact = c.get("compact", a.get("compact", roster.get("compact")))
+            if compact is not None:
+                argv += ["--compact" if compact else "--no-compact"]
             if a.get("persona"):
                 argv += ["--persona", " ".join(str(a["persona"]).split())]
             if a.get("traits"):
@@ -881,6 +886,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--model", help="an OpenAI-compatible URL, or claude (default: found)")
     p.add_argument("--loop", choices=("think", "code"), default="think")
     p.add_argument("--steps", type=int, default=0, help="stop after this many decisions (default: never)")
+    p.add_argument("--compact", action=argparse.BooleanOptionalAction, default=None,
+                   help="one fresh prompt a decision instead of the whole conversation (default: on for a local model)")
     p.add_argument("--persona", help=argparse.SUPPRESS)
     p.add_argument("--traits", help=argparse.SUPPRESS)
     return p
