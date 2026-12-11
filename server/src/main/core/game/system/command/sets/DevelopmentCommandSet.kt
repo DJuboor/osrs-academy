@@ -462,6 +462,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
                 index++
             }
             target.skills.updateCombatLevel()
+            platform.live.Profiles.markStaffSet(target) // academy: levels set by staff are ranked on no hiscores board
         }
 
         define("noobme", Privilege.ADMIN, "::noobme <lt>player_name<gt>", "Sets <lt>player_name<gt> (or self if empty) back to default stats") { player, args ->
@@ -474,6 +475,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
                 index++
             }
             target.skills.updateCombatLevel()
+            platform.live.Profiles.markStaffSet(target) // academy: levels set by staff are ranked on no hiscores board
         }
 
         define("setlevel", Privilege.ADMIN, "::setlevel <lt>SKILL NAME<gt> <lt>LEVEL<gt> <lt>PLAYER<gt>", "Sets SKILL NAME to LEVEL for PLAYER (self if omitted)."){player,args ->
@@ -490,6 +492,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             target.skills.setStaticLevel(skill,desiredLevel)
             target.skills.setLevel(skill,desiredLevel)
             target.skills.updateCombatLevel()
+            platform.live.Profiles.markStaffSet(target) // academy: levels set by staff are ranked on no hiscores board
         }
 
         define("addxp", Privilege.ADMIN, "::addxp <lt>skill name | id<gt> <lt>xp<gt>", "Add xp to skill") { player, args ->
@@ -503,6 +506,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             if (xp == null || xp <= 0) reject(player, "Xp must be a positive number.")
 
             target.skills.addExperience(skill, xp!!)
+            platform.live.Profiles.markStaffSet(target) // academy: XP set by staff is ranked on no hiscores board
         }
 
         define("renewpenguins", Privilege.ADMIN, "::renewpenguins <lt>week_offset<gt>", "Generates a fresh set of weekly penguins based on the week offset provided") { player, args ->

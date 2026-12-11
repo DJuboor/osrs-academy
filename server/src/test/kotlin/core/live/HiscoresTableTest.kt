@@ -192,7 +192,7 @@ class HiscoresTableTest {
         }
     }
 
-    @Test fun aPlayerWhoKeepsTheirBankPrivateShowsOnlyWhatTheyWearAndCarry() {
+    @Test fun aPlayerWhoKeepsTheirBankPrivateShowsOnlyWhatTheyWear() {
         // Given a player carrying 100 rune arrows and banking two rune scimitars and 500 coins, who types /bankprivacy
         HiscoresPrivacyCommands().defineCommands()
         val p = TestUtils.getMockPlayer("privy")
@@ -208,18 +208,62 @@ class HiscoresTableTest {
         val dir = Files.createTempDirectory("hs").toFile()
         File(dir, "privy.json").writeText(save.toJSONString())
         val t = Hiscores.build(dir, emptyList(), emptyMap(), guides = mapOf(1333 to 15_000, 892 to 200))
-        // And the richest board still ranks by everything, but its top stacks are only what is carried
+        // And the richest board still ranks by everything, but shows none of its most valuable stacks
         val row = (Hiscores.view(t, Hiscores.BY_WEALTH, Hiscores.EVERYONE, 1, 25, null)["rows"] as List<*>).single() as Map<*, *>
         assertEquals(50_500L, row["wealth"]); assertEquals(1, row["rank"])
-        assertEquals(listOf(892), (row["top"] as List<*>).map { (it as Map<*, *>)["id"] })
-        // And the page has no bank's best and says the bank is private
+        assertEquals(emptyList<Any>(), row["top"])
+        // And the page has no top stacks and no bank's best, and says the bank is private
         val wealth = Profiles.view(t, "privy", Profiles.saved(File(dir, "privy.json")))!!["wealth"] as Map<*, *>
         assertEquals(50_500L, wealth["value"]); assertEquals(1, wealth["rank"])
-        assertEquals(listOf(892), (wealth["top"] as List<*>).map { (it as Map<*, *>)["id"] })
+        assertEquals(emptyList<Any>(), wealth["top"])
         assertNull(wealth["bank"]); assertEquals(true, wealth["bankPrivate"])
         // And typing it again shows the bank again
         PlayerCommands.run(again, "/bankprivacy")
         assertFalse(Profiles.bankPrivate(again))
+    }
+
+    @Test fun aCharacterWhoseLevelsStaffSetLeavesTheBoardsAndItsPageSaysSo() {
+        // Given a character an administrator maxed with ::max, and one who trained
+        core.game.system.command.sets.DevelopmentCommandSet().defineCommands()
+        val p = TestUtils.getMockPlayer("maxed")
+        core.game.system.command.CommandMapping.get("max")!!.attemptHandling(p, arrayOf("max"))
+        val dir = Files.createTempDirectory("hs").toFile()
+        File(dir, "maxed.json").writeText(PlayerSaver(p).populate().toJSONString())
+        Repository.removePlayer(p)
+        save(dir, "trained", 0 to 5000)
+        // When the table is built from their saves
+        val t = Hiscores.build(dir, emptyList(), emptyMap())
+        // Then no board ranks the maxed character, however its levels compare
+        for (who in Hiscores.WHO) assertFalse("maxed" in names(Hiscores.view(t, 0, who, 1, 25, null)), who)
+        assertEquals(listOf("trained"), names(Hiscores.view(t, 0, Actor.PERSON, 1, 25, null)))
+        assertEquals(listOf("trained"), names(Hiscores.view(t, -1, Hiscores.EVERYONE, 1, 25, null)))
+        // And its own page still shows, marked, with no ranks
+        val page = Profiles.view(t, "maxed", null)!!
+        assertEquals(true, page["staffSet"])
+        assertEquals(99, ((page["skills"] as List<*>)[1] as Map<*, *>)["level"])
+        assertNull(((page["skills"] as List<*>)[1] as Map<*, *>)["rank"])
+        // And the mark outlives the cache file
+        val cache = File(dir, "cache/hiscores.tsv")
+        Hiscores.write(cache, t.rows)
+        assertTrue(Hiscores.read(cache)["maxed"]!!.staffSet)
+    }
+
+    @Test fun theIronmanBoardListsOnlyIronmen() {
+        // Given an ironman's save, a hardcore ironman online and a regular player
+        val dir = Files.createTempDirectory("hs").toFile()
+        File(dir, "iron.json").writeText("""{"skills":[{"id":"0","static":"6","experience":"5000.0"}],"ironManMode":"1"}""")
+        save(dir, "regular", 0 to 9000)
+        val hc = TestUtils.getMockPlayer("hciron", core.game.node.entity.player.link.IronmanMode.HARDCORE)
+        hc.skills.addExperience(0, 3000.0)
+        val t = Hiscores.build(dir, listOf(platform.live.Academy.live(hc)), emptyMap())
+        Repository.removePlayer(hc)
+        // Then the ironman board ranks the ironmen alone, and everyone's board all three
+        assertEquals(listOf("iron", "hciron"), names(Hiscores.view(t, 0, Hiscores.IRONMAN, 1, 25, null)))
+        assertEquals(listOf("regular", "iron", "hciron"), names(Hiscores.view(t, 0, Hiscores.EVERYONE, 1, 25, null)))
+        // And the cache file keeps who is an ironman
+        val cache = File(dir, "cache/hiscores.tsv")
+        Hiscores.write(cache, t.rows)
+        assertTrue(Hiscores.read(cache)["iron"]!!.ironman)
     }
 
     @Test fun aRankingIsPagedAndANameFindsItsPage() {

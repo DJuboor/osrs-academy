@@ -27,6 +27,10 @@ object Academy {
         val wornCounts: List<Pair<Int, Int>> = worn.map { it to 1 },
         /** its player keeps the bank off the public hiscores ([Profiles.BANK_PRIVATE]) */
         val bankPrivate: Boolean = false,
+        /** it plays in an ironman mode (standard, hardcore or ultimate) */
+        val ironman: Boolean = false,
+        /** a staff command set its levels or XP ([Profiles.STAFF_SET]) */
+        val staffSet: Boolean = false,
     ) {
         /** what is carried: [owned] is that, then the bank */
         val carried: List<Pair<Int, Int>> get() = owned.subList(0, owned.size - bank.size)
@@ -57,11 +61,13 @@ object Academy {
         val inv = p.inventory.toArray().filterNotNull().map { it.id to it.amount }
         // a person fighting in a duel task's kit is their own self here, not the kit (platform.rl.Seat)
         platform.rl.Seat.own(p)?.let { o -> return Char(Live.key(p), true, o.levels, o.xp, o.worn, o.carried + bank, bank, p.bank.capacity(), p.questRepository.points,
-            p.location.x, p.location.y, p.location.z, Actor.of(p), o.worn.map { it to 1 }, Profiles.bankPrivate(p)) }
+            p.location.x, p.location.y, p.location.z, Actor.of(p), o.worn.map { it to 1 }, Profiles.bankPrivate(p), ironman(p), Profiles.staffSet(p)) }
         return Char(Live.key(p), true, IntArray(n) { p.skills.getStaticLevel(it) }, DoubleArray(n) { p.skills.getExperience(it) },
             p.equipment.toArray().filterNotNull().map { it.id }, inv + bank, bank, p.bank.capacity(), p.questRepository.points,
-            p.location.x, p.location.y, p.location.z, Actor.of(p), p.equipment.toArray().filterNotNull().map { it.id to it.amount }, Profiles.bankPrivate(p))
+            p.location.x, p.location.y, p.location.z, Actor.of(p), p.equipment.toArray().filterNotNull().map { it.id to it.amount }, Profiles.bankPrivate(p), ironman(p), Profiles.staffSet(p))
     }
+
+    private fun ironman(p: Player) = p.ironmanManager.mode != core.game.node.entity.player.link.IronmanMode.NONE
 
     private fun num(v: Any?) = v?.toString()?.toDoubleOrNull() ?: 0.0
     private fun items(v: Any?): List<Pair<Int, Int>> = (v as? List<*>)?.mapNotNull { (it as? Map<*, *>)?.let { m -> num(m["id"]).toInt() to num(m["amount"]).toInt() } } ?: emptyList()
@@ -83,8 +89,12 @@ object Academy {
         Char(f.nameWithoutExtension, false, levels, xp, items(core["equipment"]).map { it.first }, items(core["inventory"]) + bank, bank, 516,
             num((d["quests"] as? Map<*, *>)?.get("points")).toInt(), loc.getOrElse(0) { 0 }, loc.getOrElse(1) { 0 }, loc.getOrElse(2) { 0 },
             if (kind(f.nameWithoutExtension) == "resident") Actor.RESIDENT else Actor.PERSON, items(core["equipment"]),
-            (d["attributes"] as? List<*>).orEmpty().any { (it as? Map<*, *>)?.let { a -> a["key"] == Profiles.BANK_PRIVATE.removePrefix("/save:") && a["value"] == true } == true })
+            set(d, Profiles.BANK_PRIVATE), num(d["ironManMode"]) > 0, set(d, Profiles.STAFF_SET))
     } catch (e: Exception) { null }
+
+    /** Whether a save holds the boolean attribute [key] set. */
+    private fun set(d: Map<*, *>, key: String) =
+        (d["attributes"] as? List<*>).orEmpty().any { (it as? Map<*, *>)?.let { a -> a["key"] == key.removePrefix("/save:") && a["value"] == true } == true }
 
     /** Everyone: online characters read live (on the game thread; the scripted bots too, which have no save), the rest from their saves. */
     fun all(game: (() -> List<Char>) -> List<Char>): List<Char> {
