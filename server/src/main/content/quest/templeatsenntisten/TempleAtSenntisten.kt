@@ -48,7 +48,7 @@ class TempleAtSenntisten : Quest(Quests.THE_TEMPLE_AT_SENNTISTEN, 167, 11, 2, VA
         const val KUDOS = 125
 
         fun meetsRequirements(p: Player) =
-            core.game.requirement.QuestReq(QuestRequirements.SENNTISTEN).evaluate(p).first && Kudos.total(p) >= KUDOS
+            QuestRequirements.SENNTISTEN.requirements.all { it.evaluate(p).first } && Kudos.total(p) >= KUDOS
 
         /** Ali the Wise (Missing My Mummy's NPC) asks this first: true when the quest answered. */
         @JvmStatic fun talk(player: Player, npc: NPC): Boolean = TempleTalk.answer(player, npc)
@@ -64,7 +64,7 @@ class TempleAtSenntisten : Quest(Quests.THE_TEMPLE_AT_SENNTISTEN, 167, 11, 2, VA
             line(player, "To start this quest I need:", ln++)
             line(player, "!!Level 50 Prayer??", ln++, getStatLevel(player, Skills.PRAYER) >= 50)
             line(player, "!!Desert Treasure??, !!Devious Minds?? and !!The Curse of Arrav??", ln++,
-                core.game.requirement.QuestReq(QuestRequirements.SENNTISTEN).evaluate(player).first)
+                QuestRequirements.SENNTISTEN.requirements.filterIsInstance<core.game.requirement.QuestReq>().all { it.evaluate(player).first })
             line(player, "!!$KUDOS Kudos?? from the !!Varrock Museum??", ln++, Kudos.total(player) >= KUDOS)
             limitScrolling(player, ln, true)
             return

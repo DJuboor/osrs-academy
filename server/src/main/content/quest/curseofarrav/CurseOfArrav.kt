@@ -47,7 +47,7 @@ class CurseOfArrav : Quest(Quests.THE_CURSE_OF_ARRAV, 166, 10, 1, VARP, VARBIT, 
         fun senlitenRestored(p: Player) = isQuestComplete(p, Quests.MISSING_MY_MUMMY)
 
         fun meetsRequirements(p: Player) =
-            core.game.requirement.QuestReq(QuestRequirements.CURSE_OF_ARRAV).evaluate(p).first && senlitenRestored(p)
+            QuestRequirements.CURSE_OF_ARRAV.requirements.all { it.evaluate(p).first } && senlitenRestored(p)
 
         /** Ali the Wise and Senliten (Missing My Mummy's NPCs) ask this first: true when the quest answered. */
         @JvmStatic fun talk(player: Player, npc: NPC): Boolean = ArravTalk.answer(player, npc)
