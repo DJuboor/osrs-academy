@@ -46,8 +46,12 @@ data class Rs575Spot(val rs575: Int, override val ids: Rs575Ids, val id: Int? = 
  */
 data class Rs575Loc(val rs575: Int, override val ids: Rs575Ids, val id: Int? = null, val name: String? = null, val options: List<String?>? = null, override val note: String = "", val solid: Boolean = false) : Rs575Port
 
-/** [bas] is the render animation (config group 32) the NPC's 575 BAS goes into when 530 has none like it. */
-data class Rs575Npc(val rs575: Int, override val ids: Rs575Ids, val id: Int? = null, val bas: Int? = null, override val note: String = "") : Rs575Port
+/**
+ * [bas] is the render animation (config group 32) the NPC's 575 BAS goes into when 530 has none like it. [bas530]: its
+ * models are 530's own and its BAS is 530's byte for byte, so it stands and walks on 530's own seqs and frames, as 530's
+ * NPCs of those models do (575's copies of the frames, on a framebase of their own, bent 530's model out of shape).
+ */
+data class Rs575Npc(val rs575: Int, override val ids: Rs575Ids, val id: Int? = null, val bas: Int? = null, val bas530: Boolean = false, override val note: String = "") : Rs575Port
 data class Rs575Obj(val rs575: Int, override val ids: Rs575Ids, val id: Int? = null, override val note: String = "") : Rs575Port
 
 /**
@@ -676,11 +680,11 @@ internal class Rs575Porter(
         return raw.filter { it.first != 40 } + (40 to out)
     }
 
-    fun npc(n: Int, ids: Rs575Ids, fixed: Int? = null, basId: Int? = null): Int = npcs.getOrPut(n) {
+    fun npc(n: Int, ids: Rs575Ids, fixed: Int? = null, basId: Int? = null, bas530: Boolean = false): Int = npcs.getOrPut(n) {
         val ops = tinted(memberOps(Rs575Def.split("npc", file("npc/$n.dat"), build)), ids).mapNotNull { (op, p) ->
             when (op) {
                 1, 60 -> modelList(op, p, after = 0, ids, keep530 = ids.keep530)
-                127 -> op to b16(bas(u16(p, 0), ids, basId, n))
+                127 -> op to b16(if (bas530) u16(p, 0).also { b -> check(ours(2, 32, b)?.contentEquals(file("bas/$b.dat")) == true) { "npc $n: its BAS $b is not 530's byte for byte" } } else bas(u16(p, 0), ids, basId, n))
                 106, 118 -> if (multiKept(p)) op to multi(p, op == 118) { npc(it, ids) } else null.also { notes += "npc $n: multinpc dropped (575's varbit/varp)" }
                 134 -> null // sounds: 575's ids
                 135, 136, 137 -> null // cursors: 575's ids
@@ -927,7 +931,7 @@ internal class Rs575Porter(
             is Rs575Seq -> { val id = seq(p.rs575, p.ids, p.id); table += "seq ${p.rs575} -> $id (frames ${seqFramesets(id)})  ${p.note}" }
             is Rs575Spot -> { val id = spot(p.rs575, p.ids, p.id); table += "spot ${p.rs575} -> $id ${spotLine(p.rs575)}  ${p.note}" }
             is Rs575Loc -> { val id = loc(p.rs575, p.ids, p.id, p.name, p.options, p.solid);table += "loc ${p.rs575} -> $id ${defLine("loc", p.rs575)}  ${p.note}" }
-            is Rs575Npc -> table += "npc ${p.rs575} -> ${npc(p.rs575, p.ids, p.id, p.bas)}  ${p.note}"
+            is Rs575Npc -> table += "npc ${p.rs575} -> ${npc(p.rs575, p.ids, p.id, p.bas, p.bas530)}  ${p.note}"
             is Rs575Obj -> table += "obj ${p.rs575} -> ${obj(p.rs575, p.ids, p.id)}  ${p.note}"
             is Rs575Sprite -> sprite(p)
             is Rs575Region -> region(p)
