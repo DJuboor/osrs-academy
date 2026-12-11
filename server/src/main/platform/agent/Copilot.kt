@@ -134,6 +134,30 @@ object Copilot {
     @JvmStatic fun driven(d: core.game.node.entity.player.info.PlayerDetails): Boolean =
         d.session is AgentSession || sessions[Live.key(d.username)]?.state == "running"
 
+    /** What a co-pilot may give away in one trade, or put up in one stake, without its person's own Accept (gp). */
+    const val GIVE_MAX = 100_000L
+
+    /**
+     * Whether an Accept that hands over [given] (against [got] coming back; none for a stake, where all of it is at risk)
+     * waits for the person: while a co-pilot has the controls of their client and it gives more than [GIVE_MAX] away.
+     * They are at the client, so the screen is in front of them: their own click accepts it (and pauses the AI, [seen]).
+     * A clientless login is its own player's, and is not held. [what] names it in the messages.
+     */
+    @JvmStatic fun holdsBack(p: Player, given: core.game.container.Container?, got: core.game.container.Container?, what: String): Boolean {
+        if (p.session is AgentSession || sessions[Live.key(p.username)]?.state != "running") return false
+        val away = worth(given) - worth(got)
+        if (away <= GIVE_MAX) return false
+        p.sendMessage("Co-pilot: this $what gives away about ${"%,d".format(away)} gp: your player accepts it themselves, at their client.")
+        return true
+    }
+
+    /** What a container's items are worth: the greater of the item's own value and its exchange price (coins 1 each). */
+    private fun worth(c: core.game.container.Container?): Long = c?.toArray()?.filterNotNull()?.sumOf { i ->
+        val unnoted = if (i.definition.isUnnoted) i.id else i.definition.noteId
+        val each = if (i.id == 995) 1L else maxOf(i.definition.value.toLong(), try { core.game.ge.PriceIndex.getValue(unnoted).toLong() } catch (e: Exception) { 0L })
+        each * i.amount
+    } ?: 0L
+
     private fun tell(p: Player?, text: String) { p?.sendMessages(*messages(text).toTypedArray()) }
 
     /** [text] whole as co-pilot game messages: one, or several past one message's room; the client wraps each to the chat's width. */

@@ -258,7 +258,10 @@ class PlayerMcpTest {
             driven(p, token, "fishing")
             Copilot.command(p, "bank the fish first")
             assertTrue(messages(p).any { "sent to your AI" in it })
-            assertTrue(call(token, "run", mapOf("on" to false)).endsWith("\n\nyour player says: bank the fish first"))
+            // in a block of its own after the tool's text, never a line inside it
+            val blocks = (rpc(token, "tools/call", mapOf("name" to "run", "arguments" to mapOf("on" to false))).second["result"] as Map<*, *>)["content"] as List<*>
+            assertEquals(listOf("your player says: bank the fish first"), blocks.drop(1).map { (it as Map<*, *>)["text"] })
+            assertFalse("your player says" in (blocks.first() as Map<*, *>)["text"].toString())
             assertFalse(call(token, "run", mapOf("on" to true)).contains("your player says"))
             Copilot.command(p, "stop")
         }

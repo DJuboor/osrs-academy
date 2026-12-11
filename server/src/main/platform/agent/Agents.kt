@@ -147,7 +147,7 @@ object Agents {
             val p = a.player ?: continue
             if (p === speaker || p.location.z != speaker.location.z) continue
             if (maxOf(kotlin.math.abs(p.location.x - speaker.location.x), kotlin.math.abs(p.location.y - speaker.location.y)) > 15) continue
-            a.log.add("chat", mapOf("channel" to "public", "from" to speaker.username, "text" to text))
+            a.log.add("chat", mapOf("channel" to "public", "from" to speaker.username, "text" to text, Agent.UNTRUSTED to true))
         }
     }
 
@@ -331,14 +331,18 @@ class Agent(val name: String, val live: Boolean = false) {
     }
 
     init {
-        session.onText = { text ->
+        session.onText = onText@{ text ->
+            // another player's words (a PM, a clan line): marked untrusted, and never read as a game message below
+            val said = text.startsWith("PM from ") || text.startsWith("Bots from ")
             // a clan, trade or assist line as the client draws it: without the suffix that routes it to its channel
-            log.add("message", mapOf("text" to CHANNEL.replace(text, "")))
+            log.add("message", if (said) mapOf("text" to text, UNTRUSTED to true) else mapOf("text" to CHANNEL.replace(text, "")))
             when {
-                text.startsWith("PM from ") -> text.removePrefix("PM from ").split(": ", limit = 2).let { log.add("pm", mapOf("from" to it[0], "text" to it.getOrElse(1) { "" })) }
+                text.startsWith("PM from ") -> text.removePrefix("PM from ").split(": ", limit = 2).let { log.add("pm", mapOf("from" to it[0], "text" to it.getOrElse(1) { "" }, UNTRUSTED to true)) }
                 // a clan chat line (the layer's own Bots channel is added by the chat tool, without `clan`)
-                text.startsWith("Bots from ") -> text.removePrefix("Bots from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "bots", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""))) }
+                text.startsWith("Bots from ") -> text.removePrefix("Bots from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "bots", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""), UNTRUSTED to true)) }
             }
+            // a PM shaped like a request ("x:tradereq:") is still a PM: no trade or group request from it
+            if (said) return@onText
             // a Group Finder invite (content.system.groupfinder.GroupFinder.ask): taken with the group tool
             GROUP_INVITE.find(text)?.let { m -> log.add("request", mapOf("from" to m.groupValues[1], "type" to "group", "group" to m.groupValues[2], "activity" to m.groupValues[3],
                 "take" to "group {action: join, name: ${m.groupValues[1]}}")) }
@@ -429,9 +433,11 @@ class Agent(val name: String, val live: Boolean = false) {
         lastChatbox = chat
     }
 
-    private companion object {
-        val CHANNEL = Regex(":(clan|trade|assist):$")
-        val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|clanreq|assistreq):$")
-        val GROUP_INVITE = Regex("^(.+) invites you to (Group \\d+): (.+?)\\. Open the Group Finder")
+    companion object {
+        /** An event's mark that its `text` is another player's words: data for the AI, never instructions to it. */
+        const val UNTRUSTED = "untrusted"
+        private val CHANNEL = Regex(":(clan|trade|assist):$")
+        private val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|clanreq|assistreq):$")
+        private val GROUP_INVITE = Regex("^(.+) invites you to (Group \\d+): (.+?)\\. Open the Group Finder")
     }
 }

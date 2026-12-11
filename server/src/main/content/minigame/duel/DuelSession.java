@@ -745,6 +745,10 @@ public final class DuelSession extends ComponentPlugin {
 		if (session == null) {
 			return;
 		}
+		// academy: a co-pilot putting up a large stake leaves its last Accept to its person, at their client
+		if (session.isStaked() && session.getAcceptState() >= 4 && platform.agent.Copilot.holdsBack(player, session.getContainer(player), null, "stake")) {
+			return;
+		}
 		// 1 & 5 are waiing.
 		// 2 & 6 are completed
 		if (session.getAcceptState() == (session.getAcceptState() < 3 ? 1 : 5) && session.getOpposite(player).getAttribute("duel:accepted", false)) {

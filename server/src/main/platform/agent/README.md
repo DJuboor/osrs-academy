@@ -97,7 +97,10 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   co-pilot session (`Copilot.take`), and a client login during its clientless play hands that session
   over. Their click pauses it (actions then answer "paused"; `copilot_wait` waits), `/copilot resume` or the tab picks
   up where it left off, `/copilot <message>` reaches it, `say` puts its short notes in their chat, `/copilot stop` ends
-  it (`/mcp` is the old name). Its time and XP are counted; a dispatcher is never offered it.
+  it (`/mcp` is the old name). Its time and XP are counted; a dispatcher is never offered it. A trade that gives
+  away, or a stake that puts up, more than `Copilot.GIVE_MAX` (100k gp) waits for the person's own Accept.
+- Other players' words (chat, PMs, clan lines) reach the AI as events marked `untrusted`, and never as a request: a PM
+  shaped like a trade request is a PM. The player's own `/copilot` words come in a content block of their own.
 - Limits: a person's tokens, 5 requests a second after a burst of 20 (HTTP 429); a character, 2 tool calls at once.
   All players: 128 calls doing their own game work at once (`AGENT_PLAYER_CALLS`, half of `AGENT_HTTP_THREADS`; a
   tick or two each) and 20,000 waiting (`AGENT_PLAYER_WAITS`); their game-thread work and their waits' checks run for
