@@ -108,7 +108,7 @@ ROLES = {
         "name": "rs09", "list_name": "Express", "activity": "Express", "preset": "express",
         "enable_castle_wars": True, "enable_stealing_creation": True, "enable_fist_of_guthix": True,
         "minigames_solo": False,  # off: the minigame bots fill both sides, so one person still gets a game
-        "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 32,  # Castle Wars and Soul Wars bots: 13 a side when a person waits, the rest the lobby's crowd
+        "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,  # Castle Wars bots: 13 a side when a person waits, Soul Wars' 20 a side; the rest the lobby's crowd
         "rl_arena": True,  # the RL arena's duellists (rl_... names) may be kitted here for real Duel Arena matches, nothing else (platform.rl.Env)
         "action_buffer": True,  # each player's last 90 s of actions in memory, sent only with their bug report (platform.beta.Recorder)
         "ironman": True,  # the magic tutor offers ironman mode as Tutorial Island ends
@@ -127,7 +127,7 @@ ROLES = {
     "beta": {
         "name": "Beta", "list_name": "Beta", "activity": "Beta (recorded)", "preset": "express", "manual_tests": True,
         "group": "express", "saves": "own", "enable_castle_wars": True, "enable_stealing_creation": True,
-        "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 32,
+        "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,
     },
     # quest speedruns (content.minigame.questing): Express's accounts, its own characters; Express's
     # rules without the quests done at login; no bots, so a run's spawns and shops are the same for every runner
@@ -141,7 +141,7 @@ ROLES = {
     "normal": {
         "name": "Normal", "list_name": "Normal", "activity": "Normal", "preset": "authentic",
         "group": "express", "saves": "own", "enable_castle_wars": True, "enable_stealing_creation": True,
-        "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 32, "ironman": True,
+        "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50, "ironman": True,
     },
 }
 # by world number, as the hopper sorts them: Normal, Express, Quest, Beta

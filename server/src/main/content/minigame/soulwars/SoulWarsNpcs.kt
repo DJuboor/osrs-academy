@@ -32,6 +32,7 @@ class SoulWarsAvatar(id: Int = 0, location: Location? = null) : AbstractNPC(id, 
         isRespawn = true
         isAggressive = false // chooses its own targets: the enemy in its pen
         walkRadius = 4
+        setAttribute("spawn-return", true) // pushed or drawn off its spot, it walks back to it
     }
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
@@ -51,7 +52,10 @@ class SoulWarsAvatar(id: Int = 0, location: Location? = null) : AbstractNPC(id, 
 
     override fun tick() {
         super.tick()
-        if (!isActive || properties.combatPulse.isAttacking) return
+        if (!isActive) return
+        // the wiki: it never leaves its enclosure; a foe who steps out of the pen is let go, not chased
+        properties.combatPulse.getVictim()?.let { if (!team.avatarPen.insideBorder(it.location)) properties.combatPulse.stop() }
+        if (properties.combatPulse.isAttacking) return
         val target = RegionManager.getLocalPlayers(location, 12).filter {
             team.avatarPen.insideBorder(it.location) && SoulWarsGame.teamOf(it) == team.other && !SoulWarsGame.isGhost(it)
         }.minByOrNull { it.location.getDistance(location) } ?: return

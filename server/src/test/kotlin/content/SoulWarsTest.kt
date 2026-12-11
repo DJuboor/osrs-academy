@@ -196,6 +196,60 @@ class SoulWarsTest {
         }
     }
 
+    /** The wiki: twelve pyrefiends and twelve jellies, the game's own (drops: fragments and bones), and no other creature. */
+    @Test
+    fun the_field_holds_twelve_pyrefiends_twelve_jellies_and_no_creature_of_the_world_besides() {
+        val island = core.game.world.map.zone.ZoneBorders(1792, 3136, 1983, 3263)
+        val strays = core.game.world.repository.Repository.npcs.filter { it.isActive && island.insideBorder(it.location) && it.id !in 9100..9113 }
+        assertTrue(strays.isEmpty(), "the world's own NPCs on the island: ${strays.map { "${it.name} ${it.id} @${it.location}" }}")
+        TestUtils.getMockPlayer("sw-c1").use { b ->
+            TestUtils.getMockPlayer("sw-c2").use { r ->
+                intoRoom(b, SoulWarsTeam.BLUE); intoRoom(r, SoulWarsTeam.RED)
+                TestUtils.advanceTicks(SoulWarsGame.lobbyTicks + 1, false)
+                assertTrue(SoulWarsGame.running)
+                val ids = SoulWarsGame.creatures().map { it.id }
+                assertEquals(12, ids.count { it == SoulWars.PYREFIEND }, "pyrefiends")
+                assertEquals(12, ids.count { it == SoulWars.JELLY }, "jellies")
+            }
+        }
+    }
+
+    /** The wiki: the avatar cannot leave its enclosure. A foe who steps out of the pen is let go, not chased out. */
+    @Test
+    fun the_avatar_lets_a_foe_go_at_its_pens_edge_and_stays_in_its_den() {
+        TestUtils.getMockPlayer("sw-bait").use { p ->
+            TestUtils.getMockPlayer("sw-bait2").use { other ->
+                intoRoom(p, SoulWarsTeam.BLUE); intoRoom(other, SoulWarsTeam.RED)
+                TestUtils.advanceTicks(SoulWarsGame.lobbyTicks + 1, false)
+                settle(p); settle(other)
+                p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.skills.lifepoints = 990
+                val pen = SoulWarsTeam.RED.avatarPen
+                p.location = Location(1960, 3214, 0)
+                TestUtils.advanceTicks(10, false)
+                val avatar = SoulWarsGame.avatars.getValue(SoulWarsTeam.RED)
+                assertEquals(p, avatar.properties.combatPulse.getVictim(), "it fights the foe in its pen")
+                // When the foe stands out of the pen, Then it lets go and stays in
+                p.location = Location(pen.southWestX - 4, pen.southWestY + 6, 0)
+                TestUtils.advanceTicks(20, false)
+                assertNotEquals(p, avatar.properties.combatPulse.getVictim(), "it chased the foe out")
+                assertTrue(pen.insideBorder(avatar.location), "the avatar left its den: ${avatar.location}")
+            }
+        }
+    }
+
+    @Test
+    fun a_lobby_of_bots_alone_starts_no_game() {
+        val bot = core.game.bots.AIPlayer(SoulWarsTeam.BLUE.lobbyOut, "sw-lonebot")
+        val bot2 = core.game.bots.AIPlayer(SoulWarsTeam.RED.lobbyOut, "sw-lonebot2")
+        try {
+            SoulWarsListeners.passLobbyBarrier(bot, SoulWarsTeam.BLUE); settle(bot)
+            SoulWarsListeners.passLobbyBarrier(bot2, SoulWarsTeam.RED); settle(bot2)
+            assertEquals(SoulWarsTeam.BLUE, SoulWarsGame.waitingTeamOf(bot))
+            TestUtils.advanceTicks(SoulWarsGame.lobbyTicks + 5, false)
+            assertFalse(SoulWarsGame.running, "bots started a game with no person in it")
+        } finally { SoulWarsGame.leave(bot); SoulWarsGame.leave(bot2); bot.clear(); bot2.clear() }
+    }
+
     @Test
     fun zeal_buys_the_wikis_experience_charms_and_pets() {
         // the wiki's tables: 25 and 34 give one band, 35 the next; 98+ the most (8,400)
