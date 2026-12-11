@@ -148,6 +148,10 @@ class AgentGrantsTest {
         assertEquals("smith", AccountAgents.owner("smithy", 6))
         assertNotEquals("out_of_scope", call(agent, "observe", mapOf("character" to "smithy@express"))["error"])
         assertNotEquals("out_of_scope", call(agent, "observe")["error"], "naming none, the agent's own one")
+        // an agent that names its player's character is told its own, so it plays on as itself
+        val other = call(agent, "observe", mapOf("character" to "agowner@express"))
+        assertEquals("out_of_scope", other["error"])
+        assertTrue(other["message"].toString().contains("Yours: smithy@express"), other.toString())
         assertEquals(listOf("smithy@express"), (call(agent, "characters")["characters"] as List<*>).map { (it as Map<*, *>)["character"] })
         // the player's grant: their own, not the agent's
         assertEquals("out_of_scope", call(mine, "observe", mapOf("character" to "smithy@express"))["error"])
