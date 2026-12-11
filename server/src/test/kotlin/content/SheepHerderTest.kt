@@ -7,6 +7,7 @@ import content.quest.sheepherder.SheepHerding
 import core.game.node.item.Item
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** Sheep Herder: the quest helper's herding answer (where to Prod from, the feed in the pen, the bones to burn). */
@@ -22,6 +23,39 @@ class SheepHerderTest {
         // that tile blocked: the other way, from the east
         assertEquals(Location.create(2611, 3344, 0), SheepHerding.prodFrom(Location.create(2610, 3344, 0)) { it.y != 3343 })
         assertEquals(Location.create(2558, 3388, 0), SheepHerding.prodFrom(Location.create(2559, 3388, 0)) { it.y == 3388 }) // the blue flock, far west: from the west
+    }
+
+    /** A Prod sends the sheep the way the player faces, short of a fence; a stuck one (or one prodded from its own tile)
+     *  is nudged to a free tile beside it, never left where it was. */
+    @Test
+    fun a_prod_pushes_the_sheep_away_and_never_does_nothing() {
+        val sheep = Location.create(2610, 3344, 0)
+        assertEquals(Location.create(2610, 3348, 0), SheepHerding.pushed(sheep, Location.create(2610, 3343, 0), 4) { _, _ -> true })
+        assertEquals(Location.create(2606, 3344, 0), SheepHerding.pushed(sheep, Location.create(2611, 3344, 0), 4) { _, _ -> true })
+        assertEquals(Location.create(2610, 3346, 0), SheepHerding.pushed(sheep, Location.create(2610, 3343, 0), 4) { _, to -> to.y < 3347 }, "short of the fence")
+        val stuck = SheepHerding.pushed(sheep, Location.create(2610, 3343, 0), 4) { _, to -> to.y == sheep.y }
+        assertEquals(1, stuck.getDistance(sheep).toInt(), "nudged beside: $stuck")
+        assertEquals(sheep.y, stuck.y)
+        assertEquals(1, SheepHerding.pushed(sheep, sheep, 4) { _, _ -> true }.getDistance(sheep).toInt(), "prodded from its own tile")
+    }
+
+    /** On the map: prodded from the south, the red flock's sheep goes north and stands there for the next Prod. */
+    @Test
+    fun a_prodded_sheep_moves_and_waits_for_the_next_prod() {
+        TestUtils.getMockPlayer("prodder").use { p ->
+            p.location = Location.create(2610, 3343, 0)
+            p.equipment.replace(Item(SheepHerder.CATTLE_PROD.id), 3)
+            val sheep = HerderSheepNPC(SheepHerder.RED_FLOCK, Location.create(2610, 3344, 0)).also { it.isRespawn = false; it.init() }
+            try {
+                content.quest.sheepherder.ProdActionHandler().handleProd(p, sheep)
+                TestUtils.advanceTicks(12, false)
+                assertEquals(2610, sheep.location.x)
+                assertTrue(sheep.location.y > 3344, "pushed north: ${sheep.location}")
+                val at = sheep.location
+                TestUtils.advanceTicks(30, false)
+                assertEquals(at, sheep.location, "it waits where it was sent")
+            } finally { sheep.clear() }
+        }
     }
 
     @Test

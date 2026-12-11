@@ -7,6 +7,7 @@ import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -29,6 +30,31 @@ object SheepHerding {
         val ways = listOf(dx.sign to 0, 0 to dy.sign).filter { it != 0 to 0 }.sortedByDescending { (x, y) -> if (x != 0) abs(dx) else abs(dy) }
         return ways.map { (x, y) -> sheep.transform(-x, -y, 0) }.firstOrNull(walkable)
     }
+
+    /** One step a sheep can take: straight there, no wall or fence between. */
+    fun step(from: Location, to: Location): Boolean = Pathfinder.find(from, to, false, Pathfinder.DUMB).let { it.isSuccessful && !it.isMoveNear }
+
+    /**
+     * Where a Prod from [from] sends the sheep at [sheep]: [steps] tiles on the way the player faces (from them through
+     * it), stopping where a wall or fence comes first. A sheep that cannot move that way at all is nudged to a free tile
+     * beside it instead, as OSRS does with a stuck sheep, so a Prod is never lost.
+     */
+    fun pushed(sheep: Location, from: Location, steps: Int, step: (Location, Location) -> Boolean = ::step): Location {
+        val dx = (sheep.x - from.x).sign
+        val dy = (sheep.y - from.y).sign
+        var at = sheep
+        if (dx != 0 || dy != 0) for (i in 1..steps) {
+            val next = at.transform(dx, dy, 0)
+            if (!step(at, next)) break
+            at = next
+        }
+        if (at != sheep) return at
+        return listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).shuffled().map { (x, y) -> sheep.transform(x, y, 0) }.firstOrNull { step(sheep, it) } ?: sheep
+    }
+
+    /** How long a prodded sheep stands where it was sent before it wanders home (OSRS: "if you wait too long to prod"):
+     *  a minute of 600 ms ticks, scaled for a fast world as the world's waits are. */
+    fun holdTicks() = platform.scaling.Scaling.waits(100)
 
     fun move(p: Player, colour: String): Map<String, Any>? {
         val flock = FLOCKS[colour] ?: return null
