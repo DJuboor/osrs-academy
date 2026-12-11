@@ -48,7 +48,9 @@ export type ViewOptions = {
 
 const TICK_MS = 600;
 /** A phone or tablet (rs-world's checks): a phone's browser ends a tab that holds too much, and a 530 map square holds up
- *  to 10 MB of geometry, so it runs two workers, sees a shorter way and drops a square as soon as no view loads it. */
+ *  to 10 MB of geometry, so it sees a shorter way and drops a square as soon as no view loads it. It runs one worker: each
+ *  holds the cache's definitions and builds a square in 100-200 MB of heap, and a second loaded the same squares no
+ *  sooner on a phone's view of three or four. */
 export const PHONE = isTouchDevice || isIos || checkMobile();
 const NO_CACHE = { match: async () => undefined, matchAll: async () => [], put: async () => undefined } as unknown as Cache;
 
@@ -142,7 +144,7 @@ export class AcademyRenderer {
         Bzip2.initWasm();
         Gzip.initWasm();
         registerSerializer(renderDataLoaderSerializer);
-        const workerPool = RenderDataWorkerPool.create(PHONE ? 2 : 4);
+        const workerPool = RenderDataWorkerPool.create(PHONE ? 1 : 4);
         const cacheList = await fetchCacheList();
         if (!cacheList) throw new Error("no caches.json at /caches/");
         const info = cacheList.latest;

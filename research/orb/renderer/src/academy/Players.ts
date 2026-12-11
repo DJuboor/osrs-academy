@@ -57,11 +57,12 @@ const SLOTS = 1024; // players and NPCs drawn at once
 const IDLE_MS = 2000;
 const BAKES_PER_FRAME = 4;
 
-type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; size: number; bytes: number; used: number };
+type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; runSeqId?: number; size: number; bytes: number; used: number };
 type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number };
 
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
-export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; anim?: { seq: number; t0: number; hold?: boolean } };
+/** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). */
+export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean } };
 
 export class Players {
     private idk: ArchiveTypeLoader<IdkType>;
@@ -283,7 +284,7 @@ export class Players {
                 const still = { frames: [buf.addModelAnimFrame(model, false)], framesAlpha: undefined };
                 idle = still;
             }
-            const b: Baked = { ...this.upload(buf), idle, walk, idleSeq, walkSeq, size: 1, used: 0 };
+            const b: Baked = { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId: bas?.runSeqId, size: 1, used: 0 };
             this.baked.set(key, b);
             return b;
         } catch (e) {
@@ -434,12 +435,15 @@ export class Players {
             const played = d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
             if (played) played.used = time;
             const playing = played && d.anim && (d.anim.hold || time - d.anim.t0 < played.ms); // a held one stays on its last frame
-            const anim = playing ? played!.frames : d.moving && b.walk ? b.walk : b.idle!;
-            const seq = playing ? played!.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
+            // a runner loops the look's run sequence, baked like a played one
+            const ran = !playing && d.moving && d.run && (b.runSeqId ?? -1) >= 0 ? this.bakeSeq(d.look, b.runSeqId!) : null;
+            if (ran) ran.used = time;
+            const anim = playing ? played!.frames : ran ? ran.frames : d.moving && b.walk ? b.walk : b.idle!;
+            const seq = playing ? played!.seq : ran ? ran.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
             let f = playing ? this.frameAt(seq, anim.frames.length, time - d.anim!.t0, false) : this.frameAt(seq, anim.frames.length, time);
             // a held animation (a death) stops on its last whole frame: the game's own ends with the body shrunk to nothing
             if (playing && d.anim!.hold) while (f > 0 && anim.frames[f][1] < anim.frames[0][1] / 2) f--;
-            const vao = playing ? played!.vao : b.vao;
+            const vao = playing ? played!.vao : ran ? ran.vao : b.vao;
             const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
             if (!range || range[1] === 0) continue;
             const call: DrawCall = app

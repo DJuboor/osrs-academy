@@ -371,6 +371,7 @@ class Site:
         # the live map: one world snapshot a second and one answer a few seconds a followed name, shared by every
         # visitor (asked of the world by one thread at a time), and at most 300 map requests a minute an address
         self.maps, self.map_named, self.map_lock, self.watching = Cache(MAP_TTL, 50), Cache(MAP_PLAYER_TTL, 2000), threading.Lock(), Limit(300, 60)
+        self.map_rows: dict[int, dict[str, tuple[dict, str, int]]] = {}  # a map world's players: row, its JSON, the world's time it last changed
         self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
 
     def default_world(self) -> int:
@@ -393,15 +394,17 @@ class Site:
 
     def map_worlds(self) -> list[dict]:
         """The worlds the live map shows (the config's `map`: the players' worlds; a test or dev world never), each with
-        who plays there now by kind and whether it keeps the hiscores a followed character's name links to."""
+        who plays there now by kind, its tick (the map walks its players at that pace) and whether it keeps the hiscores
+        a followed character's name links to."""
         rows = [{"id": w["id"], "name": w["name"], "online": w["online"], "players": sum(w["kinds"].values()), "kinds": w["kinds"],
-                 "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
+                 "tickMs": w.get("tickMs"), "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
         return sorted(rows, key=lambda w: not self.worlds[w["id"]].get("home"))  # the account home first (Express), then the config's order
 
     def map_view(self, q: dict[str, str], player: bool = False) -> tuple[int, bytes]:
         """A map world's delayed snapshot (the world's /api/map/players: where everyone stood five minutes ago and how
         they looked), or with [player] one character's panels as they were then (/api/map/player: skills, and worn
-        and backpack unless kept private), as JSON bytes. Kept MAP_TTL and MAP_PLAYER_TTL, asked by one thread at a time."""
+        and backpack unless kept private), as JSON bytes. Kept MAP_TTL and MAP_PLAYER_TTL, asked by one thread at a time.
+        With `box` the snapshot is the viewer's share of it (map_seen)."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else 0
         w = self.worlds.get(wid)
         if not w or not w.get("map"):
@@ -414,18 +417,54 @@ class Site:
         else:
             url, cache = w["url"] + "/api/map/players", self.maps
 
-        def ask() -> tuple[int, bytes]:
+        def ask() -> tuple[int, bytes, dict | None]:
             try:
                 status, d = self.fetch(url)
             except Exception as e:  # down or restarting
                 log.warning("world %s: map failed (%s)", wid, e)
-                return 502, json.dumps({"error": f"{w['name']} is not answering"}).encode()
-            return (status if status in (200, 404) else 502), json.dumps(d).encode()
+                return 502, json.dumps({"error": f"{w['name']} is not answering"}).encode(), None
+            if not player and status == 200:
+                self.map_changed(wid, d)
+            return (status if status in (200, 404) else 502), json.dumps(d).encode(), d
         hit = cache.peek(url)
-        if hit is not None:
-            return hit
-        with self.map_lock:
-            return cache.get(url, ask)
+        if hit is None:
+            with self.map_lock:
+                hit = cache.get(url, ask)
+        if player or "box" not in q or hit[2] is None:
+            return hit[0], hit[1]
+        return self.map_seen(wid, hit[2], q)
+
+    def map_changed(self, wid: int, d: dict) -> None:
+        """Notes the world's time at which each player's row (name, kind, combat, look) was first seen or last changed."""
+        old, now = self.map_rows.get(wid, {}), int(d.get("now") or 0)
+        rows = {}
+        for r in d.get("players") or []:
+            text = json.dumps(r, sort_keys=True)
+            seen = old.get(r.get("n"))
+            rows[r.get("n")] = (r, text, seen[2] if seen and seen[1] == text else now)
+        self.map_rows[wid] = rows
+
+    def map_seen(self, wid: int, d: dict, q: dict[str, str]) -> tuple[int, bytes]:
+        """One viewer's share of a world's snapshot: the frames after `after` (a frame's time), each with the players
+        inside `box` (x0,z0,x1,z1 in tiles) and the one it follows (`follow`), named; the rows (name, kind, combat,
+        look) of the players first seen or changed after `since` (the world's `now` the viewer last had: none, every
+        row); and with `roster`, everyone in the world and where (the newest frame's [name, x, y, z]: the map's list and
+        dots), so a viewer also forgets who left."""
+        m = re.fullmatch(r"(\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})", q.get("box", ""))
+        since, after = q.get("since", "0"), q.get("after", "0")
+        if not m or not since.isdigit() or not after.isdigit():
+            return 400, b'{"error": "bad request"}'
+        x0, z0, x1, z1 = map(int, m.groups())
+        since_t, after_t, follow, rows = int(since), int(after), q.get("follow", ""), self.map_rows.get(wid, {})
+        names = [p.get("n") for p in d.get("players") or []]
+        frames = [{"t": f["t"], "p": [[names[i], x, y, z] for i, x, y, z in f.get("p") or [] if i < len(names) and (x0 <= x <= x1 and z0 <= y <= z1 or names[i] == follow)]}
+                  for f in d.get("frames") or [] if f.get("t", 0) > after_t]
+        out = {k: d[k] for k in ("now", "delay", "counts") if k in d}
+        out.update(players=[r for r, _, t in rows.values() if t > since_t], frames=frames)
+        if q.get("roster"):
+            last = (d.get("frames") or [{}])[-1]
+            out["roster"] = [[names[i], x, y, z] for i, x, y, z in last.get("p") or [] if i < len(names)]
+        return 200, json.dumps(out).encode()
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
         """The Questing world's Standard boards as the game ranks them: every quest's record, or with `quest` that
@@ -475,6 +514,8 @@ class Site:
                 parts = {k: int(a.get(k, 0)) for k in AI}
                 row.update(online=True, players=int(d.get("people", 0)), aiParts=parts, status="updating" if d.get("updating") else "online",
                            kinds={"people": int(a.get("people", 0)), "ai": sum(parts.values()), "rl": int(a.get("rl", 0)), "bots": int(a.get("bots", 0))})
+                if d.get("tickMs"):
+                    row["tickMs"] = int(d["tickMs"])  # the world's tick: the map walks its players at that pace
             except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs
                 log.warning("world %s: no answer (%s)", w["id"], e)
                 if self.shipping():

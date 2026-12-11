@@ -413,42 +413,13 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 /* ---- the live map (/map): the world in 3D, the world switch and the follow chip over it, the followed character's
    game panels beside it (the orb's: interface 548's frame with a tab inside, 249 x 335, drawn here at 198 x 266) ---- */
 body[data-page="map"] main { max-width: none; padding: 0; }
-.livemap { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; }
-.lm-main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.lm-view { position: relative; height: max(480px, calc(100vh - 150px)); background: #000; border: 1px solid var(--line); overflow: hidden; }
-.lm-view > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+/* the live map: the renderer's app over the whole window (its own panels and styles); the followed player's game panels below */
+.lm-root { position: fixed; inset: 0; z-index: 100; background: #000; }
+/* the site's form fields stay out of the map's own, its world map's too (its search boxes size themselves) */
+:where(body[data-page="map"]) input { width: revert; min-height: revert; padding: revert; color: revert; font: revert; background: revert; border: revert; }
 .lm-wait { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: var(--dim); margin: 0; }
-.lm-tl, .lm-tr { position: absolute; top: 10px; display: flex; gap: 8px; align-items: center; }
-.lm-tl { left: 10px; } .lm-tr { right: 10px; gap: 6px; }
-.lm-worlds { display: flex; background: rgba(0, 0, 0, 0.7); border: 1px solid #6b6453; }
-.lm-worlds button { min-height: 36px; padding: 0 12px; font: inherit; color: var(--text); text-shadow: var(--shadow); background: none; border: 0; border-right: 1px solid #6b6453; cursor: pointer; }
-.lm-worlds button:last-child { border-right: 0; }
-.lm-worlds button span { color: var(--dim); }
-.lm-worlds button.on { color: var(--yellow); background: rgba(255, 152, 31, 0.25); }
-.lm-worlds button:disabled { color: var(--dim); cursor: default; }
-.lm-badge { padding: 6px 10px; background: rgba(0, 0, 0, 0.7); border: 1px solid #6b6453; }
-.lm-chip { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; min-height: 36px; background: rgba(0, 0, 0, 0.7); border: 1px solid var(--orange); }
-.lm-chip b { color: var(--yellow); font-weight: 400; }
-.lm-chip button { min-width: 32px; min-height: 32px; font: inherit; color: var(--dim); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
-.lm-chip button:hover { color: var(--yellow); }
-.lm-icon { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; background: rgba(0, 0, 0, 0.7); border: 1px solid #6b6453; color: var(--yellow); cursor: pointer; }
-.lm-icon:hover { color: #fff; }
-.lm-inset { position: absolute; left: 10px; bottom: 10px; width: 300px; height: 240px; border: 2px solid #6b6453; background: #566275; overflow: hidden; cursor: crosshair; }
-.lm-inset img.sq { position: absolute; width: 128px; height: 128px; image-rendering: pixelated; pointer-events: none; }
-.lm-inset canvas { position: absolute; inset: 0; pointer-events: none; }
-.lm-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 6px 10px; background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line); }
-.lm-follow { display: flex; gap: 8px; align-items: center; margin-left: auto; }
-.lm-follow input { min-height: 36px; width: 200px; padding: 4px 8px; font: inherit; color: var(--text); background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; }
-.lm-side { flex: 0 0 auto; width: 226px; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; align-self: flex-start;
-    border: 1px solid #6b6453; border-radius: 14px; background: url(/sprite/ui/461.png) rgb(80, 84, 96); background-blend-mode: multiply; }
-.lm-head { display: flex; align-items: flex-start; gap: 6px; }
-.lm-head > div { flex: 1; min-width: 0; }
-.lm-head h1 { font-size: 22px; overflow-wrap: anywhere; }
-.lm-head a { font-size: 14px; }
-.lm-head .lm-icon { width: 32px; height: 32px; background: rgba(0, 0, 0, 0.55); }
 .lm-panel { position: relative; width: 198px; height: 266px; overflow: hidden; --s: 0.7952; }
 .lm-panel .lm-note { margin: 0; padding-top: 100px; text-align: center; font-size: 14px; }
-.lm-private { margin: 0; font-size: 14px; }
 .lm-panel .pw { display: block; position: absolute; left: 0; top: 0; width: 249px; height: 335px; transform: scale(var(--s)); transform-origin: 0 0; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ff981f; text-shadow: none; }
 .lm-panel .pf, .lm-panel .pf .frame, .lm-panel .pc .if { position: absolute; inset: 0; }
 .lm-panel .pc { position: absolute; left: 31px; top: 37px; width: 190px; height: 261px; }
@@ -462,4 +433,3 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 .lm-panel .ic.slot .n { position: absolute; left: 0; top: -2px; font: 400 11px/1 Arial, Helvetica, sans-serif; color: #ffff00; text-shadow: 1px 1px 0 #000; }
 .lm-panel .n.k { color: #fff; } .lm-panel .n.m { color: #00ff80; }
 .hstip { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; background: #000; border: 1px solid #6b6453; color: var(--text); font-size: 14px; white-space: nowrap; }
-@media (max-width: 900px) { .lm-inset { width: 180px; height: 144px; } .lm-follow input { width: 150px; } }
