@@ -2,6 +2,15 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => Number(n).toLocaleString('en-US');
+// a count from a million up as the game's short form (75.33M, 2.06B, 1.20T), the whole number on hover; a tap swaps the two
+const big = (n, unit = '') => {
+    const v = Number(n), [d, l] = v >= 1e12 ? [1e12, 'T'] : v >= 1e9 ? [1e9, 'B'] : v >= 1e6 ? [1e6, 'M'] : [0, ''];
+    return d ? `<span class="big" title="${fmt(v)}${unit}" data-short="${(v / d).toFixed(2)}${l}${unit}">${(v / d).toFixed(2)}${l}${unit}</span>` : fmt(v) + unit;
+};
+document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.big');
+    if (b) b.textContent = b.textContent === b.dataset.short ? b.title : b.dataset.short;
+});
 // a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is N/A
 const spent = s => s == null ? 'N/A' : s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
     : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
@@ -604,7 +613,7 @@ function hiscores() {
         st.world = d.world; st.page = d.page; mark();
         const hl = st.name.trim().toLowerCase().replace(/ /g, '_');
         tbody.innerHTML = d.rows.map(r => `<tr class="${r.name === hl ? 'hl' : ''}"><td>${fmt(r.rank)}</td><td>${profile(r.name, d.world)}</td>`
-            + (wealth ? `<td>${fmt(r.wealth)} gp</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai)}</td>` : `<td>${fmt(r.level)}</td><td>${fmt(r.xp)}</td><td>${spent(r.time)}</td><td>${share(r.ai)}</td>`) + '</tr>').join('');
+            + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai)}</td>` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td><td>${share(r.ai)}</td>`) + '</tr>').join('');
         msg.className = 'msg' + (st.name && !d.found ? ' bad' : '');
         msg.textContent = st.name && !d.found ? `${shown(st.name)} is not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody is ranked here yet.';
         pager.hidden = d.pages <= 1;

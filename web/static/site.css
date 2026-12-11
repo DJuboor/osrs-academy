@@ -156,6 +156,8 @@ tbody tr.hl td { color: var(--yellow); }
 td .items { margin: 0; }
 table.wealth th:nth-child(4) { text-align: left; }
 table.wealth td:nth-child(3) { white-space: nowrap; }
+td.t { white-space: nowrap; }
+.big { cursor: help; }
 table.wealth .items { flex-wrap: nowrap; }
 .item { position: relative; display: inline-block; width: 36px; height: 32px; }
 /* an item with no icon (no model to draw) leaves its slot empty, its name on hover, rather than spilling its alt text */
@@ -305,6 +307,7 @@ button.copy:hover { color: #fff; }
     #hs-search { margin-left: 0; width: 100%; }
     #hs-search input { flex: 1; width: auto; }
     th, td { padding: 4px 4px; }
+    th:first-child { width: auto; }
     /* a phone has room for the two most valuable stacks beside the wealth */
     table.wealth .item:nth-child(n+3) { display: none; }
     .account-form .btn.big, .account-form .row .btn { width: 100%; }
