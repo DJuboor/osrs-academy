@@ -220,17 +220,22 @@ object Fights {
      *  the game thread, as a person clicks (Tools.click's Attack, the pack's Eat). */
     private fun attacks(s: Session) {
         val a = Agents.get(s.account) ?: return end(s, "your character is not in the world")
-        val since = a.log.last
+        var read = a.log.last // the events counted so far: kills and damage, each once
         var missed = 0
         var idle = 0
         var waitUntil = 0 // the tick before which nothing new is clicked: an attack or a bite under way
         var attacked = false
         var before = 0
-        // food that healed nothing (a rock cake) is never eaten again this session, and every bite counts toward the
-        // fifteen-try bound, so the loop can't spin on it
+        // the NPCs it attacked, by index: a kill counts by the one fought, as some change form and name as they die
+        // (the Loar Shade falls as a Loar Shadow)
+        val fought = HashSet<Int>()
+        // food that a bite did not use up twice (a rock cake stays in the pack) is never eaten again this session, and
+        // every such bite counts toward the fifteen-try bound, so the loop can't spin on it. A bite is told by the pack,
+        // not by hitpoints: a bad kebab hurts, and a heavy hitter's next hit outweighs a lobster
         val inedible = HashSet<Int>()
+        val stuck = HashMap<Int, Int>()
         var ate: Int? = null
-        var hpBefore = 0
+        var held = 0
         Waits.park(Long.MAX_VALUE) { _ ->
             val p = Repository.getPlayerByName(s.account)
             val why = when {
@@ -241,7 +246,15 @@ object Fights {
             }
             if (why != null) return@park why
             p!!
-            s.kills = a.log.since(since, setOf("kill")).count { it.data["npc"].toString().equals(s.target, true) }
+            for (e in a.log.since(read, setOf("kill", "damage_dealt", "under_attack"))) {
+                read = maxOf(read, e.seq)
+                when (e.kind) {
+                    "kill" -> if (e.data["npc"].toString().equals(s.target, true) || e.data["index"].let { it is Int && it in fought }) s.kills++
+                    "damage_dealt" -> s.dealt += n(e.data["damage"])
+                    else -> s.taken += n(e.data["damage"])
+                }
+            }
+            if (attacked) (p.properties.combatPulse.getVictim() as? core.game.node.entity.npc.NPC)?.let { fought += it.index }
             if (p.skills.lifepoints <= 0) { s.deaths++; return@park "you died" }
             reached(p, s)?.let { return@park it }
             val now = GameWorld.ticks
@@ -249,9 +262,9 @@ object Fights {
             val eaten = ate
             if (eaten != null) {
                 ate = null
-                if (p.skills.lifepoints > hpBefore) s.food++
+                if (p.inventory.getAmount(eaten) < held) { s.food++; stuck.remove(eaten) }
                 else {
-                    inedible += eaten
+                    if (stuck.merge(eaten, 1, Int::plus)!! >= 2) inedible += eaten
                     if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
                 }
             }
@@ -259,7 +272,7 @@ object Fights {
                 val slot = food(p, inedible) ?: return@park "low on hitpoints with no food"
                 val it = p.inventory[slot]!!
                 a.send(core.net.packet.`in`.Packet.ItemAction(p, it.interaction.options.indexOfFirst { o -> o != null && o.name.equals("Eat", true) }, it.id, slot, 149, 0))
-                ate = it.id; hpBefore = p.skills.lifepoints; waitUntil = now + 3
+                ate = it.id; held = p.inventory.getAmount(it.id); waitUntil = now + 3
                 return@park null
             }
             // an attack's end: two ticks idle, then whether it killed (fifteen without a kill end the session, not spin)
