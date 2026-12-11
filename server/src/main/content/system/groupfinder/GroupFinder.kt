@@ -74,7 +74,8 @@ object GroupFinder {
 
     class Member(val name: String, var player: Player?, val kind: Kind, var role: String, val home: String?, val lootShare: Boolean, scripted: Boolean = false) {
         var ready = false
-        /** A minigame's bot its controller runs (a scripted bot, or one whose fighting is RL): it keeps its own channel. */
+        /** A minigame's bot its controller runs (a scripted bot, or one whose fighting is RL): it sits in the group's
+         *  channel unless it has one of its own (Clan Wars' bots live in theirs), and never leaves the group for that. */
         val bot: Boolean = kind == Kind.BOT || scripted
         /** What the window says of an RL member beside "RL agent": its policy's label (checked, untested, a note). */
         var tier: String? = null
@@ -270,14 +271,26 @@ object GroupFinder {
         // a person is not made the tank by joining first: Damage when one is free, Tank only when nothing else is
         val m = Member(p.name, p, kind, g.freePlace(if (kind == Kind.PEOPLE) "Damage" else null), home, p.communication.isLootShare, scripted)
         g.members.add(m)
-        if (bot) return m // a scripted bot keeps its own channel: its controller runs it (Clan Wars' bots live in theirs)
+        if (bot) { if (p.communication.clan == null) talkIn(g, p); return m }
         p.communication.clan?.takeIf { it !== g.clan }?.leave(p, true, "You have left the channel.:clan:")
-        g.clan.rank(p.name, ClanRank.RECRUIT)
-        g.clan.enter(p)
-        p.communication.clan = g.clan
+        talkIn(g, p)
         lootShare(p, g.loot != LOOT_OFF)
         if (g.members.size == g.size) waits.getOrPut(g.activity.key) { ArrayDeque() }.apply { addLast(now() - g.created); if (size > 10) removeFirst() }
         return m
+    }
+
+    private fun talkIn(g: Group, p: Player) {
+        g.clan.rank(p.name, ClanRank.RECRUIT)
+        g.clan.enter(p)
+        p.communication.clan = g.clan
+    }
+
+    /** A bot out of [g]'s channel, if it sat in it. */
+    private fun botOut(g: Group, p: Player) {
+        if (p.communication.clan !== g.clan) return
+        g.clan.leave(p, true, "")
+        g.clan.rank(p.name, ClanRank.NONE)
+        p.communication.clan = null
     }
 
     /** [m] leaves [g]: back to the channel they were in ([home] false: a logout, which only clears it). */
@@ -286,6 +299,7 @@ object GroupFinder {
         g.shares.remove(m.name)
         if (m.kind == Kind.RL && !m.bot) RlMembers.gone(m.name)
         val p = m.player
+        if (p != null && m.bot) botOut(g, p)
         if (p != null && !m.bot) {
             if (p.communication.clan === g.clan) g.clan.leave(p, true, why + ":clan:") else p.sendMessage(why)
             g.clan.rank(m.name, ClanRank.NONE)
@@ -326,7 +340,7 @@ object GroupFinder {
             g.members.remove(m)
             if (m.kind == Kind.RL && !m.bot) RlMembers.gone(m.name, "The group ended")
             val p = m.player ?: continue
-            if (m.bot) continue
+            if (m.bot) { botOut(g, p); continue }
             if (p.communication.clan === g.clan) g.clan.leave(p, true, "$why:clan:") else p.sendMessage(why)
             p.communication.clan = null
             lootShare(p, m.lootShare)

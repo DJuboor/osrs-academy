@@ -32,18 +32,20 @@ enum class SwRole {
     SLAYER,
     /** holds a graveyard, picks up bones and buries them there (the wiki's job for the low levels) */
     BURIER,
+    /** stays home about its own avatar and fights whoever of the enemy comes into the base for it */
+    DEFENDER,
 }
 
 /**
- * Soul Wars bots (Castle Wars' pattern): they stand about the camp while a person is near; when a person waits in a
- * room they cross barriers until both rooms hold [perSide] (or match the bigger human side), and in the game they play
- * their role. They leave a room before a game if the people go.
+ * Soul Wars bots (Castle Wars' pattern): while a person is near the camp they wait in both rooms, [perSide] to each (or
+ * as many as the bigger human side), so the rooms are full before anyone joins; the rest stand about the camp. A game
+ * starts only with a person waiting, and in it each bot plays its role.
  */
 object SoulWarsBots : PopulationController("sw") {
     override val spawnArea = ZoneBorders(1888, 3176, 1894, 3178)
     private val CAMP = ZoneBorders(1866, 3150, 1912, 3190)
 
-    val ROLES = RoleMix(listOf(SwRole.FIGHTER to 45, SwRole.SLAYER to 35, SwRole.BURIER to 20))
+    val ROLES = RoleMix(listOf(SwRole.FIGHTER to 35, SwRole.SLAYER to 30, SwRole.BURIER to 15, SwRole.DEFENDER to 20))
     /** combat-level bands: centre and share (the wiki: from level 3 to the top, most about the middle) */
     val BANDS = listOf(30 to 20, 55 to 35, 80 to 30, 95 to 15)
 
@@ -59,7 +61,7 @@ object SoulWarsBots : PopulationController("sw") {
         val levels = HashMap(Levels.combat(centre.coerceAtLeast(10), 12))
         levels[Skills.SLAYER] = Levels.around(centre + if (role == SwRole.SLAYER) 15 else 0, 20)
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE))
-        val aggression = when (role) { SwRole.FIGHTER -> 0.9; SwRole.SLAYER -> 0.5; SwRole.BURIER -> 0.3 }
+        val aggression = when (role) { SwRole.FIGHTER -> 0.9; SwRole.DEFENDER -> 0.8; SwRole.SLAYER -> 0.5; SwRole.BURIER -> 0.3 }
         return BotProfile(role.name, levels, tier.coerceIn(1, 6), aggression, Competence.roll())
     }
 
@@ -74,12 +76,12 @@ object SoulWarsBots : PopulationController("sw") {
     override fun committed(bot: MinigameBot): Boolean {
         val p = bot.player
         if (SoulWarsGame.teamOf(p) != null) return true
-        return SoulWarsGame.waitingTeamOf(p) != null && (waitingPeople().isNotEmpty() || bot.side != null)
+        return SoulWarsGame.waitingTeamOf(p) != null && bot.side != null
     }
 
     private fun waitingPeople() = SoulWarsGame.waiting.values.flatten().filter { isPerson(it) }
 
-    /** Bots per side when a person waits: two fifths of the population each, so a few stay in the camp. */
+    /** Bots per side in the rooms: two fifths of the population each, so a few stay in the camp. */
     fun perSide() = (MinigameBots.count(key) * 2 + 4) / 5
 
     override fun organise() {
@@ -93,8 +95,7 @@ object SoulWarsBots : PopulationController("sw") {
             }
             b.memory["inGame"] = inGame
         }
-        val waiting = waitingPeople()
-        if (waiting.isEmpty()) {
+        if (SoulWarsGame.running && waitingPeople().isEmpty()) {
             // a game with uneven sides: bots from the camp go to the short side's room, and the game takes them in
             val sizes = SoulWarsTeam.values().associateWith { SoulWarsGame.playing.getValue(it).size }
             val short = SoulWarsTeam.values().minByOrNull { sizes.getValue(it) }!!
@@ -138,7 +139,7 @@ object SoulWarsBots : PopulationController("sw") {
 
     // ---- the game -------------------------------------------------------------------------------------------------
 
-    private fun play(bot: MinigameBot, team: SoulWarsTeam) {
+    fun play(bot: MinigameBot, team: SoulWarsTeam) {
         val p = bot.player
         if (SoulWarsGame.isGhost(p)) { bot.task = "a ghost"; return }
         rearm(p)
@@ -150,6 +151,8 @@ object SoulWarsBots : PopulationController("sw") {
             return
         }
         if (p.properties.combatPulse.isAttacking) return
+        // a defender meets the enemy in its base before anything else, its activity bar included
+        if (role(bot) == SwRole.DEFENDER && defend(bot, team)) return
         // the activity bar: a bot whose role has had nothing to do (no enemy at the obelisk, no bones about), or that is
         // being hit without striking back, keeps it up as a player does: on a creature, else an enemy, else off to where
         // the creatures roam (idle holders were put out and left the teams short)
@@ -159,7 +162,20 @@ object SoulWarsBots : PopulationController("sw") {
             SwRole.FIGHTER -> fight(bot, team)
             SwRole.SLAYER -> slay(bot, team)
             SwRole.BURIER -> bury(bot, team)
+            SwRole.DEFENDER -> hold(bot, team.avatarPen)
         }
+    }
+
+    /** The enemy in its own base, the one nearest its avatar first: true when there is one to fight. */
+    private fun defend(bot: MinigameBot, team: SoulWarsTeam): Boolean {
+        val avatar = SoulWarsGame.avatars[team]?.location ?: team.avatarSpawn
+        val enemy = RegionManager.getLocalPlayers(avatar, 24).filter {
+            SoulWarsGame.teamOf(it) == team.other && team.base.insideBorder(it.location) && !SoulWarsGame.isGhost(it) && bot.canAttack(it)
+        }.minByOrNull { it.location.getDistance(avatar) }
+            ?: return false
+        bot.task = "defending the ${team.avatarName}"
+        bot.attack(enemy)
+        return true
     }
 
     /**

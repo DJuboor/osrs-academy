@@ -129,6 +129,7 @@ class BAInterfaces : InterfaceListener {
         const val TEAM = 256
         const val CONFIRM = 213
         private const val PICK = "ba:shop-pick"
+        private const val ROOM_SENT = "ba:room-sent"
         private const val ROLE_PICK = "ba:role-pick"
         /** The reward shop's clickable rows, top to bottom: four level-ups, then [BARewards.NAMES]' items. */
         val ROWS = intArrayOf(81, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188)
@@ -234,14 +235,28 @@ class BAInterfaces : InterfaceListener {
             }
         }
 
-        /** The wave room's count of players per wanted role (489). */
-        fun roomCount(p: Player, wave: Int) {
-            openOverlay(p, ROOM)
+        /** The wave room's count of players per wanted role (489), opened with [open], else its lines sent when they changed. */
+        fun roomCount(p: Player, wave: Int, open: Boolean) {
             val inRoom = core.game.world.repository.Repository.players.filter { it.isActive && BarbAssault.roomAt(it.location) == wave }
-            setInterfaceText(p, "# Players in room: ${inRoom.size}", ROOM, 0)
             val counts = IntArray(5)
             for (o in inRoom) { val r = BALobby.teamOf(o)?.roles?.get(o); counts[r?.ordinal ?: 4]++ }
-            for (i in 0 until 5) setInterfaceText(p, "${counts[i]}", ROOM, 6 + i)
+            val lines = listOf("# Players in room: ${inRoom.size}") + counts.map { "$it" }
+            if (!open && getAttribute<List<String>?>(p, ROOM_SENT, null) == lines) return
+            if (open) openOverlay(p, ROOM)
+            setAttribute(p, ROOM_SENT, lines)
+            setInterfaceText(p, lines[0], ROOM, 0)
+            for (i in 0 until 5) setInterfaceText(p, lines[1 + i], ROOM, 6 + i)
+        }
+
+        /**
+         * The wave room's overlays shut: the room count (489) or countdown (494), and the team (256). The team's sits in a
+         * pane of its own, so the client holds it beside the other while the world tracks one overlay: it is closed by
+         * name, or it lingered on the screen after its room was left (into the arena, Soul Wars, anywhere a teleport went).
+         */
+        fun closeLobby(p: Player) {
+            removeAttribute(p, ROOM_SENT)
+            if (p.interfaceManager.overlay?.id.let { it == ROOM || it == TIMER || it == TEAM }) closeOverlay(p)
+            p.interfaceManager.close(core.game.component.Component(TEAM))
         }
 
         fun countdown(p: Player, ticks: Int) {
