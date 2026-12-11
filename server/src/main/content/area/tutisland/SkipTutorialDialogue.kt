@@ -33,6 +33,9 @@ class SkipTutorialDialogue(player: Player? = null) : DialoguePlugin(player) {
             {
                 1 -> {
                     end()
+                    // academy: the character designer, if still open behind this talk (an AI's click reaches Skippy through
+                    // it), keeps its look: it refuses to close until accepted and would block every walk after the island
+                    if (player.interfaceManager.opened?.id == 771) { player.setAttribute("char-design:accepted", true); player.interfaceManager.close() }
                     setAttribute(player, "/save:tutorial:stage", 71)
                     TutorialStage.load(player, 71)
                     teleport(player, Location.create(3141, 3089, 0))

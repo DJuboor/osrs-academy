@@ -19,8 +19,20 @@ import kotlin.math.max
 
 /** A tool the MCP serves: name, description, JSON schema of its arguments, and what it does: [start] answers at once or
  *  with a [Parked] wait (the HTTP layer answers it when it ends, holding no thread meanwhile); [run] waits for it. */
-class Tool(val name: String, val description: String, val properties: Map<String, Any>, val required: List<String>, val start: (Map<String, Any?>) -> Any?) {
-    fun run(args: Map<String, Any?>): Any? = try { start(args).let { if (it is Parked) it.get() else it } } catch (e: Exception) { throw gone(args, e) }
+class Tool(val name: String, val description: String, val properties: Map<String, Any>, val required: List<String>, private val body: (Map<String, Any?>) -> Any?) {
+    /** The call as every caller makes it (the MCP, a player's AI, lockstep): a parked answer's failure is read as the
+     *  call's own, so a character gone mid-wait is said as that too. */
+    fun start(args: Map<String, Any?>): Any? = try {
+        body(args).let { v ->
+            if (v !is Parked) v
+            else Parked(v.future.handle { r, e -> if (e == null) r else throw java.util.concurrent.CompletionException(gone(args, unwrap(e))) })
+        }
+    } catch (e: Exception) { throw gone(args, e) }
+
+    fun run(args: Map<String, Any?>): Any? = start(args).let { if (it is Parked) it.get() else it }
+
+    private fun unwrap(e: Throwable): Exception =
+        ((if (e is java.util.concurrent.CompletionException || e is java.util.concurrent.ExecutionException) e.cause ?: e else e) as? Exception) ?: RuntimeException(e)
 
     /** A call whose character left the world while it ran (logged out, or handed to its player's client) said as that, not as
      *  the NullPointerException its `a.player!!` threw ("NullPointerException: null" read as a crash). */
@@ -115,7 +127,7 @@ object Tools {
             listOf("player", "target", "option")) { args ->
             val a = need(args)
             val since = a.log.last
-            game { closeTalk(a, a.player!!); click(a, a.player!!, args["target"].toString(), args["option"].toString(), n(args, "x"), n(args, "y"), (n(args, "radius") ?: 15).coerceIn(1, 30), n(args, "index")) }
+            game { designing(a.player!!); closeTalk(a, a.player!!); click(a, a.player!!, args["target"].toString(), args["option"].toString(), n(args, "x"), n(args, "y"), (n(args, "radius") ?: 15).coerceIn(1, 30), n(args, "index")) }
             settleLater(a, (n(args, "maxTicks") ?: 100).coerceIn(1, 300), since)
         },
         Tool("player_option", "Click an option on a nearby player by name (Attack, Follow, Trade with, Challenge, ...: the options you have where you stand, listed with each player in observe), then wait like interact.",
@@ -159,6 +171,9 @@ object Tools {
             game {
                 val p = a.player!!
                 if (p.interfaceManager.opened == null && dialogueBox(p) == null) throw ToolError("nothing is open")
+                // the designer closes only by Accept; one left open past the tutorial (skipped behind it) keeps its look
+                if (p.interfaceManager.opened?.id == 771 && Tutorial.done(p)) { p.setAttribute("char-design:accepted", true); p.interfaceManager.close(); return@game }
+                designing(p)
                 // a dialogue alone closes as a client's walk packet closes it (CloseIface leaves the chatbox open); a player
                 // held by a cutscene can't walk, and closing its dialogue strands the scene with the player locked
                 if (p.interfaceManager.opened == null) {
@@ -915,7 +930,7 @@ object Tools {
             }
             game { status(a, a.player!!, a.log.last) }
         },
-        Tool("interface", "What an open interface shows, as a player reads it: its text, its item grids (each item's slot, id, name and count, with the options its items take) and its buttons (component id, label, options; press_button's option 0 is the first). With no id: the main interface, the tab beside it, the dialogue and the overlay (a minigame's score or timer), and the side tabs' ids. `id` reads one open interface; `tab` reads a side tab by name (combat, stats, quests, inventory, equipment, prayer, magic, summoning, friends, ignore, clan, settings, emotes, music). Lists are cut to `limit` rows from `offset` (the full counts come back under more); `find` keeps only rows containing it.",
+        Tool("interface", "What an open interface shows, as a player reads it: its text, its item grids (each item's slot, id, name and count, with the options its items take) and its buttons (component id, label, options; press_button's option 0 is the first) and its pictures (a model by id, an item or NPC by name: two pictures with one id are the same picture). With no id: the main interface, the tab beside it, the dialogue and the overlay (a minigame's score or timer), and the side tabs' ids. `id` reads one open interface; `tab` reads a side tab by name (combat, stats, quests, inventory, equipment, prayer, magic, summoning, friends, ignore, clan, settings, emotes, music). Lists are cut to `limit` rows from `offset` (the full counts come back under more); `find` keeps only rows containing it.",
             player + mapOf("id" to int("interface id (optional)"), "tab" to str("a side tab's name (optional)"), "find" to str("only text, items and buttons containing this"), "offset" to int("rows to skip, default 0"), "limit" to int("rows per list, default 40, at most 200")), listOf("player")) { args ->
             val a = need(args)
             game {
