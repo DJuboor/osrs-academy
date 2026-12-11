@@ -46,6 +46,27 @@ class LiveMapTest {
     }
 
     @Test
+    fun theRosterHasEveryonePastTheDrawnCap() {
+        TestUtils.getMockPlayer("mapdrawn").use { a ->
+            TestUtils.getMockPlayer("mappast").use { b ->
+                val t0 = 30_000_000_000L
+                // Given two characters online and room to draw one
+                a.location = Location.create(3222, 3218, 0)
+                b.location = Location.create(3093, 3243, 0)
+                LiveMap.tick(listOf(a, b), t0, max = 1)
+                // When the map is asked five minutes on
+                val at = LiveMap.players(t0 + LiveMap.DELAY_MS)
+                // Then one is drawn in the frame, and the roster has both where they stand
+                val frame = (at["frames"] as List<*>).last() as Map<*, *>
+                assertEquals(1, (frame["p"] as List<*>).size)
+                val roster = (at["roster"] as List<*>).map { it as List<*> }.associate { it[0] to it.drop(1) }
+                assertEquals(listOf(3222, 3218, 0), roster["mapdrawn"])
+                assertEquals(listOf(3093, 3243, 0), roster["mappast"])
+            }
+        }
+    }
+
+    @Test
     fun aCharacterThatKeepsItsBankPrivateShowsItsSkillsOnly() {
         TestUtils.getMockPlayer("mapprivate").use { p ->
             val t0 = 20_000_000_000L

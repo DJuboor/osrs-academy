@@ -23,6 +23,7 @@ import { RenderDataWorkerPool } from "../mapviewer/worker/RenderDataWorkerPool";
 import { RS_TO_DEGREES } from "../rs/MathConstants";
 import { Bzip2 } from "../rs/compression/Bzip2";
 import { Gzip } from "../rs/compression/Gzip";
+import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { isTouchDevice } from "../util/DeviceUtil";
 import { PHONE } from "./AcademyRenderer";
 import "./InfoPanel.css";
@@ -38,6 +39,9 @@ const fmt = (n: number) => Number(n).toLocaleString("en-US");
 const KINDS: [string, string][] = [["people", "People"], ["ai", "AI"], ["rl", "RL"], ["bots", "Bots"]];
 
 type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number };
+/** One of the signed-in visitor's characters (the Account page's list): its key, world and whether it plays now. */
+type Mine = { key: string; world: number; online: boolean; ai: boolean };
+const MINE_MS = 120000; // how often the list is asked again (the site counts account requests an address makes)
 
 export function mount(root: HTMLElement): void {
     ReactDOM.createRoot(root).render(<LiveMapApp />);
@@ -113,6 +117,31 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
     const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : "live"); // a phone opens with the map clear
+    const [mine, setMine] = useState<Mine[]>([]);
+
+    // a signed-in visitor's own characters (the shell names the sign-in; the session cookie is the proof), every world's
+    useEffect(() => {
+        const account = document.body.dataset.account;
+        if (!account) return;
+        const ask = () =>
+            fetch("/api/account/characters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: account }) })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((d) => {
+                    if (!d?.characters) return;
+                    setMine(
+                        d.characters.map((c: any) => ({
+                            key: String(c.name).toLowerCase().replace(/ /g, "_"),
+                            world: Number(c.worldId),
+                            online: !!c.online,
+                            ai: c.driver === "ai",
+                        })),
+                    );
+                })
+                .catch(() => undefined);
+        ask();
+        const id = setInterval(ask, MINE_MS);
+        return () => clearInterval(id);
+    }, []);
 
     useEffect(() => {
         const box = holder.current!;
@@ -136,9 +165,11 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
 
     const squareUrl = (mapX: number, mapY: number) =>
         squares.has(mapX * 1000 + mapY) ? `/sprite/map/${mapX}_${mapY}.webp?v=${squaresV}` : undefined;
-    // the minimap: the scene's own minimap image of a loaded square (the game's, 4 pixels a tile), else the exported one
-    const minimapUrl = (mapX: number, mapY: number) => mapViewer.getMapImageUrl(mapX, mapY, true) ?? squareUrl(mapX, mapY);
-    const getDots = (): MinimapDot[] => (live ? live.dots() : []);
+    // the minimap: the scene's own minimap image of a square it has loaded (the game's, 4 pixels a tile), else the
+    // exported one; never a square loaded for the minimap alone (on a phone one would load and drop again each frame
+    // its edge passed out of the view's reach, and hold the view's own squares back)
+    const minimapUrl = (mapX: number, mapY: number) => mapViewer.minimapImageUrls.get(getMapSquareId(mapX, mapY)) ?? squareUrl(mapX, mapY);
+    const getDots = (reach: number): MinimapDot[] => (live ? live.dots(reach) : []);
     const getPosition = () => {
         const [x, y] = live ? live.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
         return { x, y };
@@ -164,7 +195,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     key,
                     x: x + 0.5,
                     y: z + 0.5,
-                    label: `${row?.name || key}${row?.combat ? ` (level-${row.combat})` : ""}${level > 0 ? `, floor ${level}` : ""}`,
+                    label: `${live.nameOf(key)}${row?.combat ? ` (level-${row.combat})` : ""}${level > 0 ? `, floor ${level}` : ""}`,
                     color: key === live.followName ? "#ff981f" : "#ffffff",
                 });
             }
@@ -189,8 +220,11 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     getDots={getDots}
                     onMapClick={(x, z) => live?.lookOver(x, z)}
                 />
+                <a className="live-home rs-border rs-background" href="/" title="The OSRS Academy website">
+                    OSRS Academy
+                </a>
             </div>
-            {live && <Dock live={live} tab={tab} setTab={setTab} />}
+            {live && <Dock live={live} tab={tab} setTab={setTab} mine={mine} />}
             <WorldMapModal
                 isOpen={worldMapOpen}
                 onRequestClose={closeWorldMap}
@@ -218,7 +252,7 @@ type Tab = "live" | "panels" | "info";
 
 /** The dock: its tabs (Live; Panels while following someone; Info) and the one open above them. A tab's second click
  *  folds it; following no one, the Panels tab goes. */
-function Dock({ live, tab, setTab }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void }): JSX.Element {
+function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void; mine: Mine[] }): JSX.Element {
     useVersion(live);
     const followed = live.followName;
     const open = tab === "panels" && !followed ? undefined : tab;
@@ -226,7 +260,7 @@ function Dock({ live, tab, setTab }: { live: LiveMap; tab?: Tab; setTab: (t?: Ta
     const fold = () => setTab(undefined);
     return (
         <div className="live-hud">
-            {open === "live" && <LivePanel live={live} fold={fold} />}
+            {open === "live" && <LivePanel live={live} fold={fold} mine={mine} />}
             {open === "panels" && <PanelsBox live={live} fold={fold} />}
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
@@ -247,7 +281,7 @@ function Dock({ live, tab, setTab }: { live: LiveMap; tab?: Tab; setTab: (t?: Ta
     );
 }
 
-function LivePanel({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Element {
+function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine: Mine[] }): JSX.Element {
     const [search, setSearch] = useState(live.playerFilter);
     const [shown, setShown] = useState(50);
     const players = live.listPlayers();
@@ -278,12 +312,13 @@ function LivePanel({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
                         ))}
                     </div>
                     {live.error && <div className="live-error">{live.error}</div>}
+                    <Yours live={live} mine={mine} />
                     <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(live.counts[k] || 0)}`).join(" · ")}>
                         <span className="live-value">{fmt(total)}</span> online
                     </div>
                     {followed && (
                         <div className="live-follow">
-                            Following <span className="live-name">{live.rows.get(followed)?.name || followed}</span>
+                            Following <span className="live-name">{live.nameOf(followed)}</span>
                             {!live.followedInView() && <span className="live-dim"> (finding)</span>}
                             <button className="live-button" onClick={() => live.unfollow()}>
                                 Stop
@@ -328,7 +363,7 @@ function LivePanel({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
                                     title={`${x}, ${z}${level > 0 ? `, floor ${level}` : ""}`}
                                     onClick={() => live.goToPlayer(key)}
                                 >
-                                    <span className="live-name">{row?.name || key}</span>
+                                    <span className="live-name">{live.nameOf(key)}</span>
                                     {row?.combat ? <span className="live-dim">cb {row.combat}</span> : null}
                                 </div>
                             );
@@ -340,24 +375,67 @@ function LivePanel({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
     );
 }
 
-// The followed player's panels: the game's own Skills, Worn equipment and Inventory (ifaces.js), as of five minutes ago.
+/** The signed-in visitor's characters on the map's worlds, online first: a click follows one that plays, on its world. */
+function Yours({ live, mine }: { live: LiveMap; mine: Mine[] }): JSX.Element | null {
+    const shown = mine.filter((c) => live.worlds.some((w) => w.id === c.world)).sort((a, b) => Number(b.online) - Number(a.online) || a.key.localeCompare(b.key));
+    if (!shown.length) return null;
+    return (
+        <div className="live-yours">
+            <div className="live-dim">Yours</div>
+            {shown.map((c) => (
+                <div
+                    key={`${c.key}@${c.world}`}
+                    className={"live-player" + (c.online ? "" : " off") + (c.key === live.followName && c.world === live.world ? " followed" : "")}
+                    title={c.online ? `Follow ${live.nameOf(c.key)}` : `${live.nameOf(c.key)} is offline`}
+                    onClick={() => c.online && live.goTo(c.world, c.key)}
+                >
+                    <span>
+                        <span className={"live-dot " + (c.online ? "open" : "closed")} /> <span className="live-name">{live.nameOf(c.key)}</span>
+                        {c.ai && <span className="live-dim"> AI</span>}
+                    </span>
+                    <span className="live-dim">{live.worlds.find((w) => w.id === c.world)?.name}</span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+// The followed player's panels: the game's own side panel (interface 548's, 249 x 335) holding its Stats, Worn
+// equipment or Inventory tab (ifaces.js), as of five minutes ago.
 const PANEL = { origin: [516, 168], frame: [34, 16, 60, 54, 78], tabs: { 1: 320, 3: 149, 4: 387 } as Record<number, number> };
-const TAB_BACKS = [38, 39, 40, 41, 42, 43, 44];
+// the top row's stones (combat, stats, quests, inventory, worn, prayer, magic): each one's red back, shown only under the
+// open tab as the game shows it, and its icon; the bottom row's backs, none open here
+const TOP_BACKS = [38, 39, 40, 41, 42, 43, 44];
+const TOP_ICONS = [45, 46, 47, 48, 49, 50, 51];
+const BOTTOM_BACKS = [20, 21, 22, 23, 24, 25, 26];
 const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
 const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 let IFACES: Record<number, unknown> | null = null;
 
-function drawPanel(box: HTMLElement, d: any, tab: number): void {
+/** Draws the side panel into [box]: the frame with [tab]'s stone lit and only the [open] tabs' stones live, and the
+ *  tab's content from [d] (the player's panels), or [note] while there are none. */
+function drawPanel(box: HTMLElement, d: any, tab: number, open: number[], note: string): void {
     const ifaces = (window as any).academyIfaces;
     if (!IFACES || !ifaces) return;
-    if (box.dataset.tab !== String(tab)) {
+    const key = `${tab}:${open}`;
+    if (box.dataset.key !== key) {
         box.innerHTML = '<div class="pw"><div class="pf"><div class="frame"></div><div class="pc"><div class="if"></div></div></div></div>';
-        ifaces.render(box.querySelector(".frame"), IFACES[548], { origin: PANEL.origin, within: PANEL.frame, attrs: (c: any) => {
-            const i = TAB_BACKS.indexOf(c.child); // a tab stone: lit when its tab shows, and a click on it shows its tab
-            return i < 0 ? "" : `data-tab="${i}"` + (i === tab ? ' data-lit="1"' : "");
-        } });
-        box.dataset.tab = String(tab);
+        ifaces.render(box.querySelector(".frame"), IFACES[548], {
+            origin: PANEL.origin,
+            within: PANEL.frame,
+            hide: (c: any) => (TOP_BACKS.includes(c.child) && c.child !== TOP_BACKS[tab]) || BOTTOM_BACKS.includes(c.child),
+            attrs: (c: any) => {
+                const i = Math.max(TOP_BACKS.indexOf(c.child), TOP_ICONS.indexOf(c.child));
+                return open.includes(i) ? `data-tab="${i}"` : "";
+            },
+        });
+        box.dataset.key = key;
+    }
+    const content = box.querySelector(".if") as HTMLElement;
+    if (!d) {
+        content.innerHTML = `<p class="note">${esc(note)}</p>`;
+        return;
     }
     const hooks: Record<string, unknown> = {};
     if (tab === 1) {
@@ -377,15 +455,13 @@ function drawPanel(box: HTMLElement, d: any, tab: number): void {
     }
     if (tab === 3) hooks.items = () => d.inventory || [];
     if (tab === 4) hooks.items = () => Object.entries(d.worn || {}).filter(([s, it]) => it && EQUIP_SLOTS[s] != null).map(([s, it]: [string, any]) => ({ ...it, slot: EQUIP_SLOTS[s] }));
-    ifaces.render(box.querySelector(".if"), IFACES[PANEL.tabs[tab]], hooks);
+    ifaces.render(content, IFACES[PANEL.tabs[tab]], hooks);
 }
 // an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
 (window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
 
-const PANEL_TABS: [number, string][] = [[1, "Skills"], [4, "Worn"], [3, "Inventory"]];
-
-/** The followed player's panels, as of five minutes ago: one of Skills, Worn equipment and Inventory at a time, chosen by
- *  the tabs above it or the game's own tab stones in its frame, as in the game. */
+/** The followed player's side panel, as of five minutes ago: its Stats, Worn equipment or Inventory, chosen by the
+ *  game's own tab stones as in the game; a line over it names them. */
 function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Element {
     const [panel, setPanel] = useState<any>(null);
     const [ready, setReady] = useState(!!IFACES);
@@ -393,7 +469,8 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
     const box = useRef<HTMLDivElement>(null);
     const followed = live.followName!;
     const world = live.worlds.find((w) => w.id === live.world);
-    const shown = panel?.private ? 1 : tab;
+    const open = panel?.private ? [1] : [1, 3, 4];
+    const shown = open.includes(tab) ? tab : 1;
 
     useEffect(() => {
         (window as any).academyIfaces?.load().then((d: Record<number, unknown>) => {
@@ -421,55 +498,29 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
         };
     }, [followed, live]);
     useEffect(() => {
-        if (panel && ready && box.current) drawPanel(box.current, panel, shown);
-    }, [panel, ready, shown]);
+        if (ready && box.current) drawPanel(box.current, panel, shown, open, "Their panels show once they have been on the map five minutes.");
+    }, [panel, ready, shown, open.length]);
 
-    const name = live.rows.get(followed)?.name || followed;
+    const name = live.nameOf(followed);
     return (
-        <div className="info-popup live-box rs-border rs-background" role="dialog" aria-label={`${name}'s panels`}>
-            <div className="info-title">
-                {name}
+        <div className="lm-side live-box" role="dialog" aria-label={`${name}'s panels`}>
+            <div className="lm-side-head">
+                <span className="live-name">{name}</span>
+                {panel && <span className="live-dim">{` cb ${panel.combat} · total ${fmt(panel.total)}`}</span>}
+                {world?.hiscores && <a href={`/player?world=${live.world}&name=${encodeURIComponent(followed)}`}>Hiscores</a>}
                 <span className="info-close" onClick={fold}>
                     x
                 </span>
             </div>
-            <p>
-                {panel ? `Combat ${panel.combat} · Total ${fmt(panel.total)}` : "Their panels show once they have been on the map five minutes."}
-                {world?.hiscores && (
-                    <>
-                        {" "}
-                        <a href={`/player?world=${live.world}&name=${encodeURIComponent(followed)}`}>Hiscores</a>
-                    </>
-                )}
-            </p>
-            {panel && (
-                <>
-                    <div className="live-worlds" role="tablist">
-                        {PANEL_TABS.map(([t, label]) => (
-                            <button
-                                key={t}
-                                role="tab"
-                                aria-selected={shown === t}
-                                className={"live-button" + (shown === t ? " on" : "")}
-                                disabled={panel.private && t !== 1}
-                                onClick={() => setTab(t)}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-                    <div
-                        className="info-panels"
-                        onClick={(e) => {
-                            const t = Number((e.target as HTMLElement).closest("[data-tab]")?.getAttribute("data-tab"));
-                            if (PANEL_TABS.some(([id]) => id === t) && !(panel.private && t !== 1)) setTab(t);
-                        }}
-                    >
-                        <div className="lm-panel" ref={box} />
-                    </div>
-                </>
-            )}
-            {panel?.private && <p className="live-dim">Keeps their bank private: their worn items and backpack are not shown.</p>}
+            {panel?.private && <div className="lm-side-head live-dim">Their bank is private: no worn items or backpack.</div>}
+            <div
+                className="lm-panel"
+                ref={box}
+                onClick={(e) => {
+                    const t = Number((e.target as HTMLElement).closest("[data-tab]")?.getAttribute("data-tab"));
+                    if (open.includes(t)) setTab(t);
+                }}
+            />
         </div>
     );
 }

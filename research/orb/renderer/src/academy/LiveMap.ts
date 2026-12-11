@@ -105,6 +105,12 @@ export class LiveMap {
     private now = 0;
     private after = 0;
     private polling = false;
+    private pollAgain = false;
+    /** The camera jumped: the next poll asks for the whole window's frames of the new area, not only newer ones. */
+    private jumped = false;
+    /** Placed by a jump from the roster (its newest frame, a moment ahead of the playback): moved to the played frame's
+     *  tile when the jump's frames come. */
+    private seeded = new Set<string>();
     private polledAt: [number, number] | null = null;
     private orbitDistance = 0;
     private lastRosterJump = -1;
@@ -198,18 +204,23 @@ export class LiveMap {
         return [cam.getPosX() - Math.sin(yaw) * ahead, cam.getPosZ() - Math.cos(yaw) * ahead];
     }
 
-    /** The minimap's dots: everyone drawn within its reach (about 20 tiles of where the camera looks), white, and the
-     *  followed one yellow, as [x, z, colour] of the tile's south-west corner. */
-    dots(): [number, number, string][] {
+    /** The minimap's dots: everyone within [reach] tiles of where the camera looks (those drawn where they walk, the
+     *  rest where the roster has them), white, and the followed one yellow, as [x, z, colour] of the tile's south-west
+     *  corner. */
+    dots(reach: number): [number, number, string][] {
         const [cx, cz] = this.lookAt();
         const out: [number, number, string][] = [];
-        for (const w of this.walkers.values()) {
-            if (Math.abs(w.x - cx) > 21 || Math.abs(w.z - cz) > 21 || w.key === this.followName) continue;
-            out.push([w.x, w.z, "#ffffff"]);
-        }
+        const near = (x: number, z: number) => Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach;
+        for (const w of this.walkers.values()) if (near(w.x, w.z) && w.key !== this.followName) out.push([w.x, w.z, "#ffffff"]);
+        for (const [key, x, z] of this.roster) if (near(x, z) && key !== this.followName && !this.walkers.has(key)) out.push([x, z, "#ffffff"]);
         const f = this.followName ? this.walkers.get(this.followName) : undefined;
         if (f) out.push([f.x, f.z, "#ffff00"]); // drawn last, over the rest
         return out;
+    }
+
+    /** A player's shown name: its row's, else its key as the game titles names (one past the feed's cap has no row). */
+    nameOf(key: string): string {
+        return this.rows.get(key)?.name || key.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
     }
 
     /** The area a poll asks for: as far as the camera draws, within reason. */
@@ -218,16 +229,22 @@ export class LiveMap {
     }
 
     async poll(): Promise<void> {
-        if (!this.world || this.polling) return;
+        if (!this.world) return;
+        if (this.polling) {
+            this.pollAgain = true;
+            return;
+        }
         const world = this.world;
         const [cx, cz] = this.lookAt().map(Math.round);
         const r = this.around();
         const roster = this.worldMapOpen || Date.now() - this.rosterAt > ROSTER_MS;
+        const jumped = this.jumped;
+        this.jumped = false;
         const q = new URLSearchParams({
             world: String(world),
             box: [cx - r, cz - r, cx + r, cz + r].map((n) => Math.max(0, n)).join(","),
             since: String(this.now),
-            after: String(this.after),
+            after: String(jumped ? 0 : this.after),
         });
         if (this.followName) q.set("follow", this.followName);
         if (roster) q.set("roster", "1");
@@ -255,11 +272,20 @@ export class LiveMap {
                 for (const n of this.rows.keys()) if (!here.has(n)) this.rows.delete(n);
             }
             let lacking = false;
+            let played: [string, number, number, number][] | undefined; // a jump's newest frame already played: where they stand now
             for (const f of d.frames || []) {
                 this.after = Math.max(this.after, f.t);
-                if (f.t <= this.fed) continue;
                 for (const [n] of f.p) if (!this.rows.has(n)) lacking = true;
-                this.frames.set(f.t, f.p);
+                if (f.t <= this.fed) played = f.p;
+                else this.frames.set(f.t, f.p);
+            }
+            if (played) {
+                for (const [n, x, z, level] of played) {
+                    const w = this.walkers.get(n);
+                    if (!w) this.walkers.set(n, new Walker(n, x, z, level, this.fedCount));
+                    else if (this.seeded.has(n)) w.place(x, z, level);
+                }
+                this.seeded.clear();
             }
             this.now = lacking ? 0 : d.now; // a player whose row this viewer lacks: every row again next time
             if (!this.after) this.error = "The map fills in five minutes after the world starts";
@@ -269,7 +295,25 @@ export class LiveMap {
         } finally {
             this.polling = false;
             this.version++;
+            if (this.pollAgain) {
+                this.pollAgain = false;
+                this.poll();
+            }
         }
+    }
+
+    /** The camera jumps to a new area (a click on the world map, the minimap or a list): its players are placed at
+     *  once where the roster has them and their looks start building, then the area's frames are asked for. */
+    private jump(x: number, z: number): void {
+        const r = this.around();
+        for (const [key, rx, rz, level] of this.roster) {
+            if (Math.abs(rx - x) > r || Math.abs(rz - z) > r || this.walkers.has(key) || !this.rows.get(key)?.look) continue;
+            this.walkers.set(key, new Walker(key, rx, rz, level, this.fedCount));
+            this.seeded.add(key);
+        }
+        this.players.prepare([...this.walkers.values()].filter((w) => Math.abs(w.x - x) <= r && Math.abs(w.z - z) <= r).map((w) => this.rows.get(w.key)?.look).filter((l): l is Look => !!l));
+        this.jumped = true;
+        this.poll();
     }
 
     /** A camera that moved well away from where the last poll asked about asks again at once. */
@@ -480,14 +524,25 @@ export class LiveMap {
     goToPlayer(key: string): void {
         const w = this.walkers.get(key);
         const entry = this.roster.find((p) => p[0] === key);
-        if (w) this.flyTo(w.x + 0.5, w.z + 0.5);
-        else if (entry) this.flyTo(entry[1] + 0.5, entry[2] + 0.5);
-        else return;
+        const at = w ? [w.x, w.z] : entry ? [entry[1], entry[2]] : undefined;
+        if (!at) return;
+        this.flyTo(at[0] + 0.5, at[1] + 0.5);
         this.followName = key;
         this.lastRosterJump = this.rosterAt;
         this.writeUrl();
         this.version++;
-        this.poll();
+        this.jump(at[0], at[1]);
+    }
+
+    /** Follows a player on [world]: there at once if the map shows that world, else after switching to it (the camera
+     *  goes to them once the world's roster has them). */
+    goTo(world: number, key: string): void {
+        if (world !== this.world) this.setWorld(world);
+        if (this.walkers.has(key) || this.roster.some((p) => p[0] === key)) return this.goToPlayer(key);
+        this.followName = key;
+        this.lastRosterJump = -1;
+        this.writeUrl();
+        this.version++;
     }
 
     unfollow(): void {
@@ -540,7 +595,7 @@ export class LiveMap {
         cam.pos[2] = z + Math.cos(yaw) * back;
         cam.updated = true;
         cam.updatedPosition = true;
-        this.poll();
+        this.jump(x, z);
     }
 
     /** The orbit's default view over a tile, so the area streams in before the player is found. */
@@ -562,7 +617,10 @@ export class LiveMap {
             if (this.rosterAt !== this.lastRosterJump) {
                 this.lastRosterJump = this.rosterAt;
                 const entry = this.roster.find((p) => p[0] === this.followName);
-                if (entry && Math.max(Math.abs(entry[1] + 0.5 - cam.getPosX()), Math.abs(entry[2] + 0.5 - cam.getPosZ())) > 32) this.flyTo(entry[1] + 0.5, entry[2] + 0.5);
+                if (entry && Math.max(Math.abs(entry[1] + 0.5 - cam.getPosX()), Math.abs(entry[2] + 0.5 - cam.getPosZ())) > 32) {
+                    this.flyTo(entry[1] + 0.5, entry[2] + 0.5);
+                    this.jump(entry[1], entry[2]);
+                }
             }
             return;
         }

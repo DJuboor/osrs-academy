@@ -448,8 +448,8 @@ class Site:
         """One viewer's share of a world's snapshot: the frames after `after` (a frame's time), each with the players
         inside `box` (x0,z0,x1,z1 in tiles) and the one it follows (`follow`), named; the rows (name, kind, combat,
         look) of the players first seen or changed after `since` (the world's `now` the viewer last had: none, every
-        row); and with `roster`, everyone in the world and where (the newest frame's [name, x, y, z]: the map's list and
-        dots), so a viewer also forgets who left."""
+        row); and with `roster`, everyone in the world and where (the world's roster, past the frames' cap too, else the
+        newest frame's [name, x, y, z]: the map's list and dots), so a viewer also forgets who left."""
         m = re.fullmatch(r"(\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})", q.get("box", ""))
         since, after = q.get("since", "0"), q.get("after", "0")
         if not m or not since.isdigit() or not after.isdigit():
@@ -463,7 +463,7 @@ class Site:
         out.update(players=[r for r, _, t in rows.values() if t > since_t], frames=frames)
         if q.get("roster"):
             last = (d.get("frames") or [{}])[-1]
-            out["roster"] = [[names[i], x, y, z] for i, x, y, z in last.get("p") or [] if i < len(names)]
+            out["roster"] = d["roster"] if "roster" in d else [[names[i], x, y, z] for i, x, y, z in last.get("p") or [] if i < len(names)]
         return 200, json.dumps(out).encode()
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
@@ -1077,6 +1077,8 @@ class Handler(BaseHTTPRequestHandler):
         extra = {"Cache-Control": "private, no-cache" if who else "no-cache"}
         if name == "map":
             extra["Content-Security-Policy"] = MAP_CSP
+            # the map takes every pinch as its own: the page is never zoomed
+            text = text.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"', 1)
         self.send(code, text.encode(), "text/html; charset=utf-8", extra)
 
     def do_GET(self) -> None:  # noqa: N802 (http.server's name)

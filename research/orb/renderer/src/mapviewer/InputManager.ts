@@ -137,7 +137,8 @@ export class InputManager {
 
     private onWheel = (event: WheelEvent) => {
         event.preventDefault();
-        const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+        // academy: a trackpad's pinch comes as a wheel with ctrl, in small steps: it zooms the map as a wheel would
+        const scale = (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1) * (event.ctrlKey ? 8 : 1);
         this.wheelDelta += event.deltaY * scale;
         if (this.element) [this.wheelX, this.wheelY] = getMousePos(this.element, event);
     };

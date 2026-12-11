@@ -11,7 +11,9 @@ import core.game.node.item.Item
  * but never where to find someone now. A character who keeps their bank private (/bankprivacy, [Profiles.bankPrivate])
  * shows their skills only, from the moment they ask. Memory is bounded: the frames are a ring of [DELAY_MS] +
  * [WINDOW_MS] of samples (looks shared while unchanged), the panels a few changes a character over the same time.
- * Sampled on the game thread (Feed.capture), served from HTTP threads.
+ * The frames draw at most [MAX_PLAYERS] (their looks are the weight); everyone else is in them by tile alone, so the
+ * roster (the map's list and dots) has the whole world. Sampled on the game thread (Feed.capture), served from HTTP
+ * threads.
  */
 object LiveMap {
     const val DELAY_MS = 5 * 60_000L
@@ -22,7 +24,9 @@ object LiveMap {
     private const val MAX_PLAYERS = 400
 
     class Row(val key: String, val kind: String, val combat: Int, val x: Int, val y: Int, val z: Int, val look: Map<String, Any?>)
-    class Frame(val t: Long, val rows: List<Row>)
+    /** One beyond the drawn cap: where they stand, no look. */
+    class Spot(val key: String, val x: Int, val y: Int, val z: Int)
+    class Frame(val t: Long, val rows: List<Row>, val rest: List<Spot> = emptyList())
     /** [skills]: each skill's level and boosted level in turn; [xp] each skill's; [inventory] and [worn]: each slot's
      *  item id and count in turn, -1 for an empty slot. */
     class Panel(val t: Long, val combat: Int, val skills: IntArray, val xp: IntArray, val inventory: IntArray, val worn: IntArray) {
@@ -41,10 +45,14 @@ object LiveMap {
 
     /** The game thread, every tick: a frame once a [SAMPLE_MS], the panels once a [PANEL_MS]. A staff member hidden in
      *  the world is never on the map. */
-    fun tick(online: List<Player>, now: Long = System.currentTimeMillis()) {
+    fun tick(online: List<Player>, now: Long = System.currentTimeMillis(), max: Int = MAX_PLAYERS) {
         if (now - sampledAt in 0 until SAMPLE_MS) return
         sampledAt = now
-        val shown = Feed.capped(online.filter { !it.isInvisible }, MAX_PLAYERS)
+        val visible = online.filter { !it.isInvisible }
+        val shown = Feed.capped(visible, max)
+        val rest = if (shown.size == visible.size) emptyList() else shown.toHashSet().let { drawn ->
+            visible.filter { it !in drawn }.map { Spot(Live.key(it), it.location.x, it.location.y, it.location.z) }
+        }
         val rows = shown.map { p ->
             val k = Live.key(p)
             val look = Feed.look(p).let { l -> looks[k]?.takeIf { it == l } ?: l.also { looks[k] = it } }
@@ -54,7 +62,7 @@ object LiveMap {
         val sampled = if (now - panelAt !in 0 until PANEL_MS) shown.map { Live.key(it) to panel(it, now) }.also { panelAt = now } else null
         val privacy = sampled?.let { shown.associate { Live.key(it) to Profiles.bankPrivate(it) } }
         synchronized(lock) {
-            frames.addLast(Frame(now, rows))
+            frames.addLast(Frame(now, rows, rest))
             while (frames.isNotEmpty() && frames.first().t < now - DELAY_MS - WINDOW_MS - SAMPLE_MS) frames.removeFirst()
             if (sampled != null) {
                 for ((k, p) in sampled) {
@@ -88,7 +96,8 @@ object LiveMap {
     /**
      * /api/map/players: the frames of the [WINDOW_MS] that ended [DELAY_MS] ago, each `{t, p: [[i, x, y, z], ...]}` with
      * `i` a row of `players` (`n` the key, `name`, `kind`, `combat`, `look`: as the last of those frames had them), and
-     * the kinds' counts in the last frame. Empty for the first five minutes after the world starts.
+     * the kinds' counts and `roster` (everyone, drawn or past the cap, as `[key, x, y, z]`) in the last frame. Empty for
+     * the first five minutes after the world starts.
      */
     fun players(now: Long = System.currentTimeMillis()): Map<String, Any?> {
         val window = synchronized(lock) { frames.filter { it.t > now - DELAY_MS - WINDOW_MS && it.t <= now - DELAY_MS } }
@@ -96,9 +105,11 @@ object LiveMap {
         val latest = HashMap<String, Row>()
         for (f in window) for (r in f.rows) { index.getOrPut(r.key) { index.size }; latest[r.key] = r }
         val counts = linkedMapOf("people" to 0, "ai" to 0, "rl" to 0, "bots" to 0)
-        window.lastOrNull()?.rows?.forEach { counts[it.kind] = (counts[it.kind] ?: 0) + 1 }
+        val last = window.lastOrNull()
+        last?.rows?.forEach { counts[it.kind] = (counts[it.kind] ?: 0) + 1 }
+        val roster = last?.let { f -> f.rows.map { listOf(it.key, it.x, it.y, it.z) } + f.rest.map { listOf(it.key, it.x, it.y, it.z) } } ?: emptyList()
         return mapOf(
-            "now" to now, "delay" to DELAY_MS, "counts" to counts,
+            "now" to now, "delay" to DELAY_MS, "counts" to counts, "roster" to roster,
             "players" to index.keys.map { k -> latest.getValue(k).let { r -> mapOf("n" to k, "name" to Views.title(k), "kind" to r.kind, "combat" to r.combat, "look" to r.look) } },
             "frames" to window.map { f -> mapOf("t" to f.t, "p" to f.rows.map { r -> listOf(index.getValue(r.key), r.x, r.y, r.z) }) },
         )

@@ -888,6 +888,15 @@ def test_the_signup_page_carries_the_site_key_and_the_policy_lets_cloudflare_dra
     assert "frame-src https://challenges.cloudflare.com" in headers["Content-Security-Policy"]
 
 
+def test_the_map_page_alone_cannot_be_zoomed_by_the_browser(base):
+    # Given the live map's page and another
+    _, _, mapped = ask(base + "/map")
+    _, _, home = ask(base + "/")
+    # Then the map takes every pinch itself, and the rest of the site zooms as any page does
+    assert b'content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"' in mapped
+    assert b"user-scalable=no" not in home
+
+
 def test_the_credits_list_names_each_reporter_with_one_line_and_an_exploit_without_its_details(tmp_path):
     f = tmp_path / "credits.json"
     f.write_text(json.dumps([{"name": "bram_ble", "title": "Doors in Draynor stayed shut"},
@@ -957,6 +966,10 @@ def test_a_viewer_is_sent_what_it_lacks_only():
     assert second["roster"] == [["bramble", 3223, 3218, 0]]
     # And a box that is not one is refused, with the plain snapshot unchanged for a viewer that names none
     assert site.map_view({"world": "6", "box": "1,2,3"})[0] == 400 and json.loads(site.map_view({"world": "6"})[1])["now"] == 2000
+    # And a world that sends its own roster (everyone, past the frames' cap too) has it passed on whole
+    world.answers["http://express/api/map/players"] = (200, {**snap(3000, rows, 12), "roster": [["bramble", 3223, 3218, 0], ["wren", 3093, 3243, 0]]})
+    site.maps.items.clear()
+    assert seen(since="2000", after="1011", roster="1")["roster"] == [["bramble", 3223, 3218, 0], ["wren", 3093, 3243, 0]]
 
 
 def fake_cache(root: Path, files: dict[tuple[int, int], bytes]) -> None:
