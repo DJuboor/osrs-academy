@@ -38,11 +38,11 @@ marked block with a warning, `inbox` and `pull` say so too, and `promote` fences
                            issue's body as the worlds wrote it, then, for a bug report with a repro script
                            and DEV_PORT set, `repro --label`
     bugs.py dismiss <id> <why>   handle one without an issue (already fixed: the commit; a duplicate: of which; a test):
-                           the reason is kept on the reports branch, dismissed/<id>.json
+                           the reason is kept on the public host, a line of <data_dir>/reports-handled.jsonl
 
-The handled marks live on the reports branch, where promote already writes (the operator's AWS policy only reads the
-bucket, and a file in a checkout would differ from tree to tree): reports/<id>/ is a promoted report, dismissed/<id>.json
-a dismissed one; `inbox` reads the branch's tree once.
+A dismissed mark lives on the public host, beside the worlds that sent the reports (the operator's AWS policy only reads
+the bucket, a file in a checkout would differ from tree to tree, and a public repository may not hold them); a promoted
+report is on the reports branch, reports/<id>/, which only a private repository holds. `inbox` reads both once.
 
 From the environment (the justfile sets them): ACADEMY_HOST (ssh name, or local), ACADEMY_REMOTE (data_dir), DEV_PORT
 (the dev world's agent port, for stage, repro and replay), PUBLIC_CONFIG (the config file whose reports_s3 holds
@@ -245,14 +245,27 @@ def unzip(data: bytes) -> dict[str, bytes]:
         return {n: z.read(n) for n in z.namelist() if re.fullmatch(r"[\w.-]+", n) and not n.startswith(".")}
 
 
+MARKS = "reports-handled.jsonl"  # in the public host's data_dir: one {"id", "why", "at"} a line
+
+
+def public_host(*cmd: str, stdin: str | None = None) -> str:
+    """A command in the public host's data_dir (PUBLIC_CONFIG's host): where the dismissed marks live."""
+    host, data = public_conf("get", "host"), public_conf("get", "data_dir")
+    p = subprocess.run(["ssh", host, f"cd {data} && " + " ".join(cmd)], input=stdin, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SystemExit(f"bugs: {host}: {p.stderr.strip()}")
+    return p.stdout
+
+
 def handled() -> dict[str, str]:
-    """Each handled report's mark, by id, from the reports branch's tree: promoted (reports/<id>/) or dismissed (dismissed/<id>.json)."""
+    """Each handled report's mark, by id: dismissed (a line of the public host's MARKS), or promoted or dismissed on the
+    reports branch (reports/<id>/, dismissed/<id>.json), which only a private repository holds."""
+    marks = {json.loads(l)["id"]: "dismissed" for l in public_host(f"cat {MARKS} 2>/dev/null || true").splitlines() if l.strip()}
     p = subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/git/trees/{BRANCH}?recursive=1"], capture_output=True, cwd=ROOT)
     if p.returncode != 0:
         if b"404" in p.stderr or b"Not Found" in p.stderr:  # no reports branch yet: nothing was ever promoted
-            return {}
+            return marks
         raise SystemExit(f"bugs: the {BRANCH} branch's tree: {p.stderr.decode(errors='replace').strip()}")
-    marks = {}
     for entry in json.loads(p.stdout).get("tree") or []:
         m = re.fullmatch(r"(reports)/([\w-]+)/.+|(dismissed)/([\w-]+)\.json", entry.get("path") or "")
         if m:
@@ -275,7 +288,8 @@ def dismiss(id: str, why: str) -> None:
     """Marks a report of the bucket handled without an issue, with the reason."""
     outbox_report(id)  # only a report the bucket holds
     mark = {"id": id, "why": why, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    commit_files("dismissed", f"Dismiss {id}", {f"{id}.json": (json.dumps(mark, indent=1) + "\n").encode()})
+    # on the public host, never the repository: a public one may not hold players' reports, nor their marks
+    public_host(f"cat >> {MARKS}", stdin=json.dumps(mark) + "\n")
     print(f"{id} is dismissed: {why}")
 
 

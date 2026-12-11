@@ -214,8 +214,10 @@ ROWS = [{"at": f"2026-12-08 12:0{i}:00", "bytes": 2048, "key": f"reports/express
 def test_the_inbox_lists_only_reports_neither_promoted_nor_dismissed(tmp_path, monkeypatch, capsys):
     # Given three reports in the bucket; the reports branch holds ann's files (promoted) and a dismissal of bob's
     stub_gh(tmp_path, monkeypatch)
-    tree = {"tree": [{"path": "reports/20261208-120000-ann/report.json"}, {"path": "dismissed/20261208-120500-bob.json"}, {"path": "README.md"}]}
+    tree = {"tree": [{"path": "reports/20261208-120000-ann/report.json"}, {"path": "README.md"}]}
     (tmp_path / "answers.json").write_text(json.dumps({"api repos/{owner}/{repo}/git/trees/reports?recursive=1": json.dumps(tree)}))
+    # and the public host's marks file holds bob's dismissal
+    monkeypatch.setattr(bugs, "public_host", lambda *cmd, stdin=None: json.dumps({"id": "20261208-120500-bob", "why": "fixed"}) + "\n")
     monkeypatch.setattr(bugs, "outbox", lambda kind="reports": ("s3://b/reports", ROWS))
     # When the inbox is listed
     bugs.main(["inbox"])
@@ -229,17 +231,18 @@ def test_the_inbox_lists_only_reports_neither_promoted_nor_dismissed(tmp_path, m
     assert "20261208-120000-ann  promoted" in out and "20261208-120500-bob  dismissed" in out and "20261208-120900-cat\n" in out
 
 
-def test_dismiss_records_why_on_the_reports_branch(tmp_path, monkeypatch, capsys):
+def test_dismiss_records_why_on_the_public_host(tmp_path, monkeypatch, capsys):
     # Given a report in the bucket that a commit already fixed
     import pytest
-    log = stub_gh(tmp_path, monkeypatch)
-    (tmp_path / "answers.json").write_text(json.dumps({"api -X PUT": "{}", "repo view": json.dumps({"visibility": "PRIVATE"})}))
+    sent = []
+    monkeypatch.setattr(bugs, "public_host", lambda *cmd, stdin=None: sent.append((cmd, stdin)) or "")
     monkeypatch.setattr(bugs, "outbox", lambda kind="reports": ("s3://b/reports", ROWS))
     # When it is dismissed with its reason (as `just` passes it: unquoted words)
     bugs.main(["dismiss", "20261208-120500-bob", "already", "fixed:", "c65859d7c"])
-    # Then one file on the reports branch names it and why
-    put = json.loads(log.read_text().splitlines()[-1])
-    assert put[:4] == ["api", "-X", "PUT", "repos/{owner}/{repo}/contents/dismissed/20261208-120500-bob.json"]
+    # Then one line is appended to the host's marks file, naming it and why; nothing goes to the repository
+    (cmd, line), = sent
+    assert cmd == (f"cat >> {bugs.MARKS}",)
+    assert json.loads(line)["id"] == "20261208-120500-bob" and json.loads(line)["why"] == "already fixed: c65859d7c"
     assert "20261208-120500-bob is dismissed: already fixed: c65859d7c" in capsys.readouterr().out
     # And a report the bucket does not hold is refused, as is a dismissal without a reason
     for args in (["dismiss", "20261208-999999-nobody", "why"], ["dismiss", "20261208-120500-bob"]):
@@ -253,10 +256,12 @@ def test_nothing_of_a_report_goes_to_a_repository_that_is_public(tmp_path, monke
     log = stub_gh(tmp_path, monkeypatch)
     (tmp_path / "answers.json").write_text(json.dumps({"api -X PUT": "{}", "repo view": json.dumps({"visibility": "PUBLIC"})}))
     monkeypatch.setattr(bugs, "outbox", lambda kind="reports": ("s3://b/reports", ROWS))
+    monkeypatch.setattr(bugs, "aws", lambda *args: b"")
+    monkeypatch.setattr(bugs, "unzip", lambda data: {"report.json": b'{"kind": "bug", "text": "a test"}'})
     # When a report would be written to it, Then it is refused before anything is sent: players' chat, names and
     # screens stay in the bucket and the private repository
     with pytest.raises(SystemExit, match="public"):
-        bugs.main(["dismiss", "20261208-120500-bob", "a test"])
+        bugs.main(["promote", "20261208-120500-bob"])
     assert not any("PUT" in line for line in log.read_text().splitlines())
 
 
