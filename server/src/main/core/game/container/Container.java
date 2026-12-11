@@ -230,6 +230,9 @@ public class Container {
      * @return {@code True} if the item got added.
      */
     public boolean add(Item item, boolean fireListener, int preferredSlot) {
+        if (item.getAmount() < 0) {
+            return false; // academy: a negative amount added onto a stack would take from it (a bank placeholder adds 0)
+        }
         item = item.copy();
         int maximum = getMaximumAdd(item);
         if (maximum == 0) {
@@ -347,8 +350,11 @@ public class Container {
         if (oldItem == null || oldItem.getId() != item.getId()) {
             return false;
         }
-        if (item.getAmount() < 1) {
-            return true;
+        if (item.getAmount() < 0) {
+            return false; // academy: a negative amount would "pay" for free
+        }
+        if (item.getAmount() == 0) {
+            return true; // a bank placeholder moves this way
         }
         if (oldItem.getDefinition().isStackable() || type.equals(ContainerType.ALWAYS_STACK) || type == ContainerType.SHOP) {
             if (item.getAmount() >= oldItem.getAmount()) {
@@ -979,6 +985,60 @@ public class Container {
      */
     public int getAmount(int id) {
         return getAmount(new Item(id));
+    }
+
+    /**
+     * academy: whether a copy of [id] here is used: at a charge other than a new one's (Item's default). A shop or the exchange
+     * stacks what it takes with new copies and gives back new ones, so it takes none (a worn Drygore would come back mended).
+     */
+    public boolean holdsUsed(int id) {
+        for (Item i : items) {
+            if (i != null && i.getId() == id && i.getCharge() != 1000) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** academy: how many of [item] this holds at its charge (id and charge, its idHash): copies at another charge are other items. */
+    public int getAmountHash(Item item) {
+        int count = 0;
+        for (Item i : items) {
+            if (i != null && i.getIdHash() == item.getIdHash()) {
+                count += i.getAmount();
+            }
+        }
+        return count;
+    }
+
+    /**
+     * academy: takes [item]'s amount from [slot] and, for an item that doesn't stack, from the other slots holding it at the same
+     * charge. By id, moving a few copies into the bank, a trade or a stake would take copies at any charge and give them all
+     * the clicked one's (Deposit-All would mend a pack of worn Drygore).
+     */
+    @CheckReturnValue
+    public boolean removeHash(Item item, int slot, boolean fireListener) {
+        Item old = slot < 0 || slot >= items.length ? null : items[slot];
+        if (old == null || old.getIdHash() != item.getIdHash() || item.getAmount() < 1 || getAmountHash(item) < item.getAmount()) {
+            return false;
+        }
+        if (old.getDefinition().isStackable() || type == ContainerType.ALWAYS_STACK || type == ContainerType.SHOP) {
+            return remove(item, slot, fireListener);
+        }
+        int left = item.getAmount();
+        for (int i = -1; i < items.length && left > 0; i++) {
+            int s = i < 0 ? slot : i;
+            if (i == slot || items[s] == null || items[s].getIdHash() != item.getIdHash()) {
+                continue;
+            }
+            items[s] = null;
+            event.flagNull(s);
+            left--;
+        }
+        if (fireListener) {
+            update();
+        }
+        return true;
     }
 
     /**

@@ -198,8 +198,7 @@ object GearTiers {
     @JvmStatic fun onDeath(player: Player, looter: Player) {
         for (gear in Gear.values()) {
             if (gear == Gear.LOOTING_BAG || gear.item == null) continue
-            val carried = gear.ids.any { player.inventory.getAmount(it) > 0 } ||
-                platform.clock.GameClock.millis() - player.getAttribute(DROPPED + gear.ordinal, 0L) < CARRIED_WINDOW
+            val carried = gear.ids.any { player.inventory.getAmount(it) > 0 } || droppedLately(player, gear)
             if (carried) spill(player, gear, looter)
         }
     }
@@ -208,14 +207,19 @@ object GearTiers {
     const val CARRIED_WINDOW = 60_000L
     private const val DROPPED = "academy:container-dropped:"
 
+    /** Whether [player] put [gear]'s item down within [CARRIED_WINDOW]: a death then drops what it holds, as if carried. */
+    @JvmStatic fun droppedLately(player: Player, gear: Gear): Boolean =
+        platform.clock.GameClock.millis() - player.getAttribute(DROPPED + gear.ordinal, 0L) < CARRIED_WINDOW
+
     /**
      * DropListener: [player] dropped item [id]. A container's contents are the player's, not the item's, so in a PvP
      * zone (content.item.PvpRules) they fall out with it, on the floor as any drop is: the player's alone at first, then
-     * anyone's. Elsewhere the drop is remembered, for [onDeath].
+     * anyone's. Elsewhere the drop is remembered, for [onDeath]. The looting bag's drop is always remembered
+     * (LootingBag.onDeath): a bag put down just before a PvP death still drops its loot.
      */
     @JvmStatic fun dropped(player: Player, id: Int) {
-        val gear = Gear.values().firstOrNull { it.item != null && it != Gear.LOOTING_BAG && id in it.ids } ?: return
-        if (content.item.PvpRules.inPvpZone(player)) spill(player, gear, player)
+        val gear = Gear.values().firstOrNull { it.item != null && id in it.ids } ?: return
+        if (gear != Gear.LOOTING_BAG && content.item.PvpRules.inPvpZone(player)) spill(player, gear, player)
         else player.setAttribute(DROPPED + gear.ordinal, platform.clock.GameClock.millis())
     }
 
