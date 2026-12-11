@@ -394,9 +394,10 @@ class Site:
 
     def map_worlds(self) -> list[dict]:
         """The worlds the live map shows (the config's `map`: the players' worlds; a test or dev world never), each with
-        who plays there now by kind and whether it keeps the hiscores a followed character's name links to."""
+        who plays there now by kind, its tick (the map walks its players at that pace) and whether it keeps the hiscores
+        a followed character's name links to."""
         rows = [{"id": w["id"], "name": w["name"], "online": w["online"], "players": sum(w["kinds"].values()), "kinds": w["kinds"],
-                 "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
+                 "tickMs": w.get("tickMs"), "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
         return sorted(rows, key=lambda w: not self.worlds[w["id"]].get("home"))  # the account home first (Express), then the config's order
 
     def map_view(self, q: dict[str, str], player: bool = False) -> tuple[int, bytes]:
@@ -447,7 +448,8 @@ class Site:
         """One viewer's share of a world's snapshot: the frames after `after` (a frame's time), each with the players
         inside `box` (x0,z0,x1,z1 in tiles) and the one it follows (`follow`), named; the rows (name, kind, combat,
         look) of the players first seen or changed after `since` (the world's `now` the viewer last had: none, every
-        row); and with `names`, who is in the world now, so a viewer forgets who left."""
+        row); and with `roster`, everyone in the world and where (the newest frame's [name, x, y, z]: the map's list and
+        dots), so a viewer also forgets who left."""
         m = re.fullmatch(r"(\d{1,5}),(\d{1,5}),(\d{1,5}),(\d{1,5})", q.get("box", ""))
         since, after = q.get("since", "0"), q.get("after", "0")
         if not m or not since.isdigit() or not after.isdigit():
@@ -459,8 +461,9 @@ class Site:
                   for f in d.get("frames") or [] if f.get("t", 0) > after_t]
         out = {k: d[k] for k in ("now", "delay", "counts") if k in d}
         out.update(players=[r for r, _, t in rows.values() if t > since_t], frames=frames)
-        if q.get("names"):
-            out["names"] = list(rows)
+        if q.get("roster"):
+            last = (d.get("frames") or [{}])[-1]
+            out["roster"] = [[names[i], x, y, z] for i, x, y, z in last.get("p") or [] if i < len(names)]
         return 200, json.dumps(out).encode()
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
@@ -511,6 +514,8 @@ class Site:
                 parts = {k: int(a.get(k, 0)) for k in AI}
                 row.update(online=True, players=int(d.get("people", 0)), aiParts=parts, status="updating" if d.get("updating") else "online",
                            kinds={"people": int(a.get("people", 0)), "ai": sum(parts.values()), "rl": int(a.get("rl", 0)), "bots": int(a.get("bots", 0))})
+                if d.get("tickMs"):
+                    row["tickMs"] = int(d["tickMs"])  # the world's tick: the map walks its players at that pace
             except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs
                 log.warning("world %s: no answer (%s)", w["id"], e)
                 if self.shipping():

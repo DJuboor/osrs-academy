@@ -163,6 +163,10 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     static academyLoadNpcs = true;
     loadNpcs: boolean = WebGLMapViewerRenderer.academyLoadNpcs;
     academyPlayers?: { render(transparent: boolean): void }; // academy: drawn after the NPC passes
+    /** academy: the live map's hooks. [update] runs each frame after the camera's input, told whether that input moved
+     *  the camera and how far the wheel turned; it returns true when it took the wheel (an orbit's zoom). [drawn] runs
+     *  once the frame is drawn (the names over heads). */
+    academyLive?: { update(deltaTime: number, moved: boolean, wheelDelta: number): boolean; drawn(): void };
 
     // State
     lastClientTick: number = 0;
@@ -838,11 +842,25 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         const inputManager = this.mapViewer.inputManager;
         const camera = this.mapViewer.camera;
 
+        // academy (from rs-world): moving the camera yourself stops following; the wheel zooms an orbit or flies
+        const cameraX = camera.pos[0];
+        const cameraY = camera.pos[1];
+        const cameraZ = camera.pos[2];
         this.handleInput(deltaTime);
+        const wheelDelta = inputManager.takeWheelDelta();
+        const moved = camera.pos[0] !== cameraX || camera.pos[1] !== cameraY || camera.pos[2] !== cameraZ;
+        if (!this.academyLive?.update(deltaTime, moved, wheelDelta)) {
+            this.handleWheelInput(wheelDelta);
+        }
+        if (this.autoRenderDistance) {
+            this.updateRenderDistance(deltaTime);
+        }
 
         camera.update(this.app.width, this.app.height);
 
         const renderDistance = this.mapViewer.renderDistance;
+        // academy (from rs-world): the fog deepens with the distance, so a far view fades out instead of ending at a wall
+        const fogDepth = this.autoRenderDistance ? Math.max(this.fogDepth, renderDistance / 8) : this.fogDepth;
 
         const mapManagerStart = performance.now();
         this.mapManager.update(camera, frameCount, renderDistance, this.mapViewer.unloadDistance);
@@ -858,7 +876,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             .set(3, this.skyColor as Float32Array)
             .set(4, this.cameraPosUni as Float32Array)
             .set(5, renderDistance as any)
-            .set(6, this.fogDepth as any)
+            .set(6, fogDepth as any)
             .set(7, timeSec as any)
             .set(8, this.brightness as any)
             .set(9, this.colorBanding as any)
@@ -964,6 +982,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             this.frameDrawCall.texture("u_frame", this.textureFramebuffer.colorAttachments[0]);
             this.frameDrawCall.draw();
         }
+        this.academyLive?.drawn();
 
         // Load new map squares
         const mapData = this.mapsToLoad.shift();
@@ -1267,6 +1286,20 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
             this.draw(drawCall, drawRanges);
         }
+    }
+
+    /** academy: the ground's height (fine units, negative up) at a tile position on a plane, from the loaded map square's
+     *  heightmap, interpolated like the shader (height-map.glsl); undefined where no square is loaded. */
+    override getGroundHeight(tileX: number, tileZ: number, level: number = 0): number | undefined {
+        const mapX = Math.floor(tileX / 64), mapY = Math.floor(tileZ / 64);
+        const h = this.mapManager.getMap(mapX, mapY)?.academyHeights;
+        if (!h) return undefined;
+        const size = 64 + 12, lx = (tileX - mapX * 64) * 128, lz = (tileZ - mapY * 64) * 128;
+        const tx = Math.floor(lx / 128), tz = Math.floor(lz / 128), ox = lx - tx * 128, oz = lz - tz * 128;
+        const at = (ix: number, iz: number) => h[(level & 3) * size * size + (6 + iz) * size + 6 + ix] * 8;
+        const d0 = (at(tx, tz) * (128 - ox) + at(tx + 1, tz) * ox) / 128;
+        const d1 = (at(tx, tz + 1) * (128 - ox) + at(tx + 1, tz + 1) * ox) / 128;
+        return -(d0 * (128 - oz) + d1 * oz) / 128;
     }
 
     checkInteractions(interactions: Interactions): void {

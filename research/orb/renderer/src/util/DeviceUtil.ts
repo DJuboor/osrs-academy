@@ -33,4 +33,9 @@ export const isWebGL2Supported = !!document.createElement("canvas").getContext("
 
 export const isWebGPUSupported = "gpu" in navigator;
 
-export const pixelRatio = window.devicePixelRatio || 1;
+// academy: a phone or tablet draws at most 1.5 device pixels a CSS pixel: its 3x screen is four times the pixels for
+// little a map shows, and the GPU memory it takes is what ends a phone's tab
+export const pixelRatio = Math.min(
+    window.devicePixelRatio || 1,
+    isTouchDevice || isIos || checkMobile() ? 1.5 : Infinity,
+);

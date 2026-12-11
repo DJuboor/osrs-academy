@@ -66,15 +66,28 @@ const MAX_Y = 200 * 64;
 
 // TODO: Optimize by writing to 1 image
 
+// A dot drawn on the map, e.g. a live player. x/y are tile coords.
+export interface WorldMapMarker {
+    key: string;
+    x: number;
+    y: number;
+    label: string;
+    color: string;
+}
+
 export interface WorldMapProps {
-    onDoubleClick: (x: number, y: number) => void;
+    // academy: a click (a tap) on the map, not a drag: the tile clicked
+    onMapClick: (x: number, y: number) => void;
 
     getPosition: () => Position;
     loadMapImageUrl: (mapX: number, mapY: number) => string | undefined;
+
+    getMarkers?: () => WorldMapMarker[];
+    onMarkerClick?: (marker: WorldMapMarker) => void;
 }
 
 export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
-    const { getPosition, loadMapImageUrl } = props;
+    const { getPosition, loadMapImageUrl, getMarkers, onMarkerClick } = props;
 
     const [ref, { width = 0, height = 0 }] = useElementSize();
     const dragRef = useRef<HTMLDivElement>(null);
@@ -86,6 +99,7 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     const [tileSizeIndex, setTileSizeIndex] = useState(TILE_SIZES.indexOf(DEFAULT_TILE_SIZE));
 
     const [images, setImages] = useState<JSX.Element[]>([]);
+    const [markers, setMarkers] = useState<JSX.Element[]>([]);
 
     const requestRef = useRef<number | undefined>();
 
@@ -141,6 +155,34 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
 
         setImages(images);
 
+        if (getMarkers) {
+            const markerElements: JSX.Element[] = [];
+            const dotSize = clamp(tileSize * 2, 7, 11);
+            for (const marker of getMarkers()) {
+                const left = halfWidth + (marker.x - cameraX) * tileSize;
+                const bottom = halfHeight + (marker.y - cameraY) * tileSize;
+                if (left < -10 || bottom < -10 || left > width + 10 || bottom > height + 10) {
+                    continue;
+                }
+                markerElements.push(
+                    <div
+                        key={marker.key}
+                        className="worldmap-marker"
+                        title={marker.label}
+                        onClick={() => onMarkerClick?.(marker)}
+                        style={{
+                            left: left - dotSize / 2,
+                            bottom: bottom - dotSize / 2,
+                            width: dotSize,
+                            height: dotSize,
+                            backgroundColor: marker.color,
+                        }}
+                    />,
+                );
+            }
+            setMarkers(markerElements);
+        }
+
         requestRef.current = requestAnimationFrame(animate);
     };
 
@@ -149,19 +191,17 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
         return () => cancelAnimationFrame(requestRef.current!);
     }, [width, height, pos, tileSize]);
 
-    const onDoubleClick = (event: MouseEvent) => {
-        setIsDragging(false);
+    // academy: where a press began, and whether it moved far enough to be a drag rather than a click
+    const pressRef = useRef({ x: 0, y: 0, moved: false });
 
-        const offsetX = event.nativeEvent.offsetX;
-        const offsetY = event.nativeEvent.offsetY;
-
+    const clickAt = (offsetX: number, offsetY: number) => {
         const deltaX = (offsetX - halfWidth) / tileSize + 0.5;
         const deltaY = (halfHeight - offsetY) / tileSize + 0.5;
-
-        props.onDoubleClick(cameraX + deltaX, cameraY + deltaY);
+        props.onMapClick(cameraX + deltaX, cameraY + deltaY);
     };
 
     function startDragging(startX: number, startY: number) {
+        pressRef.current = { x: startX, y: startY, moved: false };
         setIsDragging(true);
         setStartPos({
             x: startX,
@@ -192,6 +232,9 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
 
         const deltaX = (startX - x) / tileSize;
         const deltaY = (y - startY) / tileSize;
+        if (Math.hypot(x - pressRef.current.x, y - pressRef.current.y) > 5) {
+            pressRef.current.moved = true;
+        }
 
         startPos.x = x;
         startPos.y = y;
@@ -224,7 +267,14 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
     };
 
     const stopDragging = (event: MouseEvent | TouchEvent) => {
+        const wasPress = isDragging && !pressRef.current.moved;
         setIsDragging(false);
+        if (!wasPress || event.type === "mouseleave") {
+            return;
+        }
+        const rect = dragRef.current?.getBoundingClientRect();
+        const point = "changedTouches" in event ? event.changedTouches[0] : event;
+        clickAt(point.clientX - (rect?.left ?? 0), point.clientY - (rect?.top ?? 0));
     };
 
     const zoom = (delta: number) => {
@@ -305,7 +355,6 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
                 ></div>
                 <div
                     className={`worldmap-drag ${isDragging ? "dragging" : ""}`}
-                    onDoubleClick={onDoubleClick}
                     onMouseDown={onMouseDown}
                     onMouseMove={onMouseMove}
                     onMouseUp={stopDragging}
@@ -314,9 +363,10 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
                     onTouchEnd={stopDragging}
                     onWheel={onMouseWheel}
                     onMouseLeave={stopDragging}
-                    title="Double click to teleport"
+                    title="Click to look there"
                     ref={dragRef}
                 ></div>
+                {markers}
             </div>
             <div className="worldmap-footer rs-border rs-background">
                 <span className="flex hide-mobile"></span>

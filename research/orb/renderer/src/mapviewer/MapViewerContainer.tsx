@@ -164,7 +164,7 @@ export function MapViewerContainer({ mapViewer }: MapViewerContainerProps): JSX.
                     <WorldMapModal
                         isOpen={isWorldMapOpen}
                         onRequestClose={closeWorldMap}
-                        onDoubleClick={onMapClicked}
+                        onMapClick={onMapClicked}
                         getPosition={getMapPosition}
                         loadMapImageUrl={loadMapImageUrl}
                     />

@@ -4,6 +4,7 @@ import { Type } from "../Type";
 export class BasType extends Type {
     idleSeqId = -1;
     walkSeqId = -1;
+    runSeqId = -1; // academy: the live map's runners
 
     modelRotateTranslate?: number[][];
 
@@ -26,7 +27,10 @@ export class BasType extends Type {
         } else if (opcode === 5) {
             const crawlRightSeqId = buffer.readUnsignedShort();
         } else if (opcode === 6) {
-            const runSeqId = buffer.readUnsignedShort();
+            this.runSeqId = buffer.readUnsignedShort();
+            if (this.runSeqId === 0xffff) {
+                this.runSeqId = -1;
+            }
         } else if (opcode === 7) {
             const runBackSeqId = buffer.readUnsignedShort();
         } else if (opcode === 8) {

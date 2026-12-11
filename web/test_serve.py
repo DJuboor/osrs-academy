@@ -904,13 +904,13 @@ MAPPED = {**CONFIG, "worlds": [{**CONFIG["worlds"][0], "map": True}, {**CONFIG["
 
 def test_the_map_lists_the_players_worlds_only_and_never_asks_a_test_world():
     # Given Express and Normal on the map, and Beta (not on it) answering everything
-    world = World({"http://express/api/world": (200, {"people": 3, "bots": 7}), "http://beta/": (200, {"players": []}),
+    world = World({"http://express/api/world": (200, {"people": 3, "bots": 7, "tickMs": 400}), "http://beta/": (200, {"players": []}),
                    "http://express/api/map/players": (200, {"players": []})})
     site = serve.Site(MAPPED, fetch=world)
     # When the map's worlds and each world's snapshot are asked for
     worlds = site.map_worlds()
-    # Then the account home comes first with its count, Normal (down) follows, and Beta is never listed
-    assert [(w["name"], w["online"], w["players"]) for w in worlds] == [("Express", True, 10), ("Normal", False, 0)]
+    # Then the account home comes first with its count and tick, Normal (down) follows, and Beta is never listed
+    assert [(w["name"], w["online"], w["players"], w["tickMs"]) for w in worlds] == [("Express", True, 10, 400), ("Normal", False, 0, None)]
     # And Beta's map is refused here without its world being asked for it
     assert site.map_view({"world": "9"})[0] == 404 and site.map_view({"world": "9", "name": "bramble"}, True)[0] == 404
     assert not [u for u, _, _ in world.calls if u.startswith("http://beta/api/map")]
@@ -951,10 +951,10 @@ def test_a_viewer_is_sent_what_it_lacks_only():
     # And when the world has moved on, Thorn changing gear, and the viewer asks again after its first answer
     world.answers["http://express/api/map/players"] = (200, snap(2000, [rows[0], {"n": "thorn", "look": {"parts": [9]}}, rows[2]], 11))
     site.maps.items.clear()
-    second = seen(since="1000", after="1010", names="1")
-    # Then it has the one new frame, only Thorn's new look, and who is in the world
+    second = seen(since="1000", after="1010", roster="1")
+    # Then it has the one new frame, only Thorn's new look, and everyone in the world where the newest frame has them
     assert [f["t"] for f in second["frames"]] == [1011] and [r["n"] for r in second["players"]] == ["thorn"]
-    assert second["names"] == ["bramble", "thorn", "rook"]
+    assert second["roster"] == [["bramble", 3223, 3218, 0]]
     # And a box that is not one is refused, with the plain snapshot unchanged for a viewer that names none
     assert site.map_view({"world": "6", "box": "1,2,3"})[0] == 400 and json.loads(site.map_view({"world": "6"})[1])["now"] == 2000
 
