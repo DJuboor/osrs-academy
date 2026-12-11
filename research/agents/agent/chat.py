@@ -9,6 +9,7 @@ owner (C2)."""
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 KINDS = ("chat", "pm", "bots")
@@ -90,9 +91,10 @@ def chat_in(text: str) -> list[dict[str, Any]]:
     return found
 
 
-def set_aside(text: str) -> str:
+def set_aside(text: str, delivered: Callable[[dict[str, Any]], bool] | None = None) -> str:
     """A tool result for the model with other players' words taken out of its messages and events and quoted under
-    UNTRUSTED. A result that is not a JSON object, or holds no chat, is unchanged."""
+    UNTRUSTED. A line `delivered` says the caller hands the model itself (an owner's, as an instruction) is taken out
+    and not quoted. A result that is not a JSON object, or holds no chat, is unchanged."""
     split = parts(text)
     if split is None or not isinstance(split[0], dict):
         return text
@@ -100,5 +102,7 @@ def set_aside(text: str) -> str:
     heard = take_chat(value)
     if not heard:
         return text
-    value[UNTRUSTED] = list(value.get(UNTRUSTED) or []) + heard
+    quoted = [h for h in heard if not (delivered and delivered(h))]
+    if quoted:
+        value[UNTRUSTED] = list(value.get(UNTRUSTED) or []) + quoted
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False) + rest

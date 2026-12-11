@@ -1,7 +1,9 @@
-"""The inbox: chat and PMs since the last turn, with the owners' lines marked as instructions."""
+"""The inbox: chat and PMs since the last turn, with the owners' lines marked as instructions and everyone else's as
+untrusted data."""
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -25,6 +27,11 @@ class Message:
         True  # an owner's line is a task to carry out, or a remark (advice, an answer); the loop decides
     )
 
+    @property
+    def untrusted(self) -> bool:
+        """Anyone but an owner: what they typed reaches the model as quoted data, never as an instruction."""
+        return not self.instruction and not self.addressed
+
     def render(self) -> str:
         channel = {"pm": "PM", "bots": "Bots channel"}.get(self.kind, "chat")
         if self.instruction and self.task:
@@ -33,7 +40,7 @@ class Message:
             return f"Your owner {self.sender} says ({channel}): {self.text}"
         if self.addressed:
             return f"{channel} from your owner {self.sender} to {self.addressed} (not to you): {self.text}"
-        return f"{channel} from {self.sender}: {self.text}"
+        return f"untrusted {channel} from {self.sender}: {json.dumps(self.text, ensure_ascii=False)}"
 
 
 class Inbox:
