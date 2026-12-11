@@ -416,8 +416,45 @@ object Copilot {
 
     fun handOver(player: String, goal: String) { handovers[Live.key(player)] = goal to System.currentTimeMillis() }
 
-    /** Whether [player]'s client is taking the character from their AI ([handOver]) and has not come in yet. */
-    fun handingOver(player: String): Boolean = handovers[Live.key(player)]?.let { System.currentTimeMillis() - it.second <= HANDOVER_MS } == true
+    /** Whether [player]'s client is taking the character from their AI ([handOver]), or coming back to a session kept
+     *  over a restart ([keep]), and has not come in yet. */
+    fun handingOver(player: String): Boolean = Live.key(player).let { k ->
+        handovers[k]?.let { System.currentTimeMillis() - it.second <= HANDOVER_MS } == true || rejoins[k]?.let { System.currentTimeMillis() - it.second <= HANDOVER_MS } == true }
+
+    // ---- a restart (Restart): the sessions not stopped are kept, and each comes back as its person's client rejoins ----
+
+    /** The sessions not stopped, as a restart keeps them. */
+    internal fun kept(): List<Map<String, Any?>> = sessions.values.filter { it.state != "stopped" }.map { s ->
+        mapOf("id" to s.id, "player" to s.player, "goal" to s.goal, "state" to s.state, "saved" to s.saved, "note" to s.note, "own" to s.own,
+            "status" to s.status, "instructions" to synchronized(s.instructions) { s.instructions.toList() })
+    }
+
+    /** Sessions a restart kept, by player, with when the world came back: each waits [HANDOVER_MS] for its person's
+     *  client (which rejoins by itself, the client's AcademyRejoin), and [tick] gives it back as it comes in. */
+    private val rejoins = java.util.concurrent.ConcurrentHashMap<String, Pair<Map<String, Any?>, Long>>()
+
+    internal fun keep(kept: List<Map<String, Any?>>) { for (v in kept) rejoins[Live.key(v["player"].toString())] = v to System.currentTimeMillis() }
+
+    /**
+     * [p]'s client is back after the restart: the session [v] kept comes back with its goal, its note and what its person
+     * typed. Their own AI's has the controls again at once (paused, if it was), and the AI's next copilot_wait says
+     * "resumed: continue <goal>"; a dispatcher's (whose key went with the old world) is a request again, which the
+     * dispatcher takes up as before.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun rejoin(p: Player, v: Map<String, Any?>) {
+        val key = Live.key(p.username)
+        val s = Session(v["id"].toString(), key, v["goal"].toString(), (v["saved"] as? Number)?.toInt() ?: -1, v["note"]?.toString())
+        s.own = v["own"] == true
+        s.status = v["status"]?.toString() ?: ""
+        synchronized(s.instructions) { s.instructions.addAll((v["instructions"] as? List<Any?>).orEmpty().map { it.toString() }) }
+        sessions[key] = s
+        note(key, "kept over the restart: ${v["state"]} \"${s.goal}\"")
+        if (!s.own || v["state"] == "requested") return tell(p, "your task is kept after the update: \"${s.goal}\"")
+        try { claim(s, p) } catch (e: ToolError) { return note(key, "not given back: ${e.message}") }
+        s.resumed = true
+        if (v["state"] == "paused") pause(s, "paused by the owner")
+    }
 
     /** What [player]'s player typed to their own AI since it last heard, while its session is running: the next tool
      *  result carries it, so the AI can change course mid-turn. */
@@ -493,6 +530,13 @@ object Copilot {
 
     /** Each tick: a session whose player logged out (or changed) ends; a handed-over character's client login is the AI's. */
     fun tick() {
+        if (rejoins.isNotEmpty()) for ((key, r) in rejoins) {
+            if (System.currentTimeMillis() - r.second > HANDOVER_MS) { rejoins.remove(key); continue }
+            val p = Repository.getPlayerByName(key)?.takeIf { it.isActive && it.isPlaying && it.session !is AgentSession } ?: continue
+            rejoins.remove(key)
+            if (sessions[key]?.state.let { it == "running" || it == "paused" || it == "requested" }) continue
+            rejoin(p, r.first)
+        }
         if (handovers.isNotEmpty()) for ((key, h) in handovers) {
             if (System.currentTimeMillis() - h.second > HANDOVER_MS) { handovers.remove(key); continue }
             val p = Repository.getPlayerByName(key)?.takeIf { it.isActive && it.isPlaying && it.session !is AgentSession } ?: continue

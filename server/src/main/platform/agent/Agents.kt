@@ -226,6 +226,11 @@ class AgentLayer : TickListener, StartupListener {
             while (platform.live.Health.tickAt == 0L) Thread.sleep(1000)
             try { Knowledge.load() } catch (e: Exception) { core.api.log(this::class.java, core.tools.Log.WARN, "knowledge store: ${e.message}") }
         }, "knowledge-load").apply { isDaemon = true }.start()
+        // what the AIs were doing when the world last stopped comes back once it ticks (Restart)
+        if (!platform.rl.Lockstep.on) Thread({
+            while (platform.live.Health.tickAt == 0L) Thread.sleep(200)
+            try { Restart.restore() } catch (e: Exception) { core.api.log(this::class.java, core.tools.Log.WARN, "the AIs' restart file: ${e.message}") }
+        }, "ai-restore").apply { isDaemon = true }.start()
         // the client's co-pilot tab reads its session, lines and saved goals here
         // (both are the player's own: they need the player's session key, or the operator token: platform.live.Access)
         Mcp.context("/api/copilot/panel") { ex ->

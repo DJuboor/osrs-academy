@@ -336,6 +336,18 @@ object PlayerMcp {
         }
     }
 
+    /** The characters its player's AI plays with no client, and what it last said it is doing, as a restart keeps them (Restart). */
+    internal fun kept(): List<Map<String, Any?>> = clientless.map { mapOf("account" to it, "said" to said[it]) }
+
+    /** After a restart: [account]'s character, which its AI played with no client, logs back in as `login` does, so the
+     *  AI's next call finds it in the world. Five minutes without a call from the AI still log it out ([tick]). */
+    internal fun relogin(account: String, doing: String?) {
+        doing?.let { said[account] = it }
+        uses.computeIfAbsent(account) { Use() }.last = System.currentTimeMillis()
+        try { (login(account) as Parked).future.whenComplete { _, e -> if (e != null) core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") } }
+        catch (e: Exception) { core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
+    }
+
     private fun logout(account: String): Map<String, Any?> = game {
         Characters.undrive(account) // no longer one of the account's AI-driven characters
         if (clientless.remove(account)) { Agents.get(account)?.let { Agents.logout(it) }; mapOf("result" to "logged out") }
@@ -495,7 +507,7 @@ object PlayerMcp {
      * unknown_tool, wrong_world (another kind of world's tool: [elsewhere]), bad_arguments, unreachable, out_of_scope (not a character this token plays), held (another sign-in drives it), refused (the game said no: the message says why), error; a running fight session rides as `fight`.
      */
     internal fun result(text: String?, isError: Boolean, code: String? = null, heard: List<String> = emptyList(), reminder: String? = null, fight: Map<String, Any?>? = null): Map<String, Any?> {
-        val after = listOfNotNull(fight?.let { "your fight: ${JSONValue.toJSONString(it)}" }, reminder)
+        val after = listOfNotNull(fight?.let { "your fight: ${JSONValue.toJSONString(it)}" }, reminder, platform.live.Update.line())
         @Suppress("UNCHECKED_CAST")
         val structured: Map<String, Any?> = if (isError) mapOf("error" to (code ?: "refused"), "message" to text)
             else when (val v = text?.let { try { JSONValue.parse(it) } catch (e: Exception) { null } }) { is Map<*, *> -> v as Map<String, Any?>; null -> mapOf("result" to text); else -> mapOf("result" to v) }
@@ -591,6 +603,8 @@ object PlayerMcp {
                     ex.sendResponseHeaders(r.first, bytes.size.toLong())
                     return ex.responseBody.use { it.write(bytes) }
                 }
+                // this world stopped for an update: no tick runs the call, so it is told to come back, its character and task kept
+                if (Restart.stopped) return Mcp.reply(ex, 200, Mcp.rpc(id, result(JSONValue.toJSONString(Restart.ANSWER), false)))
                 // checked on the character's own world (a call for another is carried there first, with the same token)
                 outOfScope(grant, character, world, params["name"]?.toString())?.let { return Mcp.reply(ex, 200, toolError(id, it, "out_of_scope")) }
                 // an agent its player paused or stopped (the AI Spectator's buttons, `just agent stop` from any machine:

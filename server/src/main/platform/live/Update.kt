@@ -22,10 +22,24 @@ object Update {
     private fun token(): String? = File(ServerConstants.DATA_PATH ?: "data", "academy/update.token").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
 
     /** People's characters: a person at a client, a person's character with the co-pilot at the controls, or one their
-     *  own AI plays with no client (PlayerMcp: it reads the countdown's line in its tools' messages). The last was taken
+     *  own AI plays with no client (PlayerMcp: it reads the countdown's line in its tools' results). The last was taken
      *  for a resident, so a ship restarted its world at once and dropped its dungeon floor unwarned. */
     fun realPlayers(players: Iterable<Player?> = Repository.players): Int =
         players.count { it != null && it.isActive && (Actor.of(it).let { a -> a == Actor.PERSON || a == Actor.COPILOT } || platform.agent.PlayerMcp.headless(it.username)) }
+
+    /** Seconds left of the update countdown; 0 with none running. */
+    fun remaining(): Int {
+        if (!SystemManager.isUpdating()) return 0
+        val u = SystemManager.getUpdater()
+        return ((u.delay - u.ticksPassed).coerceAtLeast(0) * ServerConstants.TICK_MS / 1000).toInt()
+    }
+
+    /** The countdown's line on a player's AI's every tool result while it runs (PlayerMcp.result); null with none. */
+    fun line(): String? = remaining().takeIf { it > 0 }?.let {
+        "the world restarts for an update in ${clock(it)}: your character and task are kept; carry on, and if a call is cut off call again about a minute after"
+    }
+
+    private fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
 
     /** On the game thread: start the update timer when a real player is online; the countdown started, in seconds (0: none). */
     fun countdown(seconds: Int, message: String?): Int {

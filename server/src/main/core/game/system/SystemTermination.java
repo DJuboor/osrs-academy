@@ -39,6 +39,8 @@ public final class SystemTermination {
 	 */
 	public void terminate() {
 		log(this.getClass(), Log.INFO, "Initializing termination sequence - do not shutdown!");
+		// academy: what the AIs were doing is kept for the next boot, and their parked calls answered, before the players go
+		try { platform.agent.Restart.stopping(); } catch (Throwable e) { e.printStackTrace(); }
 		try {
 			log(this.getClass(), Log.INFO, "Shutting down networking...");
 			Server.setRunning(false);

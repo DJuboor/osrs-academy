@@ -146,4 +146,27 @@ class PlayerMcpCrowdTest {
         assertNull(platform.agent.Agents.get("crowdfull"))
         assertEquals("not_logged_in", call(token, "observe").first)
     }
+
+    /** A character its player's AI plays with no client is logged back in once the world is back from a restart, so
+     *  the AI's next call finds it in the world. */
+    @Test fun aClientlessCharacterIsBackInTheWorldAfterARestart() {
+        world()
+        Auth.storageProvider = accounts // where the old world's logout saves the character
+        val token = account("crowdride")
+        assertEquals("", call(token, "login").first)
+        platform.agent.Restart.stopping()
+        try {
+        assertEquals("" to platform.agent.Restart.MESSAGE, call(token, "observe").let { (c, t) -> c to (JSONValue.parse(t) as Map<*, *>)["message"] })
+        // the old world saves the character and goes
+        platform.agent.Agents.onGame { platform.agent.Agents.get("crowdride")?.let { platform.agent.Agents.logout(it) } }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        platform.agent.PlayerMcp.clientless.clear()
+        val gone = System.currentTimeMillis() + 10_000
+        while (!platform.agent.PlayerMcp.awaitGone("crowdride", 200) && System.currentTimeMillis() < gone) Unit
+        } finally { platform.agent.Restart.restore() }
+        val back = System.currentTimeMillis() + 20_000
+        while (call(token, "observe").first.isNotEmpty() && System.currentTimeMillis() < back) Thread.sleep(200)
+        assertEquals("", call(token, "observe").first, "in the world again")
+        assertTrue(platform.agent.PlayerMcp.headless("crowdride"))
+        call(token, "logout")
+    }
 }
