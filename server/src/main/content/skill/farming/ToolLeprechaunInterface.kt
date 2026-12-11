@@ -147,13 +147,16 @@ class ToolLeprechaunInterface : InterfaceListener {
 
         if (amount == -2) {
             sendInputDialogue(player, true, "Enter the amount:") { value ->
+                // academy: what is carried and stored when the amount is typed: the other buttons work while the prompt is open
                 var amt = value as Int
-                if (amt > hasAmount) {
-                    amt = hasAmount
+                if (amt > amountInInventory(player, item)) {
+                    amt = amountInInventory(player, item)
                 }
-                if (amt > spaceLeft) {
-                    amt = spaceLeft
+                val room = (if (item == Items.BUCKET_1925) 31 else 255) - quantityCheckMethod.invoke(player)
+                if (amt > room) {
+                    amt = room
                 }
+                if (amt <= 0) return@sendInputDialogue
                 if (removeItem(player, Item(item, amt))) updateQuantityMethod.invoke(player, amt)
             }
             return
@@ -196,9 +199,10 @@ class ToolLeprechaunInterface : InterfaceListener {
 
         if (amount == -2) {
             sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
+                // academy: what is stored when the amount is typed: a Withdraw-All clicked while the prompt was open took it once already
                 var amt = value as Int
-                if (amt > hasAmount) {
-                    amt = hasAmount
+                if (amt > quantityCheckMethod.invoke(player)) {
+                    amt = quantityCheckMethod.invoke(player)
                 }
                 if (amt > freeSlots(player)) {
                     amt = freeSlots(player)
