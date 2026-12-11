@@ -12,10 +12,16 @@ login (`QuestsComplete` skips it), no ambient bots. A new character skips Tutori
   combat skills 40 where it fights, Agility 30, its items, its quests done, `questPoints` quests done for the run, the
   guide's `{stage:0}` step's tile). A quest with no row is derived from its guide as the world runs, so a new quest is
   listed by itself; the guides are read once at startup off the game thread (`Kits.warm`). Dream Mentor has none: its
-  guide starts nowhere. A kit whose guide fights is dressed (`outfit`): the recommended wearables, then a scimitar and
+  guide starts nowhere. Every kit is completed from what its quest asks (`complete`), whatever its row says: the skills
+  and quest points of the game's own requirements (`QuestRequirements`) and of its guide, the quests both name done
+  with every prerequisite's own prerequisites, and a derived kit carries the guide's items and recommended items it
+  lacks; where the guide fights (a `fight` or an Attack step), the combat skills are 0.4 of its toughest foe's level
+  (40 to 75). A kit whose guide fights is dressed (`outfit`): the recommended wearables, then a scimitar and
   helm, chainbody, platelegs and kiteshield of the best metal its Attack and Defence wear (up to rune), amulet of
-  strength, leather gloves and boots, in empty slots only; and food (the recommended, else 10 lobsters). Every pack
-  fits 28 (`fit`): stacks noted where they can be, then spare food and potions banked. `length` (OSRS's)
+  strength, leather gloves and boots, in empty slots only; and food up to 10 lobsters, or 15 sharks against a level
+  100 foe (the recommended first). Every pack fits 28 (`fit`): stacks noted where they can be, then spare food and
+  potions banked, the quest's own items and a fighting kit's food after them, its last five meals last. `QuestingTest.everyKitHoldsWhatItsQuestAsks` sets every kit up and
+  checks it against the quest's start check, its requirements and its guide. `length` (OSRS's)
   groups the quest list. Open is Standard's levels, quests and tile with the runner's own worn and carried items:
   tradeable, in the cache, 28 carried, wearable with Standard's levels; bracketed by value (<= 100k, <= 1M, any) at
   the season's price sheet: Express's guide prices, frozen by Express (`world.questing_prices`) the first time it starts in

@@ -41,6 +41,10 @@ object QuestHelper {
             val b = content.area.barcrawl.BarcrawlManager.getInstance(p)
             return mapOf("quest" to "Alfred Grimhand's Barcrawl", "state" to when { b.isFinished && !b.isStarted -> "done"; b.isStarted -> "in progress"; else -> "not started" })
         }
+        if (name.equals("Enter the Abyss", true)) { // the other miniquest: the Zamorak mage's stage, 4 once done
+            val v = core.api.getVarp(p, platform.scaling.Errands.ABYSS_VARP)
+            return mapOf("quest" to "Enter the Abyss", "state" to when { v >= 4 -> "done"; v > 0 -> "in progress"; else -> "not started" })
+        }
         return try { val rq = quest(name); mapOf("quest" to rq.questName, "state" to state(stage(p, rq))) }
         catch (e: ToolError) { mapOf("quest" to name, "state" to "unknown") }
     }

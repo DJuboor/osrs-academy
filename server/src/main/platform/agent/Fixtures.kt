@@ -96,6 +96,9 @@ object Fixtures {
             quest.updateVarps(p) // the varbits the quest shows its stage with (which NPCs and objects stand where), as a login does
             done.add("${q.questName} stage $v")
         }
+        // the points the stages give: an item or place that needs a quest done counts its points too (ContentAPI.hasRequirement):
+        // without them Troll Stronghold's climbing boots are refused with Death Plateau done
+        if (s.containsKey("quests")) p.questRepository.syncPoints()
         (s["varps"] as? Map<*, *>)?.forEach { (k, v) -> core.api.setVarp(p, k.toString().toInt(), (v as Number).toInt(), true); done.add("varp $k=$v") }
         // a whole number as JSON gives it (a Long) is kept as an Int where it fits: the content reads attributes as Ints
         (s["attributes"] as? Map<*, *>)?.forEach { (k, v) ->

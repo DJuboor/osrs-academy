@@ -24,7 +24,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "items": [
       {
         "item": "Slayer gloves",
-        "id": 6708,
+        "id": 6720,
         "worn": true,
         "note": "from a Slayer Master; keeps the fever spiders' disease off"
       },

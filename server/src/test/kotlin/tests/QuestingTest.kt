@@ -287,7 +287,7 @@ class QuestingTest {
             assertThrows(IllegalArgumentException::class.java) { open(emptyList(), listOf(mapOf("id" to 999_999))) } // no such item
             assertThrows(IllegalArgumentException::class.java) { open(emptyList(), listOf(mapOf("id" to 6570))) } // a fire cape: untradeable
             assertThrows(IllegalArgumentException::class.java) { open(emptyList(), List(29) { mapOf("id" to 1351) }) } // 29 slots
-            assertThrows(IllegalArgumentException::class.java) { open(listOf(mapOf("id" to 1127)), emptyList()) } // rune platebody: Defence 40
+            assertThrows(IllegalArgumentException::class.java) { open(listOf(mapOf("id" to 1149)), emptyList()) } // a dragon med helm: Defence 60
             assertNull(Questing.runs[key(p)], "a refused kit starts nothing")
             val run = open(listOf(mapOf("id" to 1351)), listOf(mapOf("id" to 995, "count" to 50_000), mapOf("id" to 379, "count" to 3)))
             assertTrue(p.equipment.containsItem(core.game.node.item.Item(1351)))
@@ -433,9 +433,92 @@ class QuestingTest {
         }
     }
 
+    /**
+     * Every Standard kit, set up, holds what its quest asks: the quest's own start check (Quest.hasRequirements: Smoking
+     * Kills' combat level 85), the game's requirements (QuestRequirements: skills, quest points, each prerequisite done
+     * with its own prerequisites, as an item or place that checks one sees it), its guide's skills and quests, a derived
+     * kit's guide items carried or banked, and where the guide fights, a weapon worn, food carried and the combat skills for its
+     * toughest foe. One list of everything a kit lacks.
+     */
+    @Test fun everyKitHoldsWhatItsQuestAsks() {
+        val bad = ArrayList<String>()
+        player("sweep").use { p ->
+            content.area.barcrawl.BarcrawlManager().login(p)
+            for ((q, kit) in Kits.standard()) {
+                fun lack(what: String) { bad.add("${q.questName}: $what") }
+                try { Questing.start(p, q.questName, Kits.STANDARD, null, null, null) } catch (e: Exception) { lack("setup fails: ${e.message}"); continue }
+                val impl = QuestRepository.getQuests()[q]
+                if (impl != null && !impl.hasRequirements(p)) lack("its start check (hasRequirements) fails")
+                val code = core.game.requirement.QuestRequirements.values().firstOrNull { it.quest == q }
+                fun done(r: core.game.requirement.QuestRequirements, seen: MutableSet<Quests> = HashSet()) {
+                    if (!seen.add(r.quest)) return
+                    for (each in r.requirements) when (each) {
+                        is core.game.requirement.QuestReq -> {
+                            if (!core.api.hasRequirement(p, each.questReq.quest, false)) lack("${each.questReq.quest.questName} not done (for ${r.quest.questName})")
+                            done(each.questReq, seen)
+                        }
+                        is core.game.requirement.SkillReq -> if (r.quest == q && !each.evaluate(p).first) lack("${Skills.SKILL_NAME[each.skillId]} ${each.level}")
+                        is core.game.requirement.QPReq -> if (r.quest == q && !each.evaluate(p).first) lack("${each.amount} quest points")
+                    }
+                }
+                code?.let { done(it) }
+                @Suppress("UNCHECKED_CAST")
+                val g = platform.agent.QuestHelper.guide(platform.agent.QuestHelper.slug(q), null) as Map<String, Any?>?
+                val req = g?.get("requirements") as? Map<*, *>
+                (req?.get("skills") as? Map<*, *>).orEmpty().forEach { (s, l) ->
+                    val i = Skills.SKILL_NAME.indexOfFirst { it.equals(s.toString(), true) }
+                    if (i >= 0 && p.skills.getStaticLevel(i) < (l as Number).toInt()) lack("guide's $s $l")
+                }
+                (req?.get("quests") as? List<*>).orEmpty().forEach { n ->
+                    if (platform.agent.QuestHelper.requiredQuest(p, n.toString())["state"] != "done") lack("guide's quest $n not done")
+                }
+                if (kit.derived) (req?.get("items") as? List<*>).orEmpty().forEach { e ->
+                    val m = e as Map<*, *>
+                    val id = (m["id"] as? Number)?.toInt() ?: return@forEach
+                    val ids = listOf(id) + (m["alt"] as? List<*>).orEmpty().mapNotNull { ((it as? Map<*, *>)?.get("id") as? Number)?.toInt() }
+                    val notes = ids.map { core.cache.def.impl.ItemDefinition.forId(it).noteId }.filter { it > 0 }
+                    val held = (p.inventory.toArray() + p.equipment.toArray() + p.bank.toArray()).filterNotNull().filter { it.id in ids || it.id in notes }.sumOf { it.amount }
+                    val need = (m["count"] as? Number)?.toInt() ?: 1
+                    if (held < need) lack("guide's ${m["item"]} x$need held ($held)")
+                }
+                if (Kits.fights(g)) {
+                    if (p.equipment.get(3) == null) lack("no weapon worn for its fights")
+                    if (p.inventory.toArray().filterNotNull().none { it.definition.hasAction("eat") }) lack("no food for its fights")
+                    val level = Kits.combat(Kits.foe(g))
+                    for (s in Kits.COMBAT) if (p.skills.getStaticLevel(Skills.SKILL_NAME.indexOf(s)) < level) lack("$s below $level for its level ${Kits.foe(g)} foe")
+                }
+            }
+            Questing.abandon(p)
+        }
+        assertEquals(emptyList<String>(), bad, "${bad.size} lacks:\n" + bad.joinToString("\n"))
+    }
+
+    /** A boss's quest is armed for the boss: Contact!'s level 191 Giant Scarab gets combat skills 75 and sharks, Holy
+     *  Grail's Black Knight Titan (an Attack step, no `fight`) the melee set; Troll Stronghold wears its climbing boots
+     *  with Death Plateau done, and Troll Romance has both done. */
+    @Test fun aBossQuestsKitIsArmedForItsBoss() {
+        @Suppress("UNCHECKED_CAST")
+        fun guide(q: Quests) = platform.agent.QuestHelper.guide(platform.agent.QuestHelper.slug(q), null) as Map<String, Any?>?
+        assertEquals(191, Kits.foe(guide(Quests.CONTACT)))
+        val contact = Kits.standard(Quests.CONTACT)
+        assertEquals(75, contact.stats["Attack"])
+        assertTrue(contact.inventory.filter { it.id == 385 }.sumOf { it.amount } >= 10, "sharks: ${contact.inventory.map { "${it.id}x${it.amount}" }}")
+        val grail = Kits.standard(Quests.HOLY_GRAIL)
+        assertTrue(grail.worn.any { it.id == 1163 } && grail.worn.any { it.id == 1201 }, "rune: ${grail.worn.map { it.id }}")
+        assertEquals(50, grail.stats["Defence"], "the level 120 Titan")
+        player("troll").use { p ->
+            Questing.start(p, "Troll Stronghold", Kits.STANDARD, null, null, null)
+            assertEquals(3105, p.equipment.get(10)?.id, "climbing boots worn")
+            Questing.start(p, "Troll Romance", Kits.STANDARD, null, null, null)
+            assertEquals(100, stage(p, Quests.DEATH_PLATEAU))
+            assertEquals(100, stage(p, Quests.TROLL_STRONGHOLD))
+            assertEquals(3105, p.equipment.get(10)?.id)
+        }
+    }
+
     /** A quest with no row in kits.json is derived from its guide as the world runs, and listed. */
     @Test fun aQuestWithNoRowIsDerivedAndListed() {
-        for (q in listOf(Quests.THE_CURSE_OF_ARRAV, Quests.THE_TEMPLE_AT_SENNTISTEN, Quests.MISSING_MY_MUMMY, Quests.THE_TALE_OF_THE_MUSPAH)) {
+        for (q in listOf(Quests.THE_CURSE_OF_ARRAV, Quests.MISSING_MY_MUMMY, Quests.THE_TALE_OF_THE_MUSPAH)) {
             val kit = Kits.standard(q)
             assertTrue(kit.derived)
             assertTrue(content.minigame.questing.QuestingWindow.quests().any { it.quest == q }, "${q.questName} listed")

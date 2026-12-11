@@ -11,9 +11,16 @@ The steps follow the player's actual state: each applies when its condition hold
     "skills": {
       "Prayer": 31
     },
-    "notes": "The Barbarian Outpost's guard lets in only those who have finished Alfred Grimhand's Barcrawl (he hands out the card). Level 31 Prayer lets Abbot Langley take you into the Edgeville monastery's order, whose upstairs holds the third scorpion. The cage you carry shows which scorpions are caught: Thormac gives an empty one, and each scorpion you use it on changes it. The Taverley scorpion is in Taverley Dungeon near poisonous spiders.",
+    "notes": "The Barbarian Outpost's guard lets in only those who have finished Alfred Grimhand's Barcrawl (he hands out the card). Level 31 Prayer lets Abbot Langley take you into the Edgeville monastery's order, whose upstairs holds the third scorpion. The cage you carry shows which scorpions are caught: Thormac gives an empty one, and each scorpion you use it on changes it. The Taverley scorpion is in Taverley Dungeon near poisonous spiders, past the gate a dusty key opens.",
     "quests": [
       "Alfred Grimhand's Barcrawl"
+    ],
+    "items": [
+      {
+        "item": "Dusty key",
+        "id": 1590,
+        "note": "opens the locked gate in Taverley Dungeon into the part with the old wall (or the pipe at 80 Agility); without one, Velrak in the dungeon's jail gives it for the jailer's key"
+      }
     ]
   },
   "order": [
@@ -671,7 +678,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "taverley",
-      "text": "In Taverley Dungeon, search the old wall at 2875,9798 (by the coffins) to find a secret door, and use the scorpion cage on the Kharid scorpion behind it.",
+      "text": "In Taverley Dungeon, through the gate the dusty key opens, search the old wall at 2875,9798 (by the coffins) to find a secret door, and use the scorpion cage on the Kharid scorpion behind it.",
       "when": {
         "stage": [
           20,

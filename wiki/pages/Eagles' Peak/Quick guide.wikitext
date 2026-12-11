@@ -383,6 +383,8 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "puzzle": "eagles-peak",
+      "combat": "The giant kebbit in the silver cave (level 13, 40 hitpoints) attacks once the opening is inspected: bring a weapon and food.",
+      "fight": "ambient",
       "target": {
         "name": "Stone door",
         "x": 2003,
