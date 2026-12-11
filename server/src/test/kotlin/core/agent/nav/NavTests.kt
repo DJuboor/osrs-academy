@@ -524,6 +524,16 @@ class NavTests {
         }
     }
 
+    /** Elena's staircase in East Ardougne climbs down to its foot inside her house (the engine's rule; OSRS's row lands
+     *  west of the house): a trip out of the house walks out of its door. */
+    @Test @Order(5) fun elenasStaircaseLandsInsideHerHouse() {
+        val down = Nav.graph!!.edges.filter { it.click.id == 34499 && it.click.x == 2593 && it.click.y == 3334 && it.click.z == 1 }
+        assertTrue(down.isNotEmpty() && down.all { keyLoc(it.to) == Location(2593, 3336, 0) }, "$down")
+        val out = plan(Location(2593, 3337, 0), Location(2585, 3333, 0))
+        assertTrue(out.found, out.reason)
+        assertTrue(crossings(out).none { it.kind == EdgeKind.STAIRS }, "out by the stairs: ${out.legs}")
+    }
+
     /** Auto-retaliate stops a trip's walk whenever a hit lands as the player stands a tick: the trip clicks on at once, as a
      *  person does, and a fight going on as it starts is left for the walk (Black Knights' Fortress: 48 ticks, no tile). */
     @Test @Order(10) fun travelWalksOnFromAFightAutoRetaliateStarted() {

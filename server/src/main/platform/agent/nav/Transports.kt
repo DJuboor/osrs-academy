@@ -723,6 +723,10 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
             }
             val imported = mapOf("transports" to EdgeKind.OTHER, "agility_shortcuts" to EdgeKind.SHORTCUT, "boats" to EdgeKind.SHIP,
                 "minecarts" to EdgeKind.OTHER, "teleportation_levers" to EdgeKind.OTHER, "teleportation_portals" to EdgeKind.OTHER)
+            // the doors and stairs the scan read with the engine's own rule (no handler of their own): where they lead is
+            // where the engine puts the player, whatever OSRS's row says
+            val engineRule = edges.filter { (it.kind == EdgeKind.DOOR || it.kind == EdgeKind.STAIRS) && !it.scripted && !it.click.npc }
+                .map { Triple(it.click.id, tileKey(it.click.x, it.click.y, it.click.z), it.click.option.lowercase()) }.toSet()
             for ((group, rows) in root["transports"] as JSONObject) {
                 val kind = imported[group]
                 for (r in rows as JSONArray) {
@@ -790,6 +794,9 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                         // this world's own row for the same click (data/academy/crossings.json) is where its handler lands: OSRS's
                         // row for the Underground Pass rockpile 3307 lands across a cavern this one does not cross
                         if (click in ownClicks) { note("runelite rows dropped: crossings.json has this click"); continue }
+                        // a door or stair the scan already crossed by the engine's rule lands where the scan says: OSRS's row for
+                        // Elena's staircase in East Ardougne lands west of her house, the engine at the stair's foot inside it
+                        if ((rowKind == EdgeKind.DOOR || rowKind == EdgeKind.STAIRS) && Triple(click.id, tileKey(click.x, click.y, click.z), click.option.lowercase()) in engineRule) { note("runelite door and stair rows dropped: the scan has where the engine leads"); continue }
                         KEYED[obj.id]?.let { reqs.add(it) }
                         // the Wilderness ditch's warning (interface 382) until the player turns it off: the trip presses "Enter Wilderness"
                         val press = if (obj.id == WILDERNESS_DITCH) Pair(382, 18) else null
