@@ -38,7 +38,7 @@ class Telemetry : TickListener {
 
         fun played(p: Player): Int = getAttribute(p, PLAYED, 0)
 
-        /** When the time in each skill began to be counted (2026-12-11 UTC): XP from before it has no time. */
+        /** When the time in each skill began to be counted: XP from before it has no time. */
         const val SKILL_TIME_SINCE = 1_796_947_200_000L
         /** The longest gap between two XP drops that still counts as training: a runecrafting or farming trip's. */
         const val GAP_CAP_MS = 180_000L
