@@ -14,7 +14,7 @@ import pytest
 from agent.mcp import McpError, McpTool
 from agent.resident import alts as alts_mod
 from agent.resident.config import ConfigError, discover, load_character
-from agent.resident.loop import Resident, chat_limit
+from agent.resident.loop import REFUSALS_TO_FAIL, REPEAT_LIMIT, Resident, chat_limit
 from agent.resident.skills_adapter import Skills
 from agent.resident.state import MEMORY_MAX_CHARS, Board, CharacterState
 from agent.resident.world import World
@@ -2809,3 +2809,20 @@ def test_added_latency_comes_before_each_world_call(tmp_path: Path):
     t0 = time.time()
     resident.run_tool("walk_to", {"x": 3222, "y": 3218})
     assert time.time() - t0 >= 0.2
+
+
+def test_a_call_still_sent_after_its_refusals_fails_the_step(tmp_path: Path):
+    # Given a step whose one call fails the same way every time (pip sent interact Build 143 times after the refusal)
+    resident, mcp, _llm = make_resident(tmp_path, [])
+    resident.login()
+    resident.tree.add("build a chair", "self")
+    resident.set_goal("build a chair", "self", {})
+    args = {"target": "Chair space", "option": "Build"}
+    for _ in range(REPEAT_LIMIT):
+        mcp.fail_next = "error: you can't build that here"
+        resident.run_tool("interact", args)
+    # When the model keeps sending it past the refusal
+    for _ in range(REFUSALS_TO_FAIL):
+        assert resident.run_tool("interact", args).startswith("error: refused")
+    # Then the step fails as stuck, so the objective is planned again instead of the call repeating
+    assert any(e["kind"] == "goal_done" and "stuck" in e["why"] for e in trajectory(resident))

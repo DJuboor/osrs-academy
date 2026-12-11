@@ -84,6 +84,7 @@ VERIFY_NOTE = (
     "Plan the node again with that in mind (put what is missing first, or choose other steps). Same JSON answer."
 )
 REPEAT_LIMIT = 5  # the same call failing with the same error this many times running is refused
+REFUSALS_TO_FAIL = 3  # a refused call sent this many more times fails the step: a reflex model ignores the refusal
 # an item the game refused to put on this often is left out of the gear review: rook's dragon chainbody, which the
 # table says he can wear, was the wear gap's answer five times running, each a failed goal and his body slot left empty
 REFUSED_TWICE = 2
@@ -287,6 +288,7 @@ class Resident:
         self.death_ticks: set[int] = set()
         self.death_at = 0.0
         self.repeat: tuple[str, int] = ("", 0)  # the last failing call's signature and how many times running
+        self.refusals = 0  # refused repeats sent since the last call that was not refused
         self.stuck: tuple[Any, int] = (
             None,
             0,
@@ -1540,7 +1542,14 @@ class Resident:
                 " error; ask wiki or lookup; or tell your owner what you cannot do"
             )
             self.record("tool", name=name, args=args, result=result, elapsed_s=0.0)
+            self.refusals += 1
+            if self.refusals >= REFUSALS_TO_FAIL and self.goal:
+                # pip sent interact Build 143 times past the refusal: the step ends and the objective is planned again
+                self.refusals = 0
+                self.finish_goal("failed", f"stuck: {name} {json.dumps(args, sort_keys=True)} failed the same way"
+                                 f" {self.repeat[1]} times and was sent again after being refused", self.last_obs)
             return result
+        self.refusals = 0
         own = self.guard(name, args)
         if own is None:
             own = self.daemon_tool(name, args)
