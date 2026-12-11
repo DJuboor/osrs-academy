@@ -122,6 +122,14 @@ class AgentToolGapsTest {
             core.game.world.repository.Repository.disconnectionQueue.remove("leaving_now"); platform.agent.Agents.online.remove("leaving_now")
         }
         org.junit.jupiter.api.assertThrows<IllegalStateException> { platform.agent.Tool("u", "", emptyMap(), emptyList()) { throw IllegalStateException() }.run(mapOf("player" to "nobody_here")) }
+        // the MCP and a player's AI call start, not run: there too, and in a parked wait's answer
+        val s = org.junit.jupiter.api.assertThrows<platform.agent.ToolError> { t.start(mapOf("player" to "nobody_here")) }
+        org.junit.jupiter.api.Assertions.assertEquals("gone", s.code)
+        val parked = platform.agent.Tool("w", "", emptyMap(), emptyList()) {
+            platform.agent.Parked(java.util.concurrent.CompletableFuture<Any?>().apply { completeExceptionally(NullPointerException()) })
+        }.start(mapOf("player" to "nobody_here")) as platform.agent.Parked
+        val w = org.junit.jupiter.api.assertThrows<platform.agent.ToolError> { parked.get() }
+        org.junit.jupiter.api.Assertions.assertEquals("gone", w.code)
     }
 
     @Test fun walkToKeepsOffTrapFloorsAndLeavesThemToTravelTo() {
@@ -141,6 +149,14 @@ class AgentToolGapsTest {
             content.area.tutisland.CharacterDesign.open(p)
             val e = assertThrows(ToolError::class.java) { call("walk_to", "gapdesign", "x" to p.location.x + 2, "y" to p.location.y) }
             assertTrue(e.message!!.contains("press_button interface 771, component 362"), e.message)
+            // a click on an NPC behind it (Skippy's skip) is refused the same way
+            val i = assertThrows(ToolError::class.java) { call("interact", "gapdesign", "target" to "Skippy", "option" to "Talk-to") }
+            assertTrue(i.message!!.contains("component 362"), i.message)
+            // one left open past a finished tutorial closes with close_interface, keeping its look
+            p.setAttribute("tutorial:complete", true)
+            call("close_interface", "gapdesign")
+            assertNull(p.interfaceManager.opened)
+            call("walk_to", "gapdesign", "x" to p.location.x + 1, "y" to p.location.y, "maxTicks" to 4)
         }
     }
 
@@ -183,6 +199,45 @@ class AgentToolGapsTest {
             p.skills.setStaticLevel(core.game.node.entity.skill.Skills.MAGIC, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.MAGIC, 99)
             p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.UNPOWERED_ORB_567, 1), core.game.node.item.Item(org.rs09.consts.Items.COSMIC_RUNE_564, 3), core.game.node.item.Item(org.rs09.consts.Items.WATER_RUNE_555, 30))
             call("cast_spell", "gaporb", "spell" to "Charge Water Orb", "target" to "Obelisk of Water")
+        }
+    }
+
+    /** The Observatory's telescope shows its constellation only as a model: interface read it as nothing, and the
+     *  answer was a guess among twelve. Its picture now reads by model id, the same id a star chart shows by its name. */
+    @Test fun aTelescopesConstellationReadsAsTheStarChartsPicture() {
+        agent("gapscope").use { p ->
+            p.interfaceManager.open(Component(content.quest.observatoryquest.ObservatoryQuest.telescopeInterface))
+            p.packetDispatch.sendModelOnInterface(27064, content.quest.observatoryquest.ObservatoryQuest.telescopeInterface, 7, 0)
+            val read = (call("interface", "gapscope", "id" to content.quest.observatoryquest.ObservatoryQuest.telescopeInterface)["interfaces"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf(mapOf("component" to 7, "model" to 27064)), read["pictures"], read.toString())
+        }
+    }
+
+    /** The house's teleport windows (the jewellery box, the portal nexus) are drawn by the client from one packed line:
+     *  interface read them as that line and no buttons, so an AI could not tell which row went where. Their rows read by
+     *  place, and a press on one teleports. */
+    @Test fun theHousesTeleportWindowsReadByPlaceAndARowPressTeleports() {
+        content.skill.construction.JewelleryBoxListener().defineInterfaceListeners()
+        content.skill.construction.PortalNexusListener().defineInterfaceListeners()
+        agent("gapnexus").use { p ->
+            p.location = core.game.world.map.Location(3222, 3218, 0); TestUtils.advanceTicks(1, false)
+            val box = content.skill.construction.JewelleryBox
+            box.open(p, box.ORNATE)
+            fun buttons(id: Int) = (call("interface", "gapnexus", "id" to id)["interfaces"] as List<Map<String, Any?>>).single()["buttons"] as List<Map<String, Any?>>
+            val ge = buttons(box.IFACE).single { it["label"] == "Grand Exchange" }
+            assertEquals(listOf("Teleport"), ge["options"])
+            call("press_button", "gapnexus", "interface" to box.IFACE, "component" to ge["component"])
+            TestUtils.advanceTicks(8, false)
+            assertEquals(box.held(box.ORNATE).single { it.name == "Grand Exchange" }.location, p.location)
+
+            val nexus = content.skill.construction.PortalNexus
+            p.skills.setStaticLevel(Skills.MAGIC, 40)
+            for (id in listOf(1, 3)) nexus.byId(id)!!.let { d -> d.runes.forEach { p.inventory.add(Item(it.id, it.amount)) }; nexus.add(p, nexus.MARBLE, d) }
+            nexus.openMenu(p, nexus.MARBLE)
+            val falador = buttons(nexus.IFACE).single { it["label"] == "Falador" }
+            call("press_button", "gapnexus", "interface" to nexus.IFACE, "component" to falador["component"])
+            TestUtils.advanceTicks(10, false)
+            assertEquals(core.game.world.map.Location(2965, 3378, 0), p.location)
         }
     }
 
@@ -355,6 +410,11 @@ class AgentToolGapsTest {
             p.packetDispatch.sendMessage("You leave the party.:clan:")
             p.packetDispatch.sendMessage("Sending trade offer...:trade:")
             assertEquals(listOf("You leave the party.", "Sending trade offer..."), events("gapclan", "message").map { it["text"] }.takeLast(2))
+            // the loot lines the client hides from its chat (a pickpocket's takings) are no message for the agent either
+            content.system.ContainerLoot.pickpocket(p, NPC(org.rs09.consts.NPCs.MAN_1, p.location), listOf(Item(Items.COINS_995, 3)))
+            content.system.ContainerLoot.messages(p.location, listOf(Item(Items.COINS_995, 30))).forEach { p.packetDispatch.sendMessage(it) }
+            p.packetDispatch.sendMessage("You pick the man's pocket.")
+            assertEquals(listOf("Sending trade offer...", "You pick the man's pocket."), events("gapclan", "message").map { it["text"] }.takeLast(2))
         }
     }
 
@@ -739,6 +799,20 @@ class AgentToolGapsTest {
         }
     }
 
+    /** A trap's hit (the Isafdar leaf trap) was logged as by the monster last fought, a quest earlier. */
+    @Test fun aTrapsHitNamesNoAttacker() {
+        agent("gaptrap").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            p.skills.lifepoints = 10
+            Agents.tick()
+            p.setAttribute("combat-attacker", NPC(org.rs09.consts.NPCs.MAN_1, p.location)) // a fight long over
+            core.api.impact(p, 1)
+            assertNull(Agents.hitBy(p))
+            Agents.tick()
+            assertNull(events("gaptrap", "under_attack").single()["by"])
+        }
+    }
+
     @Test fun fixturesSetPointsAndVarsReadThemBack() {
         val conf = ServerConfigParser.tomlData
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
@@ -865,6 +939,15 @@ class AgentToolGapsTest {
             assertTrue(platform.live.Profiles.bankPrivate(p), "the command ran")
             assertThrows(ToolError::class.java) { call("command", "gapslash", "line" to "/copilot stop") }
             assertThrows(ToolError::class.java) { call("command", "gapslash", "line" to "/teleport") }
+            // a match with a champion far off or not there says why, not nothing
+            content.system.groupfinder.GroupFinderCommands().defineCommands()
+            TestUtils.getMockPlayer("gapzora").use { far ->
+                far.setAttribute(platform.rl.Env.CHAMPION, "duel_pure"); far.location = core.game.world.map.Location(3360, 3270, 0)
+                p.location = core.game.world.map.Location(3269, 3164, 0)
+                val said = call("command", "gapslash", "line" to "/groupfinder match gapzora").toString()
+                assertTrue(said.contains("find a match standing near it"), said)
+            }
+            assertTrue(call("command", "gapslash", "line" to "/groupfinder match nobodyhere").toString().contains("not one of the arena's champions"))
         }
     }
 
@@ -976,19 +1059,45 @@ class AgentToolGapsTest {
             val cows = (1..3).map { NPC.create(org.rs09.consts.NPCs.COW_81, p.location.transform(it, 0, 0)).also { c -> c.init() } }
             val s = platform.agent.Fights.start("gapcows", "Cow", platform.agent.Fights.Until(2, null, null, false))
             val dead = HashSet<NPC>()
+            val hurt = HashSet<NPC>()
             val end = System.currentTimeMillis() + 60_000
             while (s.ended == null && System.currentTimeMillis() < end) {
                 Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5)
                 val victim = (p.properties.combatPulse.getVictim() as? NPC) ?: cows.firstOrNull { it.getAttribute<Any?>("combat-attacker", null) === p }
-                if (victim != null && victim in cows && dead.add(victim)) {
-                    p.properties.combatPulse.stop(); victim.clear(); p.dispatch(core.game.event.NPCKillEvent(victim))
+                if (victim != null && victim in cows && victim !in dead) {
+                    // a hit on it first (its hitpoints read a tick later), then its death in another form, as the Loar
+                    // Shade dies a Loar Shadow: the kill still counts
+                    if (hurt.add(victim)) { victim.skills.lifepoints -= 2; continue }
+                    dead.add(victim)
+                    p.properties.combatPulse.stop(); victim.transform(org.rs09.consts.NPCs.CHICKEN_41); victim.clear(); p.dispatch(core.game.event.NPCKillEvent(victim))
                 }
             }
             assertEquals("2 kills", s.ended, "${s.view()} at ${p.location}, cows ${cows.map { it.location }}, events ${Agents.get("gapcows")!!.log.since(0).takeLast(12).map { it.kind + " " + it.data }}")
             assertEquals(2, s.kills)
+            assertTrue(s.dealt > 0, "the damage dealt is counted: ${s.view()}")
             assertEquals(2, dead.size, "a second cow was engaged after the first")
             while (!s.done.isDone && System.currentTimeMillis() < end + 5000) { Agents.tick(); Thread.sleep(5) } // its record is written on the game thread
             assertEquals(1L, platform.agent.Fights.record(p)["Cow"]?.get("sessions"))
+        }
+    }
+
+    /** A bite that hurts (a bad kebab) or is outweighed by the next hit is still a bite: the session ate one kebab, then
+     *  ended "low on hitpoints with no food" with more in the pack, and died. */
+    @Test fun aFightSessionEatsEveryFoodThatAHurtingBiteUsesUp() {
+        object : InteractionListener {
+            override fun defineListeners() { on(Items.KEBAB_1971, core.game.interaction.IntType.ITEM, "eat") { pl, n -> pl.inventory.remove(n as Item); pl.skills.lifepoints -= 1; true } }
+        }.defineListeners()
+        agent("gapkebab").use { p ->
+            p.setAttribute("tutorial:complete", true)
+            p.skills.setStaticLevel(Skills.HITPOINTS, 40); p.skills.lifepoints = 10
+            p.inventory.add(Item(Items.KEBAB_1971, 3))
+            val s = platform.agent.Fights.start("gapkebab", "Nothing here", platform.agent.Fights.Until(null, null, null, false))
+            val end = System.currentTimeMillis() + 30_000
+            while (s.ended == null && System.currentTimeMillis() < end) { Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5) }
+            assertEquals("low on hitpoints with no food", s.ended, "${s.view()}")
+            assertEquals(0, p.inventory.getAmount(Items.KEBAB_1971), "every kebab eaten")
+            assertEquals(3, s.food)
+            assertEquals(3, s.taken, "the hurt counted as damage taken")
         }
     }
 
