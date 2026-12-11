@@ -33,8 +33,11 @@ const TURN_PER_MS = 32 / 20; // the client's turn speed: 32 units a 20 ms cycle
 const FOLLOW_YAW = 182;
 const FOLLOW_PITCH = -185;
 const FOLLOW_DISTANCE = 11;
-const MIN_ORBIT_DISTANCE = 2;
-const MAX_ORBIT_DISTANCE = 48;
+// the game client's nearest camera: its closest zoom (250) at its lowest pitch sits 250 + 128 * 3 = 634 fine units off
+const MIN_ORBIT_DISTANCE = 5;
+const MAX_ORBIT_DISTANCE = 48; // rs-world's farthest orbit
+/** Tiles above the ground the camera keeps at least, near the game's nearest camera (about 2 tiles up). */
+export const MIN_CAMERA_HEIGHT = 2;
 const MIN_ORBIT_PITCH = -500;
 const MAX_ORBIT_PITCH = -16;
 const ORBIT_PIVOT_HEIGHT = 96; // fine units above the feet
@@ -193,6 +196,20 @@ export class LiveMap {
         const ahead = Math.min((height * Math.sqrt(1 - down * down)) / down, 64);
         const yaw = (cam.yaw - 1024) * RS_TO_RADIANS;
         return [cam.getPosX() - Math.sin(yaw) * ahead, cam.getPosZ() - Math.cos(yaw) * ahead];
+    }
+
+    /** The minimap's dots: everyone drawn within its reach (about 20 tiles of where the camera looks), white, and the
+     *  followed one yellow, as [x, z, colour] of the tile's south-west corner. */
+    dots(): [number, number, string][] {
+        const [cx, cz] = this.lookAt();
+        const out: [number, number, string][] = [];
+        for (const w of this.walkers.values()) {
+            if (Math.abs(w.x - cx) > 21 || Math.abs(w.z - cz) > 21 || w.key === this.followName) continue;
+            out.push([w.x, w.z, "#ffffff"]);
+        }
+        const f = this.followName ? this.walkers.get(this.followName) : undefined;
+        if (f) out.push([f.x, f.z, "#ffff00"]); // drawn last, over the rest
+        return out;
     }
 
     /** The area a poll asks for: as far as the camera draws, within reason. */
@@ -364,6 +381,7 @@ export class LiveMap {
             }
         }
         this.updateFollow();
+        this.renderer.academyTurnOnly = !!this.followName;
         this.renderer.academyMaxPlane = this.roofPlane();
         const draws: PlayerDraw[] = [];
         for (const w of this.walkers.values()) {
@@ -568,6 +586,10 @@ export class LiveMap {
             cam.pitch = Math.round(Math.asin(clamp(-dy / Math.max(distance, 0.001), -1, 1)) / RS_TO_RADIANS);
         }
         cam.pitch = clamp(cam.pitch, MIN_ORBIT_PITCH, MAX_ORBIT_PITCH);
+        // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
+        const down = Math.max(Math.sin(-cam.pitch * RS_TO_RADIANS), 0.05);
+        const highest = (this.renderer.maxCameraHeight + ORBIT_PIVOT_HEIGHT / 128) / down;
+        this.orbitDistance = clamp(this.orbitDistance, MIN_ORBIT_DISTANCE, Math.max(Math.min(MAX_ORBIT_DISTANCE, highest), MIN_ORBIT_DISTANCE));
         placeOrbit(cam, tx, ty, tz, this.orbitDistance);
     }
 

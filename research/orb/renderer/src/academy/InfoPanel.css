@@ -1,33 +1,4 @@
-.info-panel {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 16px;
-    color: #ff981f;
-    text-shadow: 1px 1px 0 black;
-    z-index: 3;
-}
-
-.info-button {
-    padding: 0 8px;
-    cursor: pointer;
-    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
-    user-select: none;
-}
-
-.info-button:hover,
-.info-button.open {
-    color: #ffff00;
-}
-
 .info-popup {
-    width: 300px;
-    max-width: calc(100vw - 32px);
     padding: 4px 8px 8px;
     color: #ff981f;
 }
@@ -77,12 +48,4 @@
     display: inline-block;
     width: 80px;
     color: #9f9f9f;
-}
-
-/* academy: the followed player's panels make the popup tall; it scrolls inside the window */
-.info-popup {
-    width: 226px;
-    max-height: calc(100vh - 80px);
-    max-height: calc(100dvh - 80px);
-    overflow-y: auto;
 }

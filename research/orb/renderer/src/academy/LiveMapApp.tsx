@@ -1,18 +1,19 @@
-// academy: the website's live map (/map): the viewer's own app (the scene, the minimap with its globe, the world map,
-// the touch joysticks) with rs-world's live panels on it, fed by LiveMap. The page (web/pages/map.html) holds the root
+// academy: the website's live map (/map): the viewer's own app (the scene, the minimap with its globe, the world map)
+// with rs-world's live panels on it, fed by LiveMap. The panels share one dock, as the game's side tabs do: Live, the
+// followed player's Panels, or Info, one at a time. The page (web/pages/map.html) holds the root
 // and loads this bundle; ifaces.js, loaded beside it, draws the followed player's game panels.
 import { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { Joystick } from "react-joystick-component";
 import { registerSerializer } from "threads";
 import WebFont from "webfontloader";
 
-import { MinimapContainer } from "../components/rs/minimap/MinimapContainer";
+import { MinimapContainer, MinimapDot } from "../components/rs/minimap/MinimapContainer";
 import { WorldMapMarker } from "../components/rs/worldmap/WorldMap";
 import { WorldMapModal } from "../components/rs/worldmap/WorldMapModal";
 import { fetchCacheList, loadCacheFiles } from "../mapviewer/Caches";
 import { MapViewer } from "../mapviewer/MapViewer";
 import "../mapviewer/MapViewerContainer.css";
+import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
 import { WEBGL } from "../mapviewer/MapViewerRenderers";
 import { fetchNpcSpawns, getNpcSpawnsUrl } from "../mapviewer/data/npc/NpcSpawn";
 import { fetchObjSpawns } from "../mapviewer/data/obj/ObjSpawn";
@@ -25,7 +26,7 @@ import { Gzip } from "../rs/compression/Gzip";
 import { isTouchDevice } from "../util/DeviceUtil";
 import { PHONE } from "./AcademyRenderer";
 import "./InfoPanel.css";
-import { LiveMap } from "./LiveMap";
+import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 
@@ -69,6 +70,10 @@ async function load(say: (text: string) => void): Promise<Loaded> {
     renderer.autoRenderDistance = true;
     renderer.autoRenderDistanceMin = PHONE ? 48 : 64;
     renderer.autoRenderDistanceMax = PHONE ? PHONE_MAX_DISTANCE : 512;
+    // the camera rises no higher than its render distance reaches (beyond, the world stops drawing): 143 tiles on a
+    // desktop (rs-world's farthest view), 15 on a phone
+    renderer.minCameraHeight = MIN_CAMERA_HEIGHT;
+    renderer.maxCameraHeight = (renderer.autoRenderDistanceMax - AUTO_RENDER_DISTANCE_BASE) / AUTO_RENDER_DISTANCE_PER_HEIGHT;
     await renderer.init();
     const players = new Players(mapViewer, (PHONE ? 48 : 192) << 20);
     renderer.academyPlayers = players;
@@ -107,6 +112,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     const [live, setLive] = useState<LiveMap>();
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
+    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : "live"); // a phone opens with the map clear
 
     useEffect(() => {
         const box = holder.current!;
@@ -130,6 +136,9 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
 
     const squareUrl = (mapX: number, mapY: number) =>
         squares.has(mapX * 1000 + mapY) ? `/sprite/map/${mapX}_${mapY}.webp?v=${squaresV}` : undefined;
+    // the minimap: the scene's own minimap image of a loaded square (the game's, 4 pixels a tile), else the exported one
+    const minimapUrl = (mapX: number, mapY: number) => mapViewer.getMapImageUrl(mapX, mapY, true) ?? squareUrl(mapX, mapY);
+    const getDots = (): MinimapDot[] => (live ? live.dots() : []);
     const getPosition = () => {
         const [x, y] = live ? live.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
         return { x, y };
@@ -176,15 +185,12 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     onCompassClick={() => mapViewer.camera.setYaw(0)}
                     onWorldMapClick={openWorldMap}
                     getPosition={getPosition}
-                    loadMapImageUrl={squareUrl}
+                    loadMapImageUrl={minimapUrl}
+                    getDots={getDots}
+                    onMapClick={(x, z) => live?.lookOver(x, z)}
                 />
             </div>
-            {live && (
-                <div className="live-hud">
-                    <InfoPanel live={live} />
-                    <LivePanel live={live} />
-                </div>
-            )}
+            {live && <Dock live={live} tab={tab} setTab={setTab} />}
             <WorldMapModal
                 isOpen={worldMapOpen}
                 onRequestClose={closeWorldMap}
@@ -201,30 +207,6 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     closeWorldMap();
                 }}
             />
-            {isTouchDevice && (
-                <div className="joystick-container left" role="group" aria-label="Move camera">
-                    <Joystick
-                        size={75}
-                        baseColor="radial-gradient(circle, #3e3529, #211d17)"
-                        stickColor="radial-gradient(circle at 40% 30%, #b39b70, #6d593c)"
-                        stickSize={40}
-                        move={mapViewer.inputManager.onPositionJoystickMove}
-                        stop={mapViewer.inputManager.onPositionJoystickStop}
-                    />
-                </div>
-            )}
-            {isTouchDevice && (
-                <div className="joystick-container right" role="group" aria-label="Turn camera">
-                    <Joystick
-                        size={75}
-                        baseColor="radial-gradient(circle, #3e3529, #211d17)"
-                        stickColor="radial-gradient(circle at 40% 30%, #b39b70, #6d593c)"
-                        stickSize={40}
-                        move={mapViewer.inputManager.onCameraJoystickMove}
-                        stop={mapViewer.inputManager.onCameraJoystickStop}
-                    />
-                </div>
-            )}
             <div ref={holder} style={{ width: "100%", height: "100%" }} tabIndex={0} />
         </div>
     );
@@ -232,27 +214,57 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
  *  and the list a click follows from. */
-function LivePanel({ live }: { live: LiveMap }): JSX.Element {
+type Tab = "live" | "panels" | "info";
+
+/** The dock: its tabs (Live; Panels while following someone; Info) and the one open above them. A tab's second click
+ *  folds it; following no one, the Panels tab goes. */
+function Dock({ live, tab, setTab }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void }): JSX.Element {
     useVersion(live);
+    const followed = live.followName;
+    const open = tab === "panels" && !followed ? undefined : tab;
+    const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["info", "Info"]];
+    const fold = () => setTab(undefined);
+    return (
+        <div className="live-hud">
+            {open === "live" && <LivePanel live={live} fold={fold} />}
+            {open === "panels" && <PanelsBox live={live} fold={fold} />}
+            {open === "info" && <InfoBox fold={fold} />}
+            <div className="live-tabs" role="tablist">
+                {tabs.map(([t, label]) => (
+                    <div
+                        key={t}
+                        role="tab"
+                        aria-selected={open === t}
+                        className={"live-tab rs-border rs-background" + (open === t ? " on" : "")}
+                        onClick={() => setTab(open === t ? undefined : t)}
+                    >
+                        {t === "live" && <span className={"live-dot " + live.status} />}
+                        {label}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+function LivePanel({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Element {
     const [search, setSearch] = useState(live.playerFilter);
-    const [collapsed, setCollapsed] = useState(isTouchDevice); // on a phone the panel opens folded: the map is the page
     const [shown, setShown] = useState(50);
     const players = live.listPlayers();
     const followed = live.followName;
     // the feed carries at most its cap of players; the world list counts everyone on the world
     const total = live.worlds.find((w) => w.id === live.world)?.players ?? KINDS.reduce((n, [k]) => n + (live.counts[k] || 0), 0);
     return (
-        <div className={"live-panel rs-border rs-background" + (collapsed ? " collapsed" : "")}>
-            <div className="live-header" onClick={() => setCollapsed(!collapsed)}>
+        <div className="live-panel live-box rs-border rs-background">
+            <div className="live-header" onClick={fold}>
                 <span className={"live-dot " + live.status} />
                 <span className="live-title">Live</span>
                 <span className="live-host" title="Everything here is as it was five minutes ago">
                     5 min behind
                 </span>
-                <span className="live-toggle">{collapsed ? "+" : "-"}</span>
+                <span className="live-toggle">-</span>
             </div>
-            {!collapsed && (
-                <>
+            <>
                     <div className="live-worlds" role="group" aria-label="World">
                         {live.worlds.map((w) => (
                             <button
@@ -323,8 +335,7 @@ function LivePanel({ live }: { live: LiveMap }): JSX.Element {
                         })}
                         {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for the world..." : "No players"}</div>}
                     </div>
-                </>
-            )}
+            </>
         </div>
     );
 }
@@ -342,7 +353,10 @@ function drawPanel(box: HTMLElement, d: any, tab: number): void {
     if (!IFACES || !ifaces) return;
     if (box.dataset.tab !== String(tab)) {
         box.innerHTML = '<div class="pw"><div class="pf"><div class="frame"></div><div class="pc"><div class="if"></div></div></div></div>';
-        ifaces.render(box.querySelector(".frame"), IFACES[548], { origin: PANEL.origin, within: PANEL.frame, attrs: (c: any) => (TAB_BACKS.indexOf(c.child) === tab ? 'data-lit="1"' : "") });
+        ifaces.render(box.querySelector(".frame"), IFACES[548], { origin: PANEL.origin, within: PANEL.frame, attrs: (c: any) => {
+            const i = TAB_BACKS.indexOf(c.child); // a tab stone: lit when its tab shows, and a click on it shows its tab
+            return i < 0 ? "" : `data-tab="${i}"` + (i === tab ? ' data-lit="1"' : "");
+        } });
         box.dataset.tab = String(tab);
     }
     const hooks: Record<string, unknown> = {};
@@ -368,17 +382,18 @@ function drawPanel(box: HTMLElement, d: any, tab: number): void {
 // an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
 (window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
 
-/** rs-world's Info spot: what the map is and, following someone, their panels and their hiscores. */
-function InfoPanel({ live }: { live: LiveMap }): JSX.Element {
-    useVersion(live);
-    const [open, setOpen] = useState(false);
+const PANEL_TABS: [number, string][] = [[1, "Skills"], [4, "Worn"], [3, "Inventory"]];
+
+/** The followed player's panels, as of five minutes ago: one of Skills, Worn equipment and Inventory at a time, chosen by
+ *  the tabs above it or the game's own tab stones in its frame, as in the game. */
+function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Element {
     const [panel, setPanel] = useState<any>(null);
     const [ready, setReady] = useState(!!IFACES);
-    const skills = useRef<HTMLDivElement>(null);
-    const worn = useRef<HTMLDivElement>(null);
-    const pack = useRef<HTMLDivElement>(null);
-    const followed = live.followName;
+    const [tab, setTab] = useState(1);
+    const box = useRef<HTMLDivElement>(null);
+    const followed = live.followName!;
     const world = live.worlds.find((w) => w.id === live.world);
+    const shown = panel?.private ? 1 : tab;
 
     useEffect(() => {
         (window as any).academyIfaces?.load().then((d: Record<number, unknown>) => {
@@ -388,7 +403,6 @@ function InfoPanel({ live }: { live: LiveMap }): JSX.Element {
     }, []);
     useEffect(() => {
         setPanel(null);
-        if (!open || !followed) return;
         let gone = false;
         const ask = async () => {
             try {
@@ -405,65 +419,84 @@ function InfoPanel({ live }: { live: LiveMap }): JSX.Element {
             gone = true;
             clearInterval(id);
         };
-    }, [open, followed, live]);
+    }, [followed, live]);
     useEffect(() => {
-        if (!panel || !ready) return;
-        if (skills.current) drawPanel(skills.current, panel, 1);
-        if (!panel.private && worn.current) drawPanel(worn.current, panel, 4);
-        if (!panel.private && pack.current) drawPanel(pack.current, panel, 3);
-    }, [panel, ready]);
+        if (panel && ready && box.current) drawPanel(box.current, panel, shown);
+    }, [panel, ready, shown]);
 
-    const name = followed ? live.rows.get(followed)?.name || followed : "";
+    const name = live.rows.get(followed)?.name || followed;
     return (
-        <div className="info-panel">
-            {open && (
-                <div className="info-popup rs-border rs-background" role="dialog" aria-label="The live map">
-                    <div className="info-title">
-                        {followed ? name : "The live map"}
-                        <span className="info-close" onClick={() => setOpen(false)}>
-                            x
-                        </span>
+        <div className="info-popup live-box rs-border rs-background" role="dialog" aria-label={`${name}'s panels`}>
+            <div className="info-title">
+                {name}
+                <span className="info-close" onClick={fold}>
+                    x
+                </span>
+            </div>
+            <p>
+                {panel ? `Combat ${panel.combat} · Total ${fmt(panel.total)}` : "Their panels show once they have been on the map five minutes."}
+                {world?.hiscores && (
+                    <>
+                        {" "}
+                        <a href={`/player?world=${live.world}&name=${encodeURIComponent(followed)}`}>Hiscores</a>
+                    </>
+                )}
+            </p>
+            {panel && (
+                <>
+                    <div className="live-worlds" role="tablist">
+                        {PANEL_TABS.map(([t, label]) => (
+                            <button
+                                key={t}
+                                role="tab"
+                                aria-selected={shown === t}
+                                className={"live-button" + (shown === t ? " on" : "")}
+                                disabled={panel.private && t !== 1}
+                                onClick={() => setTab(t)}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
-                    {followed ? (
-                        <>
-                            <p>
-                                {panel ? `Combat ${panel.combat} · Total ${fmt(panel.total)}` : "Their panels show once they have been on the map five minutes."}
-                                {world?.hiscores && (
-                                    <>
-                                        {" "}
-                                        <a href={`/player?world=${live.world}&name=${encodeURIComponent(followed)}`}>Hiscores</a>
-                                    </>
-                                )}
-                            </p>
-                            {panel && (
-                                <div className="info-panels">
-                                    <div className="lm-panel" ref={skills} />
-                                    {!panel.private && <div className="lm-panel" ref={worn} />}
-                                    {!panel.private && <div className="lm-panel" ref={pack} />}
-                                </div>
-                            )}
-                            {panel?.private && <p className="live-dim">Keeps their bank private: their worn items and backpack are not shown.</p>}
-                        </>
-                    ) : (
-                        <>
-                            <p>The world drawn from the game's own cache, with everyone in it where they were five minutes ago.</p>
-                            <p>
-                                {isTouchDevice
-                                    ? "One finger pans, two pinch to zoom; the joysticks move and turn. "
-                                    : "Drag to turn, right-drag to pan, the wheel to zoom, WASD to fly. "}
-                                The globe opens the world map. Tap a name or a list entry to follow them.
-                            </p>
-                        </>
-                    )}
-                    <div className="info-links">
-                        <a href="/">
-                            <span className="info-label">Site</span> OSRS Academy
-                        </a>
+                    <div
+                        className="info-panels"
+                        onClick={(e) => {
+                            const t = Number((e.target as HTMLElement).closest("[data-tab]")?.getAttribute("data-tab"));
+                            if (PANEL_TABS.some(([id]) => id === t) && !(panel.private && t !== 1)) setTab(t);
+                        }}
+                    >
+                        <div className="lm-panel" ref={box} />
                     </div>
-                </div>
+                </>
             )}
-            <div className={"info-button rs-border rs-background" + (open ? " open" : "")} onClick={() => setOpen(!open)}>
-                {followed ? "Panels" : "Info"}
+            {panel?.private && <p className="live-dim">Keeps their bank private: their worn items and backpack are not shown.</p>}
+        </div>
+    );
+}
+
+/** rs-world's Info: what the map is and how to move about it. */
+function InfoBox({ fold }: { fold: () => void }): JSX.Element {
+    return (
+        <div className="info-popup live-box rs-border rs-background" role="dialog" aria-label="The live map">
+            <div className="info-title">
+                The live map
+                <span className="info-close" onClick={fold}>
+                    x
+                </span>
+            </div>
+            <p>The world drawn from the game's own cache, with everyone in it where they were five minutes ago.</p>
+            <p>
+                {isTouchDevice
+                    ? "One finger moves over the ground. Two fingers pinch to zoom, twist to turn and slide up or down to tilt. "
+                    : "Drag to move over the ground, right-drag to turn and tilt, the wheel to zoom toward the pointer, WASD or the arrow keys to fly. "}
+                {isTouchDevice
+                    ? "A tap on the minimap goes there; the globe opens the world map. Tap a name or a list entry to follow them."
+                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them."}
+            </p>
+            <div className="info-links">
+                <a href="/">
+                    <span className="info-label">Site</span> OSRS Academy
+                </a>
             </div>
         </div>
     );

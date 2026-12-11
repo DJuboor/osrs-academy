@@ -18,8 +18,10 @@ export function getAxisDeadzone(axis: number, zone: number): number {
     }
 }
 
-// Pixels a right press can move and still count as a click (opening the menu) rather than a pan.
+// Pixels a press can move and still count as a click rather than a pan.
 const PAN_CLICK_THRESHOLD = 4;
+// academy: camera units (2048 a turn) a pixel of right or middle drag turns
+const ORBIT_PER_PIXEL = 0.9;
 
 export class InputManager {
     element?: HTMLElement;
@@ -41,7 +43,9 @@ export class InputManager {
     // Accumulated wheel scroll (pixels, positive = towards the user) since the last read.
     wheelDelta: number = 0;
 
-    // Right-button drag pans the camera. A right click that doesn't move opens the menu on release.
+    // academy: as map apps do, the left button (one finger) grabs the ground and pans; the right or middle button turns
+    // the camera around the ground it looks at, and two fingers pinch to zoom, twist to turn and slide up or down to tilt.
+    // The wheel and a pinch zoom toward the pointer (wheelX, wheelY).
     panX: number = -1;
     panY: number = -1;
     private panStartX: number = -1;
@@ -49,6 +53,13 @@ export class InputManager {
     private panMoved: boolean = false;
 
     isTouch: boolean = false;
+
+    // academy: the turn (yaw) and tilt (pitch) asked for since the last read, in camera units
+    orbitYaw: number = 0;
+    orbitPitch: number = 0;
+    // academy: where the last wheel or pinch zoomed toward (element pixels)
+    wheelX: number = -1;
+    wheelY: number = -1;
 
     pickX: number = -1;
     pickY: number = -1;
@@ -67,7 +78,6 @@ export class InputManager {
         window.addEventListener("gamepadconnected", this.onGamepadConnected);
         window.addEventListener("gamepaddisconnected", this.onGamepadDisconnected);
 
-        element.addEventListener("dblclick", this.onDoubleClick);
 
         element.addEventListener("keydown", this.onKeyDown);
         element.addEventListener("keyup", this.onKeyUp);
@@ -97,7 +107,6 @@ export class InputManager {
         window.removeEventListener("gamepadconnected", this.onGamepadConnected);
         window.removeEventListener("gamepaddisconnected", this.onGamepadDisconnected);
 
-        this.element.removeEventListener("dblclick", this.onDoubleClick);
 
         this.element.removeEventListener("keydown", this.onKeyDown);
         this.element.removeEventListener("keyup", this.onKeyUp);
@@ -130,7 +139,15 @@ export class InputManager {
         event.preventDefault();
         const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
         this.wheelDelta += event.deltaY * scale;
+        if (this.element) [this.wheelX, this.wheelY] = getMousePos(this.element, event);
     };
+
+    /** academy: the turn and tilt asked for since the last call, [yaw, pitch] in camera units. */
+    takeOrbit(): [number, number] {
+        const o: [number, number] = [this.orbitYaw, this.orbitPitch];
+        this.orbitYaw = this.orbitPitch = 0;
+        return o;
+    }
 
     isShiftDown(): boolean {
         return this.isKeyDown("ShiftLeft") || this.isKeyDown("ShiftRight");
@@ -212,12 +229,6 @@ export class InputManager {
         this.gamepadIndex = undefined;
     };
 
-    private onDoubleClick = (event: MouseEvent) => {
-        if (!document.pointerLockElement && this.element) {
-            this.element.requestPointerLock?.();
-        }
-    };
-
     private onKeyDown = (event: KeyboardEvent) => {
         event.preventDefault();
         this.keys.set(event.code, true);
@@ -233,7 +244,7 @@ export class InputManager {
             return;
         }
         const [x, y] = getMousePos(this.element, event);
-        if (event.button === 2) {
+        if (event.button === 0) {
             this.panX = this.panStartX = x;
             this.panY = this.panStartY = y;
             this.panMoved = false;
@@ -241,9 +252,10 @@ export class InputManager {
             this.mouseY = y;
             return;
         }
-        if (event.button !== 0) {
+        if (event.button !== 1 && event.button !== 2) {
             return;
         }
+        event.preventDefault(); // the middle button's page scroll
         this.dragX = x;
         this.dragY = y;
         this.mouseX = x;
@@ -265,18 +277,17 @@ export class InputManager {
             this.panMoved = true;
         }
 
-        if (this.isPointerLock()) {
-            this.deltaMouseX -= event.movementX;
-            this.deltaMouseY -= event.movementY;
+        if (this.isDragging()) {
+            this.orbitYaw += (x - this.dragX) * ORBIT_PER_PIXEL;
+            this.orbitPitch += (this.dragY - y) * ORBIT_PER_PIXEL;
+            this.dragX = x;
+            this.dragY = y;
         }
         this.isTouch = false;
     };
 
     private onMouseUp = (event: MouseEvent) => {
-        if (event.button === 2) {
-            if (this.isPanning() && !this.panMoved && this.element) {
-                [this.pickX, this.pickY] = getMousePos(this.element, event);
-            }
+        if (event.button === 0) {
             this.panX = -1;
             this.panY = -1;
             return;
@@ -289,9 +300,10 @@ export class InputManager {
         this.resetMouse();
     };
 
-    // academy: a touch screen pans with one finger (the ground follows it, as the right button does) and zooms with
-    // two (a pinch is the wheel); the right joystick turns the camera.
+    // academy: two fingers as they were last: their distance apart, angle and middle
     private pinch: number = -1;
+    private twist: number = 0;
+    private middleY: number = 0;
 
     private onTouchStart = (event: TouchEvent) => {
         event.preventDefault();
@@ -308,6 +320,8 @@ export class InputManager {
             const [x0, y0] = getMousePos(element, event.touches[0]);
             const [x1, y1] = getMousePos(element, event.touches[1]);
             this.pinch = Math.hypot(x1 - x0, y1 - y0);
+            this.twist = Math.atan2(y1 - y0, x1 - x0);
+            this.middleY = (y0 + y1) / 2;
             this.panX = this.panY = -1;
             return;
         }
@@ -331,8 +345,19 @@ export class InputManager {
             const [x0, y0] = getMousePos(this.element, event.touches[0]);
             const [x1, y1] = getMousePos(this.element, event.touches[1]);
             const d = Math.hypot(x1 - x0, y1 - y0);
-            this.wheelDelta += (this.pinch - d) * 4;
+            const a = Math.atan2(y1 - y0, x1 - x0);
+            const my = (y0 + y1) / 2;
+            this.wheelDelta += Math.log(this.pinch / Math.max(d, 1)) * 670; // a pinch to half the span doubles the distance
+            this.wheelX = (x0 + x1) / 2;
+            this.wheelY = my;
+            let turn = a - this.twist;
+            if (turn > Math.PI) turn -= 2 * Math.PI;
+            if (turn < -Math.PI) turn += 2 * Math.PI;
+            this.orbitYaw -= (turn * 1024) / Math.PI;
+            this.orbitPitch += (this.middleY - my) * ORBIT_PER_PIXEL; // both fingers up tilts toward the horizon, as a mouse drag up does
             this.pinch = d;
+            this.twist = a;
+            this.middleY = my;
             return;
         }
         const [x, y] = getMousePos(this.element, event.touches[0]);
