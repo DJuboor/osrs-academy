@@ -43,7 +43,9 @@ class DisconnectionQueue {
 
         //loop through entries and disconnect each
         entries.forEach {
-            if (hurried.remove(it.key)) { finish(it.value, true); remove(it.key); return@forEach } // academy: its owner is logging back in
+            // academy: its owner is logging back in: dropped now, but a death under way finishes first (dropped mid-death it saved
+            // at 0 hitpoints with everything kept, never dropped nor respawned)
+            if (it.key in hurried && !core.game.node.entity.combat.DeathTask.isDead(it.value!!.player)) { hurried.remove(it.key); finish(it.value, true); remove(it.key); return@forEach }
             if(finish(it.value,false)) queue.remove(it.key)
             else {
                 //Make sure there's no room for the disconnection queue to stroke out and leave someone logged in for 10 years.
