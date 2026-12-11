@@ -201,8 +201,15 @@ object Login {
 
         val player = Player(details)
         PlayerMonitor.log(player, LogType.IP_LOG, details.ipAddress)
+        // academy: an address's characters in this world at once, every login path together (a client's, a player's own AI's at
+        // its caller's address); staff and the operator's agents (address "agent": residents, the harness, RL) aside
+        if (!canBypassAccountLimitCheck(player) && crowded(details.ipAddress)) {
+            session.write(AuthResponse.LoginLimitExceeded)
+            return
+        }
         // academy: the agent layer's logins (the operator's residents, harness and RL; a player's own AI, by a token its password
-        // made) all have the address "agent": counted, the day's fifth AI on the world refused every other
+        // made) stay out of the day's accounts an address: counted under the operator's one address, the day's fifth AI on the
+        // world refused every other
         if (canBypassAccountLimitCheck(player) || uncounted(session)) {
             proceedWithAcceptableLogin(session, player, opcode)
         } else {
@@ -219,6 +226,24 @@ object Login {
 
     private fun canBypassAccountLimitCheck(player: Player): Boolean {
         return player.rights == Rights.ADMINISTRATOR || player.rights == Rights.PLAYER_MODERATOR
+    }
+
+    /** `characters_per_address` under [world]: the characters one address may have in this world at once, a client's and a
+     *  player's own AI's together (a home of several players fits; one machine's crowd of alts does not); 0: no cap. */
+    fun perAddress(): Int = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.characters_per_address", 20L)?.toInt() ?: 20
+
+    /** Whether [address] already has [perAddress] characters in this world (bots aside); the operator's agents' "agent" never does. */
+    @JvmStatic fun crowded(address: String?, cap: Int = perAddress(), players: Iterable<Player?> = Repository.players): Boolean {
+        if (cap <= 0 || address.isNullOrEmpty() || address == "agent") return false
+        val key = sameAddress(address)
+        return players.count { it != null && !it.isArtificial && sameAddress(it.details.ipAddress) == key } >= cap
+    }
+
+    /** [address] in one spelling: an IPv6 address unbracketed and in its full form, as a socket's and a proxy's header differ. */
+    private fun sameAddress(address: String?): String {
+        val bare = address?.removeSurrounding("[", "]") ?: return ""
+        if (':' !in bare || !Regex("[0-9a-fA-F:.]{2,45}").matches(bare)) return bare
+        return try { java.net.InetAddress.getByName(bare).hostAddress } catch (e: Exception) { bare }
     }
 
     /** `player_cap` under [world]: the most people (not bots) the world takes; the engine's slots unless set. */

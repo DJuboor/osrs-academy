@@ -1528,7 +1528,8 @@ public final class AcademyLogin {
 	static String loginMessage(int reply, String refused) {
 		switch (reply) {
 			case 3: return "Invalid username or password.";
-			case 4: return "Your account has been disabled.";
+			// a ban's reason and end are the website's Account page's to say (Account.view): 530's answer is one byte
+			case 4: return "Your account or address is banned.\nWhy, and until when: the website's Account page.";
 			case 5: return "Your account is already logged in.";
 			case 6: return refused; // academy: the world refuses an older client (a required ship): AcademyUpdate fetches the new one and starts it
 			case 7: return "This world is full.";

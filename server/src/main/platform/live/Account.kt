@@ -67,8 +67,11 @@ object Account {
     private val CLOSED = 503 to mapOf<String, Any?>("error" to "closed")
     private val BAD_LINK = 400 to mapOf<String, Any?>("error" to "link")
 
+    /** The account as its Account page shows it; a banned one says its ban's reason and end (the game's login says only
+     *  "banned" and sends the player here: 530's login answer is one byte). */
     private fun view(name: String, held: AccountEmail.Held? = AccountEmail.of(name)): Map<String, Any?> =
-        mapOf("ok" to true, "name" to name, "email" to (held?.email ?: ""), "verified" to ((held?.verifiedAt ?: 0L) > 0L))
+        mapOf("ok" to true, "name" to name, "email" to (held?.email ?: ""), "verified" to ((held?.verifiedAt ?: 0L) > 0L)) +
+            (Moderation.banOf(name)?.let { mapOf("ban" to it) } ?: emptyMap())
 
     private fun mail(to: String, kind: String, name: String, token: String? = null): Map<String, Any?> =
         mapOf("to" to to, "kind" to kind, "name" to name) + (token?.let { mapOf("token" to it) } ?: emptyMap())
@@ -96,7 +99,9 @@ object Account {
     fun login(raw: String, password: String, address: String): Pair<Int, Map<String, Any?>> {
         val (n, no) = owner(raw, password, address)
         // the website's sign-in: a session it keeps in an HttpOnly cookie for the everyday actions (WebSessions)
-        return if (n == null) no else 200 to view(n) + (WebSessions.issue(n)?.let { mapOf("session" to it) } ?: emptyMap())
+        // a banned address says so on the sign-in too: the game's login sends its player here to read why
+        val held = if (n != null && Moderation.banOf(n) == null) Moderation.addressBanOf(address) else null
+        return if (n == null) no else 200 to view(n) + (held?.let { mapOf("ban" to it) } ?: emptyMap()) + (WebSessions.issue(n)?.let { mapOf("session" to it) } ?: emptyMap())
     }
 
     /** The account [raw] names, by its [password], or without one by the website's [session] for it. */

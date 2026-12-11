@@ -81,6 +81,26 @@ class AccountRecoveryTest {
     /** A reset link for [name], asked at [now]. */
     private fun resetLink(name: String, now: Long = T): String = mails(Account.forgot(name, from, now)).single()["token"] as String
 
+    /** A banned account's sign-in on the website says the ban's reason and when it ends (the game's login answer is one
+     *  byte and sends the player there); a player's own AI's login gets the same in its error. */
+    @Test fun aBansReasonAndEndAreSaidToTheAccountsSignInAndItsAi() {
+        val wasStore = try { Auth.storageProvider } catch (e: UninitializedPropertyAccessException) { null }
+        Auth.storageProvider = store
+        try {
+            val name = account("banned${n++}")
+            assertNull(Account.login(name, "hunter22", from).second["ban"], "not banned: nothing said")
+            Moderation.ban(Moderation.By.OPERATOR, name, 2 * 86_400_000L, "gold selling")
+            @Suppress("UNCHECKED_CAST") val ban = Account.login(name, "hunter22", from).second["ban"] as Map<String, Any?>
+            assertEquals("gold selling", ban["reason"])
+            assertEquals(store.getAccountInfo(name).banEndTime, ban["until"])
+            val line = Moderation.banLine(name)
+            assertTrue(line.startsWith("this account is banned until ") && line.endsWith("UTC: gold selling"), line)
+            Moderation.ban(Moderation.By.OPERATOR, name, Moderation.PERMANENT_MS, "")
+            assertEquals(0L, (Account.login(name, "hunter22", from).second["ban"] as Map<*, *>)["until"], "a permanent ban has no end")
+            assertEquals("this account is banned permanently", Moderation.banLine(name))
+        } finally { wasStore?.let { Auth.storageProvider = it } }
+    }
+
     @Test fun anEmailIsSavedAtSignupConfirmedChangedAndDeleted() {
         // When a visitor signs up with an address, Then it is kept lower case, unconfirmed, and its confirmation is to be mailed there
         val made = Signup.create("mailer", "hunter22", from, " Mailer@Example.ORG ")
