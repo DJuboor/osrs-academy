@@ -896,3 +896,88 @@ def test_the_credits_list_names_each_reporter_with_one_line_and_an_exploit_witho
     assert "<b>Bram Ble</b> Doors in Draynor stayed shut" in out and "<b>Quietone</b> an exploit, reported privately" in out
     assert "Dupe" not in out and out.index("Quietone") < out.index("Bram Ble"), "newest first"
     assert "No one yet" in serve.credit_list(tmp_path / "none.json")
+
+
+MAPPED = {**CONFIG, "worlds": [{**CONFIG["worlds"][0], "map": True}, {**CONFIG["worlds"][1], "map": True},
+                               {"id": 9, "number": 9, "name": "Beta", "about": "Tests", "url": "http://beta"}]}
+
+
+def test_the_map_lists_the_players_worlds_only_and_never_asks_a_test_world():
+    # Given Express and Normal on the map, and Beta (not on it) answering everything
+    world = World({"http://express/api/world": (200, {"people": 3, "bots": 7}), "http://beta/": (200, {"players": []}),
+                   "http://express/api/map/players": (200, {"players": []})})
+    site = serve.Site(MAPPED, fetch=world)
+    # When the map's worlds and each world's snapshot are asked for
+    worlds = site.map_worlds()
+    # Then the account home comes first with its count, Normal (down) follows, and Beta is never listed
+    assert [(w["name"], w["online"], w["players"]) for w in worlds] == [("Express", True, 10), ("Normal", False, 0)]
+    # And Beta's map is refused here without its world being asked for it
+    assert site.map_view({"world": "9"})[0] == 404 and site.map_view({"world": "9", "name": "bramble"}, True)[0] == 404
+    assert not [u for u, _, _ in world.calls if u.startswith("http://beta/api/map")]
+
+
+def test_one_snapshot_a_second_serves_every_visitor_and_a_bad_name_is_never_asked():
+    # Given Express's delayed snapshot and one character's panels
+    world = World({"http://express/api/map/players": (200, {"delay": 300000, "players": [{"n": 0, "name": "Bramble"}]}),
+                   "http://express/api/map/player": (200, {"name": "Bramble", "private": True})})
+    site = serve.Site(MAPPED, fetch=world)
+    # When fifty visitors ask for the snapshot and the panels at once
+    out = []
+    threads = [threading.Thread(target=lambda: out.append((site.map_view({"world": "6"}), site.map_view({"world": "6", "name": "Bramble"}, True)))) for _ in range(50)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(5)
+    # Then each visitor has them, and the world was asked once for each
+    assert len(out) == 50 and all(a[0] == 200 and json.loads(a[1])["delay"] == 300000 and b[0] == 200 for a, b in out)
+    assert [u for u, _, _ in world.calls] == ["http://express/api/map/players", "http://express/api/map/player?name=bramble"]
+    # And a name the game would not take is refused here
+    assert site.map_view({"world": "6", "name": "../api/admin"}, True)[0] == 404 and len(world.calls) == 2
+
+
+def fake_cache(root: Path, files: dict[tuple[int, int], bytes]) -> None:
+    """A dat2 cache of [files] as the game writes it: each archive in 520-byte sectors chained by their headers."""
+    dat, tables, n = bytearray(520), {}, 1
+    for (index, archive), data in files.items():
+        head, first, parts = (10 if archive > 0xFFFF else 8), n, []
+        for part in range(0, max(1, -(-len(data) // (520 - head)))):
+            parts.append(data[part * (520 - head):(part + 1) * (520 - head)])
+        for part, chunk in enumerate(parts):
+            nxt = n + 1 if part + 1 < len(parts) else 0
+            ident = archive.to_bytes(4 if head == 10 else 2, "big")
+            dat += (ident + part.to_bytes(2, "big") + nxt.to_bytes(3, "big") + bytes([index]) + chunk).ljust(520, b"\0")
+            n += 1
+        t = tables.setdefault(index, bytearray())
+        t += bytes(6 * (archive + 1) - len(t)) if len(t) < 6 * (archive + 1) else b""
+        t[6 * archive: 6 * archive + 6] = len(data).to_bytes(3, "big") + first.to_bytes(3, "big")
+    (root / "main_file_cache.dat2").write_bytes(bytes(dat))
+    for index, t in tables.items():
+        (root / f"main_file_cache.idx{index}").write_bytes(bytes(t))
+
+
+def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_immutable(base, tmp_path):
+    # Given a cache with a reference table, a long map file and a model past 65535 (the extended sector header)
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    model, square = bytes(range(256)) * 9, b"m" * 1300
+    fake_cache(cache, {(255, 5): b"table", (5, 3): square, (7, 70000): model})
+    serve.Handler.archives = archives = serve.Archives(cache)
+    try:
+        # When the renderer asks for the list, the boot bundle and a bundle of two archives and a missing one
+        status, headers, listed = ask(base + "/caches/caches.json")
+        name = json.loads(listed)[0]["name"]
+        boot = ask(base + f"/caches/{name}/boot")
+        status, headers, bundle = ask(base + f"/caches/{name}/a?k=5.3,7.70000,7.4")
+        # Then each archive is its bytes whole, a missing one has length 0, and the cache's URLs never change
+        assert name.startswith("rs2-530_") and archives.read(5, 3) == square and archives.read(7, 70000) == model
+        assert bundle == (bytes([5]) + (3).to_bytes(4, "big") + len(square).to_bytes(4, "big") + square
+                          + bytes([7]) + (70000).to_bytes(4, "big") + len(model).to_bytes(4, "big") + model
+                          + bytes([7]) + (4).to_bytes(4, "big") + bytes(4))
+        assert status == 200 and headers["Cache-Control"] == boot[1]["Cache-Control"] == "public, max-age=31536000, immutable"
+        assert b"table" in boot[2] and square not in boot[2]
+        # And a malformed or too long list, or another cache's name, is refused
+        assert ask(base + f"/caches/{name}/a?k=5.3;7.1")[0] == 400
+        assert ask(base + f"/caches/{name}/a?k=" + ",".join(f"7.{i}" for i in range(401)))[0] == 400
+        assert ask(base + "/caches/rs2-530_000000000000/boot")[0] == 404
+    finally:
+        serve.Handler.archives = None

@@ -6,6 +6,7 @@ import { CacheIndex, CacheIndexDat, CacheIndexDat2, LegacyCacheIndex } from "./C
 import { CacheType } from "./CacheType";
 import { IndexType } from "./IndexType";
 import { MemoryStore } from "./store/MemoryStore";
+import { RemoteStore } from "./store/RemoteStore";
 
 export class CacheSystem<A extends ApiType = ApiType.SYNC> {
     static loadIndicesFromStore(cacheType: "dat" | "dat2", store: MemoryStore) {
@@ -81,6 +82,16 @@ export class CacheSystem<A extends ApiType = ApiType.SYNC> {
                 return CacheSystem.loadLegacy(cacheFiles);
             case "dat":
             case "dat2":
+                // academy: a cache read archive by archive (the website's map): its indices are those the boot bundle
+                // has a reference table for
+                if (cacheFiles.remote) {
+                    const remote = new RemoteStore(cacheFiles.remote);
+                    remote.add(cacheFiles.files.get(CacheFiles.BOOT_FILE_NAME)!, true);
+                    const ids = Array.from({ length: 255 }, (_, i) => i);
+                    return new CacheSystem(
+                        ids.map((id) => (remote.has(CacheIndex.META_INDEX_ID, id) && id !== CacheIndex.META_INDEX_ID ? CacheIndexDat2.fromStore(id, remote) : undefined)),
+                    );
+                }
                 const store = MemoryStore.fromFiles(cacheFiles, indicesToLoad);
                 const indices = CacheSystem.loadIndicesFromStore(cacheType, store);
                 return new CacheSystem(indices);

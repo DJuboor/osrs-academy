@@ -7,6 +7,8 @@ export type CacheInfo = {
     revision: number;
     timestamp: string;
     size: number;
+    /** academy: "archives" where the serving origin answers archive by archive (store/RemoteStore.ts) */
+    academy?: string;
 };
 
 export function sortCachesNewToOld(caches: CacheInfo[]): void {

@@ -1,0 +1,36 @@
+<div class="livemap">
+  <section class="lm-main" aria-label="The world">
+    <div class="lm-view" id="lmview">
+      <canvas id="lmscene" aria-label="The world, drawn from the game's own cache"></canvas>
+      <p class="lm-wait" id="lmwait">Loading the world...</p>
+      <div class="lm-tl">
+        <div class="lm-worlds" role="group" aria-label="World" id="lmworlds"></div>
+        <span class="lm-badge" title="Everything here, the panels included, is as it was five minutes ago">5 min behind</span>
+      </div>
+      <div class="lm-tr">
+        <span class="lm-chip" id="lmchip" hidden>Following <b id="lmwho"></b><button type="button" id="lmfree" aria-label="Stop following: free camera">x</button></span>
+        <button type="button" class="lm-icon" id="lmunfold" hidden aria-label="Show the panels"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"></rect><line x1="12.5" y1="3.5" x2="12.5" y2="16.5"></line></svg></button>
+      </div>
+      <div class="lm-inset" id="lminset" title="The world map: click to look there"></div>
+    </div>
+    <div class="lm-bar">
+      <span id="lmcount"></span>
+      <span class="dim" id="lmkinds"></span>
+      <label class="lm-follow">Follow <input id="lmfollow" list="lmnames" placeholder="a player's name" autocomplete="off" maxlength="12"></label>
+      <datalist id="lmnames"></datalist>
+    </div>
+  </section>
+  <aside class="lm-side" id="lmside" hidden aria-label="The followed character">
+    <div class="lm-head">
+      <div><h1 id="lmname"></h1><a id="lmstats" href="#"></a></div>
+      <button type="button" class="lm-icon" id="lmfold" aria-label="Fold the panels away"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"></rect><line x1="12.5" y1="3.5" x2="12.5" y2="16.5"></line></svg></button>
+    </div>
+    <div class="lm-panel" id="lmskills"></div>
+    <div class="lm-panel" id="lmworn"></div>
+    <div class="lm-panel" id="lmpack"></div>
+    <p class="dim lm-private" id="lmprivate" hidden>Keeps their bank private: their worn items and backpack are not shown.</p>
+  </aside>
+</div>
+<div id="root" hidden></div>
+<script src="/map/ifaces.js" defer></script>
+<script src="/static/map.js?v={{v}}" defer></script>

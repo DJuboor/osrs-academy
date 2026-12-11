@@ -12,6 +12,7 @@ import { Camera, ProjectionType } from "../mapviewer/Camera";
 import { fetchCacheList, loadCacheFiles } from "../mapviewer/Caches";
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WEBGL } from "../mapviewer/MapViewerRenderers";
+import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
 import { fetchNpcSpawns, getNpcSpawnsUrl } from "../mapviewer/data/npc/NpcSpawn";
 import { fetchObjSpawns } from "../mapviewer/data/obj/ObjSpawn";
 import { renderDataLoaderSerializer } from "../mapviewer/worker/RenderDataLoader";
@@ -36,6 +37,9 @@ export type ViewOptions = {
     zoom?: number;
     renderDistance?: number;
     overlay?: Overlay;
+    /** false: no roof is ever drawn over the followed character, indoors or out (the planes drawn stop at its own); the
+     *  default is the client's rule (roofPlane) */
+    roofs?: boolean;
     /** the view's render size in pixels (default 512x334, the game's viewport); the map renders at its own size */
     w?: number;
     h?: number;
@@ -63,6 +67,7 @@ export class View {
     /** draw only these entities (a replay's two fighters); null draws everyone */
     only: Set<string> | null = null;
     maxPlane: number | null = null;
+    roofs: boolean;
     ground = 0; // the last ground height under the camera's target
     fps: number;
     pitch: number;
@@ -92,6 +97,7 @@ export class View {
         this.back = o.back ?? 8;
         this.renderDistance = o.renderDistance ?? 48;
         this.overlay = o.overlay;
+        this.roofs = o.roofs ?? true;
         this.w = o.w ?? 512;
         this.h = o.h ?? 334;
         this.lookX = 3222;
@@ -143,6 +149,7 @@ export class AcademyRenderer {
             fetchNpcSpawns(getNpcSpawnsUrl(info)),
         ]);
         const mapImageCache = typeof caches !== "undefined" ? await caches.open("map-images") : NO_CACHE;
+        WebGLMapViewerRenderer.academyLoadNpcs = false; // the squares queued as the viewer is made load without them too
         this.mapViewer = new MapViewer(workerPool, cacheList, objSpawns, npcSpawns, mapImageCache, WEBGL, cache);
         this.mapViewer.init();
         // map squares: the views share the scene, so a view's own pass never unloads (it would drop every square far from
@@ -452,19 +459,19 @@ export class AcademyRenderer {
 
     /** The client's rule for the roofs: the planes above the followed character go only while the tile it stands on
      *  is under a roof (the tile setting 4); outside, everything is drawn (a bridge or the Grand Exchange's upper
-     *  plane included). */
+     *  plane included). A view without roofs draws up to the character's own plane wherever it stands. */
     private roofPlane(v: View): number {
         const p = v.follow ? this.position(v.follow) : null;
-        if (!p) return 3;
+        if (!p) return v.roofs ? 3 : 0;
         const x = Math.floor(p.x), z = Math.floor(p.z);
         const sq: any = (this.renderer as any).mapManager?.getMap(Math.floor(x / 64), Math.floor(z / 64));
-        if (!sq?.getTileRenderFlag) return 3;
+        if (!sq?.getTileRenderFlag) return v.roofs ? 3 : p.level;
         try {
             // a bridge tile (setting 2 on plane 1) carries its ground one plane up, so that plane counts as the character's
             const level = p.level < 3 && (sq.getTileRenderFlag(1, x & 63, z & 63) & 2) !== 0 ? p.level + 1 : p.level;
-            return (sq.getTileRenderFlag(p.level, x & 63, z & 63) & 4) !== 0 ? level : 3;
+            return !v.roofs || (sq.getTileRenderFlag(p.level, x & 63, z & 63) & 4) !== 0 ? level : 3;
         } catch {
-            return 3;
+            return v.roofs ? 3 : p.level;
         }
     }
 

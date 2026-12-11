@@ -11,6 +11,7 @@ import { MapViewer } from "../mapviewer/MapViewer";
 import { AnimationFrames } from "../mapviewer/webgl/AnimationFrames";
 import { DrawRange, NULL_DRAW_RANGE } from "../mapviewer/webgl/DrawRange";
 import { SceneBuffer } from "../mapviewer/webgl/buffer/SceneBuffer";
+import { RemoteStore } from "../rs/cache/store/RemoteStore";
 import { ConfigType } from "../rs/cache/ConfigType";
 import { IndexType } from "../rs/cache/IndexType";
 import { ArchiveTypeLoader, IndexTypeLoader } from "../rs/config/TypeLoader";
@@ -61,6 +62,8 @@ export class Players {
     private models: IndexModelLoader;
     private baked = new Map<string, Baked>();
     private failed = new Set<string>();
+    private warmed = new Set<string>();
+    private warming = new Set<string>();
     private textureIdIndexMap = new Map<number, number>();
     private dataTexture?: Texture;
     private data = new Uint16Array(SLOTS * 4);
@@ -190,10 +193,47 @@ export class Players {
         return { frames, framesAlpha: anyAlpha ? alpha : undefined };
     }
 
+    /** Whether what the look (and its sequence) reads is in a cache read archive by archive (the website's map): a
+     *  dry build lists what is missing, which is fetched in one bundle while the look is left undrawn; true at once
+     *  for a cache held whole. */
+    private warm(look: Look, seqId?: number): boolean {
+        const remote = RemoteStore.active;
+        if (!remote) return true;
+        const k = JSON.stringify(look) + "|" + (seqId ?? "");
+        if (this.warmed.has(k)) return true;
+        if (this.warming.has(k)) return false;
+        const missing = remote.deferring(() => {
+            const seqs: (SeqType | undefined)[] = [];
+            const seq = (id: number | undefined) => (id != null && id >= 0 ? this.mv.seqTypeLoader.load(id) : undefined);
+            if (look.npc != null) {
+                const type = this.mv.npcTypeLoader.load(look.npc);
+                this.npcs.getModel(type, -1, -1);
+                for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) for (let i = 0; i < (s?.frameIds?.length ?? 0); i++) this.npcs.getModel(type, s!.id, i);
+            } else {
+                this.body(look);
+                const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
+                seqs.push(seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId));
+                for (const s of seqs) for (const f of s?.frameIds ?? []) this.mv.seqFrameLoader.load(f);
+            }
+        });
+        this.npcs.clearCache();
+        if (!missing.length) {
+            this.warmed.add(k);
+            return true;
+        }
+        this.warming.add(k);
+        remote
+            .prefetch(missing)
+            .catch(() => this.warmed.add(k)) // a bundle that fails: the build reads what it lacks one by one
+            .finally(() => this.warming.delete(k));
+        return false;
+    }
+
     private bake(look: Look): Baked | undefined {
         const key = JSON.stringify(look);
         const have = this.baked.get(key);
         if (have || this.failed.has(key)) return have;
+        if (!this.warm(look)) return undefined;
         const r = this.mv.renderer as any;
         if (!this.textureIdIndexMap.size && r.textureIds?.length) (r.textureIds as number[]).forEach((id, i) => this.textureIdIndexMap.set(id, i));
         try {
@@ -267,6 +307,7 @@ export class Players {
     private bakeSeq(look: Look, seqId: number) {
         const key = JSON.stringify(look) + "|" + seqId;
         if (this.seqs.has(key)) return this.seqs.get(key)!;
+        if (!this.warm(look, seqId)) return null;
         let out = null;
         try {
             const r = this.mv.renderer as any;

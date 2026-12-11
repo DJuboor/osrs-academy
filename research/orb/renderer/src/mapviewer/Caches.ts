@@ -43,7 +43,8 @@ export async function loadCacheFiles(
     const xteasPromise = fetchXteas(cachePath + "keys.json", signal);
 
     const cacheType = detectCacheType(info);
-    const files = await CacheFiles.fetchFiles(
+    // academy: a cache list that says `archives` (the website's) is read archive by archive, never downloaded whole
+    const files = info.academy === "archives" ? await CacheFiles.fetchRemote(cachePath, signal) : await CacheFiles.fetchFiles(
         cacheType,
         cachePath,
         info.name,

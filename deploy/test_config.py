@@ -442,6 +442,8 @@ def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(
     # And each says what it is and the boards it keeps: rankings on the two main worlds, the speedruns on Questing, none on Beta
     assert all(x["about"] for x in w["worlds"])
     assert [x["boards"] for x in w["worlds"]] == [["skills", "wealth"], ["skills", "wealth"], ["speedruns"], []]
+    # And the live map shows the players' worlds, never Beta (nor the dev world, which is not listed at all)
+    assert [x["map"] for x in w["worlds"]] == [True, True, True, False]
     # And accounts are made on Express, whose database Normal shares; the links are config's, the reels empty until set
     assert w["signup"] == "http://10.0.0.5:7796"
     # And a player's own AI is offered where the world lets every account's play: its /mcp as the internet reaches it

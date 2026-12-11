@@ -768,6 +768,8 @@ WEB_ABOUT = {"authentic": "The 2009 game at its own rates.", "express": "Faster 
 # boards are the speedruns
 WEB_WORLDS = ("normal", "express", "quest", "beta")
 WEB_BOARDS = {"quest": ["speedruns"], "beta": []}
+# the worlds the website's live map shows: the players' worlds; Beta (a test world) and a dev world never
+MAP_WORLDS = ("normal", "express", "quest")
 MCP_PAGE = "Connect_your_AI"  # the player's MCP setup page in the wiki: the website links this slug
 
 
@@ -811,6 +813,7 @@ def web_config(c: dict) -> dict:
         "worlds": [{"id": c["worlds"][n]["id"], "number": c["worlds"][n]["number"], "name": table(c, n).get("list_name") or table(c, n)["name"],
                     "about": WEB_ABOUT.get(n) or WEB_ABOUT.get(table(c, n).get("preset"), ""), "url": url(n), "home": n == first,
                     "boards": WEB_BOARDS.get(n, ["skills", "wealth"]),
+                    "map": n in MAP_WORLDS,
                     # where a player's own AI connects, on a world that lets every account's (copilot_for_all)
                     "mcp": public_url(c, n) + "/mcp" if table(c, n).get("copilot_for_all") else ""} for n in listed],
         "signup": url(home(c, first)),

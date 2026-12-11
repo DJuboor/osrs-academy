@@ -32,17 +32,17 @@ object Actor {
      *  RL agents (the Duel Arena's and the Group Finder's trained fighters) and scripted bots. */
     fun counts(players: Iterable<Player?> = Repository.players): Map<String, Int> {
         val n = linkedMapOf("people" to 0, "copilots" to 0, "residents" to 0, "own" to 0, "rl" to 0, "bots" to 0)
-        for (p in players) if (p != null && p.isActive) {
-            val k = when {
-                platform.rl.Duel.arenaCharacter(p) -> "rl"
-                p.isArtificial -> "bots"
-                p.session is AgentSession -> if (platform.agent.PlayerMcp.headless(p.username)) "own" else "residents"
-                Copilot.session(p.username)?.state == "running" -> "copilots"
-                else -> "people"
-            }
-            n[k] = n.getValue(k) + 1
-        }
+        for (p in players) if (p != null && p.isActive) kind(p).let { k -> n[k] = n.getValue(k) + 1 }
         return n
+    }
+
+    /** Which of [counts]' kinds plays [p]. */
+    fun kind(p: Player): String = when {
+        platform.rl.Duel.arenaCharacter(p) -> "rl"
+        p.isArtificial -> "bots"
+        p.session is AgentSession -> if (platform.agent.PlayerMcp.headless(p.username)) "own" else "residents"
+        Copilot.session(p.username)?.state == "running" -> "copilots"
+        else -> "people"
     }
 
     /** By name: as it plays now when online; offline, a name that has been an agent is a resident and any other a

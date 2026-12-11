@@ -168,7 +168,20 @@ export class CacheFiles {
         return new CacheFiles(files);
     }
 
-    constructor(readonly files: Map<string, ArrayBuffer>) {}
+    // academy: the website's map reads the cache archive by archive (store/RemoteStore.ts): its files are the boot
+    // bundle only (the reference tables and the config indices) and [remote] the base its archives are asked of
+    static async fetchRemote(baseUrl: string, signal?: AbortSignal): Promise<CacheFiles> {
+        const resp = await fetch(baseUrl + "boot", { signal });
+        if (!resp.ok) throw new Error("Failed downloading " + baseUrl + "boot, " + resp.status);
+        return new CacheFiles(new Map([[CacheFiles.BOOT_FILE_NAME, await resp.arrayBuffer()]]), baseUrl);
+    }
+
+    static BOOT_FILE_NAME = "boot";
+
+    constructor(
+        readonly files: Map<string, ArrayBuffer>,
+        readonly remote?: string, // academy
+    ) {}
 }
 
 export type DownloadProgress = {

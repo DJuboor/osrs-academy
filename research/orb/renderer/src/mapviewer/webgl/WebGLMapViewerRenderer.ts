@@ -158,7 +158,10 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     fxaaEnabled: boolean = false;
 
     loadObjs: boolean = true;
-    loadNpcs: boolean = true;
+    // academy: the page's renderer draws the world's own NPCs and sets this false before the viewer is made: the viewer
+    // queues the squares around its camera as it is made, and those were loaded with the bundled spawns, then thrown away
+    static academyLoadNpcs = true;
+    loadNpcs: boolean = WebGLMapViewerRenderer.academyLoadNpcs;
     academyPlayers?: { render(transparent: boolean): void }; // academy: drawn after the NPC passes
 
     // State

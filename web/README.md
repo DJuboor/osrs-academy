@@ -12,7 +12,10 @@ page, with the small JSON APIs they read. One Python file on the standard librar
 | `pages/shell.html`, `pages/<name>.html` | the frame every page shares, and each page's body (`{{link.wiki}}`, `{{reel.player}}`, ... are filled from the config) |
 | `static/site.css`, `static/site.js` | the look and the pages' behaviour |
 | `static/reel/` | the two reels and their posters (`player`, `research`; Git LFS), served in ranges so they seek |
+| `pages/map.html`, `static/map.js` | the live map: the page, the camera, the follow, the panels and the inset |
 | `test_serve.py` | `just web test` |
+| `research/orb/renderer`, `research/orb/web/ifaces.js` | the map's 3D renderer (the orb's, built here with `just web map` and in the image) and the game panels' layout |
+| `server/src/main/platform/live/LiveMap.kt` | the world's side of the map: the five-minute-old snapshot and panels |
 | `server/src/main/platform/live/Hiscores.kt`, `Signup.kt`, `Account.kt`, `Staff.kt` | the world's side: the hiscores table, the signup route, the account routes (email, password, reset links: `platform/accounts/AccountEmail.kt`) and the staff portal's |
 
 ## The pages
@@ -28,6 +31,7 @@ page, with the small JSON APIs they read. One Python file on the standard librar
 | `/credits` | `credits.json` here: the players whose reports were fixed, a name and one line each, an exploit without its details (`just bugs credit <n> "<line>"`, or `--exploit`) |
 | `/hiscores` | three boards, the URL holding the view. Skills: `/api/hiscores?world=&skill=&who=&page=&name=`, overall and each of the 25 skills, 25 a page, everyone together by default (`who=all`; people, AI residents or bots alone as options), each row with the share of its XP gained with an AI at the controls (% AI). Richest (`?board=wealth`): the same table by wealth (`skill=Wealth`), with each row's % AI of all its XP. Speedruns (`?board=speedruns&quest=`): `/api/speedruns?quest=`, Quest's Standard boards, every quest's record or one quest's fastest runs |
 | `/player?world=&name=` | `/api/player` (the world's `/api/hiscores/player`, `platform/live/Profiles.kt`): every skill with its rank, account value with its most valuable stacks, what it wears and its bank's best, boss kill counts, the collection log's obtained items and the quest speedruns |
+| `/map` | the live map, five minutes behind: the world drawn in 3D from the game's cache by the orb's renderer (`/map/renderer/`, the cache at `/caches/`), every player with its name, a followed one's skills, worn items and pack in the game's own panels (skills only when its bank is private; never the bank), the world map inset and the counts. `/api/map/worlds` (the config's `map` worlds: Express, Normal, Quest; never Beta or the dev world), `/api/map/players?world=` and `/api/map/player?world=&name=` (the world's `/api/map/*`, `platform/live/LiveMap.kt`). Roofs are never drawn: the planes stop at the followed character's own, or in free camera at the plane it looks at |
 | `/research` | the research reel, the released model's download (`--research`), the repository and write-up links; `/research/view/<file>` shows the card (markdown), the scores (a table), the checksums and the licence as pages, each with its raw file |
 | `/admin` | the staff portal, for an account signed in on `/account` whose role is owner, administrator or moderator: `POST /api/admin/<action>` (the world's `/api/staff`, `platform/live/Staff.kt`; the world reads the account and its role itself). Moderation and the Report Abuse queue, roles (owners set them), world settings (owners), the audit log, account lookup, reset links and deletion on request, every command and action by rank, and two-factor (TOTP) for the signed-in account |
 | `/ai` | bring your own AI: the tools a player's AI may call (a world's public `/mcp/tools`, kept 5 minutes), its one MCP address (the account home's world where it takes players' AIs), and the setup for Claude Code, Claude, ChatGPT and other clients, each of which signs in on the world's own page: no token is copied |
@@ -80,6 +84,14 @@ marble (461) tiled inside, darkened so every text colour on it passes WCAG AA, a
   research page links `/research/files/`. Without a proxy (no `domain`) the zips are the world's own
   `/api/client/download/<system>` and the released files are not served. Only the site's own films are sent from
   here, in ranges.
+- The live map costs a world one snapshot a second and one character's panels every three seconds, whoever and however
+  many watch: this server keeps each that long and asks with one thread at a time (300 map requests a minute an
+  address). The world samples positions each second and panels each five seconds into a ring five minutes deep
+  (`LiveMap.kt`, at most 400 players a sample) and answers only what is at least five minutes old. The cache is never
+  sent whole: the page fetches a 2.2 MB boot bundle (the reference tables and the definitions) and then, in bundles of
+  up to 400, only the archives of the squares and looks it draws (`/caches/<name>/a?k=7.123,...`), read here from the
+  cache's sectors; the cache's version is in its name, so every cache and renderer file is immutable and a returning
+  visitor's browser asks for none. A first visit to Lumbridge is about 6.4 MB on the wire.
 - The visitor's address is the socket's peer; only a proxy on the host's own network (Caddy) may name another
   (`X-Forwarded-For`'s last hop).
 - Put Caddy in front for TLS, as for the wiki ([deploy/README.md](../deploy/README.md)).

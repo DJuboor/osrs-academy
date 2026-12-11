@@ -3,6 +3,7 @@ import {
     BasTypeLoader,
     DummyBasTypeLoader,
 } from "../../config/bastype/BasTypeLoader";
+import { RemoteStore } from "../store/RemoteStore";
 import { GraphicsDefaults } from "../../config/defaults/GraphicsDefaults";
 import {
     ArchiveOverlayFloorTypeLoader,
@@ -245,7 +246,13 @@ export class Dat2CacheLoaderFactory implements CacheLoaderFactory {
                 if (mapScene.spriteId === -1) {
                     continue;
                 }
-                const sprite = SpriteLoader.loadIntoIndexedSprite(spriteIndex, mapScene.spriteId);
+                let sprite;
+                try {
+                    sprite = SpriteLoader.loadIntoIndexedSprite(spriteIndex, mapScene.spriteId);
+                } catch (e) {
+                    if (!RemoteStore.active?.isDry) throw e; // academy: a dry run lists every sprite, not the first
+                    continue;
+                }
                 if (sprite) {
                     mapSceneSprites[id] = sprite;
                 }
