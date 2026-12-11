@@ -158,11 +158,11 @@ for w in $players; do
   if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; counting="$counting $w:$n"; fi
 done
 # a countdown is held while real players finish the boss fights, dungeon floors and minigame rounds they are in, up to
-# ten minutes in all (platform.live.Update), so each counting world is asked until it has saved everyone and stopped,
+# five minutes in all (platform.live.Update), so each counting world is asked until it has saved everyone and stopped,
 # or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
 for c in $counting; do
   w=${c%%:*} n=${c#*:} said=""
-  while [ $((SECONDS - started)) -lt 660 ]; do
+  while [ $((SECONDS - started)) -lt 360 ]; do
     s=$(update $w | python3 -c 'import json, sys; d = json.load(sys.stdin); print("saved" if d.get("saved") else d["remaining"] if "remaining" in d else "old")' 2>/dev/null || echo gone)
     case $s in
       saved) break ;;

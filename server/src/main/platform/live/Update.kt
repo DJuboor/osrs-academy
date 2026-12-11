@@ -28,7 +28,7 @@ object Update {
     private fun token(): String? = File(ServerConstants.DATA_PATH ?: "data", "academy/update.token").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
 
     /** The longest a countdown runs, held for those inside and all. */
-    const val CAP_S = 600
+    const val CAP_S = 300
     /** While a real player is inside, the countdown never runs below this... */
     const val HOLD_S = 60
     /** ...and is set back to this when it would. */
