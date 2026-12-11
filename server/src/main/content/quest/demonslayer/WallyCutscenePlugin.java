@@ -74,6 +74,7 @@ public class WallyCutscenePlugin extends CutscenePlugin {
 		region = DynamicRegion.create(12852);
 		setRegionBase();
 		registerRegion(region.getId());
+		clearCopiedNpcs(); // the stone circle's dark wizards
 	}
 
 }
