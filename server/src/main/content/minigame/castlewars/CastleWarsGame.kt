@@ -238,8 +238,22 @@ object CastleWarsGame {
         carrying(player)?.let { dropFlag(player, it, returnToStand = true) }
         waiting.values.forEach { it.remove(player) }
         playing.values.forEach { it.remove(player) }
-        player.properties.isSafeZone = false
-        player.properties.safeRespawn = null
+        val lobby by lazy { platform.rl.Rolls.with(player) { CastleWars.lobbyBankArea.randomWalkableLoc } } // academy: an RL game's own rolls (platform.rl.Castle)
+        if (core.game.node.entity.combat.DeathTask.isDead(player)) {
+            // academy: a death under way as the game ends is still the arena's: nothing lost, the respawn in the lobby; ordinary once it is over
+            player.properties.safeRespawn = lobby
+            core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(1) {
+                override fun pulse(): Boolean {
+                    if (core.game.node.entity.combat.DeathTask.isDead(player)) return false
+                    player.properties.isSafeZone = false
+                    player.properties.safeRespawn = null
+                    return true
+                }
+            })
+        } else {
+            player.properties.isSafeZone = false
+            player.properties.safeRespawn = null
+        }
         player.interaction.remove(Option._P_ATTACK)
         player.appearance.transformNPC(-1)
         player.interfaceManager.restoreTabs()
@@ -248,7 +262,7 @@ object CastleWarsGame {
         clearHint(player)
         stripArenaItems(player)
         if (CastleWarsGameArea.borders.any { it.insideBorder(player.location) } || CastleWarsTeam.values().any { it.waitingRoom.insideBorder(player.location) }) {
-            player.properties.teleportLocation = platform.rl.Rolls.with(player) { CastleWars.lobbyBankArea.randomWalkableLoc } // academy: an RL game's own rolls (platform.rl.Castle)
+            player.properties.teleportLocation = lobby
         }
     }
 
