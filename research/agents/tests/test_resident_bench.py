@@ -141,3 +141,27 @@ def test_a_dragon_trip_is_scored_on_antifire_kept_deaths_and_tries_at_the_refuse
     # Then each part is counted, the antifire read from what is worn at the end
     parts = dragon_trip(trajectory, ["Rune platebody", "Anti-dragon shield"])
     assert parts == {"antifire_worn": 1, "deaths": 1, "refused_tries": 2, "kiteshield_tries": 1}
+
+
+def test_chaos_is_off_by_default_and_a_crowd_works_the_task_s_resource_spot():
+    import inspect
+
+    from agent.resident.bench import CROWD_SPOTS, Chaos, Crowd, run_seed
+
+    # Chaos is off unless asked for
+    assert not Chaos().on and inspect.signature(run_seed).parameters["chaos"].default is None
+    # Given a crowd of two at the fight task's spot
+    world = FakeWorld()
+    crowd = Crowd(world, "fight-gp", 2, "pw")
+    crowd.start()
+    crowd.step()
+    crowd.stop()
+    spot = CROWD_SPOTS["fight-gp"]
+    # Then each is logged in, staged at the spot with its kit, clicks the spot's resource, and logs out at the end
+    for name in crowd.names:
+        assert ("login", {"username": name, "password": "pw"}) in world.calls
+        setup = next(a for n, a in world.calls if n == "setup" and a["player"] == name)
+        assert (setup["x"], setup["y"], setup["stats"]) == (spot["x"], spot["y"], spot["kit"]["stats"])
+        assert ("interact", {"player": name, "target": "Man", "option": "Attack"}) in world.calls
+        assert ("logout", {"player": name}) in world.calls
+    assert all(len(n) <= 12 for n in crowd.names)

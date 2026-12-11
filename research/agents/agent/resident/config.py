@@ -49,6 +49,9 @@ class CharacterConfig:
     standing_goals: str
     owners: list[str] = field(default_factory=list)
     thinking: bool = False
+    # the compact prompt for small local models: each call a fresh prompt (the goal step, the state as text, notes
+    # recalled for the moment, the last steps) instead of the rolling conversation
+    compact: bool = False
     # this character's own model endpoint and name; empty: config.yaml's llm.base_url and llm.model
     llm_url: str = ""
     llm_model: str = ""
@@ -120,6 +123,7 @@ def load_character(path: Path) -> CharacterConfig:
         tools_drop=[str(t) for t in raw.get("tools_drop") or []],
         owners=[str(o).strip().lower() for o in (raw.get("owners") or [])],
         thinking=bool(model.get("thinking", False)),
+        compact=bool(model.get("compact", False)),
         llm_url=str(model.get("url") or ""),
         llm_model=str(model.get("model") or ""),
         max_tokens=int(model.get("max_tokens", 1200)),

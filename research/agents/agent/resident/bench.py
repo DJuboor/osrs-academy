@@ -28,7 +28,7 @@ import tempfile
 import threading
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -229,6 +229,92 @@ GEAR_MINING_START = {
 NO_REVIEW = ["gear", "equip", "alt_give", "loot"]  # the norev arm: the harness before the account review
 
 
+@dataclass(frozen=True)
+class Chaos:
+    """The live arm's stress settings, off by default: a crowd of scripted characters working the task's resource
+    spot, and latency added before every tool call the model makes."""
+
+    crowd: int = 0
+    latency_ms: int = 0
+
+    @property
+    def on(self) -> bool:
+        return bool(self.crowd or self.latency_ms)
+
+
+# where a task's resource is and what a crowd does there: Draynor's willows (the bench bank's trees, where the world's
+# own willow bot cuts) for the money task, the men of Lumbridge for fight-gp, Varrock east mine for gear-mining
+CROWD_SPOTS: dict[str, dict[str, Any]] = {
+    "team-gp": {
+        "x": 3087,
+        "y": 3235,
+        "z": 0,
+        "target": "Willow",
+        "option": "Chop down",
+        "kit": {"stats": {"Woodcutting": 40}, "inventory": [{"item": "Rune axe"}]},
+    },
+    "fight-gp": {
+        "x": FIGHT_START["x"],
+        "y": FIGHT_START["y"],
+        "z": 0,
+        "target": "Man",
+        "option": "Attack",
+        "kit": {k: FIGHT_START[k] for k in ("stats", "equipment")},
+    },
+    "gear-mining": {
+        "x": GEAR_MINING_START["x"],
+        "y": GEAR_MINING_START["y"],
+        "z": 0,
+        "target": "Rocks",
+        "option": "Mine",
+        "kit": {"stats": {"Mining": 99}, "inventory": [{"item": "Rune pickaxe"}]},
+    },
+}
+
+
+class Crowd:
+    """Scripted characters at a task's resource spot: logged in and staged there through the dev world's fixtures,
+    each clicking the spot's resource every few seconds until stopped. They are harness, not players: they make no
+    run of their own."""
+
+    def __init__(self, mcp: Any, task: str, n: int, password: str, every_s: float = 3.0) -> None:
+        if task not in CROWD_SPOTS:
+            raise ValueError(
+                f"task {task} has no resource spot to crowd (crowd one of {sorted(CROWD_SPOTS)})"
+            )
+        self.mcp, self.spot, self.password, self.every_s = mcp, CROWD_SPOTS[task], password, every_s
+        self.names = ["c" + "".join(random.choices(string.ascii_lowercase, k=5)) for _ in range(n)]
+        self.halt = threading.Event()
+        self.thread = threading.Thread(target=self.loop, name="bench-crowd", daemon=True)
+
+    def start(self) -> None:
+        at = {k: self.spot[k] for k in ("x", "y", "z")}
+        for name in self.names:
+            self.mcp.call("login", {"username": name, "password": self.password})
+            self.mcp.call("setup", {"player": name, **at, **self.spot["kit"]})
+        self.thread.start()
+
+    def step(self) -> None:
+        for name in self.names:
+            self.mcp.call(
+                "interact", {"player": name, "target": self.spot["target"], "option": self.spot["option"]}
+            )
+
+    def loop(self) -> None:
+        while not self.halt.wait(self.every_s):
+            try:
+                self.step()
+            except (McpError, OSError) as e:  # a crowd member's failure is not the seed's
+                log.warning("crowd: %s", e)
+
+    def stop(self) -> None:
+        self.halt.set()
+        if self.thread.is_alive():
+            self.thread.join(30)
+        for name in self.names:
+            self.mcp.call("logout", {"player": name})
+
+
 def team_text(k: int, arm: str = "") -> str:
     if arm == "live":
         return "Your team is you: you act yourself, one tool call at a time."
@@ -368,12 +454,19 @@ class Scorer:
 
 # -- one seed ------------------------------------------------------------------------------------------------
 def run_seed(
-    task: Task, arm: str, minutes: float, runs: Path, library_name: str, decisions: int = 0, pair: str = ""
+    task: Task,
+    arm: str,
+    minutes: float,
+    runs: Path,
+    library_name: str,
+    decisions: int = 0,
+    pair: str = "",
+    chaos: Chaos | None = None,
 ) -> dict[str, Any]:
     """One fresh owner on the bench for `minutes`, then the team's score; writes the seed's summary.json.
 
     `library_name` labels what the seed's library held at the start ("empty", or the library the cell stocked it
-    with)."""
+    with). `chaos` applies to the live arm's seeds only."""
     from agent.resident.__main__ import build_resident
 
     name = "b" + "".join(random.choices(string.ascii_lowercase, k=3))  # 4 chars, so every alt name fits 12
@@ -412,6 +505,17 @@ def run_seed(
         json.dumps({"worth": start_worth, "items": start_items, "library": library_name, "card": start_card})
     )
     resident = build_resident(cfg, runs, seed_dir / "board.json", run_dir=seed_dir)
+    chaos = chaos if chaos and arm == "live" else Chaos()
+    resident.tool_delay_s = chaos.latency_ms / 1000
+    crowd = None
+    if chaos.crowd:
+        crowd = Crowd(
+            McpClient(WORLD_URLS[WORLD], cfg_get("mcp", "timeout_s", 180)),
+            task.name,
+            chaos.crowd,
+            cfg.password,
+        )
+        crowd.start()
     t0 = time.time()
     loop = threading.Thread(target=resident.run, name=f"bench-{name}", daemon=True)
     loop.start()
@@ -428,11 +532,18 @@ def run_seed(
         loop.join(5)
     resident.stop.set()  # the loop stops its alts and its bot and logs out
     loop.join(180)
+    if crowd:
+        crowd.stop()
     elapsed = time.time() - t0
     summary = score_seed(
         seed_dir, task, arm, library_name, minutes, start_worth, start_items, resident.usage, elapsed, scorer
     )
-    summary.update(decisions=resident.decisions, budget_decisions=decisions or None, pair=pair or None)
+    summary.update(
+        decisions=resident.decisions,
+        budget_decisions=decisions or None,
+        pair=pair or None,
+        chaos=asdict(chaos) if chaos.on else None,
+    )
     (seed_dir / "summary.json").write_text(json.dumps(summary, indent=1))
     return summary
 
@@ -600,6 +711,7 @@ def compare(args: argparse.Namespace, runs: Path) -> None:
                         pair,
                     ]
                     cmd += ["--library-name", args.library.name if args.library else "empty"]
+                    cmd += ["--crowd", str(args.crowd), "--latency-ms", str(args.latency_ms)]
                     env = {**os.environ, "OSRS_SKILLS_DIR": str(library_dir)}
                     jobs.append(
                         (pair, arm, subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, text=True))
@@ -657,6 +769,11 @@ def main() -> None:
     )
     cmp_.add_argument("--library", type=Path)
     cmp_.add_argument("--pause-residents", action=argparse.BooleanOptionalAction, default=True)
+    for p in (cell, sub.choices["seed"], cmp_):  # the live arm's chaos, off by default
+        p.add_argument(
+            "--crowd", type=int, default=0, help="live arm: scripted characters at the task's resource spot"
+        )
+        p.add_argument("--latency-ms", type=int, default=0, help="live arm: added before every tool call")
     rescore = sub.add_parser("rescore", help="score finished seeds again (e.g. after a scoring failure)")
     rescore.add_argument("seed_dirs", nargs="+", type=Path)
     args = parser.parse_args()
@@ -697,13 +814,20 @@ def main() -> None:
         return
     if args.cmd == "seed":
         s = run_seed(
-            TASKS[args.task], args.arm, args.minutes, runs, args.library_name, args.decisions, args.pair
+            TASKS[args.task],
+            args.arm,
+            args.minutes,
+            runs,
+            args.library_name,
+            args.decisions,
+            args.pair,
+            Chaos(args.crowd, args.latency_ms),
         )
         print(json.dumps({k: s[k] for k in ("goal", "arm", "owner", "score", "delegation")}))
         return
     library_name = args.library.name if args.library else "empty"
     cmd = [sys.executable, "-m", "agent.resident.bench", "seed", args.task, "--arm", args.arm]
-    cmd += ["--library-name", library_name]
+    cmd += ["--library-name", library_name, "--crowd", str(args.crowd), "--latency-ms", str(args.latency_ms)]
     procs = []
     for _ in range(
         args.seeds
