@@ -293,6 +293,17 @@ object Access {
         return if (told != null && (peer.isLoopbackAddress || peer.isSiteLocalAddress || peer.isLinkLocalAddress)) told else peer.hostAddress
     }
 
+    /** [address] as a per-address limit counts it: an IPv6 address by its /64 (a host is handed a whole /64, and would
+     *  otherwise have a fresh address for every guess), an IPv4 one whole. */
+    fun group(address: String): String {
+        if (':' !in address) return address
+        // a literal with ':' is parsed, never looked up (one that is no IPv6 address throws)
+        val a = try { java.net.InetAddress.getByName(address) } catch (e: Exception) { return address }
+        if (a !is java.net.Inet6Address) return a.hostAddress
+        val b = a.address
+        return (0 until 4).joinToString(":") { "%x".format(((b[2 * it].toInt() and 0xff) shl 8) or (b[2 * it + 1].toInt() and 0xff)) } + "::/64"
+    }
+
     /** Too many wrong guesses lately: answers 429 and returns true. */
     fun throttled(ex: HttpExchange): Boolean {
         if (!guesses.blocked(address(ex))) return false

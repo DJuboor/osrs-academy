@@ -395,9 +395,9 @@ object Characters {
         if (ex.requestURI.path.endsWith("/link")) {
             val other = key(b["character"]?.toString() ?: "")
             // its password is a guess like any other: counted by the caller's address and by the name guessed at
-            if (McpTokens.guesses.blocked(address) || McpTokens.targets.blocked(other)) return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
+            if (McpTokens.guesses.blocked(address) || McpTokens.targets.blocked(McpTokens.target(other, address))) return platform.live.Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
             if (other.isEmpty() || !McpTokens.password(other, b["characterPassword"]?.toString() ?: "")) {
-                McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(other)
+                McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(McpTokens.target(other, address))
                 return platform.live.Http.json(ex, mapOf("error" to "wrong name or password for that character"), 401)
             }
             return McpTokens.link(account, other)?.let { platform.live.Http.json(ex, mapOf("error" to it), 409) }

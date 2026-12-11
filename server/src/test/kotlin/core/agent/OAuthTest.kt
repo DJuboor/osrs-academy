@@ -53,7 +53,7 @@ class OAuthTest {
         // every test its own counts: they are the world's, and one class's tests share its JVM
         OAuth.registrations = Guesses(perAddress = 20, inAll = Int.MAX_VALUE, windowMs = 3_600_000L)
         OAuth.deviceStarts = Guesses(perAddress = 30, inAll = Int.MAX_VALUE, windowMs = 600_000L)
-        OAuth.userCodes = Guesses(perAddress = 10, inAll = 1_000, windowMs = 600_000L)
+        OAuth.userCodes = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
         OAuth.grants = Guesses(perAddress = 20, inAll = Int.MAX_VALUE, windowMs = 600_000L)
         OAuth.clock = { now }; OAuth.clear()
         Mcp.start(0)
@@ -396,6 +396,34 @@ class OAuthTest {
         // wrong grants at /token: twenty, then the address waits
         repeat(20) { assertEquals("invalid_grant", exchange(client, "guess$it").json["error"]) }
         assertEquals(429, exchange(client, "guess").code)
+    }
+
+    /** Guesses lock nobody else out: wrong passwords hold back the address guessing at that account, not the account's
+     *  person elsewhere; wrong user codes are counted by address, an IPv6 /64 as one, with no cap for all together. */
+    @Test fun guessesHoldBackTheGuesserNotThePerson() {
+        val client = register().json["client_id"].toString()
+        val page = authorize(client).body
+        fun signIn(from: String, password: String) = http("POST", "/authorize", form("request" to request(page), "action" to "signin", "username" to "oauthme", "password" to password), headers = mapOf("X-Forwarded-For" to from))
+        repeat(10) { assertEquals(401, signIn("198.51.100.1", "nope$it").code) }
+        assertEquals(429, signIn("198.51.100.1", "hunter22").code)
+        val elsewhere = signIn("198.51.100.2", "hunter22")
+        assertTrue("Allow" in elsewhere.body, "the person elsewhere signs in: ${elsewhere.body}")
+        val d = post("/device_authorization", "client_id" to OAuth.AGENT).json
+        fun code(from: String, code: String) = http("POST", "/device", form("user_code" to code), headers = mapOf("X-Forwarded-For" to from)).code
+        repeat(10) { assertEquals(400, code("2001:db8:1:2::$it", "BBBB-BBB$it")) }
+        assertEquals(429, code("2001:db8:1:2:ffff::9", d["user_code"].toString()), "one /64")
+        assertEquals(200, code("2001:db8:1:3::1", d["user_code"].toString()), "another's code goes on")
+    }
+
+    /** A registered client that never got a token is forgotten after a day; one that did stays. */
+    @Test fun aClientThatNeverSignedAnyoneInIsForgotten() {
+        val idle = register(name = "Idle").json["client_id"].toString()
+        val used = register().json["client_id"].toString()
+        exchange(used, signedIn(used)["code"]!!)
+        now += OAuth.UNUSED_MS + 1
+        register(name = "Next")
+        assertNull(OAuth.client(idle))
+        assertNotNull(OAuth.client(used))
     }
 
     @Test fun anAccountWithTwoFactorGivesItsCode() {

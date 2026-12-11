@@ -401,11 +401,12 @@ class PlayerMcpTest {
             // five wrong passwords for another account from one address, and the sixth is refused before it is checked
             repeat(5) { assertEquals(401, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "guess$it")).first) }
             assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "hunter22")).first)
-            // and an account guessed at ten times is refused whoever asks next
+            // and an account guessed at ten times from an address is refused from there, never to its person elsewhere
             McpTokens.guesses = platform.live.Guesses(perAddress = Int.MAX_VALUE, inAll = Int.MAX_VALUE)
             repeat(5) { assertEquals(401, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "more$it")).first) }
             assertEquals(429, post("/api/mcp-token/link", who + mapOf("character" to "pm_victim", "characterPassword" to "hunter22")).first)
             assertEquals(429, post("/api/mcp-token/list", mapOf("player" to "pm_victim", "password" to "hunter22")).first)
+            assertEquals(200, post("/api/mcp-token/list", mapOf("player" to "pm_victim", "password" to "hunter22"), mapOf("X-Forwarded-For" to "198.51.100.7")).first)
         } finally { McpTokens.guesses = was.first; McpTokens.targets = was.second }
     }
 
