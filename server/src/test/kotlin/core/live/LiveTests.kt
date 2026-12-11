@@ -262,7 +262,8 @@ class LiveTests {
             assertEquals(200, raw("POST", "/mcp", here, json + ("Origin" to "http://$here"), list), "the world's own page")
             assertEquals(415, raw("POST", "/mcp", here, mapOf("Content-Type" to "text/plain"), list), "a form or plain text")
         }
-        withAccess(file, open = false) {
+        // withAccess deletes its token file: the enforced world has one of its own
+        withAccess(java.io.File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }, open = false) {
             assertEquals(200, raw("GET", "/api/world", "play.example.org"), "where every route takes a credential, any name")
             val token = mapOf("Content-Type" to "application/json", Access.TOKEN_HEADER to "s3cret")
             assertEquals(403, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://evil.example"), list))
