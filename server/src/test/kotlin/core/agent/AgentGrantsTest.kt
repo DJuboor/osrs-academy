@@ -157,6 +157,19 @@ class AgentGrantsTest {
         assertEquals("out_of_scope", call(machine("agowner"), "create_character", mapOf("world" to "express", "name" to "Nope"))["error"])
     }
 
+    /** An agent makes only new names: never a name of its player's on another world, which would be the agent's (and,
+     *  kept online there, turn the player's own login away); the player's own grant may. */
+    @Test fun anAgentMakesOnlyNewNames() {
+        Characters.rows = { listOf(WorldRow(6, "Express", "127.0.0.1", "Express", "live", false, false, false, 2), WorldRow(8, "Quest", "127.0.0.1", "Quest", "live", false, true, true, 3)) }
+        Characters.seen("freshme", 6)
+        val agent = agentToken(machine("freshme"), "miner")
+        val refused = call(agent, "create_character", mapOf("world" to "quest", "name" to "Freshme"))
+        assertEquals("refused", refused["error"], refused.toString())
+        assertNull(AccountAgents.owner("freshme", 8))
+        assertEquals("minerbob@quest", call(agent, "create_character", mapOf("world" to "quest", "name" to "Minerbob"))["character"])
+        assertEquals("freshme@quest", call(player("freshme"), "create_character", mapOf("world" to "quest", "name" to "Freshme"))["character"])
+    }
+
     /** The player hands one of their characters to an agent (in the game, on /connect or the website), which moves it;
      *  take back returns it. */
     @Test fun aHandOverMovesACharacterAndTakeBackReturnsIt() {

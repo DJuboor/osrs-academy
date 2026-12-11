@@ -202,13 +202,13 @@ object PlayerMcp {
                 c + ("copilot" to if (c["worldId"] == here) Copilot.session(c["name"].toString())?.state else there[c["character"].toString()])
             }, "worlds" to Characters.worlds().map { Characters.worldKey(it) })
         },
-        Tool("create_character", "Make a new character on a world (normal, express, quest, beta): a new name, or a name of yours on a world it is not on yet. At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first).",
+        Tool("create_character", "Make a new character on a world (normal, express, quest, beta): a new name, or a name of yours on a world it is not on yet (an agent: new names only). At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first).",
             mapOf("world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta"), "name" to mapOf("type" to "string", "description" to "1-12 letters, numbers and spaces")), listOf("world", "name")) { args ->
             val world = Characters.worldId(args["world"].toString()) ?: throw ToolError("no world named ${args["world"]}: ${Characters.worlds().joinToString { Characters.worldKey(it) }}")
             val grant = args["grant"] as McpTokens.Grant
             if (grant.kind == McpTokens.Grant.MANAGER) throw ToolError("a machine makes no characters: its agents do, each with its own token (POST /api/agents/token)", "out_of_scope")
             try {
-                val made = Characters.create(args["player"].toString(), world, args["name"].toString(), args["address"].toString())
+                val made = Characters.create(args["player"].toString(), world, args["name"].toString(), args["address"].toString(), fresh = grant.kind == McpTokens.Grant.AGENT)
                 // an agent's new character is its own (its alts); a player grant's is the player's
                 if (grant.kind == McpTokens.Grant.AGENT) AccountAgents.own(args["player"].toString(), grant.agent!!, made.name, made.world)
                 mapOf("character" to Characters.full(made))
