@@ -151,6 +151,8 @@ object SoulWarsBots : PopulationController("sw") {
             return
         }
         if (p.properties.combatPulse.isAttacking) return
+        // a defender meets the enemy in its base before anything else, its activity bar included
+        if (role(bot) == SwRole.DEFENDER && defend(bot, team)) return
         // the activity bar: a bot whose role has had nothing to do (no enemy at the obelisk, no bones about), or that is
         // being hit without striking back, keeps it up as a player does: on a creature, else an enemy, else off to where
         // the creatures roam (idle holders were put out and left the teams short)
@@ -160,19 +162,20 @@ object SoulWarsBots : PopulationController("sw") {
             SwRole.FIGHTER -> fight(bot, team)
             SwRole.SLAYER -> slay(bot, team)
             SwRole.BURIER -> bury(bot, team)
-            SwRole.DEFENDER -> defend(bot, team)
+            SwRole.DEFENDER -> hold(bot, team.avatarPen)
         }
     }
 
-    /** The enemy in its own base, the one nearest its avatar first; else it stands in the avatar's pen with it. */
-    private fun defend(bot: MinigameBot, team: SoulWarsTeam) {
-        val p = bot.player
+    /** The enemy in its own base, the one nearest its avatar first: true when there is one to fight. */
+    private fun defend(bot: MinigameBot, team: SoulWarsTeam): Boolean {
         val avatar = SoulWarsGame.avatars[team]?.location ?: team.avatarSpawn
         val enemy = RegionManager.getLocalPlayers(avatar, 24).filter {
             SoulWarsGame.teamOf(it) == team.other && team.base.insideBorder(it.location) && !SoulWarsGame.isGhost(it) && bot.canAttack(it)
         }.minByOrNull { it.location.getDistance(avatar) }
-        if (enemy != null) { bot.task = "defending the ${team.avatarName}"; bot.attack(enemy); return }
-        hold(bot, team.avatarPen)
+            ?: return false
+        bot.task = "defending the ${team.avatarName}"
+        bot.attack(enemy)
+        return true
     }
 
     /**

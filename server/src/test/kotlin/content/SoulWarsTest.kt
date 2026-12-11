@@ -233,6 +233,18 @@ class SoulWarsTest {
                 TestUtils.advanceTicks(20, false)
                 assertNotEquals(p, avatar.properties.combatPulse.getVictim(), "it chased the foe out")
                 assertTrue(pen.insideBorder(avatar.location), "the avatar left its den: ${avatar.location}")
+                // Given the avatar in its pen's far corner, well off its spot, When a foe comes into the pen beside it,
+                // Then it fights there: anywhere in the pen is its ground
+                avatar.properties.combatPulse.stop(); avatar.walkingQueue.reset()
+                avatar.location = Location(pen.southWestX + 1, pen.southWestY + 1, 0)
+                p.location = Location(pen.southWestX, pen.southWestY, 0)
+                TestUtils.advanceTicks(10, false)
+                assertEquals(p, avatar.properties.combatPulse.getVictim(), "the avatar off its spot let the foe in its pen be")
+                // and drawn out of the pen, it walks back in
+                avatar.properties.combatPulse.stop(); p.location = Location(3093, 3493, 0)
+                avatar.location = Location(pen.southWestX - 3, pen.southWestY + 4, 0)
+                TestUtils.advanceTicks(30, false)
+                assertTrue(pen.insideBorder(avatar.location), "the avatar stayed out of its pen: ${avatar.location}")
             }
         }
     }
