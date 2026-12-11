@@ -363,6 +363,9 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
         assert s["profiles"] == [profile] and s["container_name"] == name and s["image"] == "academy-rl" and "deploy" not in s
         assert s["cpu_shares"] <= 256 and s["mem_limit"] == "1g"
     assert svc["rlfight"]["ports"] == [] and "rs_rl.fight" in svc["rlfight"]["command"][-1]
+    # the image runs as nobody, so a token it reads is nobody's (root's 0400 file crash-looped the fight server)
+    for s in (s for s in svc.values() if s.get("image") == "academy-rl"):
+        assert all(t.get("uid") == "65534" for t in s.get("secrets", [])), s["container_name"]
     # while a GPU host without rl_image runs the pool's seats and fight server and copies nothing, the fight server holding
     # every world that asks it, on this machine by name or on another at this host's address
     c = conf(tmp_path, "address: 10.0.0.2\nseats: {serve: true}\nworlds:\n  express: {id: 6, rl_members: true}\n"

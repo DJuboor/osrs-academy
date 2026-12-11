@@ -169,7 +169,7 @@ services:
     <<: *rl
     profiles: [rl-fight]
     container_name: rlfight
-    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    secrets: [{source: operator_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]   # the image runs as nobody
     ports: []
     command: ["sh", "-c", "exec python -m rs_rl.fight --port 7830 --runs /runs ${FIGHT_TOKENS:-}"]
 
@@ -180,7 +180,7 @@ services:
     <<: *rl
     profiles: [rl-arena]
     container_name: rlarena
-    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    secrets: [{source: operator_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]
     stop_grace_period: 60s
     ports: []
     volumes: ["${DATA_DIR}/rl-runs:/runs:ro", "${DATA_DIR}/rl-runs/${WALL_RUN:-none}:/run"]
