@@ -170,7 +170,7 @@ class LoopCheckTest {
         }
     }
 
-    /** Varrock armour 1 worn in Horvik's shop, buying a mithril platebody and selling it back gains nothing. */
+    /** Varrock armour 1 worn in Horvik's shop: buying a mithril platebody and selling it back gains nothing. */
     @Test fun horvikMithrilPlatebodyLoopGainsNothing() {
         val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
         try {

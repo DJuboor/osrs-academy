@@ -408,4 +408,42 @@ class ShopTests {
         Assertions.assertEquals(0, testPlayer.inventory.getAmount(995))
         Assertions.assertEquals(28, testPlayer.inventory.getAmount(Items.ABYSSAL_WHIP_4151))
     }
+
+    /** A Buy-X of 50M that players sold a general store is priced in one step, not a unit at a time on the tick. */
+    @Test fun aHugeBuyOfSoldStockIsQuick() {
+        val shop = TestUtils.getMockShop("General", true, false, Item(Items.EMPTY_POT_1931, 1))
+        testPlayer.setAttribute("shop-cont", shop.getContainer(testPlayer))
+        testPlayer.inventory.add(Item(Items.FEATHER_314, 50_000_000))
+        assertTransactionSuccess(shop.sell(testPlayer, 0, 50_000_000))
+        val slot = shop.getContainer(testPlayer).getSlot(Item(Items.FEATHER_314))
+        testPlayer.inventory.clear()
+        val each = shop.getBuyPrice(testPlayer, slot).amount
+        testPlayer.inventory.add(Item(Items.COINS_995, Int.MAX_VALUE))
+        val began = System.nanoTime()
+        assertTransactionSuccess(shop.buy(testPlayer, slot, 50_000_000))
+        val ms = (System.nanoTime() - began) / 1_000_000
+        val bought = minOf(50_000_000, Int.MAX_VALUE / each)
+        Assertions.assertEquals(bought, testPlayer.inventory.getAmount(Items.FEATHER_314))
+        Assertions.assertEquals(Int.MAX_VALUE - bought * each, testPlayer.inventory.getAmount(Items.COINS_995))
+        Assertions.assertTrue(ms < 1000, "took $ms ms")
+    }
+
+    /** Under its stock level a shop's price climbs as its stock falls: a big buy pays each unit's own price, counted in runs. */
+    @Test fun aBigBuyUnderTheStockLevelPaysEachUnitsPrice() {
+        val level = 10_000_000
+        val shop = TestUtils.getMockShop("Feathers", false, false, Item(Items.FEATHER_314, level))
+        testPlayer.setAttribute("shop-cont", shop.getContainer(testPlayer))
+        testPlayer.inventory.add(Item(Items.COINS_995, Int.MAX_VALUE))
+        val value = core.cache.def.impl.ItemDefinition.forId(Items.FEATHER_314).value
+        // 2009's markup by the stock left (Shop.getGPCost): the first unit at the full stock, each after at one fewer
+        fun price(held: Int): Long = maxOf(1, Math.ceil(value * (if (held >= level) 100 else 130 - 30 * held / level) / 100.0).toInt()).toLong()
+        val units = 3_000_000
+        val expected = price(level) + (1 until units).sumOf { price(level - it) }
+        val began = System.nanoTime()
+        assertTransactionSuccess(shop.buy(testPlayer, 0, units))
+        val ms = (System.nanoTime() - began) / 1_000_000
+        Assertions.assertEquals(units, testPlayer.inventory.getAmount(Items.FEATHER_314))
+        Assertions.assertEquals(Int.MAX_VALUE - expected, testPlayer.inventory.getAmount(Items.COINS_995).toLong())
+        Assertions.assertTrue(ms < 1000, "took $ms ms")
+    }
 }

@@ -26,6 +26,14 @@ class LoginParser(val details: PlayerDetails) {
         // academy: a logout's save may still be writing (DisconnectionQueue.pendingSaves); read the save once it has landed
         val waitUntil = System.currentTimeMillis() + 5000
         while (details.username in Repository.disconnectionQueue.pendingSaves && System.currentTimeMillis() < waitUntil) Thread.sleep(50)
+        // academy: still writing after the wait, the login is refused: read now, the save is the one before (an autosave up to
+        // 30 s old), and the session's state writes over the logout's when it lands (what was traded away comes back)
+        if (details.username in Repository.disconnectionQueue.pendingSaves) {
+            log(this::class.java, core.tools.Log.WARN, "Refused ${details.username}'s login: the last session is still saving")
+            Repository.removePlayer(player)
+            flag(AuthResponse.AlreadyOnline)
+            return
+        }
         lateinit var parser: PlayerSaveParser
         try {
             parser = PlayerParser.parse(player)

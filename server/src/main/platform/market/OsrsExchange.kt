@@ -409,7 +409,8 @@ object OsrsExchange {
         if (price < 1) return "You can't make an offer for 0 coins."
         if (amount.toLong() * price > Int.MAX_VALUE) return "You can't ${if (offer.sell) "sell" else "buy"} this much!"
         val taken = ArrayList<core.game.node.item.Item>()
-        val before = Triple(offer.amount, offer.offeredValue, offer.withdraw.copyOf()) // put back if the write is refused
+        // put back if the write is refused; the box's items copied too, as addWithdrawItem changes them in place
+        val before = Triple(offer.amount, offer.offeredValue, offer.withdraw.map { it?.copy() }.toTypedArray())
         if (offer.sell) {
             val more = (amount - traded) - offer.amountLeft
             if (more > 0) {
@@ -417,6 +418,7 @@ object OsrsExchange {
                 val noted = more - unnoted
                 val note = itemDefinition(offer.itemID).noteId
                 if (noted > 0 && (note < 0 || player.inventory.getAmount(note) < noted)) return "You do not have enough of this item in your inventory to cover the offer."
+                if (player.inventory.holdsUsed(offer.itemID) || player.inventory.holdsUsed(note)) return "The exchange only takes unused items: bank or drop the used one first."
                 if (unnoted > 0) core.game.node.item.Item(offer.itemID, unnoted).also { player.inventory.remove(it); taken.add(it) }
                 if (noted > 0) core.game.node.item.Item(note, noted).also { player.inventory.remove(it); taken.add(it) }
             } else offer.addWithdrawItem(offer.itemID, -more)

@@ -364,6 +364,8 @@ class TradeModule
 
         addContainer(module.player, oContainer)
         addContainer(module.target, pContainer)
+        // academy: both sides' saves queued now: if the world stops with one side autosaved and not the other, the items are on both
+        for (p in listOf(module.player!!, module.target!!)) if (!p.isArtificial) core.game.node.entity.player.info.login.PlayerSaver(p).saveLater()
         module.target!!.packetDispatch.sendMessage("Accepted trade.")
         module.player!!.packetDispatch.sendMessage("Accepted trade.")
     }

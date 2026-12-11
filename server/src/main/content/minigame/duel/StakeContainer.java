@@ -100,13 +100,13 @@ public class StakeContainer extends Container {
 			player.sendMessage("You can't offer that item.");
 			return;
 		}
-		Item remove = new Item(item.getId(), amount);
+		Item remove = new Item(item.getId(), amount, item.getCharge()); // academy: at its own charge, with the copies like it (Container.removeHash)
 		// academy: at most what the stake can take; else the inventory's own stack is cut down to it, and the rest lost
-		remove.setAmount(Math.min(Math.min(amount, player.getInventory().getAmount(item)), getMaximumAdd(remove)));
+		remove.setAmount(Math.min(Math.min(amount, player.getInventory().getAmountHash(item)), getMaximumAdd(remove)));
 		if (remove.getAmount() < 1) {
 			return;
 		}
-		if (player.getInventory().remove(remove, slot, true)) {
+		if (player.getInventory().removeHash(remove, slot, true)) {
 			session.resetAccept();
 			if (!add(remove)) {
 				player.getInventory().add(remove, player);
@@ -133,13 +133,13 @@ public class StakeContainer extends Container {
 			player.sendMessage("You can't offer that item.");
 			return;
 		}
-		Item remove = new Item(item.getId(), amount);
+		Item remove = new Item(item.getId(), amount, item.getCharge());
 		// academy: at most what the inventory can take; else the stake's own stack is cut down to it, and the rest lost
-		remove.setAmount(Math.min(Math.min(amount, getAmount(item)), player.getInventory().getMaximumAdd(remove)));
+		remove.setAmount(Math.min(Math.min(amount, getAmountHash(item)), player.getInventory().getMaximumAdd(remove)));
 		if (remove.getAmount() < 1) {
 			return;
 		}
-		if (remove(remove, slot, true) && player.getInventory().add(remove, player)) {
+		if (removeHash(remove, slot, true) && player.getInventory().add(remove, player)) {
 			session.resetAccept();
 			shift();
 			StakeContainer c = session.getOppositeContainer(player);

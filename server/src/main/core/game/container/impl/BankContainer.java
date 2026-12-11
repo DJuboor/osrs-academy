@@ -211,7 +211,7 @@ public final class BankContainer extends Container {
 			return;
 		}
 
-		int maximum = player.getInventory().getAmount(item);
+		int maximum = player.getInventory().getAmountHash(item); // academy: copies at this charge only (Container.removeHash)
 		if (amount > maximum) {
 			amount = maximum;
 		}
@@ -229,7 +229,7 @@ public final class BankContainer extends Container {
 			}
 		}
 
-		if (player.getInventory().remove(item, slot, false)) {
+		if (player.getInventory().removeHash(item, slot, false)) {
 			deposit(add, true); // academy: into its tab
 			player.getInventory().update();
 		}
@@ -291,7 +291,8 @@ public final class BankContainer extends Container {
 		}
 		item = new Item(item.getId(), amount, item.getCharge());
 		int noteId = item.getDefinition().getNoteId();
-		Item add = isNoteItems() && noteId > 0 ? new Item(noteId, amount, item.getCharge()) : item;
+		// academy: a used item (a charge not a new one's) comes out unnoted: a stack of notes takes the charge of the last added
+		Item add = isNoteItems() && noteId > 0 && item.getCharge() == 1000 ? new Item(noteId, amount, item.getCharge()) : item;
 		int maxCount = player.getInventory().getMaximumAdd(add);
 		if (amount > maxCount) {
 			item.setAmount(maxCount);
