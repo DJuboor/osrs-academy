@@ -16,7 +16,6 @@ new app.
 | A Mac with Xcode | and an iOS simulator runtime; iOS apps are only built on a Mac |
 | A JDK 21, Maven, `just`, `uv` | MobiVM itself is fetched by the first build (Maven Central) |
 | An Apple ID in Xcode | for a real phone: Xcode → Settings → Accounts |
-| [Tailscale](https://tailscale.com) | on the world's host and on the phone: the phone reaches everything over it |
 
 ## On the simulator
 
@@ -90,7 +89,7 @@ xcrun devicectl list devices             # the phone's name
 just ios device "<phone's name>" express   # build for the phone on that world's config, sign, install
 ```
 
-5. On the phone: Tailscale on, then the **RS Academy** icon. The login screen's world button and the globe switch
+5. On the phone: the **RS Academy** icon. The login screen's world button and the globe switch
    worlds.
 
 The world's address is the build's, unless the phone's Settings → RS Academy → Address names another (read when the
