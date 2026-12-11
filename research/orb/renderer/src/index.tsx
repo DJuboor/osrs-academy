@@ -18,13 +18,13 @@ window.wallpaperPropertyListener = {
     },
 };
 
-// academy: under /live and at / (the page is served at both) the bundle is the page's renderer (src/academy/AcademyRenderer.ts),
+// academy: under /live and at / (the page is served at both), and at /map (the website's live map) the bundle is the page's renderer (src/academy/AcademyRenderer.ts),
 // not the viewer app; the page finds it on window.academyRenderer. Anything else is the upstream viewer, kept for
 // comparing against the real world.
 if (window.location.pathname === "/live/export") {
     // academy: the sprite export (src/academy/Export.ts): item icons and the sprite archive, posted to the serving origin
     import("./academy/Export").then((m) => m.runExport(document.getElementById("root") as HTMLElement));
-} else if (window.location.pathname === "/" || window.location.pathname.startsWith("/live")) {
+} else if (window.location.pathname === "/" || window.location.pathname.startsWith("/live") || window.location.pathname === "/map") {
     import("./academy/AcademyRenderer").then((m) => {
         (window as any).academyRenderer = new m.AcademyRenderer();
         window.dispatchEvent(new Event("labrenderer"));

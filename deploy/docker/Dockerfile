@@ -4,8 +4,9 @@
 # then build and test as for any change.
 # The server half's images, built with the repository root as the context (`docker build -f deploy/docker/Dockerfile .`).
 # `just build` makes the server (`--target server`, on the worlds' host); `docker compose build` (just up) makes the
-# server and the wiki. Nothing here builds from research/: the RL servers, the residents and the orb are images that
-# `just research publish <rl|agents|orb>` makes (research/README.md), which the deploy pulls by name.
+# server and the wiki. From research/ only the orb's renderer is built here, for the website's live map (mapbuild); the
+# RL servers, the residents and the orb itself are images that `just research publish <rl|agents|orb>` makes
+# (research/README.md), which the deploy pulls by name.
 #   build      the 2009scape server compiled with Maven (a JDK)
 #   server     the world: that jar on a JRE as the host's user, with the orb (the spectator page and its renderer's build)
 #              beside it when ORB_IMAGE names a published one (deploy/stack.sh passes it where the host has it)
@@ -13,7 +14,9 @@
 #   knowledge  the knowledge store: those facts with prose from the 2009 wiki snapshot
 #   wiki       the wiki, its database built from the snapshot, the academy's pages and the knowledge store
 #   viewer     the 3D viewer's committed sets, exported from the cache (server/tools/viewer)
-#   web        the public website (web/): its pages and server, with the UI and item sprites and the fonts they are drawn with
+#   mapbuild   the orb's renderer (research/orb/renderer) built for the website's live map, at /map/renderer
+#   web        the public website (web/): its pages and server, with the UI, item and map sprites and the fonts they are
+#              drawn with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive
 # Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the orb's files, build,
 # dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
 # on every architecture); only the images' own stages run the target's binaries, under QEMU (the build host's binfmt,
@@ -118,16 +121,31 @@ COPY --from=viewersite /site /site
 EXPOSE 7820
 CMD ["python", "server/tools/viewer/serve.py", "/site", "/data", "7820"]
 
-# the public website (web/): Python's standard library only, so it builds in seconds and a change to a page never
-# rebuilds the wiki; the worlds, links and reels are mounted at /web.json (deploy/config.py web-config)
+# the live map's renderer: the orb's, built here from the tree so the website never waits on a published orb image
+# (files only, so the build machine's own)
+FROM --platform=$BUILDPLATFORM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS mapbuild
+WORKDIR /orb/renderer
+COPY research/orb/renderer/package.json research/orb/renderer/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund
+COPY research/orb/renderer ./
+RUN CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
+
+# the public website (web/): Python's standard library only, so a change to a page never rebuilds the wiki; the worlds,
+# links and reels are mounted at /web.json (deploy/config.py web-config). The live map's cache is the tree's built one
+# (served archive by archive, never whole) with the region keys beside it, as the server's data folder lays them out.
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS web
 WORKDIR /app
 COPY server/data/academy/sprites/ui /sprites/ui
 COPY server/data/academy/sprites/item /sprites/item
+COPY server/data/academy/sprites/map /sprites/map
 COPY server/data/academy/fonts /fonts
+COPY server/data/cache /data/cache
+COPY server/data/configs/xteas.json /data/configs/xteas.json
+COPY research/orb/web/ifaces.js /orb/web/ifaces.js
+COPY --from=mapbuild /orb/renderer/build-map /orb/renderer/build-map
 COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 EXPOSE 7850
 USER nobody
-CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--port", "7850"]
+CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--cache", "/data/cache", "--orb", "/orb", "--port", "7850"]

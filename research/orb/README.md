@@ -61,8 +61,15 @@ page's files; a world run from the checkout serves `web/` from here.
 `renderer/` is dennisdev's [rs-map-viewer](https://github.com/dennisdev/rs-map-viewer) (BSD-2, `renderer/LICENSE`).
 `src/academy/` is this project's: `AcademyRenderer.ts` (the page's renderer, on `window.academyRenderer`),
 `Interfaces.ts` (the 530 interface reader), `Players.ts`, `Export.ts` (the sprite export); changes to upstream files
-carry `// academy:`. `src/index.tsx` loads `AcademyRenderer` at `/live` and `/`, the upstream viewer anywhere else. It
-reads the world's own cache from `/caches/` on the serving origin.
+carry `// academy:`. `src/index.tsx` loads `AcademyRenderer` at `/live`, `/map` and `/`, the upstream viewer anywhere
+else. It reads the world's own cache from `/caches/` on the serving origin.
+
+The website's live map (`web/`, `/map`) is this renderer too, built with `PUBLIC_URL=/map/renderer` into
+`renderer/build-map` (`just web map`, and the web image's own build stage: it never waits on `academy-orb`). There the
+cache is read archive by archive (`caches.json`'s `academy: "archives"`, `rs/cache/store/RemoteStore.ts`): a boot
+bundle of the reference tables and definitions, then before each square is built a dry run lists the archives it would
+read (map files, then its locs' and objects' models and animations) and fetches them in a few bundles; a look's models
+the same way before it is drawn. A view made with `roofs: false` draws no plane above its character's own, indoors or out.
 
 Upstream's credits: Jagex, RuneLite, the OpenRS2 Archive, the RuneScape Archive, the OSRS Wiki, 2004scape, 2009scape,
 RuneStar (fonts), Blurite (pathfinding), RuneApps Model Viewer (procedural textures).

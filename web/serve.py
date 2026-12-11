@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import html
 import ipaddress
 import json
@@ -62,10 +63,10 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin"}
+         "/admin": "admin", "/map": "map"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
-          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff"}
+          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -134,6 +135,12 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
 QUICKSTART = ("cd research/rl", "uv sync", "cargo build --release --manifest-path kernel/Cargo.toml", "uv run python -m rs_rl.quickstart eval --ckpt {file} --task jad")
 TIMEOUT = 4.0  # seconds a world gets to answer
+# the live map (/map): the archives one bundle request may name (the renderer asks for at most 400 at once), and how long
+# a world's delayed snapshot and a followed character's panels are kept here (the world moves them on once a second):
+# however many visitors watch, a world is asked once a second for the map and once in a few for each followed name
+MAP_ARCHIVES = 400
+MAP_TTL, MAP_PLAYER_TTL = 1.0, 3.0
+IMMUTABLE = "public, max-age=31536000, immutable"
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
 RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
@@ -143,6 +150,11 @@ AI = ("residents", "own", "copilots")
 # where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
 # also takes the documentation and other reserved ranges)
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
+# the live map's page and the renderer's files (its workers take theirs): the renderer's WebAssembly (the cache's
+# decompressors), its libraries' generated functions and its workers, and the game panels' laid-out components (each
+# placed by its own style attribute). No inline script either way
+MAP_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+           "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 SECURITY = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY",
@@ -231,6 +243,83 @@ class Mail:
             s.send_message(m)
 
 
+class Archives:
+    """The game's cache as the map's renderer reads it on this site: archive by archive, never the whole 130 MB file.
+    An archive is its container's bytes as the cache holds them (main_file_cache.dat2's 520-byte sectors, an index file
+    of 6-byte entries each). Every URL carries the cache's version in the cache's name, so every answer is immutable.
+    A bundle is per archive: its index (u8), archive (u32), length (u32) and bytes; an archive the cache lacks is length 0."""
+
+    SECTOR = 520
+    # what a visitor fetches first, in one bundle: every index's reference table (255) and the definitions every
+    # scene reads (configs, locs, enums, NPCs, objects, sequences, spot animations, varbits, textures)
+    BOOT = (255, 2, 9, 16, 17, 18, 19, 20, 21, 22)
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.dat = root / "main_file_cache.dat2"
+        self.index = {int(f.name.removeprefix("main_file_cache.idx")): f.read_bytes() for f in sorted(root.glob("main_file_cache.idx*"))}
+        stat = self.dat.stat()
+        digest = hashlib.sha256(str((stat.st_size, int(stat.st_mtime))).encode())
+        for i in sorted(self.index):
+            digest.update(self.index[i])
+        self.name = "rs2-530_" + digest.hexdigest()[:12]
+        self.lock = threading.Lock()
+        self.boot_bytes: bytes | None = None
+        xteas = root.parent / "configs" / "xteas.json"
+        keys = json.loads(xteas.read_text()).get("xteas", []) if xteas.is_file() else []
+        self.keys = json.dumps({str(int(k["regionId"])): [int(v) for v in k["keys"].split(",")] for k in keys}).encode()
+
+    def info(self) -> list[dict]:
+        """caches.json: the one cache, said to be read archive by archive (the renderer's `academy: archives`)."""
+        return [{"name": self.name, "game": "runescape", "environment": "live", "revision": 530, "timestamp": "2009-02-01T00:00:00.000Z",
+                 "size": self.dat.stat().st_size, "academy": "archives"}]
+
+    def read(self, index: int, archive: int) -> bytes:
+        """One archive's container bytes, or b"" where the cache has none."""
+        table = self.index.get(index)
+        if table is None or archive < 0 or 6 * archive + 6 > len(table):
+            return b""
+        e = table[6 * archive: 6 * archive + 6]
+        size, sector = int.from_bytes(e[:3], "big"), int.from_bytes(e[3:], "big")
+        if size <= 0 or sector <= 0:
+            return b""
+        head = 10 if archive > 0xFFFF else 8  # a model past 65535 has the extended sector header: a 4-byte id
+        out, part = bytearray(), 0
+        with self.lock, self.dat.open("rb") as f:
+            while len(out) < size and sector:
+                f.seek(sector * self.SECTOR)
+                block = f.read(self.SECTOR)
+                got = int.from_bytes(block[:4], "big") if head == 10 else int.from_bytes(block[:2], "big")
+                h = head - 8
+                if got != archive or int.from_bytes(block[h + 2:h + 4], "big") != part or block[h + 7] != (index & 0xFF):
+                    return b""
+                out += block[head:head + min(self.SECTOR - head, size - len(out))]
+                sector, part = int.from_bytes(block[h + 4:h + 7], "big"), part + 1
+        return bytes(out) if len(out) == size else b""
+
+    def bundle(self, keys: list[tuple[int, int]]) -> bytes:
+        out = bytearray()
+        for i, a in keys:
+            data = self.read(i, a)
+            out += bytes([i & 0xFF]) + a.to_bytes(4, "big") + len(data).to_bytes(4, "big") + data
+        return bytes(out)
+
+    def boot(self) -> bytes:
+        """Every archive of the BOOT indices, made once."""
+        if self.boot_bytes is None:
+            keys = [(i, a) for i in self.BOOT if i in self.index for a in range(len(self.index[i]) // 6)]
+            self.boot_bytes = self.bundle(keys)
+        return self.boot_bytes
+
+    @staticmethod
+    def keys(q: str, most: int = MAP_ARCHIVES) -> list[tuple[int, int]] | None:
+        """`k=7.123,7.456`: the archives asked for, or None for a list that is malformed or longer than [most]."""
+        parts = q.split(",") if q else []
+        if not parts or len(parts) > most or not all(re.fullmatch(r"\d{1,3}\.\d{1,8}", p) for p in parts):
+            return None
+        return [(int(i), int(a)) for i, a in (p.split(".") for p in parts)]
+
+
 def fetch(url: str, headers: dict | None = None, body: bytes | None = None) -> tuple[int, dict]:
     """A world's JSON answer and its status; an answer that is not JSON, or none, raises."""
     req = Request(url, body, {"Accept": "application/json", **(headers or {})})
@@ -258,6 +347,9 @@ class Site:
         self.repo = config.get("repo_name") or REPO
         self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
         self.inbox, self.outgoing = Limit(MAILS_PER_ADDRESS, 86400), Limit(MAILS_PER_DAY, 86400)
+        # the live map: one world snapshot a second and one answer a few seconds a followed name, shared by every
+        # visitor (asked of the world by one thread at a time), and at most 300 map requests a minute an address
+        self.maps, self.map_named, self.map_lock, self.watching = Cache(MAP_TTL, 50), Cache(MAP_PLAYER_TTL, 2000), threading.Lock(), Limit(300, 60)
         self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
 
     def default_world(self) -> int:
@@ -277,6 +369,42 @@ class Site:
         if status == 200:
             self.kept.put(url, d)
         return status, d
+
+    def map_worlds(self) -> list[dict]:
+        """The worlds the live map shows (the config's `map`: the players' worlds; a test or dev world never), each with
+        who plays there now by kind and whether it keeps the hiscores a followed character's name links to."""
+        rows = [{"id": w["id"], "name": w["name"], "online": w["online"], "players": sum(w["kinds"].values()), "kinds": w["kinds"],
+                 "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
+        return sorted(rows, key=lambda w: not self.worlds[w["id"]].get("home"))  # the account home first (Express), then the config's order
+
+    def map_view(self, q: dict[str, str], player: bool = False) -> tuple[int, bytes]:
+        """A map world's delayed snapshot (the world's /api/map/players: where everyone stood five minutes ago and how
+        they looked), or with [player] one character's panels as they were then (/api/map/player: skills, and worn
+        and backpack unless kept private), as JSON bytes. Kept MAP_TTL and MAP_PLAYER_TTL, asked by one thread at a time."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else 0
+        w = self.worlds.get(wid)
+        if not w or not w.get("map"):
+            return 404, b'{"error": "no such world"}'
+        if player:
+            name = q.get("name", "").strip()
+            if not NAME.fullmatch(name):
+                return 404, b'{"error": "No such player"}'
+            url, cache = w["url"] + "/api/map/player?" + urlencode({"name": name.lower().replace(" ", "_")}), self.map_named
+        else:
+            url, cache = w["url"] + "/api/map/players", self.maps
+
+        def ask() -> tuple[int, bytes]:
+            try:
+                status, d = self.fetch(url)
+            except Exception as e:  # down or restarting
+                log.warning("world %s: map failed (%s)", wid, e)
+                return 502, json.dumps({"error": f"{w['name']} is not answering"}).encode()
+            return (status if status in (200, 404) else 502), json.dumps(d).encode()
+        hit = cache.peek(url)
+        if hit is not None:
+            return hit
+        with self.map_lock:
+            return cache.get(url, ask)
 
     def speedruns(self, q: dict[str, str]) -> tuple[int, dict]:
         """The Questing world's Standard boards as the game ranks them: every quest's record, or with `quest` that
@@ -719,6 +847,9 @@ class Handler(BaseHTTPRequestHandler):
     sprites: Path
     fonts: Path
     research: Path | None = None
+    archives: Archives | None = None  # the game's cache, for the map's renderer
+    orb: Path | None = None  # research/orb: the renderer's map build (renderer/build-map) and the panels' layout (web/ifaces.js)
+    packed: dict[str, bytes] = {}  # the renderer's files gzipped, each once
     protocol_version = "HTTP/1.1"
 
     def send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
@@ -812,7 +943,10 @@ class Handler(BaseHTTPRequestHandler):
         text = re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text)
         if doc:
             text = text.replace("\0doc\0", doc[1])
-        self.send(code, text.encode(), "text/html; charset=utf-8", {"Cache-Control": "private, no-cache" if who else "no-cache"})
+        extra = {"Cache-Control": "private, no-cache" if who else "no-cache"}
+        if name == "map":
+            extra["Content-Security-Policy"] = MAP_CSP
+        self.send(code, text.encode(), "text/html; charset=utf-8", extra)
 
     def do_GET(self) -> None:  # noqa: N802 (http.server's name)
         u = urlparse(self.path)
@@ -833,6 +967,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":
                 return self.json(*self.site.name(q.get("name", ""), self.address()))
+            if path.startswith("/api/map/"):
+                return self.map_api(path, q)
+            if path.startswith("/caches/"):
+                return self.caches(path, q)
+            if path.startswith("/map/") and self.orb:
+                return self.renderer(path[5:])
             if path.startswith("/download/"):
                 return self.download(path[10:])
             if path.startswith("/research/view/"):
@@ -917,6 +1057,69 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 left -= len(chunk)
 
+    def map_api(self, path: str, q: dict[str, str]) -> None:
+        """The live map's data: the map worlds with their counts, a world's delayed snapshot, a followed character's panels."""
+        if not self.site.watching.allow(self.address()):
+            return self.json(429, {"error": "too many requests: slow down"})
+        if path == "/api/map/worlds":
+            return self.json(200, {"worlds": self.site.map_worlds()}, "max-age=10")
+        if path in ("/api/map/players", "/api/map/player"):
+            status, body = self.site.map_view(q, path == "/api/map/player")
+            return self.send(status, body, "application/json; charset=utf-8", {"Cache-Control": f"max-age={int(MAP_TTL if path.endswith('s') else MAP_PLAYER_TTL)}"})
+        self.json(404, {"error": "not found"})
+
+    def caches(self, path: str, q: dict[str, str]) -> None:
+        """The cache as the renderer reads it: the list, the region keys, the boot bundle and bundles of archives,
+        each immutable (the version is in the cache's name)."""
+        a = self.archives
+        if not a:
+            return self.send(404, b"not found", "text/plain")
+        if path == "/caches/caches.json":
+            return self.json(200, a.info(), "no-cache")
+        name, _, rest = path[8:].partition("/")
+        if name != a.name:
+            return self.send(404, b"not found", "text/plain")
+        if rest == "keys.json":
+            return self.send(200, a.keys, "application/json", {"Cache-Control": IMMUTABLE})
+        if rest == "boot":
+            return self.send(200, a.boot(), "application/octet-stream", {"Cache-Control": IMMUTABLE})
+        keys = Archives.keys(q.get("k", "")) if rest == "a" else None
+        if keys is None:
+            return self.send(400 if rest == "a" else 404, b"bad request", "text/plain")
+        self.send(200, a.bundle(keys), "application/octet-stream", {"Cache-Control": IMMUTABLE})
+
+    def renderer(self, rel: str) -> None:
+        """The map's renderer: its build (the hashed files under static/ immutable, gzipped once and kept) and the
+        panels' layout (ifaces.js)."""
+        if rel == "ifaces.js":
+            return self.file(self.orb / "web", "ifaces.js", 3600)
+        if not rel.startswith("renderer/"):
+            return self.page("missing", 404)
+        root = (self.orb / "renderer" / "build-map").resolve()
+        f = (root / rel[9:]).resolve()
+        if root not in f.parents or not f.is_file():
+            return self.send(404, b"not found", "text/plain")
+        ctype = "application/wasm" if f.suffix == ".wasm" else mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        extra = {"Cache-Control": IMMUTABLE if "/static/" in rel else "no-cache"}
+        body = self.packed.get(str(f))
+        if body is None:
+            body = f.read_bytes()
+            if "/static/" in rel and ctype.startswith(("text/", "application/javascript", "application/json", "application/wasm")):
+                body = self.packed[str(f)] = gzip.compress(body, 9)
+        if str(f) in self.packed:
+            if "gzip" not in self.headers.get("Accept-Encoding", ""):
+                body = gzip.decompress(body)
+            else:
+                extra["Content-Encoding"] = "gzip"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        for k, v in {**SECURITY, "Vary": "Accept-Encoding", **extra, "Content-Security-Policy": MAP_CSP}.items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def download(self, key: str) -> None:
         """Sends the visitor to a client zip where it is served from (the proxy's disk, else the world): never passed through here."""
         url = next((p["url"] for p in self.site.downloads()["platforms"] if p["key"] == key and key in DOWNLOADS), "")
@@ -933,6 +1136,8 @@ def main() -> None:
     ap.add_argument("--config", type=Path, required=True, help="the worlds, links and reels (deploy/config.py web-config)")
     ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
+    ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
+    ap.add_argument("--orb", type=Path, help="research/orb: the renderer's map build (renderer/build-map) and web/ifaces.js, for the map")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the research page's block and /research/view")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=7850)
@@ -940,7 +1145,10 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     config = json.loads(args.config.read_text())
     Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")))
-    Handler.sprites, Handler.fonts, Handler.research = args.sprites, args.fonts, args.research
+    Handler.sprites, Handler.fonts, Handler.research, Handler.orb = args.sprites, args.fonts, args.research, args.orb
+    Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
+    if not Handler.archives or not args.orb:
+        log.warning("no cache or renderer (--cache, --orb): the map page cannot draw the world")
     if not Handler.site.token:
         log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
     if not Handler.site.mail.on:

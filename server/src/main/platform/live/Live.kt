@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  * renderer reads (/caches/), the exported sprites (/sprite/), and the data contract: /api/live (the roster),
  * /api/live/stream (the roster every 2 s and every rail line), /api/live/feed (a tick of positions and what each
  * tick showed), /api/hiscores/table (the website's rankings: [Hiscores]), /api/signup (the website's, with its own
- * token: [Signup]), /api/player/panel|bank, /api/chat (the rail's history), /api/playerpositions, /api/world (and /metrics:
+ * token: [Signup]), /api/map/players|player (the website's live map, five minutes behind: [LiveMap]), /api/player/panel|bank, /api/chat (the rail's history), /api/playerpositions, /api/world (and /metrics:
  * the tick count and age, tick times, the game thread's queue, heap and planner, read off the game thread: [Health]), and
  * POST /api/live/agent for an agent's own lines and objective (the Agents daemon). Every row about a character says
  * who plays it ([Actor]: `actor`, or `actors` where there are several). Engine state is read on the game
@@ -119,6 +119,14 @@ object Live {
             Http.file(ex, sprites, path, if (path == "map/index.json") "no-cache" else if (path.startsWith("map/")) "max-age=31536000, immutable" else "max-age=3600")
         }
         route("/api/live") { ex -> api(ex) }
+        // the website's live map, five minutes behind: everyone's place and look, and one character's panels (LiveMap)
+        open("/api/map/") { ex ->
+            when (ex.requestURI.path) {
+                "/api/map/players" -> Http.json(ex, LiveMap.players())
+                "/api/map/player" -> LiveMap.player(Http.query(ex)["name"]?.take(12) ?: "")?.let { Http.json(ex, it) } ?: Http.json(ex, mapOf("error" to "not on the map"), 404)
+                else -> Http.notFound(ex)
+            }
+        }
         open("/api/player/") { ex -> player(ex) } // the player's own, or the operator's (checked there)
         open("/api/bugreport") { ex -> Access.upload(ex) { BugReports.handle(ex) } } // the player's own client files one (checked there)
         route("/api/chat") { ex -> chat(ex) }

@@ -86,6 +86,7 @@ object Feed {
             // world's bots never crowd a person or a resident off the page
             val online = Repository.players.filterNotNull().filter { it.isActive }
             Fights.tick(online)
+            LiveMap.tick(online)
             if (subscribers.isEmpty()) return
             val players = capped(online)
             val now = System.currentTimeMillis()

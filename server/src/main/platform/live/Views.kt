@@ -13,7 +13,7 @@ import core.game.node.item.Item
  * items, prayer, run energy (/api/player/panel) and the bank with its tabs (/api/player/bank).
  */
 object Views {
-    private val SLOTS = mapOf(
+    internal val SLOTS = mapOf(
         "head" to EquipmentContainer.SLOT_HAT, "cape" to EquipmentContainer.SLOT_CAPE, "neck" to EquipmentContainer.SLOT_AMULET,
         "weapon" to EquipmentContainer.SLOT_WEAPON, "body" to EquipmentContainer.SLOT_CHEST, "shield" to EquipmentContainer.SLOT_SHIELD,
         "legs" to EquipmentContainer.SLOT_LEGS, "hands" to EquipmentContainer.SLOT_HANDS, "feet" to EquipmentContainer.SLOT_FEET,
@@ -21,11 +21,11 @@ object Views {
     )
 
     /** The page's skill names (the client's own: "Runecraft", not the server's "Runecrafting"). */
-    private fun skillName(i: Int) = Skills.SKILL_NAME[i].let { if (it == "Runecrafting") "Runecraft" else it }
+    internal fun skillName(i: Int) = Skills.SKILL_NAME[i].let { if (it == "Runecrafting") "Runecraft" else it }
 
     private fun item(it: Item?) = it?.let { mapOf("id" to it.id, "name" to it.name, "count" to it.amount) }
 
-    private fun title(name: String) = name.lowercase().split('_').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+    internal fun title(name: String) = name.lowercase().split('_').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
 
     private val spells: Map<Int, Int> by lazy { (0..80).mapNotNull { b -> SpellBook.MODERN.getSpell(b)?.let { b to it.levelRequirement() } }.toMap() }
 

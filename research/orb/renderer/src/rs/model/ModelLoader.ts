@@ -1,5 +1,6 @@
 import { Archive } from "../cache/Archive";
 import { CacheIndex } from "../cache/CacheIndex";
+import { RemoteStore } from "../cache/store/RemoteStore";
 import { ByteBuffer } from "../io/ByteBuffer";
 import { ModelData } from "./ModelData";
 
@@ -19,7 +20,7 @@ export class IndexModelLoader implements ModelLoader {
             const file = this.modelIndex.getFile(id, 0);
             return file && ModelData.decode(file.data);
         } catch (e) {
-            console.error("Failed loading model file", id, e);
+            if (!RemoteStore.active?.isDry) console.error("Failed loading model file", id, e); // academy: a dry run's misses are expected
             return undefined;
         }
     }

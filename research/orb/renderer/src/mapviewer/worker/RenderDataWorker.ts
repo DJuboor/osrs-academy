@@ -3,6 +3,7 @@ import { TransferDescriptor } from "threads";
 import { registerSerializer } from "threads";
 import { Transfer, expose } from "threads/worker";
 
+import { RemoteStore } from "../../rs/cache/store/RemoteStore";
 import { CacheSystem } from "../../rs/cache/CacheSystem";
 import { ConfigType } from "../../rs/cache/ConfigType";
 import { IndexType } from "../../rs/cache/IndexType";
@@ -142,6 +143,20 @@ async function initWorker(
         locModelLoader,
         cache.xteas,
     );
+
+    // academy: a cache read archive by archive (the website's map) fetches every texture's and map scene's sprites in one bundle first
+    const remote = RemoteStore.active;
+    if (remote) {
+        const missing = remote.deferring(() => {
+            for (const id of textureLoader.getTextureIds()) {
+                try {
+                    textureLoader.getPixelsArgb(id, 128, true, 1.0);
+                } catch (e) {}
+            }
+            loaderFactory.getMapScenes();
+        });
+        await remote.prefetch(missing).catch(() => {});
+    }
 
     const mapImageRenderer = new MapImageRenderer(
         textureLoader,

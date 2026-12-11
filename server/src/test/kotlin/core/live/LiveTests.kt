@@ -284,6 +284,9 @@ class LiveTests {
             for (path in listOf("/caches/caches.json", "/api/world", "/api/access", "/api/places?q=bank", "/api/world/preset", "/health", "/api/hiscores/table?skill=attack", "/mcp/tools"))
                 assertEquals(200, code(path), path)
             assertEquals(400, code("/api/hiscores/table?skill=nonsense"))
+            // the website's live map, five minutes behind: everyone's place, and one character's panels (none here)
+            assertEquals(200, code("/api/map/players"))
+            assertEquals(404, code("/api/map/player?name=nobody"))
             // the website's signup has a token of its own: the operator's does not open it
             assertEquals(403, code("/api/signup", token, post = """{"name":"x","password":"hunter22"}"""))
             assertEquals(200, code("/mcp", post = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"world_info"}}"""))

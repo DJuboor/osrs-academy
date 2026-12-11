@@ -1,5 +1,5 @@
 # The public website's inner loops (from the repository root: `just web <recipe>`). No build: pages/ and static/ are
-# served as they are, with the game's sprites and fonts from the tree.
+# served as they are, with the game's sprites, fonts and cache from the tree; only the live map's renderer is built (map).
 set no-exit-message
 
 [private]
@@ -15,4 +15,10 @@ test:
 # serve it here on config.yaml's worlds (http://localhost:7850); without SIGNUP_TOKEN the signup page gives the client's steps
 serve port="7850":
     uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
-    uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --host 127.0.0.1 --port {{port}}
+    uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts \
+        --cache ../server/data/cache --orb ../research/orb --host 127.0.0.1 --port {{port}}
+
+# the live map's renderer (the orb's), built for /map/renderer/ into research/orb/renderer/build-map
+map:
+    [ -d ../research/orb/renderer/node_modules ] || just --justfile ../research/orb/justfile --working-directory ../research/orb setup
+    cd ../research/orb/renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build

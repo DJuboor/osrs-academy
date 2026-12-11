@@ -1,3 +1,4 @@
+import { RemoteStore } from "../../../rs/cache/store/RemoteStore";
 import { BasTypeLoader } from "../../../rs/config/bastype/BasTypeLoader";
 import { ContourGroundInfo, LocModelLoader } from "../../../rs/config/loctype/LocModelLoader";
 import { LocType } from "../../../rs/config/loctype/LocType";
@@ -597,6 +598,27 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         const baseX = mapX * Scene.MAP_SQUARE_SIZE - borderSize;
         const baseY = mapY * Scene.MAP_SQUARE_SIZE - borderSize;
         const mapSize = Scene.MAP_SQUARE_SIZE + borderSize * 2;
+
+        // academy: a cache read archive by archive (the website's map) fetches what the scene reads in a few bundles
+        // first: dry builds list what is missing (the map files, then their locs' models and animations), until nothing is
+        const remote = RemoteStore.active;
+        if (remote) {
+            const dry = () => {
+                const s = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain);
+                const l = getSceneLocs(locTypeLoader, s, borderSize, maxLevel);
+                addLocEntities(state.sceneBuilder.centerLocHeightWithSize, locModelLoader, varManager, s, l.locs,
+                    new SceneBuffer(textureLoader, textureIdIndexMap, 1000), l.locEntities);
+                if (loadObjs) createObjSceneModels(objModelLoader, l.locs, s, borderSize, getMapObjSpawns(state.objSpawns, maxLevel, mapX, mapY));
+            };
+            for (let round = 0; round < 6; round++) {
+                const missing = remote.deferring(dry);
+                locModelLoader.clearCache();
+                objModelLoader.clearCache();
+                state.seqFrameLoader.clearCache();
+                if (!missing.length) break;
+                await remote.prefetch(missing);
+            }
+        }
 
         console.time(`build scene ${mapX},${mapY}`);
         const scene = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain);
