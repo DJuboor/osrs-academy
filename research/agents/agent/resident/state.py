@@ -68,18 +68,31 @@ class CharacterState:
                 " stats, position or inventory, which every turn shows you. Say what you would want to know next week."
             )
         body = sections.setdefault(heading, [])
-        body.extend(ln for ln in kept if ln not in body)
-        out = "\n\n".join(
-            f"{h}\n" + "\n".join(f"- {ln}" if h != OLDER_NOTES else ln for ln in ls)
-            for h, ls in sections.items()
-            if ls
-        )
-        if len(out) > MEMORY_MAX_CHARS:
-            return f"error: notes are limited to {MEMORY_MAX_CHARS} chars; drop an old line with `replaces`."
+        added = [ln for ln in kept if ln not in body]
+        body.extend(added)
+
+        def render() -> str:
+            return "\n\n".join(
+                f"{h}\n" + "\n".join(f"- {ln}" if h != OLDER_NOTES else ln for ln in ls)
+                for h, ls in sections.items()
+                if ls
+            )
+
+        # past the cap the oldest lines go, the older notes first, never a line this call added
+        dropped = 0
+        out = render()
+        while len(out) > MEMORY_MAX_CHARS:
+            h = next((h for h in (OLDER_NOTES, *NOTE_SECTIONS.values()) if any(ln not in added for ln in sections[h])), None)
+            if h is None:
+                return f"error: notes are limited to {MEMORY_MAX_CHARS} chars; these lines alone are longer"
+            sections[h].remove(next(ln for ln in sections[h] if ln not in added))
+            dropped += 1
+            out = render()
         _write_atomic(self.memory_path, out + "\n" if out else "")
         refused = len(lines) - len(kept)
         left_out = f"; {refused} lines left out (status: every turn shows it)" if refused else ""
-        return f"ok: notes updated, {len(kept)} added{left_out}"
+        full = f"; notes were full: your {dropped} oldest lines dropped" if dropped else ""
+        return f"ok: notes updated, {len(kept)} added{left_out}{full}"
 
     def _note_sections(self) -> dict[str, list[str]]:
         """The notes by heading, with anything from before these headings under OLDER_NOTES as it was written."""

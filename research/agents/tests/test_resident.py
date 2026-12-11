@@ -16,7 +16,7 @@ from agent.resident import alts as alts_mod
 from agent.resident.config import ConfigError, discover, load_character
 from agent.resident.loop import Resident, chat_limit
 from agent.resident.skills_adapter import Skills
-from agent.resident.state import Board, CharacterState
+from agent.resident.state import MEMORY_MAX_CHARS, Board, CharacterState
 from agent.resident.world import World
 
 PLAYER_SCHEMA = {"type": "object", "properties": {"player": {"type": "string"}}, "required": ["player"]}
@@ -475,6 +475,19 @@ def test_remember_corrects_a_wrong_belief_by_replacing_it(tmp_path: Path):
     before = state.memory()
     assert state.remember("x marks it", replaces="no such line").startswith("error")
     assert state.memory() == before
+
+
+def test_full_notes_drop_their_oldest_lines_to_take_a_new_one(tmp_path: Path):
+    # residents at the cap lost each new lesson unless they named a line to replace
+    state = CharacterState(tmp_path)
+    for i in range(200):
+        state.remember(f"lesson {i:03d}: the furnace at Falador is west of the bank and needs no quest")
+    out = state.remember("the house portal's Enter leaves the house; Build mode stays inside")
+    assert out.startswith("ok") and "oldest lines dropped" in out
+    notes = state.memory()
+    assert "house portal's Enter" in notes and "lesson 199" in notes
+    assert "lesson 000" not in notes
+    assert len(notes) <= MEMORY_MAX_CHARS + 1
 
 
 def test_a_session_opens_by_asking_to_check_the_notes_against_what_is_true_now(tmp_path: Path):
