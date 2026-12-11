@@ -957,6 +957,10 @@ def test_a_viewer_is_sent_what_it_lacks_only():
     assert second["roster"] == [["bramble", 3223, 3218, 0]]
     # And a box that is not one is refused, with the plain snapshot unchanged for a viewer that names none
     assert site.map_view({"world": "6", "box": "1,2,3"})[0] == 400 and json.loads(site.map_view({"world": "6"})[1])["now"] == 2000
+    # And a world that sends its own roster (everyone, past the frames' cap too) has it passed on whole
+    world.answers["http://express/api/map/players"] = (200, {**snap(3000, rows, 12), "roster": [["bramble", 3223, 3218, 0], ["wren", 3093, 3243, 0]]})
+    site.maps.items.clear()
+    assert seen(since="2000", after="1011", roster="1")["roster"] == [["bramble", 3223, 3218, 0], ["wren", 3093, 3243, 0]]
 
 
 def fake_cache(root: Path, files: dict[tuple[int, int], bytes]) -> None:
