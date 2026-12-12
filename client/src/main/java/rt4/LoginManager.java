@@ -1465,6 +1465,7 @@ public class LoginManager {
 		AcademyAnvil.update(); // academy: OSRS's anvil: its cells, quantities and hovered cell
 		AcademySpellFilter.update(); // academy: OSRS's spell filters on the magic tab
 		AcademyEquipStats.update(); // academy: OSRS's Equipment Stats and Items Kept on Death
+		AcademyKitSearch.update(); // academy: the rated duel's kit builder's search field
 		AcademyWornTab.update(); // academy: the Call follower button's stone frame
 		AcademyBankWorn.update(); // academy: the bank's worn items
 		AcademyBankPresets.update(); // academy: the bank's preset tabs

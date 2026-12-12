@@ -39,12 +39,20 @@ public class DuelComponentPlugin extends ComponentPlugin {
 					player.sendMessage("You can't duel Ironman players.");
 					return true;
 				}
+				if (RatedDuel.rated(player)) { // academy: the Ladder's rated duel (RatedDuel)
+					RatedDuel.challenge(player, other);
+					return true;
+				}
 				player.getInterfaceManager().close();
 				if (!player.getAttribute("duel:staked", false)) {
 					player.getRequestManager().request(other, DuelArenaActivity.FRIEND_REQUEST);
 				} else {
 					player.getRequestManager().request(other, DuelArenaActivity.STAKE_REQUEST);
 				}
+				return true;
+			case RatedDuel.RADIO:
+			case RatedDuel.LABEL:
+				RatedDuel.choose(player, true);
 				return true;
 			case 18:
 			case 22:
@@ -61,6 +69,7 @@ public class DuelComponentPlugin extends ComponentPlugin {
 			default:
 				return false;
 			}
+			RatedDuel.choose(player, false);
 			player.setAttribute("duel:staked", staked);
                         setVarp(player, 283, (staked ? 2 : 1) << 26);
 			break;

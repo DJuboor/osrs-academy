@@ -112,11 +112,20 @@ object Ladder {
     /** One item's worth in coins: the Grand Exchange's guide price, its high alchemy value for an item the exchange does not
      *  list (tests set it). */
     @Volatile internal var price: (Int) -> Long = { core.game.ge.PriceIndex.getValue(it).toLong() }
+    /** [price]s asked in the last minute (the exchange's are a database read each): a kit's worth is summed at each click
+     *  of the kit builder. */
+    private val prices = ConcurrentHashMap<Int, Pair<Long, Long>>()
+    @Volatile private var pricesOf: Any? = null
+    fun priceOf(id: Int, now: Long = System.currentTimeMillis()): Long {
+        if (pricesOf !== price) { prices.clear(); pricesOf = price }
+        prices[id]?.let { (v, at) -> if (now - at < 60_000L) return v }
+        return price(id).also { prices[id] = it to now }
+    }
 
     /** What [b] is worth: each piece once, and every stack (ammunition, runes, potions, food) whole. */
     fun worth(b: Duel.Build): Long {
         val stacks = listOfNotNull(b.ammo) + b.runes + b.potions.map { it.first[0] to it.second } + listOf(b.food to b.foods, b.combo to b.combos)
-        return (b.sets.flatten() + b.items).distinct().sumOf { price(it) } + stacks.filter { it.second > 0 }.sumOf { (id, n) -> price(id) * n }
+        return (b.sets.flatten() + b.items).distinct().sumOf { priceOf(it) } + stacks.filter { it.second > 0 }.sumOf { (id, n) -> priceOf(id) * n }
     }
 
     /** [b] as [build]'s bracket fights it: the bracket's stats, the kit table's quests, its steps open. */
@@ -407,9 +416,8 @@ object Ladder {
     }
 
     /** Starts [e]'s match against [o] or the anchor [a] (its character), off the queue. On the game thread. */
-    private fun start(e: Entry, o: Entry?, a: Pair<Anchor, String>?) {
+    private fun start(e: Entry, o: Entry?, a: Pair<Anchor, String>?, drawn: Duel.Build? = if (e.ladder == KITS) draw() else null) {
         queue.remove(e.character); o?.let { queue.remove(it.character) }
-        val drawn = if (e.ladder == KITS) draw() else null
         fun side(x: Entry) = Side(x.entrant, x.character, drawn ?: x.kit!!, x.worth)
         val foe = o?.let(::side) ?: a!!.let { (anchor, ch) -> if (drawn != null) Side(anchor.id, ch, drawn, null) else anchorKit(e.ladder)!!.let { (k, w) -> Side(anchor.id, ch, k, w) } }
         val m = Match("${System.currentTimeMillis()}-${nextId++}", e.ladder, side(e), foe, GameWorld.ticks)
@@ -605,7 +613,7 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { queue.clear(); matches.clear(); last.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+    internal fun clear() { queue.clear(); matches.clear(); last.clear(); offers.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     @Suppress("UNCHECKED_CAST")
     private fun load() {
@@ -664,6 +672,221 @@ object Ladder {
         "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "about" to about(k), "entrants" to table(k)) },
         "anchors" to ANCHORS.map { mapOf("entrant" to it.id, "name" to it.name, "kind" to it.kind) },
         "anchor_rating" to 1000, "matches" to synchronized(this) { past.takeLast(20).reversed() })
+
+    // ---- the screens: a person at the game client (content.minigame.duel.RatedDuel draws them, these are their rules) ----
+
+    /** [character]'s entrant as a person at the client: its account's entrant named for the character, a player at the
+     *  client (made the first time; the accounts' database). */
+    fun person(character: String): Entrant = Live.key(character).let { c -> enter(Characters.owner(c), c, "player", "", "the game client", "", "", Spend(null, null, null)) }
+
+    /** [character]'s entrant as a person, when it has played or queued (none is made). */
+    fun personOf(character: String): Entrant? = Live.key(character).let { c -> entrants(Characters.owner(c)).filter { it.name == c }.maxByOrNull { it.version } }
+
+    /** A kit of the kit table by its name, as the screens show it. */
+    fun kitName(name: String): String = when (name) {
+        "nh" -> "NH"; "f2p" -> "F2P"; "nh_dbow" -> "NH: dark bow"
+        else -> name.split('_').joinToString(" ") { if (it == "bis") "BiS" else it }.replace("runepure", "rune pure").replaceFirstChar { it.uppercase() }
+    }
+
+    /** An entrant's standing on [ladder], every version of it: its latest version's live rating, its wins and losses, and in
+     *  each kit of the kit table its wins and losses (the season's latest matches). */
+    class Standing(val rating: Double?, val won: Int, val lost: Int, val byKit: Map<String, IntArray>)
+
+    fun standing(e: Entrant?, ladder: String = KITS): Standing {
+        if (e == null) return Standing(null, 0, 0, emptyMap())
+        val by = LinkedHashMap<String, IntArray>()
+        var won = 0; var lost = 0
+        synchronized(this) {
+            for (m in past) {
+                if (m["kit"] != ladder) continue
+                val mine = listOf(m["a"], m["b"]).map { it.toString() }.firstOrNull { it.substringBeforeLast('@') == e.entrant } ?: continue
+                val w = m["winner"]?.toString() ?: continue
+                val r = if (w == mine) 0 else 1
+                if (r == 0) won++ else lost++
+                ((m["kits"] as? Map<*, *>)?.get(mine)?.toString()?.substringBefore(',')?.trim())?.let { by.getOrPut(it) { IntArray(2) }[r]++ }
+            }
+        }
+        val rating = synchronized(this) { live[ladder]?.get(e.id)?.get(0) }
+        return Standing(rating, won, lost, by)
+    }
+
+    /** A rated challenge two people took up: its ladder, each side's entrant, the kit drawn for it ([KITS]), and who has
+     *  accepted the kit ([KITS]) or sealed their own ([BYOK]). */
+    class Offer(val ladder: String, val entrants: Map<String, Entrant>, val kit: Duel.Build?) {
+        val accepted = HashSet<String>()
+        val sealed = HashMap<String, Pair<Duel.Build, Long>>()
+        fun foe(character: String) = entrants.keys.first { it != character }
+    }
+
+    private val offers = HashMap<String, Offer>()
+
+    fun offer(character: String): Offer? = offers[Live.key(character)]
+
+    /** [a] and [b] take up a rated challenge on [ladder] as [ea] and [eb]: the kit is drawn now on [KITS], so both see it
+     *  before they accept. Off the queue. On the game thread. */
+    fun challenge(a: String, ea: Entrant, b: String, eb: Entrant, ladder: String): Offer {
+        val x = Live.key(a); val y = Live.key(b)
+        if (ladder !in ladders()) throw ToolError("ladder is $KITS or $BYOK (with budget ${BUDGETS.keys.joinToString("|")} and build ${BUILDS.keys.joinToString("|")})")
+        if (x in matches || y in matches) throw ToolError("one of you is in a Ladder match already")
+        if (ea.entrant == eb.entrant) throw ToolError("an entrant can't play itself")
+        for (e in listOf(ea, eb)) if (!mayPlay(ladder, e)) throw ToolError("${e.name} has played $MAX_VERSIONS versions on $ladder this season")
+        dropOffer(x); dropOffer(y); leave(x); leave(y)
+        return Offer(ladder, linkedMapOf(x to ea, y to eb), if (ladder == KITS) draw() else null).also { offers[x] = it; offers[y] = it }
+    }
+
+    /** [character]'s rated challenge called off, for both sides. */
+    fun dropOffer(character: String) { offers[Live.key(character)]?.let { o -> o.entrants.keys.forEach { offers.remove(it, o) } } }
+
+    /** [character] accepts its challenge's drawn kit ([KITS]) or seals [kit] for it ([BYOK], [seal]); once both sides
+     *  have, the match starts and is returned. On the game thread. */
+    fun accept(character: String, kit: Pair<Duel.Build, Long>? = null): Match? {
+        val c = Live.key(character)
+        val o = offers[c] ?: throw ToolError("no rated challenge to accept")
+        if (o.ladder == KITS) o.accepted.add(c) else o.sealed[c] = kit ?: throw ToolError("kit: a $BYOK challenge fights in the kit each side seals")
+        val done = o.entrants.keys.all { it in o.accepted || it in o.sealed }
+        if (!done) return null
+        if (o.entrants.keys.any { !free(Repository.getPlayerByName(it)) }) { dropOffer(c); throw ToolError("the other side is busy: the challenge is off") }
+        dropOffer(c)
+        val (x, y) = o.entrants.entries.map { (ch, e) -> Entry(e.id, ch, o.ladder, o.sealed[ch]?.first, o.sealed[ch]?.second, GameWorld.ticks) }
+        start(x, y, null, o.kit)
+        return matches[x.character]
+    }
+
+    /** A kit as the kit builder holds it: what is worn, by equipment slot (id and count: the ammunition's), and the pack's
+     *  slots in order (id and count: a stack's, one a slot for what does not stack). */
+    class Kit(val worn: Map<Int, Pair<Int, Int>> = emptyMap(), val pack: List<Pair<Int, Int>> = emptyList()) {
+        fun text(): String = "worn=" + worn.entries.sortedBy { it.key }.joinToString(",") { (s, v) -> "$s:${v.first}x${v.second}" } +
+            ";pack=" + pack.joinToString(",") { "${it.first}x${it.second}" }
+        fun ids(): List<Int> = worn.values.map { it.first } + pack.map { it.first }
+        companion object {
+            fun of(text: String?): Kit? = try {
+                val f = text!!.split(';').associate { it.substringBefore('=') to it.substringAfter('=') }
+                fun pair(v: String) = v.split('x').let { it[0].toInt() to it[1].toInt() }
+                Kit(f.getValue("worn").split(',').filter { it.isNotEmpty() }.associate { it.substringBefore(':').toInt() to pair(it.substringAfter(':')) },
+                    f.getValue("pack").split(',').filter { it.isNotEmpty() }.map(::pair))
+            } catch (_: Exception) { null }
+        }
+    }
+
+    /** The pack's slots. */
+    const val PACK = 28
+    private val POTIONS: List<List<Int>> by lazy { Duel.KITS.flatMap { b -> b.potions.map { it.first } }.distinct() }
+    private fun stacks(id: Int) = Duel.def(id).isStackable
+
+    /** What the item search lists: [ALLOWED] but a potion's lower doses, by name. */
+    val LISTED: List<Int> by lazy { (ALLOWED - POTIONS.flatMap { it.drop(1) }.toSet()).sortedBy { Duel.def(it).name } }
+
+    /** The Grand Exchange's way of finding an item: the listed items whose name holds [query] (none for an empty one). */
+    fun search(query: String): List<Int> = query.trim().lowercase().let { q -> if (q.isEmpty()) emptyList() else LISTED.filter { q in Duel.def(it).name.lowercase() } }
+
+    /** [k] as a kit of [ladder]'s build bracket fights it: what it wears; its ammunition; the pieces it carries, each a
+     *  single item; its potions by kind; one food and the karambwans; its runes, and the book they point to (astral runes the
+     *  Lunar one, an ancient staff the Ancient one); and the prayers the bracket reaches. Why not: a [ToolError]. */
+    fun build(k: Kit, ladder: String): Duel.Build {
+        val stats = BUILDS.getValue(build(ladder))
+        val carried = k.pack.map { it.first }
+        val gear = carried.filter { Duel.slot(it) in 0..13 && it !in Duel.HEALS && POTIONS.none { p -> it in p } }
+        gear.firstOrNull { Duel.slot(it) == 13 }?.let { throw ToolError("${Duel.def(it).name} is worn, not carried") }
+        val worn = k.worn.filterKeys { it != 13 }.values.map { it.first }
+        gear.firstOrNull { g -> g in worn || gear.count { it == g } > 1 }?.let { throw ToolError("a kit has one ${Duel.def(it).name}") }
+        val foods = carried.filter { it in Duel.HEALS && it != org.rs09.consts.Items.COOKED_KARAMBWAN_3144 }.distinct()
+        if (foods.size > 1) throw ToolError("a kit carries one kind of food (and karambwans)")
+        val runes = k.pack.filter { (id, _) -> id in 554..566 || id == org.rs09.consts.Items.ASTRAL_RUNE_9075 }
+        val potions = POTIONS.map { ids -> ids to carried.count { it == ids[0] } }.filter { it.second > 0 }
+        carried.firstOrNull { id -> POTIONS.any { id in it.drop(1) } }?.let { throw ToolError("${Duel.def(it).name}: a kit's potions are full") }
+        val book = when { runes.any { it.first == org.rs09.consts.Items.ASTRAL_RUNE_9075 } -> "lunar"
+            (worn + gear).contains(org.rs09.consts.Items.ANCIENT_STAFF_4675) -> "ancient"; else -> "modern" }
+        val prayer = stats.getValue("Prayer"); val def = stats.getValue("Defence")
+        val piety = prayer >= 70 && def >= 70
+        val boosts = when { piety -> listOf(PrayerType.PIETY); prayer >= 34 -> listOf(PrayerType.ULTIMATE_STRENGTH, PrayerType.INCREDIBLE_REFLEXES)
+            prayer >= 16 -> listOf(PrayerType.SUPERHUMAN_STRENGTH, PrayerType.IMPROVED_REFLEXES); else -> emptyList() }
+        return Duel.Build("byok", stats, listOf(worn), foods.firstOrNull() ?: org.rs09.consts.Items.SHARK_385, carried.count { it in foods },
+            org.rs09.consts.Items.COOKED_KARAMBWAN_3144, carried.count { it == org.rs09.consts.Items.COOKED_KARAMBWAN_3144 }, potions, boosts,
+            quests = QUESTS, spellbook = book, steps = true, ammo = k.worn[13], runes = runes, smite = prayer >= 52,
+            styleBoosts = listOfNotNull(PrayerType.EAGLE_EYE.takeIf { prayer >= 44 }, PrayerType.MYSTIC_MIGHT.takeIf { prayer >= 45 }),
+            items = gear.distinct(), attributes = if (piety) Duel.MAIN.attributes else emptyMap(), ring = true)
+    }
+
+    /** What [k] is worth at the Grand Exchange's prices, whether or not it is a kit yet: each piece, every stack whole. */
+    fun worthOf(k: Kit): Long = (k.worn.values + k.pack).sumOf { (id, n) -> priceOf(id) * n }
+
+    /** [k] checked for [ladder] ([build], [check]): its build and its worth. */
+    fun checked(k: Kit, ladder: String): Pair<Duel.Build, Long> = build(k, ladder).let { b -> b to check(b, budget(ladder)) }
+
+    /** [k] with [n] of [id] added for [ladder]: a piece worn when its slot is free (a two-handed weapon and a shield take
+     *  each other's place), else carried, as many as the pack, the kit's rules ([check]) and the bracket's budget allow; none: why
+     *  ([ToolError]). [n] past what fits is the most that does (Withdraw-All). */
+    fun add(k: Kit, id: Int, n: Int, ladder: String): Kit {
+        if (id !in LISTED) throw ToolError("${Duel.def(id).name} is not on the Ladder's list")
+        val slot = Duel.slot(id)
+        val twoHanded = Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false)
+        val wearHere = slot in 0..13 && slot !in k.worn && !(slot == 5 && k.worn[3]?.first?.let { Duel.def(it).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false) } == true) &&
+            !(slot == 3 && twoHanded && 5 in k.worn)
+        fun with(m: Int): Kit = when {
+            wearHere -> Kit(k.worn + (slot to (id to if (slot == 13) m else 1)), k.pack)
+            stacks(id) -> k.pack.indexOfFirst { it.first == id }.let { i ->
+                if (i >= 0) Kit(k.worn, k.pack.toMutableList().also { it[i] = id to it[i].second + m }) else Kit(k.worn, k.pack + (id to m)) }
+            else -> Kit(k.worn, k.pack + List(m) { id to 1 })
+        }
+        fun ok(m: Int) = with(m).let { x -> x.pack.size <= PACK && try { checked(x, ladder); true } catch (_: ToolError) { false } }
+        val most = if (wearHere && slot != 13) 1 else if (stacks(id) || wearHere) minOf(n, 10_000) else minOf(n, PACK - k.pack.size)
+        if (most <= 0 || with(1).pack.size > PACK) throw ToolError("the pack is full")
+        if (ok(most)) return with(most)
+        if (!ok(1)) { checked(with(1), ladder); throw ToolError("${Duel.def(id).name} does not fit the kit") }
+        var lo = 1; var hi = most // ok(lo), !ok(hi)
+        while (hi - lo > 1) { val mid = (lo + hi) / 2; if (ok(mid)) lo = mid else hi = mid }
+        return with(lo)
+    }
+
+    /** [k] without what is worn in [slot]. */
+    fun unwear(k: Kit, slot: Int): Kit = Kit(k.worn - slot, k.pack)
+
+    /** [k] without [n] of its pack's slot [i] (a stack's count, else the slot). */
+    fun drop(k: Kit, i: Int, n: Int): Kit {
+        val (id, have) = k.pack.getOrNull(i) ?: return k
+        return Kit(k.worn, k.pack.toMutableList().also { if (n >= have) it.removeAt(i) else it[i] = id to have - n })
+    }
+
+    /** The kit slots an account keeps for the kit builder, by number. */
+    const val SLOTS = 4
+    const val KIT_TABLE = "academy_ladder_kits"
+    @Volatile private var kitsMade: Any? = null
+
+    private fun <T> kitDb(block: (Connection) -> T): T? = db { c ->
+        if (kitsMade !== LoginTokens.connect) {
+            c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $KIT_TABLE (account VARCHAR(12) NOT NULL, slot INT NOT NULL, kit TEXT NOT NULL, PRIMARY KEY (account, slot))") }
+            kitsMade = LoginTokens.connect
+        }
+        block(c)
+    }
+
+    /** [account]'s saved kits, by slot (1 to [SLOTS]). */
+    fun kits(account: String): Map<Int, Kit> = kitDb { c ->
+        c.prepareStatement("SELECT slot, kit FROM $KIT_TABLE WHERE account = ?").use { s ->
+            s.setString(1, Live.key(account)); s.executeQuery().use { r -> generateSequence { if (r.next()) r.getInt(1) to Kit.of(r.getString(2)) else null }.toList() }
+        }
+    }.orEmpty().mapNotNull { (s, k) -> k?.let { s to it } }.toMap()
+
+    /** [account]'s kit slot [slot] set to [kit], or emptied (null). */
+    fun saveKit(account: String, slot: Int, kit: Kit?) {
+        if (slot !in 1..SLOTS) throw ToolError("a kit slot is 1 to $SLOTS")
+        kitDb { c ->
+            c.prepareStatement("DELETE FROM $KIT_TABLE WHERE account = ? AND slot = ?").use { it.setString(1, Live.key(account)); it.setInt(2, slot); it.executeUpdate() }
+            if (kit != null) c.prepareStatement("INSERT INTO $KIT_TABLE (account, slot, kit) VALUES (?, ?, ?)").use {
+                it.setString(1, Live.key(account)); it.setInt(2, slot); it.setString(3, kit.text()); it.executeUpdate()
+            }
+        } ?: throw ToolError("this world keeps no accounts")
+    }
+
+    /** A worth in the screens' short form: 950, 9.6k, 38k, 3.1M. */
+    fun short(n: Long): String = when {
+        n >= 10_000_000 -> "${n / 1_000_000}M"; n >= 1_000_000 -> "%.1fM".format(java.util.Locale.US, n / 1e6).replace(".0M", "M")
+        n >= 10_000 -> "${n / 1000}k"; n >= 1000 -> "%.1fk".format(java.util.Locale.US, n / 1e3).replace(".0k", "k"); else -> n.toString()
+    }
+
+    /** What [ladder]'s budget bracket is called on the screens ("10M main"). */
+    fun bracketName(ladder: String): String = "${budget(ladder)?.let { short(it) } ?: "Unlimited"} ${build(ladder)}"
+    fun budgetOf(ladder: String): Long? = budget(ladder)
 
     // ---- the tools ----
 

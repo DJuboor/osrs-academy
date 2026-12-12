@@ -29,13 +29,14 @@ public class ChallengeOptionPlugin extends OptionHandler {
 			return true;
 		}
 		if (other.getRequestManager().getTarget() == player && other.getAttribute("duel:partner") == player) {
-			player.getRequestManager().request(other, other.getAttribute("duel:staked", false) ? DuelArenaActivity.STAKE_REQUEST : DuelArenaActivity.FRIEND_REQUEST);
+			player.getRequestManager().request(other, RatedDuel.rated(other) ? RatedDuel.INSTANCE.getREQUEST() : other.getAttribute("duel:staked", false) ? DuelArenaActivity.STAKE_REQUEST : DuelArenaActivity.FRIEND_REQUEST);
 			return true;
 		}
 		player.getInterfaceManager().open(DuelArenaActivity.DUEL_TYPE_SELECT);
 		player.setAttribute("duel:staked", false);
 		player.setAttribute("duel:partner", other);
                 setVarp(player, 283, 1 << 26);
+		RatedDuel.dialog(player); // academy: the Rated Duel row and the player's rating
 		return true;
 	}
 

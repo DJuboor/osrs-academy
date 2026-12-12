@@ -70,8 +70,8 @@ class EquipmentTabInterface : InterfaceListener {
                     if (opcode == 206) operateItem(player, slot)
                     content.item.ItemOps.click(player, player.equipment, content.item.ItemOps.WORN, opcode, slot) // academy: OSRS's worn options (content.item.ItemOps)
                 }
-                52 -> openInterface(player, ITEMS_KEPT_ON_DEATH_102)
-                55 -> openInterface(player, Components.EQUIP_SCREEN2_667)
+                52 -> if (!content.minigame.duel.RatedDuel.sealInstead(player)) openInterface(player, ITEMS_KEPT_ON_DEATH_102) // academy: a rated duel's kit
+                55 -> if (!content.minigame.duel.RatedDuel.builderInstead(player)) openInterface(player, Components.EQUIP_SCREEN2_667)
                 content.interfaces.EquipStats.CALL_FOLLOWER -> content.interfaces.EquipStats.callFollower(player) // academy: OSRS's Call follower
             }
             return@on true

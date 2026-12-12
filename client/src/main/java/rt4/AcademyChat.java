@@ -92,6 +92,10 @@ public final class AcademyChat {
 			AcademyPrompt.keys();
 			return;
 		}
+		if (AcademyKitSearch.searching()) { // the rated duel's kit builder's item search has the keyboard
+			AcademyKitSearch.keys();
+			return;
+		}
 		if (AcademyCopilot.typing) { // the co-pilot's goal box has the keyboard
 			AcademyCopilot.keys();
 			return;

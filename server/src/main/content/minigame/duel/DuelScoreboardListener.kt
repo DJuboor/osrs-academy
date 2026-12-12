@@ -13,6 +13,10 @@ class DuelScoreboardListener : InteractionListener {
             DuelArenaActivity.openScoreboard(player)
             true
         }
+        on(SCOREBOARD, IntType.SCENERY, "rated duel") { player, _ ->
+            RatedDuel.scoreboard(player)
+            true
+        }
     }
 
     companion object {

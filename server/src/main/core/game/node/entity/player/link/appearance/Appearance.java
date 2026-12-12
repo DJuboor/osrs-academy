@@ -251,20 +251,28 @@ public final class Appearance {
 	 * Prepares the data used for the appearance update mask.
 	 * @param player The player.
 	 */
+	/** academy: what the character shows worn in place of its equipment while not null (the rated duel's kit builder,
+	 *  content.minigame.duel.RatedDuel), by equipment slot. */
+	public Item[] preview;
+
+	private Item worn(Player player, int slot) {
+		return preview != null ? preview[slot] : player.getEquipment().get(slot);
+	}
+
 	public void prepareBodyData(Player player) {
 		if (player.getRenderInfo().preparedAppearance()) {
 			return;
 		}
 		player.getRenderInfo().setPreparedAppearance(true);
-		Item chest = player.getEquipment().get(EquipmentContainer.SLOT_CHEST);
-		Item shield = player.getEquipment().get(EquipmentContainer.SLOT_SHIELD);
-		Item legs = player.getEquipment().get(EquipmentContainer.SLOT_LEGS);
-		Item hat = player.getEquipment().get(EquipmentContainer.SLOT_HAT);
-		Item hands = player.getEquipment().get(EquipmentContainer.SLOT_HANDS);
-		Item feet = player.getEquipment().get(EquipmentContainer.SLOT_FEET);
-		Item cape = player.getEquipment().get(EquipmentContainer.SLOT_CAPE);
-		Item amulet = player.getEquipment().get(EquipmentContainer.SLOT_AMULET);
-		Item weapon = player.getEquipment().get(EquipmentContainer.SLOT_WEAPON);
+		Item chest = worn(player, EquipmentContainer.SLOT_CHEST);
+		Item shield = worn(player, EquipmentContainer.SLOT_SHIELD);
+		Item legs = worn(player, EquipmentContainer.SLOT_LEGS);
+		Item hat = worn(player, EquipmentContainer.SLOT_HAT);
+		Item hands = worn(player, EquipmentContainer.SLOT_HANDS);
+		Item feet = worn(player, EquipmentContainer.SLOT_FEET);
+		Item cape = worn(player, EquipmentContainer.SLOT_CAPE);
+		Item amulet = worn(player, EquipmentContainer.SLOT_AMULET);
+		Item weapon = worn(player, EquipmentContainer.SLOT_WEAPON);
 		boolean castleWarsHood = cape != null && (cape.getId() == 4041 || cape.getId() == 4042); // Item
 		if (hat != null && !(castleWarsHood && (hat.getId() == 4513 || hat.getId() == 4515))) { // academy: Castle Wars' team hood is the hooded cloak's own model
 			drawItem(0, hat);
