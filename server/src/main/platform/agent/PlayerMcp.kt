@@ -255,6 +255,10 @@ object PlayerMcp {
         elsewhere(tool.name)?.let { throw ToolError(it, "wrong_world") }
         var args = given - "player" - "character" - AgentKeys.ARG
         if (name == "chat") args = args - "channel" // the Bots channel is the residents'
+        // an argument the tool does not take is refused, naming the ones it does: a call to bank_withdraw with count for
+        // amount took its default (1 coin) every time, and the AI never learned why
+        val unknown = args.keys.filter { it !in tool.properties && it != "address" }
+        if (unknown.isNotEmpty()) throw ToolError("$name takes no ${unknown.joinToString { "\"$it\"" }}; its arguments are ${(tool.properties.keys - "player").joinToString().ifEmpty { "none" }}", "bad_arguments")
         val missing = tool.required.filter { it != "player" && (args[it] == null || args[it].toString().isBlank()) }
         if (missing.isNotEmpty()) throw ToolError("missing required argument${if (missing.size > 1) "s" else ""}: ${missing.joinToString()}", "bad_arguments")
         // the caller's address (the MCP request's, never an argument): a login counts against it ([login])

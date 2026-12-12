@@ -272,6 +272,15 @@ class PlayerMcpTest {
 
     /** say is a Co-pilot line in their chat: a long one wraps into two lines between words, past its length it is cut,
      *  one a second, and the same line twice is skipped. */
+    /** An argument a tool does not take is refused, naming the ones it does: count for amount withdrew 1 coin a call. */
+    @Test fun anArgumentTheToolDoesNotTakeIsRefusedNamingItsOwn() {
+        TestUtils.getMockPlayer("pmargs").use { _ ->
+            val token = McpTokens.issue("pmargs", "")!!
+            val said = call(token, "bank_withdraw", mapOf("item" to "Coins", "count" to 3135))
+            assertTrue(said.contains("takes no \"count\"") && said.contains("amount"), said)
+        }
+    }
+
     @Test fun sayWrapsALongLineAndSkipsARepeat() {
         TestUtils.getMockPlayer("pmsays").use { p ->
             val token = McpTokens.issue("pmsays", "")!!
