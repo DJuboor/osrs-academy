@@ -28,6 +28,8 @@ class Trial(val case: CourtCase, val side: Side) {
     val told = HashSet<String>()
     var rematched = false
     var over = false
+    /** The last line the trial's words said, as the transcript has it. */
+    var said = ""
 
     fun react(r: Int) {
         if (topic.isEmpty()) return
@@ -313,6 +315,14 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
     private val side: Side? get() = trial?.side ?: CourtCases.side(player) ?: picked
 
     override fun speaker(name: String) = CourtTalk.speaker(name, npc)
+
+    // the verdict opens on the line many summaries end on ("I believe we've heard enough."): it is said once
+    override fun shows(player: Player, key: String, text: String): Boolean {
+        val tr = trial ?: return true
+        val again = key == CourtTalk.VERDICT && text == tr.said
+        tr.said = text
+        return !again
+    }
 
     override fun text(player: Player, text: String): String {
         val s = side

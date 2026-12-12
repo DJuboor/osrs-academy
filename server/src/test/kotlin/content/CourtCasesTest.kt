@@ -222,6 +222,23 @@ class CourtCasesTest {
             CourtTalk.judge(p)
             through(p, "Your Honour, I'd like to present evidence.", "Fingerprint.")
             assertEquals(CourtInterfaces.JURY, p.interfaceManager.opened?.id, "the summary opens the jury")
+
+            // a juror chosen, the closing and the verdict: the judge's "heard enough" ends the one and opens the other, said once
+            val jury = core.game.component.Component(CourtInterfaces.JURY)
+            core.game.interaction.InterfaceListeners.run(p, jury, 155, 29 - Juror.SHADY_INDIVIDUAL.ordinal, -1, -1)
+            core.game.interaction.InterfaceListeners.run(p, jury, 155, 13, -1, -1)
+            assertEquals(Juror.SHADY_INDIVIDUAL, trial.juror)
+            val said = ArrayList<String>()
+            repeat(60) {
+                val d = p.dialogueInterpreter.dialogue?.file as? WgsDialogue ?: return@repeat
+                val items = WgsDialogue::class.java.getDeclaredField("items").apply { isAccessible = true }.get(d) as List<WgsItem>
+                val pc = WgsDialogue::class.java.getDeclaredField("pc").apply { isAccessible = true }.get(d) as Int
+                items.getOrNull(pc - 1)?.takeIf { it.kind == 'L' }?.let { said.add(it.b) }
+                p.dialogueInterpreter.handle(0, 2)
+                TestUtils.advanceTicks(1, false)
+            }
+            assertEquals(1, said.count { it.contains("heard enough") }, "$said")
+            assertTrue(trial.over, "the verdict is read")
         }
     }
 
