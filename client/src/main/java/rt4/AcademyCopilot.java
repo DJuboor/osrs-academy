@@ -282,7 +282,8 @@ public final class AcademyCopilot {
 			refusals = 0;
 			nextPoll = 0;
 		}
-		return client.gameState == 30 && PlayerList.self != null && PlayerList.self.username != null && !polling && now >= nextPoll;
+		// a watch asks nothing: the watched character's co-pilot is its player's, and the world refuses the watcher's key
+		return client.gameState == 30 && !AcademyWatch.on() && PlayerList.self != null && PlayerList.self.username != null && !polling && now >= nextPoll;
 	}
 
 	/** A request's end: the next goes the plain interval after an answer, 2, 4, 8 ... seconds after refusals in a row. */
@@ -697,10 +698,10 @@ public final class AcademyCopilot {
 		String state = s == null || "stopped".equals(s.state) ? "Idle" : Character.toUpperCase(s.state.charAt(0)) + s.state.substring(1);
 		int colour = state.equals("Running") ? GREEN : state.equals("Paused") ? YELLOW : state.equals("Requested") ? ORANGE : MUTED;
 		text(p12, state, 6, 38, colour);
-		String note = !error.isEmpty() ? error : d != null && !d.dispatcher && live ? (d.linked ? "waiting for your AI to take it" : "no agent dispatcher running") : live ? s.status : s != null && s.summary != null ? "Last: " + s.summary : null;
+		String note = AcademyWatch.on() ? "watching: this AI is its player's" : !error.isEmpty() ? error : d != null && !d.dispatcher && live ? (d.linked ? "waiting for your AI to take it" : "no agent dispatcher running") : live ? s.status : s != null && s.summary != null ? "Last: " + s.summary : null;
 		if (note != null && !note.isEmpty()) {
 			int x = 12 + width(p12, state);
-			text(p11, fit(p11, note, 184 - x), x, 37, !error.isEmpty() ? ORANGE : live ? CYAN : MUTED);
+			text(p11, fit(p11, note, 184 - x), x, 37, AcademyWatch.on() ? MUTED : !error.isEmpty() ? ORANGE : live ? CYAN : MUTED);
 		}
 		String st = s == null || s.state == null ? "stopped" : s.state;
 		button(6, 44, 56, 18, "Pause", false, () -> send("pause"), p11, st.equals("running"));

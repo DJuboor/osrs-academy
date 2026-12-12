@@ -3066,3 +3066,19 @@ def test_a_call_still_sent_after_its_refusals_fails_the_step(tmp_path: Path):
         assert resident.run_tool("interact", args).startswith("error: refused")
     # Then the step fails as stuck, so the objective is planned again instead of the call repeating
     assert any(e["kind"] == "goal_done" and "stuck" in e["why"] for e in trajectory(resident))
+
+
+def test_a_gear_goal_passes_on_the_very_item_it_names(tmp_path: Path) -> None:
+    # Given a gear goal naming Bronze bolts for the ammo slot at the score they had when it was set
+    from agent.resident import gear as gearmod
+
+    resident, _, _ = make_resident(tmp_path, [])
+    worn = gearmod.Option("Bronze bolts", 0.0, "worn")
+    gear = gearmod.Gear("ranged", 0, [gearmod.Slot(13, "ammo", worn)])
+    resident.account_gear = lambda obs, style=None, activity=None: gear  # type: ignore[method-assign]
+    check = {"type": "gear", "slots": {"ammo": 0.4}, "items": {"ammo": "Bronze bolts"}}
+    # When the bolts are worn but score lower now (fewer of them, no crossbow worn)
+    m = resident.measure_review(check, {})
+    # Then the goal holds: the item it names is as good as itself
+    assert m.ok, m.text
+    assert "(not" not in m.text
