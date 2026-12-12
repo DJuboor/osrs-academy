@@ -11,6 +11,15 @@ The steps follow the player's actual state: each applies when its condition hold
   "requirements": {
     "questPoints": 180,
     "notes": "75 Magic, 65 Defence, Herblore and Farming, 60 Thieving, 55 Hunter, 23 Summoning; 180 quest points; entry to the Warriors' Guild. Fights: two assassins, three mercenaries, Surok (magic only), the Balance Elemental, two tormented demons.",
+    "skills": {
+      "Magic": 75,
+      "Defence": 65,
+      "Herblore": 65,
+      "Farming": 65,
+      "Thieving": 60,
+      "Hunter": 55,
+      "Summoning": 23
+    },
     "quests": [
       "Defender of Varrock",
       "Dream Mentor",

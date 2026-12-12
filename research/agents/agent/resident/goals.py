@@ -23,7 +23,7 @@ OPEN = ("open", "active", "parked")  # unfinished: where the next leaf can come 
 MAX_DEPTH = 5  # levels of the tree; a node on the last level is a leaf whatever the planner says
 MAX_CHILDREN = 8
 PRICE_TTL_S = 3600
-CHECK_TYPES = ("skill", "item", "quest", "coins", "networth")
+CHECK_TYPES = ("skill", "item", "kills", "quest", "coins", "networth")
 REVIEW_CHECKS = (
     "gear",
     "carried",
@@ -45,6 +45,8 @@ def parse_check(raw: Any) -> dict[str, Any] | None:
             return {"type": kind, "skill": str(raw["skill"]), **target}
         if kind == "item" and raw.get("item"):
             return {"type": kind, "item": str(raw["item"]), "count": int(raw.get("count", 1))}
+        if kind == "kills" and raw.get("npc"):
+            return {"type": kind, "npc": str(raw["npc"]), "count": int(raw.get("count", 1))}
         if kind == "quest" and raw.get("quest"):
             return {"type": kind, "quest": str(raw["quest"])}
         if kind in ("coins", "networth") and "gp" in raw:
@@ -63,6 +65,8 @@ def check_text(check: dict[str, Any] | None) -> str:
             return f"{check['skill']} {target}"
         case "item":
             return f"{check['count']} {check['item']}"
+        case "kills":
+            return f"{check['count']} {check['npc']} killed"
         case "quest":
             return f"quest {check['quest']} done"
         case "coins":
@@ -157,6 +161,8 @@ class Measurer:
                 return skill_measure(check, obs.get("skills") or {})
             case "quest":
                 return self.quest(check["quest"])
+            case "kills":
+                return self.kills(check)
             case "item" | "coins":
                 items, note = self.owned(obs)
                 name = check["item"] if check["type"] == "item" else "Coins"
@@ -168,6 +174,15 @@ class Measurer:
                 worth = sum(stack(i) * self.price(str(i.get("name", ""))) for i in items)
                 text = f"net worth {worth:,}/{check['gp']:,} gp (carried, worn, {note}; GE guide prices)"
                 return Measure(worth >= check["gp"], text, worth)
+
+    def kills(self, check: dict[str, Any]) -> Measure:
+        """Kills of an NPC since the check was first measured, from the world's kill events (GoalTree.killed)."""
+        total = int((self.tree.data.get("kills") or {}).get(check["npc"].lower(), 0))
+        if "base" not in check:
+            check["base"] = total
+            self.tree.save()
+        n = total - int(check["base"])
+        return Measure(n >= check["count"], f"{check['npc']} killed {n}/{check['count']}", n)
 
     def quest(self, quest: str) -> Measure:
         quests = (self.call("quests") or {}).get("quests")
@@ -272,6 +287,15 @@ class GoalTree:
         self.save()
         return node
 
+    def killed(self, kills: dict[str, int]) -> None:
+        """Kill events counted by NPC name, kept with the tree so a kills check survives a restart."""
+        if not kills:
+            return
+        totals = self.data.setdefault("kills", {})
+        for npc, n in kills.items():
+            totals[npc.lower()] = totals.get(npc.lower(), 0) + n
+        self.save()
+
     def path_to(self, node_id: str) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         node = self.get(node_id)
@@ -307,7 +331,14 @@ class GoalTree:
         last_level = len(self.path_to(node["id"])) >= MAX_DEPTH - 1
         for spec in specs[:MAX_CHILDREN]:
             leaf = True if spec.get("leaf") or last_level else None
-            self.add(spec["text"], node["source"], node["id"], check=spec.get("check"), leaf=leaf)
+            self.add(
+                spec["text"],
+                node["source"],
+                node["id"],
+                check=spec.get("check"),
+                leaf=leaf,
+                minutes=spec.get("minutes"),
+            )
 
     def drop(self, node_id: str) -> None:
         node = self.nodes[node_id]

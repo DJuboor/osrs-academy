@@ -11,6 +11,11 @@ The steps follow the player's actual state: each applies when its condition hold
   "requirements": {
     "questPoints": 20,
     "notes": "20 quest points, 36 Crafting, 30 Farming, 20 Firemaking. No combat.",
+    "skills": {
+      "Crafting": 36,
+      "Farming": 30,
+      "Firemaking": 20
+    },
     "quests": [],
     "items": [
       {

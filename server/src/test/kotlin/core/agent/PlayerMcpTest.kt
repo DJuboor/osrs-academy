@@ -219,6 +219,28 @@ class PlayerMcpTest {
         }
     }
 
+    /** A character its AI plays with no client leaves the world once the AI has gone quiet for five minutes (its client
+     *  gone without a logout): a call within them keeps it in. */
+    @Test fun aCharacterWhoseAiWentQuietLeavesTheWorld() {
+        val token = McpTokens.issue("pmquiet", "")!!
+        TestUtils.getMockPlayer("pmquiet").use { p ->
+            try {
+                p.details.session = AgentSession("pmquiet")
+                Agents.online["pmquiet"] = Agent("pmquiet")
+                PlayerMcp.clientless.add("pmquiet")
+                assertEquals("{\"ok\":true}", call(token, "say", mapOf("text" to "mining copper at Lumbridge")))
+                val now = System.currentTimeMillis()
+                repeat(200) { PlayerMcp.tick(now + 4 * 60_000L) }
+                assertTrue(Agents.get("pmquiet") != null && "pmquiet" in PlayerMcp.clientless, "four minutes quiet: still played")
+                repeat(200) { PlayerMcp.tick(now + 5 * 60_000L + 1_000) }
+                until { Agents.get("pmquiet") == null }
+                assertNull(Agents.get("pmquiet"), "five minutes quiet: logged out")
+                assertFalse("pmquiet" in PlayerMcp.clientless)
+                assertTrue(p.name in core.game.world.repository.Repository.disconnectionQueue || !p.isActive, "on its way out of the world")
+            } finally { core.game.world.repository.Repository.disconnectionQueue.remove("pmquiet") }
+        }
+    }
+
     /** The client's login landed as the AI logged back in after a drop, before it was marked clientless, and was
      *  turned away as already online. Any agent holding the character with no client gives way. */
     @Test fun aClientLoginTakesTheCharacterFromAnAgentNotYetMarkedClientless() {
@@ -586,6 +608,23 @@ class PlayerMcpTest {
             assertEquals("stopped", Copilot.session("pmgone")?.state)
             assertNull(Agents.get("pmgone"))
         }
+    }
+
+    /** A call whose game work waits for a tick when the world stops (no tick will come) is told when to call again,
+     *  not cut off, and so is the operator's next call. */
+    @Test fun aCallWaitingForItsTickAtTheStopIsToldToComeBack() {
+        ticking = false; ticker.join() // the world's last tick has run
+        val queued = Agents.onGame { "never" }
+        Restart.stopping()
+        try {
+            val e = org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.ExecutionException::class.java) { queued.get(1, java.util.concurrent.TimeUnit.SECONDS) }
+            assertTrue(e.cause is Restart.Stopped)
+            assertEquals(JSONValue.toJSONString(Restart.ANSWER) to false, Mcp.outcome { queued.get() })
+            val r = rpc("s3cret", "tools/call", mapOf("name" to "observe", "arguments" to mapOf("player" to "pmstopped")), Access.TOKEN_HEADER).second["result"] as Map<*, *>
+            val text = ((r["content"] as List<*>).single() as Map<*, *>)["text"].toString()
+            assertEquals(Restart.RETRY_S.toLong(), (JSONValue.parse(text) as Map<*, *>)["retry_after"])
+            assertEquals(false, r["isError"])
+        } finally { Restart.restore() }
     }
 
     /** A restart (an update's zero): an AI's parked wait is answered, not dropped, and its next call is told to come

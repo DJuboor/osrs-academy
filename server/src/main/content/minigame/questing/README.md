@@ -21,7 +21,9 @@ login (`QuestsComplete` skips it), no ambient bots. A new character skips Tutori
   strength, leather gloves and boots, in empty slots only; and food up to 10 lobsters, or 15 sharks against a level
   100 foe (the recommended first). Every pack fits 28 (`fit`): stacks noted where they can be, then spare food and
   potions banked, the quest's own items and a fighting kit's food after them, its last five meals last. `QuestingTest.everyKitHoldsWhatItsQuestAsks` sets every kit up and
-  checks it against the quest's start check, its requirements and its guide. `length` (OSRS's)
+  checks it against the quest's start check, its requirements and its guide. The skills read are the guide's
+  `requirements.skills`: a level its notes state belongs there too, and `everyLevelAGuidesNotesStateIsInItsKit` names any
+  the kit lacks, but the optional ones it lists. `length` (OSRS's)
   groups the quest list. Open is Standard's levels, quests and tile with the runner's own worn and carried items:
   tradeable, in the cache, 28 carried, wearable with Standard's levels; bracketed by value (<= 100k, <= 1M, any) at
   the season's price sheet: Express's guide prices, frozen by Express (`world.questing_prices`) the first time it starts in

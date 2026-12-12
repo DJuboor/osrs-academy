@@ -10,6 +10,10 @@ The steps follow the player's actual state: each applies when its condition hold
   "source": "This world's CatapultConstruction, its dialogues, CatapultBuilder and CatapultTesting (stages are the cache's varbit 4396; dialogue the RuneScape wiki transcript; the builder's solution measured from the RuneScape wiki's two solution screenshots; the firing settings from its quick guide)",
   "requirements": {
     "notes": "Regicide completed, level 42 Fletching and 44 Construction. No fights. The forest around the camp has traps and poisonous creatures: antipoison and food help.",
+    "skills": {
+      "Fletching": 42,
+      "Construction": 44
+    },
     "quests": [
       "Regicide"
     ],

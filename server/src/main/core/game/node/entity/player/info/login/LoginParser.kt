@@ -34,7 +34,7 @@ class LoginParser(val details: PlayerDetails) {
             flag(AuthResponse.AlreadyOnline)
             return
         }
-        lateinit var parser: PlayerSaveParser
+        val parser: PlayerSaveParser
         try {
             parser = PlayerParser.parse(player)
                 ?: throw IllegalStateException("Failed parsing save for: " + player.username) //Parse core
@@ -43,6 +43,7 @@ class LoginParser(val details: PlayerDetails) {
             e.printStackTrace()
             Repository.removePlayer(player)
             flag(AuthResponse.ErrorLoadingProfile)
+            return
         }
         // academy: the tick takes a budget of logins and the rest wait their turn (platform.accounts.LoginBudget)
         val budget = platform.accounts.LoginBudget

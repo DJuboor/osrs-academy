@@ -18,7 +18,7 @@ import kotlin.system.exitProcess
  * restarts the world at once. Otherwise the engine's system update runs (the client's "System update in" timer, and a
  * chat line "Update in 2:00: <line>"); at zero the game saves everyone and stops, and the ship restarts it on the new build.
  *
- * The countdown drains: while it runs no new boss fight, Dungeoneering floor or minigame round starts ([refusal], at each
+ * The countdown drains: while it runs no new boss fight, Dungeoneering floor, minigame round, duel or trek starts ([refusal], at each
  * one's way in), and while a real player is still inside one ([inside]) it is held at [HOLD_S] or more, [EXTEND_S] at a
  * time, up to [CAP_S] from its start; once they are out (or at the cap) it runs out with a minute's warning at least.
  * GET /api/update (the same token) says how long is left and whether the world has saved everyone and stopped, which
@@ -74,12 +74,18 @@ object Update {
 
     /**
      * What [p] is inside that the restart would end, or null: a Dungeoneering floor, a boss room (a shared one or a
-     * private copy), a minigame's game, or any other instance (a boss's lair, a minigame's round, a quest's fight) but a house.
+     * private copy), a minigame's game, a duel under way, a trek, or any other instance (a boss's lair, a minigame's
+     * round, a quest's fight) but a house. Each kind drains (none starts, those under way finish) rather than being
+     * saved and rebuilt at the next boot: a round or a fight is minutes long, the countdown waits five, and none of
+     * their copies, NPCs and scores outlives its process.
      */
     fun inside(p: Player): String? = when {
         content.minigame.dungeoneering.Dungeon.of(p) != null -> "a dungeon floor"
         content.boss.instances.BossInstances.ROOMS.any { it.has(p.location) } || content.boss.instances.BossInstances.of(p) != null -> "a boss fight"
-        Games.of(p) != null -> "a minigame round"
+        Games.of(p) != null || content.minigame.troublebrewing.TroubleBrewing.teamOf(p) != null
+            || content.minigame.greatorbproject.OrbProjSession.active?.participants?.contains(p) == true -> "a minigame round"
+        p.getExtension<content.minigame.duel.DuelSession>(content.minigame.duel.DuelSession::class.java)?.let { it.acceptState >= 7 } == true -> "a duel"
+        content.minigame.templetrekking.TempleTrekking.trek(p) != null -> "a trek"
         p.location.region is core.game.world.map.build.DynamicRegion && p.zoneMonitor.zones.none { it.zone is content.skill.construction.HouseZone } -> "an instance"
         else -> null
     }

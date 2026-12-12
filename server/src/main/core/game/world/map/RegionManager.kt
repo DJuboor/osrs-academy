@@ -391,6 +391,9 @@ object RegionManager {
     @JvmStatic
     fun getObject(x: Int, y: Int, z: Int, objectId: Int = -1, type: Int = -1): Scenery? {
         val loc = Location(x, y, z)
+        // academy: off the map (a ladder's twin looked for 6400 tiles away, below y 0) is no scenery, and forId would
+        // make and load a throwaway region for it at every tile the planner looks at while it builds at boot
+        if (loc.regionId ushr 16 != 0) return null
         return objectIn(forId(loc.regionId), loc, objectId, type)
     }
 

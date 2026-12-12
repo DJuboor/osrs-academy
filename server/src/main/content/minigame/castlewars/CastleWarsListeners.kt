@@ -413,6 +413,12 @@ class CastleWarsListeners : InteractionListener {
         }
     }
 
+    // academy: no standard goes into a respawn room, where no enemy can follow to take it back
+    private fun standardStaysOut(player: Player): Boolean {
+        sendMessage(player, "You can't take a standard into the respawn room.")
+        return true
+    }
+
     // academy: the bandage tables' Take-n; [n] past the free slots fills the pack
     private fun takeBandages(player: Player, n: Int) {
         val take = minOf(n, freeSlots(player))
@@ -489,6 +495,7 @@ class CastleWarsListeners : InteractionListener {
                 sendMessage(player, "Only the ${team.teamName} team may pass.")
                 return@on true
             }
+            if (CastleWarsGame.carrying(player) != null) return@on standardStaysOut(player)
             val end = DoorActionHandler.getEndLocation(player, barrier.asScenery())
             forceMove(player, player.location, end, 0, 30)
             return@on true
@@ -499,6 +506,7 @@ class CastleWarsListeners : InteractionListener {
                 sendMessage(player, "Only the ${team.teamName} team may use this trapdoor.")
                 return@on true
             }
+            if (CastleWarsGame.carrying(player) != null) return@on standardStaysOut(player)
             ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_DOWN, team.respawnRoom.randomWalkableLoc)
             return@on true
         }

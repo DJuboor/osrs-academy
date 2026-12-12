@@ -33,6 +33,17 @@ class EventLog {
 
     val last: Long get() = synchronized(lock) { next - 1 }
 
+    /** The numbers go on from [after], as the log of the same character's agent before a restart left them: a reader's
+     *  `since` from then still reads what comes next. What this log already holds is numbered after it. */
+    fun resume(after: Long) = synchronized(lock) {
+        val first = events.firstOrNull()?.seq ?: next
+        if (after < first) return@synchronized
+        val shift = after + 1 - first
+        val moved = events.map { it.copy(seq = it.seq + shift) }
+        events.clear(); events.addAll(moved)
+        next += shift
+    }
+
     /** Blocks the calling (non-game) thread until an event of [kinds] arrives after [since], or [timeoutMs] pass. */
     fun await(since: Long, kinds: Set<String>?, timeoutMs: Long): List<Event> {
         val until = System.currentTimeMillis() + timeoutMs

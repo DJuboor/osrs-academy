@@ -8,6 +8,11 @@
   "source": "This world's AsAFirstResort, AsAFirstResortDialogues, AsAFirstResortListeners and OpeningCutscene; dialogue from the RuneScape wiki transcript; steps from the 2009 wiki snapshot and the RuneScape wiki quick guide; places from the map",
   "requirements": {
     "notes": "Level 48 Hunter, 51 Firemaking, 58 Woodcutting; Zogre Flesh Eaters. Eucalyptus trees grow west of Oo'glog (58 Woodcutting); fever grass, tansymum, primweed, stinkbloom and lavender grow outside the west gate. Wolves outside the town drop wolf bones; larupias are pitfall-trapped north of Oo'glog.",
+    "skills": {
+      "Hunter": 48,
+      "Firemaking": 51,
+      "Woodcutting": 58
+    },
     "quests": [
       "Zogre Flesh Eaters"
     ],

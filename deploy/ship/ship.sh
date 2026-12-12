@@ -85,9 +85,20 @@ for w in $devs; do deploy/stack.sh up "$w"; deploy/ship/bootcheck.sh "$w"; done
 # ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required).
 # Before the players' worlds restart, so they come back serving them.
 jar=client/target/client-1.0.0.jar
+# with a Developer ID named (mac_sign_id) the jar's Mac libraries are signed in the build, which Apple's notary asks of the
+# Mac app; a jar built without them is built again
+sid=$(cfg get mac_sign_id)
+natives_signed() {
+  local d r; d=$(mktemp -d)
+  unzip -qo "$jar" natives/macosx-universal/libjogl_desktop.dylib -d "$d" 2>/dev/null \
+    && codesign -dv "$d/natives/macosx-universal/libjogl_desktop.dylib" 2>&1 | grep -q 'TeamIdentifier=[A-Z0-9]'; r=$?
+  rm -rf "$d"; return $r
+}
 built=$(unzip -p "$jar" academy-build.txt 2>/dev/null | tr -d '[:space:]' || true)
 if [ -z "$built" ] || [[ $built == *-dirty ]] || ! git diff --quiet "$built" HEAD -- client 2>/dev/null \
-  || ! unzip -p "$jar" academy-stamp.txt >/dev/null 2>&1; then just client build >/dev/null; fi
+  || ! unzip -p "$jar" academy-stamp.txt >/dev/null 2>&1 || { [ -n "$sid" ] && ! natives_signed; }; then
+  MAC_SIGN_ID="$sid" just client build >/dev/null
+fi
 client=$(unzip -p "$jar" academy-build.txt | tr -d '[:space:]')
 # signed, by the key whose public half the jar carries (else the clients it reaches could not take the next one)
 [ "$(openssl pkey -in "$signkey" -pubout -outform DER | openssl base64 -A)" = "$(unzip -p "$jar" academy-update-key.txt | tr -d '[:space:]')" ] \
@@ -101,7 +112,13 @@ printf '%s:%s' "$(unzip -p "$jar" academy-stamp.txt | tr -d '[:space:]')" "$(sha
 # the friends' zips around that same jar (client/justfile friends-zips; the JREs cached in client/target/jre), beside it
 # on each world for GET /api/client/download/windows and /mac, each with its sha256 (<zip>.sha256) the download page shows;
 # a failed zip never stops the ship
-just client friends-zips >/dev/null || echo "the friends' zips were not made: just client friends-bundle"
+# the Mac app signed and notarized by Apple where config names the Developer ID (mac_sign_id), so it opens with no
+# Gatekeeper warning; where that fails (Apple slow or refusing), the zips are made unsigned and the ship goes on
+if [ -n "$sid" ] && MAC_SIGN_ID="$sid" just client friends-zips >/dev/null; then echo "the Mac app signed and notarized"
+else
+  [ -z "$sid" ] || echo "the Mac app was NOT notarized: its zip is unsigned this ship"
+  just client friends-zips >/dev/null || echo "the friends' zips were not made: just client friends-bundle"
+fi
 zips=$(ls client/target/friends/*.zip 2>/dev/null || true)
 for z in $zips; do shasum -a 256 "$z" | cut -d' ' -f1 > "$z.sha256"; done
 zips=$(ls client/target/friends/*.zip client/target/friends/*.zip.sha256 2>/dev/null || true)
@@ -141,7 +158,11 @@ fi
 # downloads point at; a build already released is left as it is. Never stops the ship: the proxy's copies are still served
 repo=$(cfg get releases_repo)
 if [ -n "$repo" ] && [ -d "client/target/static/$client" ]; then
-  if gh release view "client-$client" --repo "$repo" >/dev/null 2>&1; then echo "release client-$client is on $repo already"
+  # a build's release takes this ship's files (a Mac app signed since, a jar re-signed), so it matches what the proxy serves
+  if gh release view "client-$client" --repo "$repo" >/dev/null 2>&1; then
+    if gh release upload "client-$client" client/target/static/"$client"/* client/target/static/version.json --repo "$repo" \
+        --clobber >/dev/null; then echo "release client-$client on $repo has this ship's files"
+    else echo "the release client-$client on $repo kept its files: this ship's were NOT uploaded"; fi
   elif gh release create "client-$client" client/target/static/"$client"/* client/target/static/version.json --repo "$repo" \
       --title "Client $client" --notes "$line" --latest >/dev/null; then echo "release client-$client made on $repo"
   else echo "the release client-$client was NOT made on $repo: the website's downloads for this build will not resolve"; fi
@@ -154,7 +175,7 @@ trap 'for c in $QUIET; do deploy/stack.sh status unsilence "$c" >/dev/null 2>&1 
 # real players on every players' world get the engine's update timer and this ship's line at the same moment
 # (platform.live.Update: "Update in 2:00: <line>", everyone saved at zero; else a world restarts
 # with no warning); with none online (bots, residents and the arena's fighters don't count) its countdown is 0 and the
-# world restarts at once, as does a world that does not answer. The ship waits for the longest countdown of them all
+# world restarts at once, as does a world that does not answer
 # (its token in data/lab: a world still on a build from before the rename, before it restarts on this one)
 body=$(LINE="$line" python3 -c 'import json, os; print(json.dumps({"seconds": 120, "message": os.environ["LINE"]}))')
 update() {   # <world> [curl args]: the world's /api/update, with its token
@@ -167,31 +188,35 @@ for w in $players; do
   if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; counting="$counting $w:$n"; fi
 done
 # a countdown is held while real players finish the boss fights, dungeon floors and minigame rounds they are in, up to
-# five minutes in all (platform.live.Update), so each counting world is asked until it has saved everyone and stopped,
-# or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
-for c in $counting; do
-  w=${c%%:*} n=${c#*:} said=""
+# five minutes in all (platform.live.Update), so a counting world is asked every second until it has saved everyone and
+# stopped, or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
+saved() {   # <world>: back once the world has saved everyone and stopped (at once for a world with no countdown)
+  local w=$1 n=0 c s said=""
+  for c in $counting; do [ "${c%%:*}" != "$w" ] || n=${c#*:}; done
+  [ "$n" -gt 0 ] || return 0
   while [ $((SECONDS - started)) -lt 360 ]; do
     s=$(update $w | python3 -c 'import json, sys; d = json.load(sys.stdin); print("saved" if d.get("saved") else d["remaining"] if "remaining" in d else "old")' 2>/dev/null || echo gone)
     case $s in
-      saved) break ;;
-      gone) [ $((SECONDS - started)) -lt "$n" ] || break ;;   # a dropped connection before its zero is asked again
-      old) [ $((SECONDS - started)) -lt $((n + 10)) ] || break ;;
+      saved) return 0 ;;
+      gone) [ $((SECONDS - started)) -lt "$n" ] || return 0 ;;   # a dropped connection before its zero is asked again
+      old) [ $((SECONDS - started)) -lt $((n + 10)) ] || return 0 ;;
       *) [ "$s" -le $((n - (SECONDS - started) + 5)) ] || [ -n "$said" ] || { said=1; echo "$w: the update waits for players inside a boss fight, floor or round (${s}s left)"; } ;;
     esac
-    sleep 5
+    sleep 1
   done
-done
-# every players' world restarts on the build the dev world booted, at once: the first (express) here, its boot then read;
-# the others (Beta, the `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py
-# push; Questing; Normal) in the background, waited on at the end, so no world's players wait out another's boot
+}
+# every players' world restarts on the build the dev world booted as soon as it has saved and stopped, never waiting out
+# another world's countdown held for a boss fight: the first (express) here, its boot then read; the others (Beta, the
+# `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing;
+# Normal) in the background, waited on at the end, so no world's players wait out another's boot
 primary=${players%% *}
 beta_pid=""
 for w in ${players#"$primary"}; do
-  nohup deploy/stack.sh up "$w" > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
+  ( trap '' HUP; saved "$w"; deploy/stack.sh up "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
-  echo "$w restarts on $SHA in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
+  echo "$w restarts on $SHA once it has stopped, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
+saved "$primary"
 deploy/stack.sh up "$primary"
 deploy/ship/bootcheck.sh "$primary"
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:

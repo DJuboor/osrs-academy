@@ -10,6 +10,12 @@ The steps follow the player's actual state: each applies when its condition hold
   "source": "This world's SpiritOfSummer, SpiritFarm, SpiritRealm and SpiritOfSummerDialogues (the RuneScape wiki transcript, word for word), with places from the knowledge store's placements",
   "requirements": {
     "notes": "Level 40 Construction, 26 Farming, 35 Prayer and 19 Summoning, and The Restless Ghost. The Spirit Realm is safe: a death there wakes you at the farm. Nothing can be dropped in the realm. The limpwurt takes about 20 minutes to grow in the Wilderness flower patch: plant it as soon as she asks for her doll (or earlier) and do not pick it until she has the doll. Keep a few pouches of each familiar: the Beast eats a familiar it reaches.",
+    "skills": {
+      "Construction": 40,
+      "Farming": 26,
+      "Prayer": 35,
+      "Summoning": 19
+    },
     "quests": [
       "The Restless Ghost"
     ],

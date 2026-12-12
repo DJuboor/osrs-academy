@@ -207,25 +207,26 @@ Node to plan: [{id}] {text} (set by {who}; path: {path})
 - inventory: {inventory}; worn: {equipment}
 - quests: {quests}
 {guide}- your skill library: {skills}
+{methods}
+Give only the NEXT one to three steps, in order, grounded in what you can see now: the first is what you do next.
+When they are done you are asked again, with what changed, so do not lay out the whole road in advance. Each step is
+one measurable target you reach in at most 30 minutes of play, and its text says what, where and until when ("smelt
+the 120 iron ore in the bank at the Falador furnace, bank each load"); never a placeholder like "the next step toward
+the goal".
 
-A leaf is something you finish in a short stretch of play (an hour or so, e.g. "net shrimps at the Lumbridge river
-until Fishing 20"). Anything bigger gets only its NEXT one to three steps, grounded in what you can see now: the
-first is what you do next. When they are done you are asked again, with what changed, so do not lay out the whole
-road in advance. A step may itself be big ("leaf": false); it is planned when it is reached. A step's text says what,
-where and until when ("smelt the 120 iron ore in the bank at the Falador furnace, bank each load"); never a
-placeholder like "the next step toward the goal".
-
-A check is how the daemon tells from the game that a node is done. Give one whenever the node has a measurable end:
+Every step has a check, how the daemon tells from the game that it is reached (a step without one is sent back), and
+"minutes", its time box (at most 30): past it the step closes and the node is planned again from where you stand.
   {{"type": "skill", "skill": "Fishing", "level": 20}}    skill "all" (every skill) or "total"; "xp": N instead of "level"
   {{"type": "item", "item": "Raw shrimps", "count": 100}} carried, worn and in the bank
+  {{"type": "kills", "npc": "<its name>", "count": 50}}   kills from when the step starts
   {{"type": "quest", "quest": "Cook's Assistant"}}         quest "all": every quest
   {{"type": "coins", "gp": 10000}}                        coins carried and in the bank
   {{"type": "networth", "gp": 1000000}}                   all you own at Grand Exchange guide prices
-  null when nothing measurable fits: the node then ends when you call goal_done.
+The node itself may have no check (null): it is open-ended, or ends when its steps do.
 {under}
 Answer with one JSON object and nothing else, one of:
-{{"leaf": true, "check": <check or null>}}
-{{"leaf": false, "check": <check or null>, "children": [{{"text": "...", "check": <check or null>, "leaf": true}}]}}
+{{"leaf": true, "check": <check>, "minutes": <1-30>}}   the node is itself one such step
+{{"leaf": false, "check": <check or null>, "children": [{{"text": "...", "check": <check>, "minutes": <1-30>}}]}}
 {{"done": true, "summary": "<what was achieved>"}}   only when its steps so far achieved it and it has no check
 {{"impossible": "<why it cannot be done>"}}"""
 
@@ -353,6 +354,7 @@ def plan_prompt(
     guide: str,
     skills: str,
     may_move: bool,
+    methods: str = "",
 ) -> str:
     """The planner's question for one node; a node with steps or a failure note is a re-plan and says why."""
     history = ""
@@ -390,6 +392,7 @@ def plan_prompt(
         quests=quests,
         guide=guide,
         skills=skills,
+        methods=f"- methods measured on the board (best XP/h first):\n{methods}\n" if methods else "",
         under=UNDER_NOTE if may_move else "",
     )
 

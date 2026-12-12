@@ -30,7 +30,7 @@ from agent.resident import gear as gearmod
 from agent.resident import review as reviewmod
 from agent.resident import scorecard
 from agent.resident.activity import Activity, detect, in_lair, in_wilderness
-from agent.resident.alts import AltManager
+from agent.resident.alts import AltManager, skill_xp
 from agent.resident.botledger import WRITTEN_FOR_SKILL, BotLedger, script_key
 from agent.resident.config import CharacterConfig, discover
 from agent.resident.goals import (
@@ -79,6 +79,13 @@ TRIM_TO = 0.6  # a trim cuts the conversation to this share of context_max_chars
 WORLD_RETRY_S = 15
 MAX_ADVANCE = 10  # planning steps one advance may take (each plans a node or closes one)
 PLAN_MAX_TOKENS = 1000
+MAX_STEPS = 3  # a plan's next steps: each one measurable target, planned again from where it ends
+MEASURE_ASKS = 2  # a plan with a step the daemon cannot measure is sent back this often
+MEASURE_NOTE = (
+    "Every step needs a check the daemon measures from the game (a skill level or xp, an item count, a kill count,"
+    " coins, net worth or a quest) and minutes, at most 30. These have no check: {steps}. Answer again, same JSON,"
+    " each step one measurable target."
+)
 VERIFY_NOTE = (
     "A check of these steps against the game's requirements, from where you stand, found:\n{issues}\n"
     "Plan the node again with that in mind (put what is missing first, or choose other steps). Same JSON answer."
@@ -116,6 +123,9 @@ KNOWN_SCRIPT = 0.9  # a proven bot this close to a library skill's source is tha
 IMPROVE_INSTEAD = re.compile(r"improve='([^']+)'")
 SKILL_SAVED = re.compile(r"^ok: (?:wrote|improved)(?: and verified)? skill '([^']+)'")
 SKILL_HITS = 3  # library skills shown for the goal, and with a new bot script
+METHOD_RATE = re.compile(r"([\d,]+) XP/h")  # a board method's rate: the one a better method overwrites
+TOP_METHODS = 5  # board methods the planner sees
+OWN_HOUR_S = 3600  # a bot's rate beats the character's own over this long before it started
 # a dialogue the character cannot leave (a random event the layer does not render: ash spent an hour in the Quiz
 # Master's) ends with a logout after this many dialogue clicks in a row that leave the same chatbox open
 DIALOGUE_STUCK_LIMIT = 20
@@ -283,7 +293,10 @@ class Resident:
         self.last_decision_t = 0.0
         self.decision_times: deque[float] = deque()  # the last five minutes' model calls, for status.json
         self.pending_death: str = ""  # the post-mortem line for the next turn after a death
-        self.shown_objective = ""  # the prime directive last sent to the world for the /live tile
+        # XP by skill at each turn, the last two hours: the character's own rate a bot's is compared with
+        self.xp_seen: deque[tuple[float, dict[str, int]]] = deque()
+        # the goal and plan last sent for the /live tile
+        self.shown_objective: tuple[str, list[str]] = ("", [])
         self.chat_times: deque[float] = deque()
         self.last_chat = ""
         self.chat_max = chat_limit(world.tools)
@@ -332,11 +345,14 @@ class Resident:
         self._log.flush()
 
     def set_status(self, state: str, **extra: Any) -> None:
+        objective, plan = self.plan_view()
         self.state.status(
             name=self.cfg.name,
             world=self.cfg.world,
             state=state,
             goal=(self.goal or {}).get("text"),
+            objective=objective,
+            plan=plan,
             tokens_last_hour=self.tokens_last_hour(),
             # what sharing the model costs this character: its model calls a minute over the last five
             decisions_per_min=round(sum(t > time.time() - 300 for t in self.decision_times) / 5, 1),
@@ -355,7 +371,7 @@ class Resident:
         obs = self.world.observe(radius=10)
         self.last_obs = obs
         self.record("observe", obs=obs, when="start")
-        self.shown_objective = ""  # a world restart wiped the live page's copy: show it again next turn
+        self.shown_objective = ("", [])  # a world restart wiped the live page's copy: show it again next turn
         self.out_of_reach = None  # levels and quests may have moved since: plan_goal asks the world again
         return obs
 
@@ -409,6 +425,8 @@ class Resident:
                         self.wait_controlled(wake.controlled_by)
                         wait_s = 0
                         continue
+                    self.tree.killed(dict(self.world.kills))  # what the kills checks count
+                    self.world.kills.clear()
                     self.record("wake", reason=wake.reason, events=wake.events, messages=wake.messages)
                     wait_s = self.turn(wake.reason, wake.events, wake.messages)
                 except (httpx.TransportError, httpx.HTTPStatusError) as e:
@@ -492,6 +510,9 @@ class Resident:
                 self.note_death(e)
         obs = self.world.observe(radius=10)
         self.last_obs = obs
+        self.xp_seen.append((time.time(), skill_xp(obs)))
+        while self.xp_seen[0][0] < time.time() - 2 * OWN_HOUR_S:
+            self.xp_seen.popleft()
         if in_lair(obs.get("x"), obs.get("y"), obs.get("z")):
             self.state.saw("dragon", time.time())  # the gear review scores for it a while after (activity)
         if died:
@@ -633,7 +654,8 @@ class Resident:
                 )
                 return None
             age_min = (time.time() - self.goal["t"]) / 60
-            if age_min >= self.cfg.step_max_minutes:
+            box = min(int(node.get("minutes") or self.cfg.step_max_minutes), self.cfg.step_max_minutes)
+            if age_min >= box:
                 self.timebox(node, m, progress, obs)
                 return None
         return progress
@@ -769,6 +791,7 @@ class Resident:
             guide=self.guide_for(node),
             skills=truncate(self.skills.search(""), 2000),
             may_move=node["source"] == "owner" and not node["parent"],
+            methods=self.methods(),
         )
         message = self.ask(
             self.context() + [{"role": "user", "content": prompt}], tools=False, max_tokens=PLAN_MAX_TOKENS
@@ -794,7 +817,28 @@ class Resident:
             again = (message.content or "").strip()
             self.record("plan", node=node["id"], prompt=note, content=again)
             if retry := parse_json_object(again):
-                reply = retry
+                reply, content = retry, again
+        for _ in range(MEASURE_ASKS):
+            bad = unmeasured(reply, node)
+            if not bad:
+                break
+            self.record("unmeasured", node=node["id"], steps=bad)
+            message = self.ask(
+                self.context()
+                + [
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": content},
+                    {"role": "user", "content": MEASURE_NOTE.format(steps="; ".join(bad))},
+                ],
+                tools=False,
+                max_tokens=PLAN_MAX_TOKENS,
+            )
+            again = (message.content or "").strip()
+            self.record("plan", node=node["id"], prompt="unmeasured", content=again)
+            retry = parse_json_object(again)
+            if not retry:
+                break
+            reply, content = retry, again
         self.tree.set(node, plans=node["plans"] + (0 if resume else 1), resume=False)
         if resume and reply.get("done") and not node["check"]:
             self.state.journal("objective_done", node=node["id"], goal=node["text"], check=None)
@@ -814,11 +858,18 @@ class Resident:
             and self.tree.is_open(under)
         ):
             self.tree.move(node, str(under))
+        # at most MAX_STEPS steps, each a leaf with its time box; the measurable ones, when the re-asks left any without
         children = [
-            {"text": str(c["text"]), "check": parse_check(c.get("check")), "leaf": bool(c.get("leaf"))}
+            {
+                "text": str(c["text"]),
+                "check": parse_check(c.get("check")),
+                "leaf": True,
+                "minutes": minutes_of(c),
+            }
             for c in reply.get("children") or []
             if isinstance(c, dict) and str(c.get("text") or "").strip()
         ]
+        children = ([c for c in children if c["check"]] or children)[:MAX_STEPS]
         leaf = (
             not (reply.get("leaf") is False and children) or len(self.tree.path_to(node["id"])) >= MAX_DEPTH
         )
@@ -832,13 +883,20 @@ class Resident:
                     if step_check
                     else f"the next step toward: {node['text']}"
                 )
-                children = [{"text": step, "check": step_check, "leaf": True}]
+                children = [{"text": step, "check": step_check, "leaf": True, "minutes": minutes_of(reply)}]
             leaf = False
             check = node["check"]
         else:
             check = parse_check(reply.get("check")) or node["check"]
         self.tree.replace_open_children(node, [] if leaf else children)
-        self.tree.set(node, check=check, planned=True, leaf=leaf, stalls=0)
+        self.tree.set(
+            node,
+            check=check,
+            planned=True,
+            leaf=leaf,
+            stalls=0,
+            **({"minutes": minutes_of(reply)} if leaf else {}),
+        )
         self.state.journal(
             "plan",
             node=node["id"],
@@ -975,6 +1033,7 @@ class Resident:
     def poll(self) -> str | None:
         """What the wait loop wakes on besides world events: an alt or bot ending, or authoring finishing."""
         line = self.alts.poll()
+        self.share_method()
         if self.authoring and not self.authoring["thread"].is_alive():
             done, self.authoring = self.authoring, None
             self.record("skill_author", goal=done["goal"], result=str(done["result"])[:2000])
@@ -994,6 +1053,46 @@ class Resident:
                     key=done.get("key", ""),
                 )
         return line
+
+    def own_xph(self, skill: str, until: float) -> int:
+        """The character's XP/h in a skill over the hour before `until`, from its turns; 0 with under 5 minutes seen."""
+        seen = [(t, xp.get(skill, 0)) for t, xp in self.xp_seen if until - OWN_HOUR_S <= t <= until]
+        if len(seen) < 2 or seen[-1][0] - seen[0][0] < 300:
+            return 0
+        return round((seen[-1][1] - seen[0][1]) * 3600 / (seen[-1][0] - seen[0][0]))
+
+    def share_method(self) -> None:
+        """A bot that out-trains the character's own last hour goes on the board as a method (what, where, XP/h,
+        how), once a run; it replaces the skill's method only with a better rate."""
+        w, rate = self.alts.watch, self.alts.bot_rate()
+        if not rate or w is None or w.get("shared"):
+            return
+        skill, xph = rate
+        if xph <= self.own_xph(skill, w["t0"]):
+            return
+        w["shared"] = True
+        key = f"method: {skill}"
+        old = METHOD_RATE.search(str((self.board.read().get(key) or {}).get("text", "")))
+        if old and int(old.group(1).replace(",", "")) >= xph:
+            return
+        obs = self.alts.look() or self.last_obs or {}
+        place = obs.get("place")
+        where = (place.get("name") if isinstance(place, dict) else place) or f"{obs.get('x')},{obs.get('y')}"
+        ran = (self.alts.alts.get(self.cfg.name) or {}).get("skill") or "script"
+        how = "its own script" if ran == "script" else f"skill {ran}"
+        what = ((self.goal or {}).get("text") or skill)[:120]
+        text = f"{skill}: {what}, at {where}, {xph:,} XP/h, {how}"
+        self.board.write(key, text, self.cfg.name)
+        self.state.journal("method_shared", skill=skill, xph=xph, text=text)
+
+    def methods(self) -> str:
+        """The board's methods, best XP/h first: what the planner knows pays."""
+        rows = []
+        for key, v in self.board.read().items():
+            m = METHOD_RATE.search(str(v.get("text", "")))
+            if key.startswith("method: ") and m:
+                rows.append((int(m.group(1).replace(",", "")), f"  {v['text']} (by {v.get('by')})"))
+        return "\n".join(r for _, r in sorted(rows, reverse=True)[:TOP_METHODS])
 
     def restart_notice(self) -> str:
         """After a daemon restart: which bot and alts were running and are now stopped, so the model relaunches
@@ -1273,35 +1372,59 @@ class Resident:
         return 1  # mid-work: the next turn starts at once, the cap only bounds one turn's context
 
     # -- tools -------------------------------------------------------------------------------------------------
-    def show_objective(self) -> None:
-        """the orb's tile shows the character's prime directive: posted after each login (a world restart wipes the
-        page's copy) and whenever the active owner objective changes."""
+    def plan_view(self) -> tuple[str, list[str]]:
+        """The goal and the plan the spectator views show: the active owner objective (else the root over the current
+        step) and up to three open steps under the step's parent, the current first, each with what the game last
+        measured ("Construction level 38/40") or, not yet measured, its target."""
         roots = [
             n for n in self.tree.nodes.values() if n.get("objective") and n["status"] in ("active", "open")
         ]
         active = next((n for n in roots if n["status"] == "active"), roots[0] if roots else None)
-        text = active["text"] if active else ""
-        if not text or text == self.shown_objective:
+        node = self.goal_node()
+        goal = active["text"] if active else self.tree.path_to(node["id"])[0]["text"] if node else ""
+        if not node:
+            return goal, []
+        parent = self.tree.get(node["parent"])
+        kin = [self.tree.get(c) for c in parent["children"]] if parent else [node]
+        steps = [n for n in kin if n and n["status"] in ("active", "open")][:3]
+
+        def line(n: dict[str, Any]) -> str:
+            got = (n.get("measured") or {}).get("text") or (check_text(n["check"]) if n["check"] else "")
+            return f"{n['text'][:80]} ({got})" if got else n["text"][:100]
+
+        return goal, [line(n) for n in steps]
+
+    def show_objective(self) -> None:
+        """the orb's tile shows the character's goal and plan: posted after each login (a world restart wipes the
+        page's copy) and whenever either changes, a step's measured progress included."""
+        goal, plan = self.plan_view()
+        if not goal or (goal, plan) == self.shown_objective:
             return
         try:
-            if not self.live_post(objective=text):
+            if not self.live_post(objective=goal, plan=plan):
                 return
         except httpx.HTTPError as e:
             self.record("objective_show_failed", error=str(e)[:200])
             return
-        self.shown_objective = text
-        self.record("objective_shown", text=text)
+        self.shown_objective = (goal, plan)
+        self.record("objective_shown", text=goal, plan=plan)
 
     def live_post(
-        self, line: str | None = None, objective: str | None = None, score: dict[str, Any] | None = None
+        self,
+        line: str | None = None,
+        objective: str | None = None,
+        score: dict[str, Any] | None = None,
+        plan: list[str] | None = None,
     ) -> bool:
-        """POST /api/live/agent on the layer: the narration line on the live page's chat rail, the objective under
-        the tile."""
+        """POST /api/live/agent on the layer: the narration line on the live page's chat rail, the objective and
+        plan under the tile."""
         body: dict[str, Any] = {"name": self.cfg.name, "kind": "agent"}
         if line:
             body["line"] = line
         if objective:
             body["objective"] = objective
+        if plan is not None:
+            body["plan"] = plan
         if score:
             body["score"] = score
         base = getattr(self.world.mcp, "url", None)
@@ -2457,6 +2580,30 @@ class Resident:
             while len(self.messages) > 2 and self.messages[2]["role"] != "assistant":
                 total -= len(json.dumps(self.messages.pop(2)))
         self.record("trim", total_chars=total, messages=len(self.messages))
+
+
+def minutes_of(step: dict[str, Any]) -> int | None:
+    """A step's time box in minutes, 1 to 30; None when it gave none (the character's step_max_minutes holds)."""
+    try:
+        return max(1, min(30, int(step.get("minutes"))))  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
+def unmeasured(reply: dict[str, Any], node: dict[str, Any]) -> list[str]:
+    """The steps of a plan the daemon could not measure: a child, or the node answered as one step, without a check.
+    A node with a check of its own is measured by that; an owner's task or a review's ends at goal_done, by its word."""
+    if reply.get("done") or reply.get("impossible"):
+        return []
+    children = [
+        c for c in reply.get("children") or [] if isinstance(c, dict) and str(c.get("text") or "").strip()
+    ]
+    if children:
+        return [str(c["text"]) for c in children if parse_check(c.get("check")) is None]
+    own = node.get("objective") or node["source"] not in ("owner", "review")
+    if own and not node["check"] and parse_check(reply.get("check")) is None:
+        return [str(reply.get("text") or node["text"])]
+    return []
 
 
 def parse_json_object(text: str) -> dict[str, Any]:

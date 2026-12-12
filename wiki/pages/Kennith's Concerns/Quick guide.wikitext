@@ -9,6 +9,9 @@
   "source": "This world's KennithsConcerns, KennithMine and KennithsConcernsDialogues (dialogue verbatim from the RuneScape wiki transcript), with the step order of the RuneScape wiki quick guide and the cache's own map",
   "requirements": {
     "notes": "Level 46 Mining; level 30 Agility helps. A pickaxe. No fighting. Followers must be put away before the mines.",
+    "skills": {
+      "Mining": 46
+    },
     "quests": [
       "The Slug Menace"
     ],

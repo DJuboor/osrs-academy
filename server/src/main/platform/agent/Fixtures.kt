@@ -17,12 +17,12 @@ import java.io.File
  * Test-world fixtures (world.fixtures = true in the world's config): put an agent's player in a known state for a test
  * or a guide's verification, through the engine's own setters (Skills.setStaticLevel, the containers,
  * QuestRepository.setStageNonmonotonic, varps), with no relog; and save or restore a player's whole save under a name
- * (data/academy/states/<name>.json). Never on a world of the live world's account group, whatever its config says (rule M6).
+ * (data/academy/states/<name>.json). Never on a world of the public worlds' account group, whatever its config says (rule M6).
  */
 object Fixtures {
-    /** The account group real characters live in: the live world's (deploy/config.py names each world's group after the
-     * world unless config.yaml gives it another; a world sharing the live world's group can't have fixtures there either). */
-    const val PROD_GROUP = "live"
+    /** The account group real characters live in: Express's, which Normal, Quest and Beta share (deploy/config.py names each
+     * world's group after the world unless the config gives it another; a world sharing it can't have fixtures either). */
+    const val PROD_GROUP = "express"
 
     /** Fixtures need the world's own config key and a world that shares no accounts with prod. */
     fun allowed(configured: Boolean, group: String): Boolean = configured && group != PROD_GROUP
@@ -30,7 +30,7 @@ object Fixtures {
     val enabled: Boolean get() = allowed(ServerConfigParser.tomlData?.getBoolean("world.fixtures") == true,
         WorldGroups.groupOf(WorldGroups.rows(), GameWorld.settings?.worldId ?: -1))
 
-    fun check() { if (!enabled) throw ToolError("fixtures are off on this world (world.fixtures in its config; never on the live world's account group)") }
+    fun check() { if (!enabled) throw ToolError("fixtures are off on this world (world.fixtures in its config; never on the public worlds' account group)") }
 
     /** A world with world.rl_arena kits the RL arena's own duel characters, and nothing else (platform.rl.Env checks
      *  the names, the accounts and the task before it asks). */

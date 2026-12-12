@@ -493,7 +493,40 @@ class QuestingTest {
         assertEquals(emptyList<String>(), bad, "${bad.size} lacks:\n" + bad.joinToString("\n"))
     }
 
-    /** A boss's quest is armed for the boss: Contact!'s level 191 Giant Scarab gets combat skills 75 and sharks, Holy
+    /**
+     * A level a guide's requirements notes state ("Level 46 Mining", "Magic 33") is one its Standard kit has: the kit
+     * maker reads `requirements.skills`, so a level stated only in the notes (Swan Song's, Spirits of the Elid's) left
+     * the kit short. Levels the notes give as optional are listed here with why.
+     */
+    @Test fun everyLevelAGuidesNotesStateIsInItsKit() {
+        val optional = mapOf(
+            "Animal Magnetism" to setOf("Ranged 50"), // picks the reward, the accumulator over the attractor
+            "Heroes' Quest" to setOf("Agility 70"), // the pipe, instead of the dusty key the kit carries
+            "Myths of the White Lands" to setOf("Crafting 30", "Agility 55", "Woodcutting 80"), // optional experience
+            "Nature Spirit" to setOf("Crafting 18"), // to cast the silver sickle the kit carries
+            "Shilo Village" to setOf("Smithing 4"), // to smith the bronze wire the kit carries
+            "Tai Bwo Wannai Trio" to setOf("Fishing 65"), // Tiadeche hands over the karambwanji
+            "The Knight's Sword" to setOf("Attack 50", "Defence 99", "Cooking 10", "Smithing 15"), // a test account's levels; the pie and bars the kit carries
+            "Throne of Miscellania" to setOf("Farming 10", "Mining 30", "Fishing 35", "Woodcutting 45"), // any one helps win support; raking needs none
+        )
+        val skill = Skills.SKILL_NAME.joinToString("|")
+        val stated = Regex("\\b(?:(?:level )?(\\d{1,2}) ($skill)\\b|($skill) (?:level )?(\\d{1,2})\\b)")
+        val bad = ArrayList<String>()
+        for ((q, kit) in Kits.standard()) {
+            @Suppress("UNCHECKED_CAST")
+            val g = platform.agent.QuestHelper.guide(platform.agent.QuestHelper.slug(q), null) as Map<String, Any?>? ?: continue
+            val notes = (g["requirements"] as? Map<*, *>)?.get("notes") as? String ?: continue
+            for (m in stated.findAll(notes)) {
+                val s = m.groupValues[2].ifEmpty { m.groupValues[3] }
+                val level = m.groupValues[1].ifEmpty { m.groupValues[4] }.toInt()
+                val have = kit.stats.entries.firstOrNull { it.key.equals(s, true) }?.value ?: if (s == "Hitpoints") 10 else 1
+                if (have < level && "$s $level" !in optional[q.questName].orEmpty()) bad.add("${q.questName}: $s $level (kit $have)")
+            }
+        }
+        assertEquals(emptyList<String>(), bad, "levels stated in a guide's notes that its kit lacks")
+    }
+
+    /** A boss's quest is armed for the boss:Contact!'s level 191 Giant Scarab gets combat skills 75 and sharks, Holy
      *  Grail's Black Knight Titan (an Attack step, no `fight`) the melee set; Troll Stronghold wears its climbing boots
      *  with Death Plateau done, and Troll Romance has both done. */
     @Test fun aBossQuestsKitIsArmedForItsBoss() {

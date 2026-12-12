@@ -426,7 +426,7 @@ object Copilot {
     /** The sessions not stopped, as a restart keeps them. */
     internal fun kept(): List<Map<String, Any?>> = sessions.values.filter { it.state != "stopped" }.map { s ->
         mapOf("id" to s.id, "player" to s.player, "goal" to s.goal, "state" to s.state, "saved" to s.saved, "note" to s.note, "own" to s.own,
-            "status" to s.status, "instructions" to synchronized(s.instructions) { s.instructions.toList() })
+            "status" to s.status, "instructions" to synchronized(s.instructions) { s.instructions.toList() }, "seq" to s.agent?.log?.last)
     }
 
     /** Sessions a restart kept, by player, with when the world came back: each waits [HANDOVER_MS] for its person's
@@ -452,6 +452,7 @@ object Copilot {
         note(key, "kept over the restart: ${v["state"]} \"${s.goal}\"")
         if (!s.own || v["state"] == "requested") return tell(p, "your task is kept after the update: \"${s.goal}\"")
         try { claim(s, p) } catch (e: ToolError) { return note(key, "not given back: ${e.message}") }
+        (v["seq"] as? Number)?.let { s.agent?.log?.resume(it.toLong()) } // its AI's `since` reads on
         s.resumed = true
         if (v["state"] == "paused") pause(s, "paused by the owner")
     }

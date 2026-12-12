@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
     config.py home <world>                the world that runs the database of this world's account group
@@ -203,6 +203,9 @@ def load() -> dict:
     # the private key `just ship` signs the client jar with (friends' clients stage only a jar it signed: the client's
     # AcademyUpdate); on the machine that ships, never in the tree or on a host: `just client signing-key` makes it once
     c.setdefault("client_signing_key", "~/.config/osrs-academy/client-signing.pem")
+    # the shipping Mac keychain's "Developer ID Application: ..." identity: a ship signs the Mac app with it and has Apple
+    # notarize it (client/friends/mac/notarize.sh, the App Store Connect key from ASC_KEY_ID and ASC_ISSUER_ID); empty, unsigned
+    c.setdefault("mac_sign_id", "")
     # a registry (Amazon ECR: <account>.dkr.ecr.<region>.amazonaws.com): no host builds; build_host (an ssh name) builds
     # a commit's images once and pushes them, and the hosts pull them (deploy/stack.sh). Unset: every host builds its own
     c.setdefault("registry", "")
@@ -374,6 +377,14 @@ UNPLAIN = 'expression `{http.request.orig_uri.path}.matches("(^|/)[.][.]?(/|$)|/
 # leaves there; no folder is listed (file_server without browse); what is not a file there is a 404 (RE2, no backslashes)
 FILES = "^/client/(version[.]json|[0-9a-z-]+/(client[.]jar|osrs-academy-[0-9a-z-]+[.]zip))$|^/research/files/."
 CLIENT_FILES = "/client"  # under https://<domain>: the downloadable client's update_url, the website's download links
+# About how long a world is away over a restart (the world's own answer says the same: platform.agent.Restart.RETRY_S)
+RESTART_RETRY_S = 30
+# The proxy's answer while a world's port is closed (a ship's restart): 503 with when to call again, as a JSON-RPC error
+# whose id is null (the request is not read), in place of a bare 502
+DOWN = ("\thandle_errors {\n\t\t@down expression `{err.status_code} >= 502 && {err.status_code} <= 504`\n"
+        f"\t\theader @down Retry-After {RESTART_RETRY_S}\n\t\theader @down Content-Type application/json\n"
+        "\t\trespond @down `" + json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32000, "data": {"restarting": True, "retry_after": RESTART_RETRY_S},
+            "message": f"the world is restarting for an update: call again in {RESTART_RETRY_S} s; your character and task are kept"}}) + "` 503\n\t}\n")
 
 
 def public_url(c: dict, world: str) -> str:
@@ -418,6 +429,9 @@ def caddyfile(c: dict) -> str:
              "\t@preset {{\n\t\tpath /api/world/preset\n\t\tmethod GET\n\t}}\n\t@public path " + PUBLIC_PATHS + "\n"
              "\troute {{\n\t\trespond @unplain 400\n\t\trespond @operator 403\n\t\trespond @operator_old 403\n\t\trequest_header -Cookie\n\t\treverse_proxy @public 127.0.0.1:{port}\n"
              "\t\treverse_proxy @preset 127.0.0.1:{port}\n\t\trespond 404\n\t}}\n}}\n")
+    # while a world restarts (a ship) its port is closed: the proxy answers that, not a bare 502, with when to call again
+    # as a JSON-RPC error a player's AI reads (/mcp is most of what calls here) and a Retry-After any client honours
+    world = world.replace("\troute {{", DOWN.replace("{", "{{").replace("}", "}}") + "\troute {{", 1)
     # a world its own `bind` keeps on loopback (the dev world on a public host: fixtures and dev commands) gets no name
     here = [w["id"] for n, w in c["worlds"].items() if host(c, n) == c["host"] and not str(w.get("bind", "")).startswith("127.")]
     out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + site.format(names=f"wiki.{d}", port=c["wiki"]["port"])
@@ -868,7 +882,7 @@ def get(c: dict, key: str) -> str:
         return downloads_url(c)
     if key == "releases_repo":
         return releases_repo(c)
-    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
+    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
 

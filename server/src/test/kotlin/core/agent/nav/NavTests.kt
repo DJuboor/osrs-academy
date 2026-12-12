@@ -1339,4 +1339,24 @@ class NavTests {
         val p = plan(Location(3224, 9605, 0), Location(3224, 9599, 0), fresh)
         assertTrue(p.found && crossings(p).any { it.click.id == 6912 }, "${p.reason} ${p.legs}")
     }
+
+    @Test @Order(15) fun theLighthouseIsReachedOverTheBasaltRocks() {
+        // Horror from the Deep: the beach north of the Barbarian Outpost to the lighthouse's rocky shore, jumping the basalt
+        // rocks (BasaltRockShortcut, 4550-4559); a trip stopped at the middle rocks' jump, 2516,3611 to 2518,3611
+        // each jump clicks the rock it lands on; the one underfoot jumps back
+        val middle = Nav.graph!!.edges.single { it.from == Location(2516, 3611, 0).key() && it.click.id in 4550..4559 }
+        assertEquals(4554, middle.click.id, "$middle")
+        val fresh = PlayerView(IntArray(24) { 1 }, emptyMap(), 0, emptySet(), true)
+        val north = plan(Location(2522, 3594, 0), Location(2514, 3619, 0), fresh)
+        assertTrue(north.found && crossings(north).count { it.click.id in 4550..4559 } == 5, "${north.reason} ${north.legs}")
+        val south = plan(Location(2514, 3619, 0), Location(2522, 3594, 0), fresh)
+        assertTrue(south.found && crossings(south).count { it.click.id in 4550..4559 } == 5, "${south.reason} ${south.legs}")
+        content.skill.agility.BasaltRockShortcut().newInstance(null)
+        TestUtils.getMockPlayer("navbasalt").use { p ->
+            p.location = Location(2522, 3594, 0)
+            val r = drive(p, Location(2514, 3619, 0), 200)
+            println("nav: over the basalt rocks: ${r.result} ${r.reason} ${r.legs}")
+            assertEquals("arrived", r.result, "${r.reason} ${r.legs} at ${p.location}")
+        }
+    }
 }

@@ -140,7 +140,7 @@ object TempleTrekking {
     }
 
     fun start(player: Player, def: Follower, route: Int) {
-        if (trek(player) != null) return
+        if (trek(player) != null || platform.live.Update.refuse(player, "treks")) return
         val trek = Trek(player, def, route)
         setAttribute(player, ATTR_TREK, trek)
         registerLogoutListener(player, LOGOUT) { p -> abort(p, logout = true) }

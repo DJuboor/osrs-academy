@@ -5,6 +5,7 @@ import platform.live.Access
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -41,6 +42,18 @@ class AgentKeysTest {
         // refused as a logged-out player is, so a caller that logs in again on that does so
         val ended = assertThrows(ToolError::class.java) { AgentKeys.bind(mapOf("key" to second, "player" to "keyends"), null, true, enforced = false) }
         assertTrue(ended.message!!.startsWith("keyends is not online; call login first"), ended.message)
+    }
+
+    /** A session that ended without a logout (its client gone, its character out of the world) leaves no key behind: the
+     *  login that brings the character back gets a new one, and the old key acts as nobody. */
+    @Test fun aKeyFromASessionThatEndedWithoutALogoutDiesAtTheNextLogin() {
+        val stale = AgentKeys.forLogin("keystale", online = false)
+        val fresh = AgentKeys.forLogin("keystale", online = false)
+        assertNotEquals(stale, fresh)
+        assertNull(AgentKeys.nameFor(stale))
+        assertThrows(ToolError::class.java) { AgentKeys.bind(mapOf("key" to stale, "player" to "keystale"), null, true, enforced = true) }
+        assertEquals("keystale", AgentKeys.bind(mapOf("key" to fresh), null, true, enforced = true)["player"])
+        AgentKeys.revoke("keystale")
     }
 
     /** Where keys are not required, a call without one answers as before; where they are, a player tool refuses it. Tools that take no
