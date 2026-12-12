@@ -49,21 +49,25 @@ class CourtCasesTest {
         return shown.map { items[it].b }
     }
 
-    /** Clicks through the open dialogue: at a menu the next of [picks] when offered, else the first option. */
-    private fun through(p: Player, vararg picks: String) {
+    /**
+     * Clicks through the open dialogue: at a menu the next of [picks] when offered, else the first option. True when it
+     * ended on its own within [clicks].
+     */
+    private fun through(p: Player, vararg picks: String, clicks: Int = 400): Boolean {
         val left = ArrayDeque(picks.toList())
-        repeat(400) {
-            if (p.dialogueInterpreter.dialogue == null) return
+        repeat(clicks) {
+            if (p.dialogueInterpreter.dialogue == null) return true
             val menu = shown(p)
             val button = when {
                 menu.isEmpty() -> 0
-                left.isNotEmpty() && menu.any { it.startsWith(left.first()) } -> menu.indexOfFirst { it.startsWith(left.removeFirst()) } + 1
+                left.isNotEmpty() && menu.any { it.startsWith(left.first()) } -> left.removeFirst().let { pick -> menu.indexOfFirst { it.startsWith(pick) } } + 1
                 else -> 1
             }
             p.dialogueInterpreter.handle(0, button + 1)
             TestUtils.advanceTicks(1, false)
         }
         p.dialogueInterpreter.close()
+        return false
     }
 
     private fun ready(p: Player) {
@@ -136,6 +140,129 @@ class CourtCasesTest {
         assertEquals(setOf("8973", "8975", "8971", "12996,12997"), droppers)
     }
 
+    /** It stands behind the clerk's table, opened from the corridor's north end: turned to the west wall, no tile reached it. */
+    @Test fun theFilingCabinetIsReachedFromTheCourthouseFloor() {
+        val cabinet = RegionManager.getObject(Location.create(2732, 3470, 0))
+        assertEquals(CourtListeners.CABINET, cabinet?.id)
+        val path = core.game.world.map.path.Pathfinder.find(Location.create(2734, 3469, 0), cabinet!!)
+        assertTrue(path.isSuccessful && !path.isMoveNear, "a path to the cabinet")
+    }
+
+    /** The listener magnifies a suspect's print on its click: each print needs the option to click. */
+    @Test fun eachSuspectsPrintCanBeMagnified() {
+        for (c in intArrayOf(7, 10, 13))
+            assertEquals(listOf("Magnify"), core.cache.def.impl.IfaceDefinition.forId(CourtInterfaces.FINGERPRINTS, c).ops?.filterNotNull(), "print $c")
+    }
+
+    /** The client plays a model's animation on these screens: one the cache has no frames for crashes it. */
+    @Test fun theCourtScreensAnimateOnlyWithFramesTheCacheHas() {
+        for (iface in intArrayOf(CourtInterfaces.FINGERPRINTS, CourtInterfaces.JURY)) for (c in 0 until 120) {
+            val d = runCatching { core.cache.def.impl.IfaceDefinition.forId(iface, c) }.getOrNull() ?: break
+            for (seq in intArrayOf(d.modelAnimId, d.activeModelAnimId).filter { it != -1 })
+                assertNotNull(core.cache.def.impl.AnimationDefinition.forId(seq)?.durations, "$iface:$c plays seq $seq")
+        }
+    }
+
+    /** A print found at a crime scene opens the fingerprint match, a trial left by a teleport or not. */
+    @Test fun aPrintFoundAtTheSceneOpensTheMatch() {
+        TestUtils.getMockPlayer("court-scene").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            setAttribute(p, "/save:court:case", 8); setAttribute(p, "/save:court:side", 1)
+            CourtTalk.startTrial(p)
+            TestUtils.advanceTicks(3, false)
+            p.dialogueInterpreter.close()
+            assertNotNull(CourtTalk.trial(p), "a trial left by a teleport out of the courtroom")
+            CrimeScenes.enter(p)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(CrimeScenes.inScene(p))
+            val amplifier = RegionManager.getObject(p.location.transform(3045 - 3046, 3379 - 3376, 0))
+            assertEquals(45167, amplifier?.id)
+            assertTrue(CrimeScenes.glass(p, amplifier!!))
+            through(p)
+            assertEquals(CourtInterfaces.FINGERPRINTS, p.interfaceManager.opened?.id)
+        }
+    }
+
+    @Test fun prosecutingAtTheClerkActivatesTheCase() {
+        TestUtils.getMockPlayer("court-prosecute").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            assertTrue(through(p, "Court summons.", "Prosecute.", clicks = 20), "the clerk's words end, not said over again")
+            assertEquals(1, CourtCases.current(p)?.id)
+            assertEquals(Side.PROSECUTE, CourtCases.side(p))
+        }
+    }
+
+    @Test fun theJudgeRemindsTheDefenceOfTheProsecutionsCase() {
+        TestUtils.getMockPlayer("court-reminder").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            through(p, "Court summons.", "Defend.")
+            val line = "Your job is to disprove the evidence presented by the [Prosecution/Defence] by cross-examining your witnesses " +
+                "and presenting evidence of your own. If you need to hear the [Prosecution/Defence]'s case again, just speak to them."
+            val said = CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, line)
+            assertTrue(said.contains("presented by the Prosecution") && said.contains("hear the Prosecution's"), said)
+            assertEquals("This Defence lawyer isn't very skilled.", CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, "This [Prosecution/Defence] lawyer isn't very skilled."))
+            val hooks = CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p))
+            assertEquals("Well done, Court-reminder. The Jury seem to agree.", hooks.text(p, "Well done, Player. The Jury seem to agree."))
+            assertEquals("Well done, Court-reminder.", hooks.text(p, "Well done, [Player]."))
+            assertTrue(hooks.text(p, "instead of Defence, Mr/Miss [Player].").let { it.endsWith(", Mr Court-reminder.") || it.endsWith(", Miss Court-reminder.") }, "the title and the name")
+        }
+    }
+
+    @Test fun loggingInToTheCourtroomWithoutATrialIsBackAtTheCourthouse() {
+        TestUtils.getMockPlayer("court-relog").use { p ->
+            ready(p)
+            p.location = CourtTalk.COURT
+            CourtListeners().login(p)
+            assertEquals(CourtTalk.COURTHOUSE, p.location, "not before a judge with no trial, who calls it over")
+        }
+    }
+
+    /** The judge sends the case to its summary once the jury has answered every argument, and the summary opens the jury. */
+    @Test fun theJuryIsChosenOnceEveryArgumentIsHeard() {
+        TestUtils.getMockPlayer("court-jury").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            through(p, "Court summons.", "Defend.")
+            assertTrue(CourtListeners.kr(p, "stairs"))
+            through(p, "Yes")
+            TestUtils.advanceTicks(3, false)
+            through(p)
+            val trial = CourtTalk.trial(p)!!
+            trial.reactions["e:nightstick"] = 1; trial.reactions["e:face mask"] = 1
+            CourtTalk.judge(p)
+            through(p, "Your Honour, I'd like to present evidence.", "Fingerprint.")
+            assertTrue(p.interfaceManager.opened?.id != CourtInterfaces.JURY && !trial.over, "the witnesses are still to be heard")
+
+            trial.reactions["w:victim"] = 1; trial.reactions["w:arresting officer"] = -1; trial.reactions.remove("e:fingerprint")
+            CourtTalk.judge(p)
+            through(p, "Your Honour, I'd like to present evidence.", "Fingerprint.")
+            assertEquals(CourtInterfaces.JURY, p.interfaceManager.opened?.id, "the summary opens the jury")
+
+            // a juror chosen, the closing and the verdict: the judge's "heard enough" ends the one and opens the other, said once
+            val jury = core.game.component.Component(CourtInterfaces.JURY)
+            core.game.interaction.InterfaceListeners.run(p, jury, 155, 29 - Juror.SHADY_INDIVIDUAL.ordinal, -1, -1)
+            core.game.interaction.InterfaceListeners.run(p, jury, 155, 13, -1, -1)
+            assertEquals(Juror.SHADY_INDIVIDUAL, trial.juror)
+            val said = ArrayList<String>()
+            repeat(60) {
+                val d = p.dialogueInterpreter.dialogue?.file as? WgsDialogue ?: return@repeat
+                val items = WgsDialogue::class.java.getDeclaredField("items").apply { isAccessible = true }.get(d) as List<WgsItem>
+                val pc = WgsDialogue::class.java.getDeclaredField("pc").apply { isAccessible = true }.get(d) as Int
+                items.getOrNull(pc - 1)?.takeIf { it.kind == 'L' }?.let { said.add(it.b) }
+                p.dialogueInterpreter.handle(0, 2)
+                TestUtils.advanceTicks(1, false)
+            }
+            assertEquals(1, said.count { it.contains("heard enough") }, "$said")
+            assertTrue(trial.over, "the verdict is read")
+        }
+    }
+
     @Test fun theMuggersCaseFromTheClerkToTheReward() {
         TestUtils.getMockPlayer("court-mugger").use { p ->
             ready(p)
@@ -156,7 +283,9 @@ class CourtCasesTest {
             val trial = CourtTalk.trial(p)
             assertNotNull(trial, "the trial began")
             assertTrue(CourtTalk.inCourt(p))
-            p.dialogueInterpreter.close()
+            assertTrue(through(p), "the opening ends, no line said over again")
+            CourtTalk.judge(p)
+            assertTrue(through(p, "Your Honour, I'd like to present evidence.", "Fingerprint."), "the judge's praise is said once")
 
             // a jury convinced: every argument agreed with, the closing to a juror the case names
             for (k in CourtTalk.book.keys.filter { it.startsWith("mugger_v_roger_murray:Trial/Presenting evidence/") || it.startsWith("mugger_v_roger_murray:Trial/Cross-examination/") }) {

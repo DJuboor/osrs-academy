@@ -28,6 +28,8 @@ class Trial(val case: CourtCase, val side: Side) {
     val told = HashSet<String>()
     var rematched = false
     var over = false
+    /** The last line the trial's words said, as the transcript has it. */
+    var said = ""
 
     fun react(r: Int) {
         if (topic.isEmpty()) return
@@ -189,17 +191,16 @@ object CourtTalk {
         }
     }
 
-    /** The pieces of evidence and the witnesses the judge offers in a case. */
-    private fun menu(case: CourtCase, title: String): List<String> {
-        val items = book[section(case, "Trial/Talking to the judge") ?: return emptyList()] ?: return emptyList()
-        val at = items.indexOfFirst { it.kind == 'S' && it.b.startsWith(title, true) }
-        if (at < 0) return emptyList()
-        val depth = items.getOrNull(at + 1)?.depth ?: return emptyList()
-        return items.drop(at + 1).takeWhile { it.depth >= depth }.filter { it.kind == 'O' && it.depth == depth && !it.b.startsWith("None") && !it.b.startsWith("No one") }.map { it.b }
-    }
+    /**
+     * A case's pieces of evidence ("e:") or witnesses ("w:") as [Trial.reactions] names them: its sections of each, those
+     * the jury answers (the judge's menus are titled differently from case to case, and name some differently).
+     */
+    fun topics(case: CourtCase, kind: String): List<String> = book.filter { (key, items) ->
+        topicOf(key)?.startsWith(kind) == true && key.startsWith("${case.slug}:") && items.any { it.b.contains("The jury agrees", true) || it.b.contains("The jury disagrees", true) }
+    }.keys.map { topicOf(it)!! }
 
-    fun allEvidence(t: Trial) = menu(t.case, "What evidence").all { t.reactions.containsKey("e:" + CourtCases.norm(it)) }
-    fun allWitnesses(t: Trial) = menu(t.case, "Choose your witness").all { t.reactions.containsKey("w:" + CourtCases.norm(it)) }
+    fun allEvidence(t: Trial) = topics(t.case, "e:").all { t.reactions.containsKey(it) }
+    fun allWitnesses(t: Trial) = topics(t.case, "w:").all { t.reactions.containsKey(it) }
 
     // ---- the trial
 
@@ -261,7 +262,7 @@ object CourtTalk {
         val witnesses = section(t.case, "All witnesses interviewed")
         when {
             both != null && !t.told.contains("both") && allEvidence(t) && allWitnesses(t) -> { t.told.add("both"); play(p, both, CourtCases.JUDGE) }
-            witnesses != null && !t.told.contains("witnesses") && menu(t.case, "What evidence").isEmpty() && allWitnesses(t) -> { t.told.add("witnesses"); play(p, witnesses, CourtCases.JUDGE) }
+            witnesses != null && !t.told.contains("witnesses") && topics(t.case, "e:").isEmpty() && allWitnesses(t) -> { t.told.add("witnesses"); play(p, witnesses, CourtCases.JUDGE) }
             evidence != null && !t.told.contains("evidence") && topicOf(key)!!.startsWith("e:") && allEvidence(t) -> { t.told.add("evidence"); play(p, evidence, CourtCases.JUDGE) }
         }
     }
@@ -292,8 +293,10 @@ object CourtTalk {
         section(case, t)?.let { return Triple(it, null, null) }
         val anchored = listOf(current) + book.keys.filter { (case != null && it.startsWith("${case.slug}:")) || !it.contains(":") }
         for (k in anchored) if (book[k]?.any { it.anchor.equals(t, true) } == true) return Triple(k, t, null)
+        // a menu or an option the words name ("What evidence do you want to present?"); never a line, box or stage
+        // direction, which would find the note itself and play it over and over
         val judge = case?.let { section(it, "Trial/Talking to the judge") }
-        for (k in listOfNotNull(current, judge)) if (book[k]?.any { it.b.contains(t, true) } == true) return Triple(k, null, t)
+        for (k in listOfNotNull(current, judge)) if (book[k]?.any { (it.kind == 'S' || it.kind == 'O') && it.b.contains(t, true) } == true) return Triple(k, null, t)
         return null
     }
 }
@@ -313,15 +316,27 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
 
     override fun speaker(name: String) = CourtTalk.speaker(name, npc)
 
+    // the verdict opens on the line many summaries end on ("I believe we've heard enough."): it is said once
+    override fun shows(player: Player, key: String, text: String): Boolean {
+        val tr = trial ?: return true
+        val again = key == CourtTalk.VERDICT && text == tr.said
+        tr.said = text
+        return !again
+    }
+
     override fun text(player: Player, text: String): String {
         val s = side
         val c = trial?.case ?: case ?: CourtCases.current(player)
-        return text.replace("[Prosecution/Defence]", if (s == Side.PROSECUTE) "Prosecution" else "Defence")
+        val other = if (s == Side.PROSECUTE) "Defence" else "Prosecution"
+        // the judge's reminder names the other side's case with the same words the Jury use for the player's own
+        val name = player.username.replaceFirstChar { it.uppercase() }
+        return text.replace("[Player]", "Player").replace("presented by the [Prosecution/Defence]", "presented by the $other").replace("hear the [Prosecution/Defence]'s", "hear the $other's")
+            .replace("[Prosecution/Defence]", if (s == Side.PROSECUTE) "Prosecution" else "Defence")
             .replace("[Prosecutor/Defender]", if (s == Side.PROSECUTE) "Defender" else "Prosecutor")
             .replace("[prosecute/defend]", if (s == Side.PROSECUTE) "prosecute" else "defend")
             .replace("[defendant]", c?.defendant ?: "the defendant").replace("[crime]", c?.crime ?: "the crime")
-            .replace("Mr/Miss Player", (if (player.isMale) "Mr " else "Miss ") + player.username.replaceFirstChar { it.uppercase() })
-            .replace("[Player]", player.username.replaceFirstChar { it.uppercase() })
+            .replace("Mr/Miss Player", (if (player.isMale) "Mr " else "Miss ") + name)
+            .replace(", Player.", ", $name.") // "Well done, Player." ("Player," is the transcript's own)
             .replace("[profession]", getAttribute(player, CrimeScenes.PROFESSION, "woodcutting"))
     }
 
@@ -444,7 +459,7 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
                 dialogue.jump { CourtInterfaces.jury(p) { CourtTalk.play(p, dialogue.key, npc, from = next) } }
             }
             t.startsWith("Fingerprint match interface comes up") -> {
-                if (tr != null) return // the twins' rematch: the judge's words carry it
+                if (tr != null && CourtTalk.inCourt(p)) return // the twins' rematch: the judge's words carry it
                 val items = CourtTalk.book[dialogue.key] ?: return
                 val at = items.indexOfFirst { it.b == t }
                 val next = items.getOrNull(at + 1)?.b
@@ -463,6 +478,8 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
             t == "continue" && dialogue.key == CourtTalk.CLERK -> dialogue.jump { CourtTalk.play(p, CourtTalk.CLERK, npc, from = "What do you want to talk about?") }
             t == "below" -> dialogue.jump { CourtTalk.target(this, dialogue.key, "Witnesses")?.let { (k, at, from) -> CourtTalk.play(p, k, npc, from, at) } }
             else -> {
+                // a spoken line is said where it stands: only a note or an action leads elsewhere
+                if (CourtTalk.book[dialogue.key]?.any { it.kind == 'L' && it.b == text } == true) return
                 val to = CourtTalk.target(this, dialogue.key, t) ?: return
                 val (key, at, from) = to
                 val head = if (key.contains("Talking to the judge") || key.startsWith("Common")) CourtCases.JUDGE else npc

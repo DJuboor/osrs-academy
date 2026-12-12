@@ -232,7 +232,7 @@ class WgsDialogue(val key: String, val hooks: WgsHooks, val from: String? = null
                     return
                 }
                 'B' -> { pc++; hooks.event(this, item.b); sendDialogue(p, WgsTranscript.name(p, item.b)); return }
-                'Q' -> { pc++; hooks.event(this, item.b) }
+                'Q' -> { pc++; hooks.event(this, item.b); if (stop) return finish(p) }
                 'M' -> pc++
                 'C' -> {
                     val deeper = pc + 1 < items.size && items[pc + 1].depth > item.depth
