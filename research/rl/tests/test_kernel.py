@@ -12,7 +12,7 @@ import pytest
 
 from rs_rl.env import RsSharedVectorEnv, for_task, load_contract
 from rs_rl.kernel import CRATE, KernelDuelEnv
-from rs_rl.policies import bounty_policy, castlewars_policy, fog_policy, wild_policy
+from rs_rl.policies import bounty_policy, castlewars_policy, fog_policy, sc_policy, wild_policy
 
 TASK = "duel_macro_mixed"
 WORLD = os.environ.get("RS_KERNEL_WORLD")
@@ -2406,3 +2406,90 @@ def test_stealing_creation_role_drills_set_their_seats_and_pay_their_goals():
             assert tally[[6, 7], SC_TALLY.index("picked")].sum() >= 1 and tally[[6, 7], SC_TALLY.index("picked")].sum() == info["drill_own"][[6, 7]].sum()
             assert role.tolist() == [SC_ROLES.index(r) for r in roles]
         env.close()
+
+
+SC_WORLDS = [u for u in os.environ.get("RS_KERNEL_SC_WORLDS", "").split(",") if u]
+sc_live = pytest.mark.skipif(not SC_WORLDS, reason="RS_KERNEL_SC_WORLDS names no worlds (a game a world) with the stealingcreation task")
+# a team's places: each a role (its levels), the golden plan's job and a style (0 melee, 1 ranged, 2 magic)
+SC_PLACES = [("miner", 0, 0), ("woodcutter", 5, 1), ("crafter", 4, 2), ("fighter", 6, 0), ("thief", 2, 1), ("builder", 1, 2), ("runner", 3, 0)]
+
+
+def sc_games(env, steps: int, seed: int, policy, place: list[int], blue: list[bool], contract: dict) -> list[dict]:
+    """`steps` steps of `policy` on every seat: each seat's ended game, reckoned from its rows, pay and info alone (the same
+    on both): its place in its team, its team, its own score, its team's and the other's, won, the game run to the budget,
+    its steps, damage dealt and taken, its deaths and its familiars summoned."""
+    cols = [c for e in contract["observation"] for c in e["columns"]]
+    names = [e["name"] for e in contract["observation"]]
+    dying, familiar = cols.index("dying"), cols.index("familiar")
+    rng = np.random.default_rng(seed)
+    obs, info = env.reset(seed=seed)
+    n = env.num_envs
+    fresh = lambda: {"steps": 0.0, "dealt": 0.0, "taken": 0.0, "deaths": 0.0, "summons": 0.0}
+    acc = [fresh() for _ in range(n)]
+    out = []
+    for _ in range(steps):
+        was = np.concatenate([obs[k] for k in names], 1)
+        obs, rew, term, trunc, info = env.step(policy(info["mask"], rng, obs))
+        now = np.concatenate([obs[k] for k in names], 1)
+        for r in range(n):
+            if info["reset"][r]:
+                acc[r] = fresh()
+                continue
+            m = acc[r]
+            m["steps"] += 1
+            m["dealt"] += float(info["dealt"][r])
+            m["taken"] += float(info["taken"][r])
+            m["deaths"] += float(was[r, dying] == 0 and now[r, dying] == 1)
+            m["summons"] += float(was[r, familiar] == 0 and now[r, familiar] == 1)
+            if term[r] or trunc[r]:
+                got = info["infos"][r] if "infos" in info else {k: info[k][r] for k in ("score", "team_score", "other_score")}
+                mine, theirs = float(got["team_score"]), float(got["other_score"])
+                out.append(m | {"place": place[r % len(place)], "blue": blue[r % len(blue)], "score": float(got["score"]), "team_score": mine, "other_score": theirs,
+                                "total": mine + theirs, "lead": mine - theirs, "won": float(mine > theirs), "budget": float(trunc[r])})
+                acc[r] = fresh()
+    return out
+
+
+@sc_live
+@pytest.mark.parametrize("noise", [0.0, 0.3])
+def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
+    # Given KernelStealingCreationGoldenTest's plan (with `noise` of its acts drawn) on games of two teams in SC_PLACES' roles
+    # (each place its role's levels, its job and style), a game on each world (the world's own generators) and many in the
+    # kernel, on a short clock
+    from rs_rl.kernel import KernelStealingCreationEnv
+    side = int(os.environ.get("RS_KERNEL_SC_TEAM", len(SC_PLACES)))
+    seats, steps, ticks = 2 * side, int(os.environ.get("RS_KERNEL_SC_STEPS", 3000)), int(os.environ.get("RS_KERNEL_SC_TICKS", 600))
+    places = SC_PLACES[:side]
+    roles = [r for r, _, _ in places]
+    # the world's seats: the first half blue; the kernel's: blue and red alternating
+    w_place, w_blue = [k % side for k in range(seats)], [k < side for k in range(seats)]
+    k_place, k_blue = [k // 2 for k in range(seats)], [k % 2 == 0 for k in range(seats)]
+    world = RsSharedVectorEnv(SC_WORLDS, seats, "stealingcreation", ticks=1, player="ksw", reset_args={"roles": roles + roles, "sc_ticks": ticks})
+    games = int(os.environ.get("RS_KERNEL_SC_SCALE", 4)) * len(SC_WORLDS)
+    kernel = KernelStealingCreationEnv(games * seats, seats=seats, ticks=ticks, roles=[roles[p] for p in k_place] * games, contract=world.contract)
+    contract = world.contract
+    pick = lambda pl, key: [places[p][key] for p in pl]
+    # When each plays its games
+    w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), w_place, w_blue, contract)
+    k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), k_place, k_blue, contract)
+    # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each place's
+    # own score, damage dealt and taken, deaths and familiars summoned (its two teams' seats together) are equivalent: the
+    # 90% interval of each difference of means inside its margin (0.05 for a rate, a tenth of the world's mean otherwise,
+    # at least 0.1; the lead's a tenth of the world's mean total). Blue's win rate is printed, not held: a game is one draw
+    # of it, and the worlds play too few for a 0.05 margin; the lead carries it
+    rng = np.random.default_rng(1)
+    failed = []
+    first = lambda rows: [e for e in rows if e["place"] == 0 and e["blue"]]  # one row a game
+    world_total = np.mean([e["total"] for e in first(w)])
+    keys = [(None, "won"), (None, "budget"), (None, "steps"), (None, "total"), (None, "lead")] + [(p, key) for p in range(side) for key in ("score", "dealt", "taken", "deaths", "summons")]
+    for place, key in keys:
+        a, c = (np.array([e[key] for e in (first(rows) if place is None else [e for e in rows if e["place"] == place])]) for rows in (w, k))
+        boot = [rng.choice(c, len(c)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
+        lo, hi = np.percentile(boot, [5, 95])
+        margin = 0.05 if key in ("won", "budget") else 0.1 * max(world_total if key == "lead" else a.mean(), 1.0)
+        name = key if place is None else f"{roles[place]} {key}"
+        print(f"sc noise {noise} {name}: world {a.mean():.4f} (n {len(a)}), kernel {c.mean():.4f} (n {len(c)}), difference [{lo:.4f}, {hi:.4f}], margin {margin:.4f}")
+        if key != "won" and not (-margin < lo and hi < margin):
+            failed.append(name)
+    world.close(), kernel.close()
+    assert not failed, failed
