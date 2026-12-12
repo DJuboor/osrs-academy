@@ -1,5 +1,5 @@
-"""The bot view: one schema for the kernel's rows and the live ladder_step's JSON (its golden file, written by the
-server's LadderMatchTest), and a starter bot that plays on both."""
+"""The bot view: one schema for the kernel's rows and the live ladder_step's JSON (its golden file: env_seat's first
+view, which ladder_step answers, written by the server's DuelSeatTest), and a starter bot that plays on both."""
 import json
 import pathlib
 import shutil

@@ -14,7 +14,8 @@ import platform.rl.DuelMacro
 /**
  * env_seat's duel: a player standing in its own gear (here a drawn loadout a fixture put on, then the
  * episode that dressed it dropped) seated against another where they stand, its kit read from what it wears and
- * carries, stepped by env_step's act alone, and ended with its fight so far, nothing of the seat left on either.
+ * carries, stepped by env_step's act alone, and ended with its fight so far, nothing of the seat left on either. Its first
+ * view is what ladder_step answers a bot (ladder_step.json, as MCP sends it: research/rl's bot view test reads it).
  */
 @Suppress("UNCHECKED_CAST")
 class DuelSeatTest {
@@ -43,6 +44,7 @@ class DuelSeatTest {
                 assertEquals(true, info["seat"]); assertEquals(names[1], info["opponent"].toString().lowercase())
                 assertTrue((info["kit"] as String).contains("Rune crossbow"), "its kit read from what it carries: ${info["kit"]}")
                 val obs = r["obs"] as Map<String, List<Double>>
+                k.hold("ladder_step.json", org.json.simple.JSONValue.toJSONString(mapOf("obs" to r["obs"], "mask" to r["mask"])) + "\n")
                 assertEquals(DuelMacro.sizes.first - Duel.PRIVILEGED.n, obs.values.sumOf { it.size }, "the macro space's row")
                 assertEquals(20 / 30.0, obs["gear"]!![0], 1e-9, "its sharks' heal")
                 // a seat's arms are open (its whip's own special, melee 13) and its fight zone is where it stands
