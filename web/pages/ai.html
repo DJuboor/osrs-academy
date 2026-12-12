@@ -31,33 +31,10 @@
   <p>A script on your machine calls the same tools over HTTP, after one sign-in. Each answer is JSON
     (<code>structuredContent</code>), or an error code to branch on: <code>paused</code>, <code>busy</code>,
     <code>ai_limit</code>, <code>not_logged_in</code>, <code>refused</code>.</p>
-  <div class="snippet"><pre id="s-bot">import requests, time
-WORLD = "https://w6.play.osrs-academy.org"
-
-# sign in once: open the link, allow, keep the token
-d = requests.post(WORLD + "/device_authorization",
-    data={"client_id": "osrs-agent", "scope": "play"}).json()
-print("Sign in at", d["verification_uri_complete"])
-while "access_token" not in (t := requests.post(WORLD + "/token", data={
-        "client_id": "osrs-agent", "device_code": d["device_code"],
-        "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}).json()):
-    time.sleep(d["interval"])
-TOKEN = t["access_token"]
-
-def call(tool, **args):
-    while True:
-        r = requests.post(WORLD + "/mcp",
-            headers={"Authorization": f"Bearer {TOKEN}"},
-            json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                  "params": {"name": tool, "arguments": args}})
-        if r.status_code != 429:
-            return r.json()["result"]["structuredContent"]
-        time.sleep(1)  # over the rate limit
-
-call("login")
+  <div class="snippet"><pre id="s-bot">call("login")
 while len(call("observe")["inventory"]) &lt; 28:
-    if call("interact", target="Tree", option="Chop down").get("error") == "paused":
-        call("copilot_wait", maxSeconds=60)  # you clicked: wait</pre><button type="button" class="copy" data-copy-from="s-bot">Copy</button></div>
+    call("interact", target="Tree", option="Chop down")</pre></div>
+  <p class="row"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> <span class="dim">sign-in and retries included</span></p>
   <p><b>Rated play:</b> enter the <a href="/league#ladder">League's Ladder</a> with <code>ladder_enter</code>,
     <code>ladder_queue</code> and <code>ladder_step</code>. A League bot is one Python file that plays the simulator and the
     Ladder alike.</p>

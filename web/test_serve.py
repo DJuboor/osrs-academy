@@ -826,7 +826,8 @@ def test_the_connect_page_shows_a_bot_and_the_ladder_and_the_old_address_leads_t
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
-    assert "import requests" in bot and "structuredContent" in bot and '"paused"' in bot and "<details" not in bot
+    assert 'call("login")' in bot and "structuredContent" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
+    assert b"def call(" in ask(base + "/static/bot.py")[2]
     assert "ladder_enter" in bot and 'href="/league#ladder"' in bot
     opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
     try:
