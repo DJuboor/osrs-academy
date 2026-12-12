@@ -374,7 +374,7 @@ UNPLAIN = 'expression `{http.request.orig_uri.path}.matches("(^|/)[.][.]?(/|$)|/
 FILES = "^/client/(version[.]json|[0-9a-z-]+/(client[.]jar|osrs-academy-[0-9a-z-]+[.]zip))$|^/research/files/."
 CLIENT_FILES = "/client"  # under https://<domain>: the downloadable client's update_url, the website's download links
 # About how long a world is away over a restart (the world's own answer says the same: platform.agent.Restart.RETRY_S)
-RESTART_RETRY_S = 60
+RESTART_RETRY_S = 30
 # The proxy's answer while a world's port is closed (a ship's restart): 503 with when to call again, as a JSON-RPC error
 # whose id is null (the request is not read), in place of a bare 502
 DOWN = ("\thandle_errors {\n\t\t@down expression `{err.status_code} >= 502 && {err.status_code} <= 504`\n"

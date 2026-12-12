@@ -17,7 +17,7 @@ import java.io.File
  */
 object Restart {
     /** About how long a world is away over a restart, its new build's boot with it. */
-    const val RETRY_S = 60
+    const val RETRY_S = 30
     const val MESSAGE = "the world is restarting for an update: call again in $RETRY_S s; your character and task are kept"
     val ANSWER: Map<String, Any?> = mapOf("restarting" to true, "retry_after" to RETRY_S, "message" to MESSAGE)
 
