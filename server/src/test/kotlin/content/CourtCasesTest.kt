@@ -159,6 +159,20 @@ class CourtCasesTest {
         }
     }
 
+    @Test fun theJudgeRemindsTheDefenceOfTheProsecutionsCase() {
+        TestUtils.getMockPlayer("court-reminder").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            through(p, "Court summons.", "Defend.")
+            val line = "Your job is to disprove the evidence presented by the [Prosecution/Defence] by cross-examining your witnesses " +
+                "and presenting evidence of your own. If you need to hear the [Prosecution/Defence]'s case again, just speak to them."
+            val said = CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, line)
+            assertTrue(said.contains("presented by the Prosecution") && said.contains("hear the Prosecution's"), said)
+            assertEquals("This Defence lawyer isn't very skilled.", CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, "This [Prosecution/Defence] lawyer isn't very skilled."))
+        }
+    }
+
     @Test fun theMuggersCaseFromTheClerkToTheReward() {
         TestUtils.getMockPlayer("court-mugger").use { p ->
             ready(p)

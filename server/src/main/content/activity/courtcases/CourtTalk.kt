@@ -318,7 +318,10 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
     override fun text(player: Player, text: String): String {
         val s = side
         val c = trial?.case ?: case ?: CourtCases.current(player)
-        return text.replace("[Prosecution/Defence]", if (s == Side.PROSECUTE) "Prosecution" else "Defence")
+        val other = if (s == Side.PROSECUTE) "Defence" else "Prosecution"
+        // the judge's reminder names the other side's case with the same words the Jury use for the player's own
+        return text.replace("presented by the [Prosecution/Defence]", "presented by the $other").replace("hear the [Prosecution/Defence]'s", "hear the $other's")
+            .replace("[Prosecution/Defence]", if (s == Side.PROSECUTE) "Prosecution" else "Defence")
             .replace("[Prosecutor/Defender]", if (s == Side.PROSECUTE) "Defender" else "Prosecutor")
             .replace("[prosecute/defend]", if (s == Side.PROSECUTE) "prosecute" else "defend")
             .replace("[defendant]", c?.defendant ?: "the defendant").replace("[crime]", c?.crime ?: "the crime")
