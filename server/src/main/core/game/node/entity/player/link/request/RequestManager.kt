@@ -57,6 +57,11 @@ class RequestManager(val player: Player) {
         if (target === player) {
             return false
         }
+        // academy: a kit the world lent for a duel (platform.rl.Seat) is never traded away
+        if (platform.rl.Seat.seated(player) || platform.rl.Seat.seated(target)) {
+            player.packetDispatch.sendMessage(if (platform.rl.Seat.seated(player)) "You can't do that in a duel's kit." else "Other player is busy at the moment.")
+            return false
+        }
         if (!target.location.withinDistance(player.location, 15)) {
             player.packetDispatch.sendMessage("Unable to find " + target.username + ".")
             return false

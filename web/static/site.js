@@ -640,7 +640,7 @@ async function ladder() {
     const row = r => `<tr><td>${r.rank || '-'}</td><td>${who(r)}</td><td>${r.version ? 'v' + r.version : '-'}</td><td>${esc(r.kind || '')}</td>`
         + `<td>${said((r.declared || {}).model)}</td><td>${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
         + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td><td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td></tr>`;
-    out.innerHTML = d.arenas.map(a => `<h2>${esc(a.arena[0].toUpperCase() + a.arena.slice(1))}</h2><p class="dim">${esc(a.styles ? 'Kit: ' + a.styles + '.' : '')}</p><div class="scroll"><table>`
+    out.innerHTML = d.arenas.map(a => `<h2>${esc(a.arena === 'duel-kits' ? 'Duel kits' : 'Your own kit: ' + a.arena.split('/').slice(1).join(', '))}</h2><p class="dim">${esc(a.about || '')}</p><div class="scroll"><table>`
         + '<thead><tr><th>Rank</th><th>Bot</th><th>Version</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
         + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
         + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr></thead>'

@@ -37,6 +37,10 @@ class DropListener : InteractionListener {
             val option = getUsedOption(player)
             val item = node as? Item ?: return false
             if (option == "drop") {
+                if (platform.rl.Seat.seated(player)) { // academy: a kit the world lent for a duel (platform.rl.Seat) never leaves the character
+                    sendMessage(player, "You can't drop items in a duel's kit.")
+                    return true
+                }
                 if (Pets.forId(item.id) != null) {
                     player.familiarManager.summon(item, true, true)
                     return true

@@ -269,6 +269,7 @@ object Fights {
             val body = rec + mapOf("frames" to f.frames.toList())
             Replays.save(f.id, body)
         }
+        Ladder.fought(rec)
         val kept = synchronized(past) { past.add(rec); kept(past.toList()).also { past.clear(); past.addAll(it) } }
         // inside a game a knockout is one moment of it, not its result (a Fist of Guthix round's kill read as "beat" beside the game's tie)
         val loser = if (winner == f.a) f.b else f.a

@@ -117,6 +117,7 @@ ROLES = {
         "minigames_solo": False,  # off: the minigame bots fill both sides, so one person still gets a game
         "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,  # Castle Wars bots: 13 a side when a person waits, Soul Wars' 20 a side; the rest the lobby's crowd
         "rl_arena": True,  # the RL arena's duellists (rl_... names) may be kitted here for real Duel Arena matches, nothing else (platform.rl.Env)
+        "ladder": True,  # the Ladder's rated duels: bots, models and players queue at the Duel Arena (platform.live.Ladder)
         "action_buffer": True,  # each player's last 90 s of actions in memory, sent only with their bug report (platform.beta.Recorder)
         "ironman": True,  # the magic tutor offers ironman mode as Tutorial Island ends
         "questing_prices": True,  # freezes each season's price sheet for the Questing world's Open brackets (content.minigame.questing)
@@ -127,6 +128,7 @@ ROLES = {
         "enable_castle_wars": True, "enable_fist_of_guthix": True, "minigame_bots": True,
         "unlisted": True,  # the client's world hopper doesn't offer it (bots, harness and test clients)
         "rl_log_live": True,  # its seated bots' and fight()'s play kept for training (rs_rl.livelog, rl-runs/live)
+        "ladder": True,  # the Ladder's rated duels, as Express plays them (platform.live.Ladder)
     },
     # Beta, the manual-test world (platform.beta): Express's build and accounts with its own characters,
     # so a test's setup touches only a Beta character, put back after; Express's preset and bots; its activity discloses
