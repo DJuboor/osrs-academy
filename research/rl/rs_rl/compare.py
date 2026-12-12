@@ -172,7 +172,8 @@ class Kernel:
         self.torch, self.dev, self.threads, self.nets_file = torch, torch.device(device), threads, nets
         self.full = load_contract()
         contract = for_task(self.full, protocol["task"])
-        self.ent = Entity(spaces(self.full, protocol["task"], "boss_pvm1", "jad"))  # the trainer's space
+        names = (protocol["task"], "boss_pvm1", "jad")  # the trainer's space, widened by the protocol's union
+        self.ent = Entity(spaces(self.full, *names, *[u for u in protocol.get("union", ()) if u not in names]))
         src = self.ent.sources[contract["task"]["space"]]
         self.wire, self.to_source = Wire(src, self.dev), Table(lambda u: src.to_source(u, {}), SIZES, self.dev)
         self.heads = len(contract["actions"]["heads"])
