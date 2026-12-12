@@ -145,7 +145,7 @@ trap 'for c in $QUIET; do deploy/stack.sh status unsilence "$c" >/dev/null 2>&1 
 # real players on every players' world get the engine's update timer and this ship's line at the same moment
 # (platform.live.Update: "Update in 2:00: <line>", everyone saved at zero; else a world restarts
 # with no warning); with none online (bots, residents and the arena's fighters don't count) its countdown is 0 and the
-# world restarts at once, as does a world that does not answer. The ship waits for the longest countdown of them all
+# world restarts at once, as does a world that does not answer
 # (its token in data/lab: a world still on a build from before the rename, before it restarts on this one)
 body=$(LINE="$line" python3 -c 'import json, os; print(json.dumps({"seconds": 120, "message": os.environ["LINE"]}))')
 update() {   # <world> [curl args]: the world's /api/update, with its token
@@ -158,31 +158,35 @@ for w in $players; do
   if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; counting="$counting $w:$n"; fi
 done
 # a countdown is held while real players finish the boss fights, dungeon floors and minigame rounds they are in, up to
-# five minutes in all (platform.live.Update), so each counting world is asked until it has saved everyone and stopped,
-# or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
-for c in $counting; do
-  w=${c%%:*} n=${c#*:} said=""
+# five minutes in all (platform.live.Update), so a counting world is asked every second until it has saved everyone and
+# stopped, or stops answering; a world on a build without that answer gets its countdown and ten seconds, as before
+saved() {   # <world>: back once the world has saved everyone and stopped (at once for a world with no countdown)
+  local w=$1 n=0 c s said=""
+  for c in $counting; do [ "${c%%:*}" != "$w" ] || n=${c#*:}; done
+  [ "$n" -gt 0 ] || return 0
   while [ $((SECONDS - started)) -lt 360 ]; do
     s=$(update $w | python3 -c 'import json, sys; d = json.load(sys.stdin); print("saved" if d.get("saved") else d["remaining"] if "remaining" in d else "old")' 2>/dev/null || echo gone)
     case $s in
-      saved) break ;;
-      gone) [ $((SECONDS - started)) -lt "$n" ] || break ;;   # a dropped connection before its zero is asked again
-      old) [ $((SECONDS - started)) -lt $((n + 10)) ] || break ;;
+      saved) return 0 ;;
+      gone) [ $((SECONDS - started)) -lt "$n" ] || return 0 ;;   # a dropped connection before its zero is asked again
+      old) [ $((SECONDS - started)) -lt $((n + 10)) ] || return 0 ;;
       *) [ "$s" -le $((n - (SECONDS - started) + 5)) ] || [ -n "$said" ] || { said=1; echo "$w: the update waits for players inside a boss fight, floor or round (${s}s left)"; } ;;
     esac
-    sleep 5
+    sleep 1
   done
-done
-# every players' world restarts on the build the dev world booted, at once: the first (express) here, its boot then read;
-# the others (Beta, the `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py
-# push; Questing; Normal) in the background, waited on at the end, so no world's players wait out another's boot
+}
+# every players' world restarts on the build the dev world booted as soon as it has saved and stopped, never waiting out
+# another world's countdown held for a boss fight: the first (express) here, its boot then read; the others (Beta, the
+# `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing;
+# Normal) in the background, waited on at the end, so no world's players wait out another's boot
 primary=${players%% *}
 beta_pid=""
 for w in ${players#"$primary"}; do
-  nohup deploy/stack.sh up "$w" > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
+  ( trap '' HUP; saved "$w"; deploy/stack.sh up "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
-  echo "$w restarts on $SHA in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
+  echo "$w restarts on $SHA once it has stopped, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
+saved "$primary"
 deploy/stack.sh up "$primary"
 deploy/ship/bootcheck.sh "$primary"
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
