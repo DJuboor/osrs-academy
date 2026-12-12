@@ -2294,7 +2294,7 @@ def test_stealing_creation_games_run_pay_the_lead_and_start_over():
 
     env = KernelStealingCreationEnv(8, seats=4, ticks=150, threads=1)
     obs, info = env.reset(seed=5)
-    assert obs["players"].shape == (8, 18 * 7) and info["mask"]["target"].shape == (8, 8) and info["mask"]["act"].shape == (8, 34)
+    assert obs["players"].shape == (8, 18 * 7) and info["mask"]["target"].shape == (8, 8) and info["mask"]["act"].shape == (8, 35)
     assert list(env.game_first) == [0, 0, 2, 2]
     rng, games, paid = np.random.default_rng(1), 0, np.zeros(8)
     for _ in range(700):

@@ -159,12 +159,14 @@ class KernelStealingCreationGoldenTest {
             }
             6 -> {
                 // a summoner: a pouch and scrolls from the kiln, its familiar summoned, its clay stored in it and sent home by
-                // scroll, the other team's familiars attacked; armed, it fights as the plan does once it has nothing to send
+                // scroll (or taken back out when it has none), the other team's familiars attacked; armed, it fights as the plan does once it has nothing to send
                 val S = Sc.SUMMON
                 val fam = c("familiar") > 0
                 if (rng.nextInt(3) == 0 && act(S + 3)) return true
                 if (act(S)) return true
                 if (fam && c("familiar_load") * 24 >= 2 && act(S + 2)) return true
+                // out of scrolls, its load taken back now and then to shape more at the kiln
+                if (fam && c("scrolls") == 0.0 && rng.nextInt(3) == 0 && act(S + 4)) return true
                 if (fam && act(S + 1)) return true
                 if (c("at_kiln") > 0 && clay > 0) {
                     val m = if (!fam && c("pouch") == 0.0) 25 else if (c("scrolls") == 0.0) 26 else 0

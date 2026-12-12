@@ -57,9 +57,9 @@ import kotlin.math.max
  * sets `sc_ticks`) is the budget.
  *
  * The clay familiars: a pouch summoned, the clay carried stored in it, its scroll sending its load home, an
- * enemy's familiar attacked (content.minigame.stealingcreation.StealingCreationFamiliars). Left out on purpose: a deposit
- * of one picked item (the four deposits cover it), the base's exit portal (leaving forfeits the game), the mystic's
- * Show-clay (a message), taking items back out of a familiar (its scroll sends them home).
+ * enemy's familiar attacked (content.minigame.stealingcreation.StealingCreationFamiliars), its load taken back out
+ * (the summoning orb's Take BoB). Left out on purpose: a deposit of one picked item (the four deposits cover it), the
+ * base's exit portal (leaving forfeits the game), the mystic's Show-clay (a message).
  */
 object Sc {
     const val SPACE = "stealingcreation"
@@ -144,7 +144,7 @@ object Sc {
     /** act's first take table, and its first act after them */
     const val TAKE = 11
     const val FOG = TAKE + 11
-    /** act's familiar acts after the pickpocket: summon, store the clay, its scroll, attack an enemy's familiar */
+    /** act's familiar acts after the pickpocket: summon, store the clay, its scroll, attack an enemy's familiar, take its load back */
     const val SUMMON = FOG + 8
     /** the most tiles off an enemy's familiar may be for the attack on it (the spells' fifteen) */
     const val FAMILIAR_REACH = 15
@@ -348,7 +348,7 @@ object Sc {
         "carried / 28, has a familiar", PLAYERS)
     private val OBS = listOf(SELF, ARENA, OTHERS)
     internal val PRIV = Duel.Entry("privileged", 2, "for a critic only: the clay each team carries / 50, this player's team first")
-    val HEADS = linkedMapOf("go" to 24, "act" to SUMMON + 4, "make" to 27, "fight" to 3, "target" to 1 + SLOTS, "prayer" to 5)
+    val HEADS = linkedMapOf("go" to 24, "act" to SUMMON + 5, "make" to 27, "fight" to 3, "target" to 1 + SLOTS, "prayer" to 5)
     /** what make 1..26 shapes */
     val MAKES = listOf(Kind.SCIMITAR, Kind.WARHAMMER, Kind.DAGGER, Kind.BOW, Kind.ARROWS, Kind.STAFF, Kind.ELEMENTAL_RUNES, Kind.CATALYTIC_RUNES,
         Kind.HELM, Kind.PLATEBODY, Kind.PLATELEGS, Kind.COIF, Kind.LEATHER_BODY, Kind.CHAPS, Kind.HAT, Kind.ROBE_TOP, Kind.ROBE_BOTTOM,
@@ -378,7 +378,8 @@ object Sc {
                 "through its team's barrier door beside; ${FOG + 6} attack the other team's barrier beside; ${FOG + 7} pickpocket the focus beside; $SUMMON " +
                 "summon a clay familiar from the best pouch it may; ${SUMMON + 1} store the clay it carries in its familiar, the highest class " +
                 "first; ${SUMMON + 2} its familiar's scroll (its load to the base's store); ${SUMMON + 3} attack the nearest familiar of the other " +
-                "team's it may, within $FAMILIAR_REACH tiles. make: k shapes one clay " +
+                "team's it may, within $FAMILIAR_REACH tiles; ${SUMMON + 4} take everything its familiar carries back into its pack (the summoning " +
+                "orb's Take BoB: the familiar in sight within ${core.game.world.map.MapDistance.RENDERING.distance} tiles). make: k shapes one clay " +
                 "at the kiln beside into ${MAKES.joinToString { it.label.lowercase() }}. fight: 1 attack the focus; 2 cast the best standard spell the " +
                 "runes allow at it. target: k the players entry's slot k - 1 (one of the other team) as the focus. prayer: 1-3 protect from magic, missiles, melee; 4 off. Masks " +
                 "close what the game would refuse."),
@@ -553,6 +554,10 @@ object Sc {
     private fun summonable(r: Round, p: Player) = !p.familiarManager.hasFamiliar() && !r.game.inFog(p.location) && pouchClass(p) > 0 && StealingCreationFamiliars.spawnTile(p) != null
     private fun storable(p: Player) = familiar(p)?.let { f -> f.container.freeSlots() > 0 && (1..5).any { clay(p, it) > 0 } } == true
     private fun scrollable(p: Player) = familiar(p)?.let { f -> !f.container.isEmpty && p.inventory.contains(StealingCreationFamiliars.SCROLL, 1) } == true
+    /** The summoning orb's Take BoB would move something (SummoningTabListener: the familiar seen and within sight, carrying
+     *  something; BurdenBeast.withdrawAll fills the pack's free slots in the load's order). */
+    private fun withdrawable(p: Player) = familiar(p)?.let { f -> !f.isInvisible && f.location.withinDistance(p.location) && !f.container.isEmpty } == true &&
+        p.inventory.freeSlots() > 0
     /** The other team's familiars standing, with their owners' seats, nearest [p] first (ties to the lower seat). */
     private fun enemyFamiliars(r: Round, i: Int): List<Pair<Int, ClayFamiliar>> {
         val me = r.players[i].location
@@ -596,7 +601,7 @@ object Sc {
             TABLES.indices.map { k -> i(storeBest(r, i, k) != null && (walk || besideTake(r, i, k) != null)) } +
             listOf(i(besideFog(r, p) != null), i(besideObstacle(r, i) != null), i(besideAltar(r, p) != null && prayable(p)),
                 i(ringAt(r, p) != null && buildable(p).isNotEmpty()), i(repairable(r, i) != null), i(ownDoor(r, i) != null), i(barrierAt(r, i, false) != null),
-                i(pickable(r, i) != null), i(summonable(r, p)), i(storable(p)), i(scrollable(p)), i(famTarget(r, i) != null))
+                i(pickable(r, i) != null), i(summonable(r, p)), i(storable(p)), i(scrollable(p)), i(famTarget(r, i) != null), i(withdrawable(p)))
         val kiln = besideKiln(r, p) != null
         val make = listOf(1) + MAKES.map { k -> i(kiln && StealingCreationKiln.usableClass(p, k) > 0) }
         val o = f?.takeIf { focus && attackable(r, p, it) }
@@ -658,6 +663,7 @@ object Sc {
             SUMMON + 1 -> familiar(p)?.let { f -> if (storable(p) && store(p, f) > 0) did.add("store") }
             SUMMON + 2 -> familiar(p)?.let { f -> if (scrollable(p) && f.executeSpecialMove(FamiliarSpecial(f))) did.add("scroll") }
             SUMMON + 3 -> famTarget(r, i)?.let { f -> p.attack(f); did.add("attack familiar") }
+            SUMMON + 4 -> familiar(p)?.let { f -> if (withdrawable(p)) { f.withdrawAll(); did.add("withdraw") } }
         }
         val mk = head("make")
         if (mk in 1..MAKES.size && besideKiln(r, p) != null) { if (StealingCreationKiln.makeMany(p, game, MAKES[mk - 1], 1) > 0) did.add("make ${MAKES[mk - 1].label}") }

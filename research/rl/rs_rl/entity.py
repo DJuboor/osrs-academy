@@ -72,7 +72,7 @@ ERRAND = ("none", "gather", "deposit_kit", "deposit_all", "eat", "drink", "take"
           "deposit_clay", "deposit_tools") + tuple(f"take_{t}" for t in ("clay", "barrier", "tool", "melee_weapon", "melee_armour", "bow", "ranger_armour",
                                                                        "mage_weapon", "mage_armour", "potion", "food")) + \
          ("enter_fog", "cross", "pray", "build", "repair", "go_through", "attack_barrier", "pickpocket") + \
-         ("summon", "store", "scroll", "attack_familiar")  # the clay familiars (Sc.SUMMON..): a pouch summoned, its clay stored, its scroll, an enemy's attacked
+         ("summon", "store", "scroll", "attack_familiar", "withdraw")  # the clay familiars (Sc.SUMMON..): a pouch summoned, its clay stored, its scroll, an enemy's attacked, its load taken back
 MAKE = ("none", "scimitar", "warhammer", "dagger", "bow", "arrows", "staff", "elemental", "catalytic", "helm", "platebody", "platelegs", "coif",
         "leather_body", "chaps", "hat", "robe_top", "robe_bottom", "food", "potion", "pickaxe", "hatchet", "harpoon", "net", "barrier", "pouch", "scroll")
 # boss_trip's two heads, then the seat's leave and pvm_survival's step come last, so the heads before them (and a net
