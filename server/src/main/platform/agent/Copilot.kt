@@ -423,10 +423,11 @@ object Copilot {
 
     // ---- a restart (Restart): the sessions not stopped are kept, and each comes back as its person's client rejoins ----
 
-    /** The sessions not stopped, as a restart keeps them. */
+    /** The sessions not stopped, as a restart keeps them: a dispatcher's that has the controls with its key. */
     internal fun kept(): List<Map<String, Any?>> = sessions.values.filter { it.state != "stopped" }.map { s ->
         mapOf("id" to s.id, "player" to s.player, "goal" to s.goal, "state" to s.state, "saved" to s.saved, "note" to s.note, "own" to s.own,
-            "status" to s.status, "instructions" to synchronized(s.instructions) { s.instructions.toList() }, "seq" to s.agent?.log?.last)
+            "status" to s.status, "instructions" to synchronized(s.instructions) { s.instructions.toList() }, "seq" to s.agent?.log?.last,
+            "key" to (if (!s.own && s.agent != null) AgentKeys.keyOf(s.player) else null))
     }
 
     /** Sessions a restart kept, by player, with when the world came back: each waits [HANDOVER_MS] for its person's
@@ -438,8 +439,9 @@ object Copilot {
     /**
      * [p]'s client is back after the restart: the session [v] kept comes back with its goal, its note and what its person
      * typed. Their own AI's has the controls again at once (paused, if it was), and the AI's next copilot_wait says
-     * "resumed: continue <goal>"; a dispatcher's (whose key went with the old world) is a request again, which the
-     * dispatcher takes up as before.
+     * "resumed: continue <goal>"; so does a dispatcher's that had them, with the key it was given (copilot_attach), so
+     * the dispatcher's next call with that key carries on and nothing is attached again. A request no one had taken up
+     * is a request again.
      */
     @Suppress("UNCHECKED_CAST")
     private fun rejoin(p: Player, v: Map<String, Any?>) {
@@ -450,8 +452,10 @@ object Copilot {
         synchronized(s.instructions) { s.instructions.addAll((v["instructions"] as? List<Any?>).orEmpty().map { it.toString() }) }
         sessions[key] = s
         note(key, "kept over the restart: ${v["state"]} \"${s.goal}\"")
-        if (!s.own || v["state"] == "requested") return tell(p, "your task is kept after the update: \"${s.goal}\"")
+        val agentKey = v["key"] as? String
+        if (v["state"] == "requested" || (!s.own && agentKey == null)) return tell(p, "your task is kept after the update: \"${s.goal}\"")
         try { claim(s, p) } catch (e: ToolError) { return note(key, "not given back: ${e.message}") }
+        agentKey?.let { AgentKeys.restore(key, it) }
         (v["seq"] as? Number)?.let { s.agent?.log?.resume(it.toLong()) } // its AI's `since` reads on
         s.resumed = true
         if (v["state"] == "paused") pause(s, "paused by the owner")
