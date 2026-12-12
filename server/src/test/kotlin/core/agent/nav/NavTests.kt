@@ -15,6 +15,7 @@ import core.plugin.Plugin
 import core.plugin.ClassScanner
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.MethodOrderer
 import org.junit.jupiter.api.Order
@@ -28,6 +29,7 @@ import platform.agent.nav.Danger
 import platform.agent.nav.EdgeKind
 import platform.agent.nav.Leg
 import platform.agent.nav.Nav
+import platform.agent.nav.NavSnapshot
 import platform.agent.nav.Plan
 import platform.agent.nav.Planner
 import platform.agent.nav.PlayerView
@@ -83,6 +85,67 @@ class NavTests {
         println("nav: edges ${g.edges.size} by kind ${g.counts()}")
         g.notes.forEach { (k, v) -> println("nav:   $k: $v") }
         for (k in listOf(EdgeKind.DOOR, EdgeKind.STAIRS, EdgeKind.SHIP)) assertTrue((g.counts()[k] ?: 0) > 0, "no $k edges")
+    }
+
+    @Test @Order(1) fun aSnapshotPlansAsTheBuild() {
+        fun temp() = java.io.File.createTempFile("nav", ".snapshot").apply { deleteOnExit() }
+        val f = temp()
+        NavSnapshot.write(f, "k", Nav.map!!, Nav.graph!!, Nav.released, Nav.preloaded)
+        assertNull(NavSnapshot.read(f, "another key"), "read under another key")
+        val s = NavSnapshot.read(f, "k")!!
+        // saved again from what it read, the same bytes: every tile, edge and note came back as it was
+        val again = temp()
+        NavSnapshot.write(again, "k", s.map, s.graph, s.released, s.preloaded)
+        assertTrue(f.readBytes().contentEquals(again.readBytes()), "the snapshot read back saves differently")
+        // a file cut short or with a byte changed is no snapshot (a build), never an error
+        val bytes = f.readBytes()
+        val cut = temp().apply { writeBytes(bytes.copyOf(bytes.size / 2)) }
+        assertNull(NavSnapshot.read(cut, "k"), "a file cut short read")
+        for (at in listOf(bytes.size / 3, bytes.size - 12)) {
+            val bad = temp().apply { writeBytes(bytes.copyOf().also { it[at] = (it[at].toInt() xor 0x5a).toByte() }) }
+            assertNull(NavSnapshot.read(bad, "k"), "a file with byte $at changed read")
+        }
+        val loaded = Planner(s.map, s.graph)
+        fun said(p: Plan) = listOf(p.cost, p.expansions, p.reason, p.blockers, p.avoided, p.locked, p.legs?.map { l ->
+            when (l) { is Leg.Walk -> l.tiles.toList().toString(); is Leg.Cross -> l.edge.let { e -> "$e ${e.crossing} ${e.kind} ${e.cost} ${e.reqs} ${e.answer} ${e.scripted} ${e.ticks} ${e.then} ${e.press} ${e.pick} ${e.before != null}" } }
+        }).toString()
+        val lvl = { n: Int -> IntArray(24) { n } }
+        val walker = PlayerView(lvl(99), emptyMap(), 1000, setOf(org.rs09.consts.Items.BATTERED_KEY_2887), true)
+        // the trips of this class's hard cases: floors, ladders, ships, requirements met and not, traps, the dark, the
+        // long walks that run out of tiles, and the ones with no route
+        val trips = listOf(
+            Triple(Location(3016, 3515, 0), Location(3026, 3507, 0), PlayerView(lvl(1), mapOf(Quests.BLACK_KNIGHTS_FORTRESS to 20), 100, emptySet(), true)) to 1,
+            Triple(Location(3016, 3515, 0), Location(3031, 3507, 1), PlayerView(lvl(1), mapOf(Quests.BLACK_KNIGHTS_FORTRESS to 20), 100, emptySet(), true)) to 1,
+            Triple(Location(2709, 3494, 0), Location(2709, 3497, 0), PlayerView(lvl(1), mapOf(Quests.ELEMENTAL_WORKSHOP_I to 3), 100, emptySet(), true)) to 0,
+            Triple(Location(2709, 3494, 0), Location(2709, 3497, 0), PlayerView(lvl(1), mapOf(Quests.ELEMENTAL_WORKSHOP_I to 3), 100, setOf(org.rs09.consts.Items.BATTERED_KEY_2887), true)) to 0,
+            Triple(content.quest.monkeymadness.MonkeyMadnessListeners.JAIL_CELL, Location(2765, 2798, 0), PlayerView.EVERYTHING) to 0,
+            Triple(Location(2156, 3119, 0), content.boss.zulrah.ZulAndra.SHORE, PlayerView.NOBODY) to 0,
+            Triple(Location(2965, 3380, 0), Location(3110, 3367, 2), PlayerView.NOBODY) to 0,
+            Triple(Location(2965, 3380, 0), Location(3019, 9850, 0), PlayerView.NOBODY) to 4,
+            Triple(Location(3222, 3218, 0), Location(3212, 3428, 0), PlayerView.NOBODY) to 0,
+            Triple(Location(3027, 3218, 0), Location(2918, 3176, 0), sailor) to 0,
+            Triple(Location(3027, 3218, 0), Location(2918, 3176, 0), PlayerView.NOBODY) to 0,
+            Triple(Location(2478, 9678, 0), Location(2466, 9673, 0), PlayerView.NOBODY) to 0,
+            Triple(Location(2606, 3093, 0), Location(3027, 3218, 0), PlayerView(lvl(1), mapOf(Quests.PIRATES_TREASURE to 100), 1000, emptySet(), true, combat = 3)) to 2,
+            Triple(Location(3317, 9612, 0), Location(3428, 3537, 0), PlayerView(lvl(99), mapOf(Quests.THE_LOST_TRIBE to 100, Quests.PRIEST_IN_PERIL to 100), 1000, emptySet(), true, varbits = mapOf(532 to 11), lit = false)) to 0,
+            Triple(Location(3169, 3175, 0), Location(3252, 9516, 2), PlayerView.EVERYTHING) to 1,
+            Triple(Location(2369, 9718, 0), Location(2172, 4725, 1), PlayerView(lvl(1), mapOf(Quests.UNDERGROUND_PASS to 70), 0, emptySet(), true)) to 0,
+            Triple(Location(3013, 3355, 0), Location(3650, 5084, 0), PlayerView.NOBODY) to 0,
+            Triple(Location(2790, 2944, 0), Location(2790, 2910, 0), PlayerView(lvl(1), emptyMap(), 0, setOf(org.rs09.consts.Items.MACHETE_975), true)) to 0,
+            Triple(Location(2790, 2944, 0), Location(2790, 2910, 0), PlayerView.NOBODY) to 0,
+            Triple(Location(3487, 9237, 0), Location(3405, 2839, 1), PlayerView.NOBODY) to 0,
+            Triple(Location(3296, 5273, 0), Location(2592, 3365, 0), PlayerView.NOBODY) to 1,
+            Triple(Location(3360, 3400, 0), Location(2715, 9902, 0), walker) to 1,
+            Triple(Location(3316, 3235, 0), Location(3082, 3510, 0), walker) to 1,
+            Triple(Location(2336, 9656, 0), Location(2290, 3143, 0), PlayerView.EVERYTHING) to 1,
+            Triple(Location(2654, 9767, 0), Location(2637, 9819, 0), PlayerView(lvl(1), emptyMap(), 0, emptySet(), true, blade = true)) to 1,
+            Triple(Location(2654, 9767, 0), Location(2637, 9819, 0), PlayerView.NOBODY) to 1,
+        )
+        for ((trip, reach) in trips) {
+            val (from, to, view) = trip
+            val built = Nav.planner!!.plan(from.key(), to.key(), reach, view, caps = Caps(millis = 60_000))
+            assertEquals(said(built), said(loaded.plan(from.key(), to.key(), reach, view, caps = Caps(millis = 60_000))), "$from to $to")
+        }
     }
 
     @Test @Order(2) fun theBlackKnightsFortressGrillAndCabbageHoleAreReachedAsIn2009() {

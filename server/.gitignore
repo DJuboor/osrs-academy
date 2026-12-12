@@ -15,6 +15,7 @@
 # what a running server or its tests write here
 /data/logs/
 /data/profile/
+/data/planner/
 /data/players/
 /data/playerstats/
 /data/serverstore/

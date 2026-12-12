@@ -14,7 +14,7 @@ import core.game.world.map.RegionManager
  * The copy is the map as the cache has it at startup: doors in their resting state, which is where they return after
  * they auto-close. Doors are crossings in the transport graph either way.
  */
-class Collision private constructor(private val planes: Array<ShortArray?>) {
+class Collision internal constructor(internal val planes: Array<ShortArray?>) {
 
     /** The packed flags of a tile; [BLOCKED] off the map. */
     fun at(x: Int, y: Int, z: Int): Int {
