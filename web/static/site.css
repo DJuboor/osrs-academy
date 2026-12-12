@@ -325,8 +325,6 @@ table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: l
 .lg-panel p, .lg-panel li, .lg-hero .lead { text-wrap: pretty; }
 table.lg-tasks th, table.lg-tasks td { text-align: left; }
 table.lg-tasks tr.lg-group th { color: var(--yellow); padding-top: 10px; }
-table.lg-tasks td.lg-next { color: var(--dim); }
-table.lg-tasks td:last-child { white-space: nowrap; }
 .lg-method b { color: var(--yellow); }
 /* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
 .lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
