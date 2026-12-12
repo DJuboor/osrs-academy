@@ -75,6 +75,16 @@ class TutorialIslandTest {
         }
     }
 
+    /** Skippy's skip goes from the first stage to the magic tutor's (71), past the run step: that stage shows the run orb. */
+    @Test fun skippingPastTheRunStepShowsTheRunOrb() {
+        onStage("tut-skip-orb", 1).use { p ->
+            val from = sent(p).size
+            setAttribute(p, "tutorial:stage", 71)
+            TutorialStage.load(p, 71)
+            assertTrue(opensRunOrb(sent(p).drop(from)), "the magic tutor's stage shows the run orb")
+        }
+    }
+
     /** A new account's Hitpoints XP is level 10's on the world's curve: on Express's (divisor 10) 1,154 XP is level 11. */
     @Test fun newAccountsStartAtTenHitpointsOnEveryCurve() = with(express) {
         TestUtils.getMockPlayer("tut-hp").use { p ->
