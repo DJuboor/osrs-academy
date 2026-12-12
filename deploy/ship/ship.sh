@@ -137,6 +137,15 @@ files() {
 if [ -n "$(cfg get domain)" ]; then
   files && echo "and for the proxy's /client/" || echo "the client's files were NOT placed for the proxy ($host:$data/web/client): clients update from their world"
 fi
+# and the build's files as the public repository's release client-<build> (config.py releases_repo), which the website's
+# downloads point at; a build already released is left as it is. Never stops the ship: the proxy's copies are still served
+repo=$(cfg get releases_repo)
+if [ -n "$repo" ] && [ -d "client/target/static/$client" ]; then
+  if gh release view "client-$client" --repo "$repo" >/dev/null 2>&1; then echo "release client-$client is on $repo already"
+  elif gh release create "client-$client" client/target/static/"$client"/* client/target/static/version.json --repo "$repo" \
+      --title "Client $client" --notes "$line" --latest >/dev/null; then echo "release client-$client made on $repo"
+  else echo "the release client-$client was NOT made on $repo: the website's downloads for this build will not resolve"; fi
+fi
 # the host's monitor keeps quiet while the worlds restart (an hour at most), and speaks again when the ship ends, done or
 # not: each restart flipped world.*, up.*, tick.* and load to ALERT and back, two emails a ship
 QUIET="world. up. tick. load"

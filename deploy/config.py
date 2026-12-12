@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
     config.py home <world>                the world that runs the database of this world's account group
@@ -619,6 +619,15 @@ def friends(c: dict) -> dict:
     return {**client(c, world), "update_check": True, **site, **c["friends"]}
 
 
+def releases_repo(c: dict) -> str:
+    """The public repository whose releases carry each client build ("owner/name"), when `web.releases` is on and
+    `web.repo` names a GitHub repository; else empty. A ship then makes the build's release (deploy/ship/ship.sh), and the
+    website's downloads point at its files."""
+    w = c.get("web") or {}
+    m = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+?)/?", str(w.get("repo") or ""))
+    return m.group(1) if w.get("releases") and m else ""
+
+
 def downloads_url(c: dict) -> str:
     """Where players download the client, a system's name after it: the website's /download/ behind a `domain` (which
     sends them to the TLS proxy's file), else the agent layer the downloadable client itself reaches."""
@@ -824,7 +833,8 @@ def web_config(c: dict) -> dict:
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own
-        "downloads": f"{CLIENT_FILES}/{{build}}/{{file}}" if c["domain"] else downloads_url(c) + "{key}",
+        "downloads": (f"https://github.com/{releases_repo(c)}/releases/download/client-{{build}}/{{file}}" if releases_repo(c)
+                      else f"{CLIENT_FILES}/{{build}}/{{file}}" if c["domain"] else downloads_url(c) + "{key}"),
     }
 
 
@@ -853,6 +863,8 @@ def get(c: dict, key: str) -> str:
         return services_env(c)["WIKI_URL"]
     if key == "downloads_url":
         return downloads_url(c)
+    if key == "releases_repo":
+        return releases_repo(c)
     if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])

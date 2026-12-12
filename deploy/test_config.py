@@ -464,7 +464,12 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     assert client["wiki_url"] == "https://wiki.example.org" and client["update_check"] is True and client["site_url"] == "https://example.org"
     # its updates and the zips come from the proxy's disk, never through a world or the website
     assert client["update_url"] == "https://example.org/client" and config.web_config(c)["downloads"] == "/client/{build}/{file}"
-    assert config.downloads_url(c) == "https://example.org/download/"
+    assert config.downloads_url(c) == "https://example.org/download/" and config.get(c, "releases_repo") == ""
+    # and with the public repository's releases turned on, the website's zips are that build's release's files
+    r = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n"
+             "web: {repo: 'https://github.com/someone/osrs-academy', releases: true}\n")
+    assert config.get(r, "releases_repo") == "someone/osrs-academy"
+    assert config.web_config(r)["downloads"] == "https://github.com/someone/osrs-academy/releases/download/client-{build}/{file}"
     assert config.services_env(c)["OSRS_MCP_URL_EXPRESS"] == "http://play.example.org:7796/mcp" and config.wiki_url(c) == "https://wiki.example.org"
     assert config.web_config(c)["links"]["wiki"] == "https://wiki.example.org" and config.web_config(c)["signup"] == "http://academy-express-server-1:7796"
     # and the proxy serves the website, the wiki and, of each world, what a player's client and AI ask of it
