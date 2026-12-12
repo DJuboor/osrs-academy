@@ -708,6 +708,19 @@ class AgentToolGapsTest {
         }
     }
 
+    /** Murphy on the Port Khazard pier talks: his Talk-to opened nothing, so a player could not hear how the trawler goes. */
+    @Test fun murphyOnThePierTalks() {
+        content.quest.recipefordisaster.RfdPiratePeteListeners().defineListeners()
+        agent("gapmurphy").use { p ->
+            p.location = core.game.world.map.Location(2668, 3163, 0)
+            val npc = NPC.create(org.rs09.consts.NPCs.MURPHY_464, p.location.transform(1, 0, 0)); npc.init()
+            call("interact", "gapmurphy", "target" to "Murphy", "option" to "Talk-to", "index" to npc.index, "maxTicks" to 5)
+            val open = call("observe", "gapmurphy", "kinds" to listOf("npcs"))["open"] as Map<String, Any?>?
+            assertTrue(open?.get("text").toString().contains("Good day to you Sir."), "Murphy's talk opened $open")
+            npc.clear()
+        }
+    }
+
     @Test fun npcsCarryIndexAndHealthAndInteractTakesTheIndex() {
         agent("gapnpc").use { p ->
             val npc = NPC.create(1, p.location.transform(1, 0, 0)); npc.init()

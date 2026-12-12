@@ -86,7 +86,7 @@ class RfdPiratePeteListeners : InteractionListener {
     override fun defineListeners() {
         on(intArrayOf(NPCs.MURPHY_463, NPCs.MURPHY_464), IntType.NPC, "talk-to") { player, node ->
             if (Guest.PETE.stage(player) >= PiratePete.RECIPE && !Guest.PETE.freed(player)) DialogueLabeller.open(player, MurphyRfdDialogue(), node as NPC)
-            else openDialogue(player, node.id, node)
+            else DialogueLabeller.open(player, content.minigame.fishingtrawler.MurphyDialogue(), node as NPC)
             return@on true
         }
         on(NPCs.NUNG_3465, IntType.NPC, "talk-to") { player, node ->
@@ -226,7 +226,7 @@ class MurphyRfdDialogue : DialogueLabeller() {
             DialogueOption("other", "Talk about something else.", skipPlayer = true)
         )
         label("other")
-            open(player!!, npc!!.id, npc!!)
+            exec { player, npc -> DialogueLabeller.open(player, content.minigame.fishingtrawler.MurphyDialogue(), npc) }
         label("rfd")
             exec { player, _ ->
                 val s = Guest.PETE.stage(player)
