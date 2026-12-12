@@ -418,6 +418,30 @@ class AgentToolGapsTest {
         }
     }
 
+    /** An AI in a Castle Wars game read "%1 Min" and "Zamorak = %1" (the overlay's numbers are the client's scripts),
+     *  and left a waiting room whose countdown had not begun: observe says the side, score, standards and the start. */
+    @Test fun observeSaysACastleWarsGamesScoreAndStart() {
+        val cw = content.minigame.castlewars.CastleWarsGame
+        val sara = content.minigame.castlewars.CastleWarsTeam.SARADOMIN
+        agent("gapcw").use { p ->
+            cw.reset()
+            cw.waiting.getValue(sara).add(p)
+            cw.score[sara.other] = 2
+            try {
+                var game = call("observe", "gapcw")["castleWars"] as Map<String, Any?>
+                assertEquals("Saradomin", game["side"])
+                assertEquals(mapOf("Saradomin" to 0, "Zamorak" to 2), game["score"])
+                assertEquals("safe", (game["standards"] as Map<String, Any?>)["Zamorak"])
+                assertEquals("when the other side's room has someone in it", game["startsIn"])
+                TestUtils.getMockPlayer("gapcw2").use { other ->
+                    cw.waiting.getValue(sara.other).add(other)
+                    game = call("observe", "gapcw")["castleWars"] as Map<String, Any?>
+                    assertTrue(game["startsIn"].toString().endsWith(" min"), "$game")
+                }
+            } finally { cw.reset(); cw.score.keys.forEach { cw.score[it] = 0 } }
+        }
+    }
+
     /** The loot lines the academy client keeps out of its chat box (a pickpocket's takings) are not the agent's messages either. */
     @Test fun theClientsHiddenLootLinesNeverReachTheAgent() {
         agent("gaploot").use { p ->

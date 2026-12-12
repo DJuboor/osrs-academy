@@ -89,6 +89,17 @@ object Character {
         }
         // the house's town and the pieces that make it a teleport hub; travel_to starts trips with their teleports
         if (p.houseManager.hasHouse()) out["house"] = mapOf("town" to p.houseManager.location.getName(), "utility" to platform.agent.nav.Teleports.utility(p))
+        // Castle Wars: what its overlay shows a player (the client's scripts draw it from varps, so its text reads "%1")
+        val cw = content.minigame.castlewars.CastleWarsGame
+        (cw.teamOf(p) ?: cw.waitingTeamOf(p))?.let { side ->
+            out["castleWars"] = linkedMapOf("side" to side.teamName, "playing" to (cw.teamOf(p) != null),
+                "score" to cw.score.mapKeys { it.key.teamName }, "standards" to cw.flagState.entries.associate { (t, s) -> t.teamName to s.name.lowercase() },
+                // in a game, its minutes left; in a waiting room, the countdown runs only while both rooms hold someone
+                (if (cw.teamOf(p) != null) "minutesLeft" else "startsIn") to when {
+                    cw.teamOf(p) != null || cw.waiting.values.all { it.isNotEmpty() } -> "${(cw.ticksLeft + core.tools.ticksPerMinute - 1) / core.tools.ticksPerMinute} min"
+                    else -> "when the other side's room has someone in it"
+                })
+        }
         return out
     }
 
