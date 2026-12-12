@@ -292,8 +292,10 @@ object CourtTalk {
         section(case, t)?.let { return Triple(it, null, null) }
         val anchored = listOf(current) + book.keys.filter { (case != null && it.startsWith("${case.slug}:")) || !it.contains(":") }
         for (k in anchored) if (book[k]?.any { it.anchor.equals(t, true) } == true) return Triple(k, t, null)
+        // a menu or an option the words name ("What evidence do you want to present?"); never a line, box or stage
+        // direction, which would find the note itself and play it over and over
         val judge = case?.let { section(it, "Trial/Talking to the judge") }
-        for (k in listOfNotNull(current, judge)) if (book[k]?.any { it.b.contains(t, true) } == true) return Triple(k, null, t)
+        for (k in listOfNotNull(current, judge)) if (book[k]?.any { (it.kind == 'S' || it.kind == 'O') && it.b.contains(t, true) } == true) return Triple(k, null, t)
         return null
     }
 }
@@ -463,6 +465,8 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
             t == "continue" && dialogue.key == CourtTalk.CLERK -> dialogue.jump { CourtTalk.play(p, CourtTalk.CLERK, npc, from = "What do you want to talk about?") }
             t == "below" -> dialogue.jump { CourtTalk.target(this, dialogue.key, "Witnesses")?.let { (k, at, from) -> CourtTalk.play(p, k, npc, from, at) } }
             else -> {
+                // a spoken line is said where it stands: only a note or an action leads elsewhere
+                if (CourtTalk.book[dialogue.key]?.any { it.kind == 'L' && it.b == text } == true) return
                 val to = CourtTalk.target(this, dialogue.key, t) ?: return
                 val (key, at, from) = to
                 val head = if (key.contains("Talking to the judge") || key.startsWith("Common")) CourtCases.JUDGE else npc

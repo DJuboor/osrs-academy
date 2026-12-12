@@ -49,21 +49,25 @@ class CourtCasesTest {
         return shown.map { items[it].b }
     }
 
-    /** Clicks through the open dialogue: at a menu the next of [picks] when offered, else the first option. */
-    private fun through(p: Player, vararg picks: String) {
+    /**
+     * Clicks through the open dialogue: at a menu the next of [picks] when offered, else the first option. True when it
+     * ended on its own within [clicks].
+     */
+    private fun through(p: Player, vararg picks: String, clicks: Int = 400): Boolean {
         val left = ArrayDeque(picks.toList())
-        repeat(400) {
-            if (p.dialogueInterpreter.dialogue == null) return
+        repeat(clicks) {
+            if (p.dialogueInterpreter.dialogue == null) return true
             val menu = shown(p)
             val button = when {
                 menu.isEmpty() -> 0
-                left.isNotEmpty() && menu.any { it.startsWith(left.first()) } -> menu.indexOfFirst { it.startsWith(left.removeFirst()) } + 1
+                left.isNotEmpty() && menu.any { it.startsWith(left.first()) } -> left.removeFirst().let { pick -> menu.indexOfFirst { it.startsWith(pick) } } + 1
                 else -> 1
             }
             p.dialogueInterpreter.handle(0, button + 1)
             TestUtils.advanceTicks(1, false)
         }
         p.dialogueInterpreter.close()
+        return false
     }
 
     private fun ready(p: Player) {
@@ -134,6 +138,25 @@ class CourtCasesTest {
         val droppers = tables.map { it as JSONObject }.filter { t -> (t["main"] as JSONArray).any { (it as JSONObject)["id"] == CourtCases.SUMMONS.toString() } }
             .map { it["ids"].toString() }.toSet()
         assertEquals(setOf("8973", "8975", "8971", "12996,12997"), droppers)
+    }
+
+    /** It stands behind the clerk's table, opened from the corridor's north end: turned to the west wall, no tile reached it. */
+    @Test fun theFilingCabinetIsReachedFromTheCourthouseFloor() {
+        val cabinet = RegionManager.getObject(Location.create(2732, 3470, 0))
+        assertEquals(CourtListeners.CABINET, cabinet?.id)
+        val path = core.game.world.map.path.Pathfinder.find(Location.create(2734, 3469, 0), cabinet!!)
+        assertTrue(path.isSuccessful && !path.isMoveNear, "a path to the cabinet")
+    }
+
+    @Test fun prosecutingAtTheClerkActivatesTheCase() {
+        TestUtils.getMockPlayer("court-prosecute").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            assertTrue(through(p, "Court summons.", "Prosecute.", clicks = 20), "the clerk's words end, not said over again")
+            assertEquals(1, CourtCases.current(p)?.id)
+            assertEquals(Side.PROSECUTE, CourtCases.side(p))
+        }
     }
 
     @Test fun theMuggersCaseFromTheClerkToTheReward() {
