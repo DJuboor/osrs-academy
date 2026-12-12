@@ -101,6 +101,11 @@ object PlayerMcp {
     private const val BODY_MAX = 64 * 1024
 
     private val flight = Semaphore(IN_FLIGHT)
+    /** AI logins waiting for the login lock (LoginGuard's, one login at a time with the clients') or holding it. Past
+     *  [LOGINS_WAITING] one is refused, not queued: 400 AIs logging in at once queued 113 there on the dev world, each
+     *  holding its in-flight slot, and every other player's call was refused as busy. */
+    const val LOGINS_WAITING = 8
+    internal val waitingToLogIn = AtomicInteger()
     /** Wrong tokens, per address: a guess at one is a guess at 190 bits, but each costs the database a lookup. */
     private val wrong = Guesses(perAddress = 10, inAll = Int.MAX_VALUE)
 
@@ -318,9 +323,15 @@ object PlayerMcp {
         val a = there ?: run {
             if (Repository.getPlayerByName(account) != null) throw ToolError("your player is in the world already (in the game client, or logging out): no login is needed; observe to see the character")
             if (account in Repository.disconnectionQueue.pendingSaves) throw ToolError("your character is still logging out (saving); try again in a few seconds")
+            // a few wait for the login lock at once, each holding an HTTP thread and an in-flight slot; one more is refused
+            if (waitingToLogIn.incrementAndGet() > LOGINS_WAITING) {
+                waitingToLogIn.decrementAndGet()
+                throw ToolError("the world is busy logging other characters in; try again in a few seconds", "busy")
+            }
             // a password nobody knows: the operator's login cannot be handed this agent
             val fresh = try { synchronized(platform.accounts.LoginGuard) { Agents.login(account, java.util.UUID.randomUUID().toString(), platform.accounts.Characters.noPassword(account), core.auth.AuthResponse.Success to info, staff = true, caller = caller) } }
                 catch (e: Exception) { throw ToolError(e.message ?: "login refused") }
+                finally { waitingToLogIn.decrementAndGet() }
             clientless.add(account)
             fresh
         }
@@ -337,7 +348,7 @@ object PlayerMcp {
                 core.auth.AuthResponse.FullWorld -> "the world is full; try again later"
                 core.auth.AuthResponse.AlreadyOnline -> "your character is online in another world, or still logging out; try again shortly"
                 core.auth.AuthResponse.AccountDisabled -> platform.live.Moderation.banLine(account, caller)
-                core.auth.AuthResponse.LoginLimitExceeded -> "too many characters are online from your address (at most ${core.net.packet.`in`.Login.perAddress()} in this world): log one out first"
+                core.auth.AuthResponse.LoginLimitExceeded -> "too many characters are online from your address (at most ${core.net.packet.`in`.Login.perAddress(caller)} in this world): log one out first"
                 core.auth.AuthResponse.Updating -> "the world is restarting for an update; try again after it"
                 else -> "the world turned the login away ($why); try again"
             })

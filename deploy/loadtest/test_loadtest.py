@@ -48,3 +48,9 @@ def test_the_scene_packet_gives_the_tile_the_player_stands_on():
 def test_towns_are_shared_out_by_their_weights():
     spots = [loadtest.town(i) for i in range(20)]
     assert spots.count((3165, 3487)) == 5 and len(set(spots)) == len(loadtest.TOWNS)
+
+
+def test_each_ai_calls_from_its_own_address_counted_from_the_first():
+    # Given fw.sh's block from 198.18.0.1, Then AI first+i takes the i-th address, across the byte's edge; none given: the machine's own
+    assert [loadtest.source("198.18.0.1", i) for i in (0, 1, 254, 399)] == ["198.18.0.1", "198.18.0.2", "198.18.0.255", "198.18.1.144"]
+    assert loadtest.source(None, 3) is None

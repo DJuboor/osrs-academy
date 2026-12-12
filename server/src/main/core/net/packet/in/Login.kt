@@ -37,8 +37,8 @@ object Login {
     private const val RECONNECT_LOGIN_OP = 18
     const val CACHE_INDEX_COUNT = 29
 
-    private var exceptionData: Toml? = null
-    private var lastModifiedData = 0L
+    @Volatile private var exceptionData: Toml? = null
+    @Volatile private var exceptionsRead = ""
 
     /**
      * academy: [serverKey] is the key this connection was sent in its handshake (HSReadEvent): the block must carry it back,
@@ -229,11 +229,15 @@ object Login {
     }
 
     /** `characters_per_address` under [world]: the characters one address may have in this world at once, a client's and a
-     *  player's own AI's together (a home of several players fits; one machine's crowd of alts does not); 0: no cap. */
-    fun perAddress(): Int = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.characters_per_address", 20L)?.toInt() ?: 20
+     *  player's own AI's together (a home of several players fits; one machine's crowd of alts does not); 0: no cap. An
+     *  [address] listed in account_limit_exceptions.conf has its entry where that is more ([exception]). */
+    fun perAddress(address: String? = null): Int {
+        val world = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.characters_per_address", 20L)?.toInt() ?: 20
+        return if (world <= 0) world else maxOf(world, exception(address) ?: 0)
+    }
 
     /** Whether [address] already has [perAddress] characters in this world (bots aside); the operator's agents' "agent" never does. */
-    @JvmStatic fun crowded(address: String?, cap: Int = perAddress(), players: Iterable<Player?> = Repository.players): Boolean {
+    @JvmStatic fun crowded(address: String?, cap: Int = perAddress(address), players: Iterable<Player?> = Repository.players): Boolean {
         if (cap <= 0 || address.isNullOrEmpty() || address == "agent") return false
         val key = sameAddress(address)
         return players.count { it != null && !it.isArtificial && sameAddress(it.details.ipAddress) == key } >= cap
@@ -280,24 +284,30 @@ object Login {
         }
     }
 
-    private fun checkAccountLimit(ipAddress: String, username: String): Boolean {
-        var accountLimit = ServerConstants.DAILY_ACCOUNT_LIMIT
-
-        if (File(ServerConstants.CONFIG_PATH + "account_limit_exceptions.conf").exists()) {
-            try {
-                val f = File(ServerConstants.CONFIG_PATH + "account_limit_exceptions.conf")
-                if (f.lastModified() != lastModifiedData) {
-                    exceptionData = Toml().read(f)
-                    lastModifiedData = f.lastModified()
-                }
-
-                if (exceptionData?.contains("exceptions.\"${ipAddress}\"") == true) {
-                    accountLimit = exceptionData?.getLong("exceptions.\"${ipAddress}\"", 0L)?.toInt() ?: accountLimit
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+    /**
+     * [address]'s own limit from account_limit_exceptions.conf in the configs folder (`[exceptions]`, then
+     * `"<address>" = n`): n new accounts a day and n characters at once where the world's are fewer, never fewer; null
+     * when it is not listed. The file is the host's own (deploy/README.md, Load test), reread when it changes; an IPv6
+     * address matches however it is spelled.
+     */
+    internal fun exception(address: String?): Int? {
+        if (address.isNullOrEmpty()) return null
+        val f = File(ServerConstants.CONFIG_PATH + "account_limit_exceptions.conf")
+        if (!f.exists()) return null
+        return try {
+            val stamp = "${f.path}@${f.lastModified()}"
+            if (stamp != exceptionsRead) { exceptionData = Toml().read(f); exceptionsRead = stamp }
+            val key = sameAddress(address)
+            exceptionData?.getTable("exceptions")?.toMap()?.entries
+                ?.firstOrNull { sameAddress(it.key.removeSurrounding("\"")) == key }?.let { (it.value as Number).toInt() }
+        } catch (e: Exception) {
+            log(this::class.java, Log.ERR, "account_limit_exceptions.conf: ${e.message}")
+            null
         }
+    }
+
+    internal fun checkAccountLimit(ipAddress: String, username: String): Boolean {
+        val accountLimit = maxOf(ServerConstants.DAILY_ACCOUNT_LIMIT, exception(ipAddress) ?: 0)
 
         val archive = ServerStore.getArchive("daily-accounts")
         val accounts = archive.getList<String>(ipAddress)
