@@ -176,6 +176,26 @@ import java.io.File
         writer.join()
     }
 
+    /** A save that does not parse (and has no backup) refuses the login once and goes no further: no login step runs
+     *  on the unread player, so nothing of its empty state reaches the world or the save. */
+    @Test fun aLoginWhoseSaveDoesNotParseStopsThere() {
+        val responses = ArrayList<Any>()
+        val p = TestUtils.getMockPlayer("eco-badsave")
+        p.details.session = object : MockSession() {
+            override fun write(context: Any, instant: Boolean) { if (context is AuthResponse) responses.add(context); super.write(context, instant) }
+        }
+        val save = File(core.ServerConstants.PLAYER_SAVE_PATH + p.name + ".json")
+        save.parentFile.mkdirs()
+        save.writeText("{\"core_data\": ")
+        val waiting = platform.accounts.LoginBudget.waiting()
+        try {
+            LoginParser(p.details).initialize(p, false)
+            TestUtils.advanceTicks(3, false)
+            assertEquals(listOf<Any>(AuthResponse.ErrorLoadingProfile), responses)
+            assertEquals(waiting, platform.accounts.LoginBudget.waiting(), "no login step queued")
+        } finally { save.delete() }
+    }
+
     @Test fun aLootingBagDroppedJustBeforeAPvpDeathStillDropsItsLoot() {
         val victim = player("eco-bag-v"); val killer = player("eco-bag-k")
         content.system.Collectors.of(victim).loot.add(Item(Items.COINS_995, 5_000))
