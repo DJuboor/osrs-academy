@@ -695,7 +695,7 @@ async function league() {
     seg($('#lg-who'), v => { st.who = v; draw(); });
     q.addEventListener('input', draw);
     all.addEventListener('click', () => { st.all = !st.all; draw(); });
-    if (b.seeds_sha256) $('#lg-seeds').textContent = `Season ${b.season}, as of ${b.generated}. Seeds' sha256: ` + tasks.map(t => `${TASKS[t] || t} ${(b.seeds_sha256[t] || '').slice(0, 12)}`).join(', ');
+    if (b.seeds_sha256) $('#lg-seeds').textContent = `Updated ${b.generated}. Seed hashes: ` + tasks.map(t => `${TASKS[t] || t} ${(b.seeds_sha256[t] || '').slice(0, 8)}`).join(', ');
     drawLabs();
     draw();
     // the Ladder: its versions' live ratings on duel-kits join the board (the interval the rating's), the strip's live numbers
@@ -736,7 +736,7 @@ function ladderSection(status, d, arenas) {
         budget.hidden = build.hidden = st.arena !== 'byok';
         const key = st.arena === 'kits' ? 'duel-kits' : `duel-byok/${st.budget}/${st.build}`;
         const a = arenas.find(x => x.arena === key) || { entrants: [], about: '' };
-        $('#ld-about').textContent = a.about || '';
+        $('#ld-about').textContent = st.arena === 'byok' ? a.about || '' : '';  // duel-kits' about is the intro's
         table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
             + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
             + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr>';
