@@ -375,6 +375,60 @@ class CastleWarsTest {
         }
     }
 
+    /** No standard goes into a respawn room, where no enemy can follow to take it back: the energy barrier and the
+     *  trapdoor turn its carrier away, and let them through once it is back on its stand. */
+    @Test
+    fun a_standard_never_goes_through_the_barrier_or_down_the_trapdoor_into_the_respawn_room() {
+        inGame("cw-flag-spawn").use { p ->
+            p.location = Location(2370, 3132, 3)
+            click(p, CastleWars.zamorakStand, CastleWarsTeam.ZAMORAK.standLocation, "Capture")
+            assertTrue(inEquipment(p, CastleWars.zamorakFlag), "carries the banner")
+            val room = CastleWarsTeam.SARADOMIN.respawnRoom
+            fun find(id: Int, z: Int) = (2410..2433).flatMap { x -> (3070..3092).mapNotNull { y -> getScenery(Location(x, y, z))?.takeIf { it.id == id } } }
+                .firstOrNull() ?: fail("no ${id} in Saradomin's castle on plane $z")
+            fun beside(s: Scenery) = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).map { (dx, dy) -> s.location.transform(dx, dy, 0) }.first { !room.insideBorder(it) }
+            fun goes(s: Scenery, option: String): Boolean {
+                p.location = beside(s)
+                interact(p, s, option)
+                repeat(6) { settle(p) }
+                return room.insideBorder(p.location)
+            }
+            val barrier = find(CastleWars.saradominEnergyBarrier, 1)
+            val trapdoor = find(CastleWars.saradominTrapdoor, 2)
+            assertFalse(goes(barrier, "Pass"), "through the barrier with the standard: ${p.location}")
+            assertFalse(goes(trapdoor, "Climb-down"), "down the trapdoor with the standard: ${p.location}")
+            assertTrue(inEquipment(p, CastleWars.zamorakFlag), "still carried")
+            CastleWarsGame.dropFlag(p, CastleWarsTeam.ZAMORAK, returnToStand = true)
+            assertTrue(goes(barrier, "Pass"), "without it the barrier lets them in: ${p.location}")
+            assertTrue(goes(trapdoor, "Climb-down"), "and the trapdoor: ${p.location}")
+        }
+    }
+
+    /** Leaving a game and stepping through the other god's portal never swaps sides: the game takes them back on the
+     *  side that is short of people. */
+    @Test
+    fun leaving_a_game_for_the_other_gods_portal_puts_you_back_on_the_short_side() {
+        TestUtils.getMockPlayer("cw-swap-a").use { a -> TestUtils.getMockPlayer("cw-swap-b").use { b ->
+            try {
+                CastleWarsGame.gameTicks = 5000
+                lobby(a); lobby(b)
+                click(a, CastleWars.joinSaradominTeamPortal, Location(2438, 3096, 0), "Enter")
+                click(b, CastleWars.joinZamorakTeamPortal, Location(2438, 3089, 0), "Enter")
+                TestUtils.advanceTicks(CastleWarsGame.waitTicks + 1, false)
+                settle(a); settle(b)
+                assertEquals(CastleWarsTeam.SARADOMIN, CastleWarsGame.teamOf(a))
+                click(a, CastleWars.saradominExitPortal, Location(2426, 3081, 1), "Leave")
+                assertNull(CastleWarsGame.teamOf(a))
+                click(a, CastleWars.joinZamorakTeamPortal, Location(2438, 3089, 0), "Enter")
+                settle(a)
+                assertEquals(CastleWarsTeam.SARADOMIN, CastleWarsGame.teamOf(a), "back on the side they left, the short one")
+                assertEquals(1, CastleWarsGame.playing.getValue(CastleWarsTeam.ZAMORAK).size, "Zamorak never gets two")
+            } finally {
+                CastleWarsGame.leave(a); CastleWarsGame.leave(b)
+            }
+        } }
+    }
+
     @Test
     fun a_death_under_way_as_the_game_ends_loses_nothing_and_respawns_in_the_lobby() {
         inGame("cw-last-tick").use { p ->
