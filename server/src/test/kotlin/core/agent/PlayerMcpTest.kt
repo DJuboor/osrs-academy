@@ -219,6 +219,28 @@ class PlayerMcpTest {
         }
     }
 
+    /** A character its AI plays with no client leaves the world once the AI has gone quiet for five minutes (its client
+     *  gone without a logout): a call within them keeps it in. */
+    @Test fun aCharacterWhoseAiWentQuietLeavesTheWorld() {
+        val token = McpTokens.issue("pmquiet", "")!!
+        TestUtils.getMockPlayer("pmquiet").use { p ->
+            try {
+                p.details.session = AgentSession("pmquiet")
+                Agents.online["pmquiet"] = Agent("pmquiet")
+                PlayerMcp.clientless.add("pmquiet")
+                assertEquals("{\"ok\":true}", call(token, "say", mapOf("text" to "mining copper at Lumbridge")))
+                val now = System.currentTimeMillis()
+                repeat(200) { PlayerMcp.tick(now + 4 * 60_000L) }
+                assertTrue(Agents.get("pmquiet") != null && "pmquiet" in PlayerMcp.clientless, "four minutes quiet: still played")
+                repeat(200) { PlayerMcp.tick(now + 5 * 60_000L + 1_000) }
+                until { Agents.get("pmquiet") == null }
+                assertNull(Agents.get("pmquiet"), "five minutes quiet: logged out")
+                assertFalse("pmquiet" in PlayerMcp.clientless)
+                assertTrue(p.name in core.game.world.repository.Repository.disconnectionQueue || !p.isActive, "on its way out of the world")
+            } finally { core.game.world.repository.Repository.disconnectionQueue.remove("pmquiet") }
+        }
+    }
+
     /** The client's login landed as the AI logged back in after a drop, before it was marked clientless, and was
      *  turned away as already online. Any agent holding the character with no client gives way. */
     @Test fun aClientLoginTakesTheCharacterFromAnAgentNotYetMarkedClientless() {
