@@ -6,7 +6,7 @@ A bot is a Python class:
     class Bot:
         def step(self, view):            # each tick of its fight: the view in, an action out
             return {"attack": 3, "prayer": 1}
-        def kit(self, bracket, budget):  # bring-your-own-kit duels only: the kit's text (Build::text), or None
+        def kit(self, build, budget):    # duel-byok only: its kit's text (rs_rl.byok) for the brackets, or None
             return None
 
 One Bot is made for each fight, so whatever it keeps on itself is that fight's. The view is the task's space in the
@@ -32,7 +32,9 @@ from typing import Any
 import numpy as np
 
 # the Bench's tasks: the contract's task each plays and its space
-TASKS = {"duel-kits": "duel_macro_mixed", "jad": "jad"}
+TASKS = {"duel-kits": "duel_macro_mixed", "jad": "jad", "duel-byok": "duel_macro_mixed", "fight-pit": "pit", "bounty-hunter": "bounty",
+         "wilderness": "wild", "castle-wars": "castlewars", "fist-of-guthix": "fog", "stealing-creation": "stealingcreation",
+         "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "zuk"}
 
 
 def contract_path() -> pathlib.Path:

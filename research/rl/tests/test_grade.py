@@ -33,6 +33,53 @@ def test_head_to_head_from_scores_counts_the_higher_score_a_win():
     assert g.tally(h, "b")["score_share"] == 0.5
 
 
+def test_a_zuk_fight_scores_the_share_taken_and_1_for_the_kill():
+    info = np.zeros(13)
+    info[9] = 0.25  # Zuk's hitpoints left
+    assert g.score_of("zuk", info) == 0.75
+    info[2], info[9] = 1, 0.0
+    assert g.score_of("zuk", info) == 2.0
+
+
+def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
+    info = np.zeros(40)
+    info[24], info[10] = 2, 0.4  # two kills, the boss standing at 40%
+    assert g.score_of("graardor", info) == pytest.approx(2.6)
+    info[10] = 0.0  # the boss not up again: nothing standing
+    assert g.score_of("zilyana", info) == 2.0
+    assert g.score_of("corp", info, kills=3.0) == 3.0
+
+
+@pytest.mark.parametrize("task, cols, a_wins", [
+    ("bounty-hunter", {(0, 2): 1}, "win"),  # side a killed
+    ("bounty-hunter", {(1, 4): 1}, "win"),  # side b left by a portal
+    ("wilderness", {(0, 4): 1, (1, 3): 0}, "loss"),  # side a escaped
+    ("fist-of-guthix", {(0, 4): 300, (0, 5): 500}, "loss"),  # fewer charges
+    ("castle-wars", {(0, 4): 2, (0, 5): 1}, "win"),  # more captures
+    ("stealing-creation", {(0, 4): 900, (0, 5): 900}, "draw"),  # level points, level dealt
+])
+def test_a_match_is_won_by_the_task_s_measure(task, cols, a_wins):
+    info = np.zeros((2, 40))
+    for (r, c), v in cols.items():
+        info[r, c] = v
+    acc = {"dealt": np.zeros(2), "took": np.zeros(2)}
+    assert g.outcome(task, info, [0], [1], acc) == a_wins
+
+
+def test_a_match_level_on_its_measure_goes_to_the_side_that_dealt_more():
+    info, acc = np.zeros((2, 40)), {"dealt": np.array([10.0, 30.0]), "took": np.zeros(2)}
+    assert g.outcome("bounty-hunter", info, [0], [1], acc) == "loss"
+    assert g.outcome("castle-wars", info, [0], [1], {"dealt": acc["dealt"], "took": np.array([2.0, 0.0])}) == "win"
+
+
+def test_a_pit_round_ranks_who_lasted_longer_then_who_dealt_more():
+    players = [g.Absent(n, "") for n in "abcd"]
+    # a fell first, b second; c and d stood to the budget, d having dealt more
+    rows = g._placed(players, np.array([0, 2, -1, -1]), seed=0, seating=0, ticks=400, dealt=np.array([50.0, 0.0, 10.0, 40.0]))
+    res = {(r["a"], r["b"]): r["result"] for r in rows}
+    assert res[("a", "b")] == "loss" and res[("b", "c")] == "loss" and res[("c", "d")] == "loss"
+
+
 @kernel
 def test_a_bot_in_several_pairings_keeps_a_bot_apiece(tmp_path):
     # Given a bot that counts its own steps, in two pairings at once
@@ -49,11 +96,12 @@ def test_a_bot_in_several_pairings_keeps_a_bot_apiece(tmp_path):
 
 
 @kernel
-@pytest.mark.parametrize("task", ["duel-kits", "jad"])
+@pytest.mark.parametrize("task", ["duel-kits", "jad", "zuk", "graardor", "zilyana", "corp", "bounty-hunter", "wilderness",
+                                  "fist-of-guthix", "fight-pit", "castle-wars", "stealing-creation", "duel-byok"])
 def test_the_baseline_handed_in_is_rated_near_1000_and_none_0(tmp_path, task):
     # Given the task's panel and a few seeds
     seeds = tmp_path / "seeds.json"
-    seeds.write_text(json.dumps(g.draw_seeds(task, 8, np.random.default_rng(5))))
+    seeds.write_text(json.dumps(g.draw_seeds(task, 2 if task in g.GAME_ENVS + ("corp",) else 8, np.random.default_rng(5))))
     panel = BENCH / task / "tests" / "panel"
     # When the baseline is handed in, and when nothing is
     oracle = g.grade(task, str(BENCH / task / "solution" / "bot.py"), panel, seeds, tmp_path / "oracle", user=None)

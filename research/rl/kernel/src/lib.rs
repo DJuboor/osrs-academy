@@ -118,6 +118,23 @@ pub unsafe extern "C" fn rsk_loadout(k: *mut Kernel, a: usize, text: *const std:
     1
 }
 
+/// Kit `kit` of the kernel's kits (duel::kit; a tier down with `down`) as its loadout text (Build::text) into `buf`, at
+/// most `cap` bytes and NUL-terminated: the text's length, 0 for no such kit or no room.
+#[no_mangle]
+pub unsafe extern "C" fn rsk_kit_text(kit: i32, down: i32, buf: *mut u8, cap: usize) -> usize {
+    if !(0..duel::NKITS as i32).contains(&kit) || duel::KIT_NAMES[kit as usize].is_empty() {
+        return 0;
+    }
+    let b = duel::kit(kit as u8);
+    let text = if down != 0 { b.tiered() } else { b }.text();
+    if text.len() + 1 > cap {
+        return 0;
+    }
+    std::ptr::copy_nonoverlapping(text.as_ptr(), buf, text.len());
+    *buf.add(text.len()) = 0;
+    text.len()
+}
+
 /// The wall's tiers (rs_rl.arena TIER_KNOBS): agent `a` fixed to mixed kit `kit` (0-3) as tier `levels` and `down` make it
 /// (Build::tier: each trained stat that many lower, held at its floor; a tier down), with its own click budget a tick
 /// (`clicks`: 0 none, -1 env_reset's for every side), before the reset; 0 for a kit not 0-3, else 1.
