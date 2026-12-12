@@ -16,7 +16,7 @@
     "mode": "add",
     "id": "2646",
     "location": "2447, 3414, 0",
-    "direction": "e"
+    "direction": "w"
   },
   {
     "mode": "add",
@@ -30,7 +30,7 @@
     "id": "36788",
     "location": "2094, 4465, 0",
     "type": "10",
-    "direction": "e"
+    "direction": "w"
   },
   {
     "comment": "Green Portal",
@@ -50,7 +50,7 @@
     "id": "26191",
     "location": "2083, 4460, 0",
     "type": "10",
-    "direction": "e"
+    "direction": "w"
   },
   {
     "comment": "Window",
@@ -118,7 +118,7 @@
     "mode": "add",
     "id": "27663",
     "location": "2537, 3573, 0",
-    "direction": "w"
+    "direction": "s"
   },
   {
     "mode": "add",
@@ -130,13 +130,13 @@
     "mode": "add",
     "id": "39245",
     "location": "2956, 3270, 0",
-    "direction": "se"
+    "direction": "s"
   },
   {
     "mode": "add",
     "id": "39242",
     "location": "2955, 3273, 0",
-    "direction": "w"
+    "direction": "s"
   },
   {
     "mode": "add",
@@ -147,20 +147,20 @@
     "mode": "add",
     "id": "20987",
     "location": "2821, 2996, 0",
-    "direction": "s"
+    "direction": "n"
   },
   {
     "mode": "add",
     "id": "21301",
     "location": "2662, 3162, 0",
-    "direction": "e"
+    "direction": "w"
   },
   {
     "mode": "add",
     "id": "4176",
     "location": "2629, 3661, 2",
     "type": "4",
-    "direction": "e"
+    "direction": "w"
   },
   {
     "comment": "academy: the Crafting Guild's bank chest, as OSRS's on the east side: in the mine's corner where the guild's outer wall turns (its south-east corner), its back to the wall, facing east (rotation 0); content.skillcapes.SkillcapeFunctions.CRAFTING_GUILD lands beside it",
@@ -373,12 +373,12 @@
     "id": "59414",
     "location": "3082, 3473, 0",
     "type": "11",
-    "direction": "w"
+    "direction": "s"
   },
   {
     "mode": "add",
     "id": "45178",
     "location": "2732, 3470, 0",
-    "direction": "ne"
+    "direction": "e"
   }
 ]

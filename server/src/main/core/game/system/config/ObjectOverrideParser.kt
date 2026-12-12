@@ -3,7 +3,6 @@ package core.game.system.config
 import core.ServerConstants
 import core.api.log
 import core.game.node.scenery.Scenery
-import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.tools.Log
@@ -32,17 +31,7 @@ class ObjectOverrideParser {
                 val direction = e["direction"]?.toString() ?: "n"
 
                 // Now create a Scenery object and assign it to its region
-                val rotation = when (direction) {
-                    "ne" -> Direction.NORTH_EAST
-                    "nw" -> Direction.NORTH_WEST
-                    "w"  -> Direction.WEST
-                    "e"  -> Direction.EAST
-                    "sw" -> Direction.SOUTH_WEST
-                    "se" -> Direction.SOUTH_EAST
-                    "s"  -> Direction.SOUTH
-                    else -> Direction.NORTH
-                }.ordinal
-                val obj = Scenery(id, loc, type, rotation)
+                val obj = Scenery(id, loc, type, rotation(direction))
                 val region = RegionManager.forId(loc.regionId)
                 when (mode) {
                     "remove" -> if (obj !in region.removeSceneries) region.removeSceneries.add(obj) // type and rotation are currently ignored, but this can be changed in Region.java if needed
@@ -53,6 +42,18 @@ class ObjectOverrideParser {
             }
         }
         log(this::class.java, Log.FINE, "Parsed $count object overrides.")
+    }
+
+    companion object {
+        /** A map loc's rotation (0-3) for an entry's direction, as the map draws them: a wall on its tile's west, north,
+         *  east or south side (w, n, e, s), a corner or diagonal at its north-west, north-east, south-east or south-west
+         *  (nw, ne, se, sw); an object of type 10 turns a quarter clockwise a step from its model's own facing (w). */
+        fun rotation(direction: String): Int = when (direction) {
+            "w", "nw" -> 0
+            "e", "se" -> 2
+            "s", "sw" -> 3
+            else -> 1
+        }
     }
 }
 
