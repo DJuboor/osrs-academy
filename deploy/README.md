@@ -299,7 +299,7 @@ just mod log [name]                    # who did what to whom
 ```
 
 or, signed in as an owner, the website's staff portal (`/admin`: roles, world settings, moderation, accounts, the audit
-log). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
+log, capacity). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
 every command for everyone. Staff need two-factor at the portal: an owner or administrator while other staff exist, and
 anyone above moderator.
 
@@ -309,6 +309,35 @@ most 7 days and never touches staff. Mutes and bans hold in every world sharing 
 on the host (`<world>/data/academy/reports.jsonl`). Address bans refuse loopback and private addresses, so the game port
 must see the client's own address. The chat filter is `server/data/academy/chat-filter.txt` (a world rereads its copy
 within seconds; `just up` puts the tree's back).
+
+---
+
+## 🏗️ Capacity
+
+An owner adds, stops, starts and removes worlds on the services' host from the staff portal's Capacity page (`/admin`);
+a new machine stays `just aws up`.
+
+- **The host agent** (`host/hostagent.py`): standard-library Python, a systemd user unit (`academy-hostagent`) that
+  `just up` installs on config's host and restarts when it changes; `host-setup.sh` keeps the user's units running
+  without a login. It answers only on `<data_dir>/hostagent/hostagent.sock` (0660 in a folder of 0710: the host user's
+  and its group's), mounted into the website's container alone, which runs with that group. Every request carries
+  `HOSTAGENT_TOKEN` (made in `secrets.env` like the others), compared in constant time.
+- **What reaches it**: the website asks only after the account home says the signed-in account is an owner with
+  two-factor on and this sign-in past its code, and has logged the change in the audit log (`Staff.kt`, `capacity`). The
+  agent checks its token, the operation and every name against fixed patterns and the known roles, presets and added
+  worlds, and runs commands as argument lists, never through a shell.
+- **Add**: a role (express, normal, quest, beta, dev) and a preset at the next free id, named `<role><id>` (`express10`),
+  into `<data_dir>/worlds.json`; laid out as `just up` lays a world out and started by `docker compose up --pull never`
+  from the image the newest world runs, with its nightly backup and health check in the crontab. A dev world keeps to
+  loopback. Players outside the host reach its game port after the next `just aws up`, which opens it.
+- **Stop, start**: an added world's server; its database stays up. A stopped world is left out of the config (no ship,
+  check, world list or wiki takes it up) until it starts.
+- **Remove**: a stopped added world, once its backup has run whole since the stop (`host/backup.sh`, run then and waited
+  for when it has not). Its containers, link, cron lines and entry go; its folder moves to `<data_dir>/removed/`.
+  The config's own worlds change only by `just world add|remove` and a ship.
+- **config.py merges `worlds.json`**: `stack.sh` copies it from the host beside the config (`config.aws.worlds.json`) at
+  every run, so ships and recipes see the added worlds; on the host the agent's config.py reads `<data_dir>/config.json`,
+  the config as JSON that `just up` puts there.
 
 ---
 

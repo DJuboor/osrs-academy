@@ -28,6 +28,7 @@ case "$2" in
   "uname -m"*) case "$1" in box2) echo aarch64 1000 1000 ;; *) echo x86_64 1000 1000 ;; esac ;;
   *"config --format json") echo '{"services": {}}' ;;
   "cat > "*) cat > /dev/null ;;
+  "cat "*/worlds.json*) cat "$STUB/worlds.json" 2>/dev/null ;;   # the worlds the staff portal added there
 esac
 """
 STUBS = {
@@ -46,6 +47,8 @@ def stack(tmp_path):
     (tree / "deploy").mkdir(parents=True)
     (tree / "deploy/stack.sh").write_text((ROOT / "deploy/stack.sh").read_text())
     (tree / "deploy/config.py").symlink_to(ROOT / "deploy/config.py")
+    (tree / "deploy/host").mkdir()
+    (tree / "deploy/host/hostagent.py").symlink_to(ROOT / "deploy/host/hostagent.py")
     (tree / "server/tools/cache").mkdir(parents=True)
     stub.mkdir()
     for path, text in [(tree / "server/tools/cache/build.sh", "#!/bin/sh\n"), *((stub / n, t) for n, t in STUBS.items())]:
@@ -277,3 +280,29 @@ def test_the_rl_services_hold_the_research_token_never_the_operators(stack, tmp_
     for name in ("fight", "rlfight", "rlarena"):
         assert [x["source"] for x in s["services"][name]["secrets"]] == ["research_token"], name
     assert s["secrets"] == {"research_token": {"environment": "RESEARCH_TOKEN"}}
+
+
+def test_the_worlds_the_portal_added_on_the_host_are_copied_beside_the_config_and_shipped(stack, tmp_path):
+    # Given the host's worlds.json with an added world, and one stopped
+    (tmp_path / "stub/worlds.json").write_text(json.dumps({"express10": {"id": 10, "role": "express", "preset": "classic"},
+                                                           "normal11": {"id": 11, "role": "normal", "stopped": True}}))
+    told = stack(HOME, "up", "all", built=("box",))
+    # Then the copy is beside the config, and the ship brings the running one up on this build and leaves the stopped one
+    assert json.loads((tmp_path / "config.worlds.json").read_text())["express10"]["id"] == 10
+    assert "up: express10 on academy:" + SHA in told["out"] and "normal11" not in told["out"]
+
+
+def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
+    told = stack(HOME, "up", "services")
+    box = " | ".join(told["box"])
+    # Then the host has the agent's token, its config as JSON, the agent and its unit, restarted when either moved
+    assert "OSRS_PLAYER_PASSWORD HOSTAGENT_TOKEN; do" in box
+    assert "cat > ~/rs/config.json" in told["box"] and "cat > ~/rs/hostagent.py.new" in told["box"]
+    assert "python3 hostagent.py.new unit ~/rs > $u.new" in box and "systemctl --user restart academy-hostagent" in box
+    assert "mkdir -p ~/rs/web/client ~/rs/web/status ~/rs/hostagent" in box
+    # And only the website has the socket's folder, by the host user's group
+    import yaml
+    svc = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
+    assert svc["web"]["group_add"] == ["${HOST_GID:-65534}"] and "${DATA_DIR}/hostagent:/hostagent" in svc["web"]["volumes"]
+    assert svc["web"]["environment"]["HOSTAGENT_TOKEN"] == "${HOSTAGENT_TOKEN:-}"
+    assert [n for n, v in svc.items() if "hostagent" in json.dumps(v)] == ["web"]

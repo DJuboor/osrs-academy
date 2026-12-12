@@ -812,6 +812,76 @@ def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fi
     assert len(world.calls) == calls
 
 
+class Agent:
+    """A stand-in for the host agent's socket: records each request and answers it."""
+
+    def __init__(self, answer: dict):
+        self.answer, self.calls = answer, []
+
+    def __call__(self, request: dict) -> dict:
+        self.calls.append(request)
+        return self.answer
+
+
+def test_capacity_reaches_the_host_agent_only_after_the_account_home_says_the_owner_may():
+    S = "a" * 64
+    # Given an account home that answers the capacity check as it is told, and a host agent
+    said = {}
+    world = World({"http://express/api/staff/capacity": (200, {"ok": True})})
+    agent = Agent({"ok": True, "message": "express10 (id 10) is starting"})
+    site = serve.Site(CONFIG, token="s3cret", fetch=lambda *a: said.get("refuse") or world(*a), hostagent=agent)
+    # When the owner adds a world, Then the account home is asked first (with the session, which it checks and logs),
+    # and the agent gets the operation and its names alone
+    assert site.staff("capacity", {"world": 5, "op": "add", "role": "express", "preset": "classic", "junk": "x"}, "203.0.113.9", S) == \
+        (200, {"ok": True, "message": "express10 (id 10) is starting"})
+    url, _, body = world.calls[-1]
+    assert url == "http://express/api/staff/capacity" and body == {"op": "add", "role": "express", "preset": "classic", "session": S, "address": "203.0.113.9"}
+    assert agent.calls == [{"op": "add", "role": "express", "preset": "classic"}]
+    site.staff("capacity", {"op": "stop", "target": "express10"}, "203.0.113.9", S)
+    assert agent.calls[-1] == {"op": "stop", "world": "express10"}
+    # Each refusal stops before the agent: no session; the world's "not an owner", "give your code", "turn two-factor on"
+    agent.calls.clear()
+    assert site.staff("capacity", {"op": "list"}, "203.0.113.9", "")[0] == 401
+    for refusal in ((403, {"error": "role", "role": "administrator"}), (401, {"error": "code"}), (403, {"error": "twofactor"}),
+                    (400, {"error": "refused", "why": "Capacity needs two-factor on for boss: turn it on under Security."}), (403, {"error": "staff"})):
+        said["refuse"] = refusal
+        assert site.staff("capacity", {"op": "list"}, "203.0.113.9", S) == refusal
+    assert agent.calls == []
+    said.clear()
+    # an operation, world, role or preset with shell or path characters never leaves this server
+    asked = len(world.calls)
+    for bad in ({"op": "reboot"}, {"op": ["list"]}, {"op": "stop", "target": "express"}, {"op": "stop", "target": "express10; rm -rf /"},
+                {"op": "remove", "target": "../express10"}, {"op": "start", "target": "express10\n"}, {"op": "add", "role": "express", "preset": "$(id)"},
+                {"op": "add", "role": "Express", "preset": "classic"}, {"op": "add", "role": "express"}):
+        status, d = site.staff("capacity", bad, "203.0.113.9", S)
+        assert status == 400 and d["error"] == "refused", bad
+    assert len(world.calls) == asked and agent.calls == []
+    # the agent's own refusal reaches the page; its token refusal closes the page, and no agent at all is said so
+    agent.answer = {"ok": False, "why": "Stop express10 first"}
+    assert site.staff("capacity", {"op": "remove", "target": "express10"}, "203.0.113.9", S) == (400, {"error": "refused", "why": "Stop express10 first"})
+    agent.answer = {"ok": False, "error": "token"}
+    assert site.staff("capacity", {"op": "list"}, "203.0.113.9", S) == (503, {"error": "closed"})
+    assert serve.Site(CONFIG, token="s3cret", fetch=world).staff("capacity", {"op": "list"}, "203.0.113.9", S)[0] == 503
+
+
+def test_the_host_agent_is_asked_on_its_socket_with_its_token(tmp_path):
+    import socketserver
+    import tempfile
+    path = Path(tempfile.mkdtemp()) / "a.sock"   # a unix socket's path is at most 104 bytes
+    got = []
+
+    class One(socketserver.StreamRequestHandler):
+        def handle(self):
+            got.append(json.loads(self.rfile.readline()))
+            self.wfile.write(b'{"ok": true, "worlds": []}\n')
+    with socketserver.UnixStreamServer(str(path), One) as s:
+        t = threading.Thread(target=s.handle_request)
+        t.start()
+        assert serve.hostagent(path, "t0k")({"op": "list"}) == {"ok": True, "worlds": []}
+        t.join()
+    assert got == [{"op": "list", "token": "t0k"}]
+
+
 def test_the_staff_page_is_served_and_its_actions_carry_the_sign_in_cookie(base):
     world = World({"http://express/api/staff/": (200, {"ok": True})})
     serve.Handler.site = serve.Site(CONFIG, token="s3cret", fetch=world)

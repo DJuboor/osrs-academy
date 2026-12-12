@@ -149,4 +149,4 @@ COPY web/static ./static
 COPY web/credits.json ./
 EXPOSE 7850
 USER nobody
-CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--orb", "/orb", "--port", "7850"]
+CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--orb", "/orb", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]

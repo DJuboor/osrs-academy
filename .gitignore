@@ -22,9 +22,11 @@ db.password
 *.pem
 
 # this machine's configs (`just setup` makes config.yaml from config.example.yaml; config.aws.yaml is the public
-# host's), the residents `just residents add` wrote, and the client's config of `just play`
+# host's) with the worlds the staff portal added on their host (stack.sh copies them), the residents `just residents
+# add` wrote, and the client's config of `just play`
 /config.yaml
 /config.aws.yaml
+/config*.worlds.json
 /residents.yaml
 /client/config.local.json
 

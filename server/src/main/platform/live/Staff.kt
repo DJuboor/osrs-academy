@@ -35,6 +35,9 @@ import java.util.concurrent.TimeUnit
  * while any other staff account exists, and an owner has it on before making a second person staff,
  * and that person before being made more than a moderator. A wrong code counts as a wrong password from its address
  * and against the account ([LoginGuard.codes]). The host's operator resets it (`just mod twofactor <name>`).
+ *
+ * Capacity ([capacity]): before the website asks the host agent (deploy/host/hostagent.py) to list, add, stop, start or
+ * remove a world, it asks here: an owner with two-factor on, the change logged. The agent checks its own token and names.
  */
 object Staff {
     val ROLES = listOf("player", "moderator", "administrator", "owner")
@@ -55,6 +58,7 @@ object Staff {
         "kick" to Action(1, "Disconnects a player from the world."),
         "role" to Action(3, "Makes an account a player, moderator, administrator or owner."),
         "preset" to Action(3, "Saves the world's preset, dials and minigame switches for its next start; can restart it with a 60 s warning."),
+        "capacity" to Action(3, "Adds a world on the host from a role and a preset; stops, starts or removes (after its backup) one added so. Needs two-factor on."),
         "account" to Action(1, "Looks an account up: its characters, email confirmed or not, created, last login, mute, ban, role. Logged."),
         "reset" to Action(2, "Mails a password reset link to the account's confirmed email. Staff never set or see a password."),
         "delete" to Action(3, "Deletes an account on its player's request: every character, its login, tokens and email."),
@@ -68,6 +72,8 @@ object Staff {
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
     val OFF_TICK = setOf("account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm")
+    /** The host agent's operations the Capacity page asks for (deploy/host/hostagent.py). */
+    private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
     val HANDLES = setOf("mute", "ban", "kick", "ipban", "dismiss")
 
@@ -163,6 +169,7 @@ object Staff {
                     mapOf("ok" to true, "account" to t, "lines" to Moderation.evidence(t, "")) }
                 "settings" -> mapOf("ok" to true, "world" to GameWorld.settings?.worldId) + WorldPreset.view()
                 "preset" -> preset(by, b)
+                "capacity" -> capacity(by, b, on)
                 else -> return 404 to mapOf("error" to "not found")
             }
         } catch (e: Moderation.Refused) {
@@ -282,6 +289,18 @@ object Staff {
             listOfNotNull((answer["overrides"] as? Map<*, *>)?.takeIf { it.isNotEmpty() }?.let { "dials ${pairs(it)}" }, (answer["flags"] as? Map<*, *>)?.let { "minigames ${pairs(it)}" }).joinToString("; ")
         Moderation.record(by, "preset", if (b["reset"] == true) "reset" else answer["preset"].toString(), 0, what + if (b["restart"] == true) " (restart)" else "")
         return answer
+    }
+
+    /** The check before the website asks the host agent: two-factor on (and, as for every action, this sign-in past its
+     *  code), a known operation, and every change in the log; the names themselves are the agent's to check. */
+    private fun capacity(by: Moderation.By, b: Map<*, *>, on: Boolean): Map<String, Any?> {
+        if (!on) refused("Capacity needs two-factor on for ${by.name}: turn it on under Security.")
+        fun s(k: String) = b[k]?.toString()?.trim().orEmpty().take(32)
+        val op = s("op")
+        if (op !in CAPACITY) refused("No capacity operation '$op'.")
+        if (op == "add") Moderation.record(by, "capacity", s("role"), 0, "add: role ${s("role")}, preset ${s("preset")}")
+        else if (op != "list") Moderation.record(by, "capacity", s("target"), 0, op)
+        return mapOf("ok" to true)
     }
 
     fun register() {

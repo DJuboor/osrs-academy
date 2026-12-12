@@ -828,6 +828,36 @@ function admin() {
     });
     $('#settings-reset').addEventListener('click', e => save(e.currentTarget, { reset: true }, () => `The owner's choice is gone: ${worldName()} takes its config from its next start.`));
 
+    // capacity (owners): the host's worlds; one added from a role and a preset, and stopped, started or removed (after its
+    // backup) here, by the host agent once the account home says the owner may
+    async function capacity() {
+        const d = await post('capacity', { op: 'list' });
+        if (!d.ok) return rows('#cap-worlds', [], () => [], esc(refusal(d)));
+        const f = $('#cap-add'), role = f.role.value, preset = f.preset.value;
+        f.role.innerHTML = d.roles.map(r => `<option>${esc(r)}</option>`).join('');
+        f.preset.innerHTML = d.presets.map(p => `<option value="${esc(p.name)}">${esc(p.label)}</option>`).join('');
+        if (role) { f.role.value = role; f.preset.value = preset; }
+        rows('#cap-worlds', d.worlds, w => [`<b>${esc(w.world)}</b>`, esc(String(w.id)), esc(w.role || ''), esc(w.preset || ''), esc(w.state),
+            !w.added ? '<span class="dim">the config\'s</span>' : w.state === 'running' ? `<button class="btn" data-op="stop" data-w="${esc(w.world)}">Stop</button>`
+            : `<button class="btn" data-op="start" data-w="${esc(w.world)}">Start</button><button class="btn quiet" data-op="remove" data-w="${esc(w.world)}">Remove</button>`], 'No worlds.');
+    }
+    $('#cap-worlds').addEventListener('click', async e => {
+        const b = e.target.closest('button[data-op]');
+        if (!b) return;
+        const { op, w } = b.dataset;
+        if (op === 'stop' && !confirm(`Stop ${w}? Everyone on it is saved and logged out.`)) return;
+        if (op === 'remove' && !confirm(`Remove ${w}? It is backed up first; then its containers go and its folder is kept aside on the host.`)) return;
+        const d = await busy(b, op === 'remove' ? 'Backing up...' : '...', () => post('capacity', { op, target: w }));
+        say('#cap-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+        capacity();
+    });
+    $('#cap-add').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.currentTarget, d = await busy($('button', f), 'Starting...', () => post('capacity', { op: 'add', role: f.role.value, preset: f.preset.value }));
+        say('#cap-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+        capacity();
+    });
+
     // the audit log: every staff action on every world, newest first
     async function audit() {
         const d = await post('log', { target: $('#log-find').target.value.trim(), limit: 100 });
@@ -889,7 +919,7 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const LOAD = { moderation: reports, accounts: () => {}, roles, settings, log: audit, controls, security };
+    const LOAD = { moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
     function show(name) {
         tab = name;
         for (const b of document.querySelectorAll('#staff-tabs button')) b.classList.toggle('on', b.dataset.tab === name);
@@ -917,7 +947,8 @@ function admin() {
         $('#staff-world').innerHTML = d.worlds.map(w => `<button data-world="${w.id}"${w.id === world ? ' class="on"' : ''}>World ${esc(String(w.number))} - ${esc(w.name)}</button>`).join('');
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
-        for (const b of document.querySelectorAll('#staff-tabs button')) b.hidden = d.twofactor.required && b.dataset.tab !== 'security';
+        for (const b of document.querySelectorAll('#staff-tabs button'))
+            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity');
         $('#staff-world').hidden = d.twofactor.required;
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
