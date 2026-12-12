@@ -11,6 +11,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
     config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
+                                          (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
     config.py home <world>                the world that runs the database of this world's account group
     config.py client <world>              the client's config.json for that world
@@ -37,6 +38,9 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py world-list [running...]     every kind of world: in config.yaml, running (the container names given), what it is
     config.py owner-add <name>            the name into config.yaml's owners (`just owner add`: its account made first)
     config.py set rl true|false           the RL services on or off (`just research enable rl`)
+    config.py json                        the config file as JSON: the host's copy (<data_dir>/config.json), which the host
+                                          agent's config.py reads without PyYAML
+    config.py worlds-file                 the worlds the staff portal added that this config merges (worlds_file)
 
 Two configs (deploy/README.md, Hosts): the public host's (config.aws.yaml, which `just ship` targets) and a dev one
 (config.yaml at home: the dev world beside the RL services). A config whose every world is a dev world (fixtures on, as
@@ -45,7 +49,12 @@ dev) is a dev config: no wiki, website, viewer or co-pilot, and `just ship --dev
 A world is named by its role (express, normal, quest, beta, dev, or any other name) and starts from that role's defaults below;
 config.yaml's own keys for it win. Keys every world shares go under `defaults:`. A world runs on `host` at `address`
 unless it names its own (`host: box2, address: 192.0.2.12`); the services always run on `host`, and an account
-group's worlds share one machine, since they share its database.
+group's worlds share one machine, since they share its database. A world of another name takes a role's defaults with
+`role: <role>` (the worlds the staff portal's Capacity page adds: express10, role express).
+
+The worlds the Capacity page adds live on the host in <data_dir>/worlds.json (deploy/host/hostagent.py writes it), merged
+here over config.yaml's: from a copy beside this config (config.aws.worlds.json beside config.aws.yaml) that stack.sh
+takes from the host at every run, or from ACADEMY_WORLDS's file (the host agent's own). A world it stopped is left out.
 """
 
 from __future__ import annotations
@@ -61,8 +70,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-
-import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -155,7 +162,7 @@ DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5}
 # (<data_dir>/<name>), so it is refused until the config and the host's folders are renamed
 RENAMED = {"live": "express", "questing": "quest", "next": "beta", "scratch": "dev"}
 # a world's keys that are not server settings; `saves: own` keeps a world's own save directory in another's account group
-META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind"}
+META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped"}
 # a host the internet reaches (config names a `domain`): accounts one address may play in a day, as the engine's own default
 # (the 1000 of a home host let one machine play a farm of accounts on the public worlds)
 # and whose X-Forwarded-For and -Proto a world believes: the TLS proxy's. Caddy, on the host's network, reaches a world's
@@ -174,12 +181,26 @@ SEAT_GAMES = ("stealingcreation", "fog", "castlewars", "pit", "bounty", "wild")
 RELEASE_URL = "https://osrs-academy.org/research/files"  # the released model (research/rl/README.md): rl_runs_from's default
 
 
-def load() -> dict:
-    path = CONFIG if CONFIG.is_file() else EXAMPLE
+def raw(path: Path) -> dict:
+    """A config file as written: JSON (the host's copy, read where there is no PyYAML) or YAML."""
+    if path.suffix == ".json":
+        return json.loads(path.read_text() or "{}")
+    import yaml
     try:
-        c = yaml.safe_load(path.read_text()) or {}
+        return yaml.safe_load(path.read_text()) or {}
     except yaml.YAMLError as e:
         raise SystemExit(f"{path.name}: not valid YAML ({str(e).splitlines()[0]})")
+
+
+def worlds_file() -> Path:
+    """The staff portal's added worlds this config merges: ACADEMY_WORLDS's file (the host agent's <data_dir>/worlds.json),
+    else the copy beside the config that stack.sh takes from the host."""
+    named = os.environ.get("ACADEMY_WORLDS")
+    return Path(named) if named else CONFIG.with_name(CONFIG.stem + ".worlds.json")
+
+
+def load() -> dict:
+    c = raw(CONFIG if CONFIG.is_file() else EXAMPLE)
     c.setdefault("host", "local")
     # the worlds' data beside a clone made at the default's own path, never inside it (stack.sh refuses that)
     here = c["host"] == "local" and Path("~/osrs-academy").expanduser().resolve() == ROOT
@@ -225,6 +246,11 @@ def load() -> dict:
     c["images"] = dict(c.get("images") or {})
     c.setdefault("defaults", {})
     c.setdefault("worlds", {"express": {"id": 6}})
+    f = worlds_file()
+    added = {n: w for n, w in (json.loads(f.read_text() or "{}") if f.is_file() else {}).items() if not w.get("stopped")}
+    if twice := set(added) & set(c["worlds"]):
+        raise SystemExit(f"{f.name}: {', '.join(sorted(twice))} is in {CONFIG.name} too")
+    c["worlds"] = {**c["worlds"], **added}
     old = [f"{k} (now {v})" for k, v in RENAMED.items() if k in c["worlds"] or c.get("rl_wall") == k
            or any((w or {}).get("group") == k for w in c["worlds"].values())]
     if old:
@@ -259,10 +285,12 @@ def load() -> dict:
         if w["id"] in ids:
             raise SystemExit(f"config.yaml: worlds.{name} and worlds.{ids[w['id']]} have the same id {w['id']}")
         ids[w["id"]] = name
+        if "role" in w and w["role"] not in ROLES:
+            raise SystemExit(f"config.yaml: worlds.{name}.role must be one of {', '.join(ROLES)}, not {w['role']!r}")
         w.setdefault("number", DEFAULT_NUMBERS.get(name))
         if "host" in w and w["host"] != c["host"] and "address" not in w:
             raise SystemExit(f"config.yaml: worlds.{name} runs on {w['host']}, so it needs that machine's address")
-        preset = w.get("preset", ROLES.get(name, {}).get("preset", "express"))
+        preset = w.get("preset", ROLES.get(w.get("role", name), {}).get("preset", "express"))
         if preset not in presets:
             raise SystemExit(f"config.yaml: worlds.{name}.preset must be one of {', '.join(presets)}, not {preset!r}")
     numbers = {}
@@ -473,7 +501,7 @@ def toml(v: object) -> str:
 def table(c: dict, world: str) -> dict:
     """A world's settings before rendering: common, its role's, config's defaults, then its own."""
     w = c["worlds"][world]
-    role = {k: v for k, v in ROLES.get(world, {}).items() if k not in META}
+    role = {k: v for k, v in ROLES.get(w.get("role", world), {}).items() if k not in META}
     values = {**COMMON, **(PUBLIC if c.get("domain") else {}), "owners": c["owners"], **role, **c["defaults"]}
     values.update({k: v for k, v in w.items() if k not in META})
     if values.get("lean"):
@@ -503,7 +531,8 @@ def table(c: dict, world: str) -> dict:
 
 def meta(c: dict, world: str, key: str, default: object = None) -> object:
     """A world's own key, else its role's."""
-    return c["worlds"][world].get(key, ROLES.get(world, {}).get(key, default))
+    w = c["worlds"][world]
+    return w.get(key, ROLES.get(w.get("role", world), {}).get(key, default))
 
 
 def group(c: dict, world: str) -> str:
@@ -1080,6 +1109,7 @@ def main(argv: list[str]) -> None:
         print(get(c, args[0]))
     elif cmd == "conf":
         pw = args[args.index("--db-password") + 1] if "--db-password" in args else ""
+        pw = sys.stdin.readline().strip() if pw == "-" else pw
         user = args[args.index("--db-user") + 1] if "--db-user" in args else ""
         print(render(c, args[0], pw, user), end="")
     elif cmd == "env":
@@ -1112,6 +1142,10 @@ def main(argv: list[str]) -> None:
                           for n, w in c["worlds"].items()}, indent=2))
     elif cmd == "services-worlds":  # the worlds on the services' host: stack.sh joins the wiki and the website to their networks
         print(" ".join(n for n in c["worlds"] if host(c, n) == c["host"]))
+    elif cmd == "json":
+        print(json.dumps(raw(CONFIG if CONFIG.is_file() else EXAMPLE)))
+    elif cmd == "worlds-file":
+        print(worlds_file())
     elif cmd == "web-config":
         print(json.dumps(web_config(c), indent=2))
     elif cmd == "services-env":

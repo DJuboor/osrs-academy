@@ -17,7 +17,7 @@
   </div>
   <div class="hs-bar">
     <div class="seg" id="staff-tabs" role="tablist" aria-label="Section">
-      <button data-tab="moderation" class="on">Moderation</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="log">Audit log</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
+      <button data-tab="moderation" class="on">Moderation</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
     </div>
     <div class="seg" id="staff-world" role="group" aria-label="World"></div>
   </div>
@@ -123,6 +123,21 @@
       <table class="admin-table dials"><thead><tr><th>Dial</th><th>Now</th><th>Next start</th></tr></thead><tbody id="dials"></tbody></table>
       <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for the next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to the config</button></p>
       <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div data-pane="capacity" hidden>
+    <p class="hint">The worlds on the host. One added here takes a role's defaults and a preset at the next free id, on the build the newest world runs; it is stopped, started and removed here, and the config's worlds only by a ship. A world is removed only after its backup, taken once it is stopped. Each change goes in the audit log; two-factor must be on.</p>
+    <table class="admin-table"><thead><tr><th>World</th><th>Id</th><th>Role</th><th>Preset</th><th>State</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
+    <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
+    <form id="cap-add" class="admin-form" novalidate>
+      <h2>Add a world</h2>
+      <div class="admin-row">
+        <label>Role<select name="role" id="cap-role"></select></label>
+        <label>Preset<select name="preset" id="cap-preset"></select></label>
+        <button class="btn primary" type="submit">Add and start</button>
+      </div>
+      <p class="hint">Players outside the host reach its game port after the next <code>just aws up</code>, which opens it.</p>
     </form>
   </div>
 

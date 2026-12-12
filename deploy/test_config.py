@@ -870,3 +870,36 @@ def test_a_relative_ra_config_is_found_from_a_folders_recipe(tmp_path, monkeypat
     assert config.config_file(str(tmp_path / "x.yaml"), tmp_path) == tmp_path / "x.yaml"
     assert config.config_file("", tmp_path) == tmp_path / "config.yaml"
 
+
+
+def test_the_worlds_the_portal_added_are_merged_with_their_roles_defaults_and_a_stopped_one_left_out(tmp_path):
+    # Given the host's added worlds, copied beside the config: Express's second, and a stopped Normal
+    (tmp_path / "config.worlds.json").write_text(json.dumps({"express10": {"id": 10, "role": "express", "preset": "classic"},
+                                                             "normal11": {"id": 11, "role": "normal", "preset": "authentic", "stopped": True}}))
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    # Then the running one is a world of the config with its role's switches and its own preset; the stopped one is in nothing
+    assert list(c["worlds"]) == ["express", "express10"] and config.worlds_file() == tmp_path / "config.worlds.json"
+    k = keys(config.render(c, "express10"))
+    assert k["preset"] == '"classic"' and k["action_buffer"] == "true" and k["world_id"] == '"10"' and "role" not in k and "stopped" not in k
+    assert config.home(c, "express10") == "express10"
+    # A role it does not know, or a name the config has, is refused
+    (tmp_path / "config.worlds.json").write_text(json.dumps({"x12": {"id": 12, "role": "king"}}))
+    with pytest.raises(SystemExit, match="role must be one of"):
+        conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    (tmp_path / "config.worlds.json").write_text(json.dumps({"express": {"id": 12}}))
+    with pytest.raises(SystemExit, match="express is in config.yaml too"):
+        conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+
+
+def test_the_hosts_json_copy_reads_as_the_yaml_does_and_a_password_can_come_on_stdin(tmp_path):
+    import subprocess
+    import sys
+    (tmp_path / "config.yaml").write_text("host: box\nowners: [boss]\nworlds:\n  express: {id: 6}\n  dev: {id: 7, bind: 127.0.0.1}\n")
+    env = {"RA_CONFIG": str(tmp_path / "config.yaml"), "PATH": "/usr/bin:/bin"}
+    (tmp_path / "config.json").write_text(subprocess.run([sys.executable, str(ROOT / "deploy/config.py"), "json"], env=env, capture_output=True, text=True, check=True).stdout)
+    # When the host's copy is read without PyYAML (python -S), with the password on stdin
+    host = {**env, "RA_CONFIG": str(tmp_path / "config.json")}
+    out = subprocess.run([sys.executable, "-S", str(ROOT / "deploy/config.py"), "conf", "express", "--db-user", "game", "--db-password", "-"],
+                         env=host, input="pw1\n", capture_output=True, text=True, check=True).stdout
+    # Then it renders as the YAML does
+    assert out == config.render(conf(tmp_path, (tmp_path / "config.yaml").read_text()), "express", "pw1", "game")

@@ -54,10 +54,15 @@ services:
     logging: *logging
     ports: ["${BIND}:${WEB_PORT:-7850}:7850"]
     # the mail sender's SMTP credentials (config.yaml mail:); the signup's Cloudflare Turnstile keys (both, or no challenge)
+    # and the host agent's token (deploy/host/hostagent.py: the staff portal's Capacity page)
     environment: {SIGNUP_TOKEN: "${SIGNUP_TOKEN:-}", MAIL_USER: "${MAIL_USER:-}", MAIL_PASSWORD: "${MAIL_PASSWORD:-}",
-                  TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}", TURNSTILE_SECRET: "${TURNSTILE_SECRET:-}"}
+                  TURNSTILE_SITE_KEY: "${TURNSTILE_SITE_KEY:-}", TURNSTILE_SECRET: "${TURNSTILE_SECRET:-}", HOSTAGENT_TOKEN: "${HOSTAGENT_TOKEN:-}"}
+    # the host user's group (stack.sh's HOST_GID), which alone besides that user may open the host agent's socket (0660 in a
+    # folder of 0710); no other container has the folder
+    group_add: ["${HOST_GID:-65534}"]
     volumes:
       - ./web-config.json:/web.json:ro   # the listed worlds, links and reels (deploy/config.py web-config)
+      - ${DATA_DIR}/hostagent:/hostagent   # the host agent's socket: its folder, so a restart's new socket is seen
       # the released models' files (research/rl/rs_rl/release.py), for the research page's block and /research/view (the
       # files themselves are the TLS proxy's to serve): config.yaml web.research_dir
       - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/research:ro

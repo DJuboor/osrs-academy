@@ -3,8 +3,8 @@
 # with sudo, once, and again whenever config.yaml's worlds change (it replaces its own rules):
 #   ssh <host> 'sudo bash -s -- <game port> [<game port> ...]' < deploy/host/host-setup.sh
 #   ssh <host> 'sudo bash -s -- 43599 43600' < deploy/host/host-setup.sh      # worlds 5 and 6: 43594 + id
-# It installs Docker (with Compose v2 and buildx), rsync, sqlite3, python3 and cron, lets the ssh user run Docker, and
-# opens only: ssh, 80 and 443 (the TLS proxy, deploy/README.md) and the game ports given. Everything else the
+# It installs Docker (with Compose v2 and buildx), rsync, sqlite3, python3 and cron, lets the ssh user run Docker and keep
+# its user units running (linger), and opens only: ssh, 80 and 443 (the TLS proxy, deploy/README.md) and the game ports given. Everything else the
 # stack publishes (each world's agent HTTP 7790 + id and browser transport 53594 + id, the wiki 7810, the viewer 7820,
 # the seat server 7840) stays reachable from this machine and its containers only.
 # Docker publishes a container's ports ahead of ufw's rules, so ufw alone would leave all of those open: the same list is
@@ -26,6 +26,8 @@ apt-get install -y -qq docker.io docker-compose-v2 docker-buildx rsync sqlite3 p
 user=${SUDO_USER:-}
 [ -z "$user" ] || [ "$user" = root ] || usermod -aG docker "$user"   # stack.sh runs docker as the ssh user
 [ ! -d /run/systemd/system ] || systemctl enable -q --now docker cron
+# the ssh user's systemd user units run without a login: the host agent (deploy/host/hostagent.py), which stack.sh installs
+[ ! -d /run/systemd/system ] || [ -z "$user" ] || [ "$user" = root ] || loginctl enable-linger "$user"
 # the AWS CLI (backup.sh's uploads to S3, monitor.py's SNS messages): Ubuntu has no package of it; the snap is Amazon's own
 command -v aws >/dev/null || [ -x /snap/bin/aws ] || snap install aws-cli --classic >/dev/null 2>&1 \
   || echo "host-setup: no AWS CLI (snap install aws-cli --classic failed): only backup_s3 and alerts.sns_topic need it"

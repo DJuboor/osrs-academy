@@ -197,6 +197,26 @@ class StaffTest {
         assertTrue(line["reason"].toString().contains("xp_multiplier") && line["reason"].toString().contains("enable_castle_wars"), line.toString())
     } finally { Preset.forget(); Preset.apply(ServerConfigParser.tomlData!!) }
 
+    /** Capacity is an owner's with two-factor on; each change is logged before the website asks the host agent, a list is not. */
+    @Test fun capacityIsAnOwnersWithTwoFactorAndEveryChangeIsLogged() {
+        val boss = account("boss")
+        Moderation.record(Moderation.By("operator", 3), "owner", boss, 1, ""); WorldPreset.forgetGrants()
+        // an owner alone, whom nothing else holds to two-factor, is refused here without it
+        assertEquals(400, act(boss, "capacity", "op" to "list").first)
+        val admin = account("admin", 2); twoFactor(admin)
+        assertEquals(403 to "role", act(admin, "capacity", "op" to "list").let { it.first to it.second["error"] })
+        twoFactor(boss)
+        // a sign-in that has not given its code is answered nothing
+        assertEquals(401 to "code", Staff.act(boss, "capacity", mapOf("op" to "list", "session" to WebSessions.issue(boss))).let { it.first to it.second["error"] })
+        assertEquals(200, act(boss, "capacity", "op" to "list").first)
+        assertEquals(400, act(boss, "capacity", "op" to "reboot").first)
+        assertEquals(200, act(boss, "capacity", "op" to "add", "role" to "express", "preset" to "classic").first)
+        assertEquals(200, act(boss, "capacity", "op" to "stop", "target" to "express10").first)
+        @Suppress("UNCHECKED_CAST") val log = act(boss, "log").second["log"] as List<Map<String, Any?>>
+        assertEquals(listOf("boss:capacity:express10:stop", "boss:capacity:express:add: role express, preset classic"),
+            log.filter { it["action"] == "capacity" }.map { "${it["actor"]}:${it["action"]}:${it["target"]}:${it["reason"]}" })
+    }
+
     /** The route answers only the website's token and a live session, whose account the world reads itself. */
     @Test fun theRouteNeedsTheWebsitesTokenAndASession() {
         served

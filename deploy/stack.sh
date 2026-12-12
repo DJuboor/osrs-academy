@@ -18,7 +18,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 cfg() { uv run -q --script deploy/config.py "$@"; }
 cmd=${1:?up, build, down, status or logs}; target=${2:-all}
-host=$(cfg get host); data=$(cfg get data_dir); worlds=$(cfg get worlds)
+host=$(cfg get host); data=$(cfg get data_dir)
 # on, put and sync act on $host: `at <host> <command...>` runs one of them, or a function using them, on another host
 at() { local host=$1; shift; "$@"; }
 # one ssh connection a host, shared by the command's many calls: a world's restart makes about twenty, and each new
@@ -29,6 +29,11 @@ put() { if [ "$host" = local ]; then cat > "${1/#\~/$HOME}"; else ssh $mux "$hos
 sync() { local dst=${@: -1}; if [ "$host" = local ]; then rsync "${@:1:$#-1}" "${dst/#\~/$HOME}"; else rsync "${@:1:$#-1}" "$host:${dst#\~/}"; fi; }  # last arg: a path on the host
 # a name the command does not know: `unknown <what was asked> <the usage> <the names it knows...>`, the nearest of them said
 unknown() { local asked=$1 usage=$2; shift 2; echo "$cmd: no '$asked' here$(python3 deploy/near.py "$asked" "$@")"; echo "$usage"; exit 2; }
+# the worlds the staff portal's Capacity page added on the host (<data_dir>/worlds.json, deploy/host/hostagent.py), copied
+# beside the config, where config.py merges them: every command here, and the recipes after it, see them
+wf=$(cfg worlds-file)
+if on "cat $data/worlds.json 2>/dev/null || true" > "$wf.part" < /dev/null; then mv "$wf.part" "$wf"; else rm -f "$wf.part"; fi
+worlds=$(cfg get worlds)
 
 case "$cmd" in
   down) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just down all|services|<world>   (worlds: $worlds)" all services $worlds
@@ -178,7 +183,7 @@ build_here() {
     if pulls; then echo "up: academy:$sha on $host from $registry"; tree_here; fetch server "academy:$sha"; on "touch $b/.built"
     else make_here; fi
   fi
-  on "umask 077; mkdir -p $data; f=$data/secrets.env; touch \$f; for k in DB_PASSWORD DB_APP_PASSWORD OPERATOR_TOKEN RESEARCH_TOKEN UPDATE_TOKEN SIGNUP_TOKEN OSRS_PLAYER_PASSWORD; do \
+  on "umask 077; mkdir -p $data; f=$data/secrets.env; touch \$f; for k in DB_PASSWORD DB_APP_PASSWORD OPERATOR_TOKEN RESEARCH_TOKEN UPDATE_TOKEN SIGNUP_TOKEN OSRS_PLAYER_PASSWORD HOSTAGENT_TOKEN; do \
     grep -q \"^\$k=\" \$f || echo \"\$k=\$(openssl rand -hex 24)\" >> \$f; done"
 }
 secret() { on "grep '^$1=' $data/secrets.env | cut -d= -f2-"; }
@@ -280,7 +285,24 @@ rl_runs() {
   [ -z "$run" ] || on "mkdir -p $data/rl-runs/$run/matches/queue $data/rl-runs/$run/matches/stop && find $data/rl-runs/$run/matches -user \$(id -u) -exec chmod a+rwX {} +"   # the RL containers write their match files as root: leave those be
 }
 
+# The host agent (deploy/host/hostagent.py): the staff portal's Capacity page, a systemd user unit that answers the website
+# on <data_dir>/hostagent/hostagent.sock, beside the config as JSON (config.json, the host user's only), which its
+# config.py reads. Restarted when it or its unit changed or it is not running; without a user systemd there is none
+hostagent() {
+  on "umask 077; touch $data/config.json"
+  cfg json | put "$data/config.json"
+  put "$data/hostagent.py.new" < deploy/host/hostagent.py
+  on "cd $data && u=\$HOME/.config/systemd/user/academy-hostagent.service && mkdir -p \$(dirname \$u) && python3 hostagent.py.new unit $data > \$u.new \
+    && if cmp -s hostagent.py.new hostagent.py && cmp -s \$u.new \$u && systemctl --user is-active -q academy-hostagent; then rm -f hostagent.py.new \$u.new; \
+    else mv hostagent.py.new hostagent.py && mv \$u.new \$u && systemctl --user daemon-reload && systemctl --user enable -q academy-hostagent \
+      && systemctl --user restart academy-hostagent; fi" \
+    || echo "up: no host agent on $host (it needs a systemd user manager): the portal's Capacity page is closed there"
+  on "[ \"\$(loginctl show-user \$(id -un) -p Linger --value 2>/dev/null)\" = yes ]" \
+    || echo "up: $host stops user units at logout, the host agent with them: sudo loginctl enable-linger <its user> there (host-setup.sh does)"
+}
+
 up_services() {
+  hostagent
   # An image is rebuilt only when something it is made from moved since the services last went up. The wiki's: its own
   # files, the presets and sprites it copies, and the server's data tables and cache (drops, shops, spawns, items: most
   # of its knowledge store). A change to the server's code alone does not rebuild it: the store is dumped from a
@@ -332,13 +354,13 @@ up_services() {
   fi
   echo "up: services on academy:$sha (moved:${wiki:+ the wiki ($wiki)}${agents:+ the agents ($agents)}${viewer:+ the viewer ($viewer)}${web:+ the website ($web)}${rl:+ the RL servers ($rl)}${conf:+ $conf})"
   if cfg services-env | grep -q '^COMPOSE_PROFILES=.*residents'; then uv run -q --script deploy/residents.py sync; fi
-  { cfg services-env; echo "DATA_DIR=$data"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
+  { cfg services-env; echo "DATA_DIR=$data"; echo "HOST_GID=$(on 'id -g' < /dev/null)"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
   cfg wiki-worlds | put "$b/wiki-worlds.json"
   cfg web-config | put "$b/web-config.json"
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
-  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py) and the monitor's status file's, made here as the
+  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
-  on "mkdir -p $data/web/client $data/web/status 2>/dev/null || true"
+  on "mkdir -p $data/web/client $data/web/status $data/hostagent 2>/dev/null || true"
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name

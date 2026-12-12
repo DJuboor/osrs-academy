@@ -22,12 +22,16 @@ A ranking or page a world answered stays as it was while that world is down (res
     POST /api/account/characters|create|attach        the account's characters on every world: list, make one on a world, join one by its password
     POST /api/account/delete_character|delete         deletes a character (name@world) or the whole account: the password and the name typed again
     POST /api/admin/<action> {world?, ...}            the staff portal (/admin): the world's /api/staff with the sign-in's session
+    POST /api/admin/capacity {op, target?, role?, preset?}   the Capacity page: the account home says the owner may (and logs
+                                                      it), then the host agent's socket does it (deploy/host/hostagent.py)
 
 The worlds never face the internet: this server is the only thing that does, and it holds one secret, the signup token
 (SIGNUP_TOKEN in its environment; the world refuses a signup without it). The config (deploy/config.py web-config) names
 the worlds, the links, the reels and the mail sender (`mail`: smtp, ses or log; MAIL_USER and MAIL_PASSWORD in the
 environment). The world decides what is mailed (its answers' `mail`); this server writes and sends it and never passes
-that list to a visitor. Without a sender the site says recovery is not available. With TURNSTILE_SITE_KEY and
+that list to a visitor. Without a sender the site says recovery is not available. The staff portal's Capacity page
+reaches the host agent's socket (--hostagent, with HOSTAGENT_TOKEN from its environment), only once the account home
+has said the signed-in owner, with two-factor, may. With TURNSTILE_SITE_KEY and
 TURNSTILE_SECRET in its environment a signup carries a Cloudflare Turnstile token, checked with Cloudflare (and the
 visitor's address) before the world is asked; without them there is no challenge.
 
@@ -55,6 +59,7 @@ import mimetypes
 import os
 import re
 import smtplib
+import socket
 import ssl
 import threading
 import time
@@ -83,9 +88,15 @@ STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dism
          "preset": ("preset", "overrides", "flags", "restart", "reset"),
          # accounts (a lookup, a reset link to its confirmed email, deletion on request), the list of controls, two-factor
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
-         "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",)}
-# the staff actions about an account or the sign-in itself: asked of the account home, whatever world the portal shows
-STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm"}
+         "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
+         # the Capacity page: the host agent's operation, asked of the agent once the world says the owner may
+         "capacity": ("op", "target", "role", "preset")}
+# the staff actions about an account, the sign-in itself or the host: asked of the account home, whatever world the portal shows
+STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity"}
+# what the host agent takes (deploy/host/hostagent.py checks them again): its operations, an added world's name, a role or preset
+CAPACITY_OPS = ("list", "add", "stop", "start", "remove")
+ADDED_WORLD, WORD = re.compile(r"[a-z]{1,16}[0-9]{1,3}"), re.compile(r"[a-z]{1,16}")
+HOSTAGENT_TIMEOUT = 3900  # seconds a host agent's answer may take: a remove waits on the world's backup
 STAFF_BODY = 16384  # a preset's dials fit; every other request is under 4096
 STAFF_SEEN = 300  # seconds a sign-in's "is this staff" stands for the header's Admin link; every action is still the world's to allow
 # the Account pages' actions (the world's /api/account/<action>) and the fields each passes on
@@ -337,6 +348,17 @@ class Archives:
         return [(int(i), int(a)) for i, a in (p.split(".") for p in parts)]
 
 
+def hostagent(path: Path, token: str):
+    """The host agent's socket as a call: a request (its token added) to its answer, one line of JSON each way."""
+    def call(request: dict) -> dict:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(HOSTAGENT_TIMEOUT)
+            s.connect(str(path))
+            s.sendall(json.dumps({**request, "token": token}).encode() + b"\n")
+            return json.loads(s.makefile("rb").readline(1 << 20))
+    return call
+
+
 def fetch(url: str, headers: dict | None = None, body: bytes | None = None) -> tuple[int, dict]:
     """A world's JSON answer and its status; an answer that is not JSON, or none, raises."""
     req = Request(url, body, {"Accept": "application/json", **(headers or {})})
@@ -351,7 +373,7 @@ class Site:
     """The config, and everything asked of the worlds."""
 
     def __init__(self, config: dict, token: str = "", fetch=fetch, mail: Mail | None = None, turnstile: tuple[str, str] = ("", ""),
-                 status: Path | None = None, now=time.time):
+                 status: Path | None = None, now=time.time, hostagent=None):
         self.worlds = {int(w["id"]): w for w in config.get("worlds", [])}
         # the signup's challenge, on only with both its keys: (site key, secret)
         self.turnstile = turnstile if all(turnstile) else ("", "")
@@ -364,6 +386,7 @@ class Site:
         self.signups, self.asks, self.accounts = Limit(10, 600), Limit(30, 60), Limit(30, 600)
         self.staffing = Limit(600, 600)  # the staff portal's requests an address: a working session's clicks, not a flood
         self.staffed = Cache(STAFF_SEEN)
+        self.hostagent = hostagent  # the host agent's socket as a call (hostagent()), or None: no Capacity page
         self.site_url, self.mail = (config.get("site") or "").rstrip("/"), mail or Mail()
         self.repo = config.get("repo_name") or REPO
         self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
@@ -705,6 +728,10 @@ class Site:
             return 429, {"error": "limit"}
         if action == "reset" and not self.mail.on:
             return 400, {"error": "refused", "why": "This site has no mail sender: a reset link cannot be mailed."}
+        if action == "capacity" and not self.hostagent:
+            return 503, {"error": "refused", "why": "This site has no host agent: worlds are added with just world add and just up."}
+        if action == "capacity" and (why := capacity_refusal(b)):
+            return 400, {"error": "refused", "why": why}
 
         def plain(v):
             if isinstance(v, (bool, int, float)):
@@ -727,9 +754,25 @@ class Site:
             log.error("staff: the world refused this server's token")
             return 503, {"error": "closed"}
         self.deliver(d.pop("mail", None))
+        if action == "capacity" and status == 200 and d.get("ok"):
+            return self.capacity(b)
         if action == "me" and status == 200:
             d["worlds"] = [{"id": i, "number": w.get("number", i), "name": w["name"], "home": bool(w.get("home"))} for i, w in self.worlds.items()]
         return status, d
+
+    def capacity(self, b: dict) -> tuple[int, dict]:
+        """The host agent's operation, asked only after the account home said the owner may and logged it."""
+        op = b["op"]
+        request = {"op": op, **({"role": b["role"], "preset": b["preset"]} if op == "add" else {"world": b["target"]} if op != "list" else {})}
+        try:
+            d = self.hostagent(request)
+        except Exception as e:
+            log.warning("capacity %s failed (%s)", op, e)
+            return 502, {"error": "refused", "why": "The host agent is not answering."}
+        if d.get("error") == "token":
+            log.error("capacity: the host agent refused this server's token")
+            return 503, {"error": "closed"}
+        return (200, d) if d.get("ok") else (400, {"error": "refused", "why": str(d.get("why") or "The host agent refused it.")})
 
     def is_staff(self, session: str, address: str) -> bool:
         """Whether the sign-in is a staff account's, as the account home says it (asked once in STAFF_SEEN a sign-in).
@@ -771,6 +814,18 @@ class Site:
         t = threading.Thread(target=send, daemon=True)
         t.start()
         return t
+
+
+def capacity_refusal(b: dict) -> str:
+    """Why a Capacity request is not passed on, or "": an operation the agent has and names of its patterns only."""
+    op = b.get("op")
+    if op not in CAPACITY_OPS:
+        return "No such operation."
+    if op == "add" and not all(isinstance(b.get(k), str) and WORD.fullmatch(b[k]) for k in ("role", "preset")):
+        return "A role and a preset are names of letters."
+    if op in ("stop", "start", "remove") and not (isinstance(b.get("target"), str) and ADDED_WORLD.fullmatch(b["target"])):
+        return "Only a world this page added is stopped, started or removed here."
+    return ""
 
 
 def email_ok(address: str) -> bool:
@@ -1273,6 +1328,7 @@ def main() -> None:
     ap.add_argument("--orb", type=Path, help="research/orb: the renderer's map build (renderer/build-map) and web/ifaces.js, for the map")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the research page's block and /research/view")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
+    ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Capacity page")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=7850)
     args = ap.parse_args()
@@ -1280,7 +1336,8 @@ def main() -> None:
     config = json.loads(args.config.read_text())
     turnstile = (os.environ.get("TURNSTILE_SITE_KEY", ""), os.environ.get("TURNSTILE_SECRET", ""))
     Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")),
-                        turnstile=turnstile, status=args.status)
+                        turnstile=turnstile, status=args.status,
+                        hostagent=hostagent(args.hostagent, os.environ["HOSTAGENT_TOKEN"]) if args.hostagent and os.environ.get("HOSTAGENT_TOKEN") else None)
     Handler.sprites, Handler.fonts, Handler.research, Handler.orb = args.sprites, args.fonts, args.research, args.orb
     Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
     if not Handler.archives or not args.orb:
