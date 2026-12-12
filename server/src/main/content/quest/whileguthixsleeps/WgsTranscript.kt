@@ -55,6 +55,8 @@ object WgsTranscript {
         val path = arrayOf("", "", "", "", "")
         var current: MutableList<WgsItem>? = null
         val line = Regex("^'''(.+?):'''\\s*(.*)$")
+        // a speaker in bold without the colon ("'''Judge''' Very well.") speaks too
+        val bare = Regex("^'''([^':]+)'''\\s+(\\S.*)$")
         val heading = Regex("^(={2,5})\\s*(.+?)\\s*=+\\s*$")
         fun open(): MutableList<WgsItem> = out.getOrPut(prefix + path.filter { it.isNotEmpty() }.joinToString("/")) { ArrayList() }
         val anchorTag = Regex("\\{\\{[Aa]nchor\\|([^}]*)}}")
@@ -82,7 +84,7 @@ object WgsTranscript {
             if (!text.startsWith("*") || current == null) continue
             val depth = text.takeWhile { it == '*' }.length
             val body = text.drop(depth).trim()
-            val spoken = line.find(body)
+            val spoken = line.find(body) ?: bare.find(body)
             if (spoken != null) {
                 current.add(WgsItem(depth, 'L', clean(spoken.groupValues[1]), clean(spoken.groupValues[2]), anchor))
             } else if (body.startsWith("{{") && !body.startsWith("{{RSFont") && !body.startsWith("{{Colour")) {

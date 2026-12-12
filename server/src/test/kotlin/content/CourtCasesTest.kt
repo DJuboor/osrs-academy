@@ -104,6 +104,11 @@ class CourtCasesTest {
         }
     }
 
+    @Test fun aSpeakerInBoldWithoutAColonSpeaks() {
+        val judge = CourtTalk.book["mugger_v_roger_murray:Trial/Commencement"]!!.first { it.b.startsWith("This trial is to determine") }
+        assertEquals('L' to "Judge", judge.kind to judge.a)
+    }
+
     @Test fun eachFingerprintCaseMatchesItsCulpritOnly() {
         for (case in CourtCases.CASES.filter { it.prints != null }) {
             val r = CourtInterfaces.report(case)!!
