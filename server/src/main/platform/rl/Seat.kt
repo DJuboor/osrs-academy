@@ -15,7 +15,7 @@ import org.json.simple.JSONValue
  * ([Duel.Build]: stats, gear, supplies), the task the ladder rates, or in their own character. In the build, what the
  * build's fixture or the fight changes is kept first, as the save keeps it (skills with their XP, hitpoints and prayer
  * points, run and special energy, the attack style, the autocast spell, inventory, equipment, spellbook, the build's
- * quest stages), in a saved attribute, so a save taken mid-duel (an autosave, a crash, a restart) carries it to the
+ * quest stages, a ring of recoil's charges), in a saved attribute, so a save taken mid-duel (an autosave, a crash, a restart) carries it to the
  * next login. It is put back when they leave the arena however the duel ended (DuelArea.leave: a death, a win, a
  * forfeit, either side's logout, a world's shutdown) or, failing that, at that login before the client is set up;
  * it is cleared as it is put back, so it is put back once. The bank is never touched. While seated nothing is gained
@@ -49,10 +49,12 @@ object Seat {
         s["quests"] = JSONObject(b.quests.associateWith { q -> Quests.values().firstOrNull { it.questName == q }?.let { p.questRepository.getStage(it) } ?: 0 })
         s["build"] = b.name
         s["attributes"] = JSONObject(b.attributes.keys.associateWith { p.getAttribute<Any?>(it, null) }) // the main's Knight Waves: theirs back after
+        s["recoil"] = p.savedData.globalData.recoilDamage // a ring of recoil's charges are the character's, not the ring's: their own ring's back after
         p.setAttribute(KEY, s.toJSONString())
         Duel.clear(p) // as a champion starts a fight: nothing worn, no prayers, no clocks, full energies
         if (content.skill.prayer.AncientCurses.isCursing(p)) content.skill.prayer.AncientCurses.setBook(p, false)
         platform.agent.Fixtures.setup(p, b.fixture(p.location) - listOf("x", "y", "z", "bank") + ("runEnergy" to 100), seat = true)
+        p.savedData.globalData.recoilDamage = 40 // the kit's ring of recoil is new
     }
 
     /** Puts [p]'s own state back if they are seated; false if not. [live] false at a login, before the client is set up
@@ -86,6 +88,7 @@ object Seat {
             if (live) quest.updateVarps(p)
         }
         (s["attributes"] as? JSONObject)?.forEach { (k, v) -> if (v == null) p.removeAttribute(k.toString()) else p.setAttribute(k.toString(), v) }
+        (s["recoil"] as? Number)?.let { p.savedData.globalData.recoilDamage = it.toInt() }
         p.questRepository.syncPoints()
         p.skills.updateCombatLevel()
         if (live) {

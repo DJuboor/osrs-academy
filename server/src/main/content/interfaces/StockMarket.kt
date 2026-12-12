@@ -241,6 +241,13 @@ class StockMarket : InterfaceListener {
     {
         // academy: every path's checks here, the legacy screen's and the agents' too: a quantity under 1 (a negative buy's
         // refund would take coins), and an item the exchange doesn't list or an admin took off it
+        // academy: a duel's kit (platform.rl.Seat) is lent, never sold: a sale's coins would wait in the collection box
+        // after the kit is taken back (a side matched at the exchange is seated a tick before the duel takes it away)
+        if(platform.rl.Seat.seated(player))
+        {
+            sendMessage(player, "You can't do that in a duel's kit.")
+            return OfferConfirmResult.OfferPlacementError
+        }
         if(offer.amount < 1)
         {
             playAudio(player, Sounds.GE_TRADE_ERROR_4039)

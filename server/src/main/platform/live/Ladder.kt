@@ -408,11 +408,26 @@ object Ladder {
             if (!free(p)) continue
             val anchor = { anchorsFree(e.entrant, e.ladder).firstOrNull() }
             val due = if (anchorDue(e.entrant, e.ladder)) anchor() else null
-            if (due != null) { start(e, null, due); continue }
+            if (due != null) { if (takeable(e)) start(e, null, due); continue }
             val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) }
-            if (o != null) { start(e, o, null); continue }
-            if (GameWorld.ticks - e.since >= WAIT_TICKS) anchor()?.let { start(e, null, it) }
+            if (o != null) { if (takeable(e) && takeable(o)) start(e, o, null); continue }
+            if (GameWorld.ticks - e.since >= WAIT_TICKS) anchor()?.let { if (takeable(e)) start(e, null, it) }
         }
+    }
+
+    /** Whether a match may take [p] to the arena from where it stands: only as a teleport spell could (not from deep
+     *  Wilderness, a teleblock, a minigame or a dungeon, whose zones refuse and say why). Their kit is dressed where they
+     *  stand and their own state put back at the arena, so a match from one of those would carry its items out or save a
+     *  death there. */
+    private fun mayTake(p: Player): Boolean = p.zoneMonitor.teleport(0, null)
+
+    /** [x] matched: true if a match may take it ([mayTake]); else it leaves the queue, told why. */
+    private fun takeable(x: Entry): Boolean {
+        val p = Repository.getPlayerByName(x.character) ?: return false
+        if (mayTake(p)) return true
+        queue.remove(x.character)
+        p.sendMessage("The Ladder can't take you to the arena from here: you leave its queue.")
+        return false
     }
 
     /** Starts [e]'s match against [o] or the anchor [a] (its character), off the queue. On the game thread. */
@@ -434,10 +449,9 @@ object Ladder {
     private fun fight(m: Match) {
         val pa = Repository.getPlayerByName(m.a.character)!!; val pb = Repository.getPlayerByName(m.b.character)!!
         for (p in listOf(pa, pb)) { p.interfaceManager.close(); p.dialogueInterpreter.close() }
-        Seat.take(pa, m.a.kit); Seat.take(pb, m.b.kit)
         val rules = if (m.ladder == KITS) m.a.kit.arenaRules else emptyArray()
-        try { DuelSession.academyStart(pa, pb, *rules) }
-        catch (t: Throwable) { Seat.leave(pa); Seat.leave(pb); throw t }
+        try { Seat.take(pa, m.a.kit); Seat.take(pb, m.b.kit); DuelSession.academyStart(pa, pb, *rules) }
+        catch (t: Throwable) { Seat.leave(pa); Seat.leave(pb); throw t } // no duel: neither keeps the kit where they stand
         for ((p, foe) in listOf(pa to m.b, pb to m.a)) p.sendMessage("The Ladder: a ${m.ladder} duel against ${name(foe.entrant)}; your own gear, stats and bank come back when it ends.")
         // the released model plays its side through the seat server, as a person's AI hands a duel over (fight duel)
         if (m.b.entrant == MODEL) worker.execute {
@@ -746,6 +760,7 @@ object Ladder {
         val done = o.entrants.keys.all { it in o.accepted || it in o.sealed }
         if (!done) return null
         if (o.entrants.keys.any { !free(Repository.getPlayerByName(it)) }) { dropOffer(c); throw ToolError("the other side is busy: the challenge is off") }
+        if (o.entrants.keys.any { !mayTake(Repository.getPlayerByName(it)!!) }) { dropOffer(c); throw ToolError("one of you can't be taken to the arena from where they stand: the challenge is off") }
         dropOffer(c)
         val (x, y) = o.entrants.entries.map { (ch, e) -> Entry(e.id, ch, o.ladder, o.sealed[ch]?.first, o.sealed[ch]?.second, GameWorld.ticks) }
         start(x, y, null, o.kit)

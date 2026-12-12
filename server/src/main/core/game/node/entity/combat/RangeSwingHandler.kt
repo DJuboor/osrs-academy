@@ -409,6 +409,7 @@ open class RangeSwingHandler (vararg flags: SwingHandlerFlag) : CombatSwingHandl
                 if (RandomFunction.randomize(rate.toInt()) != 0) {
                     val drop = GroundItemManager.increase(Item(ammo.id, amount), dropLocation, e)
                     if (drop != null && content.minigame.questing.QuestingRules.on) drop.isRemainPrivate = true // academy: on Questing fired ammo is the shooter's alone
+                    if (drop != null && platform.rl.Seat.seated(e)) drop.isRemainPrivate = true // academy: so is a duel's kit's (platform.rl.Seat): no one else in the ring picks it up
                     if (drop != null) {
                         if (e.getAttribute<Any?>("duel:ammo", null) != null) {
                             (e.getAttribute<Any>("duel:ammo") as ArrayList<GroundItem?>).add(drop)
