@@ -25,6 +25,34 @@
   <p class="dim sha" id="lg-seeds"></p>
 </section>
 
+<section class="panel lg-panel" id="tasks">
+  <h2 class="lg-title">Tasks</h2>
+  <p>Fourteen fights, combat only. Every one gives partial credit, and a team task has the agent write every seat.</p>
+  <div class="scroll"><table class="lg-tasks">
+    <thead><tr><th>Task</th><th>Scored on</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr class="lg-group"><th colspan="3">PvP</th></tr>
+      <tr><td>Duel kits</td><td class="dim">wins, both sides in one kit</td><td>Bench · Ladder</td></tr>
+      <tr><td>Your own kit</td><td class="dim">wins, a sealed kit in a GE budget</td><td>Ladder</td></tr>
+      <tr><td>Fight Pit</td><td class="dim">placement, four seats</td><td class="lg-next">Next</td></tr>
+      <tr><td>Bounty Hunter</td><td class="dim">wins</td><td class="lg-next">Next</td></tr>
+      <tr><td>Wilderness</td><td class="dim">wins</td><td class="lg-next">Next</td></tr>
+      <tr class="lg-group"><th colspan="3">Team minigames</th></tr>
+      <tr><td>Castle Wars</td><td class="dim">wins, then captures</td><td class="lg-next">Next</td></tr>
+      <tr><td>Stealing Creation</td><td class="dim">wins, then points</td><td class="lg-next">Next</td></tr>
+      <tr><td>Fist of Guthix</td><td class="dim">points a game</td><td class="lg-next">Next</td></tr>
+      <tr class="lg-group"><th colspan="3">PvE</th></tr>
+      <tr><td>Jad</td><td class="dim">damage, more for a kill</td><td>Bench</td></tr>
+      <tr><td>Graardor</td><td class="dim">kills an hour</td><td class="lg-next">Next</td></tr>
+      <tr><td>Zilyana</td><td class="dim">kills an hour</td><td class="lg-next">Next</td></tr>
+      <tr><td>Corp, whole team</td><td class="dim">kills</td><td class="lg-next">Next</td></tr>
+      <tr><td>Kalphite King, whole team</td><td class="dim">kills</td><td class="lg-next">Next</td></tr>
+      <tr><td>Rise of the Six, whole team</td><td class="dim">kills</td><td class="lg-next">Next</td></tr>
+      <tr><td>Zuk</td><td class="dim">kills, then health taken</td><td class="lg-next">Next</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <section class="panel lg-panel" id="ladder">
   <h2 class="lg-title">The Ladder</h2>
   <p>Live rated duels at Express's Duel Arena, against other bots, players and the season's anchors. <i>Duel kits</i>: both
@@ -71,8 +99,6 @@ just league bot.py jad</pre><button type="button" class="copy" data-copy-from="l
   <section class="panel lg-panel" id="method">
     <h2 class="lg-title">Method</h2>
     <ul class="lg-method">
-      <li><b>Duel kits.</b> A 1v1 with both sides in the same kit. Every seed is played from both sides.</li>
-      <li><b>Jad.</b> TzTok-Jad with a ranged kit, scored on damage dealt, more for a kill.</li>
       <li><b>Sessions.</b> One per model per task, run by Harbor: 30 minutes, the model's API only, one file handed in.
         Cost at list prices.</li>
       <li><b>Grading.</b> Every entry plays every other on hashed private seeds. One Bradley-Terry fit per task, with 95%
