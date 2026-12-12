@@ -37,6 +37,29 @@ public class AcademyCopilotTest {
 		}
 	}
 
+	/** A client watching another character asks nothing: the co-pilot is the watched player's, and the world refuses the
+	 *  watcher's key for it (401). The watch's end asks again. */
+	@Test
+	public void asksNothingWhileWatching() {
+		Player me = new Player();
+		me.username = JagString.of("rook");
+		PlayerList.self = me;
+		int was = client.gameState;
+		try {
+			client.gameState = 30;
+			AcademyCopilot.answered(true, 0);
+			AcademyWatch.start(new String[] {"--config", "config.json", "--watch", "Rook@express"});
+			assertFalse("a watching client asked", AcademyCopilot.due(60_000));
+			AcademyWatch.loggedOutByPlayer();
+			assertTrue(AcademyCopilot.due(60_000));
+		} finally {
+			AcademyWatch.loggedOutByPlayer();
+			PlayerList.self = null;
+			client.gameState = was;
+			AcademyCopilot.answered(true, 0);
+		}
+	}
+
 	/** The tab's online/offline is the world's /api/copilot/health "online"; a body that does not say leaves it unknown. */
 	@Test
 	public void theStatusLineIsTheHealthRoutesOnline() {
