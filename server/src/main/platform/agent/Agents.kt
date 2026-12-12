@@ -255,6 +255,7 @@ object Agents {
 }
 
 /** Registers the layer with the engine: the tick and, at startup, the MCP server. */
+@core.api.LiveStartup // academy: the agent layer's port and the AIs' restart file
 class AgentLayer : TickListener, StartupListener {
     override fun tick() = Agents.tick()
     override fun startup() {

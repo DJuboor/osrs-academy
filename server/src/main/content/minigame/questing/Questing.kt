@@ -373,6 +373,7 @@ class QuestingSave : PersistPlayer {
     }
 }
 
+@core.api.LiveStartup // academy: the account database's ledger
 class QuestingStartup : StartupListener {
     override fun startup() {
         // every world of an account database reads its ledger: the main world's shop and Diango's crossing too

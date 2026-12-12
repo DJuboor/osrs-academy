@@ -111,7 +111,8 @@ class Agent:
     def states(self) -> dict:
         out = self.sh("docker", "ps", "-a", "--filter", "label=com.docker.compose.service=server", "--format", "{{.Names}} {{.State}}")
         names = (l.split() for l in out.splitlines() if l.count(" ") == 1)
-        return {n.removeprefix("academy-").removesuffix("-server-1"): "running" if s == "running" else "stopped" for n, s in names}
+        # a ship's standby beside a world's server (stack.sh standby) is no world of its own
+        return {n.removeprefix("academy-").removesuffix("-server-1"): "running" if s == "running" else "stopped" for n, s in names if n.endswith("-server-1")}
 
     def handle(self, req: dict) -> dict:
         token = self.secret("HOSTAGENT_TOKEN")

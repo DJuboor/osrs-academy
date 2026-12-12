@@ -5,8 +5,11 @@
 # HOME_SAVES, the home's saves read-only, is where Beta copies an account's Express character from at its first login
 # there (platform.beta.Beta.seed). This world's own db container still starts and stays unused.
 services:
+  net:   # world.yml: the server runs in its network
+    networks:
+      home:
+        aliases: ["${COMPOSE_PROJECT_NAME}-server-1"]
   server:
-    networks: [default, home]
     volumes:
       - ${SAVES}:/app/server/data/players
       - ${HOME_SAVES}:/app/server/data/home-players:ro

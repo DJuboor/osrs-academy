@@ -173,6 +173,25 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
         const val BRIMHAVEN_DUNGEON = 5083
 
         fun defaultRunelite() = File(ServerConstants.DATA_PATH ?: "data", "academy/transports.json")
+
+        /** What a trip does for the player before a crossing's click ([Edge.before]), by name, so a saved graph (NavSnapshot) names it. */
+        val BEFORE: Map<String, (Player) -> Unit> = mapOf(
+            // the Shantay Pass's Quick-pass takes a pass: bought for Shantay's 5 coins when none is carried
+            "shantay pass" to { p ->
+                if (!p.inventory.contains(org.rs09.consts.Items.SHANTAY_PASS_1854, 1) && p.inventory.remove(core.game.node.item.Item(995, 5))) {
+                    p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.SHANTAY_PASS_1854))
+                    core.api.sendMessage(p, "You buy a Shantay pass from Shantay for 5 coins.")
+                }
+            },
+            // Brimhaven Dungeon's entrance lets in whoever paid Saniboch (BrimhavenDungeonListeners): paid as his Pay does
+            "saniboch" to { p ->
+                if (!p.getAttribute("saniboch:paid", false) && !p.achievementDiaryManager.getDiary(core.game.node.entity.player.link.diary.DiaryType.KARAMJA).isComplete &&
+                    p.inventory.remove(core.game.node.item.Item(995, 875))) {
+                    p.setAttribute("saniboch:paid", true)
+                    core.api.sendMessage(p, "You pay Saniboch 875 coins.")
+                }
+            },
+        )
     }
 
     /**
@@ -624,12 +643,7 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                 val gate = nearObject(Location(x, 3116, 0), 0) { (it.definition.name ?: "").equals("Shantay Pass", true) } ?: continue
                 if (!map.walkable(x, 3117, 0) || !map.walkable(x, 3115, 0)) continue
                 val l = gate.location
-                edges.add(Edge(EdgeKind.OTHER, tileKey(x, 3117, 0), tileKey(x, 3115, 0), 6, Click(false, gate.id, l.x, l.y, 0, "Quick-pass"), "Shantay Pass", listOf(pass), null, false, 8, before = { p ->
-                    if (!p.inventory.contains(org.rs09.consts.Items.SHANTAY_PASS_1854, 1) && p.inventory.remove(core.game.node.item.Item(995, 5))) {
-                        p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.SHANTAY_PASS_1854))
-                        core.api.sendMessage(p, "You buy a Shantay pass from Shantay for 5 coins.")
-                    }
-                }))
+                edges.add(Edge(EdgeKind.OTHER, tileKey(x, 3117, 0), tileKey(x, 3115, 0), 6, Click(false, gate.id, l.x, l.y, 0, "Quick-pass"), "Shantay Pass", listOf(pass), null, false, 8, before = BEFORE.getValue("shantay pass")))
                 edges.add(Edge(EdgeKind.OTHER, tileKey(x, 3115, 0), tileKey(x, 3117, 0), 6, Click(false, gate.id, l.x, l.y, 0, "Go-through"), "Shantay Pass", emptyList(), null, false, 8))
             }
             // the Chaos Tunnels' portals (ChaosTunnelZone): Use on one lands on its pair. One stained with dark magic refuses
@@ -810,13 +824,7 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                         val pick = if (obj.id == KBD_LEVER) "Go into the public room." else null
                         // Brimhaven Dungeon's entrance lets in whoever paid Saniboch beside it (BrimhavenDungeonListeners): the
                         // trip pays his 875 coins as his Pay does, or the entrance only says "You can't go in there without paying!"
-                        val before: ((Player) -> Unit)? = if (obj.id == BRIMHAVEN_DUNGEON) { p ->
-                            if (!p.getAttribute("saniboch:paid", false) && !p.achievementDiaryManager.getDiary(core.game.node.entity.player.link.diary.DiaryType.KARAMJA).isComplete &&
-                                p.inventory.remove(core.game.node.item.Item(995, 875))) {
-                                p.setAttribute("saniboch:paid", true)
-                                core.api.sendMessage(p, "You pay Saniboch 875 coins.")
-                            }
-                        } else null
+                        val before = if (obj.id == BRIMHAVEN_DUNGEON) BEFORE.getValue("saniboch") else null
                         edges.add(Edge(rowKind, fromKey, land.key(), cost, click, form(obj)!!.name ?: obj.definition.name, reqs, null, scripted(obj.id, click.option.lowercase()), maxOf(ticks, 4) + 6, press = press, pick = pick, before = before))
                         note("runelite ${if (rowKind == kind) group else "${rowKind.name.lowercase()} rows the scan missed,"} rows kept")
                         continue

@@ -34,6 +34,21 @@ just aws up                # the same stack on an AWS instance of its own (AWS, 
 A world runs the image `academy:<sha>`, built on its host from `<data_dir>/builds/<sha>` when missing: `just up` refuses
 uncommitted changes under `server`, `deploy`, `wiki` or `web`.
 
+**A ship's restart.** A world is three containers: `academy-<world>-db-1`, `academy-<world>-net-1`, which holds the
+world's ports and networks and is never restarted by a ship, and `academy-<world>-server-1`, which runs in net's network.
+During the update's countdown `just ship` starts the next build's server beside the running one (`stack.sh standby
+<world>`: `STANDBY=1`, a low CPU share, its GC log in `/tmp`): it does the static part of its boot (cache, content,
+plugins, the planner) and holds before the server store, the databases, the exchange, bots, the agent layer and the
+ports, writing nothing in the data folder. At zero the old server has saved; `stack.sh go <world>` stops it, gives the
+standby its name and tells it to go: players wait for the live part of a boot only. A standby is started only with the
+world's heap and 1 GiB available beside the other standbys, and one that is not holding in time or does not start is
+removed and the world restarts plainly (`stack.sh up <world>`), as does a world from before its net container (its
+first `up` stops the server, makes the net container and starts the server in it).
+
+**The planner's snapshot.** The travel planner's build (the walkable map and the transport graph) is saved at
+`data/planner/snapshot.bin` under a hash of all it reads (the server's jar, the cache, the data tables, the world's config
+and environment); a boot with the same inputs loads it, any other builds and saves anew. Not backed up, never copied.
+
 A developer keeps two git-ignored configs, read from this tree or else the main checkout (`config.py which public|dev`):
 `config.aws.yaml`, the public host, which `just ship "<line>"` targets (it builds `main` in `.worktrees/aws`, so a dirty
 checkout never goes in; `just ship --help` prints the plan and ships nothing); and `config.yaml`, a dev config of only

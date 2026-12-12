@@ -68,6 +68,7 @@ object Server {
             ServerConfigParser.parse("worldprops" + File.separator + "default.conf")
         }
         startTime = System.currentTimeMillis()
+        platform.live.Standby.starting()
         val t = TimeStamp()
         GameWorld.prompt(true)
         Runtime.getRuntime().addShutdownHook(ServerConstants.SHUTDOWN_HOOK)
@@ -91,7 +92,8 @@ object Server {
         }
         //WorldCommunicator.connect()
         log(this::class.java, Log.INFO, GameWorld.settings?.name + " flags " + GameWorld.settings?.toString())
-        log(this::class.java, Log.INFO, GameWorld.settings?.name + " started in " + t.duration(false, "") + " milliseconds.")
+        log(this::class.java, Log.INFO, GameWorld.settings?.name + " started in " + t.duration(false, "") + " milliseconds." +
+            (platform.live.Standby.wentAt.takeIf { it > 0 }?.let { " (${System.currentTimeMillis() - it} ms after the standby's go)" } ?: ""))
         val scanner = Scanner(System.`in`)
 
         running = true

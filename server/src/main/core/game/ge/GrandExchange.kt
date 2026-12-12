@@ -18,6 +18,7 @@ import java.util.concurrent.LinkedBlockingDeque
  * Handles the exchanging of offers, offer update thread, etc.
  * @author Ceikry
  */
+@core.api.LiveStartup // academy: the exchange's database
 class GrandExchange : StartupListener, Commands {
 
     /**

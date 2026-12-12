@@ -20,6 +20,7 @@ import core.game.system.command.Privilege
 import core.game.world.repository.Repository
 import core.tools.colorize
 
+@core.api.LiveStartup // academy: the server store
 class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
     override fun startup() {
         openBoxes() // a box already held still opens with the presents off

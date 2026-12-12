@@ -112,6 +112,33 @@ object Nav {
         core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner built in $buildMillis ms: map $mapped, transport scan $scanning, regions given back $releasing, graph and planner $graphing")
     }
 
+    /**
+     * The startup's planner: the snapshot of the last build with the same inputs ([NavSnapshot]), else [init], whose
+     * result is saved for the next boot off the startup's path.
+     */
+    @Synchronized fun boot() {
+        if (planner != null) return
+        val start = System.currentTimeMillis()
+        val file = NavSnapshot.file()
+        val key = NavSnapshot.key()
+        val hashed = System.currentTimeMillis() - start
+        val s = key?.let { NavSnapshot.read(file, it) }
+        if (s != null) {
+            map = s.map; graph = s.graph; released = s.released; preloaded = s.preloaded
+            planner = Planner(s.map, s.graph)
+            buildMillis = System.currentTimeMillis() - start
+            core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner loaded from its snapshot in $buildMillis ms (inputs hashed in $hashed ms)")
+            return
+        }
+        init()
+        if (key == null) return
+        val m = map!!; val g = graph!!; val r = released; val p = preloaded
+        Thread({
+            try { platform.live.Standby.awaitGo(); val t = System.currentTimeMillis(); NavSnapshot.write(file, key, m, g, r, p); core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner snapshot saved in ${System.currentTimeMillis() - t} ms (${file.length() / 1024} KB)") }
+            catch (e: Exception) { core.api.log(Nav::class.java, core.tools.Log.WARN, "travel planner snapshot not saved: $e") }
+        }, "nav-snapshot").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    }
+
     private fun ready(): Planner = planner ?: error("Nav.init() has not run")
 
     fun avoided(player: Player): Set<String> {
@@ -668,7 +695,7 @@ fun shownObject(player: Player, x: Int, y: Int, z: Int, id: Int): core.game.node
 
 /** Builds the planner's map at server startup. */
 class NavStartup : StartupListener {
-    override fun startup() = Nav.init()
+    override fun startup() = Nav.boot()
 }
 
 /** Advances trips once a tick. */

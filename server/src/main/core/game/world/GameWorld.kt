@@ -191,33 +191,40 @@ object GameWorld {
         ClassScanner.loadPureInterfaces()
         step("content")
         ClassScanner.loadTimers()
-        val s = worldPersists.filterIsInstance<ServerStore>().first()
-        s.parse()
-        worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
-        step("timers and stores")
+        step("timers")
         ClassScanner.loadSideEffectfulPlugins()
         ClassScanner.scanResults.close() // academy: the classpath scan is read by the four loads above and by nothing after
         step("plugins")
         configParser.postPlugin()
         step("post-plugin configs")
-        startupListeners.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
+        // academy: the static startups (spawns, scenery, zones, the planner) before the live ones and the live state, so a
+        // ship's standby (platform.live.Standby) does them during the update's countdown and holds before the rest
+        startupListeners.filter { !it.javaClass.isAnnotationPresent(LiveStartup::class.java) }.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
+        if (!platform.rl.Lean.on) // academy: a lean world reads an examine when it is asked for
+        SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })
+        step("examines")
+        if (platform.live.Standby.on) { System.gc(); step("gc"); platform.live.Standby.hold(); step("standby") }
+        // academy: the live state from here: the server store and the other persisted world state, the live startups
+        // (the database's login lock, the exchange, the agent layer), the players' log database and the bots
+        val s = worldPersists.filterIsInstance<ServerStore>().first()
+        s.parse()
+        worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        step("stores")
+        startupListeners.filter { it.javaClass.isAnnotationPresent(LiveStartup::class.java) }.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
         // academy: the players' log database opened here, not in the tick of its first row (170 ms of one)
         try { core.game.node.entity.player.info.PlayerMonitor.init() } catch (t: Throwable) { t.printStackTrace() }
         // academy: the bots' first tick (their classes, gear tables and home regions, 350 ms and more) is paid here, before
         // the world ticks, not in its first tick
         platform.bots.minigames.MinigameBots.tick()
         step("bots")
-        if (!platform.rl.Lean.on) // academy: a lean world reads an examine when it is asked for
-        SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })
-        step("examines")
 
         if (ServerConstants.PRELOAD_MAP) {
             //force early loading of all commonly accessed regions to improve performance at the cost of memory usage
             (7483..15420).forEach { id -> RegionManager.forId(id).also { Region.load(it) } }
         }
 
-        System.gc()
-        step("gc")
+        // academy: a standby collected before it held; what the live part made is little
+        if (!platform.live.Standby.on) { System.gc(); step("gc") }
         log(GameWorld::class.java, Log.INFO, "boot: ${System.currentTimeMillis() - began} ms: " + took.entries.joinToString { "${it.key} ${it.value}" })
         // academy: the tick loop starts here, after the examine preload and the full collection above; it started before
         // them, so the collection's pause landed in the world's first ticks (worst tick 800-1,800 ms after a restart)

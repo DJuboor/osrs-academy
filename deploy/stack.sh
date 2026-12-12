@@ -3,6 +3,10 @@
 #   up [all|<world>|services]   build this commit if the host lacks it, then start every world and the services, or one
 #   build                       this commit's image on the host, nothing started
 #   down <all|<world>|services> stop them (their state stays)
+#   standby <world>             a ship's warm standby: this commit's server started beside the running one, which it
+#                               replaces at `go`: it does the static part of its boot and holds (platform.live.Standby)
+#   go <world>                  once the running server has saved (the update's countdown): it is stopped and the standby
+#                               goes on and binds the ports; fails, the standby removed, where `up <world>` is the way
 #   status [silence <check> [hours]|unsilence <check>|test]   what runs, its ports and build, and the host's check (monitor.py)
 #   logs <world|wiki|viewer|residents|copilot|model>   follow a log
 #   secret <NAME>               print one of the host's secrets (the harness's operator token)
@@ -67,7 +71,8 @@ case "$cmd" in
     echo "login_modulus: \"$(on "openssl rsa -in $data/login-rsa.pem -noout -modulus" | cut -d= -f2)\"   # into config.yaml, then: just ship \"...\" (a client ship: older clients are told to restart)"
     exit 0 ;;
   up|build) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just up [all|services|<world>]   (worlds of config.yaml: $worlds)" all services $worlds ;;
-  *) echo "stack.sh: no command '$cmd' (up, build, down, status, logs, secret, login-key)"; exit 1 ;;
+  standby|go) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
+  *) echo "stack.sh: no command '$cmd' (up, build, standby, go, down, status, logs, secret, login-key)"; exit 1 ;;
 esac
 
 # a clone made in the home directory has data_dir's default name: the builds would be copied into the tree they come from
@@ -87,7 +92,7 @@ tree_here() {
     --exclude node_modules --include /research/ --include '/research/orb/***' --exclude '/research/*' \
     --exclude /server/src/test/kernel-golden --exclude 'server/data/players' \
     --exclude 'server/target' --exclude /config.yaml --exclude server/tools/cache/base \
-    --exclude server/data/cache.build ./ "$b/"
+    --exclude server/data/cache.build --exclude server/data/planner ./ "$b/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
 # that tree and its server image, built there for that host's own architecture, with the orb (/live) where the host
@@ -191,16 +196,41 @@ build_here() {
 secret() { on "grep '^$1=' $data/secrets.env | cut -d= -f2-"; }
 shost=$host   # config's host, the services': up_world's own `host` is its world's
 
+# MiB of a heap size as the JVM takes it (5g, 512m)
+mib() { awk -v h="$1" 'BEGIN { n = h + 0; u = tolower(substr(h, length(h))); print (u == "g" ? n * 1024 : u == "m" ? n : u == "k" ? int(n / 1024) : int(n / 1048576)) }'; }
+# a world's server containers, on its host: the one that runs (academy-<world>-server-1) and a standby beside it
+servers() { echo "docker ps -aq --no-trunc --filter label=com.docker.compose.project=academy-$1 --filter label=com.docker.compose.service=server"; }
+# compose names a container it makes by its number, which a standby's go (renamed) leaves at 2 and up: the world's server is
+# given back the name everything reads (logs, health, backup, monitor, the status)
+named() { echo "for c in \$($(servers "$1")); do [ \"\$(docker inspect -f '{{.Name}}' \$c)\" = /academy-$1-server-1 ] || docker rename \$c academy-$1-server-1; done"; }
+
+# up_world <world> [standby]: the world's folder from this build, its database, then its server; with standby, the
+# server's standby beside the running one instead, which go_world sets going; nothing the running one has is stopped
 up_world() {
-  local w=$1 d=$data/$1 home envs host run
+  local w=$1 mode=${2:-} d=$data/$1 home envs host run
   host=$(cfg host "$w")   # every on, put and sync below acts on the world's own host
   on "mkdir -p $d/config $d/data/players $d/data/eco $d/data/logs $d/data/academy $d/db"
   # the server runs as this user (deploy/docker/Dockerfile): files an older, root-run image wrote are handed back once, with
   # that server stopped (it would write more) and by a throwaway root container, since the user cannot chown them
-  on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
-    docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
+  if [ "$mode" = standby ]; then
+    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ]" || { echo "standby: $w has files of another user to hand back, which stops its server: up $w"; exit 3; }
+    # the ports are the net container's (world.yml), where the standby takes them over: a world from before it restarts plainly
+    on "[ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-net-1 2>/dev/null)\" = true ] && [ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-server-1 2>/dev/null)\" = true ]" \
+      || { echo "standby: $w has no running server in a net container: up $w"; exit 3; }
+    # two servers' memory at once: this world's heap (its -Xmx) and 1 GiB available, after the heaps of the standbys
+    # already starting on the host (any server not named *-server-1)
+    local heap need avail x; heap=$(cfg env "$w" | sed -n 's/^HEAP=//p'); need=$(mib "$heap")
+    for x in $(on "for c in \$(docker ps --format '{{.Names}}' --filter label=com.docker.compose.service=server | grep -v -- '-server-1\$'); do \
+        docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' \$c | sed -n 's/^JAVA_TOOL_OPTIONS=.*-Xmx\([0-9]*[gGmMkK]\).*/\1/p'; done"); do need=$((need + $(mib "$x"))); done
+    avail=$(on "awk '/MemAvailable/ {print int(\$2 / 1024)}' /proc/meminfo")
+    [ "${avail:-0}" -ge $((need + 1024)) ] \
+      || { echo "standby: $host has $avail MiB available, not the $need MiB of heaps and 1 GiB a second $w server takes: up $w"; exit 3; }
+  else
+    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
+      docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
+  fi
   # the build's data, keeping the world's own state
-  on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs \
+  on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs --exclude planner \
     --exclude academy/world-preset.json --exclude academy/update.token --exclude academy/operator.token --exclude academy/research.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
   on "umask 077; grep '^OPERATOR_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/operator.token; \
     grep '^RESEARCH_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/research.token; \
@@ -232,10 +262,24 @@ up_world() {
   # the database first, and the worlds' user made (or its password set) in the group's one, before the server starts on it
   on "cd $d && env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d db >/dev/null"
   on "bash $b/deploy/host/db-user.sh academy-$home-db-1 $data/secrets.env"
+  # a standby left by a ship that fell back goes first: the world's server is academy-<world>-server-1 only
+  on "for c in \$($(servers "$w")); do [ \"\$(docker inspect -f '{{.Name}}' \$c)\" = /academy-$w-server-1 ] || docker rm -f \$c >/dev/null; done"
+  if [ "$mode" = standby ]; then
+    # beside the running server, from this build, with STANDBY=1: its GC log in /tmp and a low CPU share until its go
+    on "cd $d && was=\$($(servers "$w")); env $envs STANDBY=1 GC_LOG=/tmp/gc.log CPU_SHARES=128 DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) \
+      docker compose -p academy-$w up -d --no-deps --no-recreate --scale server=2 server >/dev/null && for c in \$($(servers "$w")); do [ \"\$c\" = \"\$was\" ] || echo \$c > $d/standby.id; done"
+    on "test -s $d/standby.id" || { echo "standby: no standby container for $w"; exit 3; }
+    echo "standby: $w's next server on academy:$sha holds before the live state, beside the running one (stack.sh go $w)"
+  else
+  # the ports and networks are the net container's (world.yml): a server from before it, which holds them itself, is
+  # stopped (its players saved) and removed first, or the net container could not take them
+  on "[ -n \"\$(docker ps -aq --filter name=^academy-$w-net-1\$)\" ] || [ -z \"\$(docker ps -aq --filter name=^academy-$w-server-1\$)\" ] \
+    || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
   # a server the up made anew (a new build) is starting already, and a restart would begin its boot twice; one it left
   # as it was restarts onto the data just copied
-  on "cd $d && was=\$(docker inspect -f '{{.Id}}' academy-$w-server-1 2>/dev/null); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
-    && { [ \"\$(docker inspect -f '{{.Id}}' academy-$w-server-1)\" != \"\$was\" ] || docker compose -p academy-$w restart server >/dev/null; }"
+  on "cd $d && was=\$($(servers "$w")); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
+    && { [ \"\$($(servers "$w"))\" != \"\$was\" ] || docker compose -p academy-$w restart server >/dev/null; } && $(named "$w")"
+  fi
   # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
   on "for s in rlfight rlseats rlarena; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
   if [ "$host" != local ]; then   # a host that runs the worlds for good: the nightly backup and the five-minute health check
@@ -258,6 +302,37 @@ up_world() {
   # Checks' setups), never on a host with a GitHub login, so an old cron line for it goes
   local sh; sh=$(cfg host dev 2>/dev/null || echo local)
   [ "$sh" = local ] || at "$sh" on "crontab -l 2>/dev/null | grep -v 'bugs.py runner ' | crontab -"
+}
+
+# go_world <world>: the standby (up_world <world> standby) set going once the running server has saved and stopped (a
+# ship's update countdown): that one stopped and removed, the standby named as the world's server, given its CPU share and
+# told to go (platform.live.Standby.GO); back once it has bound the ports. A standby that is not holding within
+# STANDBY_WAIT seconds (30: about what a plain restart takes) or that does not start after its go is removed, and the
+# command fails: `up <world>` restarts the world as before
+go_world() {
+  local w=$1 d=$data/$1 host id t0 i
+  host=$(cfg host "$w")
+  id=$(on "cat $d/standby.id 2>/dev/null; rm -f $d/standby.id")
+  [ -n "$id" ] || { echo "go: $w has no standby (stack.sh standby $w)"; exit 1; }
+  drop() { on "docker rm -f $id >/dev/null 2>&1"; echo "go: $w's standby $1; removed: up $w"; exit 1; }
+  for i in $(seq 1 "${STANDBY_WAIT:-30}"); do
+    on "docker exec $id test -f /tmp/academy.held" 2>/dev/null && break
+    [ "$(on "docker inspect -f '{{.State.Running}}' $id 2>/dev/null")" = true ] || drop "stopped before it held"
+    [ "$i" -lt "${STANDBY_WAIT:-30}" ] || drop "was not holding after ${STANDBY_WAIT:-30} s"
+    sleep 1
+  done
+  t0=$(on "date +%s")
+  # the running server, saved already, stops (its shutdown saves whoever is left) and goes; the standby is the world's server
+  on "docker stop -t 90 academy-$w-server-1 >/dev/null 2>&1; docker rm -f academy-$w-server-1 >/dev/null 2>&1; docker rename $id academy-$w-server-1 \
+    && docker update --cpu-shares 8192 $id >/dev/null && docker exec $id touch /tmp/academy.go" || drop "did not take the world's name"
+  echo "go: $w's server stopped and the standby told to go in $(( $(on "date +%s") - t0 )) s"
+  # "started in" once its ports are bound (core.Server), after the go's line
+  for i in $(seq 1 180); do
+    on "docker logs --since $((t0 - 5)) $id 2>&1 | grep -q 'standby: go' && docker logs --since $((t0 - 5)) $id 2>&1 | grep -q ' started in '" && break
+    [ "$(on "docker inspect -f '{{.State.Running}}' $id 2>/dev/null")" = true ] && [ "$i" -lt 180 ] || drop "did not start after its go"
+    sleep 1
+  done
+  echo "go: $w runs academy:$sha: $(on "docker logs --since $((t0 - 5)) $id 2>&1 | grep -o ' started in .*' | tail -1")"
 }
 
 # rl_image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
@@ -388,12 +463,13 @@ up_services() {
 
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
 case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
+[ "$cmd" != go ] || { go_world "$target"; exit 0; }
 for h in $hosts; do at "$h" build_here; done
 [ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
 case "$target" in
   all) for w in $worlds; do up_world "$w"; done; up_services ;;
   services) up_services ;;
-  *) up_world "$target" ;;
+  *) if [ "$cmd" = standby ]; then up_world "$target" standby; else up_world "$target"; fi ;;
 esac
 # each host's crontab without the backup, health, reports and repro-runner lines of worlds that are gone (the line's script went
 # with its build, or the world has no server container): a retired world's backup line failed every night unread
