@@ -2,7 +2,7 @@
 '''Grifolapine''' is the grifolaroo's bigger, spinier cousin on the third floor.
 
 * '''Finding them''': the [[Polypore Dungeon]]'s third floor.
-* '''Level''' 200, '''200''' life points; it casts and shoots (max hit 23).
+* '''Level''' 200, '''200''' life points; it casts and shoots, each for up to 23, the same when weakened.
 * '''Slayer''': 88 [[Slayer]] to hurt it. [[Duradel]] gives grifolapines (70-78) to a player with 60 Magic; each kill pays {{XP here|205|Slayer}} Slayer experience.
 * '''Drops''': [[grifolic flake]]s and [[polypore spore]]s in their hundreds, noted Gorajian mushrooms, many seeds, grimy herbs, death and chaos runes, eye of newt and snape grass. Now and then (rare) a [[starved ancient effigy]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
 * [[Neem oil]] weakens it for 20 seconds: it can no longer cast: it shoots, more slowly.

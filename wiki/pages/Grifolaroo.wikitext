@@ -2,7 +2,7 @@
 '''Grifolaroo''' bounces about the upper floors, casting and spitting spines.
 
 * '''Finding them''': the [[Polypore Dungeon]]'s top three floors.
-* '''Level''' 180, '''180''' life points; it casts and shoots (max hit 21).
+* '''Level''' 180, '''180''' life points; it casts and shoots, each for up to 21, the same when weakened.
 * '''Slayer''': 82 [[Slayer]] to hurt it. [[Duradel]] gives grifolaroos (65-75) to a player with 60 Magic; each kill pays {{XP here|184.5|Slayer}} Slayer experience.
 * '''Drops''': [[grifolic flake]]s (up to 100) and [[polypore spore]]s (up to 500), seeds, grimy herbs, death and chaos runes, noted Gorajian mushrooms, snape grass and swamp tar. Now and then (rare) a [[starved ancient effigy]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
 * [[Neem oil]] weakens it for 20 seconds: it can no longer cast: it shoots, more slowly.

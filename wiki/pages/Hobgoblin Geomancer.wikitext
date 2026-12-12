@@ -6,6 +6,26 @@ The '''Hobgoblin Geomancer''' is one of the six bosses of [[Daemonheim]]'s Aband
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the Geomancer, the [[Skeletal horde]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
 * His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic
+|-
+| 32 || 96 || 4 || 4
+|-
+| 50 || 150 || 5 || 5
+|-
+| 68 || 204 || 7 || 7
+|-
+| 85 || 255 || 8 || 8
+|-
+| 103 || 309 || 10 || 10
+|-
+| 120 || 360 || 11 || 11
+|-
+| 139 || 417 || 13 || 13
+|}
+
 == The fight ==
 * He swings his spear in '''melee''' and casts '''magic''' at his target. The matching protection prayer stops a swing whole.
 * Every 6 to 10 ticks he fights he also casts one of four spells, each as likely:
