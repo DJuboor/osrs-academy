@@ -459,7 +459,7 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
                 dialogue.jump { CourtInterfaces.jury(p) { CourtTalk.play(p, dialogue.key, npc, from = next) } }
             }
             t.startsWith("Fingerprint match interface comes up") -> {
-                if (tr != null) return // the twins' rematch: the judge's words carry it
+                if (tr != null && CourtTalk.inCourt(p)) return // the twins' rematch: the judge's words carry it
                 val items = CourtTalk.book[dialogue.key] ?: return
                 val at = items.indexOfFirst { it.b == t }
                 val next = items.getOrNull(at + 1)?.b

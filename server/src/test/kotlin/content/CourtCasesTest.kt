@@ -163,6 +163,27 @@ class CourtCasesTest {
         }
     }
 
+    /** A print found at a crime scene opens the fingerprint match, a trial left by a teleport or not. */
+    @Test fun aPrintFoundAtTheSceneOpensTheMatch() {
+        TestUtils.getMockPlayer("court-scene").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            setAttribute(p, "/save:court:case", 8); setAttribute(p, "/save:court:side", 1)
+            CourtTalk.startTrial(p)
+            TestUtils.advanceTicks(3, false)
+            p.dialogueInterpreter.close()
+            assertNotNull(CourtTalk.trial(p), "a trial left by a teleport out of the courtroom")
+            CrimeScenes.enter(p)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(CrimeScenes.inScene(p))
+            val amplifier = RegionManager.getObject(p.location.transform(3045 - 3046, 3379 - 3376, 0))
+            assertEquals(45167, amplifier?.id)
+            assertTrue(CrimeScenes.glass(p, amplifier!!))
+            through(p)
+            assertEquals(CourtInterfaces.FINGERPRINTS, p.interfaceManager.opened?.id)
+        }
+    }
+
     @Test fun prosecutingAtTheClerkActivatesTheCase() {
         TestUtils.getMockPlayer("court-prosecute").use { p ->
             ready(p)
