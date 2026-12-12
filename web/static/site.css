@@ -327,7 +327,7 @@ table.lg-tasks th, table.lg-tasks td { text-align: left; }
 table.lg-tasks tr.lg-group th { color: var(--yellow); padding-top: 10px; }
 .lg-method b { color: var(--yellow); }
 /* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
-.lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
+.lg-panel .snippet pre, .ai-bot .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
 /* a table wider than its panel scrolls inside it; a grid's item never grows past the page for a wide table */
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 main > *, .pair > * { min-width: 0; }

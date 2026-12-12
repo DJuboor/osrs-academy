@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /league (/ladder is its Ladder section) /research /ai. Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /league (/ladder is its Ladder section) /research /connect (/ai too). Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -78,10 +78,10 @@ from urllib.request import Request, urlopen
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
-         "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
+         "/connect": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/league": "league"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
+          "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
           "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "league": "Academy League"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -1141,7 +1141,7 @@ class Handler(BaseHTTPRequestHandler):
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
-                                '<a href="/account">Your characters</a><a href="/ai">Your AI</a><button type="button" data-signout>Sign out</button></div></details>'
+                                '<a href="/account">Your characters</a><a href="/connect">Connect</a><button type="button" data-signout>Sign out</button></div></details>'
                                 if who else '<a class="signin" href="/account">Sign in</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
@@ -1175,6 +1175,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page(PAGES[path])
             if path == "/ladder":  # the Ladder is a section of the League's page
                 return self.send(301, b"", "text/plain", {"Location": "/league#ladder"})
+            if path == "/ai":  # the page for AIs and bots alike
+                return self.send(301, b"", "text/plain", {"Location": "/connect"})
             if path == "/api/worlds":
                 return self.json(200, {"worlds": self.site.world_list(), "incidents": self.site.incidents()}, "max-age=10")
             if path == "/api/hiscores":

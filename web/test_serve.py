@@ -562,8 +562,8 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
         assert "frame-ancestors 'none'" in headers["Content-Security-Policy"] and headers["X-Content-Type-Options"] == "nosniff"
     # the config's links are in the page, and a reel the config does not name is the site's own film
     home = ask(base + "/")[2].decode()
-    assert 'href="/ai"' in home and 'src="/static/reel/player.mp4"' in home
-    assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/ai")[2].decode()
+    assert 'href="/connect"' in home and 'src="/static/reel/player.mp4"' in home
+    assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/connect")[2].decode()
     assert 'src="/static/reel/research.mp4"' in ask(base + "/research")[2].decode()
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
@@ -751,7 +751,7 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     out = ask(base + "/hiscores")[2].decode()
     assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
     signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
-    assert "Greenthumb ▾" in signed and 'href="/account">Your characters</a>' in signed and 'href="/ai">Your AI</a>' in signed and "data-signout" in signed
+    assert "Greenthumb ▾" in signed and 'href="/account">Your characters</a>' in signed and 'href="/connect">Connect</a>' in signed and "data-signout" in signed
     # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
     cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""
@@ -809,10 +809,10 @@ TOOLS = [{"name": "observe", "about": "Where the player is and what it has.", "l
 def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais(base):
     # Given Express taking players' AIs and listing its tools, Normal not taking them
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
-    page = ask(base + "/ai")[2].decode()
+    page = ask(base + "/connect")[2].decode()
     # Then the page says how many tools, lists each with its sentence, split into looking and playing
     assert "an MCP server with 2 tools" in page and "<code>observe</code><span>Where the player is and what it has.</span>" in page
-    assert page.index("Look and advise") < page.index("observe") < page.index("Play <") < page.index("walk_to")
+    assert page.index("Look and advise") < page.index("<code>observe</code>") < page.index("Play <") < page.index("<code>walk_to</code>")
     # And gives one address, Express's (the account home), with its Connect page, and no choice of world
     assert '<code id="ai-url">https://w6.play.example.org/mcp</code>' in page and 'href="https://w6.play.example.org/connect"' in page
     assert 'name="world"' not in page
@@ -822,12 +822,18 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert serve.Handler.site.tools()[1] == {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False}
 
 
-def test_the_ai_page_shows_how_to_write_a_bot_folded(base):
+def test_the_connect_page_shows_a_bot_and_the_ladder_and_the_old_address_leads_there(base):
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
-    page = ask(base + "/ai")[2].decode()
-    fold = page[page.index('<details class="how ai-bot">'):page.index("</details>", page.index("ai-bot"))]
-    assert "<summary>Write a bot</summary>" in fold and "import requests" in fold and "structuredContent" in fold
-    assert '"paused"' in fold and fold.count("<li>") == 3
+    page = ask(base + "/connect")[2].decode()
+    bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
+    assert "import requests" in bot and "structuredContent" in bot and '"paused"' in bot and "<details" not in bot
+    assert "ladder_enter" in bot and 'href="/league#ladder"' in bot
+    opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
+    try:
+        opener.open(base + "/ai", timeout=5)
+        raise AssertionError("no redirect")
+    except urllib.error.HTTPError as e:
+        assert e.code == 301 and e.headers["Location"] == "/connect"
 
 
 def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
