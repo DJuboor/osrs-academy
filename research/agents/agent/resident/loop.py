@@ -2213,12 +2213,18 @@ class Resident:
             return Measure(False, "gear not measurable here", None)
         worn = {s.name: (s.worn.score if s.worn else 0.0) for s in g.slots}
         names = {s.name: (s.worn.name if s.worn else "empty") for s in g.slots}
+        items = check.get("items") or {}
+
+        def holds(slot: str, v: float) -> bool:
+            """A slot holds at the goal's score, or with the very item the goal names (its score moves with what else is
+            worn and how many are carried: bolts without a crossbow, a short stack)."""
+            return worn.get(slot, 0) >= v - 0.05 or names.get(slot) == items.get(slot)
+
         parts = [
-            f"{slot} {names.get(slot, 'empty')}" + ("" if worn.get(slot, 0) >= v - 0.05 else f" (not {item})")
+            f"{slot} {names.get(slot, 'empty')}" + ("" if holds(slot, v) else f" (not {items.get(slot, f'a {v:g}')})")
             for slot, v in check["slots"].items()
-            for item in [(check.get("items") or {}).get(slot, f"a {v:g}")]
         ]
-        ok = all(worn.get(slot, 0) >= v - 0.05 for slot, v in check["slots"].items())
+        ok = all(holds(slot, v) for slot, v in check["slots"].items())
         return Measure(ok, "worn: " + ", ".join(parts), [worn.get(s, 0) for s in check["slots"]])
 
     def review_account(self, obs: dict[str, Any]) -> None:
