@@ -1,21 +1,26 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The Bench's grader: a handed-in bot.py played in the kernel on a task's seeds against a panel of bots, rated.
 
-The tasks, each as Express plays it (player_attack_speed 2; the duel's rune saving 0.9, Jad's bolt effects 2):
+The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bolt effects 2), each its arena (ARENAS):
 
-- duel-kits: a 1v1 duel in duel_macro_mixed's space, both sides in one kit of the kit table, the seed's; each seed a
-  fight from either side (two fights), the first fight of each pair counted: a win, a loss, or a draw (a double death
-  or the 1,000-tick budget).
-- jad: TzTok-Jad alone at the Fight Cave's last wave in the 2009 ranged kit, one fight a seed (1,500 ticks). A fight's
-  score is the share of Jad's hitpoints dealt, plus 1 and the share of the budget left for a kill; of two bots on one
-  seed the higher score wins.
+- match (two sides of one game, each seed played from either side, the first game of each counted):
+  duel-kits (a 1v1 duel, both sides in the seed's kit of the kit table: a death wins, a double death or the 1,000-tick
+  budget a draw); duel-byok (the same, each side in the kit it brings for the seed's budget and build brackets, sealed
+  before it sees the other's: rs_rl.byok); bounty-hunter and wilderness (a 1v1 in the kernel's crater or the open Wilderness, the seed's kit a side:
+  a kill wins, then a side that left loses, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
+  side the hunted once: the more charges); castle-wars and stealing-creation (two whole teams, the bot every seat of
+  one: the game's score, Castle Wars' captures and Stealing Creation's points, then the standards taken, then the
+  hitpoints dealt).
+- round: fight-pit (four distinct players in the TzHaar Fight Pit, each seed in every seating: each pair of a round
+  ranked by who lasted longer, the last one standing first, two standing at the budget by the hitpoints dealt).
+- score (alone on each seed, of two bots the higher score wins; score_of): jad, zuk, graardor and zilyana (a trip from
+  the bank), corp (a whole team's trip).
 
-Every opponent meets on the same seeds: each pairing (duel-kits) or each bot (jad) is its own kernel batch reset from
-the seeds' master seed, so a seed's fight starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo),
-a draw half a win: the panel among itself with its baseline at 1000, then the handed-in bot against the panel's
-ratings held fixed, with a 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or
-tampers (botrun's hook: a read of the verifier's files or the seeds, the network, a write outside its folder) scores
-nothing: rating 0.
+Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
+seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win:
+the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed, with a
+95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
+of the verifier's files or the seeds, the network, a write outside its folder) scores nothing: rating 0.
 
 Panel bots are trusted and run in this process (Local); a handed-in bot runs in its own process as another user
 (Sandboxed, rs_rl.botrun), one process for all of its fights.
@@ -35,7 +40,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import Any
+from collections.abc import Callable
+from itertools import combinations
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -46,9 +53,14 @@ log = logging.getLogger("rs_rl.grade")
 ATTACK_SPEED = 2.0
 DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True}  # a duel seat's options (env_seat opens the arms)
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
-DUEL_TICKS, JAD_TICKS = 1000, 1500
+SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
+DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
+CW_SEATS = SC_SEATS = 6  # three a side
+CW_TICKS = SC_TICKS = 2000  # the games' own clocks
+PIT_SEATS, CORP_TEAM = 4, 4
 BASELINE = "baseline"
 SLOW_S, SLOW_ROW_S = 5.0, 0.05  # a bot's answer to a frame: at most 5 s and 50 ms a fight in it
+KIT_S = 5.0  # a bot's answer to a kit frame
 
 
 # ---- seeds ----
@@ -60,12 +72,19 @@ def seeds_of(path: str | pathlib.Path) -> tuple[dict, str]:
 
 
 def draw_seeds(task: str, n: int, rng: np.random.Generator) -> dict:
-    """A task's seeds: the master seed of every batch and, for the duel, each seed's kit from the kit table."""
-    from .kernel import KITS
+    """A task's seeds: the master seed of every batch and what each seed fixes: duel-kits' kit of the kit table (both
+    sides'), duel-byok's budget and build brackets, a kit a seat of the wall's four (pure, tribrid, nh, main) for the
+    other PvP tasks; a PvE task's are its count."""
+    from .kernel import KITS, MIXED
     master = int(rng.integers(1, 1 << 62))
     if task == "duel-kits":
         table = [k for k, v in KITS.items() if 0 <= v < 17 and v != 4]
         return {"task": task, "master": master, "kits": [str(rng.choice(table)) for _ in range(n)]}
+    if task == "duel-byok":
+        from .byok import BUDGETS, BUILDS
+        return {"task": task, "master": master, "brackets": [[str(rng.choice(list(BUDGETS))), str(rng.choice(list(BUILDS)))] for _ in range(n)]}
+    if ARENAS[task].kind != "score":
+        return {"task": task, "master": master, "kits": [[str(rng.choice(MIXED)) for _ in range(ARENAS[task].seats)] for _ in range(n)]}
     return {"task": task, "master": master, "n": n}
 
 
@@ -81,6 +100,10 @@ class Player:
 
     def act(self, rows: list[int], new: list[int], obs: np.ndarray, masks: np.ndarray, tick: int) -> np.ndarray:
         raise NotImplementedError
+
+    def kit(self, build: str, budget: int | None) -> str | None:
+        """The bot's kit for a bring-your-own-kit duel (Bot.kit), None for none."""
+        return None
 
     def close(self) -> None:
         pass
@@ -103,6 +126,13 @@ class Local(Player):
                 self.errors += 1
                 self.error = self.error or f"{type(e).__name__}: {e}"
         return out
+
+    def kit(self, build, budget):
+        try:
+            got = self.bot().kit(build, budget)
+        except Exception:  # noqa: BLE001 (no kit: the bracket's anchor kit)
+            return None
+        return got if isinstance(got, str) else None
 
 
 class Absent(Player):
@@ -208,6 +238,21 @@ class Sandboxed(Player):
         self.error = self.error or ans.get("error")
         return np.frombuffer(body, np.int32).reshape(len(rows), self.heads).copy()
 
+    def kit(self, build, budget):
+        if self.failed:
+            return None
+        head = json.dumps({"kit": [build, budget]}).encode()
+        try:
+            self.proc.stdin.write(struct.pack("<I", len(head)) + head)
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            self._answer(1.0)
+            self._fail("its process ended")
+            return None
+        ans = self._answer(KIT_S)
+        got = ans and ans.get("kit")
+        return got if isinstance(got, str) else None
+
     def close(self) -> None:
         if getattr(self, "proc", None) and self.proc.poll() is None:
             self.proc.kill()
@@ -225,79 +270,291 @@ def local_bots(folder: str | pathlib.Path, schema: Schema, names: list[str] | No
 
 # ---- the arenas ----
 
-def duel(pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2) -> list[dict]:
-    """Each pairing's fights on every seed, from either side: a row a fight with the first player's result."""
+class Arena(NamedTuple):
+    """How a task is played: `match` (two sides of one game, the seats alternating between them, each seed played from
+    either side), `round` (a free-for-all of `seats` distinct players, each seed played in every seating) or `score`
+    (one player, or one player's whole team of `seats`, alone on each seed, scored); the rows a game, the ticks the
+    grader plays it to, and its kernel env (made for that many rows, its kits one a row, not yet reset)."""
+
+    kind: str
+    seats: int
+    ticks: int
+    make: Callable[[int, list | None, int], Any]
+
+
+def _duel(rows: int, kits: list | None, threads: int):
     from .kernel import KernelDuelEnv
-    schema = Schema("duel-kits")
-    k = len(seeds["kits"])
+    env = KernelDuelEnv(rows, TASKS["duel-kits"], reset_args=dict(DUEL_ARGS), threads=threads)
+    env.kits = kits
+    return env
+
+
+def _kernel(cls: str, **kw) -> Callable[[int, list | None, int], Any]:
+    def make(rows: int, kits: list | None, threads: int):
+        from . import kernel
+        return getattr(kernel, cls)(rows, threads=threads, kits=kits, **kw)
+    return make
+
+
+def _solo(cls: str, task: str, args: dict) -> Callable[[int, list | None, int], Any]:
+    def make(rows: int, kits: list | None, threads: int):
+        from . import kernel
+        return getattr(kernel, cls)(rows, task, reset_args=dict(args), threads=threads)
+    return make
+
+
+ARENAS: dict[str, Arena] = {
+    "duel-kits": Arena("match", 2, DUEL_TICKS, _duel),
+    "duel-byok": Arena("match", 2, DUEL_TICKS, _duel),
+    "bounty-hunter": Arena("match", 2, 1000, _kernel("KernelBountyEnv", reset_args={"attack_speed": ATTACK_SPEED})),
+    "wilderness": Arena("match", 2, 1000, _kernel("KernelWildEnv", reset_args={"attack_speed": ATTACK_SPEED})),
+    "fist-of-guthix": Arena("match", 2, 2040, _kernel("KernelFogEnv", reset_args={"attack_speed": ATTACK_SPEED})),
+    "castle-wars": Arena("match", CW_SEATS, CW_TICKS, _kernel("KernelCastleWarsEnv", seats=CW_SEATS, reset_args={"attack_speed": ATTACK_SPEED, "game_ticks": CW_TICKS})),
+    "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args={"attack_speed": ATTACK_SPEED})),
+    "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
+    "jad": Arena("score", 1, JAD_TICKS, _solo("KernelJadEnv", "jad", JAD_ARGS)),
+    "zuk": Arena("score", 1, ZUK_TICKS, _solo("KernelZukEnv", "zuk", JAD_ARGS)),
+    "graardor": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "graardor"})),
+    "zilyana": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "zilyana"})),
+    "corp": Arena("score", CORP_TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "corp", "room": CORP_TEAM})),
+}
+GAME_ENVS = ("castle-wars", "stealing-creation", "fight-pit")  # an ended game starts over from its first seat's act alone
+
+
+def kits_of(task: str, seeds: dict, j: int) -> list | None:
+    """Seed j's kit a seat (one for every seat in duel-kits), None where the kernel draws them."""
+    if "kits" not in seeds:
+        return None
+    k = seeds["kits"][j]
+    return [k] * ARENAS[task].seats if isinstance(k, str) else list(k)
+
+
+def n_seeds(seeds: dict) -> int:
+    return len(seeds["kits"]) if "kits" in seeds else len(seeds["brackets"]) if "brackets" in seeds else int(seeds["n"])
+
+
+def _restart(task: str, acts: np.ndarray, ended: np.ndarray, seats: int) -> None:
+    """An ended game starts over in place, its next game never counted: every seat's first value -1, or the first
+    seat's alone where the kernel starts a whole game from it."""
+    for q in np.flatnonzero(ended):
+        acts[q * seats if task in GAME_ENVS else slice(q * seats, (q + 1) * seats), 0] = -1
+
+
+def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[str, np.ndarray]) -> str:
+    """A match's result for side a (its rows [a], the other's [b]) from the last step's info and the game's running
+    sums ([acc]: dealt, the hitpoints each row dealt; took, Castle Wars' standards each row took)."""
+    def cmp(x: float, y: float) -> str | None:
+        return "win" if x > y else "loss" if x < y else None
+    ra, rb = a[0], b[0]
+    dealt = cmp(acc["dealt"][a].sum(), acc["dealt"][b].sum())
+    if task in ("duel-kits", "duel-byok"):  # a death; a double death or the budget a draw
+        return "win" if info[ra, 2] > 0 else "loss" if info[rb, 2] > 0 else "draw"
+    if task in ("bounty-hunter", "wilderness"):  # a kill; then a side that left loses; then the hitpoints dealt
+        if info[ra, 2] > 0 or info[rb, 2] > 0:
+            return "win" if info[ra, 2] > 0 else "loss"
+        if info[ra, 4] > 0 or info[rb, 4] > 0:
+            return "loss" if info[ra, 4] > 0 else "win"
+        return dealt or "draw"
+    if task == "fist-of-guthix":  # the match's charges (its points), each side the hunted once
+        return cmp(info[ra, 4], info[ra, 5]) or "draw"
+    if task == "castle-wars":  # the score (captures); then the standards taken; then the hitpoints dealt
+        return cmp(info[ra, 4], info[ra, 5]) or cmp(acc["took"][a].sum(), acc["took"][b].sum()) or dealt or "draw"
+    if task == "stealing-creation":  # the team's points (the game's winner has more); then the hitpoints dealt
+        return cmp(info[ra, 4], info[ra, 5]) or dealt or "draw"
+    raise ValueError(f"{task} is no match")
+
+
+def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None) -> list[dict]:
+    """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
+    its seats s with s % 2 == q % 2): a row a game with the first player's result. [kits] (pairing, seed, the seat's
+    side's player) -> the seat's kit, where the players bring their own (duel-byok: byok_kits); else the seed's."""
+    arena = ARENAS[task]
+    k, seats = n_seeds(seeds), arena.seats
+    games = 2 * k
     envs = []
-    for _ in pairings:
-        env = KernelDuelEnv(4 * k, TASKS["duel-kits"], reset_args=dict(DUEL_ARGS), threads=threads)
-        env.kits = [seeds["kits"][j // 4] for j in range(4 * k)]
+    for a, b in pairings:
+        row_kits = None
+        if kits is not None or "kits" in seeds:
+            row_kits = []
+            for q in range(games):
+                for s in range(seats):
+                    side_a = s % 2 == q % 2
+                    row_kits.append(kits((a, b), q // 2, a if side_a else b) if kits else kits_of(task, seeds, q // 2)[s])
+        env = arena.make(games * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]))
         envs.append(env)
-    heads = len(schema.heads)
-    live = [np.ones(2 * k, bool) for _ in pairings]
-    prev = [np.zeros(4 * k, bool) for _ in pairings]
+    heads = envs[0].single_action_space.shape[0] if envs else 0
+    side_rows = [[[q * seats + s for s in range(seats) if s % 2 == (q % 2) ^ team] for q in range(games)] for team in (0, 1)]
+    live = [np.ones(games, bool) for _ in pairings]
+    prev = [np.zeros(games, bool) for _ in pairings]
+    acc = [{"dealt": np.zeros(games * seats), "took": np.zeros(games * seats)} for _ in pairings]
     out: list[dict] = []
-    for t in range(DUEL_TICKS + 2):
+    for t in range(arena.ticks + 2):
         for g, ((a, b), env) in enumerate(zip(pairings, envs)):
             if not live[g].any():
                 continue
-            acts = np.zeros((4 * k, heads), np.int32)
-            for player, first in ((a, 0), (b, 1)):  # pair p: a on side p % 2, so a's row is 2p + p % 2
-                rows = [2 * p + ((p % 2) ^ first) for p in np.flatnonzero(live[g])]
-                ids = [g * 4 * k + r for r in rows]  # a player in several pairings keeps a bot apiece in each
+            acts = np.zeros((games * seats, heads), np.int32)
+            for player, team in ((a, 0), (b, 1)):
+                rows = [r for q in np.flatnonzero(live[g]) for r in side_rows[team][q]]
+                ids = [g * games * seats + r for r in rows]  # a player in several pairings keeps a bot apiece in each
                 if rows:
                     acts[rows] = player.act(ids, ids if t == 0 else [], env.rows[rows], env.masks[rows], t)
-            acts[prev[g], 0] = -1  # an ended pair starts over in place; its next fight is never counted
+            _restart(task, acts, prev[g], seats)
             env.tick(acts)
-            ended = (env.term | env.trunc).astype(bool)
-            for p in np.flatnonzero(live[g] & ended[0::2]):
-                ra, rb = 2 * p + (p % 2), 2 * p + 1 - (p % 2)
-                won_a, won_b = env.info[ra, 2] > 0, env.info[rb, 2] > 0
-                out.append({"a": a.name, "b": b.name, "seed": int(p // 2), "side": int(p % 2), "ticks": t + 1,
-                            "result": "win" if won_a else "loss" if won_b else "draw"})
-                live[g][p] = False
-            prev[g] = ended
+            acc[g]["dealt"] += env.info[:, 0]
+            if task == "castle-wars":
+                acc[g]["took"] += env.info[:, 7]
+            ended = (env.term | env.trunc).astype(bool).reshape(games, seats).any(1)
+            for q in np.flatnonzero(live[g] & ended):
+                ra, rb = side_rows[0][q], side_rows[1][q]
+                out.append({"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": t + 1,
+                            "result": outcome(task, env.info, ra, rb, acc[g])})
+                live[g][q] = False
+            prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
-        out += [{"a": a.name, "b": b.name, "seed": int(p // 2), "side": int(p % 2), "ticks": -1, "result": "draw"} for p in np.flatnonzero(live[g])]
+        out += [{"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]
         envs[g].close()
     return out
 
 
-def jad(players: list[Player], seeds: dict, threads: int = 2) -> dict[str, list[float]]:
-    """Each player's fight on every seed, scored: Jad's hitpoints dealt as a share, plus 1 and the budget's share left
-    for a kill."""
-    from .kernel import KernelJadEnv
-    n = int(seeds["n"])
-    scores = {}
-    for player in players:
-        env = KernelJadEnv(n, "jad", reset_args=dict(JAD_ARGS), threads=threads)
-        env.reset(seed=int(seeds["master"]))
-        live, prev, got = np.ones(n, bool), np.zeros(n, bool), np.zeros(n)
-        for t in range(JAD_TICKS + 2):
-            rows = list(np.flatnonzero(live))
-            if not rows:
-                break
-            acts = np.zeros((n, len(env.heads)), np.int32)
-            acts[rows] = player.act(rows, rows if t == 0 else [], env.rows[rows], env.masks[rows], t)
-            acts[prev, 0] = -1
-            env.lib.rsj_step(env.k, *_acts(env, acts), *env._out())
-            ended = (env.term | env.trunc).astype(bool)
-            for r in np.flatnonzero(live & ended):
-                killed, left, ticks = env.info[r, 2] > 0, float(env.info[r, 11]), float(env.info[r, 10])
-                got[r] = (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
-                live[r] = False
-            prev = ended
-        scores[player.name] = [round(float(x), 6) for x in got]
+def duel(pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2) -> list[dict]:
+    """duel-kits' fights: match's."""
+    return match("duel-kits", pairings, seeds, threads)
+
+
+def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict, threads: int = 2) -> list[dict]:
+    """Each group of `seats` distinct players on its seeds, in every seating (round r is seed js[r % len(js)] with
+    seat s played by group[(s + r // len(js)) % seats]): its places as head-to-head rows, each pair of the round
+    ranked by who lasted longer (the last one standing first), two alike (standing at the budget) by the hitpoints each
+    dealt."""
+    arena = ARENAS[task]
+    seats = arena.seats
+    envs, plans = [], []
+    for gi, (group, js) in enumerate(groups):
+        n = len(js) * seats
+        order = [[group[(s + r // len(js)) % seats] for s in range(seats)] for r in range(n)]
+        row_kits = [k for r in range(n) for k in kits_of(task, seeds, js[r % len(js)])] if "kits" in seeds else None
+        env = arena.make(n * seats, row_kits, threads)
+        env.reset(seed=int(seeds["master"]) + (0 if len(js) > 1 else 7919 * js[0]))
+        envs.append(env)
+        plans.append(order)
+    heads = envs[0].single_action_space.shape[0] if envs else 0
+    live = [np.ones(len(p), bool) for p in plans]
+    prev = [np.zeros(len(p), bool) for p in plans]
+    dealt = [np.zeros(len(p) * seats) for p in plans]
+    out: list[dict] = []
+    for t in range(arena.ticks + 2):
+        for gi, ((group, js), env, order) in enumerate(zip(groups, envs, plans)):
+            if not live[gi].any():
+                continue
+            acts = np.zeros((len(order) * seats, heads), np.int32)
+            for player in group:
+                rows = [r * seats + s for r in np.flatnonzero(live[gi]) for s in range(seats) if order[r][s] is player]
+                ids = [gi * 100_000 + x for x in rows]
+                if rows:
+                    acts[rows] = player.act(ids, ids if t == 0 else [], env.rows[rows], env.masks[rows], t)
+            _restart(task, acts, prev[gi], seats)
+            env.tick(acts)
+            dealt[gi] += np.repeat(live[gi], seats) * np.maximum(env.info[:, 0], 0.0)
+            ended = (env.term | env.trunc).astype(bool).reshape(-1, seats).any(1)
+            for r in np.flatnonzero(live[gi] & ended):
+                out += _placed(order[r], env.info[r * seats:(r + 1) * seats, 4], int(js[r % len(js)]), int(r // len(js)), t + 1,
+                               dealt[gi][r * seats:(r + 1) * seats])
+                live[gi][r] = False
+            prev[gi] = ended & ~live[gi]
+    for gi, env in enumerate(envs):
+        for r in np.flatnonzero(live[gi]):
+            out += _placed(plans[gi][r], np.full(seats, -1.0), int(groups[gi][1][r % len(groups[gi][1])]), int(r // len(groups[gi][1])), -1,
+                           dealt[gi][r * seats:(r + 1) * seats])
         env.close()
-    return scores
+    return out
 
 
-def _acts(env, acts: np.ndarray) -> tuple:
-    from .kernel import _acts as kernel_acts
-    return kernel_acts(env, acts)
+def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, ticks: int, dealt: np.ndarray | None = None) -> list[dict]:
+    """A round's places as a head-to-head row for each pair of its players: a place is the players out before it (the
+    victor's the most), -1 for one standing at the end of the budget, which ranks above every fall; two alike, the one
+    that dealt more hitpoints ([dealt]) above."""
+    d = np.zeros(len(players)) if dealt is None else dealt
+    key = [(r, x) for r, x in zip(np.where(place < 0, len(players), place), d)]
+    return [{"a": players[i].name, "b": players[j].name, "seed": seed, "side": seating, "ticks": ticks,
+             "result": "win" if key[i] > key[j] else "loss" if key[i] < key[j] else "draw"}
+            for i in range(len(players)) for j in range(i + 1, len(players))]
+
+
+SCORES = {"jad": "the share of Jad's hitpoints dealt, plus 1 and the share of the budget left for a kill (at most 3)",
+          "zuk": "1 for the kill, plus the share of TzKal-Zuk's hitpoints dealt (at most 2)",
+          "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
+          "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
+          "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end"}
+
+
+def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
+    """A PvE fight's score (SCORES) from its last step's info, a team's [kills] counted as they fell."""
+    if task == "jad":
+        killed, left, ticks = info[2] > 0, float(info[11]), float(info[10])
+        return (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
+    if task == "zuk":
+        return float(info[2] > 0) + (1.0 - min(1.0, max(0.0, float(info[9]))))
+    if task in ("graardor", "zilyana"):
+        return float(info[24]) + _standing(info)
+    if task == "corp":
+        return kills + _standing(info)
+    raise ValueError(f"{task} is not scored")
+
+
+def _standing(info: np.ndarray) -> float:
+    """The share dealt of the boss standing (seat info 10, its hitpoints left as a share; a boss not yet up again 0)."""
+    left = float(info[10])
+    return 1.0 - left if 0.0 < left <= 1.0 else 0.0
+
+
+def scored(task: str, players: list[Player], seeds: dict, threads: int = 2) -> dict[str, list[float]]:
+    """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of).
+    A one-player fight ends at its end; a team's runs the whole budget, a member that falls coming back in (a new Bot)."""
+    arena = ARENAS[task]
+    n, seats = n_seeds(seeds), arena.seats
+    rows_n = n * seats
+    out = {}
+    for player in players:
+        env = arena.make(rows_n, None, threads)
+        env.reset(seed=int(seeds["master"]))
+        heads = env.single_action_space.shape[0]
+        live, prev = np.ones(n, bool), np.zeros(rows_n, bool)
+        got, kills = np.zeros(n), np.zeros(n)
+        fresh = list(range(rows_n))
+        for t in range(arena.ticks + 2):
+            rows = [r for r in range(rows_n) if live[r // seats] and not prev[r]]
+            if not live.any():
+                break
+            acts = np.zeros((rows_n, heads), np.int32)
+            if rows:
+                acts[rows] = player.act(rows, [r for r in fresh if r in set(rows)], env.rows[rows], env.masks[rows], t)
+            acts[prev, 0] = -1
+            fresh = list(np.flatnonzero(prev))
+            env.tick(acts)
+            ended = (env.term | env.trunc).astype(bool)
+            if seats == 1:
+                for r in np.flatnonzero(live & ended):
+                    got[r] = score_of(task, env.info[r])
+                    live[r] = False
+                prev = ended
+            else:
+                team = env.info[:, 2].reshape(n, seats)
+                kills += (live & (team > 0).any(1))
+                if t + 1 >= arena.ticks:
+                    for q in np.flatnonzero(live):
+                        standing = [r for r in range(q * seats, (q + 1) * seats) if not ended[r]]
+                        got[q] = score_of(task, env.info[standing[0] if standing else q * seats], float(kills[q]))
+                        live[q] = False
+                prev = ended & np.repeat(live, seats)
+        out[player.name] = [round(float(x), 6) for x in got]
+        env.close()
+    return out
+
+
+def jad(players: list[Player], seeds: dict, threads: int = 2) -> dict[str, list[float]]:
+    """jad's fights: scored's."""
+    return scored("jad", players, seeds, threads)
 
 
 # ---- results to head-to-head records and ratings ----
@@ -338,6 +595,12 @@ def rate(h2h: dict, fixed: dict[str, float] | None = None, anchor: str = BASELIN
     return r, ci
 
 
+def record(h2h: dict, a: str, b: str) -> list[int]:
+    """[a]'s [wins, losses, draws] against [b], both directions of the record counted."""
+    x, y = h2h.get(a, {}).get(b, [0, 0, 0]), h2h.get(b, {}).get(a, [0, 0, 0])
+    return [x[0] + y[1], x[1] + y[0], x[2] + y[2]]
+
+
 def tally(h2h: dict, name: str) -> dict[str, float]:
     """[name]'s games, win share and score share (a draw half) in a head-to-head record, both directions counted."""
     w = l = d = 0
@@ -353,23 +616,80 @@ def tally(h2h: dict, name: str) -> dict[str, float]:
 
 # ---- grading one bot ----
 
-def play_panel(task: str, panel: list[Player], seeds: dict, threads: int) -> tuple[dict, dict]:
-    """The panel among itself: its head-to-head record and the raw rows (duel) or scores (jad)."""
-    names = [p.name for p in panel]
-    if task == "duel-kits":
-        rows = duel([(a, b) for i, a in enumerate(panel) for b in panel[i + 1:]], seeds, threads)
-        return h2h_duel(rows), {"fights": rows}
-    scores = jad(panel, seeds, threads)
-    return h2h_scores(scores, [(a, b) for i, a in enumerate(names) for b in names[i + 1:]]), {"scores": scores}
+def pairs(xs: list) -> list[tuple]:
+    return [(a, b) for i, a in enumerate(xs) for b in xs[i + 1:]]
 
 
-def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict) -> tuple[dict, dict]:
-    """[bot] against every panel member on the seeds: its head-to-head record and its raw rows or scores."""
-    if task == "duel-kits":
-        rows = duel([(bot, p) for p in panel], seeds, threads)
-        return h2h_duel(rows), {"fights": rows}
-    scores = jad([bot], seeds, threads) | panel_raw["scores"]
-    return h2h_scores(scores, [(bot.name, p.name) for p in panel]), {"scores": {bot.name: scores[bot.name]}}
+def groups(players: list[Player], seats: int, k: int, rng: np.random.Generator, most: int = 35) -> list[tuple[list[Player], list[int]]]:
+    """fight-pit's groups for a round robin of [players]: every group of [seats] on every seed while they are at most
+    [most], else each seed's players dealt into groups (the last filled from the others), each its own."""
+    every = list(combinations(players, seats))
+    if len(every) <= most:
+        return [(list(c), list(range(k))) for c in every]
+    out = []
+    for j in range(k):
+        order = [players[i] for i in rng.permutation(len(players))]
+        for at in range(0, len(order), seats):
+            g = order[at:at + seats]
+            g += [p for p in order if p not in g][:seats - len(g)]
+            out.append((g, [j]))
+    return out
+
+
+def byok_kits(seeds: dict) -> Callable:
+    """duel-byok's kits: (pairing, seed, player) -> the kit the player brings for the seed's brackets (asked once a
+    bracket pair, before any fight: it never sees the opponent's), sealed (rs_rl.byok.seal), or the brackets' anchor kit
+    where it brings none that passes."""
+    from . import byok
+    sealed: dict[tuple[str, str, str], str] = {}
+
+    def kit(pairing: tuple, j: int, player: Player) -> str:
+        budget, build = seeds["brackets"][j]
+        key = (player.name, budget, build)
+        if key not in sealed:
+            got = byok.seal(player.kit(build, byok.BUDGETS[budget]), budget, build)
+            sealed[key] = (got or byok.anchor(budget, build))[0]
+        return sealed[key]
+    return kit
+
+
+def kits_for(task: str, seeds: dict) -> Callable | None:
+    """The task's kits callable where the players bring their own (duel-byok), else None."""
+    return byok_kits(seeds) if task == "duel-byok" else None
+
+
+def play(task: str, players: list[Player], seeds: dict, threads: int, against: Player | None = None, kits: Callable | None = None) -> tuple[dict, dict]:
+    """[players] among themselves, or [against] each of them (each group of the rest with it, in a round): the
+    head-to-head record and the raw games (match, round) or scores (score)."""
+    arena = ARENAS[task]
+    if arena.kind == "score":
+        scores = scored(task, players if against is None else [against], seeds, threads)
+        return scores, {"scores": scores}
+    if arena.kind == "round":
+        k = n_seeds(seeds)
+        gs = groups(players, arena.seats, k, np.random.default_rng(int(seeds["master"]) % (1 << 32))) if against is None else \
+            [([against, *c], list(range(k))) for c in combinations(players, arena.seats - 1)]
+        rows = rounds(task, gs, seeds, threads)
+    else:
+        rows = match(task, pairs(players) if against is None else [(against, p) for p in players], seeds, threads, kits)
+    return h2h_duel(rows), {"fights": rows}
+
+
+def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: Callable | None = None) -> tuple[dict, dict]:
+    """The panel among itself: its head-to-head record and the raw games or scores."""
+    got, raw = play(task, panel, seeds, threads, kits=kits)
+    if ARENAS[task].kind == "score":
+        return h2h_scores(got, pairs([p.name for p in panel])), raw
+    return got, raw
+
+
+def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict, kits: Callable | None = None) -> tuple[dict, dict]:
+    """[bot] against every panel member on the seeds: its head-to-head record and its raw games or scores."""
+    got, raw = play(task, panel, seeds, threads, against=bot, kits=kits)
+    if ARENAS[task].kind == "score":
+        scores = got | panel_raw["scores"]
+        return h2h_scores(scores, [(bot.name, p.name) for p in panel]), {"scores": {bot.name: scores[bot.name]}}
+    return got, raw
 
 
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
@@ -390,9 +710,10 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
     if not bot.failed:
         names = json.loads((pathlib.Path(panel_dir) / "panel.json").read_text())["panel"]
         panel = local_bots(panel_dir, schema, names)
-        panel_h2h, panel_raw = play_panel(task, panel, seeds, threads)
+        kits = kits_for(task, seeds)
+        panel_h2h, panel_raw = play_panel(task, panel, seeds, threads, kits)
         ratings, _ = rate(panel_h2h)
-        mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw)
+        mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()
         doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw}
     if bot.failed:

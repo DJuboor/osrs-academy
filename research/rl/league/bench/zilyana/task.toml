@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+# The Academy League's Bench: zilyana. A 30-minute session writes /app/bot.py; a separate verifier with no network grades it
+# against the hidden panel on the private seeds (tests/seeds.sha256 is their published hash) and its rating is the reward.
+schema_version = "1.4"
+artifacts = ["/app/bot.py"]
+
+[metadata]
+benchmark = "academy-league"
+task_version = "1"
+seeds_sha256 = "9e6eea2ea82b35706c103a3d5bafd852c7ba1ab12c4fe1bec31df522615a2895"  # the private seeds' hash, published before the season
+category = "pvm"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]  # the model's API; Harbor adds the session's inference host
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 4
+memory_mb = 8192
+mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy", args = ["mcp"] }]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+user = "root"
+
+[verifier.environment]
+cpus = 4
+memory_mb = 8192

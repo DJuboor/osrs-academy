@@ -904,6 +904,11 @@ class KernelJadEnv(gym.vector.VectorEnv):
                 "taken": i[:, 1].astype(np.int64), "died": i[:, 3] > 0, "infos": infos}
         return obs, self.rew.astype(np.float32), term, trunc, info
 
+    def tick(self, acts: np.ndarray) -> None:
+        """One step on this env's own arrays (rs_rl.grade): `acts` int32 (agents x heads), an ended episode's first
+        value negative by the caller's hand."""
+        self.lib.rsj_step(self.k, *_acts(self, acts), *self._out())
+
     def close_extras(self, **kwargs):
         if self.k is not None:
             self.lib.rsj_free(self.k)

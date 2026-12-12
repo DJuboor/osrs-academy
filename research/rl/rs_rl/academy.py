@@ -3,7 +3,7 @@
 in the repository).
 
     academy describe duel-kits                  the view's entries and the action's heads, in words
-    academy practice bot.py duel-kits           your bot against the public practice opponents
+    academy practice bot.py duel-kits           your bot against the public practice opponents (any task: describe's)
     academy lookup "dragon claws"               the game's lookup, offline (as an MCP player has it)
     academy wiki TzTok-Jad --section "Fighting TzTok-Jad"
     academy mcp                                 lookup and wiki as an MCP server on stdio (tools named as the game's)
@@ -45,15 +45,16 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     opponents = g.local_bots(folder, schema)
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     t0 = time.monotonic()
-    if task == "duel-kits":
-        h2h = g.h2h_duel(g.duel([(bot, o) for o in opponents], drawn, threads))
-    else:
-        scores = g.jad([bot, *opponents], drawn, threads)
-        h2h = g.h2h_scores(scores, [("bot", o.name) for o in opponents])
-        log.info("your scores: mean %.3f of 3 (1 for Jad's hitpoints taken, 1 for the kill, up to 1 for its speed)", float(np.mean(scores["bot"])))
     out: dict[str, Any] = {"task": task, "seeds": seeds, "opponents": {}}
+    if g.ARENAS[task].kind == "score":
+        scores = g.scored(task, [bot, *opponents], drawn, threads)
+        h2h = g.h2h_scores(scores, [("bot", o.name) for o in opponents])
+        out["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in scores.items()}
+        log.info("your mean score %.3f: %s", out["mean_score"]["bot"], g.SCORES[task])
+    else:
+        h2h, _ = g.play(task, opponents, drawn, threads, against=bot, kits=g.kits_for(task, drawn))
     for o in opponents:
-        w, lo, d = h2h["bot"][o.name]
+        w, lo, d = g.record(h2h, "bot", o.name)
         out["opponents"][o.name] = {"won": w, "lost": lo, "drawn": d, "share": round((w + d / 2) / max(1, w + lo + d), 3)}
     out |= {"overall": g.tally(h2h, "bot"), "step_errors": bot.errors, "last_error": bot.error, "seconds": round(time.monotonic() - t0, 1)}
     return out
@@ -70,7 +71,7 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("practice", help="a bot against the public practice opponents")
     s.add_argument("bot")
     s.add_argument("task", nargs="?", default="duel-kits", choices=list(TASKS))
-    s.add_argument("--seeds", type=int, default=8, help="seeds drawn (a duel seed is 4 fights a side a pairing)")
+    s.add_argument("--seeds", type=int, default=8, help="seeds drawn (a match's seed is played from either side, a round's in every seating)")
     s.add_argument("--seed", type=int, default=0, help="the draw's seed")
     s.add_argument("--threads", type=int, default=2)
     for name in ("lookup", "wiki"):

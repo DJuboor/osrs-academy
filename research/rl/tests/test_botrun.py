@@ -44,3 +44,17 @@ def test_a_tampering_bot_is_stopped_and_marked(tmp_path, kind):
     # Then it is marked for tampering and its actions are nothing
     assert p.failed.startswith("tamper"), p.failed
     assert not acts.any()
+
+
+def test_a_bot_in_its_own_process_names_its_kit(tmp_path):
+    # Given a bot that brings a kit text for its brackets, and one that brings none
+    (tmp_path / "bot.py").write_text("class Bot:\n    def kit(self, build, budget):\n        return f'{build} {budget}'\n" + FINE[10:])
+    (tmp_path / "none.py").write_text(FINE)
+    kit = Sandboxed("bot", tmp_path / "bot.py", "duel-byok", user=None)
+    none = Sandboxed("none", tmp_path / "none.py", "duel-byok", user=None)
+    # When the grader asks each for its kit
+    got = kit.kit("pure", 1_000_000), none.kit("main", None)
+    kit.close(), none.close()
+    # Then the one answers with its text and the other with none
+    assert got == ("pure 1000000", None)
+    assert not kit.failed and not none.failed
