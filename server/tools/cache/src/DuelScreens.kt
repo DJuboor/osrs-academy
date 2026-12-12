@@ -180,8 +180,9 @@ fun ratedKitsComponents(rows: Int = 6): IfBuild = IfBuild(RATED_KITS).apply {
         sprite(sx + 2, sy + 2, 32, 32, doll, icon, name = "slot$slot.empty")
         item(sx, sy + 2, doll, "slot$slot")
     }
-    button(x(170), y(232), 78, 42, root, "Accept", 0x00cc00, "accept", listOf("Accept"), over = 0x00aa00, face = 0)
-    button(x(256), y(232), 78, 42, root, "Decline", 0xcc0000, "decline", listOf("Decline"), over = 0xab0000, face = 0)
+    // Accept and Decline span the paperdoll's width, Decline's right edge on the ring slot's
+    button(x(180), y(232), 68, 44, root, "Accept", 0x00cc00, "accept", listOf("Accept"), over = 0x00aa00, face = 0)
+    button(x(257), y(232), 68, 44, root, "Decline", 0xcc0000, "decline", listOf("Decline"), over = 0xab0000, face = 0)
     text(x(168), y(278), 166, 20, root, "", 0xaaaaaa, font = 494, halign = 1, name = "status")
     // the drawn kit's pack, the box the screen's full height
     groove(x(335), y(28), 154, 273, root)
@@ -242,7 +243,7 @@ fun kitBuilderComponents(model: ByteArray, results: Int = 24): IfBuild = IfBuild
     text(x(384), y(43), 104, 16, root, "", WHITE, name = "query")
     rule(x(330), y(60), 160, root)
     groove(x(330), y(66), 160, 138, root)
-    val found = layer(x(336), y(72), 132, 111, root, scrollV = (results / 4) * 40 + 10)
+    val found = layer(x(336), y(72), 132, 86, root, scrollV = (results / 4) * 40 + 6) // two whole rows in view
     scrollbar(x(468), y(72), 126, root, found)
     for (i in 0 until results) {
         item(33 * (i % 4), 10 + 40 * (i / 4), found, "result$i", listOf("Add"))

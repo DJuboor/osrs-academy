@@ -262,7 +262,7 @@ object RatedDuel {
             setComponentVisibility(p, BUILDER, B_RESULT + 2 * i + 1, id == null)
             if (id != null) { sendItemOnInterface(p, BUILDER, B_RESULT + 2 * i, id, 1); setInterfaceText(p, priceText(id), BUILDER, B_RESULT + 2 * i + 1) }
         }
-        setInterfaceText(p, if (query.isBlank()) "Type to search the Ladder's items" else "${found.size} found", BUILDER, B_FOUND)
+        setInterfaceText(p, if (query.isBlank()) "Type to search" else "${found.size} found", BUILDER, B_FOUND)
     }
 
     /** The kit on the paperdoll, the character and the side panel, and its worth against the budget. */
