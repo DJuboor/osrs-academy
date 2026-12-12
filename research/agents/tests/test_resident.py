@@ -1401,6 +1401,39 @@ def test_a_bot_says_how_it_does_and_wakes_its_owner_when_that_changes(tmp_path: 
     assert line and line.startswith("your bot ended: ") and "+90 XP" in line
 
 
+def test_a_script_written_twice_becomes_a_skill_that_runs_in_its_place(tmp_path: Path):
+    resident, _mcp, _llm = make_resident(tmp_path, [])
+    resident.login()
+    resident.set_goal("mine copper until the pack is full", "self", resident.world.observe())
+    script = "# mine\nwhile ctx.time_left() > 5:\n    ctx.tool('interact', target='Rocks', option='Mine')\n"
+    # a new script is shown the library's skills for the goal, as every turn is
+    first = resident.run_tool("bot_start", {"script": script})
+    assert first.startswith("ok: your bot is running") and "Library skills for this goal" in first
+    assert "mine_copper" in first
+    # the same script again, its comments and spacing aside, is a repeat: it goes to the author once the bot is idle
+    again = resident.run_tool("bot_start", {"script": script.replace("# mine\n", "").replace("> 5", ">  5")})
+    assert "written this script 2 times" in again
+    resident.alts.stop("tim")
+    resident.review_bots(resident.world.observe())
+    assert resident.authoring is not None
+    resident.authoring["thread"].join(5)
+    resident.poll()
+    ((goal, *_), kwargs) = resident.skills.author_calls[0]  # type: ignore[attr-defined]
+    assert goal.startswith("mine copper until the pack is full: a general routine")
+    assert kwargs["seed"] == script.replace("# mine\n", "").replace("> 5", ">  5")
+    # the next time it is written, the skill runs instead
+    handles = len(resident.skills.handles)
+    third = resident.run_tool("bot_start", {"script": script})
+    assert third.startswith("(this script is your skill 'mine_copper' now: run as it) ok: mine_copper {}")
+    assert not hasattr(resident.skills.handles[handles], "script")  # a library skill, not the script
+    # the library's top skills for the goal open every turn
+    resident.messages = [{"role": "system", "content": ""}]
+    resident.turn("timeout", [])
+    assert "Library skills for this goal" in next(
+        m["content"] for m in resident.messages if str(m.get("content", "")).startswith("[wake:")
+    )
+
+
 def test_waiting_by_hand_while_a_bot_runs_is_told_to_sleep(tmp_path: Path):
     resident, _mcp, _llm = make_resident(tmp_path, [])
     resident.login()

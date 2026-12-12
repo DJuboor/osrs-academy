@@ -149,6 +149,10 @@ just research agents skill curate [--apply]               # retire, merge, impro
   start states, and not a near-duplicate of a kept skill. A rejection names the rule.
 - **Libraries** under `~/.config/osrs-academy/agents/skills` (`OSRS_SKILLS_DIR`; the stack's `<data_dir>/agents/skills`):
   `commons/` is shared, `<character>/` one character's own. A first library starts from `examples/skills/`.
+- **Repeats become skills**: a bot script a resident writes twice (by its syntax, comments aside) goes to the author
+  with the goal it was written for, once its bot is idle; the skill it becomes runs in its place the next time. Every
+  turn shows the library's three nearest skills for the goal. Skills enter the library only this way and through the
+  author: none are written by hand.
 - **Curator** (`agent/skills/curate.py`): retires idle or failing skills (into `retired/`, never deleted), improves
   failing ones in use, merges near-duplicates behind aliases.
 

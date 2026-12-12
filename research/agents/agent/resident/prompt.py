@@ -417,6 +417,7 @@ def turn_message(
     review: str = "",
     death: str = "",
     observation: bool = True,
+    skills: str = "",
 ) -> str:
     """The turn's opening message; without `observation` it stops before the observation's JSON (the compact
     prompt renders the state itself)."""
@@ -468,6 +469,8 @@ def turn_message(
             + review
             + "\nUpdate your notes (remember) with what this changes."
         )
+    if skills and skills != "(no skills)":
+        lines.append("Library skills for this goal (skill_run one before writing a bot script):\n" + skills)
     if alts and alts != "no alts yet":
         lines.append("Alts:\n" + alts)
     if board and board != "(empty)":
