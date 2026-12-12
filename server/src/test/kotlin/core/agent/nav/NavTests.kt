@@ -584,6 +584,18 @@ class NavTests {
         }
     }
 
+    @Test @Order(10) fun aRestartKeepsAPlayersTripButNotABots() {
+        TestUtils.getMockPlayer("navkept").use { p ->
+            val bot = core.game.bots.AIPlayer(Location(3223, 3218, 0))
+            try {
+                p.location = Location(3222, 3218, 0)
+                Nav.travel(p, Location(3212, 3428, 0), 50); Nav.travel(bot, Location(3212, 3428, 0), 50)
+                for (i in 0 until 10) { TestUtils.advanceTicks(1, false); Nav.tick(); Thread.sleep(10) }
+                assertEquals(listOf(p.username), Nav.stopping().map { it["player"] })
+            } finally { bot.clear() }
+        }
+    }
+
     @Test @Order(11) fun walkCostsRankGoals() {
         val from = Location(3222, 3218, 0)
         val costs = Nav.walkCosts(from, listOf(Location(3222, 3228, 0), Location(3240, 3218, 0), Location(3221, 3218, 3))).get(5, TimeUnit.SECONDS)
