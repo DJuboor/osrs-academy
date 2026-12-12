@@ -755,6 +755,17 @@ function ladderSection(status, d, arenas) {
     $('#ld-matches').tBodies[0].innerHTML = (d.matches || []).length ? d.matches.map(m => `<tr><td>${esc(ladderName(m.kit))}</td><td>${esc(name(m.a))} <small>v</small> ${esc(name(m.b))}</td>`
         + `<td>${m.winner ? esc(name(m.winner)) + ' won' : 'draw'}${m.end ? ` <small>${ago(m.end)}</small>` : ''}</td><td class="t">${m.ticks ? fmt(m.ticks) + ' ticks' : '-'}</td>`
         + `<td>${m.replay ? `<a href="${esc(m.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
+    // the tournaments: each registrar's next bracket, then the latest finished
+    const t = d.tournaments || {};
+    const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
+    const soon = s => s < 60 ? `in ${Math.round(s)}s` : `in ${Math.round(s / 60)}m`;
+    $('#ld-next').tBodies[0].innerHTML = (t.schedule || []).length ? t.schedule.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.band)}</td>`
+        + `<td>${esc(b.about)}</td><td class="t">${fmt(b.registered)}/${fmt(b.size)}</td><td class="t">${coins(b.fee)}</td><td>${soon(b.starts_in_s)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="dim lg-empty">No tournaments on this world.</td></tr>';
+    $('#ld-done').tBodies[0].innerHTML = (t.recent || []).length ? t.recent.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.about)}</td>`
+        + `<td>${esc((b.placed || [])[0] || '-')}${b.ended ? ` <small>${ago(b.ended)}</small>` : ''}</td><td>${esc((b.placed || [])[1] || '-')}</td>`
+        + `<td class="t">${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="dim lg-empty">No tournament has finished yet this season.</td></tr>';
     msg.className = 'msg'; msg.textContent = stale(d);
     draw();
 }
