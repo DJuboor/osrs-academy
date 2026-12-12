@@ -118,7 +118,8 @@ public final class DuelArenaActivity extends ActivityPlugin {
 		if (e.isPlayer()) {
 			switch (target.getId()) {
 			case 3192:
-				openScoreboard(e.asPlayer());
+				if (o.getName().equalsIgnoreCase("rated duel")) RatedDuel.INSTANCE.scoreboard(e.asPlayer()); // academy: the Ladder's kit builder
+				else openScoreboard(e.asPlayer());
 				return true;
 			}
 		}

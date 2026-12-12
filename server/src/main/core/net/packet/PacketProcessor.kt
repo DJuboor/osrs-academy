@@ -185,6 +185,9 @@ object PacketProcessor {
                 clan.kick(pkt.player, target)
             }
             is Packet.InputPromptResponse -> {
+                // academy: a field typed into inside an interface (the rated duel's kit search) has its text sent at each key
+                val typed = pkt.player.getAttribute<((String) -> Unit)?>("typed", null)
+                if (typed != null && pkt.response is String && !pkt.player.attributes.containsKey("runscript")) { typed(pkt.response); return }
                 val script: ((Any) -> Boolean) = pkt.player.getAttribute<((Any) -> Boolean)?>("runscript", null) ?: return
                 if (pkt.player.locks.isInteractionLocked)
                     return

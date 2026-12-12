@@ -620,6 +620,8 @@ val EDITS = listOf(
     LocEdit(ids = BANK_BOOTHS, options = mapOf("Use" to "Open", "Use-quickly" to null)),
     // The Grand Exchange desk: Bank in Use's slot (the left click), Exchange beside it, as OSRS's GE.
     LocEdit(ids = listOf(GE_DESK), options = mapOf("Use" to "Bank")),
+    // The Duel Arena's scoreboards: Rated duel beside View, the Ladder's kit builder for a bracket (content.minigame.duel.RatedDuel)
+    LocEdit(ids = listOf(3192), slots = mapOf(1 to "Rated duel")),
     // Fairy rings: OSRS's Last-destination beside Use (content.travel.FairyRingLastDestination.RINGS; the client shows the code)
     LocEdit(ids = FAIRY_RINGS, slots = mapOf(1 to "Last-destination")),
     // and OSRS's Configure, the dials at the ring itself; Zanaris' main ring's Use is its dials already (FairyRingPlugin)

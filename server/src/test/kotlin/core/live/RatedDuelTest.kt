@@ -1,0 +1,137 @@
+package core.live
+
+import content.minigame.duel.DuelSession
+import content.minigame.duel.RatedDuel
+import core.game.component.Component
+import core.game.interaction.InterfaceListeners
+import core.game.node.entity.player.Player
+import core.game.system.config.ServerConfigParser
+import core.game.world.GameWorld
+import core.game.world.repository.Repository
+import core.rl.LockstepTest
+import core.rl.ReplayTest
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
+import platform.accounts.LoginTokens
+import platform.agent.ToolError
+import platform.live.Ladder
+import platform.live.LadderTicker
+import platform.rl.Duel
+import platform.rl.Seat
+import java.io.File
+import java.sql.DriverManager
+
+/**
+ * The rated duel's screens (content.minigame.duel.RatedDuel) on the Ladder's rules: a rated challenge taken up puts both
+ * into the Ladder; the kit builder's search lists only the Ladder's items, its additions are held to the bracket's budget,
+ * its four kit slots keep a kit each; and a sealed kit queues on its bracket's ladder.
+ */
+class RatedDuelTest {
+    companion object {
+        private val ticker = LadderTicker()
+        init {
+            ReplayTest
+            core.game.global.action.EquipHandler().defineListeners()
+            content.item.ItemQuestRequirementListener().defineListeners()
+            RatedDuel.Screens().defineInterfaceListeners()
+            GameWorld.tickListeners.add(ticker)
+        }
+        @AfterAll @JvmStatic fun restore() { GameWorld.tickListeners.remove(ticker); ReplayTest.restore() }
+        private var arenaUp = false
+        private const val MILLION = "duel-byok/1m/main"
+    }
+
+    private val db = File.createTempFile("rated", ".db").also { it.deleteOnExit() }
+    private val made = ArrayList<Player>()
+
+    private fun world(block: () -> Unit) {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true\nladder = true")
+        val connect = LoginTokens.connect
+        LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        Ladder.file = File.createTempFile("rated", ".json").also { it.deleteOnExit() }
+        Ladder.clear(); Ladder.anchoring = false; Ladder.draw = { Duel.PURE }; Ladder.price = { 1000L }
+        LockstepTest.lockstep {
+            if (!arenaUp) { core.game.world.map.zone.ZoneBuilder.configure(content.minigame.duel.DuelArenaActivity()); arenaUp = true }
+            try { block() } finally {
+                made.forEach { Repository.removePlayer(it) }; made.clear()
+                Ladder.clear(); Ladder.anchoring = true
+                LoginTokens.connect = connect; db.delete()
+            }
+        }
+    }
+
+    private fun person(name: String): Player = TestUtils.getMockPlayer(name).also { q ->
+        made.add(q); q.session.lastPing = Long.MAX_VALUE; q.setAttribute("tutorial:complete", true)
+    }
+
+    private fun step(n: Int = 1) = platform.rl.Lockstep.step(n)
+    private fun fighting(q: Player) = q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1
+
+    @Test fun aRatedChallengeTakenUpPutsBothIntoTheLadder() = world {
+        val a = person("rdca"); val b = person("rdcb")
+        a.setAttribute("duel:partner", b); a.setAttribute("duel:rated", true); a.setAttribute("rated:picked", Ladder.KITS)
+        assertTrue(a.requestManager.request(b, RatedDuel.REQUEST))
+        assertTrue(b.requestManager.request(a, RatedDuel.REQUEST), "the other accepts as for any duel")
+        val o = Ladder.offer(a.username); assertNotNull(o)
+        assertEquals(Duel.PURE.name, o!!.kit!!.name, "the kit is drawn at once, for both to see")
+        assertTrue(a.interfaceManager.hasMainComponent(RatedDuel.KITS) && b.interfaceManager.hasMainComponent(RatedDuel.KITS), "both on the duel-kits screen")
+        InterfaceListeners.run(a, Component(RatedDuel.KITS), 155, RatedDuel.K_ACCEPT, -1, -1)
+        assertNull(Ladder.state(a.username)["match"], "one side's Accept starts nothing")
+        InterfaceListeners.run(b, Component(RatedDuel.KITS), 155, RatedDuel.K_ACCEPT, -1, -1)
+        var n = 0; while (!fighting(a) && n++ < 40) step()
+        assertTrue(fighting(a) && Seat.seated(a) && Seat.seated(b), "both Accept: the match, in the drawn kit")
+        val m = Ladder.state(a.username)["match"] as Map<*, *>
+        assertEquals(Ladder.KITS, m["ladder"])
+    }
+
+    @Test fun theSearchListsOnlyTheLaddersItems() {
+        val found = Ladder.search("rune")
+        assertTrue(found.isNotEmpty() && found.all { it in Ladder.ALLOWED }, "found $found")
+        assertTrue(Items.RUNE_PLATELEGS_1079 in found)
+        assertTrue(Items.RUNE_PICKAXE_1275 !in found, "a rune piece no kit has")
+        assertTrue(Ladder.search(" ").isEmpty())
+        assertTrue(Ladder.search("prayer potion").let { it.size == 1 && it[0] == Items.PRAYER_POTION4_2434 }, "a potion at its full dose only")
+    }
+
+    @Test fun anAdditionIsHeldToTheBracketsBudget() = world {
+        Ladder.price = { if (it == Items.SHARK_385) 100_000L else 1000L }
+        var k = Ladder.add(Ladder.Kit(), Items.ABYSSAL_WHIP_4151, 1, MILLION)
+        assertEquals(Items.ABYSSAL_WHIP_4151, k.worn[3]?.first, "a piece is worn in its slot")
+        k = Ladder.add(k, Items.SHARK_385, Int.MAX_VALUE, MILLION)
+        assertEquals(9, k.pack.size, "Withdraw-All: as many as the budget leaves (the whip's 1,000, 9 sharks at 100,000)")
+        val e = assertThrows(ToolError::class.java) { Ladder.add(k, Items.SHARK_385, 1, MILLION) }
+        assertTrue("budget" in e.message!!, e.message)
+        assertTrue(Ladder.worthOf(k) <= 1_000_000L)
+        assertThrows(ToolError::class.java) { Ladder.add(k, Items.RUNE_PICKAXE_1275, 1, MILLION) }
+    }
+
+    @Test fun theFourKitSlotsKeepAKitEach() = world {
+        val k = Ladder.Kit(mapOf(3 to (Items.ABYSSAL_WHIP_4151 to 1)), listOf(Items.SHARK_385 to 1, Items.SHARK_385 to 1))
+        Ladder.saveKit("rdslots", 1, k)
+        Ladder.saveKit("rdslots", 4, Ladder.Kit())
+        assertEquals(k.text(), Ladder.kits("rdslots")[1]?.text(), "saved and selected back")
+        assertEquals(setOf(1, 4), Ladder.kits("rdslots").keys)
+        Ladder.saveKit("rdslots", 1, null)
+        assertEquals(setOf(4), Ladder.kits("rdslots").keys, "deleted")
+        assertThrows(ToolError::class.java) { Ladder.saveKit("rdslots", 5, k) }
+    }
+
+    @Test fun aSealedKitQueuesOnItsBracketsLadder() = world {
+        val a = person("rdseal")
+        RatedDuel.build(a, MILLION)
+        assertTrue(a.interfaceManager.hasMainComponent(RatedDuel.BUILDER), "the kit builder")
+        a.setAttribute("rated:kit", Ladder.add(Ladder.add(Ladder.Kit(), Items.ABYSSAL_WHIP_4151, 1, MILLION), Items.SHARK_385, 10, MILLION))
+        a.interfaceManager.close()
+        assertTrue(RatedDuel.sealInstead(a) && a.interfaceManager.hasMainComponent(RatedDuel.SEAL), "the worn tab's Items Kept on Death is the seal")
+        InterfaceListeners.run(a, Component(RatedDuel.SEAL), 155, RatedDuel.S_SEAL, -1, -1)
+        val q = Ladder.state(a.username)["queued"] as Map<*, *>
+        assertEquals(MILLION, q["ladder"]); assertEquals(11_000L, q["kit_worth"], "queued in the sealed kit")
+        assertTrue(!RatedDuel.sealInstead(a), "the worn tab is its own again")
+    }
+}
