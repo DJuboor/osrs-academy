@@ -38,6 +38,7 @@ class FakeMcp:
         self.game_message = ""  # a game message every interact result carries
         self.fail_next = ""  # one error for the next action call (not login or observe)
         self.trade_screen: dict[str, Any] = {"open": False}  # what `trade` without an action shows
+        self.events: list[dict[str, Any]] = []  # what the next wait_event returns
 
     def list_tools(self) -> list[McpTool]:
         observe = {
@@ -132,7 +133,8 @@ class FakeMcp:
         if name == "quest_helper":
             return f'error: no quest "{args.get("quest")}"; quests: Cook\'s Assistant, Sheep Shearer'
         if name == "wait_event":
-            out: dict[str, Any] = {"events": [], "messages": []}
+            out: dict[str, Any] = {"events": self.events, "messages": []}
+            self.events = []
             if self.controlled_by:
                 out["controlledBy"] = self.controlled_by
             return json.dumps(out)
@@ -299,6 +301,7 @@ def plan(**reply: Any) -> tuple[str, str]:
 
 FISHING_5 = {"type": "skill", "skill": "Fishing", "level": 5}
 FISHING_10 = {"type": "skill", "skill": "Fishing", "level": 10}
+STRENGTH_10 = {"type": "skill", "skill": "Strength", "level": 10}
 
 
 def goals(resident: Resident) -> dict[str, Any]:
@@ -1233,7 +1236,9 @@ def test_a_step_open_too_long_is_time_boxed_and_the_parent_replans_with_a_review
 
     yaml_text = CHARACTER_YAML + "limits:\n  step_max_minutes: 30\n  check_every_s: 0\n"
     script = [
-        plan(leaf=False, children=[{"text": "train Strength on goblins", "check": None, "leaf": True}]),
+        plan(
+            leaf=False, children=[{"text": "train Strength on goblins", "check": STRENGTH_10, "leaf": True}]
+        ),
         ("text", "ok"),
     ]
     resident, mcp, llm = make_resident(tmp_path, script, yaml_text)
@@ -1247,12 +1252,13 @@ def test_a_step_open_too_long_is_time_boxed_and_the_parent_replans_with_a_review
     resident.goal["t"] = _time.time() - 31 * 60
     resident.last_check = 0
     llm.script = [
-        plan(leaf=False, children=[{"text": "train Strength on cows", "check": None, "leaf": True}]),
+        plan(leaf=False, children=[{"text": "train Strength on cows", "check": STRENGTH_10, "leaf": True}]),
         ("text", "move up"),
     ]
     resident.turn("timeout", [])
     nodes = resident.tree.nodes
-    assert nodes["g2"]["status"] == "done" and "time-boxed after 31 min" in nodes["g2"]["notes"][-1]
+    # the step's check is unmet, so it closes as failed
+    assert nodes["g2"]["status"] == "failed" and "time-boxed after 31 min" in nodes["g2"]["notes"][-1]
     assert resident.goal and resident.goal["text"] == "train Strength on cows"
     # the parent re-planned with the review, which saw the wiki's training page for the skill the step names
     review_req = [r for r in llm.requests if "experienced player" in r["messages"][-1]["content"]][-1]
@@ -1607,10 +1613,54 @@ def test_the_verifier_asks_the_world_what_the_steps_reach_and_the_way_back_here(
     assert issues[1] == "step 1 (Fishing 10): you cannot get to 2604,3417,0 as you are (needs Fishing 68)"
 
 
+def test_a_plan_is_up_to_three_measured_time_boxed_steps_and_the_next_follows_each(tmp_path: Path):
+    import time as _time
+
+    yaml_text = CHARACTER_YAML + "limits:\n  check_every_s: 0\n"
+    cows = {"type": "kills", "npc": "Cow", "count": 2}
+    steps = [{"text": f"kill 2 cows, round {i}", "check": cows, "minutes": 45} for i in range(4)]
+    script = [
+        plan(leaf=False, children=[{"text": "kill some cows", "check": None}, *steps]),
+        plan(leaf=False, children=steps),
+        ("text", "ok"),
+        ("text", "ok"),
+    ]
+    resident, mcp, llm = make_resident(tmp_path, script, yaml_text)
+    resident.login()
+    resident.messages = [{"role": "system", "content": ""}]
+    resident.tree.add("get stronger", "self")
+    resident.turn("timeout", [])
+    # a step the daemon cannot measure is sent back by name; the answer keeps three steps, each boxed to 30 minutes
+    assert "kill some cows" in llm.requests[1]["messages"][-1]["content"]
+    kids = [resident.tree.get(c) for c in resident.tree.get("g1")["children"]]
+    assert [k["text"] for k in kids] == [f"kill 2 cows, round {i}" for i in range(3)]
+    assert all(k["leaf"] and k["minutes"] == 30 for k in kids)
+    assert resident.goal and resident.goal["text"] == "kill 2 cows, round 0"
+    # kills count from the step's start: the world's kill events, by NPC, measured against the step's base
+    mcp.events = [
+        {"kind": "kill", "npc": "Cow"},
+        {"kind": "kill", "npc": "Cow"},
+        {"kind": "kill", "npc": "Goblin"},
+    ]
+    resident.world.wait(0)
+    resident.tree.killed(dict(resident.world.kills))
+    resident.turn("timeout", [])
+    assert kids[0]["status"] == "done" and resident.goal["text"] == "kill 2 cows, round 1"
+    assert "Cow killed 0/2" in resident.measure(resident.tree.get(resident.goal["node"]), {}).text
+    # a step past its own time box closes, and the parent plans again from there
+    resident.tree.set(resident.tree.get(resident.goal["node"]), minutes=10)
+    resident.goal["t"] = _time.time() - 11 * 60
+    resident.turn("timeout", [])
+    assert "time-boxed after 11 min" in kids[1]["notes"][-1]
+
+
 def test_a_plan_the_game_would_refuse_goes_back_once_with_what_the_verifier_found(tmp_path: Path):
     ds = {"type": "quest", "quest": "Dragon Slayer"}
     first = [{"text": "do Dragon Slayer", "check": ds, "leaf": True}]
-    second = [{"text": "train Crafting to 8", "check": None, "leaf": True}, *first]
+    second = [
+        {"text": "train Crafting to 8", "check": {"type": "skill", "skill": "Crafting", "level": 8}},
+        *first,
+    ]
     script = [
         plan(leaf=False, check=None, children=first),
         plan(leaf=False, check=None, children=second),

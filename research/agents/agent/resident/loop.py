@@ -79,6 +79,13 @@ TRIM_TO = 0.6  # a trim cuts the conversation to this share of context_max_chars
 WORLD_RETRY_S = 15
 MAX_ADVANCE = 10  # planning steps one advance may take (each plans a node or closes one)
 PLAN_MAX_TOKENS = 1000
+MAX_STEPS = 3  # a plan's next steps: each one measurable target, planned again from where it ends
+MEASURE_ASKS = 2  # a plan with a step the daemon cannot measure is sent back this often
+MEASURE_NOTE = (
+    "Every step needs a check the daemon measures from the game (a skill level or xp, an item count, a kill count,"
+    " coins, net worth or a quest) and minutes, at most 30. These have no check: {steps}. Answer again, same JSON,"
+    " each step one measurable target."
+)
 VERIFY_NOTE = (
     "A check of these steps against the game's requirements, from where you stand, found:\n{issues}\n"
     "Plan the node again with that in mind (put what is missing first, or choose other steps). Same JSON answer."
@@ -403,6 +410,8 @@ class Resident:
                         self.wait_controlled(wake.controlled_by)
                         wait_s = 0
                         continue
+                    self.tree.killed(dict(self.world.kills))  # what the kills checks count
+                    self.world.kills.clear()
                     self.record("wake", reason=wake.reason, events=wake.events, messages=wake.messages)
                     wait_s = self.turn(wake.reason, wake.events, wake.messages)
                 except (httpx.TransportError, httpx.HTTPStatusError) as e:
@@ -627,7 +636,8 @@ class Resident:
                 )
                 return None
             age_min = (time.time() - self.goal["t"]) / 60
-            if age_min >= self.cfg.step_max_minutes:
+            box = min(int(node.get("minutes") or self.cfg.step_max_minutes), self.cfg.step_max_minutes)
+            if age_min >= box:
                 self.timebox(node, m, progress, obs)
                 return None
         return progress
@@ -788,7 +798,28 @@ class Resident:
             again = (message.content or "").strip()
             self.record("plan", node=node["id"], prompt=note, content=again)
             if retry := parse_json_object(again):
-                reply = retry
+                reply, content = retry, again
+        for _ in range(MEASURE_ASKS):
+            bad = unmeasured(reply, node)
+            if not bad:
+                break
+            self.record("unmeasured", node=node["id"], steps=bad)
+            message = self.ask(
+                self.context()
+                + [
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": content},
+                    {"role": "user", "content": MEASURE_NOTE.format(steps="; ".join(bad))},
+                ],
+                tools=False,
+                max_tokens=PLAN_MAX_TOKENS,
+            )
+            again = (message.content or "").strip()
+            self.record("plan", node=node["id"], prompt="unmeasured", content=again)
+            retry = parse_json_object(again)
+            if not retry:
+                break
+            reply, content = retry, again
         self.tree.set(node, plans=node["plans"] + (0 if resume else 1), resume=False)
         if resume and reply.get("done") and not node["check"]:
             self.state.journal("objective_done", node=node["id"], goal=node["text"], check=None)
@@ -808,11 +839,18 @@ class Resident:
             and self.tree.is_open(under)
         ):
             self.tree.move(node, str(under))
+        # at most MAX_STEPS steps, each a leaf with its time box; the measurable ones, when the re-asks left any without
         children = [
-            {"text": str(c["text"]), "check": parse_check(c.get("check")), "leaf": bool(c.get("leaf"))}
+            {
+                "text": str(c["text"]),
+                "check": parse_check(c.get("check")),
+                "leaf": True,
+                "minutes": minutes_of(c),
+            }
             for c in reply.get("children") or []
             if isinstance(c, dict) and str(c.get("text") or "").strip()
         ]
+        children = ([c for c in children if c["check"]] or children)[:MAX_STEPS]
         leaf = (
             not (reply.get("leaf") is False and children) or len(self.tree.path_to(node["id"])) >= MAX_DEPTH
         )
@@ -826,13 +864,20 @@ class Resident:
                     if step_check
                     else f"the next step toward: {node['text']}"
                 )
-                children = [{"text": step, "check": step_check, "leaf": True}]
+                children = [{"text": step, "check": step_check, "leaf": True, "minutes": minutes_of(reply)}]
             leaf = False
             check = node["check"]
         else:
             check = parse_check(reply.get("check")) or node["check"]
         self.tree.replace_open_children(node, [] if leaf else children)
-        self.tree.set(node, check=check, planned=True, leaf=leaf, stalls=0)
+        self.tree.set(
+            node,
+            check=check,
+            planned=True,
+            leaf=leaf,
+            stalls=0,
+            **({"minutes": minutes_of(reply)} if leaf else {}),
+        )
         self.state.journal(
             "plan",
             node=node["id"],
@@ -2451,6 +2496,30 @@ class Resident:
             while len(self.messages) > 2 and self.messages[2]["role"] != "assistant":
                 total -= len(json.dumps(self.messages.pop(2)))
         self.record("trim", total_chars=total, messages=len(self.messages))
+
+
+def minutes_of(step: dict[str, Any]) -> int | None:
+    """A step's time box in minutes, 1 to 30; None when it gave none (the character's step_max_minutes holds)."""
+    try:
+        return max(1, min(30, int(step.get("minutes"))))  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
+def unmeasured(reply: dict[str, Any], node: dict[str, Any]) -> list[str]:
+    """The steps of a plan the daemon could not measure: a child, or the node answered as one step, without a check.
+    A node with a check of its own is measured by that; an owner's task or a review's ends at goal_done, by its word."""
+    if reply.get("done") or reply.get("impossible"):
+        return []
+    children = [
+        c for c in reply.get("children") or [] if isinstance(c, dict) and str(c.get("text") or "").strip()
+    ]
+    if children:
+        return [str(c["text"]) for c in children if parse_check(c.get("check")) is None]
+    own = node.get("objective") or node["source"] not in ("owner", "review")
+    if own and not node["check"] and parse_check(reply.get("check")) is None:
+        return [str(reply.get("text") or node["text"])]
+    return []
 
 
 def parse_json_object(text: str) -> dict[str, Any]:

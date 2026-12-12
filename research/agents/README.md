@@ -117,8 +117,9 @@ re-reads every few seconds. Beside it: `memory.md` (its own notes), `journal.jso
   everything it does is code against the skill API (`run_code`, `skill_run`, `alt_start`, `skill_author`).
   `plan_goal` is the account planner (`agent/planner/`: milestones costed in game ticks on the world's dials).
 - **The goal tree** (`resident/goals.py`): the model proposes; the daemon stores, measures and schedules. Checks are
-  data read from the game (`skill`, `item`, `quest`, `coins`, `networth`), never the model's claim; a stalled leaf has
-  its parent re-planned. An owner's instruction is worked first.
+  data read from the game (`skill`, `item`, `kills`, `quest`, `coins`, `networth`), never the model's claim. A plan is
+  at most three next steps, each one measured target boxed to at most 30 minutes (a step without a check is sent
+  back); a stalled or timed-out step has its parent re-planned. An owner's instruction is worked first.
 - **The account review** (`resident/review.py`): the top gap from game state (idle coins, gear owned but not worn, an
   affordable upgrade, idle alts) becomes the current goal.
 - **Safety**: SIGTERM or a removed character logs it out; a character a human has taken over waits without model
