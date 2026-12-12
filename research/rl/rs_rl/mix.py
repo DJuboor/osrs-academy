@@ -124,7 +124,7 @@ def cw_columns() -> list[str]:
 
 
 def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """The go-and-take plan (tests' castlewars_policy) on Castle Wars' runner seats with no enemy beside them, as a
+    """The go-and-take plan (rs_rl.policies' castlewars_policy) on Castle Wars' runner seats with no enemy beside them, as a
     kickstart's draws: of these rows ([raw] the kernel's, [m] the union masks) the ones it teaches, its union actions there
     (no attack, no step, the walk for the enemy standard (union goto 3: walk 11; home when carrying it), the standard taken
     when that act is open) and the masks its loss reads them under: the real masks on those heads, every other head shut

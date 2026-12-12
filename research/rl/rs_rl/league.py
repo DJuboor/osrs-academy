@@ -362,20 +362,21 @@ def promote(track: str, challenger: str, change: str = "", archive: bool = True,
 def kernel_duels(ckpt: str, ev: dict, threads: int = 4) -> list[dict]:
     """A column's eval set in the kernel: [ckpt] on the first side of ev's `pairs` pairs a build (each of ev's `builds`
     fixed to it, or drawn each fight by a gear draw's name: held, bots; ev's `arms` opens env_reset's arms for them), the kernel's scripted `vs` on the second (a Duel Arena bot for "bot"), at ev's attack speed, a fixed `delay` (the league's one-tick
-    click) and `seed`; each pair's first fight only. A row a fight: build, pair, the result for the checkpoint (a win,
-    a loss, a draw or a timeout as a draw), ticks."""
+    click) and `seed`; each pair's first fight only. ev's `engage` false lets neither side be made to attack on a due
+    tick (the Duel Arena's free fight); ev's `union` widens the space to those tasks' (a one-model checkpoint's). A row
+    a fight: build, pair, the result for the checkpoint (a win, a loss, a draw or a timeout as a draw), ticks."""
     import torch
 
     from .compare import Kernel
     from .fast import Reactions
     from .kernel import KernelDuelEnv
     said = {"burst": {"role": "main", "maxed": True, "burst": True}, "maxed": {"role": "main", "maxed": True}, "bot": True}[ev["vs"]]
-    K = Kernel({"task": "duel_macro_mixed"}, threads, "cpu", None)
+    K = Kernel({"task": "duel_macro_mixed", "union": ev.get("union", ())}, threads, "cpu", None)
     net = K.net(ckpt)
     builds, pairs = ev["builds"], ev["pairs"]
     P = pairs * len(builds)
     n = 2 * P
-    env = KernelDuelEnv(n, "duel_macro_mixed", K.full, {"engage": True, "attack_speed": float(ev["attack_speed"]), "arms": bool(ev.get("arms"))}, threads=threads)
+    env = KernelDuelEnv(n, "duel_macro_mixed", K.full, {"engage": bool(ev.get("engage", True)), "attack_speed": float(ev["attack_speed"]), "arms": bool(ev.get("arms"))}, threads=threads)
     env.scripted = [None if r % 2 == 0 else said for r in range(n)]
     env.kits = [None if r % 2 else builds[r // 2 // pairs] for r in range(n)]
     env.reset(seed=ev["seed"])

@@ -226,3 +226,262 @@ class MacroBaseline:
             if head:
                 a[head] = kind
         return np.array([a[h] for h in mask], np.int64)
+
+
+# The kernel's scripted plans for the PvP minigames: the golden tests' and the read's (rs_rl.read) opponents.
+
+def castlewars_policy():
+    """The go-and-take plan (r21-cw-selfplay's opponent, rl-meas/r21/castlewars/eval_cw.py's): go for the enemy's standard
+    (home with it), the standard act whenever it opens, a melee swing at a focus that is near on its floor, food when
+    below half its hitpoints, the respawn room's bandages when it carries none."""
+
+    def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
+        heads = list(mask)
+        n = len(mask["attack"])
+        out = np.zeros((n, len(heads)), np.int32)
+        cw = obs["castlewars"]
+        focus = cw[:, 74:].reshape(n, 7, 19)
+        near = ((focus[:, :, 2] > 0.5) & (focus[:, :, 6] * 32 <= 2)).any(1)
+        melee = near & (mask["attack"][:, 3] > 0) & (mask["melee"][:, 1] > 0)
+        out[:, heads.index("attack")] = np.where(melee, 3, 0)
+        out[:, heads.index("melee")] = np.where(melee, 1, 0)
+        out[:, heads.index("walk")] = np.where(melee, 0, np.where(mask["walk"][:, 11] > 0, 11, 0))
+        hurt = obs["self"][:, 0] < 0.5 * obs["self"][:, 1]
+        out[:, heads.index("food")] = np.where(hurt & (mask["food"][:, 1] > 0), 1, 0)
+        bandage = (cw[:, 1] > 0.5) & (cw[:, 32] < 0.05) & (mask["act"][:, 2] > 0)
+        out[:, heads.index("act")] = np.where(mask["act"][:, 1] > 0, 1, np.where(bandage, 2, 0))
+        return out
+
+    return act
+
+
+def bounty_policy(contract: dict, noise: float):
+    """KernelBountyGoldenTest's plan: walk at the opponent, fight in a style held 40 steps, eat and drink when hurt,
+    Protect Item on; every fourth player (r % 4 == 1) makes for a portal and leaves when low; `noise` of the time every
+    head is a legal draw instead."""
+    cols = {e["name"]: e["columns"] for e in contract["observation"]}
+    state = {"calls": 0, "styles": None}
+
+    def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
+        n = len(mask["attack"])
+        if state["calls"] % 40 == 0:
+            state["styles"] = rng.integers(1, 4, n)
+        state["calls"] += 1
+        heads = list(mask)
+        out = np.zeros((n, len(heads)), np.int32)
+        for r in range(n):
+            c = lambda col: obs["bounty"][r][cols["bounty"].index(col)]
+            ok = lambda h, i: mask[h][r][i] == 1
+            opened = lambda h: [int(i) for i in np.flatnonzero(mask[h][r]) if i > 0]
+            a = {}
+            if rng.random() < noise:
+                for h in heads:
+                    o = opened(h)
+                    if o and rng.integers(3) > 0:
+                        a[h] = o[rng.integers(len(o))]
+            else:
+                hp = obs["self"][r][0]
+                if ok("bounty", 2):
+                    a["bounty"] = 2
+                elif ok("bounty", 3):
+                    a["bounty"] = 3
+                if r % 4 == 1 and hp < 0.3:
+                    if ok("bounty", 1):
+                        a["bounty"] = 1
+                    elif ok("walk", 10):
+                        a["walk"] = 10
+                elif c("opp_distance") > 7 / 96 and ok("walk", 9):
+                    a["walk"] = 9
+                else:
+                    s = int(state["styles"][r])
+                    s = s if ok("attack", s) else (opened("attack") or [0])[0]
+                    if s > 0:
+                        a["attack"] = s
+                        if s == 3:
+                            m = opened("melee")
+                            a["melee"] = m[rng.integers(len(m))] if len(m) > 1 and rng.integers(5) == 0 else m[0]
+                        if s == 1:
+                            m = opened("mage")
+                            a["mage"] = m[rng.integers(len(m))]
+                    if ok("walk", 1) and rng.integers(12) == 0:
+                        a["walk"] = 1 + int(rng.integers(8))
+                if hp < 0.5 and ok("food", 1):
+                    a["food"] = 1
+                if hp < 0.35 and ok("karambwan", 1):
+                    a["karambwan"] = 1
+                if rng.integers(10) == 0 and opened("potion"):
+                    p = opened("potion")
+                    a["potion"] = p[rng.integers(len(p))]
+                if rng.integers(15) == 0 and opened("prayer"):
+                    p = opened("prayer")
+                    a["prayer"] = p[rng.integers(len(p))]
+            if a.get("attack") != 3:
+                a.pop("melee", None)
+            elif "melee" not in a:
+                a["melee"] = (opened("melee") or [1])[0]
+            if a.get("attack") != 1:
+                a.pop("mage", None)
+            elif "mage" not in a:
+                a["mage"] = (opened("mage") or [1])[0]
+            out[r] = [a.get(h, 0) for h in heads]
+        return out
+    return act
+
+
+def wild_policy(contract: dict, noise: float):
+    """KernelWildGoldenTest's plan: walk at the opponent, fight in a style held 40 steps, Teleblock now and then, eat and
+    drink when hurt, Protect Item on; every fourth player (r % 4 == 1) makes for safety when low (a teleport where open, a
+    log out, else south); `noise` of the time every head is a legal draw instead."""
+    cols = {e["name"]: e["columns"] for e in contract["observation"]}
+    state = {"calls": 0, "styles": None}
+
+    def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
+        n = len(mask["attack"])
+        if state["calls"] % 40 == 0:
+            state["styles"] = rng.integers(1, 4, n)
+        state["calls"] += 1
+        heads = list(mask)
+        out = np.zeros((n, len(heads)), np.int32)
+        for r in range(n):
+            c = lambda col: obs["wild"][r][cols["wild"].index(col)]
+            ok = lambda h, i: mask[h][r][i] == 1
+            opened = lambda h: [int(i) for i in np.flatnonzero(mask[h][r]) if i > 0]
+            a = {}
+            if rng.random() < noise:
+                for h in heads:
+                    o = opened(h)
+                    if o and rng.integers(3) > 0:
+                        a[h] = o[rng.integers(len(o))]
+            else:
+                hp = obs["self"][r][0]
+                if ok("wild", 4):
+                    a["wild"] = 4
+                elif ok("wild", 5):
+                    a["wild"] = 5
+                if r % 4 == 1 and hp < 0.4:
+                    for h, i in (("wild", 1), ("wild", 2), ("wild", 6), ("walk", 10)):
+                        if ok(h, i):
+                            a[h] = i
+                            break
+                elif c("opp_distance") > 7 / 96 and ok("walk", 9):
+                    a["walk"] = 9
+                elif ok("wild", 3) and rng.integers(6) == 0:
+                    a["wild"] = 3
+                else:
+                    s = int(state["styles"][r])
+                    s = s if ok("attack", s) else (opened("attack") or [0])[0]
+                    if s > 0:
+                        a["attack"] = s
+                        if s == 3:
+                            m = opened("melee")
+                            a["melee"] = m[rng.integers(len(m))] if len(m) > 1 and rng.integers(5) == 0 else m[0]
+                        if s == 1:
+                            m = opened("mage")
+                            a["mage"] = m[rng.integers(len(m))]
+                    if ok("walk", 1) and rng.integers(12) == 0:
+                        a["walk"] = 1 + int(rng.integers(8))
+                if hp < 0.5 and ok("food", 1):
+                    a["food"] = 1
+                if hp < 0.35 and ok("karambwan", 1):
+                    a["karambwan"] = 1
+                if rng.integers(10) == 0 and opened("potion"):
+                    p = opened("potion")
+                    a["potion"] = p[rng.integers(len(p))]
+                if rng.integers(15) == 0 and opened("prayer"):
+                    p = opened("prayer")
+                    a["prayer"] = p[rng.integers(len(p))]
+            if a.get("attack") != 3:
+                a.pop("melee", None)
+            elif "melee" not in a:
+                a["melee"] = (opened("melee") or [1])[0]
+            if a.get("attack") != 1:
+                a.pop("mage", None)
+            elif "mage" not in a:
+                a["mage"] = (opened("mage") or [1])[0]
+            out[r] = [a.get(h, 0) for h in heads]
+        return out
+    return act
+
+
+def fog_policy(contract: dict, noise: float):
+    """KernelFogGoldenTest's plan: the hunted takes and wields a stone, gathers by the Fist and shelters when hurt, the hunter
+    fights in a style held 40 steps; `noise` of the time every head is a legal draw instead."""
+    cols = {e["name"]: e["columns"] for e in contract["observation"]}
+    state = {"calls": 0, "styles": None}
+
+    def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
+        n = len(mask["attack"])
+        if state["calls"] % 40 == 0:
+            state["styles"] = rng.integers(1, 4, n)
+        state["calls"] += 1
+        heads = list(mask)
+        out = np.zeros((n, len(heads)), np.int32)
+        for r in range(n):
+            c = lambda e, col: obs[e][r][cols[e].index(col)]
+            ok = lambda h, i: mask[h][r][i] == 1
+            opened = lambda h: [int(i) for i in np.flatnonzero(mask[h][r]) if i > 0]
+            a = {}
+            if rng.random() < noise:
+                for h in heads:
+                    o = opened(h)
+                    if o and rng.integers(3) > 0:
+                        a[h] = o[rng.integers(len(o))]
+            else:
+                hp = c("self", "hitpoints")
+                if c("game", "hunted") == 1:
+                    if hp < 0.25 and ok("fog", 5):
+                        a["fog"] = 5
+                    elif c("game", "in_house") == 1:
+                        a["fog"] = 4 if rng.integers(4) == 0 else 3 if rng.integers(3) == 0 else 0
+                    elif c("self", "stone_worn") == 1:
+                        if hp < 0.4 and ok("fog", 3):
+                            a["fog"] = 3
+                        elif hp < 0.4 and ok("move", 10) and rng.integers(2) == 0:
+                            a["move"] = 10
+                        elif ok("fog", 6) and rng.integers(80) == 0:
+                            a["fog"] = 6
+                        elif c("game", "fist_distance") > 2 / 48 and ok("move", 9):
+                            a["move"] = 9
+                        elif ok("move", 1) and rng.integers(6) == 0:
+                            a["move"] = 1 + int(rng.integers(8))
+                    elif ok("fog", 2):
+                        a["fog"] = 2
+                    elif ok("fog", 1):
+                        a["fog"] = 1
+                    elif ok("move", 11):
+                        a["move"] = 11
+                    if c("self", "stone_worn") == 0 and c("game", "in_house") == 0 and 0.001 <= c("opponent", "distance") <= 0.05 and ok("attack", 3) and rng.integers(4) == 0:
+                        a["attack"], a["melee"] = 3, 1
+                else:
+                    if hp < 0.4 and ok("fog", 5):
+                        a["fog"] = 5
+                    s = int(state["styles"][r])
+                    s = s if ok("attack", s) else (opened("attack") or [0])[0]
+                    if s > 0:
+                        a["attack"] = s
+                        if s == 3:
+                            m = opened("melee")
+                            a["melee"] = m[rng.integers(len(m))] if len(m) > 1 and rng.integers(5) == 0 else m[0]
+                        if s == 1:
+                            m = opened("mage")
+                            a["mage"] = m[rng.integers(len(m))]
+                    elif c("opponent", "visible") == 0 and ok("move", 9) and rng.integers(3) == 0:
+                        a["move"] = 9
+                    if ok("fog", 6) and rng.integers(300) == 0:
+                        a["fog"] = 6
+                if rng.integers(15) == 0 and opened("prayer"):
+                    p = opened("prayer")
+                    a["prayer"] = p[rng.integers(len(p))]
+                if ok("fog", 7) and "fog" not in a:
+                    a["fog"] = 7
+            if a.get("attack") != 3:
+                a.pop("melee", None)
+            elif "melee" not in a:
+                a["melee"] = (opened("melee") or [1])[0]
+            if a.get("attack") != 1:
+                a.pop("mage", None)
+            elif "mage" not in a:
+                a["mage"] = (opened("mage") or [1])[0]
+            out[r] = [a.get(h, 0) for h in heads]
+        return out
+    return act
