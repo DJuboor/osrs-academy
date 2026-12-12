@@ -139,6 +139,15 @@ object Ratings {
     fun fit(task: String, anchor: String? = null): Map<String, Any?> {
         if (anchor == null) cache[task]?.let { return it }
         val m = pairs[task] ?: return mapOf("entrants" to emptyList<Any>())
+        val res = fitPairs(m, anchor)
+        if (anchor == null) cache[task] = res
+        return res
+    }
+
+    /** [m]'s ratings ("a\tb" -> [a's wins, b's wins, draws]): each entrant's rating, its 95% interval, games and wins, best
+     *  first, [anchor] (else the entrant with the most games) at 1000. The Academy League's arenas are fitted here too. */
+    fun fitPairs(m: Map<String, IntArray>, anchor: String? = null): Map<String, Any?> {
+        if (m.isEmpty()) return mapOf("entrants" to emptyList<Any>())
         val rows = m.entries.map { (k, c) -> Triple(k.substringBefore('\t'), k.substringAfter('\t'), synchronized(c) { c.copyOf() }) }
         val names = rows.flatMap { listOf(it.first, it.second) }.distinct().sorted()
         val ix = names.withIndex().associate { it.value to it.index }
@@ -169,9 +178,7 @@ object Ratings {
             mapOf("entrant" to names[i], "kind" to names[i].substringBefore(':'), "elo" to round1(point[i]), "lo" to round1(lo), "hi" to round1(hi),
                 "games" to games[i], "wins" to wins[i])
         }.sortedByDescending { it["elo"] as Double }
-        val res = mapOf("anchor" to names[anc], "entrants" to out)
-        if (anchor == null) cache[task] = res
-        return res
+        return mapOf("anchor" to names[anc], "entrants" to out)
     }
 
     /** Hunter's MM over the pairs played (+0.5 a side keeps an unbeaten or winless entrant finite), on the Elo scale

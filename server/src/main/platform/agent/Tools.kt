@@ -1278,7 +1278,7 @@ object Tools {
             try { mapOf("id" to platform.live.BugReports.file(a.name, args["text"]?.toString() ?: "", "agent", agent = a.takeIf { !it.live }, dry = args["dry"] == true)) } // a co-pilot's events are in copilot.jsonl
             catch (e: platform.live.BugReports.Refused) { throw ToolError(e.message ?: "refused") }
         },
-    ) + platform.rl.Env.tools + platform.rl.Fork.tools
+    ) + platform.rl.Env.tools + platform.rl.Fork.tools + platform.live.Ladder.tools
 
     /** wait_event's until: true when every given part holds. */
     private fun holds(p: Player, u: Map<String, Any?>): Boolean {

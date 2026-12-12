@@ -472,7 +472,7 @@ class PlayerMcpTest {
             assertEquals("no tool named $tool", call(token, tool, mapOf("player" to "pmtools", "id" to "x")), tool)
         @Suppress("UNCHECKED_CAST")
         val tools = (rpc(token, "tools/list").second["result"] as Map<*, *>)["tools"] as List<Map<*, *>>
-        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING - PlayerMcp.BETA + setOf("login", "logout", "copilot_wait", "advise", "say", "characters", "create_character", "fight", "fight_tasks", "fight_stats"), tools.map { it["name"] }.toSet())
+        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING - PlayerMcp.BETA + setOf("login", "logout", "copilot_wait", "advise", "say", "characters", "create_character", "fight", "fight_tasks", "fight_stats", "ladder_enter", "ladder_standings"), tools.map { it["name"] }.toSet())
         assertTrue(tools.none { "delete" in it["name"].toString() || "remove" in it["name"].toString() }, "no AI deletes a character: a person does, on the website")
         assertTrue(PlayerMcp.TOOLS.containsAll(PlayerMcp.LOOKS + PlayerMcp.QUESTING + PlayerMcp.BETA))
         // the public catalogue (/mcp/tools, the website's list) names the same tools and the other kinds of world's, each by one sentence
