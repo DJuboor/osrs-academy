@@ -209,13 +209,14 @@ def start(args: argparse.Namespace) -> str:
     mcp = McpClient(url, 180, token=token)
     key = world_key(url, key, mcp)
     name = choose_character(mcp, key, account_of(mcp), agent, args.as_, args.new_alt)
+    alts_of(args.alts, name)  # a name or role that cannot make alts shows here, not in the background
     character = f"{name}@{key}"
     argv = [sys.executable, "-m", "agent.cli", "run", args.goal, "--world", args.world, "--as", name]
     argv += ["--agent", agent, "--loop", args.loop]
     argv += ["--model", "claude" if driver.kind == "claude" else driver.url]
     if args.compact is not None:
         argv += ["--compact" if args.compact else "--no-compact"]
-    for flag in ("persona", "traits"):
+    for flag in ("persona", "traits", "alts"):
         if getattr(args, flag):
             argv += [f"--{flag}", getattr(args, flag)]
     if args.steps:
@@ -380,6 +381,7 @@ def play_think(
         max_tokens=4000 if driver.local else 2000,
         idle_wait_s=20,
         dir=folder,
+        **alts_of(args.alts, name),
     )
     llm = drivers.client(driver, cfg_get("llm", "timeout_s", 300))
     resident = build_resident(cfg, auth.home() / "runs", auth.home() / "board.json", llm=llm)
@@ -738,6 +740,24 @@ def watch(characters: list[str], follow_s: float = 0) -> None:
         pass
 
 
+def alts_of(raw: str | None, name: str) -> dict[str, Any]:
+    """The crew's `alts: {max, roles, budget_s}` as the character's alt settings; a name or role that cannot make
+    alts ('<owner> <role><n>' within 12 characters) stops the start with what to change."""
+    from agent.resident.config import ConfigError, check_alts
+
+    alts = json.loads(raw) if raw else {}
+    out = {
+        "max_alts": int(alts.get("max", 0)),
+        "alt_roles": [str(r).strip().lower() for r in alts.get("roles") or []],
+        "alt_budget_s": int(alts.get("budget_s", 3600)),
+    }
+    try:
+        check_alts(name, out["max_alts"], out["alt_roles"])
+    except ConfigError as e:
+        raise SystemExit(f"{e}: shorten it, or give this character no alts in the crew") from None
+    return out
+
+
 # -- the crew -------------------------------------------------------------------------------------------------
 def crew_members(roster: dict[str, Any]) -> list[list[str]]:
     """The roster's characters as `osrs-agent` arguments, one list each: each agent's (its persona for all of them; a
@@ -758,6 +778,9 @@ def crew_members(roster: dict[str, Any]) -> list[list[str]]:
             compact = c.get("compact", a.get("compact", roster.get("compact")))
             if compact is not None:
                 argv += ["--compact" if compact else "--no-compact"]
+            alts = c.get("alts", a.get("alts", roster.get("alts")))
+            if alts:
+                argv += ["--alts", json.dumps(alts)]
             if a.get("persona"):
                 argv += ["--persona", " ".join(str(a["persona"]).split())]
             if a.get("traits"):
@@ -893,6 +916,7 @@ def parser() -> argparse.ArgumentParser:
                    help="one fresh prompt a decision instead of the whole conversation (default: off)")
     p.add_argument("--persona", help=argparse.SUPPRESS)
     p.add_argument("--traits", help=argparse.SUPPRESS)
+    p.add_argument("--alts", help=argparse.SUPPRESS)  # the crew's alts: {max, roles, budget_s}, as JSON
     return p
 
 

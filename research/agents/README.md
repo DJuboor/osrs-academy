@@ -50,7 +50,8 @@ Co-pilot tab, My AI page. The sign-in is kept in
 
 **3. A crew.** Your agents, each with its persona, model and characters (its main and its alts), from a roster file:
 `just agent crew` writes [`examples/crew.example.yaml`](examples/crew.example.yaml) to
-`~/.config/osrs-academy/agents/crew.yaml` the first time, then starts every agent under its `agents:`.
+`~/.config/osrs-academy/agents/crew.yaml` the first time, then starts every agent under its `agents:`. `alts: {max, roles,
+budget_s}` (on the roster, an agent or a character; the nearest holds) lets a character run alts of its own.
 
 <details>
 <summary>Which model drives, and the two loops</summary>

@@ -9,12 +9,11 @@ import re
 import time
 from typing import Any
 
-from agent.resident.config import NAME_RE, CharacterConfig
+from agent.resident.config import NAME_RE, ROLE_RE, CharacterConfig
 from agent.resident.skills_adapter import SkillHandle, Skills, _render
 from agent.resident.state import CharacterState
 from agent.resident.world import World
 
-ROLE_RE = re.compile(r"^[a-z]{1,8}$")
 RELAUNCH_AFTER_S = 300  # a script that crashed after running this long is started again (a transient failure)
 RELAUNCH_MAX = 3  # times an hour
 NEAR = 3  # tiles: close enough to trade

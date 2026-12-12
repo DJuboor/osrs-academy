@@ -6,6 +6,9 @@
 world: express          # express | normal | quest | beta | the URL of a world of your own; an agent or character may name its own
 # model: http://localhost:8000/v1   # every agent's model unless it names one; unset: found as `osrs-agent` finds it
 # compact: true       # one fresh prompt a decision, not the whole conversation (default: off)
+# alts: {max: 2, roles: [fetch, make], budget_s: 3600}   # alts each character may run (default: none); the nearest
+#   of roster, agent and character holds. Alts are '<owner> <role><n>' within 12 characters: an owner of at most 5
+#   letters. Roles with a set meaning: fetch, make, fight, trade, haul; any other word works at what it names.
 
 agents:
   - name: wren

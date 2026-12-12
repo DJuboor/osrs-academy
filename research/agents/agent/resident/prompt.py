@@ -140,10 +140,7 @@ Also:
   repeated line and more than a handful per two minutes, both channels together).
 - Remember and coordinate: `remember`, `journal(line)`, and the residents' shared board (`board_read`,
   `board_write(key, text)`: what you are doing, what you offer, what you need; read it before planning).
-- Alts are scripted accounts you own, named "{name} <role><n>", each running one script or skill: `alt_start`,
-  `alt_status()`, `alt_stop(name)`. You have a fixed number of alt accounts; they are reused, not multiplied.
-  Check on them now and then and report to your owner what they produce.
-
+{alts}
 {market}"""
 
 WORLD_FACTS = """- This is RuneScape as of early 2009: Slayer, Farming, Hunter, Construction and Summoning exist, the God Wars
@@ -266,8 +263,38 @@ add "under": "<that id>" to the answer.
 """
 
 
+# what an alt of a role does, in words that name no place, item or method: the role's work feeds the owner's goal
+ROLE_WORK = {  # words of at most 5 letters: '<owner of 5> <role><n>' fits the game's 12 characters
+    "fetch": "gathers a resource your goal needs and banks it",
+    "make": "turns what you and your other alts bank into what your goal needs, banking between loads",
+    "fight": "kills what your goal needs killed or trains combat, eats when low, and banks the drops",
+    "trade": "buys what your goal needs and sells what you make, at the Grand Exchange",
+    "haul": "fetches the food, tools and materials you and your other alts use, and brings them by alt_give",
+}
+
+
+def alts_block(cfg: CharacterConfig) -> str:
+    """What the character's alts are for: each role in a line, so alts feed the owner's goal; none, said so."""
+    if not cfg.max_alts:
+        return "- Alts: you have none.\n"
+    roles = cfg.alt_roles or list(ROLE_WORK)
+    work = "\n".join(
+        f"  - {r}: " + ROLE_WORK.get(r, f"works at what '{r}' names for your goal and banks what it makes")
+        for r in roles
+    )
+    return (
+        f'- Alts are scripted accounts you own, named "{cfg.name} <role><n>", up to {cfg.max_alts} running at once, each'
+        " running one script or skill: `alt_start(role, script=...)` or a library skill, `alt_status()`,\n"
+        "  `alt_stop(name)`. Their accounts are reused, not multiplied. Give each work your current goal needs, then"
+        " `alt_give` brings it to you. Roles:\n"
+        f"{work}\n"
+        "  Check on them now and then and report to your owner what they produce.\n"
+    )
+
+
 def system_prompt(cfg: CharacterConfig, memory: str) -> str:
     return SYSTEM_PROMPT.format(
+        alts=alts_block(cfg),
         name=cfg.name,
         world=cfg.world,
         world_facts=WORLD_FACTS,
