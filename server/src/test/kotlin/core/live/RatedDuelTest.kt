@@ -134,4 +134,17 @@ class RatedDuelTest {
         assertEquals(MILLION, q["ladder"]); assertEquals(11_000L, q["kit_worth"], "queued in the sealed kit")
         assertTrue(!RatedDuel.sealInstead(a), "the worn tab is its own again")
     }
+
+    /** A kit left unsealed never shows mid-fight: the builder's preview is everyone's view of the player, so in a duel or
+     *  a Ladder seat the worn tab's buttons are their own screens. */
+    @Test fun anUnsealedKitsBuilderWaitsOutAFight() = world {
+        val a = person("rdmidfight")
+        RatedDuel.build(a, MILLION)
+        a.interfaceManager.close()
+        a.addExtension(DuelSession::class.java, DuelSession(a, person("rdmidfoe"), false))
+        assertTrue(!RatedDuel.builderInstead(a) && !RatedDuel.sealInstead(a), "in a duel: the worn tab's own screens")
+        assertTrue(a.appearance.preview == null, "no kit shown on the player")
+        a.removeExtension(DuelSession::class.java)
+        assertTrue(RatedDuel.builderInstead(a), "after it: the builder again")
+    }
 }

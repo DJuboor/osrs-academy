@@ -227,11 +227,16 @@ object RatedDuel {
         openBuilder(p)
     }
 
+    /** Whether [p] builds a kit now: not in a duel or a Ladder seat, where the builder's preview (everyone's view of the
+     *  player) would show the opponent a kit that is not worn. */
+    private fun building(p: Player): Boolean = p.getAttribute<String>(BUILDING, null) != null &&
+        p.getExtension<DuelSession>(DuelSession::class.java) == null && !platform.rl.Seat.seated(p)
+
     /** The worn tab's Equip Your Character while [p] builds a kit: the kit builder. */
-    @JvmStatic fun builderInstead(p: Player): Boolean = (p.getAttribute<String>(BUILDING, null) != null).also { if (it) openBuilder(p) }
+    @JvmStatic fun builderInstead(p: Player): Boolean = building(p).also { if (it) openBuilder(p) }
 
     /** The worn tab's Items Kept on Death while [p] builds a kit: the seal. */
-    @JvmStatic fun sealInstead(p: Player): Boolean = (p.getAttribute<String>(BUILDING, null) != null).also { if (it) openSeal(p) }
+    @JvmStatic fun sealInstead(p: Player): Boolean = building(p).also { if (it) openSeal(p) }
 
     private fun kit(p: Player): Ladder.Kit = p.getAttribute(KIT, Ladder.Kit())
     private fun ladder(p: Player): String = p.getAttribute(BUILDING, Ladder.KITS)
