@@ -193,6 +193,23 @@ class LadderMatchTest {
         assertEquals(1, row["matches"]); assertEquals(0, row["wins"]); assertTrue((row["rating"] as Double) < 1000.0)
     }
 
+    /** A person the anchor beats wakes in the arena's hospital, as after any duel, not at home. */
+    @Test fun aLoserToTheAnchorWakesInTheHospital() = world {
+        Ladder.anchoring = true
+        for (n in Ladder.ANCHORS.flatMap { it.characters }) TestUtils.getMockPlayer(n).also { it.session.lastPing = Long.MAX_VALUE; made.add(it) }
+        for ((name, ladder) in listOf("ldanchork" to Ladder.KITS, "ldanchorb" to BYOK)) {
+            val q = person(name)
+            if (ladder == BYOK) Ladder.join(q.username, entrant(name + "_acct"), ladder, Ladder.seal(text(Duel.PURE), ladder).first, 1L)
+            else Ladder.join(q.username, entrant(name + "_acct"), ladder)
+            stepUntil(40) { fighting(q) }
+            assertTrue(fighting(q), "$ladder: in a fight with the anchor")
+            q.skills.lifepoints = 1
+            stepUntil(600) { !Seat.seated(q) }
+            step(10)
+            assertTrue(DuelArea.RESPAWN_LOCATIONS.any { it.getDistance(q.location) <= 6 }, "$ladder: in the hospital, not at ${q.location}")
+        }
+    }
+
     @Test fun aByokKitIsSealedUntilTheFightAndWornAtItsBracketsStats() = world {
         val a = person("ldseala"); val b = person("ldsealb")
         val (ka, _) = Ladder.seal(text(Duel.PURE), BYOK)

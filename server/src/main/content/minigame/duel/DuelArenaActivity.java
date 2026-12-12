@@ -82,7 +82,12 @@ public final class DuelArenaActivity extends ActivityPlugin {
 			if (player.getExtension(DuelSession.class) == null) player.getInteraction().set(CHALLENGE_OPTION);
                         setVarp(player, 286, 0);
 		}
-		return super.enter(e);
+		boolean entered = super.enter(e);
+		// academy: and the activity's home respawn must not overwrite the ring's hospital (DuelArea.enter ran first)
+		if (e instanceof Player && ((Player) e).getExtension(DuelSession.class) != null) {
+			e.getProperties().safeRespawn = core.tools.RandomFunction.getRandomElement(DuelArea.RESPAWN_LOCATIONS);
+		}
+		return entered;
 	}
 
 	@Override
