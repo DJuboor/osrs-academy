@@ -33,8 +33,9 @@ services:
       # all and holds no key for it
       # ExitOnOutOfMemoryError: a world that runs out of heap exits, and `restart: unless-stopped` brings it back; without
       # it the tick thread died and the process sat thrashing for 27 hours
+      # MaxGCPauseMillis=50: G1's own target is 200 ms, half a 400 ms tick; four worlds' collectors share the host's cores
       # -Xlog:gc: each collection's pause, in data/logs/gc.log (four 10 MB files), to tell a slow tick's GC from its work
-      - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=/app/server/data/logs/gc.log:time,uptime:filecount=4,filesize=10m
+      - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -XX:MaxGCPauseMillis=50 -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=/app/server/data/logs/gc.log:time,uptime:filecount=4,filesize=10m
     volumes:
       - ./data:/app/server/data   # the repo's data (cache, configs, botdata) copied per world by up.sh; players, eco and logs live here
       - ./config:/app/server/worldprops

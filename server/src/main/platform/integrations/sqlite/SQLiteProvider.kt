@@ -88,6 +88,9 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
         {
             val ds = SQLiteDataSource()
             ds.url = "jdbc:sqlite:$sqlitePath"
+            // academy: write-ahead log: the worlds share these files, and with the rollback journal one world's write held
+            // every other world's reads (a game-thread call among them) for up to half a second
+            ds.setJournalMode("WAL")
             connection = ds.connection
         }
         return connection!!
