@@ -645,6 +645,11 @@ async function league() {
     $('#lg-s-models').textContent = fmt(models.size);
     $('#lg-s-season').textContent = b.season || '-';
     const tasks = b.tasks.length ? b.tasks : ['duel-kits', 'jad'];
+    // the board's references: the baseline every rating is measured against and our strongest RL; the other panel bots and
+    // Harbor's self-checks are the grading's own (in the JSON, not on the board)
+    const rl = b.rows.filter(r => r.kind === 'reference').sort((x, y) => y.headline - x.headline)[0];
+    const benchRows = b.rows.filter(r => r.kind === 'bench' || (r.kind === 'panel' && r.name === 'baseline')).map(r => r.kind === 'panel' ? { ...r, name: 'Baseline' } : r)
+        .concat(rl ? [{ ...rl, name: 'League RL' }] : []);
     let ls = null, ladderRows = [];  // the Ladder's answer (null while it is asked) and its versions' rows
     const ranked = r => r.kind === 'bench' || r.kind === 'ladder';
     const st = { key: 'headline', down: true, all: false, lab: '', fold: 'best', who: 'bench' };
@@ -658,13 +663,13 @@ async function league() {
     const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
     const cell = (x, top) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${Math.round(x.rating)}</td>`;
     const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
-    const tag = r => r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'check' ? ' <small>self-check</small>' : r.kind === 'reference' ? ' <small>ours</small>'
+    const tag = r => r.kind === 'reference' ? ' <small>ours</small>'
         : r.kind === 'anchor' ? ' <small>anchor</small>' : r.kind === 'ladder' ? ' <small>ladder</small>' : '';
     const cols = [['rank', '#'], ['name', 'Model'], ...tasks.map(t => [t, esc(TASKS[t] || t)]),
         ['headline', '<abbr title="The mean of its task ratings, ± the mean of their 95% intervals">Rating</abbr>'], ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a task</abbr>']];
     function draw() {
         const text = q.value.trim().toLowerCase();
-        const rows = (st.who === 'ladder' ? [] : b.rows).concat(st.who === 'bench' ? [] : ladderRows)
+        const rows = (st.who === 'ladder' ? [] : benchRows).concat(st.who === 'bench' ? [] : ladderRows)
             .filter(r => r.kind !== 'bench' || st.fold === 'all' || best[r.model || r.name] === r)
             .filter(r => !ranked(r) || ((!st.lab || LAB(r.model) === st.lab) && (!text || (r.name + ' ' + (r.model || '')).toLowerCase().includes(text))));
         const sign = st.down ? -1 : 1, key = st.key === 'rank' ? 'headline' : st.key, down = st.key === 'rank' ? !st.down : st.down;
@@ -680,7 +685,7 @@ async function league() {
             + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td></tr>`).join('');
         msg.className = 'msg';
         msg.textContent = bs !== 200 ? 'The Bench\'s board is unavailable right now.'
-            : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs. The rows here are the tasks\' panels and self-checks.'
+            : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs.'
             : st.who === 'ladder' && !ladderRows.length ? (ls === null ? 'Asking the Ladder...' : ls === 200 ? 'No rated matches on the Ladder yet.' : 'The Ladder is unavailable right now.') : '';
     }
     table.tHead.addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.key; st.down = st.key === k ? !st.down : k !== 'name' && k !== 'cost'; st.key = k; draw(); });

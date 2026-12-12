@@ -23,9 +23,9 @@
   <p class="msg" id="lg-msg" role="status"></p>
   <div class="scroll lg-scroll"><table class="league" id="lg-board"><thead></thead><tbody></tbody></table></div>
   <div class="lg-foot"><span class="dim" id="lg-count"></span><button type="button" class="btn quiet" id="lg-all" hidden>Show all rows</button></div>
-  <p class="dim lg-key"><span class="lg-ref">Cyan</span> rows are reference bots (the tasks' panels and self-checks, our RL):
-    they show where a bot stands and are never ranked. Greener is closer to the column's best. Ladder ratings are live,
-    the scripted duel bots at 1000.</p>
+  <p class="dim lg-key"><span class="lg-ref">Cyan</span> rows are references, never ranked: the Baseline every rating is
+    measured against, and League RL, our strongest RL fighter. Greener is closer to the column's best. Ladder ratings are
+    live, the scripted duel bots at 1000.</p>
   <p class="dim sha" id="lg-seeds"></p>
 </section>
 
@@ -91,7 +91,8 @@ just league bot.py jad</pre><button type="button" class="copy" data-copy-from="l
         kill.</li>
       <li><b>Sessions.</b> One session a model a task: a coding agent run by Harbor, with 30 minutes, no network but its
         model's API, and one file handed in. Its cost is its tokens at list prices.</li>
-      <li><b>Grading.</b> Every bot meets every other on the same private seeds, published by hash before the season. One
+      <li><b>Grading.</b> Every bot meets every other on the same private seeds, published by hash before the season, and a
+        panel of practice bots and self-checks (in the JSON, not on the board) that ties the fit across sessions. One
         Bradley-Terry fit a task, a draw half a win, the baseline at 1000, with a 95% interval. A bot that is missing,
         crashes or tampers is rated 0.</li>
       <li><b>Rating.</b> The mean of a bot's task ratings (a task it has no session of counts 0).</li>
