@@ -74,7 +74,7 @@ class LadderMatchTest {
             if (!arenaUp) { core.game.world.map.zone.ZoneBuilder.configure(content.minigame.duel.DuelArenaActivity()); arenaUp = true }
             try { block() } finally {
                 made.forEach { Repository.removePlayer(it) }; made.clear()
-                Ladder.clear(); Ladder.anchoring = true
+                Ladder.clear(); Ladder.anchoring = true; Ladder.maxTicks = 3000
                 LoginTokens.connect = connect; db.delete()
             }
         }
@@ -155,6 +155,23 @@ class LadderMatchTest {
         assertTrue("Express" in e.message!!, e.message)
         step(3)
         assertNull(Ladder.state(c.username)["match"], "nor pairs its queue")
+    }
+
+    @Test fun aMatchWithNoResultEndsUnratedWithBothTheirOwnBack() = world {
+        val a = person("ldidla"); val b = person("ldidlb")
+        val before = own(a) to own(b)
+        Ladder.maxTicks = 60
+        matched(a, b) // and neither swings
+        stepUntil(120) { !Seat.seated(a) && !Seat.seated(b) }
+        step(3)
+        assertEquals(before, own(a) to own(b), "their own, exactly")
+        assertNull(a.getExtension<DuelSession>(DuelSession::class.java)); assertNull(b.getExtension<DuelSession>(DuelSession::class.java))
+        assertEquals("no result in 60 ticks", (Ladder.state(a.username)["last"] as Map<*, *>)["note"])
+        assertTrue(Ladder.table(Ladder.KITS).none { it["wins"] != 0 }, "unrated")
+        Ladder.join(a.username, entrant(a.username + "_acct"), Ladder.KITS)
+        Ladder.join(b.username, entrant(b.username + "_acct"), Ladder.KITS)
+        stepUntil(40) { fighting(a) }
+        assertTrue(fighting(a), "free for the next match")
     }
 
     @Test fun theScriptedAnchorFightsAVersionDueOneInTheDrawnKit() = world {

@@ -68,7 +68,7 @@ object Ladder {
     /** Ticks an entrant waits for another before an anchor takes the match. */
     const val WAIT_TICKS = 100
     /** Ticks a match may run, from its start, before it is called off unrated. */
-    const val MAX_TICKS = 3000
+    @Volatile internal var maxTicks = 3000
     /** The seat API's tool: a bot's or a policy's step. */
     const val STEP = "ladder_step"
 
@@ -378,8 +378,9 @@ object Ladder {
         return anchored < ANCHOR_SHARE * (all + 1)
     }
 
-    /** Whether [p] can start a match now: in the world, in no duel, not seated in a kit, alive, no familiar out. */
-    private fun free(p: Player?): Boolean = p != null && p.isActive && p.getExtension<DuelSession>(DuelSession::class.java) == null &&
+    /** Whether [p] can start a match now: in the world, off Tutorial Island (its players are held still), in no duel, not
+     *  seated in a kit, alive, no familiar out. */
+    private fun free(p: Player?): Boolean = p != null && p.isActive && platform.agent.Tutorial.done(p) && p.getExtension<DuelSession>(DuelSession::class.java) == null &&
         !Seat.seated(p) && p.skills.lifepoints > 0 && !p.familiarManager.hasFamiliar()
 
     /** The anchors' characters that can fight on [ladder] now, fewest games against [entrant] there first. */
@@ -461,7 +462,7 @@ object Ladder {
                 // its fight's record (Fights, with the replay) comes in within a tick or two of the duel's end
                 m.endedAt != 0 && GameWorld.ticks - m.endedAt >= 3 -> close(m, m.void ?: if (m.winner == null) "the duel timed out with no winner" else null)
                 m.endedAt == 0 && m.gone > 10 -> close(m, "the duel ended with no result")
-                m.endedAt == 0 && GameWorld.ticks - m.start > MAX_TICKS -> close(m, "no result in $MAX_TICKS ticks")
+                m.endedAt == 0 && GameWorld.ticks - m.start > maxTicks -> close(m, "no result in $maxTicks ticks")
             }
         }
     }
@@ -484,6 +485,9 @@ object Ladder {
     /** [m] is over: its duel's winner, or [unrated]: why it does not count. */
     private fun close(m: Match, unrated: String?) {
         for (s in m.sides()) matches.remove(s.character, m)
+        // a duel still going (no result in [maxTicks]) ends as a timed-out one: both out of the arena, their own back
+        m.sides().firstNotNullOfOrNull { s -> Repository.getPlayerByName(s.character)?.let { p -> p.getExtension<DuelSession>(DuelSession::class.java)?.let { p to it } } }
+            ?.let { (p, d) -> d.leave(p, 1); p.teleport(core.tools.RandomFunction.getRandomElement(content.minigame.duel.DuelArea.RESPAWN_LOCATIONS)) }
         val ticks = if (m.fightAt == 0) 0 else (if (m.endedAt != 0) m.endedAt else GameWorld.ticks) - m.fightAt
         val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
         val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
@@ -516,6 +520,8 @@ object Ladder {
     private fun keepAnchors() {
         if (!anchoring) return
         for (c in ANCHORS.flatMap { it.characters }) {
+            // a new anchor character leaves Tutorial Island before its first match
+            Repository.getPlayerByName(c)?.let { p -> if (!platform.agent.Tutorial.done(p) && c !in matches && !Seat.seated(p)) platform.agent.Tutorial.skip(p) }
             if (Repository.getPlayerByName(c) != null || !logging.add(c)) continue
             worker.execute {
                 try { platform.agent.Tools.all.first { it.name == "login" }.run(mapOf("username" to c, "password" to platform.rl.Env.PASSWORD)) }
