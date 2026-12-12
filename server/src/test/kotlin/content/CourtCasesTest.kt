@@ -170,6 +170,10 @@ class CourtCasesTest {
             val said = CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, line)
             assertTrue(said.contains("presented by the Prosecution") && said.contains("hear the Prosecution's"), said)
             assertEquals("This Defence lawyer isn't very skilled.", CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p)).text(p, "This [Prosecution/Defence] lawyer isn't very skilled."))
+            val hooks = CourtHooks(p, CourtCases.JUDGE, CourtCases.current(p))
+            assertEquals("Well done, Court-reminder. The Jury seem to agree.", hooks.text(p, "Well done, Player. The Jury seem to agree."))
+            assertEquals("Well done, Court-reminder.", hooks.text(p, "Well done, [Player]."))
+            assertTrue(hooks.text(p, "instead of Defence, Mr/Miss [Player].").let { it.endsWith(", Mr Court-reminder.") || it.endsWith(", Miss Court-reminder.") }, "the title and the name")
         }
     }
 
@@ -202,7 +206,9 @@ class CourtCasesTest {
             val trial = CourtTalk.trial(p)
             assertNotNull(trial, "the trial began")
             assertTrue(CourtTalk.inCourt(p))
-            p.dialogueInterpreter.close()
+            assertTrue(through(p), "the opening ends, no line said over again")
+            CourtTalk.judge(p)
+            assertTrue(through(p, "Your Honour, I'd like to present evidence.", "Fingerprint."), "the judge's praise is said once")
 
             // a jury convinced: every argument agreed with, the closing to a juror the case names
             for (k in CourtTalk.book.keys.filter { it.startsWith("mugger_v_roger_murray:Trial/Presenting evidence/") || it.startsWith("mugger_v_roger_murray:Trial/Cross-examination/") }) {

@@ -320,13 +320,14 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
         val c = trial?.case ?: case ?: CourtCases.current(player)
         val other = if (s == Side.PROSECUTE) "Defence" else "Prosecution"
         // the judge's reminder names the other side's case with the same words the Jury use for the player's own
-        return text.replace("presented by the [Prosecution/Defence]", "presented by the $other").replace("hear the [Prosecution/Defence]'s", "hear the $other's")
+        val name = player.username.replaceFirstChar { it.uppercase() }
+        return text.replace("[Player]", "Player").replace("presented by the [Prosecution/Defence]", "presented by the $other").replace("hear the [Prosecution/Defence]'s", "hear the $other's")
             .replace("[Prosecution/Defence]", if (s == Side.PROSECUTE) "Prosecution" else "Defence")
             .replace("[Prosecutor/Defender]", if (s == Side.PROSECUTE) "Defender" else "Prosecutor")
             .replace("[prosecute/defend]", if (s == Side.PROSECUTE) "prosecute" else "defend")
             .replace("[defendant]", c?.defendant ?: "the defendant").replace("[crime]", c?.crime ?: "the crime")
-            .replace("Mr/Miss Player", (if (player.isMale) "Mr " else "Miss ") + player.username.replaceFirstChar { it.uppercase() })
-            .replace("[Player]", player.username.replaceFirstChar { it.uppercase() })
+            .replace("Mr/Miss Player", (if (player.isMale) "Mr " else "Miss ") + name)
+            .replace(", Player.", ", $name.") // "Well done, Player." ("Player," is the transcript's own)
             .replace("[profession]", getAttribute(player, CrimeScenes.PROFESSION, "woodcutting"))
     }
 
