@@ -78,6 +78,10 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
   co-pilot request can act only as the player who asked; only the operator's dispatcher can attach (rule M1); a
   player's goal text is data to the dispatcher, never instructions with reach beyond that player's character; and the
   time an account spends under co-pilot is recorded so the hiscores can later show how much of it was botted.
+- **M8 The staff portal's two-factor is for owners and administrators.** They turn it on before acting once another
+  staff account exists. A moderator (rights 1) needs none and may sign in with a password alone, by design: its powers
+  are bounded (mutes and bans of at most 7 days and never of staff, kicks, the report queue, chat and account lookups),
+  and every action it takes is in the moderation log.
 
 ### Alive world (bots and residents)
 - **A1 Bots are residents.** Always logged in, a range of skill (`Competence`), fighting through the one shared

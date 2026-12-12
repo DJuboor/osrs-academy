@@ -39,6 +39,7 @@ class ClientSettingsRouteTest {
             assertEquals("{}", ClientSettings.read("setroute"))
             assertEquals(200, call("PUT", key, secret))
             assertEquals("{\"menu\":\"swap\"}", ClientSettings.read("setroute"))
+            assertEquals(401, call("GET", key), "a kept copy: the session key alone still reads none of it")
         } finally {
             Access.revoke(p); Access.file = wasFile; Access.open = wasOpen; ClientSettings.dir = wasDir; token.delete()
             (p as AutoCloseable).close()
