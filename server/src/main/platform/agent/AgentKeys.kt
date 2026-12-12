@@ -41,8 +41,9 @@ object AgentKeys {
         return key
     }
 
-    /** The key a login of [player] gets: the one the character has (its other sessions keep working), else a new one. */
-    fun forLogin(player: String): String = byName[Live.key(player)] ?: issue(player)
+    /** The key a login of [player] gets: while the character is [online], the one it has (its other sessions keep working);
+     *  a login that brings it into the world, a new one, so a key from a session that ended without a logout stops working. */
+    fun forLogin(player: String, online: Boolean = true): String = (if (online) byName[Live.key(player)] else null) ?: issue(player)
 
     /** [player]'s key stops working (logout, a co-pilot session's end). */
     fun revoke(player: String) { byName.remove(Live.key(player))?.let { byKey.remove(it) } }
