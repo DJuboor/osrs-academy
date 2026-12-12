@@ -6,6 +6,8 @@ one file runs wherever it is copied:
   game      from a machine outside: N of them logged in over the game port as the client does (handshake, the RSA
             login block, the scene packet), each then pinging once a second, walking every few seconds, a tenth chatting
   mcp       a player's own AI for M more: signed in as an MCP client signs in, then observe and an action every 2-5 s
+            (a walk, a trip, a click on what is near, a wait for an event, the bank, a line of chat); --source gives
+            each AI an address of its own (fw.sh up), as a crowd of players' AIs comes from many
   watch     on the worlds' host: every 10 s each world's tick, people and heap, each container's CPU and memory, the
             host's load, memory and bytes out; says FAIL when a stage must stop
 
@@ -19,7 +21,9 @@ import argparse
 import asyncio
 import base64
 import collections
+import functools
 import hashlib
+import ipaddress
 import json
 import os
 import random
@@ -34,6 +38,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPConnection, HTTPResponse
 from pathlib import Path
 
 # ---- the client's packets (the client's LoginManager, ClientProt; the server's Login.kt, Decoders530.kt) ----
@@ -277,10 +282,11 @@ async def game(a: argparse.Namespace) -> None:
 
 # ---- the agent layer's HTTP (accounts, mcp, watch) ----
 
-def http(url: str, body: dict | None = None, headers: dict | None = None, timeout: float = 150) -> tuple[int, dict]:
+def http(url: str, body: dict | None = None, headers: dict | None = None, timeout: float = 150,
+         opener: urllib.request.OpenerDirector | None = None) -> tuple[int, dict]:
     req = urllib.request.Request(url, None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with (opener.open if opener else urllib.request.urlopen)(req, timeout=timeout) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         try:
@@ -289,9 +295,9 @@ def http(url: str, body: dict | None = None, headers: dict | None = None, timeou
             return e.code, {}
 
 
-def tool(url: str, name: str, args: dict, headers: dict) -> tuple[bool, dict | str]:
+def tool(url: str, name: str, args: dict, headers: dict, opener: urllib.request.OpenerDirector | None = None) -> tuple[bool, dict | str]:
     """An MCP tool call: (ok, its answer: the tool's JSON, or the refusal's text)."""
-    status, d = http(url, {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, headers)
+    status, d = http(url, {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}, headers, opener=opener)
     if status != 200 or "result" not in d:
         return False, f"http {status} {d.get('error', '')}"
     text = d["result"]["content"][0]["text"]
@@ -301,6 +307,26 @@ def tool(url: str, name: str, args: dict, headers: dict) -> tuple[bool, dict | s
         return not d["result"].get("isError"), text
 
 
+class _From(urllib.request.HTTPHandler):
+    """Connections made from [source], one of this machine's addresses (fw.sh up): a world counts its limits by the caller's address."""
+
+    def __init__(self, source: str):
+        super().__init__()
+        self.source = source
+
+    def http_open(self, req: urllib.request.Request) -> HTTPResponse:
+        return self.do_open(functools.partial(HTTPConnection, source_address=(self.source, 0)), req)
+
+
+def source(first: str | None, i: int) -> str | None:
+    """The i-th address from [first] (the AIs' own, fw.sh up), or None: the machine's own."""
+    return str(ipaddress.ip_address(first) + i) if first else None
+
+
+def opener(src: str | None, *more: urllib.request.BaseHandler) -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(*more, *([_From(src)] if src else []))
+
+
 class _Stay(urllib.request.HTTPRedirectHandler):
     """The sign-in's last answer is a redirect to the client: read, not followed."""
 
@@ -308,18 +334,18 @@ class _Stay(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def sign_in(base: str, client: str, name: str, password: str) -> tuple[int, dict]:
+def sign_in(base: str, client: str, name: str, password: str, src: str | None = None) -> tuple[int, dict]:
     """An MCP client's sign-in as the person's browser makes it (the server's platform/accounts/OAuth.kt): /authorize's
     page, the name and password, Allow, then the code and its PKCE verifier at /token for the tokens."""
     verifier = secrets.token_urlsafe(48)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     back = "http://127.0.0.1:1/callback"
-    opener = urllib.request.build_opener(_Stay)
+    browser = opener(src, _Stay)
 
     def ask(path: str, fields: dict | None = None) -> tuple[int, dict, str]:
         data = None if fields is None else urllib.parse.urlencode(fields).encode()
         try:
-            with opener.open(urllib.request.Request(base + path, data), timeout=150) as r:
+            with browser.open(urllib.request.Request(base + path, data), timeout=150) as r:
                 return r.status, dict(r.headers), r.read().decode()
         except urllib.error.HTTPError as e:
             return e.code, dict(e.headers), e.read().decode()
@@ -442,10 +468,10 @@ def mcp(a: argparse.Namespace) -> None:
     # one client for the run, as an AI app registers itself once
     client = http(base + "/register", {"client_name": "loadtest", "redirect_uris": ["http://127.0.0.1:1/callback"]})[1].get("client_id", "")
 
-    def timed(name: str, args: dict, headers: dict) -> tuple[bool, dict | str]:
+    def timed(name: str, args: dict, headers: dict, via: urllib.request.OpenerDirector) -> tuple[bool, dict | str]:
         t0 = time.monotonic()
         try:
-            ok, r = tool(a.url, name, args, headers)
+            ok, r = tool(a.url, name, args, headers, via)
         except Exception as e:  # noqa: BLE001: a timeout or a cut connection is a failed call
             ok, r = False, repr(e)
         with lock:
@@ -453,9 +479,10 @@ def mcp(a: argparse.Namespace) -> None:
         return ok, r
 
     def ai(i: int) -> None:
-        name, rnd = f"{a.prefix}{i:04d}", random.Random(i)
+        name, rnd, src = f"{a.prefix}{i:04d}", random.Random(i), source(a.source, i - a.first)
+        via = opener(src)
         time.sleep(rnd.uniform(0, a.count / a.rate))
-        status, d = sign_in(base, client, name, password)
+        status, d = sign_in(base, client, name, password, src)
         if status != 200 or "access_token" not in d:
             with lock:
                 calls.append((time.monotonic(), "token", 0, f"http {status} {d.get('error', '')}"))
@@ -465,45 +492,56 @@ def mcp(a: argparse.Namespace) -> None:
         def login() -> None:
             """As /mcp's instructions tell an AI: a login refused (busy, still logging out) is tried again a few seconds on;
             each try is a call of its own in the counts. Untried, one refusal left the character out for the whole run."""
-            while not stop.is_set() and not timed("login", {}, me)[0]:
+            while not stop.is_set() and not timed("login", {}, me, via)[0]:
                 stop.wait(rnd.uniform(2, 5))
 
         try:
             login()
             while a.fight and not stop.is_set():  # the fight handed off, asked again while the world says busy
-                ok, r = timed("fight", {"target": a.fight.split(",")[i % len(a.fight.split(","))]}, me)
+                ok, r = timed("fight", {"target": a.fight.split(",")[i % len(a.fight.split(","))]}, me, via)
                 if ok or "busy" not in str(r):
                     break
                 stop.wait(30)
             while not stop.is_set():
-                ok, seen = timed("observe", {}, me)
+                ok, seen = timed("observe", {}, me, via)
                 if not ok and "not in the world" in str(seen):  # logged out (idle, the world's restart): in again
                     login()
                     continue
                 stop.wait(a.pace or rnd.uniform(2, 5))
                 if a.fight:  # its AI watches the fight: observe is its every call
                     continue
-                pos = seen if ok and isinstance(seen, dict) else {}
-                pos = pos if "x" in pos else pos.get("status") or {}
+                got = seen if ok and isinstance(seen, dict) else {}
+                pos = got if "x" in got else got.get("status") or {}
+                around = got.get("nearby") or {}
+                near = [(t["name"], o) for t in (around.get("npcs") or []) + (around.get("objects") or [])
+                        for o in (t.get("options") or [])[:1] if t.get("name") and o not in ("Attack", "Examine")]
                 roll = rnd.random()
-                if roll < 0.7 and "x" in pos:
-                    timed("walk_to", {"x": pos["x"] + rnd.randint(-6, 6), "y": pos["y"] + rnd.randint(-6, 6)}, me)
+                if roll < 0.35 and "x" in pos:
+                    timed("walk_to", {"x": pos["x"] + rnd.randint(-6, 6), "y": pos["y"] + rnd.randint(-6, 6)}, me, via)
+                elif roll < 0.5:  # a trip to another town: walked over many ticks, its wait parked
+                    x, y = town(rnd.randrange(1000))
+                    timed("travel_to", {"x": x + rnd.randint(-2, 2), "y": y + rnd.randint(-2, 2)}, me, via)
+                elif roll < 0.7 and near:
+                    target, option = rnd.choice(near)
+                    timed("interact", {"target": target, "option": option, "maxTicks": 30}, me, via)
                 elif roll < 0.9:
-                    timed("bank", {}, me)
+                    timed("wait_event", {"kinds": ["chat", "idle", "under_attack", "dialogue"], "maxTicks": 30}, me, via)
+                elif roll < 0.95:
+                    timed("bank", {}, me, via)
                 else:
-                    timed("chat", {"text": "hello from my AI"}, me)
+                    timed("chat", {"text": "hello from my AI"}, me, via)
                 stop.wait(a.pace)
         finally:
-            tool(a.url, "logout", {}, me)
-            urllib.request.urlopen(base + "/revoke", urllib.parse.urlencode({"token": d["refresh_token"], "client_id": client}).encode(), timeout=30).close()
+            tool(a.url, "logout", {}, me, via)
+            via.open(base + "/revoke", urllib.parse.urlencode({"token": d["refresh_token"], "client_id": client}).encode(), timeout=30).close()
 
     def report(since: float, seconds: float, label: dict) -> None:
         with lock:
             part = [c for c in calls if c[0] >= since]
         bad = collections.Counter(c[3] for c in part if c[3])
-        by = {n: [c[2] for c in part if c[1] == n and not c[3]] for n in ("observe", "walk_to", "bank", "chat", "login", "fight")}
+        by = {n: [c[2] for c in part if c[1] == n and not c[3]] for n in sorted({c[1] for c in part})}
         print(json.dumps({**label, "calls_per_s": round(len(part) / seconds, 1), "errors": sum(bad.values()), "error_rate": round(sum(bad.values()) / max(len(part), 1), 3),
-                          "why": dict(bad.most_common(4)), "ms": {n: [pct(v, 0.5), pct(v, 0.95)] for n, v in by.items() if v}}), flush=True)
+                          "why": dict(bad.most_common(4)), "ms": {n: [len(v), pct(v, 0.5), pct(v, 0.95), pct(v, 0.99)] for n, v in by.items() if v}}), flush=True)
 
     threads = [threading.Thread(target=ai, args=(i,)) for i in range(a.first, a.first + a.count)]
     start = time.monotonic()
@@ -546,8 +584,12 @@ def watch(a: argparse.Namespace) -> None:
         for line in sh("docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'").splitlines():
             name, cpu, used = line.split()[:3]
             row["containers"][name] = [float(cpu.rstrip("%")), used]
-        for line in sh("docker inspect -f '{{.Name}} {{.State.StartedAt}}' $(docker ps -q --filter name=server)").splitlines():
-            name, at = line.split()
+        for line in sh("docker inspect -f '{{.Name}} {{.State.StartedAt}} {{.State.Pid}}' $(docker ps -q --filter name=server)").splitlines():
+            name, at, pid = line.split()
+            try:  # the server's threads (its java is the container's first process)
+                row["containers"].setdefault(name.lstrip("/"), []).append(int(next(x.split()[1] for x in open(f"/proc/{pid}/status") if x.startswith("Threads:"))))
+            except (OSError, StopIteration):
+                pass
             if started.setdefault(name, at) != at:
                 started[name] = at
                 row["fail"].append(f"{name} restarted")
@@ -620,6 +662,7 @@ def main() -> None:
     m.add_argument("--every", type=int, default=10)
     m.add_argument("--pace", type=float, default=0, help="seconds between an AI's calls (0: 2-5 s at random); 1 is a full fleet's: five characters on a token's five a second")
     m.add_argument("--fight", help="hand this fight off first (fight's target, e.g. 'Fight Cave'), then observe it")
+    m.add_argument("--source", help="the first of the AIs' own addresses (fw.sh up): AI first+i calls from this address + i")
     w = sub.add_parser("watch")
     w.add_argument("--worlds", required=True, help="name:agent port, e.g. express:7796,normal:7795")
     w.add_argument("--iface", default="eth0", help="the public interface, for bytes out")
