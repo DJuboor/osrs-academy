@@ -581,10 +581,12 @@ object PlayerMcp {
         if (ex.requestMethod != "POST") { ex.responseHeaders.add("Allow", "POST"); return Mcp.reply(ex, 405, mapOf("error" to "POST JSON-RPC to /mcp")) }
         val u = uses.computeIfAbsent(account) { Use() }
         val req = try { JSONValue.parse(String(ex.requestBody.readNBytes(BODY_MAX))) as Map<*, *> } catch (e: Exception) { return Mcp.reply(ex, 400, Mcp.rpcError(null, -32700, "parse error")) }
+        val id = req["id"]
         // a Ladder match's step is paced by the game (each takes a tick at least) and a character's [CONCURRENT], not the allowance
         val step = req["method"] == "tools/call" && (req["params"] as? Map<*, *>)?.get("name") == platform.live.Ladder.STEP
-        if (!step && !u.take()) { ex.responseHeaders.add("Retry-After", "1"); return Mcp.reply(ex, 429, mapOf("code" to "rate_limited", "error" to "too many requests: $PER_SECOND a second")) }
-        val id = req["id"]
+        // a refusal is the request's own JSON-RPC error, so an MCP client hands its code to the caller to wait and resend
+        if (!step && !u.take()) { ex.responseHeaders.add("Retry-After", "1"); return Mcp.reply(ex, 429, mapOf("jsonrpc" to "2.0", "id" to id,
+            "error" to mapOf("code" to -32000, "message" to "too many requests: $PER_SECOND a second", "data" to mapOf("code" to "rate_limited")))) }
         if (id == null) { ex.sendResponseHeaders(202, -1); ex.close(); return } // a notification
         val params = (req["params"] as? Map<*, *>) ?: emptyMap<Any, Any>()
         when (req["method"]) {

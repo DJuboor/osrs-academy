@@ -571,9 +571,14 @@ class PlayerMcpTest {
         assertTrue((1..PlayerMcp.BURST).all { use.take() }); assertFalse(use.take(), "the burst is spent")
         now += 1000
         assertEquals(PlayerMcp.PER_SECOND, (1..PlayerMcp.BURST).count { use.take() }, "a second's refill")
-        val codes = (1..PlayerMcp.BURST * 3).map { rpc(token, "ping").first }
+        val answers = (1..PlayerMcp.BURST * 3).map { rpc(token, "ping") }
+        val codes = answers.map { it.first }
         assertEquals(200, codes.first())
         assertTrue(codes.any { it == 429 }, codes.toString())
+        // a refusal is its request's JSON-RPC error, which an MCP client passes on to the caller with its code
+        val refused = answers.first { it.first == 429 }.second
+        assertEquals(1L, refused["id"], refused.toString())
+        assertEquals("rate_limited", ((refused["error"] as Map<*, *>)["data"] as Map<*, *>)["code"], refused.toString())
         Thread.sleep(1500) // the allowance refills
         val waits = (1..2).map { CompletableFuture.supplyAsync { call(token, "copilot_wait", mapOf("maxSeconds" to 3)) } }
         Thread.sleep(500)
