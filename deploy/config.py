@@ -853,7 +853,7 @@ def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
     names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
     players' own AIs may play there, the world signups go to (the listed worlds' account home), and config.yaml's `web:` links and reels
-    (wiki_url, repo, writeup, testflight, contact, reel_player, reel_research: each a URL, empty until there is one; repo_name,
+    (wiki_url, repo, writeup, testflight, contact, orb, reel_player, reel_research: each a URL, empty until there is one; repo_name,
     the repository's name, default osrs-academy).
     `web.research_dir` (the released models' files, default <data_dir>/web/research) goes by the services' environment."""
     w = c["web"]
@@ -875,7 +875,7 @@ def web_config(c: dict) -> dict:
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
         "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "writeup": w.get("writeup", ""),
-                  "testflight": w.get("testflight", ""), "contact": w.get("contact", "")},
+                  "testflight": w.get("testflight", ""), "contact": w.get("contact", ""), "orb": w.get("orb", "")},
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own
