@@ -5,6 +5,7 @@ against the scripted sides (the Duel Arena bots and the maxed main).
 
 The engine's golden files are replayed by the crate's own `cargo test` (rl/kernel/tests/golden.rs)."""
 import os
+import pathlib
 import shutil
 
 import numpy as np
@@ -2406,3 +2407,94 @@ def test_stealing_creation_role_drills_set_their_seats_and_pay_their_goals():
             assert tally[[6, 7], SC_TALLY.index("picked")].sum() >= 1 and tally[[6, 7], SC_TALLY.index("picked")].sum() == info["drill_own"][[6, 7]].sum()
             assert role.tolist() == [SC_ROLES.index(r) for r in roles]
         env.close()
+
+
+@pytest.mark.parametrize("task", ["boss_kalphiteking", "boss_six"])
+def test_a_team_fights_its_boss_through_the_seats_room(task):
+    # Given two teams of four at a team fight (boss_team's space), each seat attacking the first target it may
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), task)
+    env = KernelSeatEnv(8, task, reset_args={"room": 4, "attack_speed": 2}, threads=2)
+    obs, info = env.reset(seed=4)
+    # Then the rows and masks are the contract's, the boss's own, and each team's last seat in sees its three mates in
+    assert {k: v.shape[1:] for k, v in obs.items()} == {e["name"]: tuple(e["shape"]) for e in c["observation"]}
+    assert {k: v.shape[1:] for k, v in info["mask"].items()} == {m["name"]: tuple(m["shape"]) for m in c["masks"]}
+    cols = {e["name"]: e["columns"] for e in c["observation"]}
+    assert (obs["general"][:, cols["general"].index(task.removeprefix("boss_"))] == 1).all()
+    assert (obs["team"][3::4][:, [0, 6, 12]] == 1).all()
+    heads = [m["name"] for m in c["masks"]]
+    eps = []
+    for _ in range(1500):
+        acts = np.zeros((8, len(heads)), np.int32)
+        m = info["mask"]
+        on = m["target"][:, 1:].argmax(1) + 1
+        ok = m["target"][np.arange(8), on] == 1
+        acts[:, heads.index("attack")], acts[:, heads.index("target")] = np.where(ok, 1, 0), np.where(ok, on, 0)
+        acts[:, heads.index("prayer")] = np.where(m["prayer"][:, 3] == 1, 3, 0)
+        obs, _, term, trunc, info = env.step(acts)
+        eps += [info["infos"][r]["fight"] for r in np.flatnonzero(term | trunc)]
+    # and the seats' episodes end (a kill, a death, or the fight's budget) under the boss's name
+    assert eps and {e["general"] for e in eps} == {task.removeprefix("boss_")}
+    assert all(e["ticks"] <= 3000 for e in eps)
+    env.close()
+
+
+# ---- the team fights (KernelSeatEnv's boss_team tasks: kk.rs and six.rs) against a world's ----
+
+TEAM_WORLD = os.environ.get("RS_KERNEL_TEAM_WORLD")
+team_live = pytest.mark.skipif(not TEAM_WORLD, reason="RS_KERNEL_TEAM_WORLD names no world holding the King's lair and the Six's arena")
+TEAM_BENCH = {"boss_kalphiteking": "kalphite-king", "boss_six": "rise-of-the-six"}
+
+
+def team_fights(env, task: str, steps: int, seed: int, noise: float) -> list[dict]:
+    """`steps` steps of the Bench's baseline (league/bench/<task>/solution/bot.py, a Bot a seat's episode) on every seat,
+    each head a legal draw instead at `noise`: each ended episode's outcome, length, damage and supplies."""
+    from rs_rl.botview import Schema, load_bot
+    bench = TEAM_BENCH[task]
+    schema, bot = Schema(bench), load_bot(pathlib.Path(__file__).parent.parent / "league" / "bench" / bench / "solution" / "bot.py")
+    rng = np.random.default_rng(seed)
+    obs, info = env.reset(seed=seed)
+    bots, fights = [bot() for _ in range(env.num_envs)], []
+    for _ in range(steps):
+        acts = np.zeros((env.num_envs, len(schema.heads)), np.int64)
+        for r in range(env.num_envs):
+            m = {k: v[r] for k, v in info["mask"].items()}
+            acts[r] = schema.encode(bots[r].step(schema.view({k: v[r] for k, v in obs.items()}, m)))
+            for h, (name, _) in enumerate(schema.heads):
+                if rng.random() < noise:
+                    acts[r, h] = 0 if rng.random() < 0.5 else int(rng.choice(np.flatnonzero(m[name])))
+        obs, _, term, trunc, info = env.step(acts)
+        for r in np.flatnonzero(term | trunc):
+            f = info["infos"][r]["fight"]
+            fights.append({k: float(f[k]) for k in ("killed", "died", "ticks", "taken", "dealt_boss", "minion_kills", "food_used", "doses_used", "prayed_right")})
+            bots[r] = bot()
+    return fights
+
+
+@team_live
+@pytest.mark.parametrize("task", ["boss_kalphiteking", "boss_six"])
+@pytest.mark.parametrize("noise", [0.0, 0.3])
+def test_a_team_fights_go_alike_in_the_world_and_the_kernel(task, noise):
+    # Given the Bench's baseline (with `noise` of its heads drawn) on a world's teams of four at the fight (the world's own
+    # generators) and on the kernel's
+    from rs_rl.kernel import KernelSeatEnv
+    n, steps = int(os.environ.get("RS_KERNEL_TEAM_PLAYERS", 64)), int(os.environ.get("RS_KERNEL_TEAM_STEPS", 3000))
+    world = RsSharedVectorEnv([TEAM_WORLD], n, task, ticks=1, contract=load_contract(), player="ktm", reset_args={"room": 4})
+    kernel = KernelSeatEnv(n, task, reset_args={"room": 4})
+    # When each plays its fights
+    w, k = team_fights(world, task, steps, 41, noise), team_fights(kernel, task, steps, 43, noise)
+    # Then each seat's kill and death rates, its episode's length, the damage it dealt and took, the supplies it used and
+    # the share of swings it prayed against are equivalent: the 90% interval of each difference of means inside its
+    # margin (0.05 for a rate or share, a tenth of the world's mean otherwise, at least 0.1)
+    rng = np.random.default_rng(1)
+    failed = []
+    for key in w[0]:
+        a, b = np.array([f[key] for f in w]), np.array([f[key] for f in k])
+        boot = [rng.choice(b, len(b)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
+        lo, hi = np.percentile(boot, [5, 95])
+        margin = 0.05 if key in ("killed", "died", "prayed_right") else 0.1 * max(a.mean(), 1.0)
+        print(f"{task} noise {noise} {key}: world {a.mean():.3f} (n {len(a)}), kernel {b.mean():.3f} (n {len(b)}), difference [{lo:.3f}, {hi:.3f}], margin {margin:.3f}")
+        if not (-margin < lo and hi < margin):
+            failed.append(key)
+    world.close(), kernel.close()
+    assert not failed, failed

@@ -34,7 +34,8 @@ import numpy as np
 # the Bench's tasks: the contract's task each plays and its space
 TASKS = {"duel-kits": "duel_macro_mixed", "jad": "jad", "duel-byok": "duel_macro_mixed", "fight-pit": "pit", "bounty-hunter": "bounty",
          "wilderness": "wild", "castle-wars": "castlewars", "fist-of-guthix": "fog", "stealing-creation": "stealingcreation",
-         "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "zuk"}
+         "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "zuk",
+         "kalphite-king": "boss_kalphiteking", "rise-of-the-six": "boss_six"}
 
 
 def contract_path() -> pathlib.Path:
