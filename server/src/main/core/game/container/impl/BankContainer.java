@@ -79,6 +79,10 @@ public final class BankContainer extends Container {
 	 * Method used to open the deposit box.
 	 */
 	public void openDepositBox() {
+		if (platform.rl.Seat.seated(player)) { // academy: a kit the world lent for a duel (platform.rl.Seat) is never banked
+			player.sendMessage("You can't bank in a duel's kit.");
+			return;
+		}
 		player.getInterfaceManager().open(new Component(11)).setCloseEvent((player, c) -> {
 			player.getInterfaceManager().openDefaultTabs();
 			return true;
@@ -115,6 +119,10 @@ public final class BankContainer extends Container {
 		if (open) {
 			return;
 		}
+		if (platform.rl.Seat.seated(player)) { // academy: a kit the world lent for a duel (platform.rl.Seat) is never banked
+			player.sendMessage("You can't bank in a duel's kit.");
+			return;
+		}
 		if (player.getIronmanManager().checkRestriction(IronmanMode.ULTIMATE)) {
 			return;
 		}
@@ -146,6 +154,10 @@ public final class BankContainer extends Container {
 	public void open(Player player) {
 		// basic stuff, again
 		if (open) {
+			return;
+		}
+		if (platform.rl.Seat.seated(player)) { // academy: a kit the world lent for a duel (platform.rl.Seat) is never banked
+			player.sendMessage("You can't bank in a duel's kit.");
 			return;
 		}
 		if (player.getIronmanManager().checkRestriction(IronmanMode.ULTIMATE)) {

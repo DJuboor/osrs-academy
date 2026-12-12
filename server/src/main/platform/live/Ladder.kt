@@ -1,31 +1,57 @@
 package platform.live
 
+import content.minigame.duel.DuelSession
+import core.api.TickListener
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.entity.skill.Skills
+import core.game.system.config.ServerConfigParser
+import core.game.world.GameWorld
+import core.game.world.repository.Repository
 import org.json.simple.JSONValue
 import platform.accounts.Characters
 import platform.accounts.LoginTokens
+import platform.agent.Agents
 import platform.agent.Tool
 import platform.agent.ToolError
 import platform.rl.Duel
+import platform.rl.Seat
 import java.io.File
 import java.sql.Connection
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
- * The Ladder: a head-to-head benchmark of bots in the duel champions' kits, one ladder a kit (pure, tribrid, nh, main:
- * platform.rl.Duel.builds). Each bot runs on its entrant's own machine; the world never runs an entrant's code or weights.
+ * The Ladder: a head-to-head benchmark of bots in rated duels at the Duel Arena, on a world with world.ladder (Express
+ * and the dev world). Each bot runs on its entrant's own machine and steps its character through the seat API
+ * ([STEP]: env_seat and env_step in duel_macro's space); a live model plays through the world's MCP with a player's
+ * tools, and a person ([KINDS] player) at the game client. The world never runs an entrant's code or weights.
+ *
+ * Two duel tasks, each bracket a ladder of its own ([ladders]):
+ * - [KITS]: a kit of the kernel's kit table (platform.rl.Duel.KITS), drawn each match, the same on both sides;
+ * - [BYOK]: each side's own kit, named when it queues and sealed: the other side sees it once the fight is on. A kit is a
+ *   loadout as the kernel writes one (Build::text, platform.rl.Duel.loadout), of the kit table's pieces, supplies and
+ *   their tier-down pieces ([ALLOWED]), worth at most its budget bracket's coins at the Grand Exchange's prices
+ *   ([BUDGETS]), fought at its build bracket's stats ([BUILDS]) with every quest the kit table names done.
+ * For the match the world dresses both sides and sets the stats (platform.rl.Seat: the character's own gear, stats and
+ * quests kept first and put back however the duel ends, the bank never touched); while seated nothing of the kit can be
+ * traded, dropped or banked.
  *
  * An entrant is an account's, and what plays is one of its versions ([enter]): frozen, its driver kind, declared model,
  * harness, code (a tag or hash of its prompt or bot) and budget, and its declared spend a game (dollars, tokens,
  * GPU-seconds). Any change to those is a new version, which starts unrated; every version stays listed, each rated on its
  * own, and an entrant plays at most [MAX_VERSIONS] of them on a ladder a season ([mayPlay]). Versions are kept beside the
- * accounts ([TABLE]).
+ * accounts ([TABLE]). The queue ([join]) pairs two entrants of a ladder, or an entrant with an anchor of the season's
+ * frozen panel ([ANCHORS]): the Duel Arena bots' fighter at its best, held at 1000 (in a [BYOK] bracket in the bracket's
+ * own frozen kit, [anchorKit]), and the released model while the seat server answers. An anchor takes a version's match
+ * while fewer than [ANCHOR_SHARE] of its matches on the ladder were an anchor's, and a match it waited [WAIT_TICKS] for.
  *
- * Each match's result comes in by [record] and is kept per ladder for the [SEASON] (data/logs/live/ladder-season-<n>.json:
- * every pair's wins and draws, the live ratings and the latest matches). A version's live rating is Glicko's ([glicko]: a
- * rating and its deviation, moved by each result as it comes in); the season's standing is the Bradley-Terry fit of every
- * result at once, the duel ratings' (Ratings.fitPairs, research/rl/rs_rl/record.py's elo and elo_ci), with 95% intervals.
- * The scripted duel bots' anchor ([SCRIPTED]) is 1000 in both.
+ * Each match's result comes from the duel's fight record (platform.live.Fights) by [record] and is kept per ladder for
+ * the [SEASON] (data/logs/live/ladder-season-<n>.json: every pair's wins and draws, the live ratings and the latest
+ * matches). A version's live rating is Glicko's ([glicko]: a rating and its deviation, moved by each result as it comes
+ * in); the season's standing is the Bradley-Terry fit of every result at once, the duel ratings' (Ratings.fitPairs,
+ * research/rl/rs_rl/record.py's elo and elo_ci), with 95% intervals. The scripted anchor ([SCRIPTED]) is 1000 in both.
  */
 object Ladder {
     const val TABLE = "academy_ladder_entrants"
@@ -36,17 +62,143 @@ object Ladder {
     /** Versions of one entrant that play on one ladder a season. */
     const val MAX_VERSIONS = 3
     /** An entrant's driver kinds, by the key it registers with. */
-    val KINDS = linkedMapOf("bot" to "written bot", "policy" to "trained policy", "model" to "live model")
+    val KINDS = linkedMapOf("bot" to "written bot", "policy" to "trained policy", "model" to "live model", "player" to "player at the client")
+    /** The share of a version's matches on a ladder played against the anchor panel, at least while an anchor is free. */
+    const val ANCHOR_SHARE = 0.25
+    /** Ticks an entrant waits for another before an anchor takes the match. */
+    const val WAIT_TICKS = 100
+    /** Ticks a match may run, from its start, before it is called off unrated. */
+    const val MAX_TICKS = 3000
+    /** The seat API's tool: a bot's or a policy's step. */
+    const val STEP = "ladder_step"
+
+    /** Whether this world plays the Ladder's matches (world.ladder: Express and the dev world). */
+    val on: Boolean get() = ServerConfigParser.tomlData?.getBoolean("world.ladder") == true
+
+    // ---- the duel tasks and their brackets ----
+
+    const val KITS = "duel-kits"
+    const val BYOK = "duel-byok"
+    /** [BYOK]'s budget brackets: what a kit is worth at most at the Grand Exchange's prices (null: no limit). */
+    val BUDGETS = linkedMapOf<String, Long?>("1m" to 1_000_000L, "10m" to 10_000_000L, "unlimited" to null)
+    private fun stats(att: Int, def: Int, prayer: Int) =
+        linkedMapOf("Attack" to att, "Defence" to def, "Strength" to 99, "Hitpoints" to 99, "Ranged" to 99, "Prayer" to prayer, "Magic" to 99)
+    /** [BYOK]'s build brackets: the stats every kit of the bracket fights at. */
+    val BUILDS = linkedMapOf("pure" to stats(99, 1, 52), "zerker" to stats(99, 45, 52), "main" to stats(99, 99, 99))
+    /** Every ladder: [KITS], and a [BYOK] ladder a budget and build bracket ("duel-byok/10m/zerker"). */
+    fun ladders(): List<String> = listOf(KITS) + BUDGETS.keys.flatMap { b -> BUILDS.keys.map { "$BYOK/$b/$it" } }
+    fun arenas(): List<String> = ladders()
+    private fun budget(ladder: String) = BUDGETS[ladder.split('/')[1]]
+    private fun build(ladder: String) = ladder.split('/')[2]
+    private fun coins(n: Long) = "%,d".format(n)
+
+    /** What a ladder is, in a line. */
+    fun about(ladder: String): String = if (ladder == KITS) "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
+        else "Your own kit, sealed until the fight, worth at most ${budget(ladder)?.let { coins(it) + " coins" } ?: "any sum"} at the Grand Exchange's prices, at the ${build(ladder)} " +
+            "stats (${BUILDS.getValue(build(ladder)).entries.joinToString { "${it.key} ${it.value}" }}); every style allowed."
+
+    /** The pieces and supplies a [BYOK] kit is made of: the kit table's (each kit's gear, ammunition, runes, potions and food)
+     *  and the pieces a tier down puts in their place. */
+    val ALLOWED: Set<Int> by lazy {
+        (Duel.KITS.flatMap { b -> b.sets.flatten() + b.items + listOfNotNull(b.ammo?.first) + b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } +
+            Duel.TIER_DOWN.values + Duel.HEALS.keys).toSet()
+    }
+    /** The quests a [BYOK] kit has done for its match: every one the kit table names, so each of its pieces is worn. */
+    private val QUESTS: List<String> by lazy { Duel.KITS.flatMap { it.quests }.distinct() }
+    private val SKILLS = linkedMapOf("Attack" to Skills.ATTACK, "Defence" to Skills.DEFENCE, "Strength" to Skills.STRENGTH, "Hitpoints" to Skills.HITPOINTS,
+        "Ranged" to Skills.RANGE, "Prayer" to Skills.PRAYER, "Magic" to Skills.MAGIC)
+    private val BOOKS = setOf("modern", "ancient", "lunar")
+
+    /** One item's worth in coins: the Grand Exchange's guide price, its high alchemy value for an item the exchange does not
+     *  list (tests set it). */
+    @Volatile internal var price: (Int) -> Long = { core.game.ge.PriceIndex.getValue(it).toLong() }
+
+    /** What [b] is worth: each piece once, and every stack (ammunition, runes, potions, food) whole. */
+    fun worth(b: Duel.Build): Long {
+        val stacks = listOfNotNull(b.ammo) + b.runes + b.potions.map { it.first[0] to it.second } + listOf(b.food to b.foods, b.combo to b.combos)
+        return (b.sets.flatten() + b.items).distinct().sumOf { price(it) } + stacks.filter { it.second > 0 }.sumOf { (id, n) -> price(id) * n }
+    }
+
+    /** [b] as [build]'s bracket fights it: the bracket's stats, the kit table's quests, its steps open. */
+    internal fun inBracket(b: Duel.Build, build: String, name: String = "byok"): Duel.Build = Duel.Build(name, BUILDS.getValue(build), b.sets, b.food, b.foods, b.combo, b.combos,
+        b.potions, b.boosts, quests = QUESTS, spellbook = b.spellbook, steps = true, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts,
+        items = b.items, attributes = b.attributes, ring = true)
+
+    /** Checks [b] (in its bracket: [inBracket]) for a [BYOK] ladder with [budget] (null: none) and returns its worth; why
+     *  not: a [ToolError]. Every piece and supply is [ALLOWED]; each piece is worn in its own slot at the bracket's levels,
+     *  no set wears two in one slot or a two-handed weapon with a shield; what it carries fits the pack's 28 slots; its book
+     *  is one the bracket reaches (Lunar asks 40 Defence) and its prayers too. */
+    fun check(b: Duel.Build, budget: Long?): Long {
+        fun name(id: Int) = Duel.def(id).name
+        fun lv(s: String) = b.stats.getValue(s)
+        val gear = (b.sets.flatten() + b.items).distinct()
+        val stacks = listOfNotNull(b.ammo) + b.runes + b.potions.filter { it.second > 0 }.map { it.first[0] to it.second } +
+            listOf(b.food to b.foods, b.combo to b.combos).filter { it.second > 0 }
+        if (b.sets.isEmpty() || b.sets.size > 4 || b.sets.any { it.size > 12 } || b.items.size > Duel.ITEMS) throw ToolError("a kit has 1-4 sets of at most 12 pieces and at most ${Duel.ITEMS} items")
+        (gear + stacks.map { it.first }).firstOrNull { it !in ALLOWED }?.let { throw ToolError("${name(it)} ($it) is not on the Ladder's list: the kit table's pieces, supplies and their tier-down pieces") }
+        stacks.firstOrNull { it.second !in 0..10_000 }?.let { throw ToolError("${name(it.first)}: 0 to 10,000") }
+        if (b.foods > 0 && b.food !in Duel.HEALS) throw ToolError("food is one of ${Duel.HEALS.keys.joinToString { name(it) }}")
+        if (b.combos > 0 && b.combo != org.rs09.consts.Items.COOKED_KARAMBWAN_3144) throw ToolError("the combo food is the cooked karambwan")
+        for (id in gear + listOfNotNull(b.ammo?.first)) {
+            if (Duel.slot(id) !in 0..13) throw ToolError("${name(id)} is not worn")
+            for ((s, i) in SKILLS) Duel.def(id).getRequirement(i).let { if (it > lv(s)) throw ToolError("${name(id)} asks $it $s; the bracket has ${lv(s)}") }
+        }
+        for ((k, set) in b.sets.withIndex()) {
+            val slots = set.map { Duel.slot(it) }
+            if (slots.size != slots.distinct().size) throw ToolError("gear ${k + 1} wears two pieces in one slot")
+            if (5 in slots && set.any { Duel.def(it).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false) }) throw ToolError("gear ${k + 1}: a two-handed weapon and a shield")
+        }
+        val carried = (b.sets.drop(1).flatten() + b.items).filter { it !in b.sets[0] }.distinct().size + b.potions.sumOf { it.second } + b.runes.size + b.foods + b.combos
+        if (carried > 28) throw ToolError("the kit carries $carried slots' worth; the pack has 28")
+        if (b.spellbook !in BOOKS) throw ToolError("book is one of ${BOOKS.joinToString()}")
+        if (b.spellbook == "lunar" && lv("Defence") < 40) throw ToolError("the Lunar book asks 40 Defence (Lunar Diplomacy)")
+        for (pr in b.boosts + b.styleBoosts + listOfNotNull(PrayerType.SMITE.takeIf { b.smite })) {
+            if (pr.isCurse || pr.level > lv("Prayer") || pr.defenceReq > lv("Defence")) throw ToolError("${pr.displayName()} asks ${pr.level} Prayer${if (pr.defenceReq > 0) " and ${pr.defenceReq} Defence" else ""}")
+        }
+        val w = worth(b)
+        if (budget != null && w > budget) throw ToolError("the kit is worth ${coins(w)} coins at the Grand Exchange's prices; the bracket's budget is ${coins(budget)}")
+        return w
+    }
+
+    /** A [BYOK] kit from its text (Build::text) for [ladder], checked ([check]): the kit and its worth. */
+    fun seal(text: String, ladder: String): Pair<Duel.Build, Long> {
+        val b = Duel.loadout(text.trim()) ?: throw ToolError("kit: a loadout as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=)")
+        val k = inBracket(b, build(ladder))
+        return k to check(k, budget(ladder))
+    }
+
+    /** [b] a tier down (Duel.TIER_DOWN), pieces and item heads alike. */
+    private fun down(b: Duel.Build): Duel.Build {
+        fun swap(id: Int) = Duel.TIER_DOWN[id] ?: id
+        return Duel.Build(b.name + " (a tier down)", b.stats, b.sets.map { s -> s.map(::swap) }, b.food, b.foods, b.combo, b.combos, b.potions, b.boosts,
+            quests = b.quests, spellbook = b.spellbook, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts, items = b.items.map(::swap), attributes = b.attributes)
+    }
+
+    /** The scripted anchor's kit on a [BYOK] ladder and its worth, frozen for the season at its first match there: of the
+     *  kit table's kits and each a tier down, in the bracket, the one worth most that passes [check]; null when none does. */
+    fun anchorKit(ladder: String): Pair<Duel.Build, Long>? {
+        synchronized(anchorCache) { if (ladder in anchorCache) return anchorCache[ladder] }
+        val all = Duel.KITS.flatMap { listOf(it, down(it)) }.map { inBracket(it, build(ladder), it.name) }
+        val named = synchronized(this) { anchorKits[ladder] }
+        val pick = if (named != null) all.firstOrNull { it.name == named }?.let { it to worth(it) }
+            else all.mapNotNull { k -> try { k to check(k, budget(ladder)) } catch (_: ToolError) { null } }.maxByOrNull { it.second }
+        synchronized(anchorCache) { anchorCache[ladder] = pick }
+        if (named == null && pick != null) { synchronized(this) { anchorKits[ladder] = pick.first.name }; saver.execute { save() } }
+        return pick
+    }
+    private val anchorCache = HashMap<String, Pair<Duel.Build, Long>?>()
+
     private val NAME = Regex("[a-z0-9][a-z0-9 _-]{0,23}")
     private const val FIELD = 80
 
-    /** One anchor of the season's frozen panel: its entrant id, its name and what drives it. */
-    class Anchor(val id: String, val name: String, val kind: String, val model: String, val harness: String)
+    /** One anchor of the season's frozen panel: its entrant id, the characters that fight as it (one a match at once), its
+     *  name and what drives it. */
+    class Anchor(val id: String, val characters: List<String>, val name: String, val kind: String, val model: String, val harness: String)
     const val SCRIPTED = "anchor:scripted"
     const val MODEL = "anchor:model"
     val ANCHORS = listOf(
-        Anchor(SCRIPTED, "Scripted bots", "scripted bot", "none", "the Duel Arena bots' fighter, elite, in the kit"),
-        Anchor(MODEL, "Released model", "our RL", platform.agent.Fights.MODEL, "the seat server"),
+        Anchor(SCRIPTED, listOf("anchor_bot", "anchor_bot2", "anchor_bot3"), "Scripted bots", "scripted bot", "none", "the Duel Arena bots' fighter, elite, in the kit"),
+        Anchor(MODEL, listOf("anchor_model"), "Released model", "our RL", platform.agent.Fights.MODEL, "the seat server"),
     )
 
     /** What a version spends a game, as declared: dollars, tokens, GPU-seconds (null: not said). */
@@ -142,7 +294,249 @@ object Ladder {
         return e
     }
 
-    fun arenas(): List<String> = Duel.builds.keys.toList()
+    // ---- the queue and the matches (game thread) ----
+
+    /** A version queued on [ladder] by [character], with its sealed kit and its worth on a [BYOK] ladder. */
+    class Entry(val entrant: String, val character: String, val ladder: String, val kit: Duel.Build?, val worth: Long?, val since: Int)
+    /** One side of a match: who, which character, the kit it fights in and that kit's worth. */
+    class Side(val entrant: String, val character: String, val kit: Duel.Build, val worth: Long?)
+    class Match(val id: String, val ladder: String, val a: Side, val b: Side, val start: Int) {
+        /** the tick the duel's fight began (its countdown over); 0 before */
+        var fightAt = 0
+        /** ticks in a row neither side has been in a duel */
+        var gone = 0
+        /** the scripted anchor's fighter, by its character */
+        val fighters = HashMap<String, platform.rl.Scripted.Fighter>()
+        /** why the match does not count, when something outside it ended it (the seat server's model gave up) */
+        var void: String? = null
+        /** the tick its duel ended (0 before), and its winner's entrant: null for none (a timed-out duel) */
+        var endedAt = 0
+        var winner: String? = null
+        /** the duel's latest fight record (platform.live.Fights), for its replay */
+        var fight: Map<String, Any?>? = null
+        fun sides() = listOf(a, b)
+        fun of(character: String) = sides().firstOrNull { it.character == character }
+        fun foe(character: String) = sides().firstOrNull { it.character != character }
+    }
+
+    private val queue = LinkedHashMap<String, Entry>()
+    private val matches = LinkedHashMap<String, Match>()
+    /** The last match each character played, as it ended. */
+    private val last = HashMap<String, Map<String, Any?>>()
+    private var nextId = 0L
+    /** Whether the anchors are offered (tests turn them off to pair two entrants). */
+    @Volatile internal var anchoring = true
+
+    /** [character]'s account's entrant named [name], at [version] (default its latest), or why not (off the game thread:
+     *  the accounts' database). */
+    fun mine(character: String, name: String, version: Int? = null): Entrant {
+        val all = entrants(Characters.owner(Live.key(character))).filter { it.name == name.trim().lowercase() }
+        if (all.isEmpty()) throw ToolError("no entrant ${name.trim()} on your account: ladder_enter registers one")
+        return if (version == null) all.maxByOrNull { it.version }!! else all.firstOrNull { it.version == version } ?: throw ToolError("${name.trim()} has versions ${all.joinToString { it.version.toString() }}")
+    }
+
+    /** [character] queues for [e] on [ladder], in [kit] (a [BYOK] ladder's, sealed: [seal]) worth [worth]. On the game thread. */
+    fun join(character: String, e: Entrant, ladder: String, kit: Duel.Build? = null, worth: Long? = null) {
+        val c = Live.key(character)
+        if (ladder !in ladders()) throw ToolError("ladder is $KITS or $BYOK (with budget ${BUDGETS.keys.joinToString("|")} and build ${BUILDS.keys.joinToString("|")})")
+        if ((kit != null) != ladder.startsWith(BYOK)) throw ToolError(if (kit == null) "kit: a $BYOK ladder fights in the kit you name" else "kit: $KITS hands out the kit")
+        if (c in matches) throw ToolError("you are in a Ladder match already")
+        Repository.getPlayerByName(c)?.takeIf { it.isActive } ?: throw ToolError("your character is not in the world: call login", "not_logged_in")
+        val played = versionsIn(ladder, e.entrant) - setOfNotNull(queue[c]?.entrant)
+        if (e.id !in played && played.size >= MAX_VERSIONS) throw ToolError("${e.name} has played $MAX_VERSIONS versions on $ladder this season (${played.sorted().joinToString { it.substringAfterLast('@') }}): queue one of those")
+        queue[c] = Entry(e.id, c, ladder, kit, worth, GameWorld.ticks)
+    }
+
+    fun leave(character: String) { queue.remove(Live.key(character)) }
+
+    /** Where [character] stands on the Ladder: queued, in a match, and its last match. The foe's kit shows once the fight is
+     *  on. On the game thread. */
+    fun state(character: String): Map<String, Any?> {
+        val c = Live.key(character)
+        val q = queue[c]?.let { linkedMapOf("entrant" to it.entrant, "ladder" to it.ladder, "kit_worth" to it.worth, "waited_ticks" to GameWorld.ticks - it.since) }
+        val m = matches[c]?.let { m ->
+            val me = m.of(c)!!; val foe = m.foe(c)!!
+            linkedMapOf("match" to m.id, "ladder" to m.ladder, "entrant" to me.entrant, "foe" to foe.character, "foe_entrant" to foe.entrant,
+                "state" to if (m.fightAt == 0) "starting: the duel's countdown" else "fighting",
+                "kit" to me.kit.kit(), "foe_kit" to (if (m.fightAt == 0) "sealed until the fight" else foe.kit.kit()),
+                "how" to "A bot or policy: $STEP each tick. A live model: fight ${foe.character} with your tools (player_option Fight, special, prayer, inventory_option Eat). A player: at the game client.")
+        }
+        return linkedMapOf("queued" to q, "match" to m, "last" to last[c])
+    }
+
+    /** Whether fewer than [ANCHOR_SHARE] of [entrant]'s matches on [ladder] would be an anchor's after this one, were it not one. */
+    internal fun anchorDue(entrant: String, ladder: String): Boolean {
+        var all = 0; var anchored = 0
+        synchronized(this) {
+            for ((k, c) in pairs[ladder].orEmpty()) {
+                val x = k.substringBefore('\t'); val y = k.substringAfter('\t')
+                if (x != entrant && y != entrant) continue
+                all += c.sum()
+                if ((if (x == entrant) y else x).startsWith("anchor:")) anchored += c.sum()
+            }
+        }
+        return anchored < ANCHOR_SHARE * (all + 1)
+    }
+
+    /** Whether [p] can start a match now: in the world, in no duel, not seated in a kit, alive, no familiar out. */
+    private fun free(p: Player?): Boolean = p != null && p.isActive && p.getExtension<DuelSession>(DuelSession::class.java) == null &&
+        !Seat.seated(p) && p.skills.lifepoints > 0 && !p.familiarManager.hasFamiliar()
+
+    /** The anchors' characters that can fight on [ladder] now, fewest games against [entrant] there first. */
+    private fun anchorsFree(entrant: String, ladder: String): List<Pair<Anchor, String>> = if (!anchoring) emptyList() else ANCHORS.filter { a ->
+        (a.id != MODEL || (modelUp && ladder == KITS)) && (a.id != SCRIPTED || ladder == KITS || anchorKit(ladder) != null)
+    }.sortedBy { a -> synchronized(this) { pairs[ladder]?.get(key(a.id, entrant))?.sum() ?: 0 } }
+        .flatMap { a -> a.characters.filter { it !in matches && free(Repository.getPlayerByName(it)) }.take(1).map { a to it } }
+
+    /** Pairs the queue (each tick): an anchor for a version due one, else another entrant of the ladder, else an anchor
+     *  once it has waited [WAIT_TICKS]. */
+    internal fun pair() {
+        for (e in queue.values.toList()) {
+            if (e.character !in queue) continue // paired with one before it this tick
+            val p = Repository.getPlayerByName(e.character)
+            if (p == null || !p.isActive) { queue.remove(e.character); continue }
+            if (!free(p)) continue
+            val anchor = { anchorsFree(e.entrant, e.ladder).firstOrNull() }
+            val due = if (anchorDue(e.entrant, e.ladder)) anchor() else null
+            if (due != null) { start(e, null, due); continue }
+            val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) }
+            if (o != null) { start(e, o, null); continue }
+            if (GameWorld.ticks - e.since >= WAIT_TICKS) anchor()?.let { start(e, null, it) }
+        }
+    }
+
+    /** Starts [e]'s match against [o] or the anchor [a] (its character), off the queue. On the game thread. */
+    private fun start(e: Entry, o: Entry?, a: Pair<Anchor, String>?) {
+        queue.remove(e.character); o?.let { queue.remove(it.character) }
+        val drawn = if (e.ladder == KITS) draw() else null
+        fun side(x: Entry) = Side(x.entrant, x.character, drawn ?: x.kit!!, x.worth)
+        val foe = o?.let(::side) ?: a!!.let { (anchor, ch) -> if (drawn != null) Side(anchor.id, ch, drawn, null) else anchorKit(e.ladder)!!.let { (k, w) -> Side(anchor.id, ch, k, w) } }
+        val m = Match("${System.currentTimeMillis()}-${nextId++}", e.ladder, side(e), foe, GameWorld.ticks)
+        duel(m)
+        matches[m.a.character] = m; matches[m.b.character] = m
+    }
+
+    /** [KITS]' kit for a match, from the kit table (tests set it). */
+    @Volatile internal var draw: () -> Duel.Build = { Duel.KITS[java.util.Random().nextInt(Duel.KITS.size)] }
+
+    /** A match's duel: both sides into their kits and a friendly duel under its rules, with no rules or stake screens (tests set it). */
+    @Volatile internal var duel: (Match) -> Unit = { m -> fight(m) }
+
+    private fun fight(m: Match) {
+        val pa = Repository.getPlayerByName(m.a.character)!!; val pb = Repository.getPlayerByName(m.b.character)!!
+        for (p in listOf(pa, pb)) { p.interfaceManager.close(); p.dialogueInterpreter.close() }
+        Seat.take(pa, m.a.kit); Seat.take(pb, m.b.kit)
+        val rules = if (m.ladder == KITS) m.a.kit.arenaRules else emptyArray()
+        try { DuelSession.academyStart(pa, pb, *rules) }
+        catch (t: Throwable) { Seat.leave(pa); Seat.leave(pb); throw t }
+        for ((p, foe) in listOf(pa to m.b, pb to m.a)) p.sendMessage("The Ladder: a ${m.ladder} duel against ${name(foe.entrant)}; your own gear, stats and bank come back when it ends.")
+        // the released model plays its side through the seat server, as a person's AI hands a duel over (fight duel)
+        if (m.b.entrant == MODEL) worker.execute {
+            try { platform.agent.Fights.start(m.b.character, "duel", platform.agent.Fights.Until(null, null, null, false)) }
+            catch (e: Exception) { Agents.onGame { m.void = "the seat server did not take the model's side: ${e.message}" } }
+        }
+    }
+
+    /** Each tick: the queue paired, the scripted anchor's step, and a match nobody is in any more called off. */
+    fun tick() {
+        if (!on) return
+        if (queue.isNotEmpty()) { keepAnchors(); pair() }
+        for (m in matches.values.distinct()) {
+            val sides = m.sides().map { Repository.getPlayerByName(it.character) }
+            val d = sides.firstNotNullOfOrNull { it?.getExtension<DuelSession>(DuelSession::class.java) }
+            if (d != null && d.fightState == 1 && m.fightAt == 0) m.fightAt = GameWorld.ticks
+            if (m.fightAt != 0 && d?.fightState == 1) m.sides().forEachIndexed { i, s ->
+                val p = sides[i] ?: return@forEachIndexed
+                val foe = sides[1 - i] ?: return@forEachIndexed
+                if (s.entrant == SCRIPTED) platform.rl.Scripted.act(m.fighters.getOrPut(s.character) {
+                    platform.rl.Scripted.Fighter(platform.bots.minigames.MinigameBot(p, platform.bots.minigames.duel.DuelArenaBots.profile(platform.bots.minigames.duel.DuelRole.MAIN,
+                        platform.bots.minigames.Competence.ELITE)), platform.bots.minigames.duel.DuelRole.MAIN, s.kit)
+                }, foe)
+                if (s.entrant == MODEL && m.void == null) platform.agent.Fights.sessions[s.character]?.let { fs ->
+                    if (fs.ended != null && fs.result == null) m.void = "the seat server stopped playing the model: ${fs.ended}"
+                }
+            }
+            m.gone = if (sides.any { it?.getExtension<DuelSession>(DuelSession::class.java) != null }) 0 else m.gone + 1
+            when {
+                // its fight's record (Fights, with the replay) comes in within a tick or two of the duel's end
+                m.endedAt != 0 && GameWorld.ticks - m.endedAt >= 3 -> close(m, m.void ?: if (m.winner == null) "the duel timed out with no winner" else null)
+                m.endedAt == 0 && m.gone > 10 -> close(m, "the duel ended with no result")
+                m.endedAt == 0 && GameWorld.ticks - m.start > MAX_TICKS -> close(m, "no result in $MAX_TICKS ticks")
+            }
+        }
+    }
+
+    /** A Ladder match's duel is over (DuelSession.leave): [winner] beat [loser] (a death, a forfeit, a logout after a hit
+     *  landed), or no one won (null: a logout before one). On the game thread. */
+    fun duelled(winner: Player?, loser: Player) {
+        val m = matches[Live.key(loser)] ?: return
+        if (m.endedAt != 0) return
+        m.endedAt = GameWorld.ticks
+        m.winner = winner?.let { m.of(Live.key(it))?.entrant }
+    }
+
+    /** A finished fight (Fights.end's record) of a Ladder match's two sides: its replay. On the game thread. */
+    fun fought(rec: Map<String, Any?>) {
+        if (rec["kind"] != "duel") return
+        matches[rec["a"]?.toString()]?.takeIf { it.of(rec["b"]?.toString() ?: "") != null }?.fight = rec
+    }
+
+    /** [m] is over: its duel's winner, or [unrated]: why it does not count. */
+    private fun close(m: Match, unrated: String?) {
+        for (s in m.sides()) matches.remove(s.character, m)
+        val ticks = if (m.fightAt == 0) 0 else (if (m.endedAt != 0) m.endedAt else GameWorld.ticks) - m.fightAt
+        val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
+        val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
+        val winner = m.winner
+        if (unrated == null) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits))
+        val rec = linkedMapOf("match" to m.id, "ladder" to m.ladder, "a" to m.a.entrant, "b" to m.b.entrant, "winner" to winner,
+            "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to (unrated == null),
+            "note" to unrated, "ticks" to ticks, "kits" to kits, "replay" to replay)
+        for (s in m.sides()) last[s.character] = rec
+        for (s in m.sides()) {
+            // a side the duel let go of with its kit still on (called off before the duel took it in) has its own back
+            Repository.getPlayerByName(s.character)?.takeIf { it.getExtension<DuelSession>(DuelSession::class.java) == null }?.let { Seat.leave(it) }
+            // a bot's seat ends with its match (a seat ends itself at a death; a logout or a forfeit leaves it open)
+            if (platform.rl.Env.episode(s.character)?.let { it.seat && !it.done } == true)
+                worker.execute { try { platform.agent.Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to s.character, "end" to true)) } catch (_: Exception) {} }
+        }
+    }
+
+    /** What an entrant id is called on the tables. */
+    private fun name(id: String): String = ANCHORS.firstOrNull { it.id == id }?.name ?: id.substringAfter('/').replace("@", " v")
+
+    // ---- the anchors' characters ----
+
+    private val logging = ConcurrentHashMap.newKeySet<String>()
+    @Volatile private var modelUp = false
+    @Volatile private var askedAt = 0L
+
+    /** The anchors' characters in the world while anyone queues (logged in by the agent layer with the environment's
+     *  password), and whether the seat server answers, for the model's. */
+    private fun keepAnchors() {
+        if (!anchoring) return
+        for (c in ANCHORS.flatMap { it.characters }) {
+            if (Repository.getPlayerByName(c) != null || !logging.add(c)) continue
+            worker.execute {
+                try { platform.agent.Tools.all.first { it.name == "login" }.run(mapOf("username" to c, "password" to platform.rl.Env.PASSWORD)) }
+                catch (e: Exception) { System.err.println("ladder: $c did not log in: ${e.message}") }
+                finally { logging.remove(c) }
+            }
+        }
+        val now = System.currentTimeMillis()
+        if (now - askedAt < 60_000L) return
+        askedAt = now
+        val url = ServerConfigParser.tomlData?.getString("world.rl_seats_url", "")?.takeIf { it.isNotBlank() } ?: run { modelUp = false; return }
+        worker.execute {
+            modelUp = try {
+                (java.net.URI("${url.trimEnd('/')}/status").toURL().openConnection() as java.net.HttpURLConnection).run {
+                    connectTimeout = 2000; readTimeout = 2000; responseCode == 200
+                }
+            } catch (_: Exception) { false }
+        }
+    }
+
+    private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "ladder-anchors").apply { isDaemon = true } }
 
     // ---- the results and the ratings ----
 
@@ -154,6 +548,8 @@ object Ladder {
     private val fits = HashMap<String, Map<String, Any?>>()
     /** kit -> version -> [rating, deviation]: the live ratings (Glicko), each result applied as it comes in */
     private val live = HashMap<String, HashMap<String, DoubleArray>>()
+    /** [BYOK] ladder -> the scripted anchor's kit there, by name ([anchorKit]) */
+    private val anchorKits = HashMap<String, String>()
     /** A new version's rating deviation, and the least any reaches (the scripted anchor's, fixed at 1000). */
     const val START_RD = 350.0
     const val MIN_RD = 30.0
@@ -172,20 +568,23 @@ object Ladder {
         return doubleArrayOf(r + q / inv * g * (s - e), maxOf(MIN_RD, Math.sqrt(1 / inv)))
     }
 
-    /** The versions of [entrant] ("<account>/<name>") with a result on [kit]'s ladder this season. */
-    fun versionsIn(kit: String, entrant: String): Set<String> = synchronized(this) {
-        pairs[kit].orEmpty().keys.flatMap { it.split('\t') }.filter { it.substringBeforeLast('@') == entrant && !it.startsWith("anchor:") }.toSet()
+    /** The versions of [entrant] ("<account>/<name>") with a result on [kit]'s ladder this season, or queued or playing there. */
+    fun versionsIn(kit: String, entrant: String): Set<String> {
+        val seen = synchronized(this) { pairs[kit].orEmpty().keys.flatMap { it.split('\t') } } + queue.values.filter { it.ladder == kit }.map { it.entrant } +
+            matches.values.filter { it.ladder == kit }.flatMap { m -> m.sides().map { it.entrant } }
+        return seen.filter { it.substringBeforeLast('@') == entrant && !it.startsWith("anchor:") }.toSet()
     }
 
     /** Whether [e] may play on [kit]'s ladder: one of the [MAX_VERSIONS] of its entrant there this season. */
     fun mayPlay(kit: String, e: Entrant): Boolean = versionsIn(kit, e.entrant).let { e.id in it || it.size < MAX_VERSIONS }
 
     /** A match's result on [kit]'s ladder: [a] against [b] (versions' or anchors' ids), [winner] one of them or null for a
-     *  draw, its length in [ticks] and its replay's id where one was kept. */
-    fun record(kit: String, a: String, b: String, winner: String?, ticks: Int, replay: String? = null, now: Long = System.currentTimeMillis()) {
-        require(kit in Duel.builds && a != b && (winner == null || winner == a || winner == b))
+     *  draw, its length in [ticks], its replay's id where one was kept, and what else the match tells ([detail]: its kits). */
+    fun record(kit: String, a: String, b: String, winner: String?, ticks: Int, replay: String? = null, now: Long = System.currentTimeMillis(),
+               detail: Map<String, Any?> = emptyMap()) {
+        require(kit in ladders() && a != b && (winner == null || winner == a || winner == b))
         val rec = linkedMapOf<String, Any?>("kit" to kit, "a" to a, "b" to b, "winner" to winner,
-            "outcome" to if (winner == null) "draw" else "won by $winner", "ticks" to ticks, "replay" to replay, "end" to now)
+            "outcome" to if (winner == null) "draw" else "won by $winner", "ticks" to ticks, "replay" to replay, "end" to now) + detail
         synchronized(this) {
             pairs.getOrPut(kit) { HashMap() }.getOrPut(key(a, b)) { IntArray(3) }.let { c -> if (winner == null) c[2]++ else c[if (winner == minOf(a, b)) 0 else 1]++ }
             val m = live.getOrPut(kit) { HashMap() }
@@ -200,7 +599,7 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear() }; known.clear() }
+    internal fun clear() { queue.clear(); matches.clear(); last.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     @Suppress("UNCHECKED_CAST")
     private fun load() {
@@ -215,6 +614,7 @@ object Ladder {
                 (d["live"] as? Map<String, Map<String, List<Number>>>)?.forEach { (kit, m) ->
                     live[kit] = HashMap(m.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
                 }
+                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it) }
             }
         } catch (e: Exception) { e.printStackTrace() }
     }
@@ -222,7 +622,7 @@ object Ladder {
     private fun save() {
         try {
             val body = synchronized(this) { JSONValue.toJSONString(mapOf("pairs" to pairs.mapValues { (_, m) -> m.mapValues { (_, c) -> c.toList() } }, "matches" to past.toList(),
-                "live" to live.mapValues { (_, m) -> m.mapValues { (_, v) -> v.toList() } })) }
+                "live" to live.mapValues { (_, m) -> m.mapValues { (_, v) -> v.toList() } }, "anchor_kits" to HashMap(anchorKits))) }
             file.parentFile.mkdirs()
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeText(body)
@@ -255,20 +655,23 @@ object Ladder {
 
     /** /api/ladder and ladder_standings: every ladder's table, the anchor panel and the latest matches. */
     fun view(): Map<String, Any?> = linkedMapOf("season" to SEASON, "max_versions" to MAX_VERSIONS,
-        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "styles" to platform.rl.Env.styles(Duel.builds.getValue(k)), "entrants" to table(k)) },
+        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "about" to about(k), "entrants" to table(k)) },
         "anchors" to ANCHORS.map { mapOf("entrant" to it.id, "name" to it.name, "kind" to it.kind) },
         "anchor_rating" to 1000, "matches" to synchronized(this) { past.takeLast(20).reversed() })
 
     // ---- the tools ----
 
+    private fun <T> game(block: () -> T): T = Agents.onGame(block).get(10, TimeUnit.SECONDS)
     private fun s(d: String) = mapOf("type" to "string", "description" to d)
+    private fun notHere(): Nothing = throw ToolError("the Ladder's matches are played on Express, not on this world")
 
-    /** ladder_enter and ladder_standings are the account's (a player's AI: its token's account; the operator: `player`). */
+    /** ladder_enter and ladder_standings are the account's (a player's AI: its token's account; the operator: `player`);
+     *  ladder_queue and ladder_step a character's. */
     val ACCOUNT = setOf("ladder_enter", "ladder_standings")
 
     val tools: List<Tool> = listOf(
-        Tool("ladder_enter", "Register a bot of your account on the Ladder (the duel kits' head-to-head benchmark), as a frozen version: its name, its driver kind (bot: a written bot; policy: a trained policy; model: a live model), the model, harness, code (a tag or hash of your prompt or bot) and budget it plays with, and what it spends a game (dollars, tokens, GPU-seconds), all shown on the tables as declared. Called again with the same fields it is the same version; any change makes a new version, which starts unrated (every version stays listed; at most $MAX_VERSIONS of an entrant's play on a ladder a season). Returns your entrants' versions.",
-            mapOf("player" to s("the account"), "name" to s("the entrant's name, 1-24 letters, digits, spaces, - and _"), "kind" to s("bot, policy or model"),
+        Tool("ladder_enter", "Register an entrant of your account on the Ladder (rated duels at the Duel Arena, a head-to-head benchmark), as a frozen version: its name, its driver kind (bot: a written bot over the seat API; policy: a trained policy over the seat API; model: a live model playing through these tools; player: you at the game client), the model, harness, code (a tag or hash of your prompt or bot) and budget it plays with, and what it spends a game (dollars, tokens, GPU-seconds), all shown on the tables as declared. Called again with the same fields it is the same version; any change makes a new version, which starts unrated (every version stays listed; at most $MAX_VERSIONS of an entrant's play on a ladder a season). Any of your characters plays for it (ladder_queue). Returns your entrants' versions.",
+            mapOf("player" to s("the account"), "name" to s("the entrant's name, 1-24 letters, digits, spaces, - and _"), "kind" to s("bot, policy, model or player"),
                 "model" to s("the model it plays with, as declared"), "harness" to s("its harness, as declared"), "code" to s("a tag or hash of its prompt or bot code, as declared"),
                 "budget" to s("its budget, as declared"), "dollars" to mapOf("type" to "number", "description" to "what a game costs it in dollars, as declared"),
                 "tokens" to mapOf("type" to "integer", "description" to "the model tokens a game takes, as declared"), "gpu_seconds" to mapOf("type" to "number", "description" to "the GPU-seconds a game takes, as declared")),
@@ -279,9 +682,58 @@ object Ladder {
                 args["code"]?.toString() ?: "", args["budget"]?.toString() ?: "", Spend(num("dollars"), num("tokens")?.toLong(), num("gpu_seconds")))
             mapOf("version" to e.view(), "entrants" to entrants(account).map { it.view() })
         },
-        Tool("ladder_standings", "The Ladder's tables for the season: a ladder a kit (${arenas().joinToString()}), each version's rank, driver kind, declared model, harness, code, budget and spend a game, live rating (Glicko: rating and deviation) and the season's Bradley-Terry fit with its 95% interval (the scripted anchor at 1000 in both), matches and wins; the anchor panel; the latest matches; and your account's entrants with every version.",
+        Tool("ladder_standings", "The Ladder's tables for the season, a ladder a bracket (${ladders().joinToString()}): each version's rank, driver kind, declared model, harness, code, budget and spend a game, live rating (Glicko: rating and deviation) and the season's Bradley-Terry fit with its 95% interval (the scripted anchor at 1000 in both), matches and wins; the anchor panel; the latest matches; and your account's entrants with every version.",
             mapOf("player" to s("the account")), listOf("player")) { args ->
             view() + ("yours" to entrants(Characters.owner(args["player"].toString())).map { it.view() })
         },
+        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: of the kit table's pieces and supplies and their tier-down pieces, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices, at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result.",
+            mapOf("player" to s("your character"), "entrant" to s("your entrant's name"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
+                "ladder" to s("$KITS or $BYOK"), "budget" to s("$BYOK's budget bracket: ${BUDGETS.keys.joinToString()}"), "build" to s("$BYOK's build bracket: ${BUILDS.keys.joinToString()}"),
+                "kit" to s("$BYOK's kit, as Build::text writes it"), "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),
+            listOf("player")) { args ->
+            if (!on) notHere()
+            val who = args["player"].toString()
+            val joining = if (args["leave"] != true && (args["entrant"] != null || args["ladder"] != null)) {
+                val e = mine(who, args["entrant"]?.toString() ?: throw ToolError("entrant: one of your account's (ladder_standings lists them)"), (args["version"] as? Number)?.toInt())
+                val ladder = when (val l = args["ladder"]?.toString()?.trim()?.lowercase()) {
+                    KITS -> KITS
+                    BYOK -> "$BYOK/${args["budget"]?.toString()?.trim()?.lowercase()}/${args["build"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
+                        ?: throw ToolError("budget is one of ${BUDGETS.keys.joinToString()} and build one of ${BUILDS.keys.joinToString()}")
+                    else -> l?.takeIf { it in ladders() } ?: throw ToolError("ladder: $KITS or $BYOK")
+                }
+                val sealed = if (ladder == KITS) null else seal(args["kit"]?.toString() ?: throw ToolError("kit: your kit, as Build::text writes it"), ladder).also { anchorKit(ladder) }
+                Triple(e, ladder, sealed)
+            } else null
+            game {
+                if (args["leave"] == true) leave(who)
+                joining?.let { (e, ladder, sealed) -> join(who, e, ladder, sealed?.first, sealed?.second) }
+                state(who)
+            }
+        },
+        Tool(STEP, "The seat API for a bot or policy in a Ladder match: your character's side in duel_macro's space (research/rl/contract.json; the duel_macro_mixed task). Called with no act once the fight is on, it seats you and returns the first obs, mask and info; then each call with act (one integer per head) plays it and returns the next obs, mask, reward, terminated and info, its click going in on the tick after the observation it was chosen on. Before the duel's countdown is over it says waiting. A call takes a tick at least; your code runs on your machine, the world only takes its acts.",
+            mapOf("player" to s("your character"), "act" to mapOf("type" to "array", "items" to mapOf("type" to "integer"), "description" to "one integer per action head; omit for the first observation")),
+            listOf("player")) { args ->
+            val who = Live.key(args["player"].toString())
+            try {
+                if (!on) notHere()
+                val act = (args["act"] as? List<*>)?.map { (it as? Number)?.toInt() ?: throw ToolError("act: one integer per head") }
+                val foe = game {
+                    val m = matches[who] ?: throw ToolError("not in a Ladder match: ladder_queue says where you stand")
+                    if (m.fightAt == 0) null else m.foe(who)!!.character
+                } ?: return@Tool mapOf("waiting" to "the duel's countdown", "tick" to GameWorld.ticks).also { Thread.sleep(core.ServerConstants.TICK_MS) }
+                val seated = platform.rl.Env.episode(who)?.let { it.seat && !it.done } == true
+                when {
+                    !seated && act == null -> platform.agent.Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to who, "task" to "duel_macro_mixed", "opponent" to foe))
+                    !seated -> throw ToolError("not seated: call $STEP with no act first (the fight may be over: ladder_queue says)")
+                    act == null -> throw ToolError("act: one integer per head")
+                    else -> platform.agent.Tools.all.first { it.name == "env_step" }.run(mapOf("player" to who, "act" to act))
+                }
+            } catch (e: Exception) { Thread.sleep(core.ServerConstants.TICK_MS); throw e } // a call takes a tick at least, a refused one too
+        },
     )
+}
+
+/** The Ladder's tick: the queue paired, the anchors played, matches nobody is in called off. */
+class LadderTicker : TickListener {
+    override fun tick() { Ladder.tick() }
 }

@@ -265,6 +265,7 @@ public final class DuelSession extends ComponentPlugin {
 		o.teleport(RandomFunction.getRandomElement(DuelArea.RESPAWN_LOCATIONS));
 		boolean victory = type == 0 || type == 2 || type == 1 && p.getImpactHandler().getPlayerImpactLog().containsKey(o.getDetails().getUid());
 		fightState = 2;
+		platform.live.Ladder.INSTANCE.duelled(victory ? o : null, p); // academy: a Ladder match's result is its duel's own
 		p.removeExtension(DuelSession.class);
 		end();
 		if (victory) {

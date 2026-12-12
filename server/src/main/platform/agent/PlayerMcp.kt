@@ -48,7 +48,7 @@ object PlayerMcp {
         "duel_standings", "quests", "quest_helper", "questing_status", "lookup", "places", "wiki",
         "pm", "chat", "interface", "prayer", "emote", "special", "examine", "trade", "duel", "move_item", "friends", "clan", "group", "diary",
         "report_bug", "copilot_status", "copilot_finish", "command", "ge_modify", "collection_log", "hiscores", "questing_shop", "reclaim",
-        "questing", "beta_tests", "beta_start", "beta_result", "beta_end",
+        "questing", "beta_tests", "beta_start", "beta_result", "beta_end", "ladder_queue", platform.live.Ladder.STEP,
     )
     /** Tools of one kind of world, listed and called there only, so a player's AI finds the tools of the world it is
      *  on: a questing world's (world.questing: the Quest world) and a manual-test world's (world.manual_tests: Beta). questing_shop is everywhere: Eliza sells in Varrock on every world. */
@@ -580,8 +580,10 @@ object PlayerMcp {
         // streamable HTTP with JSON answers only: no stream is offered on GET, and there is no session to DELETE
         if (ex.requestMethod != "POST") { ex.responseHeaders.add("Allow", "POST"); return Mcp.reply(ex, 405, mapOf("error" to "POST JSON-RPC to /mcp")) }
         val u = uses.computeIfAbsent(account) { Use() }
-        if (!u.take()) { ex.responseHeaders.add("Retry-After", "1"); return Mcp.reply(ex, 429, mapOf("code" to "rate_limited", "error" to "too many requests: $PER_SECOND a second")) }
         val req = try { JSONValue.parse(String(ex.requestBody.readNBytes(BODY_MAX))) as Map<*, *> } catch (e: Exception) { return Mcp.reply(ex, 400, Mcp.rpcError(null, -32700, "parse error")) }
+        // a Ladder match's step is paced by the game (each takes a tick at least) and a character's [CONCURRENT], not the allowance
+        val step = req["method"] == "tools/call" && (req["params"] as? Map<*, *>)?.get("name") == platform.live.Ladder.STEP
+        if (!step && !u.take()) { ex.responseHeaders.add("Retry-After", "1"); return Mcp.reply(ex, 429, mapOf("code" to "rate_limited", "error" to "too many requests: $PER_SECOND a second")) }
         val id = req["id"]
         if (id == null) { ex.sendResponseHeaders(202, -1); ex.close(); return } // a notification
         val params = (req["params"] as? Map<*, *>) ?: emptyMap<Any, Any>()

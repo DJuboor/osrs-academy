@@ -45,10 +45,10 @@ object Fixtures {
 
     /** Applies a setup on the game thread; returns what changed. */
     fun setup(p: Player, s: Map<String, Any?>, arenaCharacter: Boolean = false, seat: Boolean = false, kit: Boolean = false, test: Boolean = false, member: Boolean = false): List<String> {
-        // Off a fixtures world, two narrow exceptions on a world with world.rl_arena: the RL arena's own characters
-        // and [seat]: a person who chose to fight the arena's champion in its task's kit,
-        // whose own state platform.rl.Seat.take has kept (a saved attribute) and puts back when the duel ends. No other
-        // caller passes seat, and it holds only for a player Seat has seated. A third on the Questing world: [kit], a
+        // Off a fixtures world, two narrow exceptions: on a world with world.rl_arena the RL arena's own characters, and
+        // there or on a world with world.ladder [seat]: a person who chose to fight the arena's champion in its task's kit
+        // or a Ladder match's side, whose own state platform.rl.Seat.take has kept (a saved attribute) and puts back when
+        // the duel ends. No other caller passes seat, and it holds only for a player Seat has seated. A third on the Questing world: [kit], a
         // quest speedrun's start state, for the player content.minigame.questing.Questing is setting up and no other.
         // A fourth on Beta: [test], a manual test's setup, for the player platform.beta.Beta is setting up (its Beta
         // character, kept whole first and put back after: rule M6's exception). A fifth on any world:
@@ -59,7 +59,7 @@ object Fixtures {
         // can't die for the test's length (a boss fight to watch, not to win); Beta keeps the flag in
         // its Run, so it ends with the test or a logout, and no other world's setup takes it
         if (s["invulnerable"] == true && !betaTest) throw ToolError("invulnerable is for a Beta test's setup only")
-        if (!questKit && !betaTest && !groupMember && !(arena && (arenaCharacter || (seat && platform.rl.Seat.seated(p))))) check()
+        if (!questKit && !betaTest && !groupMember && !(arena && arenaCharacter) && !((arena || platform.live.Ladder.on) && seat && platform.rl.Seat.seated(p))) check()
         val done = ArrayList<String>()
         if (s["invulnerable"] == true) done.add("invulnerable for the test")
         (s["stats"] as? Map<*, *>)?.forEach { (k, v) ->

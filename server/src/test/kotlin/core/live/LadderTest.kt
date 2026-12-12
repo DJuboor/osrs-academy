@@ -32,6 +32,7 @@ class LadderTest {
     }
 
     private val none = Ladder.Spend(null, null, null)
+    private val BYOK = "${Ladder.BYOK}/10m/zerker"
     private fun enter(account: String, name: String, kind: String = "bot", model: String = "", code: String = "", spend: Ladder.Spend = none) =
         Ladder.enter(account, name, kind, model, "", code, "", spend)
 
@@ -51,20 +52,20 @@ class LadderTest {
 
     @Test fun anEntrantPlaysAtMostItsVersionCapOnALadder() {
         val versions = (1..Ladder.MAX_VERSIONS + 1).map { enter("ld_v", "v", code = "bot-$it") }
-        for (v in versions.take(Ladder.MAX_VERSIONS)) { assertTrue(Ladder.mayPlay("nh", v)); Ladder.record("nh", v.id, Ladder.SCRIPTED, v.id, 100) }
-        assertFalse(Ladder.mayPlay("nh", versions.last()))
-        assertTrue(Ladder.mayPlay("main", versions.last()), "another ladder's cap is its own")
-        assertTrue(Ladder.mayPlay("nh", versions.first()), "and a version that played there still may")
+        for (v in versions.take(Ladder.MAX_VERSIONS)) { assertTrue(Ladder.mayPlay(Ladder.KITS, v)); Ladder.record(Ladder.KITS, v.id, Ladder.SCRIPTED, v.id, 100) }
+        assertFalse(Ladder.mayPlay(Ladder.KITS, versions.last()))
+        assertTrue(Ladder.mayPlay(BYOK, versions.last()), "another ladder's cap is its own")
+        assertTrue(Ladder.mayPlay(Ladder.KITS, versions.first()), "and a version that played there still may")
     }
 
     @Test fun resultsMoveTheLiveRatingsAndTheSeasonsFitWithTheScriptedAnchorAt1000() {
         val c = enter("ld_c", "c", "policy").id; val d = enter("ld_d", "d").id
         // c beats the anchor, d loses to it, then they meet twice and split
-        Ladder.record("pure", c, Ladder.SCRIPTED, c, 120, "f1")
-        Ladder.record("pure", d, Ladder.SCRIPTED, Ladder.SCRIPTED, 90)
-        Ladder.record("pure", c, d, c, 150, "f2")
-        Ladder.record("pure", d, c, d, 140)
-        val rows = Ladder.table("pure").associateBy { it["entrant"] }
+        Ladder.record(Ladder.KITS, c, Ladder.SCRIPTED, c, 120, "f1")
+        Ladder.record(Ladder.KITS, d, Ladder.SCRIPTED, Ladder.SCRIPTED, 90)
+        Ladder.record(Ladder.KITS, c, d, c, 150, "f2")
+        Ladder.record(Ladder.KITS, d, c, d, 140)
+        val rows = Ladder.table(Ladder.KITS).associateBy { it["entrant"] }
         assertEquals(1000.0, rows[Ladder.SCRIPTED]!!["elo"]); assertEquals(1000.0, rows[Ladder.SCRIPTED]!!["rating"])
         for (id in listOf(c, d)) {
             val r = rows[id]!!
@@ -75,7 +76,7 @@ class LadderTest {
         }
         assertTrue((rows[c]!!["rating"] as Double) > 1000.0 && 1000.0 > (rows[d]!!["rating"] as Double))
         assertTrue((rows[c]!!["elo"] as Double) > (rows[d]!!["elo"] as Double))
-        assertEquals(listOf(c, Ladder.SCRIPTED, d), Ladder.table("pure").map { it["entrant"] }, "best live rating first")
-        assertTrue(Ladder.table("tribrid").isEmpty(), "another ladder's table is its own")
+        assertEquals(listOf(c, Ladder.SCRIPTED, d), Ladder.table(Ladder.KITS).map { it["entrant"] }, "best live rating first")
+        assertTrue(Ladder.table(BYOK).isEmpty(), "another ladder's table is its own")
     }
 }
