@@ -178,13 +178,15 @@ object GameWorld {
         var mark = began
         val took = LinkedHashMap<String, Long>()
         fun step(name: String, over: Long = 0, rest: String = name) { val now = System.currentTimeMillis(); took.merge(if (now - mark >= over) name else rest, now - mark, Long::plus); mark = now }
+        // academy: the classpath scan reads only the jar: it runs beside the cache's and configs' load (its step below is the wait for what is left of it)
+        val scanned = ClassScanner.scanAhead()
         Cache.init(ServerConstants.CACHE_PATH)
         RegionChunk.dirtyListener = ChunkUpdateTracker
         //go overboard with checks to make sure dev mode authenticator never triggers on live
         Auth.configure()
         ConfigParser().prePlugin()
         step("configs")
-        ClassScanner.scanClasspath()
+        scanned.join()
         step("class scan")
         ClassScanner.loadPureInterfaces()
         step("content")

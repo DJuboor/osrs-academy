@@ -30,6 +30,7 @@ import io.github.classgraph.ClassGraph
 import io.github.classgraph.ClassInfo
 import io.github.classgraph.ScanResult
 import java.lang.reflect.Modifier
+import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
 /**
@@ -59,9 +60,28 @@ object ClassScanner {
 
     lateinit var scanResults: ScanResult
 
+    /** academy: the server's own packages, where every class startup loads lives, and the few listeners declared in no
+     *  package; the libraries in the jar beside them (Kotlin, the database drivers) are not parsed at each boot. */
+    val PACKAGES = arrayOf("content", "core", "platform", "proto")
+
     @JvmStatic fun scanClasspath() {
-        scanResults = ClassGraph().enableClassInfo().enableAnnotationInfo().scan()
+        scanResults = ClassGraph().enableClassInfo().enableAnnotationInfo().acceptPackages(*PACKAGES).acceptPackagesNonRecursive("").scan()
     }
+
+    /**
+     * academy: [scanClasspath] on a thread of its own, then every class the loads below instantiate read in (loaded, not
+     * initialised: none of its code runs) on all cores, so a boot does both beside the cache's and configs' load
+     * (GameWorld.prompt) and the loads, which run in class-name order as before, find their classes in memory. Join it
+     * before the first load.
+     */
+    @JvmStatic fun scanAhead(): CompletableFuture<Unit> = CompletableFuture.supplyAsync({
+        scanClasspath()
+        val names = (scanResults.getClassesImplementing("core.api.ContentInterface").names + scanResults.getSubclasses("core.game.system.timer.RSTimer").names +
+            scanResults.getClassesWithAnnotation("core.plugin.Initializable").names).distinct()
+        val loader = ClassScanner::class.java.classLoader
+        // a class that fails to load fails again where its load asks for it, and is logged there as before
+        names.parallelStream().forEach { try { Class.forName(it, false, loader) } catch (_: Throwable) {} }
+    }, { r -> Thread(r, "class-scan").apply { isDaemon = true }.start() })
 
     /**
      * Scan the classpath for reflection-loaded content classes such as listeners, "plugins", etc
