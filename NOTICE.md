@@ -1,8 +1,9 @@
 # Notice
 
-This repository is a modified version of several open-source projects, published under the GNU Affero General Public
-License, version 3 (`LICENSE`). The complete corresponding source is this repository. A world run from it for other
-people must offer them that source (AGPL section 13).
+The server, the client, the iOS app and the RL kernel are modified versions or ports of open-source projects,
+published under the GNU Affero General Public License, version 3 (`LICENSE`). The complete corresponding source is this
+repository. A world run from it for other people must offer them that source (AGPL section 13). The repository's
+original work is MIT (`LICENSE-MIT`, which lists it).
 
 ## What this is built from
 
@@ -12,8 +13,8 @@ people must offer them that source (AGPL section 13).
 | Client (`client/`, with `client/lib/`) | 2009scape's rt4-client, https://gitlab.com/2009scape/rt4-client, itself a fork of Pazaz's RT4-Client, https://github.com/Pazaz/RT4-Client | AGPL-3.0 (`LICENSE`, unchanged) | `61b952d2`, 2026-09-17 |
 | Client plugin layer and plugins (`client/src/main/java/net/runelite/`, `client/src/main/resources/net/runelite/`) | RuneLite, https://github.com/runelite/runelite | BSD 2-Clause (text below; each ported file keeps its own header) | |
 | Map renderer (`research/orb/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`research/orb/renderer/LICENSE`) | |
-| Agents (`research/agents/`) | original work | AGPL-3.0 (`research/agents/LICENSE`) | |
-| The Academy League's Bench (`research/rl/league/bench/`; `botview`, `botrun`, `grade`, `knowledge`, `academy` and `leagueboard` in `research/rl/rs_rl/`) | original work | MIT (`research/rl/league/bench/LICENSE`) | |
+| RL kernel (`research/rl/kernel/`) | a port of the server's combat and monster code | AGPL-3.0 (`LICENSE`) | |
+| Agents, harness, RL (`research/rl/` but the kernel), the orb's web, deploy, the website, the wiki's site and tools | original work | MIT (`LICENSE-MIT`) | |
 
 ## What was changed
 

@@ -15,6 +15,5 @@ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEM
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-This licence covers the Bench's files that say so in their first line (the bot interface rs_rl/botview.py, the grader
-rs_rl/grade.py and rs_rl/botrun.py, the offline tools rs_rl/knowledge.py, the command rs_rl/academy.py) and everything
-under research/rl/league/bench/. The rest of the repository, the kernel included, is AGPL-3.0 (../../../../LICENSE).
+The Bench is MIT, as is the rest of the repository's original work (../../../../LICENSE-MIT). The kernel its wheel
+carries (research/rl/kernel, as rs_rl's library) is AGPL-3.0 (../../../../LICENSE): it ports the server's combat code.

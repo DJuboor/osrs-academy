@@ -76,7 +76,7 @@ def licence(names: list[str]) -> str:
             "You may copy, redistribute and adapt them for any purpose, with attribution. Attribute as:\n\n"
             f"    <model name> from {REPO} by David Juboor, {SITE}, CC BY 4.0\n\n"
             "and say if you changed them (a fine-tune, a distillation).\n\n"
-            "This licence covers the weights only. The code that trains and runs them is AGPL-3.0. RuneScape is Jagex Ltd's:\n"
+            "This licence covers the weights only. The code that trains them is MIT; the kernel it runs on, AGPL-3.0. RuneScape is Jagex Ltd's:\n"
             "nothing here grants a licence to Jagex's names, art or game data.\n")
 
 

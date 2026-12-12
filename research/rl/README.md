@@ -152,7 +152,7 @@ The weights are not in the repository: download
 `https://osrs-academy.org/research/files/models/r39-v4p-s2-u01114.pt` (sha256
 `6a744d3a035342c05573601239ca4091cb1b24395cb1cac06f3c856ad46d9ccc`; `index.json`, `SHA256SUMS` and this card are beside
 it under `/research/files/`). The weights are licensed **CC BY 4.0** (`LICENSE-weights.txt` there has the attribution to
-give); the code stays AGPL-3.0. What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
+give); the code is MIT, the kernel AGPL-3.0 (Licence, below). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
 champions in the live game; the simulator is not hosted, it runs on your machine.
 
 ```bash
@@ -229,12 +229,13 @@ Known failures:
   world with people in it. (3) One eval table (`rs_rl.table`) is built to put people, scripted bots, language-model agents and RL
   checkpoints on one scale for the duel. (4) Every run, pre-registration and negative result is a row of `experiments.jsonl`.
   No claim is made that any of this is the first of its kind.
-- **Licence.** The code, the kernel included, is AGPL-3.0 (`../LICENSE`); run a modified copy as a service and you owe
-  its users the source. RuneScape is Jagex Ltd's: the kernel carries numbers taken from the game's data (item and
+- **Licence.** The Python (`rs_rl`, `tests`, `league`) is MIT (`../../LICENSE-MIT`). The kernel is AGPL-3.0
+  (`../../LICENSE`): it ports the server's combat and monster code to the bit, so run a modified kernel as a service and
+  you owe its users the source. RuneScape is Jagex Ltd's: the kernel carries numbers taken from the game's data (item and
   monster statistics, formulas, the collision maps of the rooms in `kernel/tests/golden/*_data.txt`) and no art, text or
   client. `../NOTICE.md` says what is whose; nothing here grants a licence to Jagex's assets. The released
   model's weights are CC BY 4.0 (above). You may redistribute the
-  code and your own trained weights under the AGPL's terms; do not redistribute the game cache or client from the
+  code and your own trained weights under those terms; do not redistribute the game cache or client from the
   rest of this repository as if they were yours to license, and do not use Jagex's names or art to brand your work.
 - **Citing.** Until there is a paper, cite the repository:
 

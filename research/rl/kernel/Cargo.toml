@@ -3,6 +3,7 @@ name = "rs_kernel"
 version = "0.1.0"
 edition = "2021"
 description = "The fights of platform.rl ported for RL: N fights stepped a call, beside the network"
+license = "AGPL-3.0-only"  # it ports the server's combat and monster code (../../../LICENSE)
 
 [lib]
 crate-type = ["cdylib", "rlib"]

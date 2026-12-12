@@ -146,7 +146,9 @@ half runs what it uses of it only as published images. Every change passes the r
 
 ## ⚖️ Licence and assets
 
-- Code: **AGPL-3.0** ([LICENSE](LICENSE)). Run a world from this for other people and you must offer them its source.
+- Code: the server, client, iOS app and the RL kernel are **AGPL-3.0** ([LICENSE](LICENSE)): run a world from this for
+  other people and you must offer them its source. The rest (agents, research, deploy, website, wiki site) is **MIT**
+  ([LICENSE-MIT](LICENSE-MIT)).
   [NOTICE.md](NOTICE.md) names what this is built from (2009scape, RT4-Client, RuneLite, rs-map-viewer) and what changed.
 - **Bundled as they are:** the RuneScape build-530 game cache, sprites, map images, entries imported from Old School
   RuneScape's cache and from later RuneScape caches (builds 575 to 699 and December 2013), and a February 2009

@@ -3,7 +3,7 @@ name = "osrs-agent"
 version = "0.1.0"
 description = "An AI plays your characters in osrs-academy (or a world of your own) through the world's MCP, with any model"
 requires-python = ">=3.12"
-license = "AGPL-3.0-only"
+license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
     "httpx>=0.27",

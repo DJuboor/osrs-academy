@@ -6,7 +6,7 @@ name = "academy-league"
 version = "0.1.0"
 description = "The Academy League's Bench: RuneScape 2009's combat kernel, the bot interface, the practice opponents' arena and the grader"
 requires-python = ">=3.10"
-license = "MIT AND AGPL-3.0-only"  # the Bench's files MIT, the rest of rs_rl and the kernel AGPL (LICENSE says which)
+license = "MIT AND AGPL-3.0-only"  # rs_rl and the Bench MIT, the kernel's library AGPL (LICENSE says which)
 license-files = ["LICENSE"]
 dependencies = ["numpy>=1.26", "gymnasium>=1.0"]
 
