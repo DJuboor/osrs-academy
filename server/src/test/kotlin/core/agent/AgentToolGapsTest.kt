@@ -179,6 +179,21 @@ class AgentToolGapsTest {
         }
     }
 
+    /** The shop tools act on the shop whose window is open, as a player's clicks do: once it closes (walking away), none. */
+    @Test fun aClosedShopNeitherSellsNorBuys() {
+        agent("gapclosed").use { p ->
+            p.inventory.add(Item(Items.COINS_995, 10000)); p.inventory.add(Item(Items.LOBSTER_379, 1))
+            TestUtils.getMockShop("Closed shop", true, false, Item(Items.BRONZE_SWORD_1277, 5)).openFor(p)
+            call("shop_buy", "gapclosed", "item" to "Bronze sword")
+            assertEquals(1, p.inventory.getAmount(Items.BRONZE_SWORD_1277), "bought while the window is open")
+            p.interfaceManager.close()
+            assertThrows(ToolError::class.java) { call("shop_buy", "gapclosed", "item" to "Bronze sword") }
+            assertThrows(ToolError::class.java) { call("shop_sell", "gapclosed", "item" to "Lobster") }
+            assertThrows(ToolError::class.java) { call("shop", "gapclosed") }
+            assertEquals(1, p.inventory.getAmount(Items.BRONZE_SWORD_1277)); assertEquals(1, p.inventory.getAmount(Items.LOBSTER_379))
+        }
+    }
+
     /** A worn item's own options are listed on observe's equipment and clicked by name: the worn ring of kinship's
      *  Teleport to Daemonheim, which 530's Operate does not run ("You can't operate that"). */
     @Test fun aWornItemsOwnOptionsAreListedAndClicked() {

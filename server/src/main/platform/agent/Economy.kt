@@ -223,7 +223,9 @@ object Economy {
 
     // ---- shops ----
 
-    fun shop(p: Player): Shop = getAttribute<Shop?>(p, "shop", null) ?: throw ToolError("no shop is open: Trade with a shopkeeper first")
+    /** The shop whose window is open: its attribute outlives the window (walking away closes it), so the window decides. */
+    fun shop(p: Player): Shop = getAttribute<Shop?>(p, "shop", null)?.takeIf { p.interfaceManager.hasMainComponent(org.rs09.consts.Components.SHOP_TEMPLATE_620) }
+        ?: throw ToolError("no shop is open: Trade with a shopkeeper first")
 
     /** The open shop; of a window of several stocks (the Smuggler's tabs) the open tab's, after turning to [tab] if named. */
     fun shopView(p: Player, tab: String? = null): Map<String, Any?> {
