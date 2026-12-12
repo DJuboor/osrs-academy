@@ -1654,6 +1654,28 @@ def test_a_plan_is_up_to_three_measured_time_boxed_steps_and_the_next_follows_ea
     assert "time-boxed after 11 min" in kids[1]["notes"][-1]
 
 
+def test_the_goal_and_its_next_steps_with_measured_progress_reach_the_tile_and_status(tmp_path: Path):
+    fishing_7 = {"type": "skill", "skill": "Fishing", "level": 7}
+    steps = [{"text": "net shrimp", "check": FISHING_5}, {"text": "bait fish", "check": fishing_7}]
+    resident, _mcp, _llm = make_resident(tmp_path, [plan(leaf=False, children=steps), ("text", "ok")])
+    posted: list[dict[str, Any]] = []
+    resident.live_post = lambda **body: posted.append(body) or True  # type: ignore[method-assign]
+    resident.login()
+    resident.messages = [{"role": "system", "content": ""}]
+    resident.tree.add("become a fisher", "self")
+    resident.turn("timeout", [])
+    # the current step with what the game measured, the next with its target
+    plan_rows = ["net shrimp (Fishing level 3/5)", "bait fish (Fishing level 7)"]
+    shown = [b for b in posted if "plan" in b]
+    assert shown == [{"objective": "become a fisher", "plan": plan_rows}]
+    resident.set_status("waiting")
+    status = json.loads(resident.state.status_path.read_text())
+    assert status["objective"] == "become a fisher" and status["plan"] == plan_rows
+    # an unchanged view is not posted again
+    resident.show_objective()
+    assert len([b for b in posted if "plan" in b]) == 1
+
+
 def test_a_plan_the_game_would_refuse_goes_back_once_with_what_the_verifier_found(tmp_path: Path):
     ds = {"type": "quest", "quest": "Dragon Slayer"}
     first = [{"text": "do Dragon Slayer", "check": ds, "leaf": True}]

@@ -403,6 +403,10 @@ def play_think(
     def set_status(state: str, **extra: Any) -> None:
         Resident.set_status(resident, state, **extra)
         progress.write(state=STATES.get(state, state))
+        goal, plan = resident.plan_view()
+        # the AI Spectator's goal: the goal and its next steps, in the run's one line
+        if BEAT is not None and goal:
+            BEAT.body["goal"] = (goal + (" | Plan: " + "; ".join(plan) if plan else ""))[:240]
 
     def poll() -> str | None:
         nonlocal seen

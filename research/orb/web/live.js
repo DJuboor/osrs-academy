@@ -498,7 +498,9 @@ function update(t, b) {
     hp.classList.toggle('low', !!max && b.hitpoints * 3 <= max);
     t.querySelector('.pill').hidden = !b.copilot;
     if (b.copilot) t.querySelector('.pill').textContent = `Co-pilot ${b.copilot.state}`;
-    t.querySelector('.who').title = (b.copilot ? `Goal: ${b.copilot.goal}` : b.objective) || 'No objective set';
+    // two rows: the goal, and the agent's next steps with their measured progress
+    const goal = (b.copilot ? b.copilot.goal : b.objective) || 'No objective set';
+    t.querySelector('.who').title = `Goal: ${goal}` + (b.plan?.length ? `\nPlan: ${b.plan.join('; ')}` : '');
     // a resident's account score (its daemon's scorecard): the number on the view, its parts on hover
     const sc = t.querySelector('.sc');
     sc.hidden = b.score?.score == null;

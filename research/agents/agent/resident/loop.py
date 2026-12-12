@@ -290,7 +290,8 @@ class Resident:
         self.last_decision_t = 0.0
         self.decision_times: deque[float] = deque()  # the last five minutes' model calls, for status.json
         self.pending_death: str = ""  # the post-mortem line for the next turn after a death
-        self.shown_objective = ""  # the prime directive last sent to the world for the /live tile
+        # the goal and plan last sent for the /live tile
+        self.shown_objective: tuple[str, list[str]] = ("", [])
         self.chat_times: deque[float] = deque()
         self.last_chat = ""
         self.chat_max = chat_limit(world.tools)
@@ -339,11 +340,14 @@ class Resident:
         self._log.flush()
 
     def set_status(self, state: str, **extra: Any) -> None:
+        objective, plan = self.plan_view()
         self.state.status(
             name=self.cfg.name,
             world=self.cfg.world,
             state=state,
             goal=(self.goal or {}).get("text"),
+            objective=objective,
+            plan=plan,
             tokens_last_hour=self.tokens_last_hour(),
             # what sharing the model costs this character: its model calls a minute over the last five
             decisions_per_min=round(sum(t > time.time() - 300 for t in self.decision_times) / 5, 1),
@@ -362,7 +366,7 @@ class Resident:
         obs = self.world.observe(radius=10)
         self.last_obs = obs
         self.record("observe", obs=obs, when="start")
-        self.shown_objective = ""  # a world restart wiped the live page's copy: show it again next turn
+        self.shown_objective = ("", [])  # a world restart wiped the live page's copy: show it again next turn
         self.out_of_reach = None  # levels and quests may have moved since: plan_goal asks the world again
         return obs
 
@@ -1312,35 +1316,59 @@ class Resident:
         return 1  # mid-work: the next turn starts at once, the cap only bounds one turn's context
 
     # -- tools -------------------------------------------------------------------------------------------------
-    def show_objective(self) -> None:
-        """the orb's tile shows the character's prime directive: posted after each login (a world restart wipes the
-        page's copy) and whenever the active owner objective changes."""
+    def plan_view(self) -> tuple[str, list[str]]:
+        """The goal and the plan the spectator views show: the active owner objective (else the root over the current
+        step) and up to three open steps under the step's parent, the current first, each with what the game last
+        measured ("Construction level 38/40") or, not yet measured, its target."""
         roots = [
             n for n in self.tree.nodes.values() if n.get("objective") and n["status"] in ("active", "open")
         ]
         active = next((n for n in roots if n["status"] == "active"), roots[0] if roots else None)
-        text = active["text"] if active else ""
-        if not text or text == self.shown_objective:
+        node = self.goal_node()
+        goal = active["text"] if active else self.tree.path_to(node["id"])[0]["text"] if node else ""
+        if not node:
+            return goal, []
+        parent = self.tree.get(node["parent"])
+        kin = [self.tree.get(c) for c in parent["children"]] if parent else [node]
+        steps = [n for n in kin if n and n["status"] in ("active", "open")][:3]
+
+        def line(n: dict[str, Any]) -> str:
+            got = (n.get("measured") or {}).get("text") or (check_text(n["check"]) if n["check"] else "")
+            return f"{n['text'][:80]} ({got})" if got else n["text"][:100]
+
+        return goal, [line(n) for n in steps]
+
+    def show_objective(self) -> None:
+        """the orb's tile shows the character's goal and plan: posted after each login (a world restart wipes the
+        page's copy) and whenever either changes, a step's measured progress included."""
+        goal, plan = self.plan_view()
+        if not goal or (goal, plan) == self.shown_objective:
             return
         try:
-            if not self.live_post(objective=text):
+            if not self.live_post(objective=goal, plan=plan):
                 return
         except httpx.HTTPError as e:
             self.record("objective_show_failed", error=str(e)[:200])
             return
-        self.shown_objective = text
-        self.record("objective_shown", text=text)
+        self.shown_objective = (goal, plan)
+        self.record("objective_shown", text=goal, plan=plan)
 
     def live_post(
-        self, line: str | None = None, objective: str | None = None, score: dict[str, Any] | None = None
+        self,
+        line: str | None = None,
+        objective: str | None = None,
+        score: dict[str, Any] | None = None,
+        plan: list[str] | None = None,
     ) -> bool:
-        """POST /api/live/agent on the layer: the narration line on the live page's chat rail, the objective under
-        the tile."""
+        """POST /api/live/agent on the layer: the narration line on the live page's chat rail, the objective and
+        plan under the tile."""
         body: dict[str, Any] = {"name": self.cfg.name, "kind": "agent"}
         if line:
             body["line"] = line
         if objective:
             body["objective"] = objective
+        if plan is not None:
+            body["plan"] = plan
         if score:
             body["score"] = score
         base = getattr(self.world.mcp, "url", None)
