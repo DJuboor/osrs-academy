@@ -102,26 +102,26 @@ public class SceneGraph {
 	public static int sceneryLen = 0;
 
 	/**
-	 * academy: a scenery of several tiles that rises no higher than a step is a floor one walks on (the Polypore Dungeon's
-	 * mushroom caps are locs of up to 12x12 tiles): whatever shares a tile with it is drawn after it. 530 drew a player
-	 * before a loc under him that still waited for its other tiles, and the cap then hid him.
+	 * academy: a loc of several tiles that one walks on (blockwalk 0: the Polypore Dungeon's mushroom caps, locs of up to
+	 * 12x12 tiles, and its cliffs with a ledge inside) is a floor: whatever shares a tile with it is drawn after it. 530
+	 * drew a player before a loc under him that still waited for its other tiles, and the cap or cliff then hid him. A
+	 * solid loc (a hospital bed) is not: it keeps 530's order with what stands beside it.
 	 */
 	static boolean isFloor(Scenery s) {
 		if (s.floor == 0) {
-			Model m = s.xMax > s.xMin || s.yMax > s.yMin ? modelOf(s.entity) : null;
-			if (m != null) {
-				s.floor = m.getMinY() >= FLOOR_TOP ? 1 : -1;
-			} else if (!(s.entity instanceof Loc)) {
-				s.floor = -1; // one tile, or a player or NPC; an animated loc not yet built is asked again
-			}
+			s.floor = (s.xMax > s.xMin || s.yMax > s.yMin) && walkedOn(s.key) ? 1 : -1;
 		}
 		return s.floor > 0;
 	}
 
+	/** academy: whether the scenery of [key] is a loc one walks on (its type's blockwalk 0). */
+	private static boolean walkedOn(long key) {
+		return (key >> 29 & 0x3L) == 2L && LocTypeList.get((int) (key >>> 32) & 0x7FFFFFFF).blockwalk == 0;
+	}
+
 	/**
 	 * academy: whether the loc [s] starts on this tile. A floor's span reaches past its loc's own tiles (addEntity), and its first
-	 * tile is then not the loc's: looked up by it, a felled willow's stump was never found again, so never removed when
-	 * the tree grew back, and whoever stood on its span was drawn after it, over the tree.
+	 * tile is then not the loc's: looked up by it, the loc was never found again, so never removed, and stayed drawn.
 	 */
 	static boolean startsAt(Scenery s, int x, int y) {
 		return s.xMin + s.marginX == x && s.yMin + s.marginY == y;
@@ -135,7 +135,10 @@ public class SceneGraph {
 		return entity instanceof Model ? (Model) entity : null;
 	}
 
-	/** academy: the highest a floor's model rises above its base (a model's y is negative upwards): the caps reach 138. */
+	/**
+	 * academy: the highest a floor's model rises above its base for its span to take in the model's (a model's y is
+	 * negative upwards): the caps reach 138; a cliff keeps its loc's tiles.
+	 */
 	static final int FLOOR_TOP = -160;
 	@OriginalMember(owner = "client!pm", name = "cb", descriptor = "[[[Lclient!bj;")
 	public static Tile[][][] surfaceGroundTiles;
@@ -3906,7 +3909,7 @@ public class SceneGraph {
 			@Pc(11) int xFine = x * 128 + xSize * 64;
 			@Pc(19) int yFine = y * 128 + ySize * 64;
 			Model m = xSize > 1 || ySize > 1 ? modelOf(entity) : null;
-			if (m != null && m.getMinY() >= FLOOR_TOP) {
+			if (m != null && m.getMinY() >= FLOOR_TOP && walkedOn(key)) {
 				// academy: a floor's model reaches past its loc's tiles (a Polypore cap's rim by up to three): its span takes
 				// in the model's, so what stands on the rim is drawn after it as well; as far on both sides, so the
 				// span's middle stays the model's (mergeEntityNormals places a scenery by it)

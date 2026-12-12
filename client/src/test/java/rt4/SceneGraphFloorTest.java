@@ -3,14 +3,33 @@ package rt4;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
 public class SceneGraphFloorTest {
-	private static Scenery scenery(int tiles, int minY) {
+	/** Loc ids for the tests' types: one walks on the first (blockwalk 0), the second is solid. */
+	private static final int WALKED_ON = 65000, SOLID = 65001;
+
+	static {
+		LocType walkedOn = new LocType();
+		walkedOn.blockwalk = 0;
+		LocTypeList.types.put(walkedOn, WALKED_ON);
+		LocType solid = new LocType();
+		solid.blockwalk = 2;
+		LocTypeList.types.put(solid, SOLID);
+	}
+
+	/** A loc's scene key, as addLoc makes it: its id above bit 32, 2 its kind. */
+	private static long key(int loc, int x, int y) {
+		return (long) loc << 32 | 2L << 29 | x | y << 7;
+	}
+
+	private static Scenery scenery(int tiles, int minY, int loc) {
 		Scenery s = new Scenery();
 		s.xMax = s.yMax = tiles - 1;
+		s.key = key(loc, 0, 0);
 		SoftwareModel model = new SoftwareModel();
 		model.vertexCount = 1;
 		model.vertexX = new int[] {0};
@@ -20,13 +39,19 @@ public class SceneGraphFloorTest {
 		return s;
 	}
 
-	/**
-	 * A felled willow's stump is such a floor, its roots a tile past its 2x2. The scene looked a loc up by its span's
-	 * first tile, where a widened floor does not start: the stump was never removed when the tree grew back, stayed drawn
-	 * under it, and whoever stood on its span was drawn after it, over the tree.
-	 */
-	@Test
-	public void aFloorWiderThanItsLocIsRemovedByTheTileItsLocStartsOn() {
+	/** A model of a low loc of [tiles] square that reaches [past] beyond its tiles on every side. */
+	private static SoftwareModel reaching(int tiles, int past) {
+		SoftwareModel m = new SoftwareModel();
+		m.vertexCount = 2;
+		int half = tiles * 64 + past;
+		m.vertexX = new int[] {-half, half};
+		m.vertexY = new int[] {-40, 0};
+		m.vertexZ = new int[] {-half, half};
+		return m;
+	}
+
+	/** Runs [test] on an empty 104x104 scene, then puts the scene back. */
+	private static void onEmptyScene(Runnable test) {
 		Tile[][][] tiles = SceneGraph.tiles;
 		int[][][] heights = SceneGraph.tileHeights;
 		int width = SceneGraph.width, length = SceneGraph.length;
@@ -34,13 +59,24 @@ public class SceneGraphFloorTest {
 			SceneGraph.tiles = new Tile[4][104][104];
 			SceneGraph.tileHeights = new int[4][105][105];
 			SceneGraph.width = SceneGraph.length = 104;
-			SoftwareModel stump = new SoftwareModel();
-			stump.vertexCount = 2;
-			stump.vertexX = new int[] {-200, 200}; // 72 past its two tiles each way: one tile more on each side
-			stump.vertexY = new int[] {-40, 0};
-			stump.vertexZ = new int[] {-200, 200};
-			long key = 2L << 29 | 50 | 50 << 7;
-			assertTrue(SceneGraph.addEntity(0, 50, 50, 0, 2, 2, stump, key));
+			test.run();
+		} finally {
+			SceneGraph.tiles = tiles;
+			SceneGraph.tileHeights = heights;
+			SceneGraph.width = width;
+			SceneGraph.length = length;
+		}
+	}
+
+	/**
+	 * A floor's span takes in the tiles its model reaches past its loc's own. The scene looked a loc up by its span's
+	 * first tile, where a widened floor does not start: such a loc was never removed again, and stayed drawn.
+	 */
+	@Test
+	public void aFloorWiderThanItsLocIsRemovedByTheTileItsLocStartsOn() {
+		onEmptyScene(() -> {
+			long key = key(WALKED_ON, 50, 50);
+			assertTrue(SceneGraph.addEntity(0, 50, 50, 0, 2, 2, reaching(2, 72), key)); // one tile more on each side
 			assertEquals("its span takes in the tiles its model reaches", 1, SceneGraph.tiles[0][49][49].sceneryLen);
 			assertEquals("found where the loc starts", key, SceneGraph.getSceneryKey(0, 50, 50));
 			assertEquals("and nowhere else", 0L, SceneGraph.getSceneryKey(0, 49, 49));
@@ -50,19 +86,31 @@ public class SceneGraphFloorTest {
 					assertEquals("gone from " + x + "," + y, 0, SceneGraph.tiles[0][x][y].sceneryLen);
 				}
 			}
-		} finally {
-			SceneGraph.tiles = tiles;
-			SceneGraph.tileHeights = heights;
-			SceneGraph.width = width;
-			SceneGraph.length = length;
-		}
+		});
+	}
+
+	/**
+	 * The Duel Arena's hospital beds are low and solid, their models a little past their tiles: taken for
+	 * floors, their spans grew over the tiles around them, and the player standing behind one, the cabinets beside it and
+	 * the wall in front were drawn in the wrong order with it.
+	 */
+	@Test
+	public void aSolidLowLocKeepsItsOwnTilesAndIsNoFloor() {
+		onEmptyScene(() -> {
+			long key = key(SOLID, 50, 50);
+			assertTrue(SceneGraph.addEntity(0, 50, 50, 0, 2, 2, reaching(2, 72), key));
+			assertEquals("its own tiles", 1, SceneGraph.tiles[0][50][50].sceneryLen);
+			assertNull("none past them", SceneGraph.tiles[0][49][49]);
+			assertFalse(SceneGraph.isFloor(SceneGraph.tiles[0][50][50].scenery[0]));
+		});
 	}
 
 	@Test
-	public void aWideLocNoHigherThanAStepIsAFloorWhatStandsOnItIsDrawnAfter() {
-		// the Polypore Dungeon's caps: 12x12 tiles, 138 at most above their base; its rock walls rise 1440
-		assertTrue(SceneGraph.isFloor(scenery(12, -138)));
-		assertFalse(SceneGraph.isFloor(scenery(12, -1440)));
-		assertFalse(SceneGraph.isFloor(scenery(1, -20)));
+	public void aWideLocOneWalksOnIsAFloorWhatStandsOnItIsDrawnAfter() {
+		// the Polypore Dungeon's caps (12x12 tiles, 138 at most above their base) and its cliffs with a ledge inside
+		assertTrue(SceneGraph.isFloor(scenery(12, -138, WALKED_ON)));
+		assertTrue(SceneGraph.isFloor(scenery(11, -423, WALKED_ON)));
+		assertFalse(SceneGraph.isFloor(scenery(2, -132, SOLID)));
+		assertFalse(SceneGraph.isFloor(scenery(1, -20, WALKED_ON)));
 	}
 }
