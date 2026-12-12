@@ -10,6 +10,7 @@ Baseline = load_bot(pathlib.Path(__file__).with_name("baseline.py"))
 
 class Bot(Baseline):
     def __init__(self):
+        super().__init__()
         self.last = None
 
     def step(self, view):
