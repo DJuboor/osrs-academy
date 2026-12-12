@@ -10,11 +10,11 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 {| class="wikitable"
 ! Level !! Life points !! Melee !! Magic !! Eye's life points !! Spawn level !! Life points !! Melee
 |-
-| 84 || 252 || 1 || 9 || 237 || 45 || 45 || 5
+| 84 || 252 || 9 || 9 || 237 || 45 || 45 || 5
 |-
-| 151 || 453 || 1 || 16 || 432 || 62 || 62 || 6
+| 151 || 453 || 16 || 16 || 432 || 62 || 62 || 6
 |-
-| 191 || 573 || 1 || 20 || 546 || 72 || 72 || 7
+| 191 || 573 || 20 || 20 || 546 || 72 || 72 || 7
 |}
 
 == The fight ==
