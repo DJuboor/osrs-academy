@@ -6,6 +6,18 @@ The '''Gluttonous behemoth''' is one of the six bosses of [[Daemonheim]]'s Froze
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 1 and 2 that is the behemoth, [[Astea Frostweb]] or [[Icy Bones]].
 * Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Ranged !! Magic
+|-
+| 8 || 24 || 2 || 1 || 1
+|-
+| 31 || 93 || 4 || 1 || 1
+|-
+| 50 || 150 || 5 || 1 || 1
+|}
+
 == The fight ==
 * It swings in '''melee''', '''magic''' and '''ranged'''. The matching protection prayer stops a swing whole.
 * A '''bovimastyx carcass''' lies by the room's west wall. A party of two or more gets a second, by the east wall.

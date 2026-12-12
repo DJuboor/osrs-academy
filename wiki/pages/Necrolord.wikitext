@@ -5,6 +5,22 @@
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Magic
+|-
+| 77 || 231 || 9
+|-
+| 108 || 324 || 12
+|-
+| 141 || 423 || 15
+|-
+| 169 || 507 || 18
+|-
+| 202 || 606 || 21
+|}
+
 == The fight ==
 He stands where he is and never walks, and he casts magic at the player he fights. Every 10 to 16 ticks he fights he adds one of three things, each as likely:
 * '''The bind''': a spell at the tile where his target stands. Two ticks later it lands, and everyone within one tile of that tile is held for 8 ticks. It does no damage, and it doesn't hold someone who is already held.

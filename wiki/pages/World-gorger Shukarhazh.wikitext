@@ -5,6 +5,20 @@
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * Its combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows. The eyes' levels are set the same way.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic
+|-
+| 106 || 318 || 10 || 1
+|-
+| 165 || 495 || 15 || 1
+|-
+| 205 || 615 || 19 || 1
+|-
+| 240 || 720 || 22 || 1
+|}
+
 == The fight ==
 '''The World-gorger'''
 * '''Its swings''': its tail (melee) or a spell (magic), one at random each swing. Protect from Melee stops the tail whole. Protect from Magic cuts the spell to 60% of itself, not to nothing.

@@ -6,7 +6,7 @@ Talk to '''Ali the Wise''' in Nardah (about 3438, 2912) and accept his quest.
 
 == Requirements ==
 * [[Slayer]] 37, [[Summoning]] 41, [[Agility]] 61, [[Ranged]] 64, [[Strength]] 64, [[Mining]] 64 and [[Thieving]] 66.
-* [[Defender of Varrock]], [[Shades of Mort'ton]], [[Troll Romance]], [[The Tale of the Muspah]] and [[Missing My Mummy]].
+* [[Defender of Varrock]], [[Shades of Mort'ton]], [[Troll Romance]], [[The Tale of the Muspah]] and [[Missing My Mummy]]. Missing My Mummy counts once it is handed in to Leela: Senliten need not be wholly restored.
 
 == Items ==
 * A pickaxe.

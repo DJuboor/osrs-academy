@@ -21,14 +21,14 @@ Talk to '''Leela''' in Draynor Village (about 3108, 3264) and accept the quest.
 Skeleton looters, the golem guard (crush only), small scarabs, and Tumeken's shadow five times, stronger each time.
 
 == Restoring Senliten ==
-She has 25 parts, 4% each. The quest can be handed in to Leela once 19 of them are restored (76%); your journal then says how much of her is restored, and you can go back and restore the rest.
+She has 25 parts, 4% each. The quest can be handed in to Leela once 19 of them are restored (76%); your journal then says how much of her is restored, and you can go back and restore the rest. [[The Curse of Arrav]] needs only the quest handed in, not the rest of her restored.
 
 == Rewards ==
 * 1 Quest Point
 * 5,000 coins
 * {{Quest XP here|7000}} Hitpoints experience
 * '''Amascut's altar''' in the tomb. The tomb's altars recharge your Prayer once every statue there is restored; after the quest, Amascut's instead raises your Prayer points to 4 above your level, and takes 3 life points for each point it adds ("Amascut fills you with power, taking life in return."). It never takes your last life point.
-* It is needed for [[The Curse of Arrav]].
+* It is needed for [[The Curse of Arrav]]: handing it in to Leela is enough.
 
 == Guide ==
 [[Missing My Mummy/Quick guide]] has every step: Leela, the mastaba's skeletons, golem guard and stairs, the tomb level's floor puzzle and Senliten's restoration, Ali Morrisane's and Reldo's papyri. On a world where quests are done for you ([[Worlds|Express]]) the quest is already complete.

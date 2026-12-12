@@ -5,6 +5,18 @@
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside, first as he starts and then once he has rejuvenated:
+{| class="wikitable"
+! Level !! Life points !! Ranged !! Magic !! Rejuvenated level !! Life points !! Ranged !! Magic
+|-
+| 39 || 117 || 1 || 5 || 36 || 108 || 1 || 5
+|-
+| 85 || 255 || 1 || 9 || 73 || 219 || 1 || 8
+|-
+| 117 || 351 || 1 || 13 || 100 || 300 || 1 || 11
+|}
+
 == The fight ==
 He never walks. He attacks in magic and ranged, and each ranged hit that lands takes 10 of your run energy.
 * '''Pillars of light''': four stand in the room's corners. With none lit, no hit hurts him. Each lit pillar lets a quarter of your damage through: one a quarter, two a half, three three quarters, four all of it.

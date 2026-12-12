@@ -18,6 +18,18 @@ Your team is everyone in your clan chat channel, plus anyone you and they both h
 * Food (sharks or better), prayer potions and super restores. The fight is long.
 * All three protection prayers. A protection prayer turns half of a hit, not all of it.
 
+== Level ==
+He is the same level in each stance, and his hitpoints carry over when he changes stance. He has no ordinary attack: every hit he deals comes from the rotation below.
+{| class="wikitable"
+! Stance !! Level !! Hitpoints !! Ordinary attack
+|-
+| Melee || 2,500 || 2,600 || none
+|-
+| Ranged || 2,500 || 2,600 || none
+|-
+| Magic || 2,500 || 2,600 || none
+|}
+
 == The fight ==
 {| class="wikitable"
 ! Stance !! Wings !! Weak to !! Pray

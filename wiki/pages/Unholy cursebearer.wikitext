@@ -6,6 +6,26 @@ The '''Unholy cursebearer''' is one of the six bosses of [[Daemonheim]]'s Abando
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 15 to 17 that is the cursebearer, the [[Skeletal horde]], the [[Hobgoblin Geomancer]] or the [[Bulwark beast]]; [[Shadow-Forger Ihlakhizan]] joins them from floor 30 and [[Bal'lak the Pummeller]] from 33.
 * His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic
+|-
+| 22 || 66 || 3 || 3
+|-
+| 33 || 99 || 4 || 4
+|-
+| 53 || 159 || 6 || 6
+|-
+| 71 || 213 || 7 || 7
+|-
+| 92 || 276 || 9 || 9
+|-
+| 115 || 345 || 11 || 11
+|-
+| 139 || 417 || 13 || 13
+|}
+
 == The fight ==
 * He swings in '''melee''' and with '''magic'''. The matching protection prayer stops a swing whole.
 * '''Volley''': every 10 to 16 ticks he fights, a magic blast at every player in the room for up to 60% of his usual magic hit. Protect from Magic stops it whole.

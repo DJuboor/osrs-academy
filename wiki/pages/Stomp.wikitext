@@ -5,6 +5,26 @@
 * It waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * Its combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee
+|-
+| 54 || 162 || 6
+|-
+| 59 || 177 || 6
+|-
+| 65 || 195 || 7
+|-
+| 75 || 225 || 7
+|-
+| 88 || 264 || 9
+|-
+| 104 || 312 || 10
+|-
+| 122 || 366 || 12
+|}
+
 == The fight ==
 Stomp never moves. Its life points are three bars, and hits alone can't kill it: a blow that would is cut to leave it on 1 life point, and the second hit of a double-hitting attack does nothing to it.
 

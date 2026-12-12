@@ -5,6 +5,20 @@ The '''Hope devourer''' is one of the six bosses of [[Daemonheim]]'s Warped floo
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * Its combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee
+|-
+| 117 || 351 || 11
+|-
+| 163 || 489 || 15
+|-
+| 203 || 609 || 19
+|-
+| 236 || 708 || 21
+|}
+
 == The fight ==
 * '''Melee''': its only swing, stopped whole by Protect from Melee.
 * '''The aura''': every 20 ticks, everyone in the room is hit for the same amount, through prayer ("You feel hopeless..."). The amount is set once a fight, at 10% to 15% of the most its melee can hit. Each time, one of your Attack, Strength, Defence, Ranged or Magic also falls by 1% to 6% of its level, at least 1.

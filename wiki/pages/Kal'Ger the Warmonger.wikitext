@@ -5,6 +5,18 @@
 * He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, his life points, and the most each ordinary attack can hit, leaving specials aside: melee unarmed and with the longsword, 2h sword and maul, magic with the staff, ranged with the shortbow. His level and life points stay the same through all six forms:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic (staff) !! Ranged (shortbow)
+|-
+| 168 || 504 || 16 || 18 || 18
+|-
+| 213 || 639 || 19 || 22 || 22
+|-
+| 257 || 771 || 23 || 27 || 27
+|}
+
 == The fight ==
 "NOW IT'S YOUR TURN!", and he leaps down to the party. No hit harms him until he has landed.
 
