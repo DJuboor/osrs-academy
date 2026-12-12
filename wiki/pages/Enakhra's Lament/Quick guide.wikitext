@@ -14,7 +14,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "Crafting": 50,
       "Firemaking": 45,
       "Prayer": 43,
-      "Magic": 39
+      "Magic": 39,
+      "Mining": 45
     },
     "quests": [],
     "items": [

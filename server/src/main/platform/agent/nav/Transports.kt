@@ -707,7 +707,8 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
 
         /**
          * The RuneLite Shortest Path table (BSD-2, as LostCity imported it), kept where its click exists here: an
-         * object with that name and option within 2 tiles of the row's tile, or an NPC of that name spawned within 12.
+         * object with that name and option within 2 tiles of the row's tile (the row's own id first), or an NPC of that
+         * name spawned within 12.
          * Doors and stairs come from the map scan instead; their rows are only counted against it.
          */
         fun runelite(file: File) {
@@ -790,7 +791,10 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                     // Barricade becomes the Crushed barricade), which the player then sees and clicks
                     fun forms(s: Scenery) = listOf(s.definition) + (s.definition.childrenIds ?: IntArray(0)).filter { it >= 0 }.mapNotNull { SceneryDefinition.forId(it) }
                     fun form(s: Scenery) = forms(s).firstOrNull { d -> (d.name ?: "").lowercase() == target && d.options.any { same(it) } }
-                    val obj = nearObject(from, 2) { s -> form(s) != null }
+                    // the row's own object where this map has it, else the nearest of its name: the Lighthouse's basalt rocks
+                    // stand a jump apart, each jumped to by clicking it, and the nearest is the one underfoot, which jumps back
+                    val id = (row.getOrNull(3) as? Number)?.toInt()
+                    val obj = id?.let { nearObject(from, 2) { s -> s.id == it && form(s) != null } } ?: nearObject(from, 2) { s -> form(s) != null }
                     if (obj != null) {
                         val click = Click(false, obj.id, obj.location.x, obj.location.y, obj.location.z, form(obj)!!.options.first { same(it) })
                         // this world's own row for the same click (data/academy/crossings.json) is where its handler lands: OSRS's

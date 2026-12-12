@@ -9,6 +9,12 @@
   "source": "This world's RockingOut, RockingOutListeners and RockingOutDialogues (dialogue from Transcript:Rocking Out), with the RS quick guide's step order",
   "requirements": {
     "notes": "60 Agility, 63 Thieving, 66 Crafting, 69 Smithing. Two level 35 Customs Officers to kill unarmed (the prison takes everything). The marks can be collected in any order.",
+    "skills": {
+      "Agility": 60,
+      "Thieving": 63,
+      "Crafting": 66,
+      "Smithing": 69
+    },
     "quests": [
       "The Great Brain Robbery"
     ],
