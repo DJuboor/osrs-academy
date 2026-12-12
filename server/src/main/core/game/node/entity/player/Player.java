@@ -483,6 +483,8 @@ public class Player extends Entity {
 		// Update wealth tracking
 		checkForWealthUpdate(false);
 
+		core.game.world.map.build.LostCopy.check(this); // academy: out of a copy that is gone from under them
+
 		// Check if the player is on the map, runs only every 6 seconds for performance reasons.
 		// This is only a sanity check to detect improper usage of the 'original-loc' attribute, hence only do this work if the attribute is set.
 		// Does not run if the player is currently in the middle of a kidnap sequence (to avoid false positives while the teleport is taking place).

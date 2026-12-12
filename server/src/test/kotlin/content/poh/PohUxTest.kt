@@ -67,6 +67,20 @@ class PohUxTest {
         }
     }
 
+    /** Inside the house the agent's observe lists the exit portal: residents in build mode saw no object at all. */
+    @Test fun observeInsideTheHouseListsItsExitPortal() {
+        for (build in listOf(false, true)) player("pohuxsee$build") { owner ->
+            val h = owner.houseManager
+            h.createNewHouseAt(HouseLocation.RIMMINGTON)
+            PortalOptionPlugin().handle(owner, portal(), if (build) "build mode" else "home")
+            owner.location = owner.properties.teleportLocation
+            TestUtils.advanceTicks(2, false)
+            @Suppress("UNCHECKED_CAST")
+            val seen = (platform.agent.Tools.nearby(owner, 15)["objects"] as List<Map<String, Any?>>).map { it["name"] }
+            assertTrue("Portal" in seen, "build mode $build at ${owner.location}: observe saw $seen")
+        }
+    }
+
     @Test fun anotherTownsPortalDoesNotEnter() {
         player("pohuxwrongtown") { owner ->
             val h = owner.houseManager

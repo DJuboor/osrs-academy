@@ -44,11 +44,22 @@ object Knowledge {
      */
     private val AREAS = listOf(Triple(3328..3391, 9600..9727, "Mage Training Arena"))
 
-    /** Where [l] is: an instance's tile (a copied region) is named by the tile it copies. */
-    fun place(l: core.game.world.map.Location): Map<String, Any?> {
-        val copied = (core.game.world.map.RegionManager.forId(l.regionId) as? core.game.world.map.build.DynamicRegion)?.regionId ?: -1
-        if (copied < 0) return place(l.x, l.y)
-        return place((((copied shr 8) and 0xFF) shl 6) + (l.x and 63), ((copied and 0xFF) shl 6) + (l.y and 63))
+    /** Where [l] is: an instance's tile (a copied region) is named by the tile it copies; a house's, which copies no tile, by
+     *  its town, as [viewer]'s own or another's (by its coordinates it was the nearest label to them, Isafdar). */
+    fun place(l: core.game.world.map.Location, viewer: core.game.node.entity.player.Player? = null): Map<String, Any?> {
+        val copy = core.game.world.map.RegionManager.forId(l.regionId) as? core.game.world.map.build.DynamicRegion ?: return place(l.x, l.y)
+        val copied = copy.regionId
+        if (copied < 0) {
+            val house = (listOfNotNull(viewer?.houseManager) + core.game.world.repository.Repository.players.map { it.houseManager })
+                .firstOrNull { it.houseRegion === copy || it.dungeonRegion === copy }
+            val name = when {
+                house == null -> "an instance"
+                house === viewer?.houseManager -> "your house in ${house.location.getName()}"
+                else -> "a house in ${house.location.getName()}"
+            }
+            return mapOf("name" to name, "instance" to true)
+        }
+        return place((((copied shr 8) and 0xFF) shl 6) + (l.x and 63), ((copied and 0xFF) shl 6) + (l.y and 63)) + ("instance" to true)
     }
 
     /** The world map's own labels (towns size 1, landmarks 0), as the knowledge build names places with them. */
