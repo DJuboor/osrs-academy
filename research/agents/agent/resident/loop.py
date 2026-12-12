@@ -31,7 +31,7 @@ from agent.resident import review as reviewmod
 from agent.resident import scorecard
 from agent.resident.activity import Activity, detect, in_lair, in_wilderness
 from agent.resident.alts import AltManager
-from agent.resident.botledger import BotLedger
+from agent.resident.botledger import WRITTEN_FOR_SKILL, BotLedger, script_key
 from agent.resident.config import CharacterConfig, discover
 from agent.resident.goals import (
     MAX_DEPTH,
@@ -114,6 +114,8 @@ def level_section(sections: list[Any], level: int) -> str | None:
 
 KNOWN_SCRIPT = 0.9  # a proven bot this close to a library skill's source is that skill: nothing to author
 IMPROVE_INSTEAD = re.compile(r"improve='([^']+)'")
+SKILL_SAVED = re.compile(r"^ok: (?:wrote|improved)(?: and verified)? skill '([^']+)'")
+SKILL_HITS = 3  # library skills shown for the goal, and with a new bot script
 # a dialogue the character cannot leave (a random event the layer does not render: ash spent an hour in the Quiz
 # Master's) ends with a logout after this many dialogue clicks in a row that leave the same chatbox open
 DIALOGUE_STUCK_LIMIT = 20
@@ -144,6 +146,7 @@ REFUSAL_WORDS = re.compile(
 # below a quarter of max hitpoints these are refused (flint mined from 10 hp to 2 among scorpions, then died twice)
 CHAT_MAX = 80  # the chat tool's limit when its description does not say (rook sent 158 characters)
 WAITS_WHILE_BOT = 3  # waits in a row while a bot runs: the turn is for sleeping (thorn burned 10 a turn)
+SAME_STATUS = 3  # bot_status answers in a row that say the same: polling, told to wait for the wake instead
 DEATH_ONCE_S = 120  # a died event re-delivered in later event windows is the same death
 CHAT_BURST, CHAT_WINDOW_S = (
     5,
@@ -285,6 +288,8 @@ class Resident:
         self.last_chat = ""
         self.chat_max = chat_limit(world.tools)
         self.waits = 0  # wait_event/wait_ticks calls in a row while a bot runs
+        # bot_status's last answer (without the clock) and how many times in a row it said that
+        self.polled: tuple[str, int] = ("", 0)
         self.death_ticks: set[int] = set()
         self.death_at = 0.0
         self.repeat: tuple[str, int] = ("", 0)  # the last failing call's signature and how many times running
@@ -522,6 +527,7 @@ class Resident:
             death=self.pending_death,
             alts=self.alts.status() if self.alts.alts else "",
             board=self.board.render(),
+            skills=self.skills.search(self.goal["text"], k=SKILL_HITS) if self.goal else "",
             obs=obs,
             result_max_chars=self.result_max_chars,
             observation=not self.cfg.compact,
@@ -862,7 +868,7 @@ class Resident:
         self.state.journal("review", node=node["id"], text=self.pending_review[:300])
 
     def author_in_background(
-        self, goal: str, *, improve: str | None, seed: str | None, from_ledger: bool = False
+        self, goal: str, *, improve: str | None, seed: str | None, from_ledger: bool = False, key: str = ""
     ) -> str:
         """skill_author runs in a thread (it verifies drafts for minutes); the character keeps its turns and is
         woken with the result through poll()."""
@@ -874,6 +880,7 @@ class Resident:
             "improve": improve,
             "seed": seed,
             "from_ledger": from_ledger,
+            "key": key,  # a script written twice: the skill made of it runs in its place from then on
         }
 
         def work() -> None:
@@ -900,6 +907,9 @@ class Resident:
         script = bot.get("script") if bot.get("skill") == "script" else None
         self.bots.note(script, self.alts.bot_running, xp, now)
         authoring = self.authoring and self.authoring["thread"].is_alive()
+        if not self.alts.bot_running and not authoring and (want := self.bots.wanted()):
+            self.script_to_skill(*want)
+            return
         entry = None if self.alts.bot_running or authoring else self.bots.proven(now)
         if not entry:
             return
@@ -922,6 +932,46 @@ class Resident:
         self.record("bot_proven", goal=goal)
         self.author_in_background(goal, improve=None, seed=entry["script"], from_ledger=True)
 
+    def script_to_skill(self, key: str, entry: dict[str, Any]) -> None:
+        """A script the model wrote twice goes to the author with the goal it was written for; the skill it becomes
+        runs in its place the next time (skill_for). Only with no bot running: the author's drafts play the character."""
+        self.bots.made(key, None)  # asked once; the answer names the skill (poll)
+        goal = (
+            f"{entry['goal']}: a general routine from this script, written {entry['n']} times for it. What varies"
+            " (target, place, how many) becomes an argument with a default; it worked when the XP or the items it"
+            " gathers went up."
+        )
+        self.state.journal("script_to_skill", goal=entry["goal"], times=entry["n"])
+        self.record("script_to_skill", goal=goal)
+        self.author_in_background(goal, improve=None, seed=entry["script"], from_ledger=True, key=key)
+
+    def skill_for(self, script: str) -> str | None:
+        """The skill a script was made into, unless that skill died the last time it ran as the bot."""
+        entry = self.bots.written.get(script_key(script)) or {}
+        skill = entry.get("skill")
+        bot = self.alts.alts.get(self.cfg.name) or {}
+        if not skill or (bot.get("skill") == skill and bot.get("status") == "failed"):
+            return None
+        return str(skill)
+
+    def wrote(self, script: str, started: str) -> str:
+        """A script that started is counted: a new one is shown the library's nearest skills, a second writing is
+        sent to the author (when the bot is idle) to become a skill."""
+        if not started.startswith("ok"):
+            return started
+        goal = str((self.goal or {}).get("text") or "the routine this script does")
+        entry = self.bots.wrote(script, goal)
+        if entry["n"] == 1:
+            hits = self.skills.search(goal, k=SKILL_HITS)
+            if hits and hits != "(no skills)":
+                return f"{started}\nLibrary skills for this goal (skill_run one instead of writing it again):\n{hits}"
+        elif entry["n"] == WRITTEN_FOR_SKILL and entry["want"]:
+            return (
+                f"{started}\nYou have written this script {entry['n']} times: it goes to skill_author as a skill for"
+                f" {goal!r} once your bot is idle, and runs as that skill (skill_run) the next time you write it."
+            )
+        return started
+
     def poll(self) -> str | None:
         """What the wait loop wakes on besides world events: an alt or bot ending, or authoring finishing."""
         line = self.alts.poll()
@@ -931,10 +981,17 @@ class Resident:
             verdict = f"skill_author finished for {done['goal']!r}: {done['result']}"
             line = f"{line}; {verdict}" if line else verdict
             near = IMPROVE_INSTEAD.search(str(done["result"]))
+            saved = SKILL_SAVED.search(str(done["result"]))
+            if done.get("key") and saved:
+                self.bots.made(done["key"], saved.group(1))
             if done.get("from_ledger") and not done.get("improve") and near:
                 # the gate found the skill this bot nearly is: revise that one with the bot's script, once
                 self.author_in_background(
-                    done["goal"], improve=near.group(1), seed=done["seed"], from_ledger=True
+                    done["goal"],
+                    improve=near.group(1),
+                    seed=done["seed"],
+                    from_ledger=True,
+                    key=done.get("key", ""),
                 )
         return line
 
@@ -1823,19 +1880,37 @@ class Resident:
                     str(args.get("goal", "")), improve=args.get("improve") or None, seed=seed
                 )
             case "alt_start":
-                return self.alts.start(
+                script = str(args.get("script") or "")
+                skill = "" if args.get("skill") else self.skill_for(script) if script else None
+                if skill:
+                    return f"(this script is your skill {skill!r} now: run as it) " + self.alts.start(
+                        str(args.get("role", "")), skill, {}
+                    )
+                started = self.alts.start(
                     str(args.get("role", "")),
                     str(args.get("skill") or ""),
                     args.get("args") or {},
-                    script=str(args.get("script") or "") or None,
+                    script=script or None,
                 )
+                return self.wrote(script, started) if script and not args.get("skill") else started
             case "bot_start":
                 self.set_status("bot")
-                return self.alts.start_bot(
-                    str(args.get("script", "")), int(args.get("budget_s") or 0) or None
-                )
+                script, budget = str(args.get("script", "")), int(args.get("budget_s") or 0) or None
+                if skill := self.skill_for(script):
+                    return (
+                        f"(this script is your skill {skill!r} now: run as it) "
+                        + self.alts.start_bot_skill(skill, {}, budget)
+                    )
+                return self.wrote(script, self.alts.start_bot(script, budget))
             case "bot_status" | "alt_status":
-                return self.alts.status()
+                text, key = self.alts.status(), self.alts.status_key()
+                self.polled = (key, self.polled[1] + 1 if self.polled[0] == key else 1)
+                if self.polled[1] >= SAME_STATUS:
+                    return (
+                        f"nothing changed since your last {self.polled[1] - 1} looks: sleep to wait for the bot (you"
+                        " are woken when it dies, ends or gains nothing for a while) or do other work"
+                    )
+                return text
             case "bot_stop":
                 if not self.alts.bot_running:
                     return "no bot is running"

@@ -5,8 +5,10 @@ across restarts of the bot and of the daemon. The gate still decides what enters
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +18,21 @@ MIN_GOOD_RUN_S = 120  # a run shorter than this says nothing about the script
 TRY_GAP_S = 30 * 60  # authoring takes the character's attention: not more often than this
 
 
+WRITTEN_FOR_SKILL = 2  # the same script written this often goes to the author as a skill
+
+
+def script_key(script: str) -> str:
+    """A script by what it does: its syntax tree, so comments, blank lines and spacing do not make it a new one."""
+    body = textwrap.dedent(script)
+    try:
+        norm = ast.dump(ast.parse(body))
+    except SyntaxError:
+        norm = " ".join(
+            ln.split("#", 1)[0].strip() for ln in body.splitlines() if ln.split("#", 1)[0].strip()
+        )
+    return hashlib.sha256(norm.encode()).hexdigest()[:16]
+
+
 class BotLedger:
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -23,6 +40,8 @@ class BotLedger:
         self.scripts: dict[str, dict[str, Any]] = data.get("scripts", {})
         self.active: dict[str, Any] | None = data.get("active")
         self.last_try: float = data.get("last_try", 0.0)
+        # scripts the model wrote for a bot or an alt, by script_key: how often, for what goal, and the skill made of it
+        self.written: dict[str, dict[str, Any]] = data.get("written", {})
 
     def note(self, script: str | None, running: bool, xp: int, now: float) -> None:
         """What the character's bot is doing now and its total XP; called at each turn."""
@@ -75,11 +94,40 @@ class BotLedger:
                 return entry
         return None
 
+    def wrote(self, script: str, goal: str) -> dict[str, Any]:
+        """One more writing of a script; at WRITTEN_FOR_SKILL it is wanted as a skill for this goal."""
+        entry = self.written.setdefault(
+            script_key(script), {"n": 0, "script": script, "skill": None, "want": False}
+        )
+        entry["n"] += 1
+        if entry["n"] == WRITTEN_FOR_SKILL and not entry["skill"]:
+            entry.update(want=True, goal=goal, script=script)
+        self._save()
+        return entry
+
+    def wanted(self) -> tuple[str, dict[str, Any]] | None:
+        """The next script written twice that is not a skill yet."""
+        return next(((k, e) for k, e in self.written.items() if e["want"]), None)
+
+    def made(self, key: str, skill: str | None) -> None:
+        """The author's answer for a wanted script: the skill it became, or none (not asked for again)."""
+        if key in self.written:
+            self.written[key].update(want=False, skill=skill or self.written[key]["skill"])
+            self._save()
+
     def mark_tried(self, entry: dict[str, Any], now: float) -> None:
         entry["tried"], self.last_try = True, now
         self._save()
 
     def _save(self) -> None:
         self.path.write_text(
-            json.dumps({"scripts": self.scripts, "active": self.active, "last_try": self.last_try}, indent=1)
+            json.dumps(
+                {
+                    "scripts": self.scripts,
+                    "active": self.active,
+                    "last_try": self.last_try,
+                    "written": self.written,
+                },
+                indent=1,
+            )
         )

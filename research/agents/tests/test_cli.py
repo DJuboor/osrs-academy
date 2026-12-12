@@ -72,6 +72,32 @@ def test_the_crew_is_agents_with_their_characters():
     assert cli.parser().parse_args(old[0]).agent == "rook"
 
 
+def test_crew_alts_hold_nearest_wins_and_reach_the_character_with_their_roles():
+    from agent.resident.config import CharacterConfig
+    from agent.resident.prompt import alts_block
+
+    roster = yaml.safe_load((cli.EXAMPLES / "crew.example.yaml").read_text())
+    roster["alts"] = {"max": 1, "roles": ["fetch"]}
+    roster["agents"][1]["alts"] = {"max": 2, "roles": ["fetch", "make"], "budget_s": 900}
+    roster["agents"][0]["characters"][0]["alts"] = {}  # a character may turn them off
+    runs = [cli.parser().parse_args(argv) for argv in cli.crew_members(roster)]
+    got = [cli.alts_of(r.alts, r.as_ or "zed") if r.alts else None for r in runs]
+    assert [g and g["max_alts"] for g in got] == [None, 1, 2, 1]
+    assert got[2] == {"max_alts": 2, "alt_roles": ["fetch", "make"], "alt_budget_s": 900}
+    # each role reaches the prompt as the work it does for the owner's goal
+    flint = CharacterConfig(name="flint", password="", world="dev", persona="", standing_goals="", **got[2])
+    block = alts_block(flint)
+    assert "up to 2 running at once" in block
+    assert "fetch: gathers a resource your goal needs and banks it" in block
+    pip = CharacterConfig(name="pip", password="", world="dev", persona="", standing_goals="")
+    assert alts_block(pip) == "- Alts: you have none.\n"
+    # '<owner> <role><n>' must fit 12 characters: a long owner or role stops the start
+    with pytest.raises(SystemExit, match="at most 5"):
+        cli.alts_of('{"max": 1}', "bramble")
+    with pytest.raises(SystemExit, match="role 'gather'"):
+        cli.alts_of('{"max": 1, "roles": ["gather"]}', "flint")  # 'flint gather1' is 13
+
+
 def test_the_supervisor_runs_one_agent_a_character_and_stops_them(tmp_path):
     sup = supervisor.Supervisor()
     agent = {

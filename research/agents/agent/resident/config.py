@@ -27,6 +27,7 @@ WORLD_URLS = {w: world_url(w) for w in ("dev", "express")}  # where a resident c
 # seconds per game tick: the dev world 100 ms and Express 400 ms (its TICK_MS)
 WORLD_TICK_S = {"dev": 0.1, "express": 0.4}
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9 ]{0,11}$")
+ROLE_RE = re.compile(r"^[a-z]{1,8}$")
 MAX_OWNER_WITH_ALTS = 5
 
 
@@ -38,6 +39,25 @@ def _own_password(name: str) -> str | None:
 
 class ConfigError(ValueError):
     pass
+
+
+def check_alts(name: str, max_alts: int, roles: list[str]) -> None:
+    """Alts are named '<owner> <role><n>' within the game's 12 characters: an owner with alts has a short name, and each
+    role is a word of letters that fits beside it. The account's own limits (50 characters, 15 new a day) are the
+    world's, which refuses the login that would make one more."""
+    if not max_alts:
+        return
+    if len(name) > MAX_OWNER_WITH_ALTS:
+        raise ConfigError(
+            f"{name!r}: a character with alts needs a name of at most {MAX_OWNER_WITH_ALTS} chars "
+            f"(alts are named '<owner> <role><n>' within 12 chars)"
+        )
+    for role in roles:
+        if not ROLE_RE.match(role) or not NAME_RE.match(f"{name} {role}{max_alts}"):
+            room = 12 - len(name) - 1 - len(str(max_alts))
+            raise ConfigError(
+                f"{name!r}: alt role {role!r} must be 1-{min(8, room)} letters (alts are '{name} <role><n>')"
+            )
 
 
 @dataclass
@@ -108,11 +128,11 @@ def load_character(path: Path) -> CharacterConfig:
     alts = raw.get("alts") or {}
     limits = raw.get("limits") or {}
     max_alts = int(alts.get("max", 0))
-    if max_alts and len(name) > MAX_OWNER_WITH_ALTS:
-        raise ConfigError(
-            f"{path}: a character with alts needs a name of at most {MAX_OWNER_WITH_ALTS} chars "
-            f"(alts are named '<owner> <role><n>' within 12 chars)"
-        )
+    roles = [str(r).strip().lower() for r in (alts.get("roles") or [])]
+    try:
+        check_alts(name, max_alts, roles)
+    except ConfigError as e:
+        raise ConfigError(f"{path}: {e}") from None
     return CharacterConfig(
         name=name,
         password=str(raw.get("password") or _own_password(name) or cfg_get("episode", "player_password")),
@@ -129,7 +149,7 @@ def load_character(path: Path) -> CharacterConfig:
         max_tokens=int(model.get("max_tokens", 1200)),
         temperature=float(model.get("temperature", 0.3)),
         max_alts=max_alts,
-        alt_roles=[str(r).strip().lower() for r in (alts.get("roles") or [])],
+        alt_roles=roles,
         alt_budget_s=int(alts.get("budget_s", 3600)),
         tokens_per_hour=int(limits.get("tokens_per_hour", 300_000)),
         check_every_s=int(limits.get("check_every_s", 600)),

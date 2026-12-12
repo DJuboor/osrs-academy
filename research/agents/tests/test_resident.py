@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -1359,6 +1360,110 @@ def test_a_died_event_delivered_again_is_the_same_death(tmp_path: Path):
     resident.note_death(died)  # and again in a later event window
     deaths = [e for e in trajectory(resident) if e["kind"] == "death"]
     assert len(deaths) == 1 and deaths[0]["by"] == "White wolf"
+
+
+def test_a_bot_says_how_it_does_and_wakes_its_owner_when_that_changes(tmp_path: Path):
+    from agent.skills.runner import SkillResult
+
+    resident, mcp, _llm = make_resident(tmp_path, [])
+    resident.login()
+    # a script that dies at once says why in bot_start's own answer, with its log, and does not wake the loop again
+    dead = FakeHandle()
+    dead.running = False
+    dead.status = lambda: {"running": False, "log_tail": []}  # type: ignore[method-assign]
+    trace = 'Traceback (most recent call last):\n  File "bot.py", line 3\nToolError: Nothing named Oak within 10 tiles'
+    dead.result = lambda: SkillResult(error=trace, log=["looking for trees"])  # type: ignore[method-assign]
+    resident.skills.start_code = lambda *a: dead  # type: ignore[method-assign]
+    out = resident.alts.start_bot("ctx.tool('interact', target='Oak')")
+    assert (
+        out.startswith("error: your bot died: ToolError: Nothing named Oak")
+        and "log: looking for trees" in out
+    )
+    assert resident.alts.poll() is None
+    # a running bot is watched: a look a minute, and one wake once it has gained nothing for a while
+    resident.skills.start_code = FakeSkills().start_code  # type: ignore[method-assign]
+    out = resident.alts.start_bot("while ctx.time_left() > 5: ctx.tool('interact', target='Tree')")
+    assert out.startswith("ok: your bot is running") and "running 0 min: nothing gained" in out
+    handle, watch = resident.alts.handles["tim"], resident.alts.watch
+    assert watch is not None
+    watch["looked"] = watch["moved"] = time.time() - alts_mod.BOT_STALL_S - 1
+    line = resident.alts.poll()
+    assert line and line.startswith("your bot stalled 5 min: nothing gained since")
+    watch["looked"] = 0
+    assert resident.alts.poll() is None  # said once
+    # asking again and again while nothing changes is told to wait for the wake
+    answers = [resident.run_tool("bot_status", {}) for _ in range(3)]
+    assert answers[0].startswith("- your bot: stalled") and answers[0] == answers[1]
+    assert answers[2].startswith("nothing changed since your last 2 looks: sleep")
+    # what it gained shows when it ends
+    mcp.skills = {**mcp.skills, "Woodcutting": {"level": 2, "max": 2, "xp": 90}}
+    handle.running = False  # type: ignore[attr-defined]
+    line = resident.alts.poll()
+    assert line and line.startswith("your bot ended: ") and "+90 XP" in line
+
+
+def test_a_script_written_twice_becomes_a_skill_that_runs_in_its_place(tmp_path: Path):
+    resident, _mcp, _llm = make_resident(tmp_path, [])
+    resident.login()
+    resident.set_goal("mine copper until the pack is full", "self", resident.world.observe())
+    script = "# mine\nwhile ctx.time_left() > 5:\n    ctx.tool('interact', target='Rocks', option='Mine')\n"
+    # a new script is shown the library's skills for the goal, as every turn is
+    first = resident.run_tool("bot_start", {"script": script})
+    assert first.startswith("ok: your bot is running") and "Library skills for this goal" in first
+    assert "mine_copper" in first
+    # the same script again, its comments and spacing aside, is a repeat: it goes to the author once the bot is idle
+    again = resident.run_tool("bot_start", {"script": script.replace("# mine\n", "").replace("> 5", ">  5")})
+    assert "written this script 2 times" in again
+    resident.alts.stop("tim")
+    resident.review_bots(resident.world.observe())
+    assert resident.authoring is not None
+    resident.authoring["thread"].join(5)
+    resident.poll()
+    ((goal, *_), kwargs) = resident.skills.author_calls[0]  # type: ignore[attr-defined]
+    assert goal.startswith("mine copper until the pack is full: a general routine")
+    assert kwargs["seed"] == script.replace("# mine\n", "").replace("> 5", ">  5")
+    # the next time it is written, the skill runs instead
+    handles = len(resident.skills.handles)
+    third = resident.run_tool("bot_start", {"script": script})
+    assert third.startswith("(this script is your skill 'mine_copper' now: run as it) ok: mine_copper {}")
+    assert not hasattr(resident.skills.handles[handles], "script")  # a library skill, not the script
+    # the library's top skills for the goal open every turn
+    resident.messages = [{"role": "system", "content": ""}]
+    resident.turn("timeout", [])
+    assert "Library skills for this goal" in next(
+        m["content"] for m in resident.messages if str(m.get("content", "")).startswith("[wake:")
+    )
+
+
+def test_the_bot_template_eats_banks_and_stops_at_a_death_and_names_no_gameplay(tmp_path: Path):
+    from agent.resident.prompt import BOT_TEMPLATE, system_prompt
+    from agent.skills.runner import code_module
+
+    resident, _mcp, _llm = make_resident(tmp_path, [])
+    assert "ctx.time_left() > 30" in system_prompt(resident.cfg, "")
+    # it is a runnable bot: one pass eats, the next banks and comes back, the next stops at the death
+    me = {"x": 1, "y": 1, "freeSlots": 5, "hitpoints": 3, "skills": {"Hitpoints": {"max": 10}}, "events": []}
+    me["inventory"] = [{"name": "Thing", "options": ["Eat", "Drop"]}]
+    looks = [
+        {"x": 1, "y": 1},
+        me,
+        me | {"hitpoints": 10, "freeSlots": 0},
+        me | {"events": [{"kind": "died"}]},
+    ]
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def tool(name: str, **args: Any) -> Any:
+        calls.append((name, args))
+        return {"bank": [{"x": 9, "y": 9}]} if name == "places" else {}
+
+    ctx = SimpleNamespace(time_left=lambda: 100, observe=lambda radius=10: looks.pop(0), tool=tool)
+    namespace: dict[str, Any] = {}
+    exec(code_module(BOT_TEMPLATE), namespace)  # noqa: S102 - the prompt's own template, as the runner loads it
+    assert namespace["run"](ctx).startswith("died")
+    assert [n for n, _ in calls] == ["inventory_option", "places", "travel_to", "bank_deposit", "travel_to"]
+    assert calls[-1][1] == {"x": 1, "y": 1}
+    # generic: the only names in it are placeholders and the game's own words for the API
+    assert set(re.findall(r'"([A-Z][a-z]+)"', BOT_TEMPLATE)) == {"Hitpoints", "Eat"}
 
 
 def test_waiting_by_hand_while_a_bot_runs_is_told_to_sleep(tmp_path: Path):

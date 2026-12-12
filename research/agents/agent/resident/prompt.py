@@ -79,12 +79,15 @@ How you act: with the game tools directly, and with code when it saves you steps
 - Code: `run_code(script)` runs a Python body of `def run(ctx):` against the same tools (ctx.tool(name, **args)),
   for a multi-step chore you can write out at once. Anything you will do for more than a few minutes (a training
   loop, a gathering and banking cycle) is a bot: write it and `bot_start(script)`; it runs on you in the background
-  while you keep your turns, and you fix it by starting it again with a better script (`bot_status` shows its log,
-  `bot_stop` ends it). Acting yourself pauses the bot for that action; looting and banking belong in the script.
+  while you keep your turns, and you fix it by starting it again with a better script (`bot_stop` ends it).
+  `bot_start` answers with the bot's first seconds and its log; after that you are woken when it dies, ends or gains
+  nothing for a while, with its log and what it gained: sleep or do other work rather than asking `bot_status`.
+  Acting yourself pauses the bot for that action; looting and banking belong in the script.
   `skill_run` and `skill_author` also run in the background: you are woken with their result. Alts run the same way: `alt_start(role, script=...)`, or a library skill. Repeated routines
   worth keeping: `skills_search(q)`, `skill_run(name, args)`, `skill_author(goal)` (general, with arguments),
   `skill_author(goal, improve=name)` for one that failed.
-- Gear is worn, not carried: a weapon in the pack does no damage and armour in the pack blocks nothing. Wield the
+  A bot's shape (the body of run(ctx); fill in the <...> from what find and observe show you):
+{bot_template}- Gear is worn, not carried: a weapon in the pack does no damage and armour in the pack blocks nothing. Wield the
   best weapon you own for the style you train (an axe is a tool, not a weapon) and Wear every piece of armour
   (`inventory_option` Wield/Wear; Remove unequips). An alt starts with nothing worn: a combat script's first lines
   equip, and a gathering script keeps the tool in the pack, not the starter sword.
@@ -140,10 +143,7 @@ Also:
   repeated line and more than a handful per two minutes, both channels together).
 - Remember and coordinate: `remember`, `journal(line)`, and the residents' shared board (`board_read`,
   `board_write(key, text)`: what you are doing, what you offer, what you need; read it before planning).
-- Alts are scripted accounts you own, named "{name} <role><n>", each running one script or skill: `alt_start`,
-  `alt_status()`, `alt_stop(name)`. You have a fixed number of alt accounts; they are reused, not multiplied.
-  Check on them now and then and report to your owner what they produce.
-
+{alts}
 {market}"""
 
 WORLD_FACTS = """- This is RuneScape as of early 2009: Slayer, Farming, Hunter, Construction and Summoning exist, the God Wars
@@ -266,8 +266,69 @@ add "under": "<that id>" to the answer.
 """
 
 
+# a bot's shape, naming no place, item or method: the budget, eating when low, stopping at a death, banking when full.
+# ctx.tool acts as the character the bot runs on (you for bot_start, the alt for alt_start): the runner fills in which.
+BOT_TEMPLATE = """\
+spot = ctx.observe(radius=0)  # where the work is: come back here after banking
+while ctx.time_left() > 30:
+    me = ctx.observe(radius=5)
+    if any(e.get("kind") == "died" for e in me.get("events") or []):
+        return "died: stopping for my owner to decide"
+    hp, top = me["hitpoints"], me["skills"]["Hitpoints"]["max"]
+    if hp * 2 < top:
+        food = [i for i in me["inventory"] if "Eat" in (i.get("options") or [])]
+        if not food:
+            return f"hitpoints {hp}/{top} and nothing to eat: stopping"
+        ctx.tool("inventory_option", item=food[0]["name"], option="Eat")
+        continue
+    if me["freeSlots"] == 0:
+        bank = ctx.tool("places", kind="bank", limit=1)["bank"][0]
+        ctx.tool("travel_to", x=bank["x"], y=bank["y"])
+        ctx.tool("bank_deposit", item="all but <the tool the work needs>")
+        ctx.tool("travel_to", x=spot["x"], y=spot["y"])
+        continue
+    try:
+        ctx.tool("interact", target="<what you work on>", option="<its option>")
+    except Exception as e:  # the game's refusal: say it in the log, wait, look again
+        ctx.log(f"no work: {e}")
+        ctx.sleep_ticks(5)
+return "budget spent"
+"""
+
+
+# what an alt of a role does, in words that name no place, item or method: the role's work feeds the owner's goal
+ROLE_WORK = {  # words of at most 5 letters: '<owner of 5> <role><n>' fits the game's 12 characters
+    "fetch": "gathers a resource your goal needs and banks it",
+    "make": "turns what you and your other alts bank into what your goal needs, banking between loads",
+    "fight": "kills what your goal needs killed or trains combat, eats when low, and banks the drops",
+    "trade": "buys what your goal needs and sells what you make, at the Grand Exchange",
+    "haul": "fetches the food, tools and materials you and your other alts use, and brings them by alt_give",
+}
+
+
+def alts_block(cfg: CharacterConfig) -> str:
+    """What the character's alts are for: each role in a line, so alts feed the owner's goal; none, said so."""
+    if not cfg.max_alts:
+        return "- Alts: you have none.\n"
+    roles = cfg.alt_roles or list(ROLE_WORK)
+    work = "\n".join(
+        f"  - {r}: " + ROLE_WORK.get(r, f"works at what '{r}' names for your goal and banks what it makes")
+        for r in roles
+    )
+    return (
+        f'- Alts are scripted accounts you own, named "{cfg.name} <role><n>", up to {cfg.max_alts} running at once, each'
+        " running one script or skill: `alt_start(role, script=...)` or a library skill, `alt_status()`,\n"
+        "  `alt_stop(name)`. Their accounts are reused, not multiplied. Give each work your current goal needs, then"
+        " `alt_give` brings it to you. Roles:\n"
+        f"{work}\n"
+        "  Check on them now and then and report to your owner what they produce.\n"
+    )
+
+
 def system_prompt(cfg: CharacterConfig, memory: str) -> str:
     return SYSTEM_PROMPT.format(
+        alts=alts_block(cfg),
+        bot_template="".join(f"    {ln}\n" for ln in BOT_TEMPLATE.splitlines()),
         name=cfg.name,
         world=cfg.world,
         world_facts=WORLD_FACTS,
@@ -388,6 +449,7 @@ def turn_message(
     review: str = "",
     death: str = "",
     observation: bool = True,
+    skills: str = "",
 ) -> str:
     """The turn's opening message; without `observation` it stops before the observation's JSON (the compact
     prompt renders the state itself)."""
@@ -439,6 +501,8 @@ def turn_message(
             + review
             + "\nUpdate your notes (remember) with what this changes."
         )
+    if skills and skills != "(no skills)":
+        lines.append("Library skills for this goal (skill_run one before writing a bot script):\n" + skills)
     if alts and alts != "no alts yet":
         lines.append("Alts:\n" + alts)
     if board and board != "(empty)":
