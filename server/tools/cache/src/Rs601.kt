@@ -1004,9 +1004,11 @@ val OCCULT_NPCS: List<Int> = (10188..10206) + (10492..10495) + (10718..10725) + 
  * the runebound behemoth in its eight prayer looks (none, each protection, each pair, all three), Yk'Lagor the
  * Thunderous and his mysterious mages, Flesh-Spoiler Haasghenahk in both forms and his spawn, the skeletal trio
  * (warrior, sorcerer and archer, each in three protection looks); and the monolith's Occult look (the other puzzle
- * npcs' Occult looks are 634's with Furnished's or Abandoned's models, or Frozen's: content's Dg.npc).
+ * npcs' Occult looks are 634's with Furnished's or Abandoned's models, or Frozen's: content's Dg.npc). The gravecreeper's two
+ * lowest steps (levels 150 and 174) are 634's npcs 532 and 533, ids it took back from older npcs; they come last so the
+ * others keep their ids.
  */
-val OCCULT_NPCS_634: List<Int> = (11708..11984) + (11999..12088) + listOf(12175, 12176)
+val OCCULT_NPCS_634: List<Int> = (11708..11984) + (11999..12088) + listOf(12175, 12176, 532, 533)
 
 /**
  * The monsters' attack, block and death seqs 601 has (the overworld kin's on the same skeleton: skel.py): hellhound,

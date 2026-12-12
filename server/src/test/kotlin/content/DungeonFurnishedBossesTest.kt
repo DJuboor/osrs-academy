@@ -149,4 +149,17 @@ class DungeonFurnishedBossesTest {
         assertEquals(g.npc.skills.maximumLifepoints, g.npc.skills.lifepoints)
         assertEquals(4, g.lit.size, "his pillars all lit after")
     }
+
+    @Test fun the_night_gazer_starts_in_a_starting_form_and_rises_in_its_own_pair() {
+        val name = Monsters.BOSS_NAMES.getValue(Boss.NIGHT_GAZER_KHIGHORAHK)
+        val top = Monsters.level(Int.MAX_VALUE, DungeonSettings(29, 6, DungeonSize.MEDIUM, Floors.MAX_PARTY, hard = true)) * 3 / 2
+        val starts = (1..top).map { Monsters.pick(name, it)!! }.distinct()
+        assertTrue(starts.all { it in NightGazer.STARTING }, "only his starting forms: $starts")
+        val pairs = starts.map { id ->
+            val second = core.cache.def.impl.NPCDefinition.forId(NightGazer.rejuvenated(id))
+            assertEquals(name, second.name)
+            core.cache.def.impl.NPCDefinition.forId(id).combatLevel to second.combatLevel
+        }
+        assertEquals(listOf(39 to 36, 85 to 73, 117 to 100), pairs)
+    }
 }

@@ -1,4 +1,6 @@
 # Dungeoneering's 634 npcs: 634's id, then ours. Written by the cache tool (Rs601.kt).
+532 13669
+533 13670
 11011 11768
 11106 11395
 11107 11396

@@ -181,12 +181,14 @@ object Monsters {
     /**
      * Our npcs by name, each with its definitions' (id, combat level), lowest first: 601's Dungeoneering npcs, shifted,
      * Occult's bosses and their summons, and Warped's bosses in their first look and its reborn mages and warriors, which only 634
-     * has (its names, some with a leading space, trimmed). World-gorger's other looks (by his open eyes) and
-     * Kal'Ger's (by weapon) are their fights'.
+     * has (its names, some with a leading space, trimmed). World-gorger's other looks (by his open eyes),
+     * Kal'Ger's (by weapon) and the Night-gazer's rejuvenated ones are their fights'. The gravecreeper's two lowest steps
+     * are 634's npcs 532 and 533.
      */
     val byName: Map<String, List<Pair<Int, Int>>> by lazy {
-        steps((Dg.npc(9711)..Dg.npc(11257)) + Dg.ported634(11708..12088) + Dg.ported634(12478..12492) + Dg.ported634(12737..12766) +
-            Dg.ported634(12848..12862) + Dg.ported634(12865..12913) + Dg.ported634(12941..12951))
+        steps((Dg.npc(9711)..Dg.npc(11257)).filter { it !in NightGazer.REJUVENATED } + Dg.ported634(532..533) + Dg.ported634(11708..12088) +
+            Dg.ported634(12478..12492) + Dg.ported634(12737..12766) + Dg.ported634(12848..12862) + Dg.ported634(12865..12913) +
+            Dg.ported634(12941..12951))
     }
     private fun steps(ids: Iterable<Int>) = ids.mapNotNull { id -> NPCDefinition.forId(id)?.let { d -> d.name?.let { Triple(it.trim(), id, d.combatLevel) } } }
         .filter { it.third > 0 }.groupBy({ it.first }, { it.second to it.third }).mapValues { (_, l) -> l.sortedBy { it.second } }

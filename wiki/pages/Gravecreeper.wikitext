@@ -10,7 +10,9 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 {| class="wikitable"
 ! Level !! Life points !! Melee !! Ranged
 |-
-| 209 || 627 || 19 || 1
+| 150 || 450 || 14 || 14
+|-
+| 174 || 522 || 16 || 16
 |}
 
 == The fight ==
