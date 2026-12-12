@@ -1226,12 +1226,29 @@ class NavTests {
         }
     }
 
+    /** A player past the Brimhaven Dungeon's vines with no axe to chop back through still gets out: the book's free
+     *  Home Teleport is a trip's first leg (an AI was told only "needs an axe" and stayed). */
+    @Test @Order(16) fun travelOutOfADungeonWithNoOtherWayTakesHomeTeleport() {
+        content.skill.magic.ModernListeners().defineListeners()
+        content.interfaces.MagicTabInterface().defineInterfaceListeners() // the spellbook's button clicks
+        TestUtils.getMockPlayer("navhome").use { p ->
+            p.setAttribute("/save:tutorial:complete", true)
+            p.interfaceManager.openDefaultTabs() // the spellbook a logged-in player has open, which the cast is a click on
+            p.location = Location(2647, 9557, 0)
+            val home = Location(3222, 3218, 0)
+            val plan = Nav.planner!!.plan(p.location.key(), home.key(), 2, PlayerView.of(p), caps = Caps(millis = 60_000))
+            assertEquals("Home Teleport", (plan.legs?.first() as? Leg.Cross)?.edge?.name, plan.reason)
+            val r = drive(p, home, 60, reach = 3)
+            assertEquals("arrived", r.result, "${r.reason} ${r.legs}")
+        }
+    }
+
     @Test @Order(16) fun travelTakesTheConstructionCapeToAFarTown() {
         content.skill.skillcapes.SkillcapeFunctions.Listener().defineListeners()
         val yanille = content.skill.construction.HouseLocation.YANILLE.exitLocation
         TestUtils.getMockPlayer("navcape").use { p ->
             p.location = Location(3222, 3218, 0)
-            assertTrue(PlayerView.of(p).teleports.isEmpty(), "no cape, no house: nothing to teleport with")
+            assertTrue(PlayerView.of(p).teleports.none { it.name != "Home Teleport" }, "no cape, no house: nothing but the book's Home Teleport")
             p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.CONSTRUCT_CAPE_9789))
             val first = Nav.planner!!.plan(p.location.key(), yanille.key(), 2, PlayerView.of(p), caps = Caps(millis = 60_000)).legs!!.first()
             assertEquals("Construction cape to Yanille", (first as Leg.Cross).edge.name)
@@ -1257,7 +1274,7 @@ class NavTests {
             p.location = Location(3222, 3218, 0)
             p.inventory.add(core.game.node.item.Item(platform.agent.nav.Teleports.TABLET))
             // with the house's doors closed a click on a piece in another room stops at the door: no house pieces then
-            assertEquals(emptyList<String>(), PlayerView.of(p).teleports.map { it.name })
+            assertEquals(listOf("Home Teleport"), PlayerView.of(p).teleports.map { it.name })
             p.setAttribute("poh:doors", content.skill.construction.HouseOptions.DOORS_OPEN)
             val ge = content.skill.construction.JewelleryBox.held(content.skill.construction.JewelleryBox.ORNATE).first { it.name == "Grand Exchange" }
             val names = PlayerView.of(p).teleports.map { it.name }
@@ -1272,7 +1289,7 @@ class NavTests {
             // with Teleport inside off the house's pieces are out of reach: home is the portal outside
             p.setAttribute("poh:teleport-outside", true)
             p.inventory.add(core.game.node.item.Item(platform.agent.nav.Teleports.TABLET))
-            assertEquals(listOf("house tablet, to the house portal"), PlayerView.of(p).teleports.map { it.name })
+            assertEquals(listOf("Home Teleport", "house tablet, to the house portal"), PlayerView.of(p).teleports.map { it.name })
         } finally {
             core.api.clearLogoutListener(p, "houselogout")
             p.close()

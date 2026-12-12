@@ -27,7 +27,7 @@ class Teleport(val name: String, val to: Location, val cost: Int, val start: (Pl
 class Piece(val ids: Set<Int>, val option: String, val press: Pair<Int, Int>? = null, val pick: String? = null)
 
 /**
- * The teleports [PlayerView.teleports] holds, read from the player on the game thread: the Construction cape's six
+ * The teleports [PlayerView.teleports] holds, read from the player on the game thread: its book's Home Teleport, the Construction cape's six
  * house-portal towns, and the house's own once the player can get home (the cape's Home, a house tablet, or Teleport to
  * House with its runes): the jewellery box's places, the mounted glory's, the portal chamber's directed portals and the
  * portal nexus's paid slots. With House Options' Teleport inside off, home is the portal outside, so only that. The
@@ -44,6 +44,10 @@ object Teleports {
     /** The failure memory's name for the house as a whole: a way home that did not land drops every piece's teleport. */
     const val HOUSE = "teleport:house"
     private const val MODERN = 192
+    /** Each book's home teleport landing: Lumbridge (the world's home), Edgeville for the Ancients, Lunar Isle. */
+    private val HOMES = mapOf(MODERN to Location(3222, 3218, 0), 193 to Location.create(3087, 3495, 0), 430 to Location.create(2100, 3914, 0))
+    /** The home teleport's planner cost, in walked tiles: its channel of about ten seconds, so a short walk still wins. */
+    const val HOME_COST = 40
     private val HOUSE_RUNES = listOf(Items.LAW_RUNE_563, Items.AIR_RUNE_556, Items.EARTH_RUNE_557)
 
     fun of(player: Player): List<Teleport> {
@@ -52,6 +56,15 @@ object Teleports {
         val cape = holds(player, CAPES)
         if (cape) for ((i, town) in SkillcapeFunctions.PORTAL_NAMES.withIndex()) {
             out += Teleport("Construction cape to $town", SkillcapeFunctions.PORTALS[i].exitLocation, CAST, { p -> itemOption(p, CAPES, town) })
+        }
+        // each book's free home teleport (no runes, no wait between casts here): a way out of anywhere a walk cannot leave
+        val book = player.spellBookManager.spellBook
+        if (book in HOMES && core.api.getAttribute(player, "tutorial:complete", false) && content.minigame.dungeoneering.Dungeon.of(player) == null) {
+            val home = if (book == MODERN) core.ServerConstants.HOME_LOCATION ?: HOMES.getValue(MODERN) else HOMES.getValue(book)
+            out += Teleport("Home Teleport", home, HOME_COST, { p ->
+                platform.agent.Agents.inject(Packet.IfAction(p, 155, 0, book, platform.agent.Spells.names(book)["home teleport"]!!, -1))
+                true
+            })
         }
         val house = player.houseManager
         if (!house.hasHouse()) return out
