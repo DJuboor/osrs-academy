@@ -187,7 +187,8 @@ object Nav {
      * answer replaces). A trip in a copy of a region is not kept: the copy goes with the world.
      */
     fun stopping(): List<Map<String, Any?>> = trips.values.filter { !it.done.isDone }.mapNotNull { t ->
-        val kept = if (t.shift != null) null else mapOf("player" to t.player.username, "x" to t.goal.x, "y" to t.goal.y, "z" to t.goal.z,
+        // a bot's trip is its controller's to start again: no agent waits on it
+        val kept = if (t.shift != null || t.player.isArtificial) null else mapOf("player" to t.player.username, "x" to t.goal.x, "y" to t.goal.y, "z" to t.goal.z,
             "reach" to t.reach, "run" to t.run, "budget" to (t.budget - t.ticks).coerceAtLeast(1))
         t.finish("in_progress", "the world is restarting for an update")
         kept
