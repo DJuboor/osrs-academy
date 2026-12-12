@@ -613,13 +613,15 @@ object RiseOfTheSix {
 
         /**
          * A brother's swing, before it lands (the combat pulse may ask twice, so this holds if asked again): its hit to
-         * his own max hit, and in the realm a miss lands.
+         * his own max hit, and in the realm a miss lands. A spell's hit is on its target's state, not the swing's.
          */
         fun attacked(n: NPC, state: BattleState) {
             val max = maxHit(n)
-            if (state.estimatedHit > 0 && state.maximumHit > 0) state.estimatedHit = state.estimatedHit * max / state.maximumHit
-            state.maximumHit = max
-            if (inRealm() && state.estimatedHit <= 0) state.estimatedHit = RandomFunction.random(1, max + 1)
+            for (s in state.targets ?: arrayOf(state)) {
+                if (s.estimatedHit > 0 && s.maximumHit > 0) s.estimatedHit = s.estimatedHit * max / s.maximumHit
+                s.maximumHit = max
+                if (inRealm() && s.estimatedHit <= 0) s.estimatedHit = RandomFunction.random(1, max + 1)
+            }
         }
 
         /** A brother's max hit: his 2013 one, Dharok's rising as he falls, to double at his last. */

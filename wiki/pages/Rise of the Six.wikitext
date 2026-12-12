@@ -20,7 +20,7 @@ Each brother's level, hitpoints, and the most his ordinary attack can hit, leavi
 {| class="wikitable"
 ! Brother !! Level !! Hitpoints !! Attack !! Max hit
 |-
-| Ahrim || 650 || 500 || Magic || 18
+| Ahrim || 650 || 500 || Magic || 9
 |-
 | Dharok || 650 || 500 || Melee || 13, rising to 25 as he falls
 |-
@@ -35,7 +35,7 @@ Each brother's level, hitpoints, and the most his ordinary attack can hit, leavi
 
 == The fight ==
 * Three brothers stand '''west''' of the rift and three '''east'''. Which three stand on which side changes from day to day; the fight tells you as they rise.
-* Each brother has 500 hitpoints, level 90 attack and level 80 Defence, and the same defence against every style. The four with melee swing every 5 ticks for up to 13; Ahrim casts every 5 ticks for up to 18, and Karil fires every 4 for up to 9. The right protection prayer halves a swing.
+* Each brother has 500 hitpoints, level 90 attack and level 80 Defence, and the same defence against every style. The four with melee swing every 5 ticks for up to 13; Ahrim casts every 5 ticks and Karil fires every 4, each for up to 9. The right protection prayer halves a swing.
 * Dharok hits harder as he falls: up to 13 at full hitpoints, rising to 25 near his last.
 * You must fight a brother from his own side of the rift. Once no player stands on his side, anyone may.
 * Each kill heals the brothers still standing by 25. After 50 ticks without a kill, the fallen brothers rise again at 250 hitpoints, so the kills must come close together.
