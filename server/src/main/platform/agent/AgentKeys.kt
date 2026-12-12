@@ -11,7 +11,8 @@ import java.util.concurrent.ConcurrentHashMap
  * and `copilot_attach` returns one for the player who asked; a tool that acts as a player takes the character from the
  * key (the `key` argument, or the X-Academy-Agent-Key header for a client that holds one connection per agent), not from
  * its `player` argument. A key ends at that agent's logout, when its co-pilot session ends, or when a co-pilot claims
- * the character; a second login of an agent that is online (its password checked) gets the same key.
+ * the character; a second login of an agent that is online (its password checked) gets the same key. A restart keeps
+ * the key of each character the world logs back in (Restart).
  *
  * Keys are always issued and always checked when sent: a key that is not a live agent's is refused, and a `player`
  * argument that names someone else than the key's character is refused. **A key is required wherever the operator
@@ -47,6 +48,16 @@ object AgentKeys {
     /** [player]'s key stops working (logout, a co-pilot session's end). */
     fun revoke(player: String) { byName.remove(Live.key(player))?.let { byKey.remove(it) } }
 
+    /** [player]'s key, or null with none. */
+    fun keyOf(player: String): String? = byName[Live.key(player)]
+
+    /** After a restart (Restart): [player]'s key from before it works again. */
+    fun restore(player: String, key: String) {
+        val n = Live.key(player)
+        byName.put(n, key)?.let { byKey.remove(it) }
+        byKey[key] = n
+    }
+
     /** The character [key] acts as, or null for a key that is not (or no longer) an agent's. */
     fun nameFor(key: String): String? = byKey[key.trim()]
 
@@ -67,7 +78,7 @@ object AgentKeys {
         }
         val asked = rest["player"]?.toString()?.takeIf { it.isNotBlank() }
         // worded as a logged-out player's refusal is, so a caller that logs in again on that does so here too
-        val n = nameFor(key) ?: throw ToolError("${asked ?: "that key's character"} is not online; call login first (a key ends at logout and when the world restarts)")
+        val n = nameFor(key) ?: throw ToolError("${asked ?: "that key's character"} is not online; call login first (a key ends at logout)")
         if (asked != null && Live.key(asked) != n) throw ToolError("this key acts as $n, not $asked")
         return rest + ("player" to n)
     }

@@ -339,15 +339,19 @@ object PlayerMcp {
     }
 
     /** The characters its player's AI plays with no client, and what it last said it is doing, as a restart keeps them (Restart). */
-    internal fun kept(): List<Map<String, Any?>> = clientless.map { mapOf("account" to it, "said" to said[it]) }
+    internal fun kept(): List<Map<String, Any?>> = clientless.map { mapOf("account" to it, "said" to said[it], "seq" to Agents.get(it)?.log?.last) }
 
     /** After a restart: [account]'s character, which its AI played with no client, logs back in as `login` does, so the
-     *  AI's next call finds it in the world. Five minutes without a call from the AI still log it out ([tick]). */
-    internal fun relogin(account: String, doing: String?) {
+     *  AI's next call finds it in the world, its events numbered on from [seq]. Five minutes without a call from the AI
+     *  still log it out ([tick]). */
+    internal fun relogin(account: String, doing: String?, seq: Long? = null) {
         doing?.let { said[account] = it }
         uses.computeIfAbsent(account) { Use() }.last = System.currentTimeMillis()
-        try { (login(account) as Parked).future.whenComplete { _, e -> if (e != null) core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") } }
-        catch (e: Exception) { core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
+        try {
+            val parked = login(account) as Parked
+            seq?.let { Agents.get(account)?.log?.resume(it) }
+            parked.future.whenComplete { _, e -> if (e != null) core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
+        } catch (e: Exception) { core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
     }
 
     private fun logout(account: String): Map<String, Any?> = game {
@@ -497,7 +501,9 @@ object PlayerMcp {
     } catch (e: Exception) {
         // work done on the game thread comes back wrapped (ExecutionException)
         val cause = if (e is ToolError) e else (e.cause ?: e)
-        if (cause is ToolError) Triple(cause.message, true, cause.code) else {
+        if (cause is ToolError) Triple(cause.message, true, cause.code)
+        else if (cause is Restart.Stopped) Triple(JSONValue.toJSONString(Restart.ANSWER), false, null) // its tick never came: the world stopped
+        else {
             // an unexpected failure is the server's bug: its stack goes to the log, as the agent only sees its name
             core.api.log(PlayerMcp::class.java, core.tools.Log.ERR, "a player's AI call failed: ${java.io.StringWriter().also { cause.printStackTrace(java.io.PrintWriter(it)) }}")
             Triple("${cause::class.java.simpleName}: ${cause.message}", true, "error")
