@@ -117,8 +117,9 @@ re-reads every few seconds. Beside it: `memory.md` (its own notes), `journal.jso
   everything it does is code against the skill API (`run_code`, `skill_run`, `alt_start`, `skill_author`).
   `plan_goal` is the account planner (`agent/planner/`: milestones costed in game ticks on the world's dials).
 - **The goal tree** (`resident/goals.py`): the model proposes; the daemon stores, measures and schedules. Checks are
-  data read from the game (`skill`, `item`, `quest`, `coins`, `networth`), never the model's claim; a stalled leaf has
-  its parent re-planned. An owner's instruction is worked first.
+  data read from the game (`skill`, `item`, `kills`, `quest`, `coins`, `networth`), never the model's claim. A plan is
+  at most three next steps, each one measured target boxed to at most 30 minutes (a step without a check is sent
+  back); a stalled or timed-out step has its parent re-planned. An owner's instruction is worked first.
 - **The account review** (`resident/review.py`): the top gap from game state (idle coins, gear owned but not worn, an
   affordable upgrade, idle alts) becomes the current goal.
 - **Safety**: SIGTERM or a removed character logs it out; a character a human has taken over waits without model
@@ -153,6 +154,9 @@ just research agents skill curate [--apply]               # retire, merge, impro
   with the goal it was written for, once its bot is idle; the skill it becomes runs in its place the next time. Every
   turn shows the library's three nearest skills for the goal. Skills enter the library only this way and through the
   author: none are written by hand.
+- **Shared methods**: a bot that has run 10 minutes and trains a skill faster than its character did over the hour
+  before goes on the team board as `method: <skill>` (what, where, XP/h, the skill or script), replacing that skill's
+  method only with a better rate; the planner sees the board's five best.
 - **Curator** (`agent/skills/curate.py`): retires idle or failing skills (into `retired/`, never deleted), improves
   failing ones in use, merges near-duplicates behind aliases.
 

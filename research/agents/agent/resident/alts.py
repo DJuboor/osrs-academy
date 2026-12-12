@@ -27,6 +27,7 @@ SURVEY_WAIT_S = 1.0  # between readings of an idle alt just logged in for one
 BOT_LOOK_S = 60
 BOT_STALL_S = 300
 FIRST_LOOK_S = 5.0
+METHOD_MIN_S = 600  # a bot's XP/h is worth sharing once it has run this long
 LOG_TAIL = 5
 ERROR_LINE = re.compile(r"^\w*(?:Error|Exception)\b.*", re.MULTILINE)
 
@@ -62,6 +63,11 @@ def reading(obs: dict[str, Any]) -> tuple[int, dict[str, int]]:
         if n:
             pack[n] = pack.get(n, 0) + int(i.get("count") or i.get("amount") or 1)
     return xp, pack
+
+
+def skill_xp(obs: dict[str, Any]) -> dict[str, int]:
+    """XP by skill: which skill a bot trains, and how fast, is measured from these."""
+    return {k: int(v.get("xp") or 0) for k, v in (obs.get("skills") or {}).items()}
 
 
 def gained(before: tuple[int, dict[str, int]], after: tuple[int, dict[str, int]]) -> str:
@@ -241,13 +247,25 @@ class AltManager:
             return None
         read = reading(obs)
         if read != w["last"]:
-            w.update(last=read, moved=now, stalled=False)
+            w.update(last=read, moved=now, stalled=False, xp=skill_xp(obs))
             return None
         if w["stalled"] or now - w["moved"] < BOT_STALL_S:
             return None
         w["stalled"] = True
         self.state.journal("alt", alt=self.cfg.name, action="stalled", minutes=int((now - w["moved"]) // 60))
         return f"your bot {self.verdict(self.cfg.name, now)}{self.tail(self.cfg.name)}"
+
+    def bot_rate(self, now: float | None = None) -> tuple[str, int] | None:
+        """The own running bot's best skill and its XP/h since it started, from what the looks read; None before
+        METHOD_MIN_S of running or while it has gained nothing."""
+        w, now = self.watch, now or time.time()
+        if not self.bot_running or w is None or now - w["t0"] < METHOD_MIN_S:
+            return None
+        gains = {k: n - w["xp0"].get(k, 0) for k, n in w["xp"].items()}
+        skill = max(gains, key=lambda k: gains[k], default="")
+        if not skill or gains[skill] <= 0:
+            return None
+        return skill, round(gains[skill] * 3600 / (now - w["t0"]))
 
     def verdict(self, name: str, now: float | None = None) -> str:
         """One line: running (for how long, what it gained) / stalled N min / died: why / ended: its note."""
@@ -324,7 +342,17 @@ class AltManager:
             obs = self.look()
             first = reading(obs) if obs else (0, {})
             now = time.time()
-            self.watch = {"first": first, "last": first, "moved": now, "looked": now, "stalled": False}
+            xp = skill_xp(obs) if obs else {}
+            self.watch = {
+                "first": first,
+                "last": first,
+                "moved": now,
+                "looked": now,
+                "stalled": False,
+                "t0": now,
+                "xp0": xp,
+                "xp": xp,
+            }
         self.alts[name] = {
             "role": role,
             "skill": skill or "script",

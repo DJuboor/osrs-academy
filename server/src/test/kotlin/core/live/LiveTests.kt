@@ -301,6 +301,10 @@ class LiveTests {
             assertEquals(200, code("/api/chat", "Cookie" to "theme=dark; ${Access.TOKEN_COOKIE}=s3cret"))
             for (write in listOf("/api/chat", "/api/moments/hide", "/api/live/agent"))
                 assertEquals(401, code(write, post = """{"id":"x","name":"x","text":"hello"}"""), "POST $write")
+            // a daemon's next steps reach the tile as posted, the first three
+            val steps = """["a (Construction level 38/40)","b","c","d"]"""
+            assertEquals(200, code("/api/live/agent", token, post = """{"name":"Plan Ner","plan":$steps}"""))
+            assertEquals(listOf("a (Construction level 38/40)", "b", "c"), Live.plans["plan_ner"])
             val list = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""
             assertEquals(401, code("/mcp", post = list))
             assertEquals(200, code("/mcp", token, post = list))

@@ -5,6 +5,7 @@ Waiting is the engine's `wait_event`: dev and prod, the only worlds a resident r
 
 from __future__ import annotations
 
+import collections
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -46,6 +47,9 @@ class World:
             None  # the last event sequence number a wait_event returned (worlds with a log)
         )
         self.mcp, self.player, self.password, self.tick_s = mcp, player, password, tick_s
+        # kills by NPC name in the events every wait reads (the bot's too: it acts as the same character), for the
+        # goal tree's kills checks; the resident takes them after each wait
+        self.kills: collections.Counter[str] = collections.Counter()
         self.tools: list[McpTool] = mcp.list_tools()
         self.names = {t.name for t in self.tools}
         self._schema = {t.name: t.input_schema.get("properties", {}) for t in self.tools}
@@ -113,6 +117,7 @@ class World:
             if isinstance(out.get("seq"), int):
                 self.seq = out["seq"]
             messages.extend(out.get("messages") or [])
+            self.kills.update(str(e.get("npc")) for e in out.get("events") or [] if e.get("kind") == "kill")
             events = [e for e in out.get("events") or [] if e.get("kind") in WAKE_KINDS]
             controlled = out.get("controlledBy")
             if controlled:

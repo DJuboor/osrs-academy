@@ -51,6 +51,9 @@ object Live {
     val objectives = ConcurrentHashMap<String, String>().also { m ->
         try { if (objectivesFile.isFile) (JSONValue.parse(objectivesFile.readText()) as? Map<*, *>)?.forEach { (k, v) -> if (k != null && v != null) m[k.toString()] = v.toString() } } catch (_: Exception) {}
     }
+    /** Each agent's next steps as its daemon last posted them (each with its measured progress), in memory: the daemon
+     *  posts them again when they change and after each login. */
+    val plans = ConcurrentHashMap<String, List<String>>()
     /** Each resident's account scorecard as its daemon last posted it ({score, gear, wealth, alts, ge, deaths}: whole
      *  numbers out of 100, a part not measured null), kept in data/logs/live/scores.json like the objectives. */
     private val scoresFile = File("data/logs/live/scores.json")
@@ -304,8 +307,8 @@ object Live {
         }
     }
 
-    /** POST {name, line?, kind? (agent|copilot), objective?, score?}: an agent's own line on the rail and over its
-     *  view, its objective, and a resident's account scorecard. */
+    /** POST {name, line?, kind? (agent|copilot), objective?, plan?, score?}: an agent's own line on the rail and over its
+     *  view, its objective, its next steps, and a resident's account scorecard. */
     private fun agent(ex: HttpExchange) {
         if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST {name, line?, objective?}"), 405)
         val b = Http.body(ex)
@@ -313,6 +316,7 @@ object Live {
         b["objective"]?.toString()?.let {
             if (objectives.put(name, it.take(200)) != it.take(200)) try { objectivesFile.parentFile.mkdirs(); objectivesFile.writeText(JSONValue.toJSONString(objectives.toMap())) } catch (_: Exception) {}
         }
+        (b["plan"] as? List<*>)?.let { steps -> plans[name] = steps.take(3).map { it.toString().take(120) } }
         (b["score"] as? Map<*, *>)?.let {
             if (scores.put(name, score(it)) != score(it)) try { scoresFile.parentFile.mkdirs(); scoresFile.writeText(JSONValue.toJSONString(scores.toMap())) } catch (_: Exception) {}
         }
@@ -394,7 +398,7 @@ object Live {
                         "username" to name, "actor" to Actor.of(p), "owner" to Academy.owner(name), "x" to p.location.x, "y" to p.location.y, "z" to p.location.z, "place" to try { platform.agent.Knowledge.place(p.location)["name"] } catch (e: Exception) { null },
                         "hitpoints" to p.skills.lifepoints, "maxHitpoints" to p.skills.maximumLifepoints, "busy" to busy, "combat" to victim,
                         "controlledBy" to null, "idleSeconds" to ((now - (idleSince[name] ?: now)) / 1000), "lastMessage" to (agentLines(name).lastOrNull()?.get("text") ?: ""),
-                        "objective" to objectives[name], "score" to scores[name], "since" to since[name], "copilot" to Copilot.session(name)?.takeIf { it.state != "stopped" }?.view(), "arena" to platform.rl.Duel.arenaName(name),
+                        "objective" to objectives[name], "plan" to plans[name], "score" to scores[name], "since" to since[name], "copilot" to Copilot.session(name)?.takeIf { it.state != "stopped" }?.view(), "arena" to platform.rl.Duel.arenaName(name),
                     )
                 }
             }
