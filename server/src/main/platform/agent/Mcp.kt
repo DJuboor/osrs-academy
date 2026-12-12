@@ -16,7 +16,8 @@ import java.util.concurrent.TimeUnit
  * The agent layer's HTTP origin: the MCP (JSON-RPC over HTTP POST at /mcp) on port 7790 + world id (prod 7796, dev
  * 7797). Calls run on their own threads and touch the engine only through Agents.onGame, so a slow call never holds a
  * tick. /mcp needs the host's operator token (platform.live.Access: data/academy/operator.token, made at first start), or a
- * player's own token, which plays that player's character and nothing else ([PlayerMcp]); every
+ * player's own token, which plays that player's character and nothing else ([PlayerMcp]), or the research token (the RL
+ * services': [RESEARCH] and [RESEARCH_KEYED] only, and /env/step); every
  * other route is public, a player's own or the operator's; only a world whose config says `agent_http_open = true`
  * answers anyone who can reach the port, and it says so at startup. Requests run on at most [THREADS] threads.
  */
@@ -127,7 +128,7 @@ object Mcp {
         val s = HttpServer.create(InetSocketAddress(port), 1024) // a few hundred AI clients may connect at once
         s.executor = executor(threads)
         s.createContext("/mcp", clean { ex -> handle(ex) })
-        s.createContext("/env/step", clean { ex -> if (Access.requireOperator(ex)) platform.rl.Env.serve(ex) }) // an environment's step, binary
+        s.createContext("/env/step", clean { ex -> if (Access.research(ex) || Access.requireOperator(ex)) platform.rl.Env.serve(ex) }) // an environment's step, binary
         s.createContext("/health", clean { ex -> reply(ex, 200, mapOf("ok" to true, "tick" to GameWorld.ticks, "build" to platform.live.Build.current(), "agents" to if (Access.operator(ex)) Agents.online.keys.toList() else emptyList())) })
         synchronized(this) { for ((path, h) in extra) s.createContext(path, clean(h)); server = s }
         s.start()
@@ -140,17 +141,23 @@ object Mcp {
         // a player's own AI: its token says whose character, and it gets the players' tools and limits, never the operator's
         ex.requestHeaders.getFirst("Authorization")?.trim()?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }?.let { return PlayerMcp.handle(ex, it.substring(7).trim()) }
         val operator = Access.operator(ex)
+        val research = !operator && Access.research(ex)
         // an MCP client with no credential at all is a player's whose setup lacks the token: told where to get one
         if (!operator && ex.requestMethod != "POST") return PlayerMcp.unauthorized(ex)
         if (ex.requestMethod != "POST") { if (Access.requireOperator(ex)) reply(ex, 405, mapOf("error" to "POST JSON-RPC to /mcp")); return }
         // a stranger's body is read only far enough to see the one call anyone may make (below)
-        val req = try { JSONValue.parse(String(ex.requestBody.readNBytes(if (operator) Int.MAX_VALUE else 4096))) as Map<*, *> }
-            catch (e: Exception) { if (Access.requireOperator(ex)) reply(ex, 400, rpcError(null, -32700, "parse error")); return }
+        val req = try { JSONValue.parse(String(ex.requestBody.readNBytes(if (operator || research) Int.MAX_VALUE else 4096))) as Map<*, *> }
+            catch (e: Exception) { if (research || Access.requireOperator(ex)) reply(ex, 400, rpcError(null, -32700, "parse error")); return }
         val id = req["id"]
         val params = (req["params"] as? Map<*, *>) ?: emptyMap<Any, Any>()
         // world_info says only how the world is set up (the wiki fills its numbers from it), so anyone may call it; the
-        // rest of the MCP is the operator's
-        if (!(req["method"] == "tools/call" && params["name"] == "world_info") && !operator) return PlayerMcp.unauthorized(ex)
+        // research token reaches its few tools ([researchRefusal]); the rest of the MCP is the operator's
+        if (!(req["method"] == "tools/call" && params["name"] == "world_info") && !operator) {
+            if (!research) return PlayerMcp.unauthorized(ex)
+            @Suppress("UNCHECKED_CAST")
+            researchRefusal(req["method"], params["name"]?.toString(), (params["arguments"] as? Map<String, Any?>) ?: emptyMap(), Access.header(ex, AgentKeys.HEADER))
+                ?.let { return reply(ex, 403, rpcError(id, -32001, it)) }
+        }
         when (req["method"]) {
             "initialize" -> reply(ex, 200, rpc(id, mapOf(
                 "protocolVersion" to (params["protocolVersion"] ?: "2025-03-26"),
@@ -192,6 +199,28 @@ object Mcp {
             }
             else -> reply(ex, 200, rpcError(id, -32601, "unknown method ${req["method"]}"))
         }
+    }
+
+    /**
+     * What the research token reaches (Access.research): the RL fight server's and the champions' arena's calls. The
+     * environment's tools, and the few player tools the fight server walks a seated player in and out with, each only
+     * with that character's own agent key (the world hands the key with the fight: RlMembers.request).
+     */
+    val RESEARCH = setOf("env_info", "env_contract", "env_reset", "env_seat", "env_step", "env_logout")
+    val RESEARCH_KEYED = setOf("observe", "interact", "travel_to", "inventory_option", "cast_spell", "dialogue_choose")
+
+    /** Why the research token may not make this call, or null when it may. */
+    internal fun researchRefusal(method: Any?, tool: String?, args: Map<String, Any?>, keyHeader: String?): String? {
+        val reach = "the research token reaches only ${(RESEARCH + RESEARCH_KEYED).joinToString()}"
+        if (method != "tools/call" || (tool !in RESEARCH && tool !in RESEARCH_KEYED)) return "$reach; this call needs the operator token"
+        // env_step's action form runs any tool of the layer (on a lockstep world): the act form only
+        if (tool == "env_step" && args["action"] != null) return "$reach, and env_step by act only; an action needs the operator token"
+        // env_reset starts its characters over (their saves removed): only the arena's own duellists
+        if (tool == "env_reset" && (listOfNotNull(args["player"]) + ((args["players"] as? List<*>) ?: emptyList<Any?>())).any { !platform.rl.Duel.arenaName(it.toString().lowercase().replace(' ', '_')) })
+            return "$reach, and env_reset for the arena's own duellists only (rl_... or the gallery's names)"
+        if (tool in RESEARCH_KEYED && args[AgentKeys.ARG]?.toString().isNullOrBlank() && keyHeader.isNullOrBlank())
+            return "$reach, and $tool only with the character's own login key"
+        return null
     }
 
     /** A tool's answer as the text an MCP result carries, or its error's and true. */

@@ -601,7 +601,7 @@ object RlMembers {
         val key = platform.agent.AgentKeys.forLogin(player)
         val body = org.json.simple.JSONValue.toJSONString(mapOf("world" to world, "player" to player, "key" to key, "target" to target, "max_ticks" to maxTicks))
         val req = HttpRequest.newBuilder(URI.create(to.trimEnd('/') + "/fight")).timeout(Duration.ofMillis(FIGHT_TIMEOUT_MS))
-            .header("Content-Type", "application/json").header(platform.live.Access.TOKEN_HEADER, platform.live.Access.token() ?: "").header("X-Lab-Token", platform.live.Access.token() ?: "") // the fight server acts only for a holder of this world's token; an older published one reads it as X-Lab-Token
+            .header("Content-Type", "application/json").header(platform.live.Access.TOKEN_HEADER, platform.live.Access.research() ?: "").header("X-Lab-Token", platform.live.Access.research() ?: "") // the fight server acts only for a holder of this world's research token, the one it holds; an older published one reads it as X-Lab-Token
             .POST(HttpRequest.BodyPublishers.ofString(body)).build()
         return client.sendAsync(req, HttpResponse.BodyHandlers.ofString()).handle { r, e ->
             @Suppress("UNCHECKED_CAST")

@@ -46,7 +46,7 @@ for d in players eco botdata serverstore playerstats academy logs/live; do
   # databases are copied below; a save's temp file is a write in progress
   # and never the host's secrets: the tokens and the login key are placed again by every up (stack.sh)
   rsync -a --exclude '*.db' --exclude '*.db-*' --exclude '*.json.tmp' --exclude '/knowledge.json' --exclude '/sprites' --exclude 'fights-*' \
-    --exclude '/operator.token' --exclude '/update.token' --exclude '/signup.token' --exclude '/login-rsa.pem' "$data/$d/" "$work/$d/"
+    --exclude '/operator.token' --exclude '/research.token' --exclude '/update.token' --exclude '/signup.token' --exclude '/login-rsa.pem' "$data/$d/" "$work/$d/"
 done
 for db in "$data"/eco/*.db "$data"/logs/playerlogs.db; do
   [ -f "$db" ] || continue

@@ -684,7 +684,7 @@ def services_env(c: dict) -> dict:
                                                      ("rl-seats", s.get("serve") and image), ("rl-fight", fights and image),
                                                      ("fight", fights and not image), ("rl-arena", c["rl_wall"] and image),
                                                      ("bridge", away), ("tls", c["domain"])) if on),
-        # the fight server's worlds, each by its agent port, with the host's operator token (services.yml rlfight, fight)
+        # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight, fight)
         **({"FIGHT_TOKENS": " ".join(f"--token {p}=/tmp/token" for p in fights)} if fights else {}),
         # the champions' wall (services.yml rlarena): the world it stands in, by name on its network, and its run's folder
         **({"WALL_URL": inside_url(c, c["rl_wall"]), "WALL_RUN": c["rl_wall_run"]} if c["rl_wall"] and image else {}),

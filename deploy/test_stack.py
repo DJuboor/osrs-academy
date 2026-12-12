@@ -249,7 +249,7 @@ def test_no_secret_a_tree_can_hold_reaches_the_images_build_context() -> None:
           for p in patterns]
     ignored = lambda path: any(r.fullmatch(path) for r in rx)
     for secret in (".env.services", "services.env", ".env.secrets", "config.yaml", "config.aws.yaml", "residents.yaml",
-                   "server/data/academy/operator.token", "server/data/academy/update.token", "server/data/academy/login-rsa.pem"):
+                   "server/data/academy/operator.token", "server/data/academy/research.token", "server/data/academy/update.token", "server/data/academy/login-rsa.pem"):
         assert ignored(secret), secret
     for needed in ("server/pom.xml", "server/src/main/core/Server.kt", "wiki/pages/Bank.wikitext", "web/serve.py",
                    "server/data/academy/presets.json", "server/data/configs/item_configs.json"):
@@ -262,3 +262,18 @@ def test_the_services_secrets_file_is_made_private_as_it_is_written(stack):
     # Then .env.services (services.env and the host's secrets.env) is written under umask 077, never opened to others first
     (write,) = [c for c in told["box"] if "> .env.services" in c]
     assert "umask 077" in write.split("> .env.services")[0] and "chmod" not in write
+
+
+def test_the_rl_services_hold_the_research_token_never_the_operators(stack, tmp_path):
+    # When a world comes up
+    (tmp_path / "stub/rsync.log").touch()
+    box = " | ".join(stack(HOME, "up", "express", built=("box",))["box"])
+    # Then the host's secrets have a research token, and the world gets it beside its operator token, kept out of the sync
+    assert "OPERATOR_TOKEN RESEARCH_TOKEN" in box and "--exclude academy/research.token" in box
+    assert "grep '^RESEARCH_TOKEN=' ~/rs/secrets.env | cut -d= -f2- > ~/rs/express/data/academy/research.token" in box
+    # And the fight servers and the wall mount that one at /tmp/token, the operator token nowhere
+    import yaml
+    s = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())
+    for name in ("fight", "rlfight", "rlarena"):
+        assert [x["source"] for x in s["services"][name]["secrets"]] == ["research_token"], name
+    assert s["secrets"] == {"research_token": {"environment": "RESEARCH_TOKEN"}}

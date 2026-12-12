@@ -178,7 +178,7 @@ build_here() {
     if pulls; then echo "up: academy:$sha on $host from $registry"; tree_here; fetch server "academy:$sha"; on "touch $b/.built"
     else make_here; fi
   fi
-  on "umask 077; mkdir -p $data; f=$data/secrets.env; touch \$f; for k in DB_PASSWORD DB_APP_PASSWORD OPERATOR_TOKEN UPDATE_TOKEN SIGNUP_TOKEN OSRS_PLAYER_PASSWORD; do \
+  on "umask 077; mkdir -p $data; f=$data/secrets.env; touch \$f; for k in DB_PASSWORD DB_APP_PASSWORD OPERATOR_TOKEN RESEARCH_TOKEN UPDATE_TOKEN SIGNUP_TOKEN OSRS_PLAYER_PASSWORD; do \
     grep -q \"^\$k=\" \$f || echo \"\$k=\$(openssl rand -hex 24)\" >> \$f; done"
 }
 secret() { on "grep '^$1=' $data/secrets.env | cut -d= -f2-"; }
@@ -194,8 +194,9 @@ up_world() {
     docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
   # the build's data, keeping the world's own state
   on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs \
-    --exclude academy/world-preset.json --exclude academy/update.token --exclude academy/operator.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
+    --exclude academy/world-preset.json --exclude academy/update.token --exclude academy/operator.token --exclude academy/research.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
   on "umask 077; grep '^OPERATOR_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/operator.token; \
+    grep '^RESEARCH_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/research.token; \
     grep '^UPDATE_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/update.token"
   # the website's signup token (platform.live.Signup) is the services' host's, where the website runs and reads it: a
   # world on another machine gets that one, not its own host's

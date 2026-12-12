@@ -1196,7 +1196,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--agents", type=int, default=64)
     ap.add_argument("--games", type=int, default=100, help="ladder games an entrant plays")
     ap.add_argument("--match-url", help="the world matches are fought on, at its Duel Arena (the live world: world.rl_arena)")
-    ap.add_argument("--token-file", help="the operator token of the match world")
+    ap.add_argument("--token-file", help="the match world's research token (its operator token also serves)")
     ap.add_argument("--champion", action="store_true", help="keep the best checkpoint in the match world's Duel Arena lobby, taking challenges")
     ap.add_argument("--match-names", nargs=2, default=["rl_red", "rl_blue"], help="the two characters this arena's matches are fought by")
     ap.add_argument("--champion-name", default="rl_champ", help="the champion's character (rl_ and up to 9 more): one a kind of duel")
