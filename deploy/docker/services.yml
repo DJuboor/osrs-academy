@@ -145,14 +145,19 @@ services:
     command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.seats --port 7840 --mem-cap-gb ${SEATS_MEM_GB:-4} --log-dir /live ${SEATS_POLICIES:-}"]
 
   fight:   # on the CPU; worlds on another machine reach it at this host's address (config.py FIGHT_PORT), each world's
-    # operator token this host's (every machine that runs worlds holds one secrets.env), as the file /tmp/token only
+    # research token this host's (every machine that runs worlds holds one secrets.env), as the file /tmp/token only
     <<: *tree
     profiles: [fight]
     container_name: rlfight
     cpu_shares: 1024
     cpuset: ""
     deploy: {}
-    secrets: [{source: operator_token, target: /tmp/token, mode: 0400}]
+    secrets: [{source: research_token, target: /tmp/token, mode: 0400}]
+    volumes:   # the seat server's, with the tree read-only: the fight server writes only its live play
+      - ${DATA_DIR}/compile/${RL_TREE:-osrs-academy}/rl:/rl:ro
+      - rlpool-uv:/root/.cache/uv
+      - ${DATA_DIR}/rl-runs:/runs:ro
+      - ${DATA_DIR}/rl-runs/live:/live
     ports: ["${SEATS_BIND}:7830:7830"]
     command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.fight --port 7830 --runs /runs --log-dir /live ${FIGHT_TOKENS:-}"]
 
@@ -172,7 +177,7 @@ services:
     <<: *rl
     profiles: [rl-fight]
     container_name: rlfight
-    secrets: [{source: operator_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]   # the image runs as nobody
+    secrets: [{source: research_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]   # the image runs as nobody
     ports: []
     command: ["sh", "-c", "exec python -m rs_rl.fight --port 7830 --runs /runs ${FIGHT_TOKENS:-}"]
 
@@ -183,7 +188,7 @@ services:
     <<: *rl
     profiles: [rl-arena]
     container_name: rlarena
-    secrets: [{source: operator_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]
+    secrets: [{source: research_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]
     stop_grace_period: 60s
     ports: []
     volumes: ["${DATA_DIR}/rl-runs:/runs:ro", "${DATA_DIR}/rl-runs/${WALL_RUN:-none}:/run"]
@@ -222,10 +227,11 @@ services:
       - --tool-call-parser=qwen4
       - --enable-auto-tool-choice
 
-# The host's operator token for the fight servers and the wall, which drive characters through the worlds' operator-only
-# env_* tools: copied into each as the file /tmp/token (0400), never into a container's environment (docker inspect)
+# The host's research token for the fight servers and the wall, which drive characters through the worlds' env_* tools
+# (and, with a fighting player's own key, the few that walk it: platform.agent.Mcp.RESEARCH), and reaches nothing else
+# of the operator's: copied into each as the file /tmp/token (0400), never into a container's environment (docker inspect)
 secrets:
-  operator_token: {environment: OPERATOR_TOKEN}
+  research_token: {environment: RESEARCH_TOKEN}
 
 volumes:
   rlpool-uv: {name: rlpool-uv}   # the RL pool's uv cache (research/rl/pool.sh) for the seat server; made empty where no pool ran

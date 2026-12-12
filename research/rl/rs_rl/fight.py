@@ -13,7 +13,8 @@ fight.json's `model` set (R39's one model), that one checkpoint plays every plac
 every target; each entry's own policy is its old specialist, the rollback.
 
 python -m rs_rl.fight --port 7830 --runs /runs --token 7796=/tokens/express --token 7797=/tokens/dev [--log-dir /live]
-(the operator token of each world, by port, read from its file; never logged)
+(the research token of each world, by port, read from its file; never logged: it reaches only the environment's tools and
+the few a fight walks its player with, platform.agent.Mcp.RESEARCH)
 
 Live play as training data (--log-dir, rs_rl.livelog): a fight on a world whose env_info says log_live (world.rl_log_live, on
 for the dev world) is written as one episode under <dir>/bosses or <dir>/caves: each step's observation flat, mask, act and the
@@ -436,7 +437,7 @@ class Server:
         self.lock = threading.Lock()
 
     def authorised(self, url: str, token: str | None) -> bool:
-        """Whether a request may name the world at [url]: it carries that world's own operator token. The server calls a
+        """Whether a request may name the world at [url]: it carries that world's own research token. The server calls a
         world with its token, at whatever address the request gives, so only someone who already holds the token may give
         one: a stranger's request would otherwise have the token sent to a host of their choosing."""
         try:
@@ -449,7 +450,7 @@ class Server:
         b = base(url)
         port = urllib.parse.urlparse(b).port
         if port not in self.tokens:
-            raise ValueError(f"no operator token for the world at port {port}")
+            raise ValueError(f"no research token for the world at port {port}")
         return World(b, self.tokens[port])
 
     def net(self, name: str, contract: dict, task: str = ""):
@@ -661,7 +662,7 @@ def handler(server: Server) -> type[BaseHTTPRequestHandler]:
             if not isinstance(body, dict):
                 return self.reply(400, {"error": "a JSON object of at most 64 KB"})
             if not server.authorised(str(body.get("world") or ""), self.headers.get("X-Academy-Token") or self.headers.get("X-Lab-Token")):  # X-Lab-Token: the header's older name, which older worlds send
-                return self.reply(401, {"error": "the named world's operator token is needed (X-Academy-Token)"})
+                return self.reply(401, {"error": "the named world's research token is needed (X-Academy-Token)"})
             try:
                 self.reply(200, server.fight(body))
             except Exception as e:  # noqa: BLE001 - the resident reads the error as the tool's answer
@@ -693,7 +694,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=7830)
     ap.add_argument("--runs", default="/runs", help="the RL runs' folder: a policy is <runs>/<name>/latest.pt")
-    ap.add_argument("--token", action="append", default=[], help="PORT=FILE: a world's operator token, by its agent port")
+    ap.add_argument("--token", action="append", default=[], help="PORT=FILE: a world's research token, by its agent port")
     ap.add_argument("--log-dir", default=None, help="live play's episodes for training (rs_rl.livelog), of the worlds whose env_info "
                     "says log_live; off without it")
     ap.add_argument("--log-cap-gb", type=float, default=20.0, help="the log folder's cap: the oldest episodes go first past it")

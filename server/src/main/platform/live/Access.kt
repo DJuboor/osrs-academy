@@ -50,6 +50,11 @@ class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_
  * - the operator's (/mcp, every write, the live feed, positions, chat, anyone's data): the operator token, in the
  *   X-Academy-Token header (the agents, scripts) or the academy_token cookie (the orb page, which asks for it once).
  *
+ * The research token ([research]), in the same header, is the RL fight server's and the champions' arena's: /env/step
+ * and the few /mcp tools they drive characters with (platform.agent.Mcp.RESEARCH), nothing else. A leak from those
+ * services then reaches no fixture, login, anyone's data or chat. It is data/academy/research.token, made and re-read as
+ * the operator token is.
+ *
  * The token is a file on the host, data/academy/operator.token, beside the update token. **A world enforces unless its
  * config says otherwise**: where the file is missing the world makes it (a random value only the host's owner can
  * read) and logs where it is. The one way to run open is `agent_http_open = true` under [world] in the world's config,
@@ -92,37 +97,45 @@ object Access {
      *  addresses or CIDR blocks separated by commas (the TLS proxy's, as the world sees it); none by default. A test puts
      *  its own here. */
     @Volatile var trustedProxies: () -> String = { try { ServerConfigParser.tomlData?.getString("world.trusted_proxies") ?: "" } catch (e: Exception) { "" } }
+    /** The research token's file, beside the operator token's (a test puts its own here). */
+    @Volatile var researchFile: () -> File = { File(ServerConstants.DATA_PATH ?: "data", "academy/research.token") }
+        set(value) { field = value; checkedAt = 0 }
     @Volatile private var token: String? = null
+    @Volatile private var researchToken: String? = null
     @Volatile private var checkedAt = 0L
 
     private fun hex(bytes: Int) = ByteArray(bytes).also { random.nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
-    /** The token in the host's file; a world without one makes it, readable by the file's owner only. */
-    private fun read(): String {
-        val f = file()
+    /** The token in [f]; a world without one makes it, readable by the file's owner only. */
+    private fun read(f: File, what: String): String {
         f.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         val made = hex(24)
         f.parentFile?.mkdirs()
         f.createNewFile()
         f.setReadable(false, false); f.setReadable(true, true)
         f.writeText(made + "\n")
-        log(this::class.java, Log.WARN, "operator token created at ${f.absolutePath}: the agent layer's HTTP asks for it ($TOKEN_HEADER)")
+        log(this::class.java, Log.WARN, "$what created at ${f.absolutePath}: the agent layer's HTTP asks for it ($TOKEN_HEADER)")
         return made
+    }
+
+    /** [f]'s token, null on a world run open; a file that can't be read or made never opens the port: [was] stands, or one nobody has. */
+    private fun held(f: File, what: String, was: String?): String? = if (open()) null else try { read(f, what) } catch (e: Exception) {
+        was ?: hex(24).also { log(this::class.java, Log.ERR, "$what: ${f.absolutePath} can't be read or made ($e), so the agent layer's HTTP refuses it until it can") }
     }
 
     /** The operator token, or null on a world whose config runs it open (nothing is enforced). */
     @Synchronized fun token(): String? {
         val now = System.currentTimeMillis()
         if (now - checkedAt > RECHECK_MS) {
-            val was = token
-            token = if (open()) null else try { read() } catch (e: Exception) {
-                // a file that can't be read or made never opens the port: the last token stands, or one nobody has
-                was ?: hex(24).also { log(this::class.java, Log.ERR, "operator token: ${file().absolutePath} can't be read or made ($e), so the agent layer's HTTP refuses everyone until it can") }
-            }
+            token = held(file(), "operator token", token)
+            researchToken = held(researchFile(), "research token", researchToken)
             checkedAt = now
         }
         return token
     }
+
+    /** The research token, or null on a world whose config runs it open. */
+    @Synchronized fun research(): String? { token(); return researchToken }
 
     val enforced: Boolean get() = token() != null
 
@@ -144,6 +157,14 @@ object Access {
     fun operator(ex: HttpExchange): Boolean {
         val want = token() ?: return true
         val got = header(ex, TOKEN_HEADER) ?: cookie(ex, TOKEN_COOKIE) ?: cookie(ex, "lab_token") ?: return false
+        return same(got, want)
+    }
+
+    /** Whether the request carries the research token (header only: the services send it so). Never true on a world run
+     *  open, where [operator] already is. */
+    fun research(ex: HttpExchange): Boolean {
+        val want = research() ?: return false
+        val got = header(ex, TOKEN_HEADER) ?: return false
         return same(got, want)
     }
 
