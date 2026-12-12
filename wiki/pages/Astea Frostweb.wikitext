@@ -6,6 +6,24 @@
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 1 and 2 that is Astea, the [[Gluttonous behemoth]] or [[Icy Bones]].
 * Her combat level is the highest she has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic
+|-
+| 3 || 9 || 1 || 1
+|-
+| 5 || 15 || 1 || 1
+|-
+| 8 || 24 || 2 || 2
+|-
+| 16 || 48 || 2 || 2
+|-
+| 26 || 78 || 3 || 3
+|-
+| 43 || 129 || 5 || 5
+|}
+
 == The fight ==
 * '''Freezing barrage''': her magic. Each one freezes her target for 8 ticks, whether or not it does damage, and strikes and freezes every player within one tile of them too. Protect from Magic stops the damage, not the freeze. Once a freeze wears off you cannot be frozen again for 7 ticks.
 * '''Melee''': only when she stands beside her target. Protect from Melee stops it whole.

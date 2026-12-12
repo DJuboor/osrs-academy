@@ -6,6 +6,54 @@ The '''skeletal horde''' is one of the six bosses of [[Daemonheim]]'s Abandoned 
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the horde, the [[Hobgoblin Geomancer]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
 * The skeletons are four fifths of the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
 
+== Levels ==
+Each skeleton is a warrior, a ranger or a mage, its level following the floor as above. Each level one can have, its life points as it comes (half its full ones), and the most its attack can hit:
+{| class="wikitable"
+! Skeleton !! Level !! Life points !! Max hit
+|-
+| Warrior || 15 || 7 || 2 (melee)
+|-
+| Warrior || 23 || 11 || 3 (melee)
+|-
+| Warrior || 33 || 16 || 4 (melee)
+|-
+| Warrior || 42 || 21 || 5 (melee)
+|-
+| Warrior || 58 || 29 || 6 (melee)
+|-
+| Warrior || 75 || 37 || 7 (melee)
+|-
+| Ranger || 13 || 6 || 2 (ranged)
+|-
+| Ranger || 19 || 9 || 3 (ranged)
+|-
+| Ranger || 26 || 13 || 4 (ranged)
+|-
+| Ranger || 37 || 18 || 5 (ranged)
+|-
+| Ranger || 48 || 24 || 6 (ranged)
+|-
+| Ranger || 60 || 30 || 7 (ranged)
+|-
+| Ranger || 72 || 36 || 8 (ranged)
+|-
+| Mage || 11 || 5 || 2 (magic)
+|-
+| Mage || 17 || 8 || 3 (magic)
+|-
+| Mage || 26 || 13 || 4 (magic)
+|-
+| Mage || 34 || 17 || 4 (magic)
+|-
+| Mage || 42 || 21 || 5 (magic)
+|-
+| Mage || 51 || 25 || 6 (magic)
+|-
+| Mage || 64 || 32 || 7 (magic)
+|-
+| Mage || 77 || 38 || 9 (magic)
+|}
+
 == The fight ==
 * '''The Divine skinweaver''' stands on her platform and never moves or fights.
 * '''Skeletons''': while you are in the room one climbs out of an open tunnel every 20 ticks, 20 at most at a time. Each is a skeleton of one of three kinds, picked at random, and comes with half its life points.

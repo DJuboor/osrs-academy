@@ -5,6 +5,22 @@
 * He waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * His combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee
+|-
+| 102 || 306 || 10
+|-
+| 138 || 414 || 13
+|-
+| 173 || 519 || 16
+|-
+| 209 || 627 || 19
+|-
+| 244 || 732 || 22
+|}
+
 == The fight ==
 * '''Melee''': his only swing. Protect from Melee cuts a blow to 60% of itself, not to nothing.
 * Every 8 to 14 ticks he fights, if his target is within a tile of him, he uses the beam or the splash, an even chance of each.

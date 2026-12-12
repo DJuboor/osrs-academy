@@ -5,6 +5,38 @@
 * They wait behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * The warrior's combat level is one and a half times the level of the floor's monsters, and the sorcerer and the archer come at the same step as the warrior. The monsters' level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat levels follow the floor, as above, the warrior's setting the other two's. Each step a floor can give, each skeleton's level, life points, and the most its ordinary attack can hit. The warrior's numbers change with his prayer: the first while he protects from melee, the bracketed one while he protects from ranged or magic. His life points carry over when he changes:
+{| class="wikitable"
+! Warrior level !! Life points !! Melee !! Sorcerer level !! Life points !! Magic !! Archer level !! Life points !! Ranged
+|-
+| 70 (54) || 210 (162) || 7 (6) || 61 || 183 || 7 || 61 || 183 || 7
+|-
+| 93 (71) || 279 (213) || 9 (7) || 82 || 246 || 9 || 82 || 246 || 9
+|-
+| 110 (83) || 330 (249) || 11 (8) || 96 || 288 || 11 || 96 || 288 || 11
+|-
+| 123 (93) || 369 (279) || 12 (9) || 108 || 324 || 12 || 108 || 324 || 12
+|-
+| 135 (102) || 405 (306) || 13 (10) || 118 || 354 || 13 || 118 || 354 || 13
+|-
+| 145 (111) || 435 (333) || 14 (11) || 128 || 384 || 14 || 128 || 384 || 14
+|-
+| 154 (119) || 462 (357) || 14 (11) || 136 || 408 || 15 || 136 || 408 || 15
+|-
+| 166 (128) || 498 (384) || 15 (12) || 147 || 441 || 16 || 147 || 441 || 16
+|-
+| 181 (143) || 543 (429) || 17 (13) || 162 || 486 || 17 || 162 || 486 || 17
+|-
+| 197 (157) || 591 (471) || 18 (15) || 177 || 531 || 19 || 177 || 531 || 19
+|-
+| 212 (172) || 636 (516) || 19 (16) || 192 || 576 || 20 || 192 || 576 || 20
+|-
+| 226 (185) || 678 (555) || 21 (17) || 206 || 618 || 22 || 206 || 618 || 22
+|-
+| 242 (200) || 726 (600) || 22 (18) || 220 || 660 || 23 || 220 || 660 || 23
+|}
+
 == The fight ==
 * All three fight at once, each in its own style.
 * Each prays against one of melee, ranged and magic, and the icon over its head shows which. A hit on it in that style does nothing.

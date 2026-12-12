@@ -5,6 +5,18 @@
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside; then the great eye's life points, and each spawn's level, life points and melee hit:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic !! Eye's life points !! Spawn level !! Life points !! Melee
+|-
+| 84 || 252 || 1 || 9 || 237 || 45 || 45 || 5
+|-
+| 151 || 453 || 1 || 16 || 432 || 62 || 62 || 6
+|-
+| 191 || 573 || 1 || 20 || 546 || 72 || 72 || 7
+|}
+
 == The fight ==
 The fight has two parts: the Flesh-Spoiler himself, then the great eye he bursts into.
 * '''First form''': he fights in magic and melee.

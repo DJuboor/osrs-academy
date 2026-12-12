@@ -5,6 +5,20 @@ The '''Warped Gulega''' is one of the six bosses of [[Daemonheim]]'s Warped floo
 * It waits behind the boss door, in the last room of a floor. Which boss guards a floor is chosen when the floor is made, from those the floor may have.
 * Its combat level is one and a half times that of the floor's monsters, which follows your party's best combat level, the floor, its difficulty and its complexity. In hard mode it is the most the floor allows.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Ranged !! Magic
+|-
+| 121 || 363 || 1 || 1 || 13
+|-
+| 160 || 480 || 1 || 1 || 17
+|-
+| 196 || 588 || 1 || 1 || 21
+|-
+| 236 || 708 || 1 || 1 || 25
+|}
+
 == The fight ==
 * '''Its swings''': a tentacle from the ground (melee), a glowing ball (magic) or a bolt (ranged), one at random each swing, at one player. Each is stopped whole by its protection prayer.
 * '''Half damage''': every hit a player lands on it is halved. A hit that would have killed it still does at least 1. A familiar's hits are not halved.

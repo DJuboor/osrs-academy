@@ -24,21 +24,29 @@ There is a bank chest, a deposit box and the banker TzHaar-Ket-Yil in Mor Ul Rek
 
 === The monsters ===
 {| class="wikitable"
-! Monster !! Hitpoints !! Max hit !! Style and behaviour
+! Monster !! Level !! Hitpoints !! Max hit !! Style and behaviour
 |-
-| Jal-Nib || 10 || 4 || Melee. Goes for the rocky supports while any stand, then for you.
+| Jal-Nib || 32 || 10 || 4 melee || Melee. Goes for the rocky supports while any stand, then for you.
 |-
-| Jal-MejRah || 25 || 19 || Ranged, every 3 ticks. A hit you are not praying against drains 3 run energy and one level of Attack, Strength, Defence, Ranged or Magic.
+| Jal-MejRah || 85 || 25 || 19 ranged || Ranged, every 3 ticks. A hit you are not praying against drains 3 run energy and one level of Attack, Strength, Defence, Ranged or Magic.
 |-
-| Jal-Ak || 40 || 29 || Ranged or Magic (melee too from beside you), every 6 ticks. It reads the protection prayer you had on 3 ticks earlier and attacks with a style that prayer does not cover. When it dies it splits into a Jal-AkRek-Mej (Magic), a Jal-AkRek-Xil (Ranged) and a Jal-AkRek-Ket (melee): 15 hitpoints each, up to 18.
+| Jal-Ak || 165 || 40 || 29 ranged, magic or melee || Ranged or Magic (melee too from beside you), every 6 ticks. It reads the protection prayer you had on 3 ticks earlier and attacks with a style that prayer does not cover. When it dies it splits into a Jal-AkRek-Mej (Magic), a Jal-AkRek-Xil (Ranged) and a Jal-AkRek-Ket (melee): 15 hitpoints each, up to 18.
 |-
-| Jal-ImKot || 75 || 49 || Melee. If it has not fought you, it burrows 50 ticks into the wave, and every 40 to 60 ticks after, and comes up beside you.
+| Jal-AkRek-Mej || 70 || 15 || 18 magic || Magic.
 |-
-| Jal-Xil || 125 || 46 || Ranged; melee up to 19 from beside you.
+| Jal-AkRek-Xil || 70 || 15 || 18 ranged || Ranged.
 |-
-| Jal-Zek || 220 || 70 || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
+| Jal-AkRek-Ket || 70 || 15 || 18 melee || Melee.
 |-
-| JalTok-Jad || 350 || 113 || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
+| Jal-ImKot || 240 || 75 || 49 melee || Melee. If it has not fought you, it burrows 50 ticks into the wave, and every 40 to 60 ticks after, and comes up beside you.
+|-
+| Jal-Xil || 370 || 125 || 46 ranged, 19 melee || Ranged; melee up to 19 from beside you.
+|-
+| Jal-Zek || 490 || 220 || 70 magic, 52 melee || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
+|-
+| JalTok-Jad || 900 || 350 || 113 ranged, magic or melee || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
+|-
+| Yt-HurKot || 141 || 90 || 18 melee || Jad's healers. Each heals him 15 to 24 every 4 ticks until you hit it, then fights you in melee.
 |}
 
 === The waves ===
@@ -64,7 +72,14 @@ Every wave up to 66 comes with three Jal-Nibs, except the four waves of six Jal-
 |}
 
 == TzKal-Zuk ==
-TzKal-Zuk has 1,200 hitpoints and stands behind the lava at the arena's north end. Only Ranged and Magic reach him.
+TzKal-Zuk has 1,200 hitpoints and stands behind the lava at the arena's north end. Only Ranged and Magic reach him. His wave's Jal-Xil, Jal-Zek, JalTok-Jad and Yt-HurKot are as above.
+{| class="wikitable"
+! Monster !! Level !! Hitpoints !! Max hit
+|-
+| TzKal-Zuk || 1,400 || 1,200 || 148, a blast no prayer stops
+|-
+| Jal-MejJak || 250 || 75 || none: it heals him, or rains lava for 5 to 10
+|}
 * '''His blast.''' Every 10 ticks he throws a blast of up to 148 that no prayer stops. The '''Ancestral Glyph''', a shield sliding east and west in front of him (a tile a tick, resting 5 ticks at each end), stops it for anyone standing behind it. Stay behind the glyph for every blast.
 * '''The sets.''' Every 350 ticks a Jal-Xil and a Jal-Zek come. They attack the glyph, which has 600 hitpoints against them, until you hit them; then they turn on you.
 * '''At 600 hitpoints''' the set timer stops and gains 175 ticks. It runs again once Jad comes.

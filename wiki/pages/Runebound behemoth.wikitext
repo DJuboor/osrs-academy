@@ -5,6 +5,18 @@
 * It waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * Its combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Ranged !! Magic
+|-
+| 99 || 297 || 10 || 1 || 1
+|-
+| 145 || 435 || 14 || 1 || 1
+|-
+| 198 || 594 || 18 || 1 || 1
+|}
+
 == The fight ==
 It fights in melee, magic and ranged, and it prays against all three: a hit in a style does nothing while its prayer against that style is up. Its look shows which prayers it has.
 * '''The crystals''': three stand in the room, a warrior's, a ranger's and a mage's. ''Deactivate'' one and the behemoth's prayer against that style goes down for 25 ticks ("The Melee artifact has been deactivated!", or Range, or Magic).

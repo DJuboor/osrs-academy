@@ -5,6 +5,18 @@
 * He waits behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
 * His combat level is one and a half times the level of the floor's monsters. That level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
 
+== Levels ==
+The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
+{| class="wikitable"
+! Level !! Life points !! Melee !! Magic
+|-
+| 141 || 423 || 13 || 1
+|-
+| 170 || 510 || 16 || 1
+|-
+| 200 || 600 || 18 || 1
+|}
+
 == The fight ==
 '''The mages.''' Eight '''mysterious mages''' stand in a ring round him, channelling their power into him. They are of the level of the floor's monsters, they don't move, and they don't attack until attacked.
 * While they channel, he doesn't fight and no hit hurts him.
