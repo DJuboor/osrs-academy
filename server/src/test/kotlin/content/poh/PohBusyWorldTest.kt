@@ -11,6 +11,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.ZoneBorders
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -81,6 +82,28 @@ class PohBusyWorldTest {
                 owner.location = HouseLocation.RIMMINGTON.exitLocation
                 owner.properties.teleportLocation = null
                 TestUtils.advanceTicks(2, false)
+            }
+        }
+    }
+
+    /** Whatever the cause, an owner left in a house the map no longer holds for its id (taken down under him, or its id given
+     *  to another copy) is sent back to the house's town within a tick or two, still logged in. */
+    @Test fun anOwnerLeftInAHouseThatIsGoneIsSentBackToItsTown() {
+        for (replaced in listOf(false, true)) player("pohlost$replaced") { owner ->
+            val h = owner.houseManager
+            h.createNewHouseAt(HouseLocation.RIMMINGTON)
+            PortalOptionPlugin().handle(owner, portal(), "home")
+            owner.location = owner.properties.teleportLocation
+            owner.properties.teleportLocation = null
+            TestUtils.advanceTicks(2, false)
+            val house = h.houseRegion
+            RegionManager.removeRegion(house.id) // taken down under him
+            val other = if (replaced) DynamicRegion.copy(12850, house.baseLocation) else null // and its id given to another copy
+            try {
+                TestUtils.advanceTicks(2, false)
+                assertEquals(HouseLocation.RIMMINGTON.exitLocation, owner.location, "replaced $replaced: left in the copy that is gone")
+            } finally {
+                other?.let { RegionManager.removeRegion(it.id) }
             }
         }
     }
