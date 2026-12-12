@@ -657,4 +657,67 @@ class PlayerMcpTest {
             Copilot.command(p, "stop")
         }
     }
+
+    /** An operator's tool call (a dispatcher's), as the MCP result carries it. */
+    private fun operatorCall(tool: String, args: Map<String, Any?>): Map<*, *> =
+        rpc("s3cret", "tools/call", mapOf("name" to tool, "arguments" to args), Access.TOKEN_HEADER).second["result"] as Map<*, *>
+    private fun text(result: Map<*, *>) = ((result["content"] as List<*>).single() as Map<*, *>)["text"].toString()
+
+    /** A dispatcher's co-pilot session (copilot_attach) rides a restart: once its person's client is back it has the
+     *  controls again, and the key the dispatcher was given works as before, so it carries on without attaching again. */
+    @Test fun aDispatchersCopilotSessionRidesARestartWithItsKey() {
+        var key = ""
+        try {
+            TestUtils.getMockPlayer("pmdisp").use { p ->
+                Copilot.command(p, "chop willows")
+                assertFalse(Copilot.session("pmdisp")!!.own, "no AI of theirs is connected: a dispatcher's")
+                key = (JSONValue.parse(text(operatorCall("copilot_attach", mapOf("id" to Copilot.session("pmdisp")!!.id)))) as Map<*, *>)["key"].toString()
+                assertEquals("running", Copilot.session("pmdisp")?.state)
+                Restart.stopping()
+            }
+            // the old world's client left with it: its session and key ended there
+            until { platform.agent.AgentKeys.nameFor(key) == null }
+            assertEquals("stopped", Copilot.session("pmdisp")?.state)
+        } finally { Restart.restore() }
+        TestUtils.getMockPlayer("pmdisp").use { p ->
+            until { Copilot.session("pmdisp")?.state == "running" }
+            assertEquals("chop willows", Copilot.session("pmdisp")!!.goal)
+            assertEquals("pmdisp", platform.agent.AgentKeys.nameFor(key), "its key works again")
+            val seen = operatorCall("observe", mapOf("key" to key))
+            assertEquals(false, seen["isError"], text(seen))
+            assertTrue(Copilot.requests().none { it["state"] == "requested" }, "nothing for the dispatcher to attach again")
+            Copilot.command(p, "stop")
+        }
+    }
+
+    /** A boss fight its AI handed off rides a restart: once the character is back, its session starts again on the same
+     *  boss and stop condition, its kills and trips counted on, and the AI's next result shows it going. */
+    @Test fun aFightRidesARestart() {
+        val was = Fights.service
+        val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+        Fights.service = { player, target -> asked.add("$player $target")
+            if (asked.size == 1) CompletableFuture.completedFuture(mapOf<String, Any?>("result" to "killed", "kills" to 3, "ticks" to 900, "food_used" to 4))
+            else CompletableFuture() } // a trip under way
+        val token = McpTokens.issue("pmfightr", "")!!
+        try {
+            try {
+                TestUtils.getMockPlayer("pmfightr").use { p ->
+                    driven(p, token, "killing Graardor")
+                    call(token, "fight", mapOf("target" to "General Graardor", "until_kills" to 10))
+                    until { asked.size == 2 }
+                    Restart.stopping()
+                }
+                until { Copilot.session("pmfightr")?.state == "stopped" }
+                Fights.sessions.remove("pmfightr") // the old world's sessions went with it
+            } finally { Restart.restore() }
+            TestUtils.getMockPlayer("pmfightr").use { p ->
+                until { asked.size == 3 }
+                assertEquals("pmfightr General Graardor", asked.last())
+                val f = (JSONValue.parse(call(token, "fight")) as Map<*, *>)["fight"] as Map<*, *>
+                assertEquals(listOf("running", 3L, 1L, "10 kills"), listOf(f["state"], f["kills"], f["trips"], f["until"]), "$f")
+                assertEquals("carried on after the world's restart for an update", f["note"])
+                Copilot.command(p, "stop")
+            }
+        } finally { Fights.service = was; Fights.sessions.remove("pmfightr") }
+    }
 }

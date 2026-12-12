@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
  * key (the `key` argument, or the X-Academy-Agent-Key header for a client that holds one connection per agent), not from
  * its `player` argument. A key ends at that agent's logout, when its co-pilot session ends, or when a co-pilot claims
  * the character; a second login of an agent that is online (its password checked) gets the same key. A restart keeps
- * the key of each character the world logs back in (Restart).
+ * the key of each character the world logs back in, and a co-pilot's once its person's client is back (Restart).
  *
  * Keys are always issued and always checked when sent: a key that is not a live agent's is refused, and a `player`
  * argument that names someone else than the key's character is refused. **A key is required wherever the operator

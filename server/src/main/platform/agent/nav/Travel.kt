@@ -93,17 +93,23 @@ object Nav {
         val loaded = regions.filter { RegionManager.regionCache[it]?.isLoaded == true }.toSet()
         val scan = TransportGraph.Scan()
         val gone = HashSet<Int>()
+        // where the time goes, logged with the build's total: the map loaded and copied, the transport scan, the regions given back, the graph and planner made
+        var scanning = 0L; var releasing = 0L
+        fun <T> timed(add: (Long) -> Unit, f: () -> T): T { val t = System.nanoTime(); try { return f() } finally { add((System.nanoTime() - t) / 1_000_000) } }
         // each column given back as the build moves on, then everything else it touched once the graph is made
-        fun release(ids: List<Int>) { gone.addAll(Collision.release(ids, cached)) }
-        val m = Collision.build(regions, scan::region) { x -> release(RegionManager.regionCache.keys.filter { it shr 8 == x && it !in loaded }) }
-        val g = scan.finish(m, regions)
+        fun release(ids: List<Int>) { timed({ releasing += it }) { gone.addAll(Collision.release(ids, cached)) } }
+        val m = Collision.build(regions, { id -> timed({ scanning += it }) { scan.region(id) } }) { x -> release(RegionManager.regionCache.keys.filter { it shr 8 == x && it !in loaded }) }
+        val mapped = System.currentTimeMillis() - start - scanning - releasing
+        var graphing = 0L
+        val g = timed({ graphing += it }) { scan.finish(m, regions) }
         release(RegionManager.regionCache.keys.filter { it !in loaded })
         released = gone.size
         preloaded = loaded.size
         map = m
         graph = g
-        planner = Planner(m, g)
+        planner = timed({ graphing += it }) { Planner(m, g) }
         buildMillis = System.currentTimeMillis() - start
+        core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner built in $buildMillis ms: map $mapped, transport scan $scanning, regions given back $releasing, graph and planner $graphing")
     }
 
     private fun ready(): Planner = planner ?: error("Nav.init() has not run")
@@ -151,6 +157,9 @@ object Nav {
         return trip.done
     }
 
+    /** Whether [player] has a trip under way, or one starting at the next tick. */
+    fun travelling(player: Player): Boolean = trips[player.username]?.done?.isDone == false || starting.any { it.player === player }
+
     /** What a trip still has ahead, as the AI Spectator draws it (platform.agent.Spectate): [pieces] of tiles to walk in
      *  order, each from where the last crossing lands; [stops] each leg's end, a crossing's with its label. */
     class Route(val goal: Location, val pieces: List<List<Location>>, val stops: List<Pair<Location, String?>>)
@@ -170,6 +179,18 @@ object Nav {
             try { t.tick() } catch (e: Exception) { t.finish("stuck", "error: ${e.message}") }
             if (t.done.isDone) it.remove()
         }
+    }
+
+    /**
+     * At a restart's stop (platform.agent.Restart): each trip under way as the restart keeps it, its player's goal and
+     * the ticks left of its budget, and the trip ends now, so its call is answered (in_progress, which the restart's own
+     * answer replaces). A trip in a copy of a region is not kept: the copy goes with the world.
+     */
+    fun stopping(): List<Map<String, Any?>> = trips.values.filter { !it.done.isDone }.mapNotNull { t ->
+        val kept = if (t.shift != null) null else mapOf("player" to t.player.username, "x" to t.goal.x, "y" to t.goal.y, "z" to t.goal.z,
+            "reach" to t.reach, "run" to t.run, "budget" to (t.budget - t.ticks).coerceAtLeast(1))
+        t.finish("in_progress", "the world is restarting for an update")
+        kept
     }
 
     /** Interfaces a crossing opens to warn, and the button that goes on. */
