@@ -122,7 +122,8 @@ val C12_COURT_SCENE_634: List<Rs575Port> get() = (55302..55339).map { Rs575Loc(i
  * The court's two 634 interfaces, each into one of ours whole: the fingerprint match (986 -> 1190) and the jury (987 ->
  * 1191), exported by `rs601_cache.py 634 iface` and kept apart in rs601/634court (Dungeoneering's 634 interfaces move
  * every sprite of rs601/634 they find into their own ids, in group order). The models they show (the prints, the jurors'
- * figures, the frames) are 634's at fixed ids, [COURT_634_MODELS]; a sprite 530 has not alike goes to 9800-9899.
+ * figures, the frames) are 634's at fixed ids, [COURT_634_MODELS]; a sprite 530 has not alike goes to 9800-9899. The
+ * jurors' idle animations (634's seqs 14701-14711 and 12287) are not ported: the figures stand still.
  */
 val COURT_634_IFACES = mapOf(986 to 1190, 987 to 1191)
 val COURT_634_MODELS: Map<Int, Int> = (listOf(25798) + (57722..57748)).withIndex().associate { (i, m) -> m to 161850 + i }
@@ -160,7 +161,7 @@ fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     for ((from, to) in COURT_634_IFACES) {
         val files = court.resolve("iface/$from").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
         check(files == files.indices.toList()) { "634 interface $from: components not 0 until ${files.size}" }
-        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(court.resolve("iface/$from/$f.dat")), moved = moved, models = COURT_634_MODELS))
+        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(court.resolve("iface/$from/$f.dat")), moved = moved, models = COURT_634_MODELS, still = true))
         println("634 interface $from -> $to: ${files.size} components, sprites moved $moved")
     }
     println("Court Cases' 634 interfaces: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")

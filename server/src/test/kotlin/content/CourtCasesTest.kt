@@ -154,6 +154,15 @@ class CourtCasesTest {
             assertEquals(listOf("Magnify"), core.cache.def.impl.IfaceDefinition.forId(CourtInterfaces.FINGERPRINTS, c).ops?.filterNotNull(), "print $c")
     }
 
+    /** The client plays a model's animation on these screens: one the cache has no frames for crashes it. */
+    @Test fun theCourtScreensAnimateOnlyWithFramesTheCacheHas() {
+        for (iface in intArrayOf(CourtInterfaces.FINGERPRINTS, CourtInterfaces.JURY)) for (c in 0 until 120) {
+            val d = runCatching { core.cache.def.impl.IfaceDefinition.forId(iface, c) }.getOrNull() ?: break
+            for (seq in intArrayOf(d.modelAnimId, d.activeModelAnimId).filter { it != -1 })
+                assertNotNull(core.cache.def.impl.AnimationDefinition.forId(seq)?.durations, "$iface:$c plays seq $seq")
+        }
+    }
+
     @Test fun prosecutingAtTheClerkActivatesTheCase() {
         TestUtils.getMockPlayer("court-prosecute").use { p ->
             ready(p)
