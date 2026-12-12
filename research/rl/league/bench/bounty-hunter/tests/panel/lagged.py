@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A panel bot for bounty-hunter: the baseline with its overhead a tick behind (it prays against the weapon it saw last
-tick)."""
+"""A panel bot for bounty-hunter: the baseline with its overhead a tick behind (it puts on the prayer the baseline chose
+last tick)."""
 import pathlib
 
 from rs_rl.botview import load_bot

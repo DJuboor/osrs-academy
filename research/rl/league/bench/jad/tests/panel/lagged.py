@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A panel bot for jad: the baseline with its overhead a tick behind (it prays against the swing it saw last
+"""A panel bot for jad: the baseline with its overhead a tick behind (it puts on the overhead the baseline chose last
 tick)."""
 import pathlib
 
