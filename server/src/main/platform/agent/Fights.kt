@@ -111,7 +111,9 @@ object Fights {
         @Volatile var stop = false
         @Volatile var told = false // its end was shown on a tool result
         var ending = false
-        val started = System.currentTimeMillis()
+        @Volatile var started = System.currentTimeMillis()
+        /** Started again after the world's restart, from where it was ([resume]). */
+        @Volatile var resumed = false
         /** Done once it has ended and its record is written. */
         val done = CompletableFuture<Unit>()
         fun view(): Map<String, Any?> = if (game != null) linkedMapOf("target" to target, "by" to "the policy $MODEL through the seat server",
@@ -121,6 +123,7 @@ object Fights {
             "state" to (if (ended == null) "running" else "ended"), "ended" to ended, "until" to until.view(), "kills" to kills, "deaths" to deaths,
             "seconds" to (System.currentTimeMillis() - started) / 1000, "damage_dealt" to dealt, "damage_taken" to taken,
             "supplies_used" to mapOf("food" to food, "potion_doses" to doses)) + (if (boss != null) mapOf("trips" to trips, "ticks" to ticks) else emptyMap()) +
+            (if (resumed) mapOf("note" to "carried on after the world's restart for an update") else emptyMap()) +
             // while seated: the teleport the policy's leave would take, or none (it fights on)
             (if (boss != null && ended == null) platform.rl.Env.episode(account)?.takeIf { it.seat }?.let { platform.rl.Boss.wayOut(it) }?.let { mapOf("way_out" to it) } ?: emptyMap() else emptyMap())
         /** Waits up to [ms] for it to be [done]. */
@@ -420,6 +423,57 @@ object Fights {
             }
             if (!queued && ++waited > gameWait) "no ${s.target} game began within ${gameWait * Tools.tickMs() / 60_000} minutes" else null
         }.future.whenComplete { why, e -> end(s, why?.toString() ?: "error: ${(e?.cause ?: e)?.message?.take(200)}") }
+    }
+
+    // ---- a restart (Restart): a running session is kept, and starts again from where it was once its character is back ----
+
+    /** The sessions running at a restart's stop, as it keeps them: the target, the stop condition, the progress so far,
+     *  and whether the character stood in a copy of a region (a boss's instanced room), which goes with the old world. */
+    internal fun kept(): List<Map<String, Any?>> = sessions.values.filter { it.ended == null && !it.stop }.map { s ->
+        mapOf("account" to s.account, "target" to s.target, "kills" to s.until.kills, "skill" to s.until.skill, "level" to s.until.level, "food" to s.until.food,
+            "done" to mapOf("kills" to s.kills, "trips" to s.trips, "deaths" to s.deaths, "ticks" to s.ticks, "dealt" to s.dealt, "taken" to s.taken,
+                "food" to s.food, "doses" to s.doses, "stepped" to s.stepped, "started" to s.started),
+            "copy" to (Repository.getPlayerByName(s.account)?.location?.region is core.game.world.map.build.DynamicRegion))
+    }
+
+    /**
+     * After a restart, on the game thread, once [v]'s character is back in the world ([p], its agent [a]): its session
+     * starts again with the same target and stop condition, its kills, deaths and supplies counted on. Where it cannot
+     * go on, it ends saying why, which the AI's next result shows: a minigame's game (the Wilderness is a place, not a
+     * game) and a boss's instanced room went with the old world. Null [p]: the character did not come back.
+     */
+    @Suppress("UNCHECKED_CAST")
+    internal fun resume(v: Map<String, Any?>, a: Agent?, p: Player?) {
+        val account = v["account"].toString()
+        if (running(account)) return // its AI started another already
+        val target = v["target"].toString()
+        val until = Until((v["kills"] as? Number)?.toInt(), (v["skill"] as? Number)?.toInt(), (v["level"] as? Number)?.toInt(), v["food"] == true)
+        val game = if (boss(target) != null) null else game(target)
+        val done = (v["done"] as? Map<String, Any?>).orEmpty()
+        fun counted(s: Session) = s.also {
+            it.kills = n(done["kills"]); it.trips = n(done["trips"]); it.deaths = n(done["deaths"]); it.ticks = n(done["ticks"])
+            it.dealt = n(done["dealt"]); it.taken = n(done["taken"]); it.food = n(done["food"]); it.doses = n(done["doses"]); it.stepped = n(done["stepped"])
+            (done["started"] as? Number)?.let { t -> it.started = t.toLong() }
+            it.resumed = true
+        }
+        val why = when {
+            p == null || a == null -> "your character was not back in the world after its restart for an update"
+            game != null && game != "wild" -> "the $target game ended with the world's restart for an update"
+            v["copy"] == true -> "$target's instanced room went with the world's restart for an update: you are back outside it"
+            Tools.pausedNow(a) -> "paused by your player"
+            else -> null
+        }
+        if (why == null) try { counted(start(account, target, until)); return }
+            catch (e: ToolError) { return stopped(counted(Session(account, target, boss(target), until, game)), "${e.message}", p) }
+        stopped(counted(Session(account, target, boss(target), until, game)), why, p)
+    }
+
+    /** [s], kept over a restart, ends at once for [why]: shown on the AI's next result, and added to [p]'s record. */
+    private fun stopped(s: Session, why: String, p: Player?) {
+        s.ending = true; s.ended = "stopped: $why; call fight again to start a new session"
+        sessions[s.account] = s
+        p?.let { record(it, s) }
+        s.done.complete(Unit)
     }
 
     private val GATHER = intArrayOf(Skills.MINING, Skills.WOODCUTTING, Skills.FISHING, Skills.HUNTER)

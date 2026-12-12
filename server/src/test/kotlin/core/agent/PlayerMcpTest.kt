@@ -686,4 +686,35 @@ class PlayerMcpTest {
             Copilot.command(p, "stop")
         }
     }
+
+    /** A boss fight its AI handed off rides a restart: once the character is back, its session starts again on the same
+     *  boss and stop condition, its kills and trips counted on, and the AI's next result shows it going. */
+    @Test fun aFightRidesARestart() {
+        val was = Fights.service
+        val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
+        Fights.service = { player, target -> asked.add("$player $target")
+            if (asked.size == 1) CompletableFuture.completedFuture(mapOf<String, Any?>("result" to "killed", "kills" to 3, "ticks" to 900, "food_used" to 4))
+            else CompletableFuture() } // a trip under way
+        val token = McpTokens.issue("pmfightr", "")!!
+        try {
+            try {
+                TestUtils.getMockPlayer("pmfightr").use { p ->
+                    driven(p, token, "killing Graardor")
+                    call(token, "fight", mapOf("target" to "General Graardor", "until_kills" to 10))
+                    until { asked.size == 2 }
+                    Restart.stopping()
+                }
+                until { Copilot.session("pmfightr")?.state == "stopped" }
+                Fights.sessions.remove("pmfightr") // the old world's sessions went with it
+            } finally { Restart.restore() }
+            TestUtils.getMockPlayer("pmfightr").use { p ->
+                until { asked.size == 3 }
+                assertEquals("pmfightr General Graardor", asked.last())
+                val f = (JSONValue.parse(call(token, "fight")) as Map<*, *>)["fight"] as Map<*, *>
+                assertEquals(listOf("running", 3L, 1L, "10 kills"), listOf(f["state"], f["kills"], f["trips"], f["until"]), "$f")
+                assertEquals("carried on after the world's restart for an update", f["note"])
+                Copilot.command(p, "stop")
+            }
+        } finally { Fights.service = was; Fights.sessions.remove("pmfightr") }
+    }
 }

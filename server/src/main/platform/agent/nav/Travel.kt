@@ -151,6 +151,9 @@ object Nav {
         return trip.done
     }
 
+    /** Whether [player] has a trip under way, or one starting at the next tick. */
+    fun travelling(player: Player): Boolean = trips[player.username]?.done?.isDone == false || starting.any { it.player === player }
+
     /** What a trip still has ahead, as the AI Spectator draws it (platform.agent.Spectate): [pieces] of tiles to walk in
      *  order, each from where the last crossing lands; [stops] each leg's end, a crossing's with its label. */
     class Route(val goal: Location, val pieces: List<List<Location>>, val stops: List<Pair<Location, String?>>)
@@ -170,6 +173,18 @@ object Nav {
             try { t.tick() } catch (e: Exception) { t.finish("stuck", "error: ${e.message}") }
             if (t.done.isDone) it.remove()
         }
+    }
+
+    /**
+     * At a restart's stop (platform.agent.Restart): each trip under way as the restart keeps it, its player's goal and
+     * the ticks left of its budget, and the trip ends now, so its call is answered (in_progress, which the restart's own
+     * answer replaces). A trip in a copy of a region is not kept: the copy goes with the world.
+     */
+    fun stopping(): List<Map<String, Any?>> = trips.values.filter { !it.done.isDone }.mapNotNull { t ->
+        val kept = if (t.shift != null) null else mapOf("player" to t.player.username, "x" to t.goal.x, "y" to t.goal.y, "z" to t.goal.z,
+            "reach" to t.reach, "run" to t.run, "budget" to (t.budget - t.ticks).coerceAtLeast(1))
+        t.finish("in_progress", "the world is restarting for an update")
+        kept
     }
 
     /** Interfaces a crossing opens to warn, and the button that goes on. */
