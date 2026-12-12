@@ -275,6 +275,12 @@ A Check is listed once its **Covers:** commit is in Beta's build. Set up stages 
 character; Pass closes the issue, Pass with nits opens a linked `enhancement`, Fail comments every step. While a test
 runs Beta records (disclosed at login); the recordings stay 30 days.
 
+The owner's hands-on checks go through one account, Beta's `tester` (`beta_tester`; config.py refuses a tester on any
+other world): `just beta-tester` makes it on first use and puts it back in its kit after (every skill at its top, melee
+worn, the range and mage kits carried, the alternatives and supplies banked, at Edgeville's bank). On Beta it takes
+every hit but never dies; its Amulet of nature teleports to the new content. Its password is `BETA_TESTER_PASSWORD` in
+the host's `secrets.env`, made there once (`deploy/owner/beta_tester.py`).
+
 ---
 
 ## 🛡️ Moderation

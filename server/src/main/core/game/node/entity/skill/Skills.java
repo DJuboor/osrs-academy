@@ -669,6 +669,8 @@ public final class Skills {
 		lifepoints -= damage;
 		if (lifepoints < 1 && entity instanceof Player && platform.beta.Beta.invulnerable((Player) entity)) {
 			lifepoints = 1; // academy: a Beta test set up invulnerable, the whole hit still shown
+		} else if (lifepoints < 1 && platform.beta.Tester.spares(entity)) {
+			lifepoints = getMaximumLifepoints(); // academy: Beta's test account is refilled, never killed, the whole hit still shown
 		}
 		int left = 0;
 		if (lifepoints < 0) {

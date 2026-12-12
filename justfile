@@ -154,6 +154,20 @@ play world="":
 owner *args:
     @deploy/owner/owner.sh "$@"
 
+# (deploy/owner/beta_tester.py, platform.beta.Tester: the public host's Beta unless RA_CONFIG names another config; its
+# password is BETA_TESTER_PASSWORD in that host's secrets.env; log the account out of the client first)
+# Beta's test account: made on first use, else put back in its kit (maxed, melee worn, range and mage carried, teleports)
+[group('run a world')]
+beta-tester:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    RA_CONFIG=${RA_CONFIG:-$({{cfg}} which public)}; export RA_CONFIG
+    h=$({{cfg}} host beta); d=$({{cfg}} get data_dir); port=$({{cfg}} env beta | sed -n 's/^AGENT_PORT=//p')
+    name=$({{cfg}} conf beta | sed -n 's/^tester = "\(.*\)"$/\1/p')
+    [ -n "$name" ] || { echo "beta-tester: Beta's config names no tester"; exit 1; }
+    if [ "$h" = local ]; then python3 deploy/owner/beta_tester.py "$d/secrets.env" "$port" "$name"
+    else ssh "$h" "python3 - $d/secrets.env $port $name" < deploy/owner/beta_tester.py; fi
+
 # (kinds: express, normal, quest, beta (on Express's accounts), dev (on loopback only), at the ids config.example.yaml
 # gives them; add and remove restart every world, as each lists the others in its world hopper; remove keeps the
 # world's data in <data_dir>/<name>, and a later add takes it up again; bare: the usage)

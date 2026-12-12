@@ -728,6 +728,12 @@ object Tools {
             pause(2)
             game { status(a, a.player!!, a.log.last) + mapOf("set" to done + Fixtures.unworn(a.player!!, args["equipment"])) }
         },
+        Tool("beta_tester", "Beta only: puts this world's test account (world.tester), logged in by this agent, back in its kit: every skill at its top level, melee worn, the range and mage kits and the teleports carried, the alternatives and supplies banked, at Edgeville's bank (platform.beta.Tester; `just beta-tester`).", player, listOf("player")) { args ->
+            val a = need(args)
+            val done = game { try { platform.beta.Tester.reset(a.player!!) } catch (e: IllegalStateException) { throw ToolError(e.message ?: "refused") } }
+            pause(2)
+            game { status(a, a.player!!, a.log.last) + mapOf("set" to done + Fixtures.unworn(a.player!!, platform.beta.Tester.KIT["equipment"])) }
+        },
         Tool("questing_start", "The Questing world only: set up a timed quest speedrun. The character is put in the quest's start state (its kit: levels, items, the quests it needs done, for the run only) at its start tile, and the clock starts in game ticks; it stops the tick the quest is complete, and the run is recorded with its splits and points. category standard: the quest's fixed kit (ranked); open: Standard's levels and quests with your own worn and inventory items ({id, count}; tradeable, 28 carried). A run going is abandoned; logging out abandons it; when a run ends the quest state goes back to what it was. questing_status reads the run and its record.",
             player + mapOf("quest" to str("quest name"), "category" to str("standard (default) or open"), "worn" to mapOf("type" to "array", "description" to "open: worn items [{id, count}]"),
                 "inventory" to mapOf("type" to "array", "description" to "open: carried items [{id, count}]"), "source" to str("who runs it: resident (default), rl, or scripted (the harness: on no board)")), listOf("player", "quest")) { args ->
