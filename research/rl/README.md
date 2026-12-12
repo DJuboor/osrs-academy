@@ -109,8 +109,9 @@ kernel-trained checkpoint plays unchanged in the live game.
 | `rs_rl/fast.py`, `mix.py`, `unified.py` | The trainers: PPO with the rollout on the device, self-play pools, lessons; `mix` is one network over every task |
 | `rs_rl/env.py` | The engine-backed environment: the same contract over worlds that tick only when stepped |
 | `rs_rl/league.py`, `versus.py`, `table.py`, `league/` | The eval layer: fixed eval sets and their champions, a tie/beat/loss verdict on intervals, one Bradley-Terry table that can hold people, bots, language-model agents and checkpoints on the duel |
+| `rs_rl/read.py` | The released model's read: a reader a task at that read's sizes and seeds, and its score into `versus`' readings |
 | `rs_rl/fight.py`, `seats.py` | Serving: a checkpoint playing a character in the live game |
-| `experiments.jsonl` | Every result and pre-registration, one JSON row each. The `rl-meas/...` scripts and files its rows cite were scratch on the training host: they are not in the repository |
+| `experiments.jsonl` | Every result and pre-registration, one JSON row each. The released model's read is `rs_rl.read`; the other `rl-meas/...` scripts and files its rows cite were scratch on the training host and are not in the repository |
 | `pool.sh`, `sched.py` | On a training host: the engine-backed worlds, trainers and arenas in containers; the GPU's run queue (`rl-runs/queue.txt`). `just research rl push` copies `research/rl/` there |
 
 <details>
@@ -178,8 +179,15 @@ actions = policy(obs, info["mask"])          # a batch's observation and masks i
 | Loads on | every id but `boss_graardor`; untrained at `zuk` (0 kills) |
 | Dials | trained at the game's Express preset (attack speed 2: `--reset-args '{"attack_speed": 2}'`) with the trainers' drawn accounts; `eval` plays each task's defaults unless told |
 
-Scores of this checkpoint (`experiments.jsonl` `r39-v4-result`, 95% intervals; the eval scripts of that read are the
-owner's scratch files, so the quick start's `eval` is a different, simpler measure):
+Scores of this checkpoint (`experiments.jsonl` `r39-v4-result`, 95% intervals), a different measure from the quick
+start's simpler `eval`. `rs_rl.read` reads every kernel row below at that read's sizes and seeds (Duel and Bosses are the
+engine's, `rs_rl.pvp score` and `rs_rl.boss` on a lockstep world); the scores are the release tree's, and the current
+kernel reads Fist of Guthix lower, 999 [918, 1,085] (`r39-v4-reread`):
+
+```bash
+uv run python -m rs_rl.read wild models/r39-v4p-s2-u01114.pt --out read    # read/wild-<who>.log; --device cpu without a GPU
+uv run python -m rs_rl.read score read                                      # read/readings.jsonl, rs_rl.versus' rows
+```
 
 | Task | Score | Measure |
 |---|---|---|
