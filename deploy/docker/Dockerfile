@@ -22,12 +22,12 @@
 # on every architecture); only the images' own stages run the target's binaries, under QEMU (the build host's binfmt,
 # deploy/README.md): the viewer's export took over 12 minutes there.
 
-# the orb's files at /app/orb (research/orb/Dockerfile: web/ and renderer/build/; files only, so the build machine's
-# own), or none: /live is then a 404
+# the orb's files at /app/orb (research/orb/Dockerfile: web/ and renderer/build/), or none: /live is then a 404. Its
+# image is published for the hosts' platform (deploy/publish.sh), so it is taken as the target's, not the builder's
 ARG ORB_IMAGE=no-orb
 FROM --platform=$BUILDPLATFORM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS no-orb
 RUN mkdir -p /app/orb
-FROM --platform=$BUILDPLATFORM ${ORB_IMAGE} AS orb
+FROM ${ORB_IMAGE} AS orb
 
 FROM --platform=$BUILDPLATFORM maven:3-openjdk-11-slim@sha256:2cb7c73ba2fd0f7ae64cfabd99180030ec85841a1197b4ae821d21836cb0aa3b AS build
 # the Kotlin compile runs inside Maven's JVM and needs more than a JVM's default heap (a quarter of the machine's
