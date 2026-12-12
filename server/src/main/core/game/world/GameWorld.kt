@@ -173,28 +173,41 @@ object GameWorld {
     @Throws(Throwable::class)
     fun prompt(run: Boolean, directory: String?){
         log(GameWorld::class.java, Log.FINE, "Prompting ${settings?.name} Game World...")
+        // academy: the boot's steps and their milliseconds, logged in one line once it is done (what a restart waits for)
+        val began = System.currentTimeMillis()
+        var mark = began
+        val took = LinkedHashMap<String, Long>()
+        fun step(name: String, over: Long = 0, rest: String = name) { val now = System.currentTimeMillis(); took.merge(if (now - mark >= over) name else rest, now - mark, Long::plus); mark = now }
         Cache.init(ServerConstants.CACHE_PATH)
         RegionChunk.dirtyListener = ChunkUpdateTracker
         //go overboard with checks to make sure dev mode authenticator never triggers on live
         Auth.configure()
         ConfigParser().prePlugin()
+        step("configs")
         ClassScanner.scanClasspath()
+        step("class scan")
         ClassScanner.loadPureInterfaces()
+        step("content")
         ClassScanner.loadTimers()
         val s = worldPersists.filterIsInstance<ServerStore>().first()
         s.parse()
         worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        step("timers and stores")
         ClassScanner.loadSideEffectfulPlugins()
         ClassScanner.scanResults.close() // academy: the classpath scan is read by the four loads above and by nothing after
+        step("plugins")
         configParser.postPlugin()
-        startupListeners.forEach { it.startup() }
+        step("post-plugin configs")
+        startupListeners.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
         // academy: the players' log database opened here, not in the tick of its first row (170 ms of one)
         try { core.game.node.entity.player.info.PlayerMonitor.init() } catch (t: Throwable) { t.printStackTrace() }
         // academy: the bots' first tick (their classes, gear tables and home regions, 350 ms and more) is paid here, before
         // the world ticks, not in its first tick
         platform.bots.minigames.MinigameBots.tick()
+        step("bots")
         if (!platform.rl.Lean.on) // academy: a lean world reads an examine when it is asked for
         SceneryDefinition.getDefinitions().values.forEach(Consumer { obj: SceneryDefinition -> obj.examine })
+        step("examines")
 
         if (ServerConstants.PRELOAD_MAP) {
             //force early loading of all commonly accessed regions to improve performance at the cost of memory usage
@@ -202,6 +215,8 @@ object GameWorld {
         }
 
         System.gc()
+        step("gc")
+        log(GameWorld::class.java, Log.INFO, "boot: ${System.currentTimeMillis() - began} ms: " + took.entries.joinToString { "${it.key} ${it.value}" })
         // academy: the tick loop starts here, after the examine preload and the full collection above; it started before
         // them, so the collection's pause landed in the world's first ticks (worst tick 800-1,800 ms after a restart)
         if (run) {
