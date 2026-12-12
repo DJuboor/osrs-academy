@@ -1627,7 +1627,7 @@ object Tools {
             put("freeSlots", p.inventory.freeSlots())
             put("equipment", Character.slots(p.equipment, named = true))
             // the nearest named place on the world map (the knowledge store's "near"), so an agent can say where it is
-            put("place", try { Knowledge.place(p.location) } catch (e: Exception) { null })
+            put("place", try { Knowledge.place(p.location, p) } catch (e: Exception) { null })
             put("nearby", near)
             putAll(content.boss.zulrah.ZulrahRotation.observeEntries(p)) // academy: at Zulrah, the phase now and the next
             putAll(Character.state(a, p))

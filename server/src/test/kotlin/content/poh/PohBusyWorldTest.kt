@@ -107,4 +107,15 @@ class PohBusyWorldTest {
             }
         }
     }
+
+    /** observe's place inside a house is the house and its town, not the mainland label nearest its coordinates (Isafdar). */
+    @Test fun aHouseIsNamedByItsTown() {
+        player("pohplace") { owner ->
+            owner.houseManager.createNewHouseAt(HouseLocation.RIMMINGTON)
+            PortalOptionPlugin().handle(owner, portal(), "home")
+            owner.location = owner.properties.teleportLocation
+            assertEquals("your house in Rimmington", platform.agent.Knowledge.place(owner.location, owner)["name"])
+            player("pohplaceguest") { guest -> assertEquals("a house in Rimmington", platform.agent.Knowledge.place(owner.location, guest)["name"]) }
+        }
+    }
 }
