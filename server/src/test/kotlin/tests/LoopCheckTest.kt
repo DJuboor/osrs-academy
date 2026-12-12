@@ -171,6 +171,37 @@ class LoopCheckTest {
     }
 
     /**
+     * The exchange's bots never pay more for an item, less the exchange's tax, than a coin shop sells it for with the diary
+     * discount: buying out a shop to sell to the bots never pays.
+     */
+    @Test fun noShopSellsForLessThanTheBotsPayOnTheExchange() {
+        val db = File("loop_check_shop_bid.db").also { it.delete() }
+        core.game.ge.GEDB.init(db.path)
+        try {
+            for (preset in listOf("express", "authentic")) {
+                val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
+                try {
+                    Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
+                    platform.market.Values.apply()
+                    Batching.apply()
+                    platform.market.Classes.valuesChanged()
+                    val kept = 1 - Preset.double("ge_tax")
+                    val loops = platform.market.Classes.shopPrice.mapNotNull { (id, price) ->
+                        val buy = content.diary.DiaryPerks.shopPrice(price, true)
+                        val paid = platform.market.BotMarket.bid(id) * kept
+                        if (paid > buy) "${ItemDefinition.forId(id).name} ($id): bought for $buy, the bots pay $paid" else null
+                    }
+                    assertEquals(emptyList<String>(), loops.take(40), "$preset: ${loops.size} shop items sell to the bots for more")
+                } finally {
+                    for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
+                    platform.market.Classes.valuesChanged()
+                    Preset.apply(ServerConfigParser.tomlData!!)
+                }
+            }
+        } finally { db.delete() }
+    }
+
+    /**
      * No coin shop sells an item, at its cheapest (full stock, with the diary discount), for less than high alchemy pays
      * for it less a nature rune: buying out a shop and alching it never pays.
      */

@@ -58,6 +58,8 @@ class DisconnectionQueue {
                         try { player.finishClear() } finally {
                             Repository.removePlayer(player)
                             remove(it.key)
+                            // academy: saved as it goes, as every logout is: unsaved, what changed since its last autosave was lost
+                            if (!player.isArtificial) save(player, false)
                             platform.accounts.LoginLock.releaseAfterSave(player.details.username) // academy: the login lock goes with the player
                         }
                         log(this::class.java, Log.WARN, "Force-clearing ${it.key} after 15 minutes of being in the disconnection queue!")

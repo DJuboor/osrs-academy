@@ -155,6 +155,12 @@ public final class AgilityHandler {
 			@Override
 			public void stop() {
 				super.stop();
+				// academy: stopped because the player left mid-obstacle: no reward and no move across, they are saved where it
+				// began (the logout listener)
+				if (!player.isActive()) {
+					player.getProperties().setTeleportLocation(null);
+					return;
+				}
 				if (message != null) {
 					player.getPacketDispatch().sendMessage(message);
 				}
@@ -196,6 +202,12 @@ public final class AgilityHandler {
 			@Override
 			public void stop() {
 				super.stop();
+				// academy: stopped because the player left mid-obstacle: no reward and no move across, they are saved where it
+				// began (the logout listener)
+				if (!player.isActive()) {
+					player.getProperties().setTeleportLocation(null);
+					return;
+				}
 				if (message != null) {
 					player.getPacketDispatch().sendMessage(message);
 				}
@@ -243,6 +255,10 @@ public final class AgilityHandler {
 		GameWorld.getPulser().submit(new Pulse(delay) {
 			@Override
 			public boolean pulse() {
+				// academy: the player left mid-climb: no reward and no move, they are saved where they began
+				if (!player.isActive()) {
+					return true;
+				}
 				if (message != null) {
 					player.getPacketDispatch().sendMessage(message);
 				}

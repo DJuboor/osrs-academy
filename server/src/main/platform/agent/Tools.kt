@@ -108,7 +108,7 @@ object Tools {
                     throw ToolError("the login did not reach the game world within 100 ticks ($why); the player was logged out: log in again")
                 }
             // the key this agent's later calls act through: the character comes from it, not from a player argument
-            game { status(a, p, 0) } + mapOf(AgentKeys.ARG to AgentKeys.forLogin(a.name))
+            game { status(a, p, 0) } + mapOf(AgentKeys.ARG to AgentKeys.forLogin(a.name, online = was != null))
         },
         Tool("logout", "Log the player out; the game saves it.", player, listOf("player")) { args ->
             val a = need(args)
