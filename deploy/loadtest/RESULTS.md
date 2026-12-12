@@ -218,6 +218,13 @@ After: eight logins wait for the lock and the rest are told busy at once; the pl
 |---|---|---|---|---|---|---|---|---|
 | 100 | 21.0 | 0.4% | 111/277/345 | 1865/11590/13341 | 25531/37219/45887 | 1159/3172/3429 | 3092/3246/3321 | 105-147 / 713 |
 | 200 | 36.4 | 0.1% | 126/395/1499 | 2779/14935/16633 | 25742/28570/29833 | 1523/4121/5329 | 3154/5440/6191 | 97-183 / 3661 |
+| 400 | 56.7 | 11% | 187/3875/5669 | 6749/21416/27810 | 27485/33177/34568 | 2361/8027/10344 | 3392/8908/10211 | 167-333 / 16635 |
 
 Threads stay at about 350 throughout (256 of them the MCP pool): no call holds a thread while it waits. A travel's time is
-its walk, not the planner's. The after-run's 400 stage was cut short by the world's restart.
+its walk, not the planner's.
+
+At 400 the world runs out of memory. Its 4 GB heap fills within four minutes of the last AI's login; full collections
+follow every few seconds, each keeping more (2.3, 2.8, then 3.8 GB live), the worst tick climbs to 9.6 s by the end of
+the hold and to 37 s while the AIs log out, and the server exits on OutOfMemoryError and restarts. Nearly all the
+errors (1,191 of 1,204) are calls told the world is busy. Beside it on the host: the GPU model (about one core) and a
+test client; load 3.9 when the stage began.
