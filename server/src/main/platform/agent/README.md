@@ -127,7 +127,7 @@ Set per world in `config.yaml` (`deploy/config.py` renders them under `[world]`)
 | `open: true` (renders `agent_http_open`) | off | every route answers anyone who can reach the port; for a machine of your own. The world logs a warning. It answers only to an address, a one-word name (localhost, a container's) or one of `hosts` (another site's name pointed here is refused) |
 | `hosts` | none | names an open world answers to besides those (comma-separated) |
 | `trusted_proxies` | none | the TLS proxy's address or CIDR block, as the world sees it (comma-separated): only its X-Forwarded-For and -Proto are believed. A world behind one needs it, or every visitor counts as the proxy's one address |
-| `fixtures` | the dev role only | `setup`, `state_save`, `state_load`; refused on a world in the live world's account group |
+| `fixtures` | the dev role only | `setup`, `state_save`, `state_load`; refused on a world in the public worlds' account group (Express's) |
 | `copilot_for_all` | off (on in config.example.yaml's `defaults`, as on every public world) | `/mcp` for every account; otherwise owners and staff only |
 | `characters_max`, `characters_per_day` | 50, 15 | an account's characters, and new ones a day |
 | `ai_at_once` | adaptive | an account's characters AI-driven at once: 10 under 60% of `player_cap`, down to 3 at 90%; 0 no cap |

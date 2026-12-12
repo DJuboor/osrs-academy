@@ -27,11 +27,12 @@ class AgentToolsTest {
         Assertions.assertEquals(46, dg["high level alchemy"])
     }
 
-    /** Fixtures need the world's own config key, and are refused on a world of the live world's group whatever it says. */
-    @Test fun fixturesNeedTheConfigKeyAndNeverRunInTheLiveWorldsGroup() {
-        Assertions.assertTrue(Fixtures.allowed(true, "next"))
-        Assertions.assertFalse(Fixtures.allowed(false, "next"))
-        Assertions.assertFalse(Fixtures.allowed(true, "live"))
+    /** Fixtures need the world's own config key, and are refused on a world of the public worlds' group (Express's,
+     *  which Normal, Quest and Beta share) whatever it says. */
+    @Test fun fixturesNeedTheConfigKeyAndNeverRunInThePublicWorldsGroup() {
+        Assertions.assertTrue(Fixtures.allowed(true, "dev"))
+        Assertions.assertFalse(Fixtures.allowed(false, "dev"))
+        Assertions.assertFalse(Fixtures.allowed(true, "express"))
     }
 
     /** bot_scripts reads the native scripts and ranks by what they do. */
