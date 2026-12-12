@@ -207,7 +207,7 @@ Node to plan: [{id}] {text} (set by {who}; path: {path})
 - inventory: {inventory}; worn: {equipment}
 - quests: {quests}
 {guide}- your skill library: {skills}
-
+{methods}
 Give only the NEXT one to three steps, in order, grounded in what you can see now: the first is what you do next.
 When they are done you are asked again, with what changed, so do not lay out the whole road in advance. Each step is
 one measurable target you reach in at most 30 minutes of play, and its text says what, where and until when ("smelt
@@ -354,6 +354,7 @@ def plan_prompt(
     guide: str,
     skills: str,
     may_move: bool,
+    methods: str = "",
 ) -> str:
     """The planner's question for one node; a node with steps or a failure note is a re-plan and says why."""
     history = ""
@@ -391,6 +392,7 @@ def plan_prompt(
         quests=quests,
         guide=guide,
         skills=skills,
+        methods=f"- methods measured on the board (best XP/h first):\n{methods}\n" if methods else "",
         under=UNDER_NOTE if may_move else "",
     )
 

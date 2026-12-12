@@ -6,6 +6,7 @@ import copy
 import json
 import re
 import time
+from collections import deque
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -1406,6 +1407,45 @@ def test_a_bot_says_how_it_does_and_wakes_its_owner_when_that_changes(tmp_path: 
     handle.running = False  # type: ignore[attr-defined]
     line = resident.alts.poll()
     assert line and line.startswith("your bot ended: ") and "+90 XP" in line
+
+
+def test_a_bot_that_beats_its_owners_last_hour_shares_its_method_and_the_planner_sees_the_best(
+    tmp_path: Path,
+):
+    wc = {"type": "skill", "skill": "Woodcutting", "level": 10}
+    resident, _mcp, llm = make_resident(tmp_path, [plan(leaf=True, check=wc, minutes=20)])
+    resident.login()
+    resident.set_goal("cut trees until Woodcutting 10", "self", resident.world.observe())
+    now = time.time()
+    # Given the character's own hour: 1,000 Woodcutting XP in 30 minutes, 2,000 XP/h
+    resident.xp_seen = deque([(now - 3000, {"Woodcutting": 0}), (now - 1200, {"Woodcutting": 1000})])
+    resident.board.write(
+        "method: Woodcutting", "Woodcutting: oaks, at a park, 2,500 XP/h, its own script", "ann"
+    )
+    resident.board.write("method: Fishing", "Fishing: shrimp, at a river, 9,000 XP/h, skill net_fish", "bo")
+    resident.skills.start_code = FakeSkills().start_code  # type: ignore[method-assign]
+    resident.alts.start_bot("while ctx.time_left() > 5: ctx.tool('interact', target='Tree')")
+    watch = resident.alts.watch
+    assert watch is not None
+    # When its bot, 20 minutes in, has made 1,500 XP/h: slower than its own hour, nothing is shared
+    watch["t0"] = watch["looked"] = time.time() - 1200
+    watch["xp"] = {**watch["xp0"], "Woodcutting": 500}
+    resident.poll()
+    assert "2,500 XP/h" in resident.board.read()["method: Woodcutting"]["text"]
+    # When it has made 3,000 XP/h: it beats the hour and the board's 2,500, so its line replaces that one
+    watch["xp"] = {**watch["xp0"], "Woodcutting": 1000}
+    resident.poll()
+    line = resident.board.read()["method: Woodcutting"]
+    assert line["by"] == "tim"
+    assert (
+        line["text"]
+        == "Woodcutting: cut trees until Woodcutting 10, at 3222,3222, 3,000 XP/h, its own script"
+    )
+    # Then the planner sees the board's methods, best XP/h first
+    resident.plan(resident.tree.add("get better at gathering", "self"), resident.world.observe())
+    asked = llm.requests[-1]["messages"][-1]["content"]
+    assert "methods measured on the board (best XP/h first):\n  Fishing: shrimp" in asked
+    assert asked.index("9,000 XP/h") < asked.index("3,000 XP/h")
 
 
 def test_a_script_written_twice_becomes_a_skill_that_runs_in_its_place(tmp_path: Path):

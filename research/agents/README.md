@@ -154,6 +154,9 @@ just research agents skill curate [--apply]               # retire, merge, impro
   with the goal it was written for, once its bot is idle; the skill it becomes runs in its place the next time. Every
   turn shows the library's three nearest skills for the goal. Skills enter the library only this way and through the
   author: none are written by hand.
+- **Shared methods**: a bot that has run 10 minutes and trains a skill faster than its character did over the hour
+  before goes on the team board as `method: <skill>` (what, where, XP/h, the skill or script), replacing that skill's
+  method only with a better rate; the planner sees the board's five best.
 - **Curator** (`agent/skills/curate.py`): retires idle or failing skills (into `retired/`, never deleted), improves
   failing ones in use, merges near-duplicates behind aliases.
 

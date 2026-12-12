@@ -30,7 +30,7 @@ from agent.resident import gear as gearmod
 from agent.resident import review as reviewmod
 from agent.resident import scorecard
 from agent.resident.activity import Activity, detect, in_lair, in_wilderness
-from agent.resident.alts import AltManager
+from agent.resident.alts import AltManager, skill_xp
 from agent.resident.botledger import WRITTEN_FOR_SKILL, BotLedger, script_key
 from agent.resident.config import CharacterConfig, discover
 from agent.resident.goals import (
@@ -123,6 +123,9 @@ KNOWN_SCRIPT = 0.9  # a proven bot this close to a library skill's source is tha
 IMPROVE_INSTEAD = re.compile(r"improve='([^']+)'")
 SKILL_SAVED = re.compile(r"^ok: (?:wrote|improved)(?: and verified)? skill '([^']+)'")
 SKILL_HITS = 3  # library skills shown for the goal, and with a new bot script
+METHOD_RATE = re.compile(r"([\d,]+) XP/h")  # a board method's rate: the one a better method overwrites
+TOP_METHODS = 5  # board methods the planner sees
+OWN_HOUR_S = 3600  # a bot's rate beats the character's own over this long before it started
 # a dialogue the character cannot leave (a random event the layer does not render: ash spent an hour in the Quiz
 # Master's) ends with a logout after this many dialogue clicks in a row that leave the same chatbox open
 DIALOGUE_STUCK_LIMIT = 20
@@ -290,6 +293,8 @@ class Resident:
         self.last_decision_t = 0.0
         self.decision_times: deque[float] = deque()  # the last five minutes' model calls, for status.json
         self.pending_death: str = ""  # the post-mortem line for the next turn after a death
+        # XP by skill at each turn, the last two hours: the character's own rate a bot's is compared with
+        self.xp_seen: deque[tuple[float, dict[str, int]]] = deque()
         # the goal and plan last sent for the /live tile
         self.shown_objective: tuple[str, list[str]] = ("", [])
         self.chat_times: deque[float] = deque()
@@ -499,6 +504,9 @@ class Resident:
                 self.note_death(e)
         obs = self.world.observe(radius=10)
         self.last_obs = obs
+        self.xp_seen.append((time.time(), skill_xp(obs)))
+        while self.xp_seen[0][0] < time.time() - 2 * OWN_HOUR_S:
+            self.xp_seen.popleft()
         if in_lair(obs.get("x"), obs.get("y"), obs.get("z")):
             self.state.saw("dragon", time.time())  # the gear review scores for it a while after (activity)
         if died:
@@ -777,6 +785,7 @@ class Resident:
             guide=self.guide_for(node),
             skills=truncate(self.skills.search(""), 2000),
             may_move=node["source"] == "owner" and not node["parent"],
+            methods=self.methods(),
         )
         message = self.ask(
             self.context() + [{"role": "user", "content": prompt}], tools=False, max_tokens=PLAN_MAX_TOKENS
@@ -1018,6 +1027,7 @@ class Resident:
     def poll(self) -> str | None:
         """What the wait loop wakes on besides world events: an alt or bot ending, or authoring finishing."""
         line = self.alts.poll()
+        self.share_method()
         if self.authoring and not self.authoring["thread"].is_alive():
             done, self.authoring = self.authoring, None
             self.record("skill_author", goal=done["goal"], result=str(done["result"])[:2000])
@@ -1037,6 +1047,46 @@ class Resident:
                     key=done.get("key", ""),
                 )
         return line
+
+    def own_xph(self, skill: str, until: float) -> int:
+        """The character's XP/h in a skill over the hour before `until`, from its turns; 0 with under 5 minutes seen."""
+        seen = [(t, xp.get(skill, 0)) for t, xp in self.xp_seen if until - OWN_HOUR_S <= t <= until]
+        if len(seen) < 2 or seen[-1][0] - seen[0][0] < 300:
+            return 0
+        return round((seen[-1][1] - seen[0][1]) * 3600 / (seen[-1][0] - seen[0][0]))
+
+    def share_method(self) -> None:
+        """A bot that out-trains the character's own last hour goes on the board as a method (what, where, XP/h,
+        how), once a run; it replaces the skill's method only with a better rate."""
+        w, rate = self.alts.watch, self.alts.bot_rate()
+        if not rate or w is None or w.get("shared"):
+            return
+        skill, xph = rate
+        if xph <= self.own_xph(skill, w["t0"]):
+            return
+        w["shared"] = True
+        key = f"method: {skill}"
+        old = METHOD_RATE.search(str((self.board.read().get(key) or {}).get("text", "")))
+        if old and int(old.group(1).replace(",", "")) >= xph:
+            return
+        obs = self.alts.look() or self.last_obs or {}
+        place = obs.get("place")
+        where = (place.get("name") if isinstance(place, dict) else place) or f"{obs.get('x')},{obs.get('y')}"
+        ran = (self.alts.alts.get(self.cfg.name) or {}).get("skill") or "script"
+        how = "its own script" if ran == "script" else f"skill {ran}"
+        what = ((self.goal or {}).get("text") or skill)[:120]
+        text = f"{skill}: {what}, at {where}, {xph:,} XP/h, {how}"
+        self.board.write(key, text, self.cfg.name)
+        self.state.journal("method_shared", skill=skill, xph=xph, text=text)
+
+    def methods(self) -> str:
+        """The board's methods, best XP/h first: what the planner knows pays."""
+        rows = []
+        for key, v in self.board.read().items():
+            m = METHOD_RATE.search(str(v.get("text", "")))
+            if key.startswith("method: ") and m:
+                rows.append((int(m.group(1).replace(",", "")), f"  {v['text']} (by {v.get('by')})"))
+        return "\n".join(r for _, r in sorted(rows, reverse=True)[:TOP_METHODS])
 
     def restart_notice(self) -> str:
         """After a daemon restart: which bot and alts were running and are now stopped, so the model relaunches
