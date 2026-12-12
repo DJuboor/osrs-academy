@@ -10,6 +10,7 @@ import org.json.simple.JSONObject
 import java.util.LinkedList
 import java.util.concurrent.LinkedBlockingDeque
 
+@core.api.LiveStartup // academy: its database in the data folder
 class Grafana : StartupListener {
     override fun startup() {
         if (!ServerConstants.GRAFANA_LOGGING) return

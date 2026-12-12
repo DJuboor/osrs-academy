@@ -729,8 +729,11 @@ def test_a_world_reads_rl_runs_read_only_and_writes_only_the_walls_match_request
     runs = [v for v in server["volumes"] if v.startswith("../rl-runs")]
     assert runs[0] == "../rl-runs:/app/server/data/rl-runs:ro"
     assert runs[1:] == [f"../rl-runs/${{WALL_RUN:-wall}}/matches/{d}:/app/server/data/rl-runs/${{WALL_RUN:-wall}}/matches/{d}" for d in ("queue", "stop")]
-    # and the browser transport's port, off on every world, is not published
-    assert not any("WS_PORT" in p for p in server["ports"])
+    # and the browser transport's port, off on every world, is not published (the ports are the net container's, whose
+    # network the server runs in)
+    services = yaml.safe_load((ROOT / "deploy/docker/world.yml").read_text())["services"]
+    assert server["network_mode"] == "service:net" and "ports" not in server
+    assert not any("WS_PORT" in p for p in services["net"]["ports"])
 
 
 def test_a_world_stopping_has_time_to_save_every_player():
@@ -741,7 +744,7 @@ def test_a_world_stopping_has_time_to_save_every_player():
 
 def test_the_public_images_the_worlds_run_are_pinned_by_digest():
     # a tag can be moved under us; a digest cannot
-    for f, service in (("world.yml", "db"), ("services.yml", "tls")):
+    for f, service in (("world.yml", "db"), ("world.yml", "net"), ("services.yml", "tls")):
         image = yaml.safe_load((ROOT / "deploy/docker" / f).read_text())["services"][service]["image"]
         assert "@sha256:" in image, (f, image)
 

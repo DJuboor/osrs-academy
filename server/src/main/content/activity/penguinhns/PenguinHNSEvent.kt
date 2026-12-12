@@ -7,6 +7,7 @@ import core.plugin.ClassScanner
 import core.tools.Log
 import org.json.simple.JSONObject
 
+@core.api.LiveStartup // academy: the week's hunt, from the server store
 class PenguinHNSEvent : StartupListener {
     val manager = PenguinManager()
 

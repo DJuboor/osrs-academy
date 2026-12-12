@@ -465,6 +465,7 @@ object Beta {
     }
 }
 
+@core.api.LiveStartup // academy: the kept recordings and the tests' list
 class BetaStartup : StartupListener {
     override fun startup() {
         if (!Beta.on) return

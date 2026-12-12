@@ -134,7 +134,7 @@ object Nav {
         if (key == null) return
         val m = map!!; val g = graph!!; val r = released; val p = preloaded
         Thread({
-            try { val t = System.currentTimeMillis(); NavSnapshot.write(file, key, m, g, r, p); core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner snapshot saved in ${System.currentTimeMillis() - t} ms (${file.length() / 1024} KB)") }
+            try { platform.live.Standby.awaitGo(); val t = System.currentTimeMillis(); NavSnapshot.write(file, key, m, g, r, p); core.api.log(Nav::class.java, core.tools.Log.INFO, "travel planner snapshot saved in ${System.currentTimeMillis() - t} ms (${file.length() / 1024} KB)") }
             catch (e: Exception) { core.api.log(Nav::class.java, core.tools.Log.WARN, "travel planner snapshot not saved: $e") }
         }, "nav-snapshot").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
     }

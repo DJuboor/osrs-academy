@@ -39,15 +39,33 @@ plan() {
   if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
   elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
   else echo "ship: main $SHA, built in $tree, with config $RA_CONFIG (host $host)"
-    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} (players get a 2:00 update timer, held up to 5:00 for the boss fights, floors and rounds under way) and the services"
+    echo "  boots ${devs:-no dev world} first, then restarts ${players:-nothing} onto standbys started beside them (players get a 2:00 update timer, held up to 5:00 for the boss fights, floors and rounds under way) and the services"
     registry=$(cfg get registry); [ -z "$registry" ] || echo "  images built on $(cfg get build_host) for $host and pulled from $registry"
     echo "  places the client jar for the worlds, pushes main$([ "$required" = true ] && echo ', older clients refused at login')"; fi
 }
 if [ "$help" = true ]; then sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; echo; plan; exit 0; fi
+# a world onto this build: `standby <world>` starts its next server beside it (deploy/stack.sh standby: the static part of a
+# boot, held), one world after another so each sees the memory the last took; `restart <world> [wait command...]`, once the
+# wait has run (the update's countdown: the world saved), sets the standby going in the old server's place (stack.sh go),
+# so its players wait for the live part of a boot only. With no standby (no memory for a second server, a world from before
+# the net container) or one that fails, a plain restart as before
+standbys=" "
+standby() { if deploy/stack.sh standby "$1"; then standbys="$standbys$1 "; else echo "$1 restarts plainly"; fi; }
+# A world whose players count down waits at most 30 s more for its standby to hold (a plain restart takes about that); one
+# with nobody counting down (a dev world, a world of bots and AIs) runs on until its standby holds, however long that is
+counting=""
+restart() {
+  local w=$1 wait=600; shift
+  "$@"
+  [[ " $counting " != *" $w:"* ]] || wait=30
+  if [[ "$standbys" == *" $w "* ]] && STANDBY_WAIT=$wait deploy/stack.sh go "$w"; then return 0; fi
+  deploy/stack.sh up "$w"
+}
 if [ "$dev" = true ]; then
   [ -n "$devs" ] || { echo "ship --dev: $RA_CONFIG names no dev world (fixtures on, as dev)"; exit 1; }
   plan
-  for w in $devs; do deploy/stack.sh up "$w"; deploy/ship/bootcheck.sh "$w"; done
+  # nobody waits on a dev world's countdown: its standby is waited for as long as its boot takes
+  for w in $devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
   echo "shipped $SHA to $devs${line:+: $line}"; exit 0
 fi
 [ -n "$line" ] || { echo "ship: one line: what shipped (just ship \"...\"; --help)"; exit 2; }
@@ -79,7 +97,7 @@ if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
     if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them, then ship with --force"; exit 1; fi
   fi
 else echo "ship: the last ship's commit (${last:-none}) is not here: authors not checked"; fi
-for w in $devs; do deploy/stack.sh up "$w"; deploy/ship/bootcheck.sh "$w"; done
+for w in $devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
 # the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
 # built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
 # ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required).
@@ -182,6 +200,8 @@ update() {   # <world> [curl args]: the world's /api/update, with its token
   local w=$1 port; shift; port=$(cfg env $w | sed -n 's/^AGENT_PORT=//p')
   on_at "$(cfg host $w)" "curl -s -m 10 $* -H \"X-Update-Token: \$(cat $data/$w/data/academy/update.token 2>/dev/null || cat $data/$w/data/lab/update.token 2>/dev/null)\" http://localhost:$port/api/update"
 }
+# each world's standby first, while its players play on: its static boot is done by the countdown's zero
+for w in $players; do standby "$w"; done
 counting=""; started=$SECONDS
 for w in $players; do
   n=$(printf '%s' "$body" | update $w -X POST --data-binary @- | python3 -c 'import json, sys; print(int(json.load(sys.stdin).get("countdown", 0)))' 2>/dev/null || echo 0)
@@ -212,12 +232,11 @@ saved() {   # <world>: back once the world has saved everyone and stopped (at on
 primary=${players%% *}
 beta_pid=""
 for w in ${players#"$primary"}; do
-  ( trap '' HUP; saved "$w"; deploy/stack.sh up "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
+  ( trap '' HUP; restart "$w" saved "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
   echo "$w restarts on $SHA once it has stopped, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
-saved "$primary"
-deploy/stack.sh up "$primary"
+restart "$primary" saved "$primary"
 deploy/ship/bootcheck.sh "$primary"
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
 # bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an

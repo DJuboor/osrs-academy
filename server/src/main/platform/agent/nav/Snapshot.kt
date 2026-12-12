@@ -37,7 +37,7 @@ object NavSnapshot {
     private const val PLANES = 65536 * 4
 
     /** The environment's variables the key leaves out. */
-    private val UNREAD = setOf("HOSTNAME", "JAVA_TOOL_OPTIONS")
+    private val UNREAD = setOf("HOSTNAME", "JAVA_TOOL_OPTIONS", "STANDBY")
 
     class Loaded(val map: Collision, val graph: TransportGraph, val released: Int, val preloaded: Int)
 
@@ -66,7 +66,7 @@ object NavSnapshot {
         for (f in listOf("transports.json", "crossings.json", "presets.json", "world-preset.json")) bytes(File(academy, f))
         ServerConfigParser.confFile?.let { bytes(it) }
         text(GameWorld.settings.toString())
-        // but the container's name (each container's own) and the JVM's options (heap, GC log): nothing a build reads
+        // but the container's name (each container's own), the JVM's options (heap, GC log) and a ship's standby: nothing a build reads
         System.getenv().filterKeys { it !in UNREAD }.toSortedMap().forEach { (k, v) -> text("$k=$v") }
         return md.digest().joinToString("") { "%02x".format(it) }
     }

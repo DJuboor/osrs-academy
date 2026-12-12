@@ -417,6 +417,7 @@ object Live {
 }
 
 /** Registers the page with the engine: its routes at startup, the rail's agent events each tick. */
+@core.api.LiveStartup // academy: the live endpoints and the watchdog
 class LiveLayer : StartupListener, TickListener {
     // a lean world (platform.rl.Lean) has no spectator page: no routes, roster, feed or rail
     override fun startup() {

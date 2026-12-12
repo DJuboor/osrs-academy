@@ -13,6 +13,7 @@ import core.worker.ManagementEvents
  * when another world shares its account group, carry ManagementEvents between them (GroupEvents); record this world's
  * saves as its characters (Characters.backfill).
  */
+@core.api.LiveStartup // academy: the database's login lock
 class AccountGroupStartup : StartupListener {
     override fun startup() {
         val sql = Auth.storageProvider as? SQLStorageProvider ?: return

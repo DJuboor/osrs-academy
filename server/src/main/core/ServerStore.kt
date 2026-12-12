@@ -37,7 +37,8 @@ class ServerStore : PersistWorld {
 
             try {
                 val data = parser.parse(reader) as JSONObject
-                fileMap[key] = data
+                // academy: into an archive asked for before the stores were read (a plugin's load), so its holder sees the file's
+                (fileMap[key]?.also { it.putAll(data) }) ?: run { fileMap[key] = data }
                 counter++
             } catch (e: Exception){
                 log(this::class.java, Log.ERR,  "Failed parsing ${storeFile.name} - stack trace below.")

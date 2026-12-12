@@ -11,13 +11,31 @@ x-logging: &logging
     max-size: "50m"
     max-file: "3"
 services:
+  # holds the world's ports and networks (the server runs in its network): a ship's standby server (stack.sh standby, go)
+  # starts beside the running one and takes the ports over when that one stops, with no container made at the restart.
+  # Never restarted by a ship; on the name the server had before, so the wiki, the website and a group's worlds reach it
+  # by that name as before
+  net:
+    image: mariadb:11.4-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476   # the db's: no other image to fetch
+    entrypoint: ["sleep", "infinity"]
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "${BIND:-0.0.0.0}:${GAME_PORT}:${GAME_PORT}"      # 43594 + world id
+      # 53594 + world id, the browser transport (server.websocket_enabled), is not published while it is off
+      - "${AGENT_BIND:-0.0.0.0}:${AGENT_PORT}:${AGENT_PORT}"    # 7790 + world id: the agent layer's HTTP (MCP, live page, cache); config.yaml agent_bind
+    networks:
+      default:
+        aliases: ["${COMPOSE_PROJECT_NAME}-server-1"]
   server:
     image: ${IMAGE:-academy:dev}
+    network_mode: service:net
     restart: unless-stopped
     # a stop (down, restart, a ship, `docker stop`: compose sets it on the container) waits this long for the shutdown's
     # saves; Docker's 10 s killed a world before every player was saved, and a Grand Exchange trade then came back twice
     stop_grace_period: 90s
-    cpu_shares: 8192   # the tick before any trainer or eval: CPU is shared by weight, never capped (research/rl/sched.py)
+    cpu_shares: ${CPU_SHARES:-8192}   # the tick before any trainer or eval: CPU is shared by weight, never capped (research/rl/sched.py); a standby's is low until its go
     cpuset: "${CPUSET:-}"   # config.yaml worlds.<w>.cpuset: the world's own cores on a host that also runs the tests
     logging: *logging
     depends_on:
@@ -29,12 +47,14 @@ services:
       - AGENT_HTTP_PORT=${AGENT_PORT}
       - LOGIN_KEY_REQUIRED=${LOGIN_KEY_REQUIRED:-}   # 1 off loopback (config.py env): no login opens with 2009scape's published key (platform.accounts.LoginKey)
       - WIKI_URL=${WIKI_URL:-}   # the wiki the agents' wiki tool reads (wiki/); up.sh sets it
+      - STANDBY=${STANDBY:-}   # 1: a ship's standby, which holds before the live state until the ship's go (platform.live.Standby)
       # bug reports wait in data/reports/ for deploy/host/reports.sh (platform.live.ReportOutbox); a world talks to GitHub not at
       # all and holds no key for it
       # ExitOnOutOfMemoryError: a world that runs out of heap exits, and `restart: unless-stopped` brings it back; without
       # it the tick thread died and the process sat thrashing for 27 hours
+      # A standby logs its collections to /tmp (GC_LOG) beside the running world's file, and to data/logs once it goes
       # -Xlog:gc: each collection's pause, in data/logs/gc.log (four 10 MB files), to tell a slow tick's GC from its work
-      - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=/app/server/data/logs/gc.log:time,uptime:filecount=4,filesize=10m
+      - JAVA_TOOL_OPTIONS=-Xmx${HEAP:-6g} -Xms1g -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=${GC_LOG:-/app/server/data/logs/gc.log}:time,uptime:filecount=4,filesize=10m
     volumes:
       - ./data:/app/server/data   # the repo's data (cache, configs, botdata) copied per world by up.sh; players, eco and logs live here
       - ./config:/app/server/worldprops
@@ -44,10 +64,6 @@ services:
       - ../rl-runs:/app/server/data/rl-runs:ro
       - ../rl-runs/${WALL_RUN:-wall}/matches/queue:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/queue
       - ../rl-runs/${WALL_RUN:-wall}/matches/stop:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/stop
-    ports:
-      - "${BIND:-0.0.0.0}:${GAME_PORT}:${GAME_PORT}"      # 43594 + world id
-      # 53594 + world id, the browser transport (server.websocket_enabled), is not published while it is off
-      - "${AGENT_BIND:-0.0.0.0}:${AGENT_PORT}:${AGENT_PORT}"    # 7790 + world id: the agent layer's HTTP (MCP, live page, cache); config.yaml agent_bind
   db:
     image: mariadb:11.4-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476   # pinned: a bump is a new digest here
     restart: unless-stopped

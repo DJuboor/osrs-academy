@@ -19,7 +19,12 @@ while [ "$1" = -o ]; do shift 2; done   # ssh's options (stack.sh's connect retr
 echo "$1: $2" >> "$STUB/ssh.log"
 case "$2" in
   "test -f "*/.built) grep -qx "$1" "$STUB/built" ;;
+  "test -s "*/standby.id) test -f "$STUB/standby" ;;   # a standby was made (STUB/standby)
   "test -s "*) exit 1 ;;   # no file of rl-runs is there yet
+  "cat "*/standby.id*) cat "$STUB/standby" 2>/dev/null ;;
+  *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
+  *"{{.State.Running}}"*) echo true ;;
+  "date +%s") echo 1000 ;;
   *"&& touch .built") echo "$1" >> "$STUB/built" ;;
   "docker pull "*) set -- $2; grep -qx "$4" "$STUB/registry" ;;
   "docker image inspect -f"*) echo sha256:0123456789abcdef ;;
@@ -306,3 +311,31 @@ def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
     assert svc["web"]["group_add"] == ["${HOST_GID:-65534}"] and "${DATA_DIR}/hostagent:/hostagent" in svc["web"]["volumes"]
     assert svc["web"]["environment"]["HOSTAGENT_TOKEN"] == "${HOSTAGENT_TOKEN:-}"
     assert [n for n, v in svc.items() if "hostagent" in json.dumps(v)] == ["web"]
+
+
+def test_a_standby_starts_beside_the_running_server_and_stops_nothing(stack, tmp_path):
+    # Given a world built on the host with memory for a second server
+    (tmp_path / "stub/rsync.log").touch()
+    (tmp_path / "stub/standby").write_text("c2\n")
+    told = stack(HOME, "standby", "express", built=("box",))
+    box = " | ".join(told["box"])
+    # Then this build's server is made beside the running one, held (STANDBY=1), low on CPU and logging GC to /tmp, and
+    # the running server is neither stopped, restarted nor recreated
+    assert "STANDBY=1 GC_LOG=/tmp/gc.log CPU_SHARES=128" in box and "up -d --no-deps --no-recreate --scale server=2 server" in box
+    assert not any(w in box for w in ("docker stop", "restart server", "--remove-orphans", "docker run --rm"))
+    # And with too little memory for its heap and 1 GiB (express's 6g), there is no standby: the ship restarts it plainly
+    (tmp_path / "stub/avail").write_text("6000\n")
+    (tmp_path / "stub/ssh.log").unlink()
+    told = stack(HOME, "standby", "express", built=("box",), ok=False)
+    assert "--scale server=2" not in " | ".join(told["box"]) and "up express" in told["out"]
+
+
+def test_go_stops_the_saved_server_and_sets_the_standby_going_in_its_place(stack, tmp_path):
+    # Given a world with a standby that holds
+    (tmp_path / "stub/standby").write_text("c2\n")
+    told = stack(HOME, "go", "express", built=("box",))
+    box = " | ".join(told["box"])
+    # Then the running server stops (saving whoever is left) before the standby takes its name and its go
+    stop, rename, go = (box.index(c) for c in ("docker stop -t 90 academy-express-server-1", "docker rename c2 academy-express-server-1",
+                                                "docker exec c2 touch /tmp/academy.go"))
+    assert stop < rename < go and "docker update --cpu-shares 8192 c2" in box

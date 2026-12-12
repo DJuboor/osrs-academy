@@ -476,6 +476,7 @@ object Moderation {
      * password the config's secret_key, which every 2009scape server ships with) stops being a way in: where that is
      * still its password it becomes a player with a random one.
      */
+    @core.api.LiveStartup // academy: the database
     class Startup : StartupListener, LogoutListener {
         override fun startup() {
             val sql = Auth.storageProvider as? SQLStorageProvider ?: return

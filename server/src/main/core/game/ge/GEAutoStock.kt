@@ -8,6 +8,7 @@ import core.ServerConstants
 import java.io.File
 import java.io.FileReader
 
+@core.api.LiveStartup // academy: the exchange's stock
 class GEAutoStock : StartupListener {
     override fun startup() {
         autostock()

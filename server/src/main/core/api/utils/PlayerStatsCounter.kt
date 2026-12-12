@@ -19,6 +19,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
+@core.api.LiveStartup // academy: its database in the data folder
 class PlayerStatsCounter(
     private val dbPath: String = Path(ServerConstants.DATA_PATH ?: "", "playerstats", "player_stats.db").toString()
 ) : StartupListener, ShutdownListener {

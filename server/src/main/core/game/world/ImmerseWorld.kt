@@ -10,6 +10,7 @@ import core.game.bots.CombatBotAssembler
 import core.game.bots.SkillingBotAssembler
 import kotlin.random.Random
 
+@core.api.LiveStartup // academy: bots
 class ImmerseWorld : StartupListener {
 
     override fun startup() {
