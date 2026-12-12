@@ -323,9 +323,12 @@ table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: l
 .lg-method { padding-left: 1.2em; }
 .lg-method li { margin: 4px 0; }
 .lg-panel p, .lg-panel li, .lg-hero .lead { text-wrap: pretty; }
+table.lg-tasks th, table.lg-tasks td { text-align: left; }
+table.lg-tasks tr.lg-group th { color: var(--yellow); padding-top: 10px; }
 .lg-method b { color: var(--yellow); }
 /* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
 .lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
+.ai-bot .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; }
 /* a table wider than its panel scrolls inside it; a grid's item never grows past the page for a wide table */
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 main > *, .pair > * { min-width: 0; }
