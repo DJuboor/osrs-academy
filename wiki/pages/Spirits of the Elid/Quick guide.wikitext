@@ -10,6 +10,12 @@ The steps follow the player's actual state: each applies when its condition hold
   "source": "This world's SpiritsOfTheElid, SpiritsOfTheElidListeners and SpiritsOfTheElidDialogues (stages are the cache's varbit 1444 and the OSRS quest helper's, dialogue from the OSRS wiki transcript, ids and tiles from this world's cache and map)",
   "requirements": {
     "notes": "Magic 33, Ranged 37, Mining 37, Thieving 37 (not needed to start). Three level 75 golems, each hurt only by one melee attack type: the white golem (south room) by stab, the grey golem (east room) by slash, the black golem (north-east room) by crush. A spear or hasta has all three. The crevice is dark: without a lit light source, insects bite.",
+    "skills": {
+      "Magic": 33,
+      "Ranged": 37,
+      "Mining": 37,
+      "Thieving": 37
+    },
     "items": [
       {
         "item": "Needle",

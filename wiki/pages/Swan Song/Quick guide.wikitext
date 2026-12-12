@@ -11,6 +11,14 @@ The steps follow the player's actual state: each applies when its condition hold
   "requirements": {
     "questPoints": 100,
     "notes": "100 quest points; Magic 66, Cooking 62, Fishing 62, Smithing 45, Firemaking 42, Crafting 40 (boostable). Eight level 79 sea trolls, three fishing trolls (65/87/101) and the level 170 Sea Troll Queen.",
+    "skills": {
+      "Magic": 66,
+      "Cooking": 62,
+      "Fishing": 62,
+      "Smithing": 45,
+      "Firemaking": 42,
+      "Crafting": 40
+    },
     "quests": [
       "One Small Favour",
       "Garden of Tranquility"
