@@ -69,6 +69,34 @@ class UpdateTest {
         }
     }
 
+    /** A duel under way, a Trouble Brewing game and a trek are what the restart would end, as a boss fight is; a trek
+     *  does not set off while the countdown runs. */
+    @Test fun aDuelABrewingGameAndATrekAreInside() {
+        TestUtils.getMockPlayer("upd_duel").use { a ->
+            TestUtils.getMockPlayer("upd_duel2").use { b ->
+                assertNull(Update.inside(a))
+                val s = content.minigame.duel.DuelSession.academyStart(a, b, false)
+                try { assertEquals("a duel", Update.inside(a)); assertEquals("a duel", Update.inside(b)) }
+                finally { a.removeExtension(content.minigame.duel.DuelSession::class.java); b.removeExtension(content.minigame.duel.DuelSession::class.java); s.setAcceptState(0) }
+            }
+        }
+        TestUtils.getMockPlayer("upd_brew").use { p ->
+            val tb = content.minigame.troublebrewing.TroubleBrewing
+            tb.crews[p] = content.minigame.troublebrewing.TroubleBrewing.Crew(content.minigame.troublebrewing.TroubleBrewing.Team.RED)
+            try { assertEquals("a minigame round", Update.inside(p)) } finally { tb.crews.remove(p) }
+        }
+        TestUtils.getMockPlayer("upd_trek").use { p ->
+            val trek = content.minigame.templetrekking.TempleTrekking
+            try {
+                assertEquals(120, Update.countdown(120, "drain"))
+                trek.start(p, trek.FOLLOWERS.first(), 0)
+                assertNull(trek.trek(p), "no trek sets off")
+            } finally { cancel() }
+            p.setAttribute(trek.ATTR_TREK, content.minigame.templetrekking.TempleTrekking.Trek(p, trek.FOLLOWERS.first(), 0))
+            try { assertEquals("a trek", Update.inside(p)) } finally { p.removeAttribute(trek.ATTR_TREK) }
+        }
+    }
+
     /** A person inside a boss fight holds the countdown at a minute or more, two minutes at a time, never past five
      *  minutes from its start; once they are out it runs on. */
     @Test fun theCountdownWaitsForThoseInsideUpToItsCap() {

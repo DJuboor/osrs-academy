@@ -416,6 +416,13 @@ public final class DuelSession extends ComponentPlugin {
 			session.updateToolTip(getOpposite(player), "");
 			break;
 		case 6:
+			// academy: no duel starts while an update's countdown runs (platform.live.Update): the restart would end it
+			if (platform.live.Update.refusal("duels") != null) {
+				platform.live.Update.refuse(session.player, "duels");
+				platform.live.Update.refuse(session.other, "duels");
+				resetAccept();
+				return;
+			}
 			session.player.lock(2);
 			session.other.lock(2);
 			session.player.sendMessage("Accepted stake and duel options.");
