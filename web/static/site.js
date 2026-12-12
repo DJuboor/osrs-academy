@@ -91,7 +91,7 @@ async function downloads() {
 if (page === 'download') downloads();
 
 // ---- bring your own AI: the one address, and the setup for each kind of client (each signs in in the browser) ----
-function ai() {
+function connect() {
     const url = $('#ai-url').textContent;
     $('#s-code').textContent = `claude mcp remove runescape; claude mcp add --scope user --transport http runescape ${url}`;
     $('#s-desktop').textContent = url;
@@ -101,7 +101,7 @@ function ai() {
         for (const s of document.querySelectorAll('.snippet')) s.hidden = s.dataset.tab !== b.dataset.tab;
     });
 }
-if (page === 'ai') ai();
+if (page === 'connect') connect();
 
 // ---- the account forms: the world's rules, checked as they are typed and again by the world ----
 // (core.net.registry.AccountRegister: invalidUsername, passwordProblem; rt4.AcademyLogin says the same words)

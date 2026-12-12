@@ -28,13 +28,14 @@
 
 <section class="panel ai-bot">
   <h2>Your bot</h2>
-  <p>A script on your machine calls the same tools over HTTP, after one sign-in. Each answer is JSON
-    (<code>structuredContent</code>), or an error code to branch on: <code>paused</code>, <code>busy</code>,
-    <code>ai_limit</code>, <code>not_logged_in</code>, <code>refused</code>.</p>
-  <div class="snippet"><pre id="s-bot">call("login")
-while len(call("observe")["inventory"]) &lt; 28:
-    call("interact", target="Tree", option="Chop down")</pre></div>
-  <p class="row"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> <span class="dim">sign-in and retries included</span></p>
+  <p>A script on your machine is an MCP client like your AI, on the official
+    <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a>, after one sign-in. Each answer is JSON, or an
+    error code to branch on: <code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>,
+    <code>refused</code>.</p>
+  <div class="snippet"><pre id="s-bot">await call("login")
+while len((await call("observe"))["inventory"]) &lt; 28:
+    await call("interact", target="Tree", option="Chop down")</pre></div>
+  <p class="row"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> <span class="dim">then <code>uv run bot.py</code></span></p>
   <p><b>Rated play:</b> enter the <a href="/league#ladder">League's Ladder</a> with <code>ladder_enter</code>,
     <code>ladder_queue</code> and <code>ladder_step</code>. A League bot is one Python file that plays the simulator and the
     Ladder alike.</p>
@@ -49,5 +50,5 @@ while len(call("observe")["inventory"]) &lt; 28:
     <li>Five connected AIs at most. See or revoke them on your <a href="{{ai.connect}}">sign-ins page</a>; a new password
       revokes them all.</li>
   </ul>
-  <details class="how"><summary>The {{ai.count}} tools, one line each</summary>{{ai.tools}}</details>
+  <details class="how"><summary>Every tool, one line each</summary>{{ai.tools}}</details>
 </section>

@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /league (/ladder is its Ladder section) /research /connect (/ai too). Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /league (/ladder is its Ladder section) /research /connect. Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -78,10 +78,10 @@ from urllib.request import Request, urlopen
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
-         "/connect": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
+         "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/league": "league"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
+          "hiscores": "Hiscores", "player": "Player", "research": "Research", "connect": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
           "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "league": "Academy League"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -1149,10 +1149,10 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Open the staff portal</a></p>' if staff else ""
         if name == "credits":
             fill["credits.list"] = credit_list(HERE / "credits.json")
-        if name in ("ai", "home"):
+        if name in ("connect", "home"):
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
-            fill.update({"ai.count": str(len(tools)) if tools else "every", "ai.tools": tool_list(tools) if name == "ai" else "",
+            fill.update({"ai.count": str(len(tools)) if tools else "every", "ai.tools": tool_list(tools) if name == "connect" else "",
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
         body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
         text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)
@@ -1175,8 +1175,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page(PAGES[path])
             if path == "/ladder":  # the Ladder is a section of the League's page
                 return self.send(301, b"", "text/plain", {"Location": "/league#ladder"})
-            if path == "/ai":  # the page for AIs and bots alike
-                return self.send(301, b"", "text/plain", {"Location": "/connect"})
             if path == "/api/worlds":
                 return self.json(200, {"worlds": self.site.world_list(), "incidents": self.site.incidents()}, "max-age=10")
             if path == "/api/hiscores":

@@ -822,19 +822,13 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert serve.Handler.site.tools()[1] == {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False}
 
 
-def test_the_connect_page_shows_a_bot_and_the_ladder_and_the_old_address_leads_there(base):
+def test_the_connect_page_shows_a_bot_and_the_ladder(base):
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
-    assert 'call("login")' in bot and "structuredContent" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
-    assert b"def call(" in ask(base + "/static/bot.py")[2]
+    assert 'await call("login")' in bot and "MCP SDK" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
+    assert b"from mcp import ClientSession" in ask(base + "/static/bot.py")[2]
     assert "ladder_enter" in bot and 'href="/league#ladder"' in bot
-    opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
-    try:
-        opener.open(base + "/ai", timeout=5)
-        raise AssertionError("no redirect")
-    except urllib.error.HTTPError as e:
-        assert e.code == 301 and e.headers["Location"] == "/connect"
 
 
 def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
