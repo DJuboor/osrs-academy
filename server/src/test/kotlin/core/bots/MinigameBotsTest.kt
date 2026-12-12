@@ -207,6 +207,36 @@ class MinigameBotsTest {
     }
 
     @Test
+    fun a_castle_wars_bot_leaves_its_coins_outside_and_one_that_cannot_get_in_makes_way() {
+        CastleWarsGame.reset()
+        only("cw", 1)
+        TestUtils.getMockPlayer("cw-watch").use { person ->
+            person.location = Location(2442, 3090, 0)
+            until(200, "a bot in the lobby") { CastleWarsBots.bots.size == 1 }
+            val bot = CastleWarsBots.bots.first()
+            // Given a bot that never traded holding coins, When it puts aside what the portal refuses,
+            // Then the coins stay outside, come back in the lobby, and it is still no trader
+            bot.memory.remove("trade:on"); bot.memory.remove("trade:stash")
+            bot.player.inventory.clear(); bot.player.inventory.add(core.game.node.item.Item(995, 500))
+            platform.bots.BotTrade.stash(bot)
+            assertEquals(0, bot.player.inventory.getAmount(995), "coins taken through the portal")
+            platform.bots.BotTrade.unstash(bot)
+            assertEquals(500, bot.player.inventory.getAmount(995), "coins back in the lobby")
+            assertFalse(platform.bots.BotTrade.trader(bot), "a bot that never traded made a trader")
+            // Given a bot sent to a side that has not got into its room for longer than the limit,
+            // When it thinks, Then it retires so another goes in its place
+            for (i in 0 until 20) {
+                if (bot.retiring) break
+                bot.side = CastleWarsTeam.ZAMORAK
+                bot.memory["cw:joinSince"] = GameWorld.ticks - CastleWarsBots.JOIN_TICKS - 1
+                CastleWarsBots.think(bot)
+                TestUtils.advanceTicks(1, false)
+            }
+            assertTrue(bot.retiring, "a bot that could not get in kept its side")
+        }
+    }
+
+    @Test
     fun castle_wars_bots_fill_the_teams_and_a_bot_captures_a_standard() {
         CastleWarsGame.waitTicks = 100 // long enough for every bot given a side to walk from the bank into its waiting room
         CastleWarsGame.gameTicks = 6000

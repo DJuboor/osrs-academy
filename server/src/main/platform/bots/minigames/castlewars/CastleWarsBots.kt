@@ -145,6 +145,19 @@ object CastleWarsBots : PopulationController("cw") {
         p.fullRestore()
     }
 
+    /** Ticks a bot sent to a side may take to get into its room before another goes in its place. */
+    const val JOIN_TICKS = 100
+    private const val JOINING = "cw:joinSince"
+    private val refusedAt = HashMap<String, Int>()
+
+    /** The portal turned [bot], one of these bots, away for [why]: logged at most once a bot in 500 ticks. */
+    fun refused(bot: core.game.node.entity.player.Player, why: String) {
+        val t = core.game.world.GameWorld.ticks
+        if (t - (refusedAt[bot.username] ?: -500) < 500) return
+        refusedAt[bot.username] = t
+        core.api.log(this::class.java, core.tools.Log.WARN, "cw bot ${bot.username} refused at the portal: $why")
+    }
+
     override fun think(bot: MinigameBot) {
         val p = bot.player
         val team = CastleWarsGame.teamOf(p)
@@ -158,10 +171,17 @@ object CastleWarsBots : PopulationController("cw") {
         bot.closeInterfaces()
         val waitingIn = CastleWarsGame.waitingTeamOf(p)
         val want = bot.side as? CastleWarsTeam
+        if (waitingIn != null || want == null) bot.memory.remove(JOINING)
         when {
             waitingIn != null && waitingIn != want -> { bot.task = "leaving the waiting room"; leaveRoom(bot, waitingIn) }
             waitingIn == null && want != null -> {
                 bot.task = "joining ${want.teamName}"
+                val since = bot.memory.getOrPut(JOINING) { now } as Int
+                // a bot that has not got in by now makes way for another (an update's drain turns everyone away: no churn then)
+                if (now - since > JOIN_TICKS && !platform.live.Update.draining()) {
+                    core.api.log(this::class.java, core.tools.Log.WARN, "cw bot ${p.username} sent to ${want.teamName} ${now - since} ticks ago is not in its room (at ${p.location}): it retires for another")
+                    bot.memory.remove(JOINING); bot.side = null; bot.retiring = true; bot.acted(); return
+                }
                 platform.bots.BotTrade.stash(bot) // no coins or noted goods through the portal
                 val portalId = if (want == CastleWarsTeam.SARADOMIN) CastleWars.joinSaradominTeamPortal else CastleWars.joinZamorakTeamPortal
                 val portal = Scan.nearest(portals.getValue(want), 3, portalId) ?: Scenery(if (want == CastleWarsTeam.SARADOMIN) CastleWars.joinSaradominTeamPortal else CastleWars.joinZamorakTeamPortal, portals.getValue(want))

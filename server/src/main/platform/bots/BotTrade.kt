@@ -164,21 +164,20 @@ object BotTrade {
      */
     @Suppress("UNCHECKED_CAST")
     fun stash(bot: MinigameBot) {
-        if (bot.memory[ON] == null) return
         val inv = bot.player.inventory
         val put = inv.toArray().filterNotNull().filter { it.id == COINS || unnoted(it.id) != it.id }
-        if (put.isEmpty() && bot.memory[ON] == false) return
+        if (put.isEmpty() && bot.memory[ON] != true) return
         put.forEach { inv.remove(it) }
         bot.memory["trade:stash"] = (bot.memory["trade:stash"] as? List<Item> ?: emptyList()) + put
-        bot.memory[ON] = false
+        // a bot that never traded still puts aside what the portal refuses, and stays no trader
+        if (bot.memory[ON] != null) bot.memory[ON] = false
         bot.player.removeAttribute(REQ)
     }
 
     @Suppress("UNCHECKED_CAST")
     fun unstash(bot: MinigameBot) {
-        if (bot.memory[ON] != false) return
         (bot.memory.remove("trade:stash") as? List<Item>)?.forEach { bot.player.inventory.add(it) }
-        bot.memory[ON] = true
+        if (bot.memory[ON] == false) bot.memory[ON] = true
     }
 
     /** Ids a bot holds for its own use (a pickaxe, a net), never sold. */

@@ -429,7 +429,10 @@ class CastleWarsListeners : InteractionListener {
             sendMessage(player, "The portal is not active.")
             return true
         }
-        joinError(player)?.let { sendMessage(player, it); return true }
+        joinError(player)?.let {
+            if (player.isArtificial) platform.bots.minigames.castlewars.CastleWarsBots.refused(player, it)
+            sendMessage(player, it); return true
+        }
         if (portal != CastleWars.guthixName && !CastleWarsGame.mayJoin(player, team)) { sendMessage(player, "The ${team.teamName} team has more players than the other. Join the other team or use the Guthix portal."); return true } // academy: sides balanced on people
         setAttribute(player, CastleWars.portalAttribute, portal)
         player.properties.teleportLocation = team.waitingRoom.randomWalkableLoc
