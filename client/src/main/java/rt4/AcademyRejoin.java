@@ -4,8 +4,8 @@ package rt4;
  * academy: back into the game after a ship's restart by itself (deploys
  * are never held for it). A session that closed as the world's update timer ran out (the world's logout, or its dropped
  * connection, with the timer at its end) logs the same character into the same world again: "Rejoining after the
- * update..." on the title screen and a login every few seconds while the world is restarting (it answers 14, or does
- * not answer at all), for up to five minutes.
+ * update..." on the title screen and a login every two seconds while the world is restarting (it answers 14, or does
+ * not answer at all), for up to five minutes: the world's boot is the wait, not the gap between tries.
  *
  * The login is the one this client already holds for 530's own reconnect and for a hop (Player.usernameInput and
  * Player.password, kept by LoginManager.startLogin until the next login): Remember me's token, or the typed password
@@ -16,7 +16,7 @@ package rt4;
  * AcademyLogin.handleResume).
  */
 final class AcademyRejoin {
-	static final long WINDOW_MS = 5 * 60_000L, EVERY_MS = 5_000L;
+	static final long WINDOW_MS = 5 * 60_000L, EVERY_MS = 2_000L;
 	/** The update timer's last 15 seconds, in client loops (Player.rebootTimer: the world's 600 ms ticks x 30). */
 	static final int END_LOOPS = 15 * 50;
 	static final String LINE = "Rejoining after the update...\nClick to cancel.";

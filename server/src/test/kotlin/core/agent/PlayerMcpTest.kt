@@ -610,6 +610,23 @@ class PlayerMcpTest {
         }
     }
 
+    /** A call whose game work waits for a tick when the world stops (no tick will come) is told when to call again,
+     *  not cut off, and so is the operator's next call. */
+    @Test fun aCallWaitingForItsTickAtTheStopIsToldToComeBack() {
+        ticking = false; ticker.join() // the world's last tick has run
+        val queued = Agents.onGame { "never" }
+        Restart.stopping()
+        try {
+            val e = org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.ExecutionException::class.java) { queued.get(1, java.util.concurrent.TimeUnit.SECONDS) }
+            assertTrue(e.cause is Restart.Stopped)
+            assertEquals(JSONValue.toJSONString(Restart.ANSWER) to false, Mcp.outcome { queued.get() })
+            val r = rpc("s3cret", "tools/call", mapOf("name" to "observe", "arguments" to mapOf("player" to "pmstopped")), Access.TOKEN_HEADER).second["result"] as Map<*, *>
+            val text = ((r["content"] as List<*>).single() as Map<*, *>)["text"].toString()
+            assertEquals(Restart.RETRY_S.toLong(), (JSONValue.parse(text) as Map<*, *>)["retry_after"])
+            assertEquals(false, r["isError"])
+        } finally { Restart.restore() }
+    }
+
     /** A restart (an update's zero): an AI's parked wait is answered, not dropped, and its next call is told to come
      *  back; once the world is back, its player's client rejoining finds the co-pilot running again on the same goal. */
     @Test fun aCopilotSessionAndAParkedWaitRideARestart() {

@@ -337,7 +337,7 @@ object TroubleBrewing {
     /** Fancy Dan's room is asked every minute whether to join a game in progress; this is the yes. */
     fun joinRunning(p: Player) {
         val team = waitingTeamOf(p) ?: return
-        if (!running) return
+        if (!running || platform.live.Update.refuse(p, "Trouble Brewing games")) return
         enterGame(p, team, elapsed in halfwayTicks - 2..halfwayTicks + 2)
     }
 
@@ -349,7 +349,7 @@ object TroubleBrewing {
         if (!running) {
             if (waiting.values.all { it.isNotEmpty() }) {
                 if (startAt < 0) startAt = maxOf(lastEnd + intervalTicks, t + 10)
-                if (t >= startAt) start()
+                if (t >= startAt) { if (platform.live.Update.draining()) startAt = t + 10 else start() } // academy: none while an update's countdown runs
             } else startAt = -1
         } else {
             elapsed++

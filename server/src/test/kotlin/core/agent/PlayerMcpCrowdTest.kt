@@ -193,4 +193,42 @@ class PlayerMcpCrowdTest {
         assertTrue(platform.agent.PlayerMcp.headless("crowdride"))
         call(token, "logout")
     }
+
+    /** A character an operator's agent plays (a resident) is logged back in after a restart where it was saved, its key
+     *  working again and its events numbered on from where they stopped; its agent's next login with the password is
+     *  the same character and key, and a wrong password is still refused. */
+    @Test fun anOperatorsAgentRidesARestartWithItsKey() {
+        world()
+        Auth.storageProvider = accounts
+        Auth.authenticator.createAccountWith(core.auth.UserAccountInfo.createDefault().also { it.username = "crowdres"; it.password = "pw-res" })
+        val agents = platform.agent.Agents
+        fun <T> game(block: () -> T): T = agents.onGame(block).get(10, java.util.concurrent.TimeUnit.SECONDS)
+        fun until(what: () -> Boolean) { val end = System.currentTimeMillis() + 20_000; while (!what() && System.currentTimeMillis() < end) Thread.sleep(100) }
+        val creds = agents.credentials("crowdres", "pw-res")
+        val a = game { agents.login("crowdres", "pw-res", true, creds) }
+        val key = platform.agent.AgentKeys.forLogin("crowdres")
+        until { a.player?.isPlaying == true }
+        a.log.add("before")
+        val seq = a.log.last
+        platform.agent.Restart.stopping()
+        try {
+            // the old world saves the character and goes
+            game { agents.logout(a) }
+            platform.agent.AgentKeys.revoke("crowdres")
+            until { platform.agent.PlayerMcp.awaitGone("crowdres", 200) }
+        } finally { platform.agent.Restart.restore() }
+        until { agents.get("crowdres")?.player?.isPlaying == true }
+        val back = agents.get("crowdres")!!
+        assertTrue(back !== a, "a new agent, in the world again")
+        assertEquals("crowdres", platform.agent.AgentKeys.nameFor(key), "its key works again")
+        back.log.add("after")
+        assertEquals(listOf("after"), back.log.since(seq).map { it.kind }.filter { it == "before" || it == "after" }, "its since reads on")
+        org.junit.jupiter.api.Assertions.assertThrows(java.util.concurrent.ExecutionException::class.java) {
+            agents.onGame { agents.login("crowdres", "wrong", true, agents.credentials("crowdres", "wrong")) }.get(10, java.util.concurrent.TimeUnit.SECONDS)
+        }
+        assertTrue(back === game { agents.login("crowdres", "pw-res", true, agents.credentials("crowdres", "pw-res")) })
+        assertEquals(key, platform.agent.AgentKeys.forLogin("crowdres"))
+        game { agents.logout(back) }
+        platform.agent.AgentKeys.revoke("crowdres")
+    }
 }

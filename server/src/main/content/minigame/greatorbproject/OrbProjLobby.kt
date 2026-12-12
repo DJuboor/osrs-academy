@@ -175,7 +175,7 @@ object OrbProjLobby {
             lobbyTimer--
             yellowLobby.forEach { player -> updateOverlay(player, Team.YELLOW) }
             greenLobby.forEach { player -> updateOverlay(player, Team.GREEN) }
-            if (lobbyTimer <= 0 && OrbProjSession.active == null) {
+            if (lobbyTimer <= 0 && OrbProjSession.active == null && !platform.live.Update.draining()) { // academy: none while an update's countdown runs
                 startGame()
                 lobbyTimer = LOBBY_TIME
             }

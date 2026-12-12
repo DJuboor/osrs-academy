@@ -59,9 +59,18 @@ object Agents {
     fun <T> onGame(block: () -> T): CompletableFuture<T> {
         if (platform.rl.Lockstep.on) return platform.rl.Lockstep.onGame(block)
         val f = CompletableFuture<T>()
-        val run = Runnable { finished.add(try { val v = block(); { f.complete(v) } } catch (e: Throwable) { { f.completeExceptionally(e) } }) }
+        val run = Job(f) { finished.add(try { val v = block(); { f.complete(v) } } catch (e: Throwable) { { f.completeExceptionally(e) } }) }
         if (fromPlayer.get() == true) playerTasks.add(run) else tasks.add(System.currentTimeMillis() to run)
         return f
+    }
+
+    /** A closure for the game thread, with the future its caller waits on. */
+    private class Job(val f: CompletableFuture<*>, val block: () -> Unit) : Runnable { override fun run() = block() }
+
+    /** At a restart's stop (Restart): each closure still queued is answered [Restart.Stopped], as no tick will run it. */
+    internal fun refuseQueued() {
+        while (true) ((tasks.poll() ?: break).second as? Job)?.f?.completeExceptionally(Restart.Stopped())
+        while (true) ((playerTasks.poll() ?: break) as? Job)?.f?.completeExceptionally(Restart.Stopped())
     }
 
     /** The answers this tick's closures and parked waits came to ([onGame], Waits): their futures are completed off the
@@ -191,6 +200,8 @@ object Agents {
         // a second login of a name an agent plays must know that agent's password, or it would be handed the key to
         // someone else's character; a co-pilot's live agent has none, so it is refused
         online[key]?.let { if (it.player?.isActive == true) {
+            // one logged back in after a restart (Restart) has no password in memory: the account's own check stands in
+            if (!it.live && it.password.isEmpty() && password.isNotEmpty() && (checked ?: credentials(key, password)).first.name == "Success") { it.password = password; return it }
             if (it.live || !AgentKeys.same(it.password, password)) throw IllegalStateException("login refused: an agent already plays $key")
             return it
         } }
@@ -221,6 +232,25 @@ object Agents {
     fun logout(agent: Agent) {
         online.remove(agent.name)
         agent.player?.clear() // the DisconnectionQueue saves and removes it, as for a client that left
+    }
+
+    /** The characters an operator's agent plays with no client (a resident, the harness), as a restart keeps them
+     *  (Restart): each with its key and its event log's last number. A player's own AI's are PlayerMcp's, a co-pilot's Copilot's. */
+    internal fun kept(): List<Map<String, Any?>> = online.values.filter { !it.live && it.name !in PlayerMcp.clientless && it.player?.isActive == true }
+        .map { mapOf("name" to it.name, "key" to AgentKeys.keyOf(it.name), "seq" to it.log.last, "skipTutorial" to it.skipTutorial) }
+
+    /** After a restart: [v]'s character logs back in with no client where it was saved, its key working again and its
+     *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
+     *  the agent's next `login` (Agents.login). Off the game thread; the login runs in the next tick. */
+    internal fun relogin(v: Map<String, Any?>): CompletableFuture<Unit> {
+        val name = v["name"].toString()
+        val info = GameWorld.authenticator.storageProvider.getAccountInfo(name)
+        return onGame {
+            if (online[name]?.player?.isActive == true || Repository.getPlayerByName(name) != null) return@onGame // in again by itself
+            val a = login(name, "", v["skipTutorial"] != false, core.auth.AuthResponse.Success to info)
+            (v["seq"] as? Number)?.let { a.log.resume(it.toLong()) }
+            (v["key"] as? String)?.let { AgentKeys.restore(name, it) }
+        }
     }
 }
 

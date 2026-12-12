@@ -166,6 +166,8 @@ object Mcp {
                         "required" to if (AgentKeys.enforced) it.required - "player" else it.required))
             })))
             "tools/call" -> {
+                // this world stopped for an update: no tick runs the call, so it is told when to come back, its character kept
+                if (Restart.stopped) return reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to JSONValue.toJSONString(Restart.ANSWER))), "isError" to false)))
                 val name = params["name"]?.toString()
                 val tool = Tools.all.find { it.name == name } ?: return reply(ex, 200, rpcError(id, -32602, "no tool named $name"))
                 @Suppress("UNCHECKED_CAST")
@@ -200,7 +202,9 @@ object Mcp {
     } catch (e: Exception) {
         // work done on the game thread comes back wrapped (ExecutionException); a ToolError is meant for the agent as it is
         val cause = (e.cause ?: e)
-        (if (cause is ToolError) cause.message else "${cause::class.java.simpleName}: ${cause.message}") to true
+        // its tick never came: the world stopped for a restart (Restart), and says when to call again
+        if (cause is Restart.Stopped) JSONValue.toJSONString(Restart.ANSWER) to false
+        else (if (cause is ToolError) cause.message else "${cause::class.java.simpleName}: ${cause.message}") to true
     }
 
     internal fun rpc(id: Any?, result: Any) = mapOf("jsonrpc" to "2.0", "id" to id, "result" to result)

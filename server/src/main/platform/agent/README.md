@@ -43,8 +43,9 @@ use it.
 
 - The token lets a caller reach `/mcp`; the agent key decides whom a call acts as. A tool that takes `player` takes it
   from the key and refuses a `player` that names anyone else, an unknown or ended key, or no key.
-- A key ends at `logout`, at the end of its co-pilot session and at a restart; after `is not online; call login
-  first`, log in again. A second `login` of an online agent needs its password and gets the same key; nobody can log in
+- A key ends at `logout` and at the end of its co-pilot session; after `is not online; call login first`, log in
+  again. A restart keeps it: the world logs the agent's character back in where it was saved, with the same key and
+  its events numbered on (`Restart.kt`). A second `login` of an online agent needs its password and gets the same key; nobody can log in
   over a character a co-pilot is playing.
 - A co-pilot's goal is the player's words: passed on as text, to a model offered no session tools.
 - `research/agents/agent/mcp.py` and `research/harness/harness/mcp.py` do all of this for a process with `ACADEMY_AGENT_TOKEN` set.
