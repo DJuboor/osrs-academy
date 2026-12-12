@@ -196,3 +196,28 @@ at 568033e00, 200 ticks back to back a step. Milliseconds a tick.
   hold) and 1.5 s at 6,000, where the 5 GB heap collects every four ticks and one pause reached 806 ms.
 - This machine as production runs it holds about 2,000-3,000 people in Express with every tick inside 400 ms; the
   four other worlds' bots take most of a core before anyone logs in. One step a size, one run, stopped after 6,000.
+
+## Players' own AIs over MCP
+
+`loadtest.py mcp`: each AI a character of its own, from its own address (`fw.sh up`), on the dev world (4 cores, 100 ms
+tick, about 650 bots beside them). Each call is an observe, then 35% a walk, 15% a travel to another town, 20% a click
+on something near, 20% a wait for an event, 5% the bank, 5% chat. Latency p50/p95/p99 in ms.
+
+Before: logins waited on the login lock while holding one of the 128 call slots each (a median login of 35 s at 400 AIs,
+32% of calls refused busy), and the travel planner's threads took every core from the tick.
+
+| AIs | calls/s | errors | observe | walk_to | travel_to | interact | wait_event | tick mean / worst |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 20.7 | 0.3% | 186/911/1786 | 3513/9677/14131 | 25785/32191/39498 | 2299/3930/4349 | 3218/3846/4316 | 112-249 / 1411 |
+| 200 | 34.4 | 0.2% | 340/1440/2393 | 4816/16011/17109 | 26401/28854/44327 | 2669/4360/5439 | 3286/4200/5570 | 139-316 / 3440 |
+| 400 | 64.0 | 32% | 621/2875/4331 | 8512/20199/24432 | 27056/33195/36430 | 3560/6956/9039 | 3330/5669/7329 | 282-374 / 4501 |
+
+After: eight logins wait for the lock and the rest are told busy at once; the planner has half the cores.
+
+| AIs | calls/s | errors | observe | walk_to | travel_to | interact | wait_event | tick mean / worst |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 21.0 | 0.4% | 111/277/345 | 1865/11590/13341 | 25531/37219/45887 | 1159/3172/3429 | 3092/3246/3321 | 105-147 / 713 |
+| 200 | 36.4 | 0.1% | 126/395/1499 | 2779/14935/16633 | 25742/28570/29833 | 1523/4121/5329 | 3154/5440/6191 | 97-183 / 3661 |
+
+Threads stay at about 350 throughout (256 of them the MCP pool): no call holds a thread while it waits. A travel's time is
+its walk, not the planner's. The after-run's 400 stage was cut short by the world's restart.
