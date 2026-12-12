@@ -90,11 +90,11 @@ object Env {
                 "players" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "a shared world's agents, instead of player"),
                 "tasks" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "one task per player (default: task for every one)"),
                 "world" to mapOf("type" to "boolean", "description" to "false: leave the world as it is (its clock, generators and the tasks' areas); only the characters start over. Default true"),
-                "champion" to mapOf("type" to "boolean", "description" to "one duel player that waits in the Duel Arena's lobby and takes any player's Challenge at once (friendly, melee); its steps (env_step act) are waiting until then. label: what it says it is"),
+                "champion" to mapOf("type" to "boolean", "description" to "one duel player that waits in the Duel Tournament lobby under the Duel Arena and takes any player's Challenge at once (friendly, melee); its steps (env_step act) are waiting until then. label: what it says it is"),
                 "label" to mapOf("type" to "string"),
-                "gallery" to mapOf("type" to "integer", "description" to "a champion's place in its kit's row of the gallery on the lobby's wall (0 the weakest); with no player or players, the world names it: a first name from its list, the same for the same task and label, the next free one when that is taken or refused (returned as info.player)"),
+                "gallery" to mapOf("type" to "integer", "description" to "a champion's place in its kit's row of the gallery across the tournament lobby (0 the weakest); with no player or players, the world names it: a first name from its list, the same for the same task and label, the next free one when that is taken or refused (returned as info.player)"),
                 "ladder" to mapOf("type" to "string", "description" to "a champion's rating's source, <run>:<entrant> on its arena's ladder: it says \"<Kit> · <rating>\" over its head"),
-                "tier" to mapOf("type" to "string", "description" to "a champion's difficulty tier on the wall (Novice, Adept, Expert, Champion), leading what it says: \"<Tier> <Kit> · <rating>\""),
+                "tier" to mapOf("type" to "string", "description" to "a champion's difficulty tier in the gallery (Novice, Adept, Expert, Champion), leading what it says: \"<Tier> <Kit> · <rating>\""),
                 "kit" to mapOf("type" to "string", "description" to "a mixed-build task's champion or duel pair fixed to one build (pure, tribrid, nh, main: Duel.kit), not drawn, over its restarts too: a champion stands in that kit's stretch of the gallery and is named, labelled and fought in it. With `tasks`, a pair's two sides may be in different spaces when both fight in this kit: a mixed-build task's side (duel_macro_mixed) against the kit's own task (duel_pure), each side seeing and acting in its own task's space, the pair side by side as the click space's start"),
                 "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls"),
                 "roles" to mapOf("type" to "array", "description" to "one per player, null or a role of its task's table (Roles: castlewars' runner, freezer, ranger, defender, tunneler, catapult, support; stealingcreation's miner, woodcutter, fisher, hunter, crafter, runner, fighter, thief, builder): its row's role token, and the role's kit where kits names none"),
@@ -219,7 +219,7 @@ object Env {
         val resetWorld = args["world"] != false
         // duel_arena: each pair fights a real friendly duel at the Duel Arena (the orb's Fights view watches it), not in Duel.Arena
         val duelArena = args["duel_arena"] == true
-        // champion: one duellist that waits in the Duel Arena's lobby and takes any player's challenge (Env.challenged)
+        // champion: one duellist that waits in the Duel Tournament lobby and takes any player's challenge (Env.challenged)
         val champion = args["champion"] == true
         if (champion && (names.size != 1 || tasks[0].build == null || resetWorld)) throw ToolError("a champion is one player of a duel task, with world false")
         // kit: each side a mixed-build task's (fixed to it) or that kit's own task's (a cross-space pair's handover)
@@ -568,6 +568,26 @@ object Env {
         }
         nextFor.remove(key)
         fight(champ, person, e, kit = true)
+        return true
+    }
+
+    /** Whether [champ] is a champion waiting in the lobby, its next fight promised to nobody: free to take a
+     *  tournament's seat (platform.live.Tournaments). */
+    fun idle(champ: core.game.node.entity.player.Player): Boolean {
+        val e = episodes[champ.username.lowercase().replace(' ', '_')]?.takeIf { it.champion } ?: return false
+        return e.side == null && !e.done && nextFor[e.player]?.takeIf { (p, until) -> p.isActive && GameWorld.ticks < until } == null
+    }
+
+    /** The kit [champ]'s challengers fight it in (its build; a wall tier's, the kit itself), null for no champion. */
+    fun kitOf(champ: core.game.node.entity.player.Player): Duel.Build? =
+        episodes[champ.username.lowercase().replace(' ', '_')]?.takeIf { it.champion }?.build?.let { b -> b.tierOf?.let { Duel.kit(it) } ?: b }
+
+    /** A tournament's match of [champ] against [foe] (platform.live.Ladder's bracket match): the kit duel starts at once,
+     *  as a challenge answered "Its kit" does; false when the champion is not [idle]. On the game thread. */
+    fun house(champ: core.game.node.entity.player.Player, foe: core.game.node.entity.player.Player): Boolean {
+        if (!idle(champ)) return false
+        val e = episodes[champ.username.lowercase().replace(' ', '_')]!!
+        fight(champ, foe, e, kit = true)
         return true
     }
 

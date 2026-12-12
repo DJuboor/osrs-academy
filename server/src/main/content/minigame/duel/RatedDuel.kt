@@ -209,6 +209,7 @@ object RatedDuel {
 
     /** The Duel Arena's scoreboard's Rated duel: a kit for a bracket of [p]'s pick, sealed onto its ladder. */
     fun scoreboard(p: Player) {
+        p.removeAttribute(Tournament.REGISTERING) // a kit begun at a registrar and left: this one queues
         pickLadder(p, "Rated duel: the Ladder") { ladder ->
             if (ladder == Ladder.KITS) {
                 try { Ladder.join(p.username, Ladder.person(p.username), Ladder.KITS); p.sendMessage("You queue for duel-kits: a kit is drawn when you are matched.") }
@@ -362,7 +363,8 @@ object RatedDuel {
         val why = try { Ladder.checked(k, ladder); null } catch (e: ToolError) { e.message }
         val o = Ladder.offer(key(p.username))
         val lines = listOf("Bracket:", "<col=ffffff>${Ladder.bracketName(ladder)}", "") +
-            (if (why != null) listOf("<col=ff0000>Not yet: $why.") else if (o != null) listOf("Your opponent's kit is sealed too; both are shown when the fight starts.")
+            (if (why != null) listOf("<col=ff0000>Not yet: $why.") else if (p.getAttribute(Tournament.REGISTERING, 0) != 0)
+                listOf("Sealed, it registers you with Registrar ${p.getAttribute(Tournament.REGISTERING, 0)}: the entry fee leaves your backpack.") else if (o != null) listOf("Your opponent's kit is sealed too; both are shown when the fight starts.")
             else listOf("Sealed, it queues on the bracket's ladder; your opponent's kit is sealed too, both shown when the fight starts."))
         setInterfaceText(p, lines.joinToString("<br>"), SEAL, S_INFO)
         setInterfaceText(p, "<col=ffffff>${"%,d".format(worth)}</col> ${budget?.let { "of ${Ladder.short(it)}" } ?: "(no budget)"}", SEAL, S_WORTH)
@@ -373,14 +375,19 @@ object RatedDuel {
         val ladder = ladder(p)
         val sealed = try { Ladder.checked(kit(p), ladder) } catch (e: ToolError) { return p.sendMessage("The kit can't be sealed: ${e.message}.") }
         val o = Ladder.offer(me)
+        val registrar = p.getAttribute(Tournament.REGISTERING, 0)
         try {
-            if (o != null && o.ladder == ladder) {
+            if (registrar != 0) {
+                val b = platform.live.Tournaments.register(p, Ladder.person(p.username), registrar, sealed)
+                p.removeAttribute(Tournament.REGISTERING)
+                p.sendMessage("Your kit is sealed: you are registered for Registrar $registrar's tournament, ${"%,d".format(b.fee)} coins paid.")
+            } else if (o != null && o.ladder == ladder) {
                 if (Ladder.accept(me, sealed) == null) p.sendMessage("Your kit is sealed: waiting for the other player's.")
             } else {
                 Ladder.join(me, Ladder.person(p.username), ladder, sealed.first, sealed.second)
                 p.sendMessage("Your kit is sealed: you queue on ${Ladder.bracketName(ladder)}.")
             }
-        } catch (e: ToolError) { return p.sendMessage("The Ladder: ${e.message}.") }
+        } catch (e: ToolError) { return p.sendMessage("${if (registrar != 0) "The registrar" else "The Ladder"}: ${e.message}.") }
         p.removeAttribute(BUILDING)
         p.interfaceManager.close()
     }

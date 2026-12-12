@@ -1,0 +1,248 @@
+package core.live
+
+import content.minigame.duel.DuelArea
+import content.minigame.duel.DuelSession
+import core.game.node.entity.player.Player
+import core.game.node.item.Item
+import core.game.system.config.ServerConfigParser
+import core.game.world.GameWorld
+import core.game.world.map.Location
+import core.game.world.repository.Repository
+import core.rl.LockstepTest
+import core.rl.ReplayTest
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
+import platform.accounts.LoginTokens
+import platform.agent.ToolError
+import platform.agent.Tools
+import platform.live.Ladder
+import platform.live.LadderTicker
+import platform.live.TournamentTicker
+import platform.live.Tournaments
+import platform.rl.Duel
+import platform.rl.Seat
+import java.io.File
+import java.sql.DriverManager
+
+/**
+ * Duel Tournaments (platform.live.Tournaments): a registrar takes its band of tournament rank (the Ladder's live rating
+ * plus 500, held at its milestones); a bracket seeds its entrants with the house in the empty seats, plays each pair as
+ * a Ladder match and pays its pot to first and second; every coin of the fees is accounted for, through a withdrawal,
+ * a character gone from the world and a restart.
+ */
+@Suppress("UNCHECKED_CAST")
+class TournamentTest {
+    companion object {
+        private val tickers = listOf(LadderTicker(), TournamentTicker())
+        init {
+            ReplayTest // its setup: accounts in memory, the agent layer's tick, the consumable listener
+            core.game.global.action.EquipHandler().defineListeners()
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen())
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
+            GameWorld.tickListeners.addAll(tickers)
+        }
+        @AfterAll @JvmStatic fun restore() { GameWorld.tickListeners.removeAll(tickers); ReplayTest.restore() }
+        private var arenaUp = false
+        private val LOBBY = Location.create(3232, 5090, 0)
+        private val P = Tournaments.PERIOD_MS
+        /** the Ladder's own duel, before a test stubs it */
+        private val real = Ladder.duel
+    }
+
+    private val db = File.createTempFile("tournament", ".db").also { it.deleteOnExit() }
+    private val made = ArrayList<Player>()
+    private var now = 2 * P + 1 // Registrar 1's next is its third bracket: duel-kits of 8
+    private val fights = ArrayList<Ladder.Match>()
+
+    private fun world(block: () -> Unit) {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true\nladder = true")
+        val connect = LoginTokens.connect
+        LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        Ladder.file = File.createTempFile("ladder", ".json").also { it.deleteOnExit() }
+        Tournaments.file = File.createTempFile("tournaments", ".json").also { it.delete(); it.deleteOnExit() }
+        Ladder.clear(); Tournaments.clear(); Ladder.anchoring = false
+        Tournaments.clock = { now }
+        val duel = Ladder.duel
+        Ladder.duel = { m -> fights += m } // no fight: each test says how a match ends (Ladder.duelled)
+        LockstepTest.lockstep {
+            if (!arenaUp) { core.game.world.map.zone.ZoneBuilder.configure(content.minigame.duel.DuelArenaActivity()); arenaUp = true }
+            try { block() } finally {
+                made.forEach { Repository.removePlayer(it) }; made.clear()
+                Ladder.duel = duel; Ladder.clear(); Tournaments.clear(); Ladder.anchoring = true
+                Tournaments.clock = { System.currentTimeMillis() }
+                LoginTokens.connect = connect; db.delete()
+            }
+        }
+    }
+
+    private fun person(name: String, coins: Int = 5000, at: Location = LOBBY): Player = TestUtils.getMockPlayer(name).also { q ->
+        made.add(q)
+        q.session.lastPing = Long.MAX_VALUE; q.setAttribute("tutorial:complete", true)
+        q.inventory.add(Item(Items.COINS_995, coins))
+        q.location = at
+    }
+
+    private fun step(n: Int = 1) = platform.rl.Lockstep.step(n)
+    private fun stepUntil(max: Int = 60, done: () -> Boolean) { var n = 0; while (!done() && n++ < max) step() }
+    private fun coins(q: Player) = q.inventory.getAmount(Items.COINS_995)
+    private fun bracket() = Tournaments.of(made[0].username)
+
+    /** The match now open for [q], ended with [winner] the winner. */
+    private fun win(winner: Player, loser: Player) {
+        stepUntil(20) { Ladder.matchOf(winner.username) != null }
+        val m = Ladder.matchOf(winner.username) ?: throw AssertionError("no match for ${winner.username}: ${Tournaments.view(bracket()!!)}")
+        assertNotNull(m.of(platform.live.Live.key(loser)), "${winner.username} meets ${loser.username}")
+        Ladder.duelled(winner, loser)
+        stepUntil(10) { Ladder.matchOf(winner.username) == null }
+    }
+
+    @Test fun aRegistrarTakesItsBandInTheLobbyWithTheFee() = world {
+        val a = person("tnband")
+        val e = Ladder.person(a.username)
+        assertEquals(1500, Ladder.rankOf(Ladder.KITS, e.id), "a new version: rating 1000, rank 1500")
+        assertEquals(1, Tournaments.registrar(1500)); assertEquals(2, Tournaments.registrar(2000)); assertEquals(5, Tournaments.registrar(3500))
+        val wrong = assertThrows(ToolError::class.java) { Tournaments.register(a, e, 2) }
+        assertTrue("Registrar 1 takes it" in wrong.message!!, wrong.message)
+        a.location = Location.create(3366, 3267, 0)
+        assertTrue("lobby" in assertThrows(ToolError::class.java) { Tournaments.register(a, e, 1) }.message!!)
+        a.location = LOBBY
+        val poor = person("tnpoor", coins = 10)
+        assertTrue("entry fee" in assertThrows(ToolError::class.java) { Tournaments.register(poor, Ladder.person(poor.username), 1) }.message!!)
+        // the tool, as an AI or a bot.py enters: the fee leaves the backpack into the pot
+        val r = Tools.all.first { it.name == "tournament" }.run(mapOf("player" to a.username, "register" to 1)) as Map<String, Any?>
+        val fee = Tournaments.fee(1, 8)
+        assertEquals(5000 - fee.toInt(), coins(a)); assertEquals(fee, (r["registered"] as Map<String, Any?>)["pot"])
+        assertEquals("duel-kits", (r["registered"] as Map<String, Any?>)["ladder"]); assertEquals(5, (r["schedule"] as List<*>).size)
+        assertTrue("already" in assertThrows(ToolError::class.java) { Tournaments.register(a, e, 1) }.message!!)
+        // withdrawn before the start: the fee back
+        Tools.all.first { it.name == "tournament" }.run(mapOf("player" to a.username, "withdraw" to true))
+        assertEquals(5000, coins(a)); assertNull(Tournaments.of(a.username))
+    }
+
+    @Test fun aRankRisesPastItsMilestonesAndALossNeverTakesItBelow() = world {
+        val e = Ladder.person("tnrank").id
+        repeat(2) { Ladder.record(Ladder.KITS, e, Ladder.SCRIPTED, Ladder.SCRIPTED, 100) }
+        assertTrue(Ladder.rankOf(Ladder.KITS, e) < 1500); assertNull(Ladder.milestone(Ladder.KITS, e), "no milestone yet")
+        var n = 0
+        while (Ladder.rankOf(Ladder.KITS, e) < 1500 && n++ < 30) Ladder.record(Ladder.KITS, e, Ladder.SCRIPTED, e, 100)
+        assertEquals(1500, Ladder.milestone(Ladder.KITS, e), "rose past 1500")
+        repeat(3) { Ladder.record(Ladder.KITS, e, Ladder.SCRIPTED, Ladder.SCRIPTED, 100) }
+        assertEquals(1500, Ladder.rankOf(Ladder.KITS, e), "losses stop at the milestone")
+        val row = Ladder.table(Ladder.KITS).first { it["entrant"] == e }
+        assertEquals(1500, row["tournament_rank"]); assertEquals(1500, row["milestone"])
+    }
+
+    @Test fun aBracketRunsToItsPrizeAndEveryCoinIsAccountedFor() = world {
+        val qs = (1..4).map { person("tnbr$it") }
+        val start = qs.sumOf { coins(it) }
+        for (q in qs) Tournaments.register(q, Ladder.person(q.username), 1)
+        val fee = Tournaments.fee(1, 8)
+        assertEquals(4 * fee, bracket()!!.pot)
+        now = 3 * P // its start
+        step(2)
+        val b = bracket()!!
+        assertEquals("running", b.state); assertEquals(8, b.seeds.size); assertEquals(4, b.seeds.count { it == null }, "byes fill the empty seats")
+        // seeds 1-4 meet the byes, then 1 meets 4 and 2 meets 3
+        win(qs[0], qs[3]); win(qs[1], qs[2])
+        win(qs[1], qs[0])
+        stepUntil(10) { coins(qs[1]) > 5000 - fee }
+        assertEquals("done", b.state); assertEquals(listOf("tnbr2", "tnbr1"), b.placed.take(2).map { it.name() })
+        val pot = 4 * fee
+        assertEquals(5000 - fee + pot * Tournaments.FIRST / 100, coins(qs[1]).toLong(), "first: 80% of the fees")
+        assertEquals(5000 - fee + pot - pot * Tournaments.FIRST / 100, coins(qs[0]).toLong(), "second: the rest")
+        assertEquals(start.toLong(), qs.sumOf { coins(it).toLong() }, "no coin made or lost")
+        assertEquals(0L, Tournaments.inPots() + Tournaments.owedTotal())
+        // the rounds were Ladder matches: rated, one rating
+        assertEquals(3, Ladder.table(Ladder.KITS).sumOf { it["wins"] as Int })
+        assertEquals("tnbr2", ((Ladder.view()["tournaments"] as Map<String, Any?>)["recent"] as List<Map<String, Any?>>)[0]["placed"].let { (it as List<*>)[0] })
+    }
+
+    @Test fun aCharacterGoneFromTheWorldIsRefundedBeforeTheStartAndWalkedOverAfter() = world {
+        val qs = (1..3).map { person("tngone$it") }
+        val start = qs.sumOf { coins(it) }
+        for (q in qs) Tournaments.register(q, Ladder.person(q.username), 1)
+        val fee = Tournaments.fee(1, 8)
+        // gone before the start: dropped, its fee owed back
+        Repository.removePlayer(qs[2]); made.remove(qs[2])
+        now = 3 * P
+        step(2)
+        assertEquals(fee, Tournaments.owing(qs[2].username), "its fee back, paid at its next login")
+        val b = Tournaments.of(qs[0].username)!!
+        assertEquals(2, b.seeds.count { it != null })
+        // gone mid-bracket: its match goes to the other side
+        stepUntil(20) { Ladder.matchOf(qs[0].username) != null }
+        assertNotNull(Ladder.matchOf(qs[1].username))
+        Repository.removePlayer(qs[1]); made.remove(qs[1])
+        stepUntil(40) { b.state == "done" }
+        assertEquals("done", b.state); assertEquals("tngone1", b.placed[0].name())
+        assertTrue(b.log.last()["how"].toString().contains("left the world"), b.log.toString())
+        stepUntil(10) { coins(qs[0]) > 5000 - fee }
+        // first and second of the two who played; the one gone is owed its share, as the third its fee
+        val pot = 2 * fee
+        assertEquals(5000 - fee + pot * Tournaments.FIRST / 100, coins(qs[0]).toLong())
+        assertEquals(pot - pot * Tournaments.FIRST / 100, Tournaments.owing(qs[1].username))
+        assertEquals(start.toLong(), coins(qs[0]).toLong() + coins(qs[1]) + coins(qs[2]) + Tournaments.owedTotal(), "no coin made or lost")
+    }
+
+    @Test fun aRestartOwesBackEveryFeeItsBracketsHeld() = world {
+        val q = person("tnrestart")
+        Tournaments.register(q, Ladder.person(q.username), 1)
+        step(2)
+        val file = Tournaments.file
+        stepUntil(20) { file.isFile && "unfinished" in file.readText() && "tnrestart" in file.readText() }
+        Tournaments.clear()
+        val load = Tournaments::class.java.getDeclaredMethod("load").apply { isAccessible = true }
+        load.invoke(Tournaments)
+        assertEquals(Tournaments.fee(1, 8), Tournaments.owing(q.username))
+    }
+
+    /** The house fills the empty seats: the lobby's champion of the bracket's kit first (an anchor as the Ladder counts
+     *  them, its own rating), then the scripted anchor's characters; two of the house meeting go by seed, a person
+     *  meets the champion in a real duel, in the champion's kit, rated; the house pays and wins nothing. */
+    @Test fun theChampionsAndTheAnchorFillEmptySeatsAndPayAndWinNothing() = world {
+        Ladder.anchoring = true
+        for (n in Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters) TestUtils.getMockPlayer(n).also { it.session.lastPing = Long.MAX_VALUE; it.setAttribute("tutorial:complete", true); made.add(it) }
+        val kit = Tournaments.next(1).format.kit!!
+        val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to 0)) as Map<String, Any?>
+        val champ = Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
+        try {
+            assertEquals(platform.rl.Gallery.spot("duel_$kit", 0), champ.location, "standing in the tournament lobby")
+            assertTrue(Tournaments.LOBBY.insideBorder(champ.location))
+            val a = person("tnhouse")
+            val start = coins(a)
+            Tournaments.register(a, Ladder.person(a.username), 1)
+            now = 3 * P
+            step(2)
+            val b = Tournaments.of(a.username)!!
+            val cid = Ladder.CHAMPION + platform.live.Live.key(champ)
+            assertEquals(listOf(Ladder.person(a.username).id, cid) + List(3) { Ladder.SCRIPTED }, b.seeds.filterNotNull().map { it.entrant })
+            assertTrue(b.seeds.filterNotNull().drop(1).all { it.house })
+            // round two: the person against an anchor (no fight here), the champion past the other anchor by seed
+            stepUntil(20) { Ladder.matchOf(a.username) != null }
+            win(a, Repository.getPlayerByName(Ladder.matchOf(a.username)!!.foe(platform.live.Live.key(a))!!.character)!!)
+            // the final: a real duel against the champion, in its kit
+            Ladder.duel = real
+            stepUntil(60) { a.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            assertTrue(Seat.seated(a), "in the champion's kit")
+            DuelArea.handleForfeit(a)
+            a.dialogueInterpreter.actions.removeLast().handle(a, 2)
+            stepUntil(60) { b.state == "done" }
+            assertEquals("done", b.state); assertEquals(Ladder.name(cid), b.placed[0].name())
+            assertEquals(cid, Ladder.table(Ladder.KITS).first { it["wins"] == 1 && it["entrant"] == cid }["entrant"], "rated on the ladder as the champion")
+            assertFalse(Ladder.anchorDue(Ladder.person(a.username).id, Ladder.KITS), "both its matches were the house's: anchors, as the queue's share counts them")
+            stepUntil(20) { coins(a) == start }
+            assertEquals(start, coins(a), "the sole payer: its own fee back, nothing to the house")
+            assertFalse(Seat.seated(a))
+        } finally {
+            Tools.all.first { it.name == "env_logout" }.run(mapOf("players" to listOf(champ.username)))
+            stepUntil(40) { Repository.getPlayerByName(champ.username) == null }
+        }
+    }
+}
