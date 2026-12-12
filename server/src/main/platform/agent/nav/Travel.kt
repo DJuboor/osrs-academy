@@ -59,8 +59,11 @@ object Nav {
 
     // several searches at once: one thread queued every agent's plans behind each other, and a trip that ran out of
     // budget left its plan in the queue, so with many agents travelling the queue outran the budget and nobody moved.
-    // A search only reads the map and the graph.
-    private val pool = Executors.newFixedThreadPool(4) { r -> Thread(r, "nav-planner").apply { isDaemon = true } } as java.util.concurrent.ThreadPoolExecutor
+    // A search only reads the map and the graph. Half the cores at most: four searching on a world's four cores (100
+    // players' AIs travelling) took them all, and the tick, which waits on its own work spread over every core, ran
+    // two to four times its length
+    val PLANNERS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    private val pool = Executors.newFixedThreadPool(PLANNERS) { r -> Thread(r, "nav-planner").apply { isDaemon = true } } as java.util.concurrent.ThreadPoolExecutor
     /** A world whose ticks are stepped (lockstep), or that no tick loop runs (a test's advanceTicks): there a search runs
      *  where it is asked for, on the game thread, with no clock of its own, and is finished before the tick goes on, so
      *  how fast the machine is never decides the tick a route is ready on, nor whether it is found. */
