@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -1432,6 +1433,37 @@ def test_a_script_written_twice_becomes_a_skill_that_runs_in_its_place(tmp_path:
     assert "Library skills for this goal" in next(
         m["content"] for m in resident.messages if str(m.get("content", "")).startswith("[wake:")
     )
+
+
+def test_the_bot_template_eats_banks_and_stops_at_a_death_and_names_no_gameplay(tmp_path: Path):
+    from agent.resident.prompt import BOT_TEMPLATE, system_prompt
+    from agent.skills.runner import code_module
+
+    resident, _mcp, _llm = make_resident(tmp_path, [])
+    assert "ctx.time_left() > 30" in system_prompt(resident.cfg, "")
+    # it is a runnable bot: one pass eats, the next banks and comes back, the next stops at the death
+    me = {"x": 1, "y": 1, "freeSlots": 5, "hitpoints": 3, "skills": {"Hitpoints": {"max": 10}}, "events": []}
+    me["inventory"] = [{"name": "Thing", "options": ["Eat", "Drop"]}]
+    looks = [
+        {"x": 1, "y": 1},
+        me,
+        me | {"hitpoints": 10, "freeSlots": 0},
+        me | {"events": [{"kind": "died"}]},
+    ]
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def tool(name: str, **args: Any) -> Any:
+        calls.append((name, args))
+        return {"bank": [{"x": 9, "y": 9}]} if name == "places" else {}
+
+    ctx = SimpleNamespace(time_left=lambda: 100, observe=lambda radius=10: looks.pop(0), tool=tool)
+    namespace: dict[str, Any] = {}
+    exec(code_module(BOT_TEMPLATE), namespace)  # noqa: S102 - the prompt's own template, as the runner loads it
+    assert namespace["run"](ctx).startswith("died")
+    assert [n for n, _ in calls] == ["inventory_option", "places", "travel_to", "bank_deposit", "travel_to"]
+    assert calls[-1][1] == {"x": 1, "y": 1}
+    # generic: the only names in it are placeholders and the game's own words for the API
+    assert set(re.findall(r'"([A-Z][a-z]+)"', BOT_TEMPLATE)) == {"Hitpoints", "Eat"}
 
 
 def test_waiting_by_hand_while_a_bot_runs_is_told_to_sleep(tmp_path: Path):

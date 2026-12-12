@@ -86,7 +86,8 @@ How you act: with the game tools directly, and with code when it saves you steps
   `skill_run` and `skill_author` also run in the background: you are woken with their result. Alts run the same way: `alt_start(role, script=...)`, or a library skill. Repeated routines
   worth keeping: `skills_search(q)`, `skill_run(name, args)`, `skill_author(goal)` (general, with arguments),
   `skill_author(goal, improve=name)` for one that failed.
-- Gear is worn, not carried: a weapon in the pack does no damage and armour in the pack blocks nothing. Wield the
+  A bot's shape (the body of run(ctx); fill in the <...> from what find and observe show you):
+{bot_template}- Gear is worn, not carried: a weapon in the pack does no damage and armour in the pack blocks nothing. Wield the
   best weapon you own for the style you train (an axe is a tool, not a weapon) and Wear every piece of armour
   (`inventory_option` Wield/Wear; Remove unequips). An alt starts with nothing worn: a combat script's first lines
   equip, and a gathering script keeps the tool in the pack, not the starter sword.
@@ -265,6 +266,36 @@ add "under": "<that id>" to the answer.
 """
 
 
+# a bot's shape, naming no place, item or method: the budget, eating when low, stopping at a death, banking when full.
+# ctx.tool acts as the character the bot runs on (you for bot_start, the alt for alt_start): the runner fills in which.
+BOT_TEMPLATE = """\
+spot = ctx.observe(radius=0)  # where the work is: come back here after banking
+while ctx.time_left() > 30:
+    me = ctx.observe(radius=5)
+    if any(e.get("kind") == "died" for e in me.get("events") or []):
+        return "died: stopping for my owner to decide"
+    hp, top = me["hitpoints"], me["skills"]["Hitpoints"]["max"]
+    if hp * 2 < top:
+        food = [i for i in me["inventory"] if "Eat" in (i.get("options") or [])]
+        if not food:
+            return f"hitpoints {hp}/{top} and nothing to eat: stopping"
+        ctx.tool("inventory_option", item=food[0]["name"], option="Eat")
+        continue
+    if me["freeSlots"] == 0:
+        bank = ctx.tool("places", kind="bank", limit=1)["bank"][0]
+        ctx.tool("travel_to", x=bank["x"], y=bank["y"])
+        ctx.tool("bank_deposit", item="all but <the tool the work needs>")
+        ctx.tool("travel_to", x=spot["x"], y=spot["y"])
+        continue
+    try:
+        ctx.tool("interact", target="<what you work on>", option="<its option>")
+    except Exception as e:  # the game's refusal: say it in the log, wait, look again
+        ctx.log(f"no work: {e}")
+        ctx.sleep_ticks(5)
+return "budget spent"
+"""
+
+
 # what an alt of a role does, in words that name no place, item or method: the role's work feeds the owner's goal
 ROLE_WORK = {  # words of at most 5 letters: '<owner of 5> <role><n>' fits the game's 12 characters
     "fetch": "gathers a resource your goal needs and banks it",
@@ -297,6 +328,7 @@ def alts_block(cfg: CharacterConfig) -> str:
 def system_prompt(cfg: CharacterConfig, memory: str) -> str:
     return SYSTEM_PROMPT.format(
         alts=alts_block(cfg),
+        bot_template="".join(f"    {ln}\n" for ln in BOT_TEMPLATE.splitlines()),
         name=cfg.name,
         world=cfg.world,
         world_facts=WORLD_FACTS,
