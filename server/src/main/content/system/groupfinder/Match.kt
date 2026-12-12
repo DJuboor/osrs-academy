@@ -141,9 +141,15 @@ object Match {
         }
     }
 
+    /** A side already in a duel (a stake under way, a Ladder match) or in a kit: a new duel would replace its session,
+     *  and a stake with it. */
+    private fun busy(p: Player) = p.getExtension<Any?>(content.minigame.duel.DuelSession::class.java) != null || platform.rl.Seat.seated(p)
+    private const val BUSY = "One of you is already in a duel."
+
     /** Fight: into the kit duel, no duel window. */
     fun fight(p: Player): String? {
         val s = searches[p.name] ?: return "You have no match."
+        if (busy(p)) return BUSY
         s.champ?.let { c ->
             p.interfaceManager.close()
             if (!start(c, p)) { s.champ = null; changed(s); return null } // Env said why; the search goes on
@@ -155,6 +161,7 @@ object Match {
         s.fight = true
         if (!o.fight) { p.sendMessage("Waiting for ${o.player.username} to press Fight."); changed(s); changed(o); return null }
         val b = build(s.kit) ?: return "No such kit."
+        if (busy(o.player)) return BUSY
         for (x in listOf(s, o)) { x.player.interfaceManager.close(); searches.remove(x.player.name) }
         platform.rl.Seat.take(s.player, b); platform.rl.Seat.take(o.player, b)
         try { content.minigame.duel.DuelSession.academyStart(s.player, o.player, *b.arenaRules) }

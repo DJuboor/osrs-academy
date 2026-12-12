@@ -277,6 +277,21 @@ class GroupFinderTest {
         assertEquals("Challenge", c.interaction.get(0)?.name)
     }
 
+    /** A side already in a duel (a stake under way) is never put in a new one: the new session would replace the stake's. */
+    @Test fun aMatchNeverStartsOverADuelUnderWay() {
+        Match.champions = { emptyList() }; Match.free = { _, _ -> true }; Match.hold = { _, _ -> }
+        val a = person("gf_busy_a"); val b = person("gf_busy_b"); val c = person("gf_busy_c")
+        Match.find(a, "duel_tribrid", Kind.PEOPLE.bit, 0); Match.find(b, "duel_tribrid", Kind.PEOPLE.bit, 0)
+        Match.tick()
+        assertSame(b, Match.search(a)!!.person?.player)
+        val stake = content.minigame.duel.DuelSession(a, c, true)
+        a.addExtension(content.minigame.duel.DuelSession::class.java, stake)
+        assertNull(Match.fight(b), "b waits for a")
+        assertEquals("One of you is already in a duel.", Match.fight(a))
+        assertSame(stake, a.getExtension<Any?>(content.minigame.duel.DuelSession::class.java), "the stake's session stands")
+        assertFalse(platform.rl.Seat.seated(a) || platform.rl.Seat.seated(b), "no kit taken")
+    }
+
     /** Each kit row reads its own kit's rating: Tribrid, NH and Main share their rules but not their task. */
     @Test fun eachKitRowReadsItsOwnKitsRating() {
         assertEquals("duel/kit:tribrid", Match.task("duel_tribrid"))
