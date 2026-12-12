@@ -192,6 +192,30 @@ class CourtCasesTest {
         }
     }
 
+    /** The judge sends the case to its summary once the jury has answered every argument, and the summary opens the jury. */
+    @Test fun theJuryIsChosenOnceEveryArgumentIsHeard() {
+        TestUtils.getMockPlayer("court-jury").use { p ->
+            ready(p)
+            p.location = Location.create(2733, 3470, 0)
+            CourtTalk.play(p, CourtTalk.CLERK, CourtCases.CLERK)
+            through(p, "Court summons.", "Defend.")
+            assertTrue(CourtListeners.kr(p, "stairs"))
+            through(p, "Yes")
+            TestUtils.advanceTicks(3, false)
+            through(p)
+            val trial = CourtTalk.trial(p)!!
+            trial.reactions["e:nightstick"] = 1; trial.reactions["e:face mask"] = 1
+            CourtTalk.judge(p)
+            through(p, "Your Honour, I'd like to present evidence.", "Fingerprint.")
+            assertTrue(p.interfaceManager.opened?.id != CourtInterfaces.JURY && !trial.over, "the witnesses are still to be heard")
+
+            trial.reactions["w:victim"] = 1; trial.reactions["w:arresting officer"] = -1; trial.reactions.remove("e:fingerprint")
+            CourtTalk.judge(p)
+            through(p, "Your Honour, I'd like to present evidence.", "Fingerprint.")
+            assertEquals(CourtInterfaces.JURY, p.interfaceManager.opened?.id, "the summary opens the jury")
+        }
+    }
+
     @Test fun theMuggersCaseFromTheClerkToTheReward() {
         TestUtils.getMockPlayer("court-mugger").use { p ->
             ready(p)

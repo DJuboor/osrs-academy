@@ -189,17 +189,16 @@ object CourtTalk {
         }
     }
 
-    /** The pieces of evidence and the witnesses the judge offers in a case. */
-    private fun menu(case: CourtCase, title: String): List<String> {
-        val items = book[section(case, "Trial/Talking to the judge") ?: return emptyList()] ?: return emptyList()
-        val at = items.indexOfFirst { it.kind == 'S' && it.b.startsWith(title, true) }
-        if (at < 0) return emptyList()
-        val depth = items.getOrNull(at + 1)?.depth ?: return emptyList()
-        return items.drop(at + 1).takeWhile { it.depth >= depth }.filter { it.kind == 'O' && it.depth == depth && !it.b.startsWith("None") && !it.b.startsWith("No one") }.map { it.b }
-    }
+    /**
+     * A case's pieces of evidence ("e:") or witnesses ("w:") as [Trial.reactions] names them: its sections of each, those
+     * the jury answers (the judge's menus are titled differently from case to case, and name some differently).
+     */
+    fun topics(case: CourtCase, kind: String): List<String> = book.filter { (key, items) ->
+        topicOf(key)?.startsWith(kind) == true && key.startsWith("${case.slug}:") && items.any { it.b.contains("The jury agrees", true) || it.b.contains("The jury disagrees", true) }
+    }.keys.map { topicOf(it)!! }
 
-    fun allEvidence(t: Trial) = menu(t.case, "What evidence").all { t.reactions.containsKey("e:" + CourtCases.norm(it)) }
-    fun allWitnesses(t: Trial) = menu(t.case, "Choose your witness").all { t.reactions.containsKey("w:" + CourtCases.norm(it)) }
+    fun allEvidence(t: Trial) = topics(t.case, "e:").all { t.reactions.containsKey(it) }
+    fun allWitnesses(t: Trial) = topics(t.case, "w:").all { t.reactions.containsKey(it) }
 
     // ---- the trial
 
@@ -261,7 +260,7 @@ object CourtTalk {
         val witnesses = section(t.case, "All witnesses interviewed")
         when {
             both != null && !t.told.contains("both") && allEvidence(t) && allWitnesses(t) -> { t.told.add("both"); play(p, both, CourtCases.JUDGE) }
-            witnesses != null && !t.told.contains("witnesses") && menu(t.case, "What evidence").isEmpty() && allWitnesses(t) -> { t.told.add("witnesses"); play(p, witnesses, CourtCases.JUDGE) }
+            witnesses != null && !t.told.contains("witnesses") && topics(t.case, "e:").isEmpty() && allWitnesses(t) -> { t.told.add("witnesses"); play(p, witnesses, CourtCases.JUDGE) }
             evidence != null && !t.told.contains("evidence") && topicOf(key)!!.startsWith("e:") && allEvidence(t) -> { t.told.add("evidence"); play(p, evidence, CourtCases.JUDGE) }
         }
     }
