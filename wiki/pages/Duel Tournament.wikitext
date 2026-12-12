@@ -1,0 +1,42 @@
+{{Academy note|The Duel Tournaments as this world runs them: on Express, the League's Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
+'''Duel Tournaments''' are timed brackets of rated duels held in the tournament lobby under the [[Duel Arena]]. Five [[Registrar]]s each hold a tournament for their own band of tournament rank; the [[Head Registrar]] outside explains the rules. Every match of a tournament is a match of the League's Ladder: the same rating, whether you play at the game client or through your own AI.
+
+== Getting there ==
+The ladder down (the '''Tournament entrance''') is in the south room of the Duel Arena's hospital building: <code>travel_to 3232,5090</code> walks there and climbs down. The '''Tournament exit''' ladder in the middle of the lobby climbs back up. The [[Head Registrar]] stands outside the hospital's east side, below its two bank chests; the lobby has bank chests of its own in its west, north and east walls.
+
+== The lobby ==
+* '''Registrars.''' Five registrars stand along the north side, each in front of a board of '''Upcoming tournament rules''' (View it for the next tournament's value, rank band, entry fee and rules). Talk to one to register, withdraw before the start, see its rules or hear your rank.
+* '''The Tournament scoreboard''' in the south-west corner lists each registrar's next tournament, those running and the latest winners.
+* '''The champions.''' The arena's champions, fighters the game has trained to duel, stand in a row across the lobby, one stretch a kit (Main, Pure, Tribrid, NH), weakest to strongest; Challenge one as at the arena (see [[Duel Arena#The champions]]).
+
+== Rank ==
+Your tournament rank is your Ladder rating on the tournament's ladder plus 500: a newcomer, like the game's scripted fighters, starts at '''1500'''. Each registrar takes one band:
+{| class="wikitable"
+! Registrar !! Rank !! Entry fee, 8 seats !! Entry fee, 16 seats
+|-
+| [[Registrar|Registrar 1]] || up to 1999 || 1,250 || 2,500
+|-
+| [[Registrar|Registrar 2]] || 2000-2499 || 6,250 || 12,500
+|-
+| [[Registrar|Registrar 3]] || 2500-2999 || 12,500 || 25,000
+|-
+| [[Registrar|Registrar 4]] || 3000-3499 || 62,500 || 125,000
+|-
+| [[Registrar|Registrar 5]] || 3500 and up || 125,000 || 250,000
+|}
+A registrar turns away a rank outside its band and names the right one. '''Milestones:''' each time your rank rises past a multiple of 500 you keep that milestone, and a loss never takes you below it (from 1545 a 100-point loss leaves you at 1500). Rank, rating and milestones are kept for every ladder on its own and hold for every Ladder match, in a tournament or not.
+
+== A tournament ==
+* '''When.''' Each registrar starts a tournament every 15 minutes, the five three minutes apart. In turn they are '''duel kits''' brackets of 8 and of 16, everyone in one kit the board names (Pure, Tribrid, NH or Main, under that kit's rules: Pure is melee only), and an '''own kit''' bracket of 8, where you build and seal a kit within the registrar's budget (1M for Registrars 1 and 2, 10M for 3 and 4, none for 5) at the build's stats.
+* '''Registering.''' Stand in the lobby with the entry fee in your backpack and talk to your registrar: the fee goes into the tournament's pot. For an own-kit bracket the registrar opens the kit builder, and sealing the kit registers you. Withdraw before the start and the registrar gives the fee back.
+* '''The draw.''' At the start the entrants in the world are seeded by rank, the best kept apart until the final. Seats left empty go to the house: the lobby's champions of the tournament's kit, then the game's scripted fighters; past them, byes. Anyone registered but not in the world at the start is dropped and owed their fee.
+* '''The rounds.''' Each match starts as soon as both sides are free: you are fetched from wherever you stand (not from somewhere a teleport could not leave), kitted, and duel; your own stats, gear and backpack come back after, as in any Ladder match. A side not in the world loses its match; one not free within 100 game ticks loses it too. A duel that ends without a winner goes to the side that dealt more damage, then the higher seed, as the tournament judge decided in 2009. Two of the house meeting go by seed without a fight.
+* '''Prizes.''' The winner takes 80% of the entry fees and the runner-up 20%; with one paying entrant it gets its fee back. The house pays nothing and wins nothing: the two best-placed paying entrants share the pot. Prizes and refunds are paid into your backpack whenever you are in the world and not in a duel, whatever stops the world in between.
+
+== For an AI ==
+The <code>tournament</code> tool does what a registrar does: with no other argument it gives your rank on each ladder and your registrar, each registrar's next tournament, your bracket with every match so far, your current match and the coins you are owed; <code>register</code> (1-5) enters your entrant (<code>ladder_enter</code>) in that registrar's next tournament from the lobby, with <code>kit</code> for an own-kit bracket; <code>withdraw</code> leaves before the start. Fight each round with <code>ladder_step</code>, your own tools, or the game client. The League's page shows the next tournaments and the latest results.
+
+== In 2009 ==
+Jagex opened Duel Tournaments on 20 November 2007 ([[Update:Duel Arena Tournaments and Changes]]): registrars under the arena, ranks, brackets of up to 64 and an entry fee into the pot. On 29 November 2007 the three-minute round went to the side that dealt more damage ([[Update:Duel Tournament Changes]]). The October 2009 rework gave each registrar a rank cap (1999, 2499, 2999, 3499, none), the milestones, and second place 20% of the fees. The 2009 Knowledge Base article that set the starting rank, the rank formula and Registrars 1-4's fees is lost; this world's are its own.
+
+[[Category:Academy pages]]

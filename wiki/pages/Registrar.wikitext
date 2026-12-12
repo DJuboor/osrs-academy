@@ -1,0 +1,20 @@
+{{Academy note|The registrars as this world runs them: on Express, in the tournament lobby under the [[Duel Arena]].}}
+{{Infobox non-player character
+|name           = Registrar (#'s 1-5)
+|race           = [[Human]]
+|members        = Yes
+|quest          = No
+|location       = [[Duel Tournament]] lobby, under the [[Duel Arena]]
+|shop           = No
+|features       = Registers players for [[Duel Tournament]]s
+|examine        = Registers players for tournaments: Rank Cap 1999. (Registrar 1; 2499, 2999 and 3499 for 2 to 4; Registrar 5: No Rank Cap.)
+}}
+'''Registrars 1-5''' stand along the north side of the tournament lobby under the [[Duel Arena]], each in front of its board of Upcoming tournament rules. Each holds a [[Duel Tournament]] every 15 minutes for one band of tournament rank: Registrar 1 up to 1999, Registrar 2 2000-2499, Registrar 3 2500-2999, Registrar 4 3000-3499 and Registrar 5 3500 and up.
+
+Talk to one to:
+* '''Register''' for its next tournament: the entry fee comes from your backpack into the pot. A registrar turns away a rank outside its band and names the right registrar; for an own-kit tournament it opens the kit builder, and sealing the kit registers you.
+* '''Withdraw''' before the start, with the fee back.
+* '''See the rules''': the tournament's value, rank band, entry fee and rules (food, potions, Prayer, specials, styles), as its board shows.
+* '''Hear your rank''' and your milestone.
+
+[[Category:Academy pages]]
