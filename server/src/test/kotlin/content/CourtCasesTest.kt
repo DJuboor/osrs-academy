@@ -148,6 +148,12 @@ class CourtCasesTest {
         assertTrue(path.isSuccessful && !path.isMoveNear, "a path to the cabinet")
     }
 
+    /** The listener magnifies a suspect's print on its click: each print needs the option to click. */
+    @Test fun eachSuspectsPrintCanBeMagnified() {
+        for (c in intArrayOf(7, 10, 13))
+            assertEquals(listOf("Magnify"), core.cache.def.impl.IfaceDefinition.forId(CourtInterfaces.FINGERPRINTS, c).ops?.filterNotNull(), "print $c")
+    }
+
     @Test fun prosecutingAtTheClerkActivatesTheCase() {
         TestUtils.getMockPlayer("court-prosecute").use { p ->
             ready(p)

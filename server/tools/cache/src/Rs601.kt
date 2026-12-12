@@ -493,7 +493,7 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
         3, 9 -> skip(6)
         4 -> { skip(2); str(); skip(8) }
         5 -> skip(15)
-        6 -> skip(18)
+        6 -> skip(17)
         else -> error("if3 type $type")
     }
     val out = java.io.ByteArrayOutputStream()
@@ -504,11 +504,14 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
     }
     if (type == 5) moved[java.nio.ByteBuffer.wrap(d, at, 4).int]?.let { java.nio.ByteBuffer.wrap(head, at, 4).putInt(it) }
     if (type == 5 && java.nio.ByteBuffer.wrap(d, at, 4).int in alpha) head[at + 6] = (head[at + 6].toInt() or 2).toByte() // after the id and the angle
-    if (type == 6) { // 634's model: a u16 (65535 none), a byte 530 hasn't, then 530's 15 (origin to orthographic); 530 adds 5 more
+    if (type == 6) { // 634's model: a u16 (65535 none), a flags byte (1: the origin to the zoom follow, 2: orthographic), then
+        // 530's origin to animation (14 bytes); 530 has the orthographic byte after them, and 5 more
         val m = ((d[at].toInt() and 0xff) shl 8) or (d[at + 1].toInt() and 0xff)
         val id = if (m == 0xffff) -1 else models[m] ?: m
+        val flags = d[at + 2].toInt()
+        check(flags and 1 == 1) { "634 model component without its origin to zoom" }
         head = d.copyOf(at).also { it[1] = (it[1].toInt() or 0x40).toByte() } + // the client's wide model flag: a u32 id
-            java.nio.ByteBuffer.allocate(4).putInt(id).array() + d.copyOfRange(at + 3, at + 18) + ByteArray(5)
+            java.nio.ByteBuffer.allocate(4).putInt(id).array() + d.copyOfRange(at + 3, at + 17) + byteArrayOf((flags shr 1 and 1).toByte()) + ByteArray(5)
     }
     out.write(head)
     skip(when (type) { 5 -> 4; 4 -> 1; else -> 0 })
