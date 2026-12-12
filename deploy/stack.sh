@@ -201,7 +201,7 @@ up_world() {
     docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
   # the build's data, keeping the world's own state
   on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs \
-    --exclude academy/world-preset.json --exclude academy/update.token --exclude academy/operator.token --exclude academy/research.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
+    --exclude academy/world-preset.json --exclude configs/account_limit_exceptions.conf --exclude academy/update.token --exclude academy/operator.token --exclude academy/research.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"
   on "umask 077; grep '^OPERATOR_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/operator.token; \
     grep '^RESEARCH_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/research.token; \
     grep '^UPDATE_TOKEN=' $data/secrets.env | cut -d= -f2- > $d/data/academy/update.token"

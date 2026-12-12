@@ -1,5 +1,6 @@
 package core.net
 
+import MockSession
 import TestUtils
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -76,6 +77,39 @@ class LoginTests {
         Assertions.assertTrue(guard.submitAt(Any(), "198.51.100.200", token = true) { token.countDown() })
         Assertions.assertTrue(token.await(5, java.util.concurrent.TimeUnit.SECONDS), "the token login ran while the password pool was full")
         release.countDown()
+    }
+
+    /** An address listed in account_limit_exceptions.conf (`[exceptions]`, `"<address>" = n`) has n as its limits where
+     *  the world's are lower: the day's accounts and the characters in the world at once. Any other address keeps the world's. */
+    @Test fun anAddressInTheExceptionsFileHasItsOwnLimits() {
+        TestUtils.preTestSetup()
+        val dir = java.nio.file.Files.createTempDirectory("limits").toFile()
+        java.io.File(dir, "account_limit_exceptions.conf").writeText("[exceptions]\n\"203.0.113.50\" = 3\n\"2001:db8::7\" = 3\n\"203.0.113.52\" = 1\n")
+        val was = Triple(core.ServerConstants.CONFIG_PATH, core.ServerConstants.DAILY_ACCOUNT_LIMIT, core.game.system.config.ServerConfigParser.tomlData)
+        core.ServerConstants.CONFIG_PATH = dir.path + "/"
+        core.ServerConstants.DAILY_ACCOUNT_LIMIT = 1
+        val players = listOf("203.0.113.50", "203.0.113.50", "203.0.113.51", "203.0.113.51").mapIndexed { i, at ->
+            TestUtils.getMockPlayer("limits$i").also { it.details.session = MockSession(at) }
+        }
+        core.game.system.config.ServerConfigParser.tomlData = com.moandjiezana.toml.Toml().read("[world]\ncharacters_per_address = 2\n")
+        try {
+            for (listed in listOf("203.0.113.50", "2001:db8::7")) {
+                (1..3).forEach { Assertions.assertTrue(Login.checkAccountLimit(listed, "$listed-$it"), "$listed's account $it of its 3 a day") }
+                Assertions.assertFalse(Login.checkAccountLimit(listed, "$listed-4"), "$listed's fourth account a day")
+            }
+            Assertions.assertEquals(3, Login.exception("2001:0db8:0:0::7"), "an IPv6 address however it is spelled")
+            Assertions.assertTrue(Login.checkAccountLimit("203.0.113.51", "other-1"))
+            Assertions.assertFalse(Login.checkAccountLimit("203.0.113.51", "other-2"), "an address not listed keeps the world's one a day")
+            Assertions.assertFalse(Login.crowded("203.0.113.50", players = players), "a listed address: two of its 3 at once")
+            Assertions.assertEquals(2, Login.perAddress("203.0.113.52"), "an entry below the world's limit never lowers it")
+            Assertions.assertTrue(Login.crowded("203.0.113.51", players = players), "an address not listed: the world's 2 at once")
+        } finally {
+            core.ServerConstants.CONFIG_PATH = was.first
+            core.ServerConstants.DAILY_ACCOUNT_LIMIT = was.second
+            core.game.system.config.ServerConfigParser.tomlData = was.third
+            players.forEach { it.close() }
+            dir.deleteRecursively()
+        }
     }
 
     /** A login on a dev world plays like one anywhere: debug mode (its chat lines on every click) is the ::debug

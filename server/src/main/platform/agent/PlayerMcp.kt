@@ -337,7 +337,7 @@ object PlayerMcp {
                 core.auth.AuthResponse.FullWorld -> "the world is full; try again later"
                 core.auth.AuthResponse.AlreadyOnline -> "your character is online in another world, or still logging out; try again shortly"
                 core.auth.AuthResponse.AccountDisabled -> platform.live.Moderation.banLine(account, caller)
-                core.auth.AuthResponse.LoginLimitExceeded -> "too many characters are online from your address (at most ${core.net.packet.`in`.Login.perAddress()} in this world): log one out first"
+                core.auth.AuthResponse.LoginLimitExceeded -> "too many characters are online from your address (at most ${core.net.packet.`in`.Login.perAddress(caller)} in this world): log one out first"
                 core.auth.AuthResponse.Updating -> "the world is restarting for an update; try again after it"
                 else -> "the world turned the login away ($why); try again"
             })

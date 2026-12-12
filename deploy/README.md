@@ -347,10 +347,32 @@ a new machine stays `just aws up`.
 and players' AIs on a world; its docstring and `--help` say how, and [`loadtest/RESULTS.md`](loadtest/RESULTS.md) what
 it and the whole-tick bench measured.
 
+`LOAD_PASSWORD` and `OPERATOR_TOKEN` come from the environment. `watch` prints `FAIL` when a stage must stop.
 
-`LOAD_PASSWORD` and `OPERATOR_TOKEN` come from the environment. The firewall's and the world's per-address connection
-limits stand in the way: open them for the generator's address alone for the test, and afterwards delete the load
-accounts (`<world>/data/players/load*`) and the firewall changes. `watch` prints `FAIL` when a stage must stop.
+**The guards a crowd from one address meets.** Every one counts by the caller's address (an IPv6 one by its /64), so a
+generator gives each client an address of its own: `loadtest/fw.sh up` puts 400 (any count) from RFC 2544's
+198.18.0.0/15 on a dummy interface, and `loadtest.py mcp --source 198.18.0.1` gives AI *i* the *i*-th. On the worlds'
+host itself that is all; from another machine on its LAN, `fw.sh route <generator>` on the host sends the answers
+back, and `fw.sh open` lets the block past the host's firewall. `fw.sh down`, `unroute` and `close` undo each.
+
+| Guard | Limit an address | Lifted by |
+|---|---|---|
+| New accounts a day (`daily_accounts_per_ip`) | 5 on a host with a `domain`, 1,000 on a home host; game-client logins only: the agent layer's (the operator's agents, a player's AI by its token) are not counted | an entry in `account_limit_exceptions.conf` |
+| Characters in a world at once (`characters_per_address`) | 20, a client's and a player's AI's together; the operator's agents aside | the same entry |
+| Game-port connections (`connections_per_address`) | 30 open in the world; 40 at the host's firewall (`CONN_PER_IP`) | the world's config; `fw.sh open` |
+| Login checks | 8 waiting or running at once; 10 wrong passwords in 10 minutes | none |
+| An AI's sign-in (OAuth) | 20 client registrations an hour; 20 failed grants in 10 minutes | none |
+| `/mcp` | 10 wrong tokens a minute; an account 5 calls a second after a burst of 20, a character 2 at once | none |
+
+`account_limit_exceptions.conf` is the host's own, in the world's `data/configs/` (`just up` keeps it), reread when it
+changes; an entry lifts a limit and never lowers one:
+
+```toml
+[exceptions]
+"198.51.100.7" = 50   # this address: 50 new accounts a day and 50 characters at once
+```
+
+Afterwards delete the load accounts (`<world>/data/players/load*`), the exceptions, and `fw.sh`'s changes.
 
 ---
 
