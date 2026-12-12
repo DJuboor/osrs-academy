@@ -565,7 +565,7 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
     fun rejuvenate() {
         second = true
         animate(npc, Bosses.anim(13424))
-        npc.transform(npc.id + 14)
+        npc.transform(rejuvenated(npc.id))
         npc.skills.lifepoints = npc.skills.maximumLifepoints
         for (l in pillars()) if (l !in lit) light(l, null)
         lit.replaceAll { _, _ -> Int.MAX_VALUE }
@@ -631,7 +631,14 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
         }
     }
 
-    companion object { const val PILLAR = 49265; const val LIT = 49266 }
+    companion object {
+        const val PILLAR = 49265; const val LIT = 49266
+        /** 601 gives him fourteen steps twice: his starting forms, then each one's rejuvenated pair, a little weaker. */
+        val STARTING = Dg.npc(9725)..Dg.npc(9738)
+        val REJUVENATED = Dg.npc(9739)..Dg.npc(9752)
+        /** The rejuvenated form of starting form [id]. */
+        fun rejuvenated(id: Int): Int = REJUVENATED.first + (id - STARTING.first)
+    }
 }
 
 class FurnishedBossListeners : InteractionListener {

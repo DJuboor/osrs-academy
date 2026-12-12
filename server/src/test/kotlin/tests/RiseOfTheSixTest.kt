@@ -108,6 +108,20 @@ class RiseOfTheSixTest {
         Assertions.assertEquals(25, f.maxHit(dharok), "near double at his last")
     }
 
+    @Test fun ahrimsSpellsHitNoMoreThanHisMaxHit() = withFight("six-ahrim") { p, f ->
+        val ahrim = f.alive.getValue(RiseOfTheSix.AHRIM)
+        p.skills.setStaticLevel(core.game.node.entity.skill.Skills.DEFENCE, 1)
+        val max = RiseOfTheSix.MAX_HIT.getValue(RiseOfTheSix.AHRIM)
+        var top = 0
+        repeat(500) {
+            val s = BattleState(ahrim, p)
+            ahrim.getSwingHandler(true).swing(ahrim, p, s)
+            f.attacked(ahrim, s)
+            top = maxOf(top, (s.targets ?: arrayOf(s)).maxOf { it.estimatedHit })
+        }
+        Assertions.assertTrue(top in 1..max, "his spells land, none above $max: $top")
+    }
+
     @Test fun toragHoldsUntilHeIsHit() = withFight("six-pin") { p, f ->
         val torag = f.alive.getValue(RiseOfTheSix.TORAG)
         f.torag(torag, p)

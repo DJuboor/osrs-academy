@@ -950,9 +950,13 @@ object KalphiteKing {
     /** The marauders: magic to [MARAUDER_MAX], a weak poison; a lair's gone with their King, the graveyard's guards stay. */
     class MarauderBehavior : NPCBehavior(MARAUDER) {
         override fun beforeAttackFinalized(self: NPC, victim: Entity, state: BattleState) {
-            if (state.estimatedHit > 0 && state.maximumHit > MARAUDER_MAX) state.estimatedHit = state.estimatedHit * MARAUDER_MAX / state.maximumHit
-            state.maximumHit = MARAUDER_MAX
-            if (state.estimatedHit > 0 && RandomFunction.random(4) == 0) applyPoison(victim, self, 20)
+            // a spell's hit is on its target's state, not the swing's
+            val hits = state.targets ?: arrayOf(state)
+            for (s in hits) {
+                if (s.estimatedHit > 0 && s.maximumHit > MARAUDER_MAX) s.estimatedHit = s.estimatedHit * MARAUDER_MAX / s.maximumHit
+                s.maximumHit = MARAUDER_MAX
+            }
+            if (hits.any { it.estimatedHit > 0 } && RandomFunction.random(4) == 0) applyPoison(victim, self, 20)
         }
 
         override fun tick(self: NPC): Boolean {

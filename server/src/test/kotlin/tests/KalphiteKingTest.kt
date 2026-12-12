@@ -276,6 +276,25 @@ class KalphiteKingTest {
     }
 
     /** The hive graveyard's marauders guard it for good, with no lair; a lair's go when their King's lair ends. */
+    @Test fun aMaraudersSpellHitsNoMoreThanItsCap() {
+        val behavior = KalphiteKing.MarauderBehavior()
+        val m = NPC(KalphiteKing.MARAUDER, KalphiteKing.GRAVEYARD_MARAUDERS[0]).apply { init() }
+        TestUtils.getMockPlayer("kk-marauder-cap").use { p ->
+            try {
+                p.location = m.location.transform(3, 0, 0)
+                p.skills.setStaticLevel(Skills.DEFENCE, 1)
+                var top = 0
+                repeat(500) {
+                    val s = core.game.node.entity.combat.BattleState(m, p)
+                    m.getSwingHandler(true).swing(m, p, s)
+                    behavior.beforeAttackFinalized(m, p, s)
+                    top = maxOf(top, (s.targets ?: arrayOf(s)).maxOf { it.estimatedHit })
+                }
+                Assertions.assertTrue(top in 1..KalphiteKing.MARAUDER_MAX, "its spells land, none above ${KalphiteKing.MARAUDER_MAX}: $top")
+            } finally { m.clear() }
+        }
+    }
+
     @Test fun theGraveyardsMaraudersStayAndALairsGo() {
         val behavior = KalphiteKing.MarauderBehavior()
         val guard = NPC(KalphiteKing.MARAUDER, KalphiteKing.GRAVEYARD_MARAUDERS[0]).apply { init() }

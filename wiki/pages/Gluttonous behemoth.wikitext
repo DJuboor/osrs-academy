@@ -11,11 +11,11 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 {| class="wikitable"
 ! Level !! Life points !! Melee !! Ranged !! Magic
 |-
-| 8 || 24 || 2 || 1 || 1
+| 8 || 24 || 2 || 2 || 2
 |-
-| 31 || 93 || 4 || 1 || 1
+| 31 || 93 || 4 || 4 || 4
 |-
-| 50 || 150 || 5 || 1 || 1
+| 50 || 150 || 5 || 5 || 5
 |}
 
 == The fight ==
