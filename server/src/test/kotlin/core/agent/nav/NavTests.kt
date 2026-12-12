@@ -784,6 +784,9 @@ class NavTests {
         for (e in carts) {
             assertTrue(e.reqs.any { it is Req.Quest && it.quest == Quests.THE_GIANT_DWARF && it.stage == 10 }, "$e ${e.reqs}")
             assertTrue(e.reqs.none { it is Req.Varbit && it.id == 571 }, "$e ${e.reqs}")
+            // the ride sets you down 20-odd ticks after the click (KeldagrimCartMethods): a trip waiting less gave up on
+            // the track and replanned from it, "no way there"
+            assertTrue(e.ticks >= 25, "$e waits ${e.ticks} ticks")
         }
     }
 

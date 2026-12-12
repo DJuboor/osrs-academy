@@ -7951,14 +7951,14 @@
       [[3140,3505,0],[2909,10174,0],"Travel Trapdoor",16168,null,null,null,"571>4",null,21],
       [[2923,10172,0],[3141,3504,0],"Ride Train cart",7028,null,null,null,"571>4",null,21],
       [[2923,10170,0],[3141,3504,0],"Ride Train cart",7028,null,null,null,"571>4",null,21],
-      [[2923,10176,0],[2995,9835,0],"Ride Train cart",7028,null,"COINS=150",null,"571>4"],
-      [[2923,10174,0],[2995,9835,0],"Ride Train cart",7028,null,"COINS=150",null,"571>4"],
-      [[2995,9835,0],[2909,10174,0],"Ride Train cart",7029,null,"COINS=150",null,"571>4"],
-      [[2995,9837,0],[2909,10174,0],"Ride Train cart",7029,null,"COINS=150",null,"571>4"],
-      [[2919,10170,0],[2876,9868,0],"Ride Train cart",7028,null,"COINS=100","Fishing Contest","571>4"],
-      [[2919,10168,0],[2876,9868,0],"Ride Train cart",7028,null,"COINS=100","Fishing Contest","571>4"],
-      [[2876,9868,0],[2909,10174,0],"Ride Train cart",7030,null,"COINS=100","Fishing Contest","571>4"],
-      [[2874,9868,0],[2909,10174,0],"Ride Train cart",7030,null,"COINS=100","Fishing Contest","571>4"]
+      [[2923,10176,0],[2995,9835,0],"Ride Train cart",7028,null,"COINS=150",null,"571>4",null,21],
+      [[2923,10174,0],[2995,9835,0],"Ride Train cart",7028,null,"COINS=150",null,"571>4",null,21],
+      [[2995,9835,0],[2909,10174,0],"Ride Train cart",7029,null,"COINS=150",null,"571>4",null,21],
+      [[2995,9837,0],[2909,10174,0],"Ride Train cart",7029,null,"COINS=150",null,"571>4",null,21],
+      [[2919,10170,0],[2876,9868,0],"Ride Train cart",7028,null,"COINS=100","Fishing Contest","571>4",null,21],
+      [[2919,10168,0],[2876,9868,0],"Ride Train cart",7028,null,"COINS=100","Fishing Contest","571>4",null,21],
+      [[2876,9868,0],[2909,10174,0],"Ride Train cart",7030,null,"COINS=100","Fishing Contest","571>4",null,21],
+      [[2874,9868,0],[2909,10174,0],"Ride Train cart",7030,null,"COINS=100","Fishing Contest","571>4",null,21]
     ],
     "ships": [
       [[3029,3217,0],[2956,3146,0],"Musa Point Captain Tobias",14979,null,"COINS=30",null,null,null,10,"Musa Point"],
