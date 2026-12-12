@@ -17,7 +17,7 @@ class Bot:
 - `view.<entry>.<column>` (or `view["entry"]["column"]`) is a float, most of them scaled to 0-1; `view.tick` counts the
   fight's ticks; `view.open(head)` lists the head's options open this tick (the mask).
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
-- `academy-league describe <task>` prints every entry with its columns and every head with its options, in words.
+- `academy describe <task>` prints every entry with its columns and every head with its options, in words.
 - At run time a bot sees only the view, as a player sees the screen: no files, no network, no other process. A bot that
   reads outside its folder, opens a socket or runs a program scores nothing. A step may take at most 50 ms a fight.
 
@@ -39,8 +39,8 @@ ratings per task, a draw half a win, with the task's baseline (our hand-written 
 ## Practising
 
 ```sh
-academy-league practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
-academy-league describe jad
+academy practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
+academy describe jad
 ```
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
@@ -54,6 +54,6 @@ the 2009 wiki with this world's notes and guides. In a Bench session they are MC
 commands:
 
 ```sh
-academy-league lookup "dragon claws"
-academy-league wiki TzTok-Jad --section "Fighting TzTok-Jad"
+academy lookup "dragon claws"
+academy wiki TzTok-Jad --section "Fighting TzTok-Jad"
 ```

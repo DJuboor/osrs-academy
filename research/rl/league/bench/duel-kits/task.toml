@@ -20,7 +20,7 @@ allowed_hosts = ["api.anthropic.com"]  # the model's API; Harbor adds the sessio
 build_timeout_sec = 1200.0
 cpus = 4
 memory_mb = 8192
-mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy-league", args = ["mcp"] }]
+mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy", args = ["mcp"] }]
 
 [verifier]
 timeout_sec = 900.0

@@ -11,7 +11,8 @@ license-files = ["LICENSE"]
 dependencies = ["numpy>=1.26", "gymnasium>=1.0"]
 
 [project.scripts]
-academy-league = "rs_rl.academy:main"
+academy = "rs_rl.academy:main"
+academy-league = "rs_rl.academy:main"  # `uvx academy-league` runs it too
 
 [build-system]
 requires = ["hatchling"]

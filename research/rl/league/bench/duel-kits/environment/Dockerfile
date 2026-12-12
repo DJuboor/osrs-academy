@@ -1,4 +1,4 @@
-# The agent's image: the kernel and the academy-league command (the base image), the starter bot, the practice
+# The agent's image: the kernel and the academy command (the base image), the starter bot, the practice
 # opponents, the guide, and the offline lookup and wiki (snapshot/, copied in from the host before a run).
 FROM academy-league:bench
 COPY snapshot /opt/academy-league/snapshot

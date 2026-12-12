@@ -3,7 +3,7 @@
 
 Each tick it eats below half its hitpoints, keeps Protect from Melee up, and attacks with the first style the kit
 opens: melee with the set's weapon, then range, then ice barrage. It never drinks, switches prayers, specials or moves.
-`academy-league describe duel-kits` lists every column of the view and every option of the action."""
+`academy describe duel-kits` lists every column of the view and every option of the action."""
 
 
 class Bot:

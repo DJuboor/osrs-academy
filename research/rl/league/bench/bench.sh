@@ -39,7 +39,7 @@ esac
 [ ! -f "$L/agent.env" ] || run+=(--env-file "$L/agent.env")
 stamp=$(date +%Y%m%d-%H%M%S) pids=()
 for t in "$@"; do
-  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy-league seeds $t --out it (its sha256 goes in league/bench/$t/tests/seeds.sha256)"; exit 1; }
+  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy seeds $t --out it (its sha256 goes in league/bench/$t/tests/seeds.sha256)"; exit 1; }
   [ "$(sha256sum < "$L/seeds/$t.json" | cut -d' ' -f1)" = "$(cat "league/bench/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
   mkdir -p "league/bench/$t/tests/private" "league/bench/$t/environment/snapshot"
   cp "$L/seeds/$t.json" "league/bench/$t/tests/private/seeds.json"
@@ -53,7 +53,7 @@ for p in "${pids[@]}"; do wait "$p" || failed=1; done
 for t in "$@"; do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
 mkdir -p "$L/seeds"
 docker run --rm --network none -v "$L/jobs:/jobs:ro" -v "$PWD/league/bench:/bench:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" \
-  academy-league:bench academy-league board --jobs /jobs --tasks /bench --seeds /seeds --reference /bench/reference.json --out /out/board.json
+  academy-league:bench academy board --jobs /jobs --tasks /bench --seeds /seeds --reference /bench/reference.json --out /out/board.json
 exit $failed
 EOF
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"

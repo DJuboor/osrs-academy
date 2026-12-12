@@ -2,7 +2,7 @@
 """A starter bot for jad: copy it to /app/bot.py and make it better.
 
 Each tick it keeps Protect from Missiles up, drinks a Saradomin brew below half its hitpoints and attacks TzTok-Jad. It
-never reads his swing (view.telegraph), never touches his healers and never moves. `academy-league describe jad` lists
+never reads his swing (view.telegraph), never touches his healers and never moves. `academy describe jad` lists
 every column of the view and every option of the action."""
 
 

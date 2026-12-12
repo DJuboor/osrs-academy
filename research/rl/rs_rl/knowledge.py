@@ -9,7 +9,7 @@ store a world serves lookup from, and wiki.db, the wiki's SQLite file (wiki/site
 in for Express's dials as the wiki serves it to Express's tools (world=6). Live exchange prices are a world's own, so
 a page's GE figures are the engine's starting ones.
 
-    academy-league lookup "dragon claws"             academy-league wiki "TzTok-Jad" --section Strategy
+    academy lookup "dragon claws"             academy wiki "TzTok-Jad" --section Strategy
     python -m rs_rl.knowledge check --snapshot DIR --mcp URL   (the same answers as a live world's tools)
 """
 from __future__ import annotations

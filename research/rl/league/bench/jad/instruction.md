@@ -6,12 +6,12 @@ restores). Jad telegraphs each attack (magic, ranged or melee); four healers com
 own state, the NPCs, the telegraph, the ground) and answers one action (attack, pray, boost, eat or drink, move).
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
-  of the action: `academy-league describe jad`.
+  of the action: `academy describe jad`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
-- Practise against the public opponents (fresh seeds each run): `academy-league practice /app/bot.py jad`. The kernel
+- Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py jad`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy-league lookup ...` and
-  `academy-league wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
+- The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
+  `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` fights Jad on private seeds. A fight's score is the share of Jad's hitpoints taken,
 plus 1 and the share of the 1,500-tick budget left for a kill; on each seed your bot is compared with every bot of a

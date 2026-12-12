@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""academy-league: the Academy League's Bench from a shell (the academy-league wheel's command; `python -m rs_rl.academy`
+"""academy: the Academy League's Bench from a shell (the academy-league wheel's command; `python -m rs_rl.academy`
 in the repository).
 
-    academy-league describe duel-kits                  the view's entries and the action's heads, in words
-    academy-league practice bot.py duel-kits           your bot against the public practice opponents
-    academy-league lookup "dragon claws"               the game's lookup, offline (as an MCP player has it)
-    academy-league wiki TzTok-Jad --section "Fighting TzTok-Jad"
-    academy-league mcp                                 lookup and wiki as an MCP server on stdio (tools named as the game's)
-    academy-league grade jad bot.py --panel P --seeds S --out O      the verifier
-    academy-league board --jobs J --tasks T --seeds D --out board.json   every Bench bot rated, the board
+    academy describe duel-kits                  the view's entries and the action's heads, in words
+    academy practice bot.py duel-kits           your bot against the public practice opponents
+    academy lookup "dragon claws"               the game's lookup, offline (as an MCP player has it)
+    academy wiki TzTok-Jad --section "Fighting TzTok-Jad"
+    academy mcp                                 lookup and wiki as an MCP server on stdio (tools named as the game's)
+    academy grade jad bot.py --panel P --seeds S --out O      the verifier
+    academy board --jobs J --tasks T --seeds D --out board.json   every Bench bot rated, the board
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
     from . import knowledge as kn
     from .botview import TASKS, Schema
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    ap = argparse.ArgumentParser(prog="academy-league", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(prog="academy", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("describe", help="a task's view and actions in words")
     s.add_argument("task", choices=list(TASKS))
