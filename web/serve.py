@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /research /ai. Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /ladder /research /ai. Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -10,6 +10,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
+    GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each bot
+                                                      version's live rating and season fit, its declared model, harness and spend
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
     GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
     GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
@@ -76,10 +78,10 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin", "/map": "map"}
+         "/admin": "admin", "/map": "map", "/ladder": "ladder"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
-          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map"}
+          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "ladder": "Ladder"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -506,6 +508,25 @@ class Site:
             return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "The speedrun boards are unavailable right now"})
         rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
         return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
+
+    def ladder(self, q: dict[str, str]) -> tuple[int, dict]:
+        """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrant
+        versions with their live ratings, season fits and declared model, harness and spend, with the anchor panel; a row's replay
+        is a link into the orb (the config's links.orb) where the world kept one and the site has an orb to show it."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        if wid not in self.worlds:
+            return 404, {"error": "no such world"}
+        try:
+            status, d = self.ask(self.worlds[wid]["url"] + "/api/ladder")
+        except Exception as e:
+            log.warning("world %s: ladder failed (%s)", wid, e)
+            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: the Ladder is unavailable until it is back"}
+        if status != 200:
+            return 502, {"error": "The Ladder is unavailable right now"}
+        orb = self.links.get("orb", "").rstrip("/")
+        arenas = [{**a, "entrants": [{**r, "replay": f"{orb}/live#fights/{r['replay']}" if orb and r.get("replay") else None} for r in a.get("entrants", [])]}
+                  for a in d.get("arenas", [])]
+        return 200, {**d, "arenas": arenas, "world": wid}
 
     def status(self) -> dict:
         """The host's status file (deploy/host/monitor.py): `updating`, until when a ship restarts the worlds (epoch
@@ -1151,6 +1172,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(*self.site.player(q), "max-age=15")
             if path == "/api/speedruns":
                 return self.json(*self.site.speedruns(q), "max-age=15")
+            if path == "/api/ladder":
+                return self.json(*self.site.ladder(q), "max-age=15")
             if path == "/api/downloads":
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":

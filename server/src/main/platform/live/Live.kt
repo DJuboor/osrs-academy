@@ -191,6 +191,7 @@ object Live {
                 else -> Http.notFound(ex)
             }
         }
+        open("/api/ladder") { ex -> Http.json(ex, Ladder.view()) } // the Ladder's tables (the website's /ladder)
         route("/api/fights/ratings") { ex -> Http.query(ex).let { q -> Http.json(ex, Ratings.view(q["task"], q["anchor"])) } }
         route("/api/fights/replay") { ex -> Replays.serve(ex, Http.query(ex)["id"]) }
         route("/api/fights") { ex -> Http.query(ex).let { q -> Http.json(ex, Fights.view(q["days"]?.toIntOrNull() ?: 7, q["lite"] != null)) } }

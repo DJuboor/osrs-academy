@@ -41,7 +41,7 @@ worlds:                       # name: {id, preset, heap, group, saves, open, hos
   # beta: {id: 9}                               # Beta, the manual-test world: Express's build and accounts, its own characters, recorded
   # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
 
-# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
+# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", orb: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
 defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {world_bots: 20, enable_bots: false}; copilot_for_all:
                                # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
                                # osrs-academy.org; without it, only the owners' and staff's

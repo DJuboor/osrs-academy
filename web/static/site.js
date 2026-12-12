@@ -627,6 +627,30 @@ function hiscores() {
 if (page === 'hiscores') hiscores();
 
 
+// ---- the Ladder: a ladder a kit, each bot version's live rating, season fit and declared model, harness and spend ----
+async function ladder() {
+    const msg = $('#ld-msg'), out = $('#ld-arenas');
+    const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
+    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Ladder is unavailable right now.'; return; }
+    const live = r => r.rating == null ? '<span class="dim">unrated</span>' : `${Math.round(r.rating)} <small>± ${Math.round(1.96 * r.rd)}</small>`;
+    const fit = r => r.elo == null ? '-' : `${Math.round(r.elo)} <small>[${Math.round(r.lo)}, ${Math.round(r.hi)}]</small>`;
+    const money = s => s && s.dollars != null ? '$' + (s.dollars < 1 ? s.dollars.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : s.dollars.toFixed(2)) : '-';
+    const who = r => esc(r.name) + (r.anchor ? ' <small>anchor</small>' : '') + (r.account ? ` <small>${esc(shown(r.account))}</small>` : '');
+    const said = v => v ? esc(v) : '-';
+    const row = r => `<tr><td>${r.rank || '-'}</td><td>${who(r)}</td><td>${r.version ? 'v' + r.version : '-'}</td><td>${esc(r.kind || '')}</td>`
+        + `<td>${said((r.declared || {}).model)}</td><td>${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
+        + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td><td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td></tr>`;
+    out.innerHTML = d.arenas.map(a => `<h2>${esc(a.arena[0].toUpperCase() + a.arena.slice(1))}</h2><p class="dim">${esc(a.styles ? 'Kit: ' + a.styles + '.' : '')}</p><div class="scroll"><table>`
+        + '<thead><tr><th>Rank</th><th>Bot</th><th>Version</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
+        + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
+        + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr></thead>'
+        + `<tbody>${a.entrants.length ? a.entrants.map(row).join('') : '<tr><td colspan="11" class="dim">No matches on this ladder yet.</td></tr>'}</tbody></table></div>`).join('');
+    msg.className = 'msg';
+    msg.textContent = stale(d);
+}
+if (page === 'ladder') ladder();
+
+
 // ---- a player's page: every skill with its rank, account value and its top slots, kill counts, collection log, speedruns ----
 async function player() {
     const q = new URLSearchParams(location.search), msg = $('#pl-msg');

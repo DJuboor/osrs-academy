@@ -140,6 +140,25 @@ def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
     assert status == 502 and "unavailable" in body["error"]
 
 
+def test_the_ladder_is_the_home_worlds_tables_with_replays_into_the_orb_when_the_site_has_one():
+    # Given Express's Ladder: a rated version with a replay, an anchor, an unrated version
+    rows = [{"entrant": "anna/bot@2", "name": "bot", "version": 2, "elo": 1100.0, "lo": 1020.0, "hi": 1180.0, "matches": 9, "replay": "f1"},
+            {"entrant": "anchor:scripted", "name": "Scripted bots", "anchor": True, "elo": 1000.0, "matches": 9, "replay": None},
+            {"entrant": "anna/bot@3", "name": "bot", "version": 3, "elo": None, "matches": 0, "replay": None}]
+    world = World({"http://express/api/ladder": (200, {"season": 1, "arenas": [{"arena": "pure", "entrants": rows}]})})
+    # When the site with an orb and one without are asked for it
+    status, d = serve.Site({**CONFIG, "links": {**CONFIG["links"], "orb": "https://orb.example/"}}, fetch=world).ladder({})
+    _, plain = serve.Site(CONFIG, fetch=world).ladder({})
+    # Then each row stands as the world rated it, its replay a link into the orb only where both exist
+    assert status == 200 and d["world"] == 6 and d["season"] == 1
+    assert [r["replay"] for r in d["arenas"][0]["entrants"]] == ["https://orb.example/live#fights/f1", None, None]
+    assert [r["replay"] for r in plain["arenas"][0]["entrants"]] == [None, None, None]
+    assert d["arenas"][0]["entrants"][0]["version"] == 2 and d["arenas"][0]["entrants"][2]["elo"] is None
+    # And a world that does not answer says so; one not listed is not found
+    assert serve.Site(CONFIG, fetch=World({})).ladder({})[0] == 502
+    assert serve.Site(CONFIG, fetch=world).ladder({"world": "9"})[0] == 404
+
+
 def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():
     # Given Express answered a page of its table, and then went down (a restart, a ship)
     world = World({"http://express/api/hiscores/table": (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1})})

@@ -220,7 +220,7 @@ object PlayerMcp {
             }
             catch (e: Characters.Refused) { throw ToolError(e.message ?: "refused") }
         },
-    )
+    ) + platform.live.Ladder.tools.filter { it.name in platform.live.Ladder.ACCOUNT }.map { t -> Tool(t.name, t.description, t.properties - "player", t.required - "player") { args -> t.run(args) } }
     /** Characters of this world a machine's `characters` listed lately, by name: its co-pilot serves their requests. */
     private val served = ConcurrentHashMap<String, Long>()
     private const val SERVED_MS = 30_000L

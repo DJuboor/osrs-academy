@@ -1,0 +1,81 @@
+package core.live
+
+import TestUtils
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import platform.accounts.LoginTokens
+import platform.agent.ToolError
+import platform.live.Ladder
+import java.io.File
+import java.sql.DriverManager
+
+/** The Ladder (platform.live.Ladder): entrants are the account's, each change a new version under a per-ladder cap, and
+ *  every result moves the live ratings and the season's fit, both on the scripted anchor's scale. */
+class LadderTest {
+    companion object { init { TestUtils.preTestSetup() } }
+
+    private val db = File.createTempFile("ladder", ".db").also { it.deleteOnExit() }
+
+    init {
+        LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        Ladder.file = File.createTempFile("ladder", ".json").also { it.deleteOnExit() }
+        Ladder.clear()
+    }
+
+    @AfterEach fun off() {
+        Ladder.clear()
+        LoginTokens.connect = null; db.delete()
+    }
+
+    private val none = Ladder.Spend(null, null, null)
+    private fun enter(account: String, name: String, kind: String = "bot", model: String = "", code: String = "", spend: Ladder.Spend = none) =
+        Ladder.enter(account, name, kind, model, "", code, "", spend)
+
+    @Test fun anEntrantIsTheAccountsAndEachChangeIsANewVersion() {
+        val v1 = enter("ld_owner", "Claude Plays", "model", "a frontier model", "prompt-1", Ladder.Spend(0.4, 20_000, null))
+        assertEquals("ld_owner/claude plays@1", v1.id)
+        assertEquals(v1.id, enter("ld_owner", "claude plays", "model", "a frontier model", "prompt-1", Ladder.Spend(0.4, 20_000, null)).id, "the same fields: the same version")
+        val v2 = enter("ld_owner", "claude plays", "model", "a frontier model", "prompt-2", Ladder.Spend(0.4, 20_000, null))
+        assertEquals(2, v2.version, "a changed prompt is a new version")
+        assertEquals(listOf(1, 2), Ladder.entrants("ld_owner").map { it.version }, "every version stays listed")
+        assertEquals(0.4, Ladder.entrants("ld_owner")[1].spend.dollars)
+        assertTrue(Ladder.entrants("ld_other").isEmpty())
+        assertThrows(ToolError::class.java) { enter("ld_owner", "x", "robot") }
+        repeat(Ladder.MAX - 1) { enter("ld_owner", "e$it") }
+        assertThrows(ToolError::class.java) { enter("ld_owner", "one more") }
+    }
+
+    @Test fun anEntrantPlaysAtMostItsVersionCapOnALadder() {
+        val versions = (1..Ladder.MAX_VERSIONS + 1).map { enter("ld_v", "v", code = "bot-$it") }
+        for (v in versions.take(Ladder.MAX_VERSIONS)) { assertTrue(Ladder.mayPlay("nh", v)); Ladder.record("nh", v.id, Ladder.SCRIPTED, v.id, 100) }
+        assertFalse(Ladder.mayPlay("nh", versions.last()))
+        assertTrue(Ladder.mayPlay("main", versions.last()), "another ladder's cap is its own")
+        assertTrue(Ladder.mayPlay("nh", versions.first()), "and a version that played there still may")
+    }
+
+    @Test fun resultsMoveTheLiveRatingsAndTheSeasonsFitWithTheScriptedAnchorAt1000() {
+        val c = enter("ld_c", "c", "policy").id; val d = enter("ld_d", "d").id
+        // c beats the anchor, d loses to it, then they meet twice and split
+        Ladder.record("pure", c, Ladder.SCRIPTED, c, 120, "f1")
+        Ladder.record("pure", d, Ladder.SCRIPTED, Ladder.SCRIPTED, 90)
+        Ladder.record("pure", c, d, c, 150, "f2")
+        Ladder.record("pure", d, c, d, 140)
+        val rows = Ladder.table("pure").associateBy { it["entrant"] }
+        assertEquals(1000.0, rows[Ladder.SCRIPTED]!!["elo"]); assertEquals(1000.0, rows[Ladder.SCRIPTED]!!["rating"])
+        for (id in listOf(c, d)) {
+            val r = rows[id]!!
+            assertTrue((r["lo"] as Double) <= (r["elo"] as Double) && (r["elo"] as Double) <= (r["hi"] as Double), "$id has an interval about its fit")
+            assertTrue((r["rd"] as Double) < Ladder.START_RD, "$id's deviation narrowed from a new version's")
+            assertEquals(3, r["matches"])
+            assertEquals("f2", r["replay"], "its latest match's replay")
+        }
+        assertTrue((rows[c]!!["rating"] as Double) > 1000.0 && 1000.0 > (rows[d]!!["rating"] as Double))
+        assertTrue((rows[c]!!["elo"] as Double) > (rows[d]!!["elo"] as Double))
+        assertEquals(listOf(c, Ladder.SCRIPTED, d), Ladder.table("pure").map { it["entrant"] }, "best live rating first")
+        assertTrue(Ladder.table("tribrid").isEmpty(), "another ladder's table is its own")
+    }
+}
