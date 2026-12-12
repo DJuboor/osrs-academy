@@ -188,6 +188,13 @@ public final class DynamicRegion extends Region {
 				}
 			}
 		}
+		// academy: and every region a copy still holds in RegionManager, its area's reservation freed or not: a new copy put
+		// there took its id, and whoever still held the old copy by id (a lair's end giving its copies back) took the new one down
+		for (Region r : RegionManager.getRegionCache().values()) {
+			if (r instanceof DynamicRegion && r.getX() <= COPY_X_MAX && r.getY() <= COPY_Y_MAX) {
+				taken[r.getX()][r.getY()] = true;
+			}
+		}
 		for (int[] band : COPY_BANDS) {
 			for (int y = 0; y + h <= COPY_Y_MAX; y++) {
 				for (int x = band[0]; x + w <= band[1]; x++) {
@@ -408,7 +415,16 @@ public final class DynamicRegion extends Region {
 					}
 				}
 			}
-			RESERVED_AREAS.removeIf(b -> b == borders); // academy: its own reservation only: this runs more than once for a region, and an equal border may by then be another instance's
+			// academy: an unloaded copy leaves RegionManager (its objects and NPCs are gone; a house's came back empty), and its
+			// area is free once no region of the copy is left there. Every region of a copy shares its borders: the first of a
+			// two-region lair to go idle freed the whole area while the fight went on in the other, and a house was laid on it.
+			// The copy's regions nobody ever woke (never stood in or looked at, so never idle either) go with it
+			RegionManager.forget(this);
+			List<DynamicRegion> rest = rest();
+			for (DynamicRegion r : rest) {
+				if (!r.isActive() && r.isInactive(false)) r.flagInactive();
+			}
+			if (rest().isEmpty()) RESERVED_AREAS.removeIf(b -> b == borders); // academy: its own reservation only: this runs more than once for a region, and an equal border may by then be another instance's
 			if (multicombat) {
 				toggleMulticombat();
 			}
@@ -422,6 +438,19 @@ public final class DynamicRegion extends Region {
 		} else {
 			return true;
 		}
+	}
+
+	/** academy: the copy's other regions (those with its borders) still held in RegionManager. */
+	private List<DynamicRegion> rest() {
+		List<DynamicRegion> rest = new ArrayList<>(0);
+		if (borders == null) return rest;
+		for (int x = borders.getSouthWestX() >> 6; x <= borders.getNorthEastX() >> 6; x++) {
+			for (int y = borders.getSouthWestY() >> 6; y <= Math.min(COPY_Y_MAX, borders.getNorthEastY() >> 6); y++) {
+				Region r = RegionManager.getRegionCache().get(x << 8 | y);
+				if (r != this && r instanceof DynamicRegion && ((DynamicRegion) r).borders == borders) rest.add((DynamicRegion) r);
+			}
+		}
+		return rest;
 	}
 
 	@Override

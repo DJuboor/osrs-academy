@@ -639,6 +639,17 @@ object RegionManager {
         }
     }
 
+    /** academy: drops [region] if it is the one held for its id, with no unload (a copy that unloaded itself:
+     *  DynamicRegion.flagInactive), so its id names no copy that is gone. */
+    @JvmStatic
+    fun forget(region: Region) {
+        if (REGION_CACHE[region.id] !== region) return
+        LOCK.lock()
+        try {
+            if (REGION_CACHE[region.id] === region) { REGION_CACHE.remove(region.id); regionChanged(region.id) }
+        } finally { LOCK.unlock() }
+    }
+
     /**
      * Gets the regionCache.
      * @return The regionCache.
