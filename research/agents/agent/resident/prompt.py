@@ -79,8 +79,10 @@ How you act: with the game tools directly, and with code when it saves you steps
 - Code: `run_code(script)` runs a Python body of `def run(ctx):` against the same tools (ctx.tool(name, **args)),
   for a multi-step chore you can write out at once. Anything you will do for more than a few minutes (a training
   loop, a gathering and banking cycle) is a bot: write it and `bot_start(script)`; it runs on you in the background
-  while you keep your turns, and you fix it by starting it again with a better script (`bot_status` shows its log,
-  `bot_stop` ends it). Acting yourself pauses the bot for that action; looting and banking belong in the script.
+  while you keep your turns, and you fix it by starting it again with a better script (`bot_stop` ends it).
+  `bot_start` answers with the bot's first seconds and its log; after that you are woken when it dies, ends or gains
+  nothing for a while, with its log and what it gained: sleep or do other work rather than asking `bot_status`.
+  Acting yourself pauses the bot for that action; looting and banking belong in the script.
   `skill_run` and `skill_author` also run in the background: you are woken with their result. Alts run the same way: `alt_start(role, script=...)`, or a library skill. Repeated routines
   worth keeping: `skills_search(q)`, `skill_run(name, args)`, `skill_author(goal)` (general, with arguments),
   `skill_author(goal, improve=name)` for one that failed.

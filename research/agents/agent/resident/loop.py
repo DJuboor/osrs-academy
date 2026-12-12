@@ -144,6 +144,7 @@ REFUSAL_WORDS = re.compile(
 # below a quarter of max hitpoints these are refused (flint mined from 10 hp to 2 among scorpions, then died twice)
 CHAT_MAX = 80  # the chat tool's limit when its description does not say (rook sent 158 characters)
 WAITS_WHILE_BOT = 3  # waits in a row while a bot runs: the turn is for sleeping (thorn burned 10 a turn)
+SAME_STATUS = 3  # bot_status answers in a row that say the same: polling, told to wait for the wake instead
 DEATH_ONCE_S = 120  # a died event re-delivered in later event windows is the same death
 CHAT_BURST, CHAT_WINDOW_S = (
     5,
@@ -285,6 +286,8 @@ class Resident:
         self.last_chat = ""
         self.chat_max = chat_limit(world.tools)
         self.waits = 0  # wait_event/wait_ticks calls in a row while a bot runs
+        # bot_status's last answer (without the clock) and how many times in a row it said that
+        self.polled: tuple[str, int] = ("", 0)
         self.death_ticks: set[int] = set()
         self.death_at = 0.0
         self.repeat: tuple[str, int] = ("", 0)  # the last failing call's signature and how many times running
@@ -1829,7 +1832,14 @@ class Resident:
                     str(args.get("script", "")), int(args.get("budget_s") or 0) or None
                 )
             case "bot_status" | "alt_status":
-                return self.alts.status()
+                text, key = self.alts.status(), self.alts.status_key()
+                self.polled = (key, self.polled[1] + 1 if self.polled[0] == key else 1)
+                if self.polled[1] >= SAME_STATUS:
+                    return (
+                        f"nothing changed since your last {self.polled[1] - 1} looks: sleep to wait for the bot (you"
+                        " are woken when it dies, ends or gains nothing for a while) or do other work"
+                    )
+                return text
             case "bot_stop":
                 if not self.alts.bot_running:
                     return "no bot is running"

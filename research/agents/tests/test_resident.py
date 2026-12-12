@@ -1361,6 +1361,46 @@ def test_a_died_event_delivered_again_is_the_same_death(tmp_path: Path):
     assert len(deaths) == 1 and deaths[0]["by"] == "White wolf"
 
 
+def test_a_bot_says_how_it_does_and_wakes_its_owner_when_that_changes(tmp_path: Path):
+    from agent.skills.runner import SkillResult
+
+    resident, mcp, _llm = make_resident(tmp_path, [])
+    resident.login()
+    # a script that dies at once says why in bot_start's own answer, with its log, and does not wake the loop again
+    dead = FakeHandle()
+    dead.running = False
+    dead.status = lambda: {"running": False, "log_tail": []}  # type: ignore[method-assign]
+    trace = 'Traceback (most recent call last):\n  File "bot.py", line 3\nToolError: Nothing named Oak within 10 tiles'
+    dead.result = lambda: SkillResult(error=trace, log=["looking for trees"])  # type: ignore[method-assign]
+    resident.skills.start_code = lambda *a: dead  # type: ignore[method-assign]
+    out = resident.alts.start_bot("ctx.tool('interact', target='Oak')")
+    assert (
+        out.startswith("error: your bot died: ToolError: Nothing named Oak")
+        and "log: looking for trees" in out
+    )
+    assert resident.alts.poll() is None
+    # a running bot is watched: a look a minute, and one wake once it has gained nothing for a while
+    resident.skills.start_code = FakeSkills().start_code  # type: ignore[method-assign]
+    out = resident.alts.start_bot("while ctx.time_left() > 5: ctx.tool('interact', target='Tree')")
+    assert out.startswith("ok: your bot is running") and "running 0 min: nothing gained" in out
+    handle, watch = resident.alts.handles["tim"], resident.alts.watch
+    assert watch is not None
+    watch["looked"] = watch["moved"] = time.time() - alts_mod.BOT_STALL_S - 1
+    line = resident.alts.poll()
+    assert line and line.startswith("your bot stalled 5 min: nothing gained since")
+    watch["looked"] = 0
+    assert resident.alts.poll() is None  # said once
+    # asking again and again while nothing changes is told to wait for the wake
+    answers = [resident.run_tool("bot_status", {}) for _ in range(3)]
+    assert answers[0].startswith("- your bot: stalled") and answers[0] == answers[1]
+    assert answers[2].startswith("nothing changed since your last 2 looks: sleep")
+    # what it gained shows when it ends
+    mcp.skills = {**mcp.skills, "Woodcutting": {"level": 2, "max": 2, "xp": 90}}
+    handle.running = False  # type: ignore[attr-defined]
+    line = resident.alts.poll()
+    assert line and line.startswith("your bot ended: ") and "+90 XP" in line
+
+
 def test_waiting_by_hand_while_a_bot_runs_is_told_to_sleep(tmp_path: Path):
     resident, _mcp, _llm = make_resident(tmp_path, [])
     resident.login()

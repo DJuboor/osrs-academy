@@ -21,6 +21,14 @@ ALL = 2_147_483_647
 TRADE_TRIES = 3  # trade requests both ways before giving up on the screen
 TRADE_WAIT_S = 1.0  # between looks at the screen after a request
 SURVEY_WAIT_S = 1.0  # between readings of an idle alt just logged in for one
+# the character's own bot is watched so its owner waits on what it does instead of asking (bot_status was called 184-824
+# times an agent against 25-170 bot_starts): a look at its XP and pack every BOT_LOOK_S, and a wake when it has gained
+# nothing for BOT_STALL_S; bot_start looks for up to FIRST_LOOK_S for a script that dies at once
+BOT_LOOK_S = 60
+BOT_STALL_S = 300
+FIRST_LOOK_S = 5.0
+LOG_TAIL = 5
+ERROR_LINE = re.compile(r"^\w*(?:Error|Exception)\b.*", re.MULTILINE)
 
 
 def _worth(note: str) -> int:
@@ -43,6 +51,31 @@ def _travel_result(text: str) -> str | None:
     except ValueError:
         return None
     return data.get("result") if isinstance(data, dict) else None
+
+
+def reading(obs: dict[str, Any]) -> tuple[int, dict[str, int]]:
+    """Total XP and the pack's counts by item: what a bot gains is measured from these."""
+    xp = sum(int(s.get("xp") or 0) for s in (obs.get("skills") or {}).values())
+    pack: dict[str, int] = {}
+    for i in obs.get("inventory") or []:
+        n = str(i.get("name") or "")
+        if n:
+            pack[n] = pack.get(n, 0) + int(i.get("count") or i.get("amount") or 1)
+    return xp, pack
+
+
+def gained(before: tuple[int, dict[str, int]], after: tuple[int, dict[str, int]]) -> str:
+    """ "+1,200 XP, +14 Logs" from two readings; "nothing gained" when neither moved up."""
+    parts = [f"+{after[0] - before[0]:,} XP"] if after[0] > before[0] else []
+    parts += [f"+{n - before[1].get(k, 0)} {k}" for k, n in after[1].items() if n > before[1].get(k, 0)]
+    return ", ".join(parts[:6]) or "nothing gained"
+
+
+def why_died(note: str) -> str:
+    """A run's failure in a line: a traceback's last exception line, else the note's first line."""
+    errors = ERROR_LINE.findall(note)
+    line = errors[-1] if errors else next((ln for ln in note.splitlines() if ln.strip()), "no reason given")
+    return line.removeprefix("error: ").removeprefix("note: ").strip()[:200]
 
 
 def alt_name(owner: str, role: str, existing: list[str]) -> str:
@@ -72,6 +105,7 @@ class AltManager:
             0
         )  # an item id's guide price, set by the resident: what a delivery is worth
         self.delivered: list[tuple[float, int]] = []  # (when, guide value) of each alt_give that went through
+        self.watch: dict[str, Any] | None = None  # the character's own bot: its first and latest readings
         self.lost_at_start = [n for n, a in self.alts.items() if a.get("status") in ("running", "lost")]
         for alt in self.alts.values():
             if alt.get("status") == "running":
@@ -136,10 +170,7 @@ class AltManager:
             self._launch(self.cfg.name, "bot", skill, args, None, budget_s or 600)
         except Exception as e:  # noqa: BLE001
             return f"error: could not start skill {skill!r}: {e}"
-        return (
-            f"ok: {skill} {args} is running on you as your bot for up to {budget_s or 600} s. You are woken when it"
-            " ends; bot_status shows its log; bot_stop ends it. Acting yourself pauses it for the action."
-        )
+        return self.first_look(budget_s or 600, f"{skill} {args}")
 
     def pause_bot(self) -> bool:
         handle = self.handles.get(self.cfg.name) if self.bot_running else None
@@ -164,11 +195,86 @@ class AltManager:
             self._launch(self.cfg.name, "bot", "", {}, script, budget_s or self.cfg.alt_budget_s)
         except Exception as e:  # noqa: BLE001
             return f"error: could not start the bot: {e}"
+        return self.first_look(budget_s or self.cfg.alt_budget_s)
+
+    def first_look(self, budget_s: int, what: str = "") -> str:
+        """bot_start's answer: the bot's first seconds (a script that dies at once says why here, not a turn later),
+        its verdict and log tail, and that the owner is woken when it changes."""
+        me = self.cfg.name
+        handle, deadline = self.handles.get(me), time.time() + FIRST_LOOK_S
+        while handle is not None and time.time() < deadline:
+            status = handle.status()
+            if not status.get("running") or status.get("log_tail"):
+                break
+            time.sleep(0.25)
+        self.refresh()
+        if me in self.ended:  # said here: not woken for it again
+            self.ended.remove(me)
+            return (
+                f"error: {what or 'your bot'} {self.verdict(me)}{self.tail(me)}. Fix it and start it again."
+            )
+        running = f"{what} is running on you as your bot" if what else "your bot is running"
         return (
-            f"ok: your bot is running for up to {budget_s or self.cfg.alt_budget_s} s. You are woken when it ends;"
-            " bot_status shows its log; bot_stop ends it; bot_start again replaces it. Acting yourself pauses it"
-            " for the action (loot is better written into the script)."
+            f"ok: {running} for up to {budget_s} s: {self.verdict(me)}{self.tail(me)}. You are woken when it"
+            f" changes (it dies, ends, or gains nothing for {BOT_STALL_S // 60} min): sleep until then or do other"
+            " work; asking bot_status meanwhile shows the same. bot_stop ends it; bot_start again replaces it. Acting"
+            " yourself pauses it for the action (loot is better written into the script)."
         )
+
+    def look(self) -> dict[str, Any] | None:
+        """The character's reading now (a peek: its messages stay for its turn), or None when the world did not say."""
+        try:
+            obs = self.world.observe(radius=0, peek=True)
+        except Exception:  # noqa: BLE001 - a look is best effort: the bot is judged at the next one
+            return None
+        return obs if isinstance(obs, dict) and obs.get("skills") is not None else None
+
+    def watch_bot(self, now: float | None = None) -> str | None:
+        """Every BOT_LOOK_S while the bot runs: what it has gained, and a wake line once when nothing has moved for
+        BOT_STALL_S (it goes quiet again until something moves)."""
+        w, now = self.watch, now or time.time()
+        if not self.bot_running or w is None or now - w["looked"] < BOT_LOOK_S:
+            return None
+        obs = self.look()
+        w["looked"] = now
+        if obs is None:
+            return None
+        read = reading(obs)
+        if read != w["last"]:
+            w.update(last=read, moved=now, stalled=False)
+            return None
+        if w["stalled"] or now - w["moved"] < BOT_STALL_S:
+            return None
+        w["stalled"] = True
+        self.state.journal("alt", alt=self.cfg.name, action="stalled", minutes=int((now - w["moved"]) // 60))
+        return f"your bot {self.verdict(self.cfg.name, now)}{self.tail(self.cfg.name)}"
+
+    def verdict(self, name: str, now: float | None = None) -> str:
+        """One line: running (for how long, what it gained) / stalled N min / died: why / ended: its note."""
+        a, now = self.alts.get(name) or {}, now or time.time()
+        w = self.watch if name == self.cfg.name else None
+        gain = f": {gained(w['first'], w['last'])}" if w else ""
+        if a.get("status") == "running":
+            if w and w["stalled"]:
+                return f"stalled {int((now - w['moved']) // 60)} min: nothing gained since"
+            return f"running {int((now - a.get('started', now)) // 60)} min{gain}"
+        if a.get("status") == "failed":
+            return f"died: {why_died(str(a.get('note') or ''))}"
+        if a.get("status") == "done":
+            return f"ended: {why_died(str(a.get('note') or ''))}{gain}"
+        return str(a.get("status") or "not started")
+
+    def tail(self, name: str) -> str:
+        log = (self.alts.get(name) or {}).get("log") or []
+        return "; log: " + " | ".join(str(ln)[:160] for ln in log[-LOG_TAIL:]) if log else "; log: (empty)"
+
+    def status_key(self) -> str:
+        """What bot_status says that matters, without the clock: unchanged means nothing happened."""
+        rows = []
+        for name, a in sorted(self.alts.items()):
+            w = self.watch if name == self.cfg.name and a.get("status") == "running" else None
+            rows.append([name, a.get("status"), a.get("log"), w and w["last"], w and w["stalled"]])
+        return json.dumps(rows, sort_keys=True, default=str)
 
     def resume_lost(self) -> tuple[list[str], list[str]]:
         """After a daemon restart, relaunch what was running (the scripts are kept): the same script on the same
@@ -214,6 +320,11 @@ class AltManager:
         else:
             handle = self.skills.start(name, self.cfg.password, skill, args, budget)
         self.handles[name] = handle
+        if name == self.cfg.name:
+            obs = self.look()
+            first = reading(obs) if obs else (0, {})
+            now = time.time()
+            self.watch = {"first": first, "last": first, "moved": now, "looked": now, "stalled": False}
         self.alts[name] = {
             "role": role,
             "skill": skill or "script",
@@ -235,11 +346,15 @@ class AltManager:
                 status = {"running": False, "error": str(e)}
             if status.get("running"):
                 alt["note"] = _render(status)[:200]
+                alt["log"] = list(status.get("log_tail") or [])[-LOG_TAIL:]
                 continue
             try:
                 result = handle.result()
             except Exception as e:  # noqa: BLE001
                 result = f"error: {e}"
+            alt["log"] = list(getattr(result, "log", None) or alt.get("log") or [])[-LOG_TAIL:]
+            if name == self.cfg.name and self.watch and (obs := self.look()):
+                self.watch["last"] = reading(obs)
             self.tally(name, result)
             alt["status"] = "done" if getattr(result, "ok", False) else "failed"
             alt["note"] = _render(result)[:800]
@@ -567,10 +682,17 @@ class AltManager:
     def poll(self) -> str | None:
         """For the wait loop: a line naming the runs that ended since the last poll, or None."""
         self.refresh()
+        stalled = self.watch_bot()
         if not self.ended:
-            return None
+            return stalled
         ended, self.ended = self.ended, []
-        return "; ".join(f"{n} {self.alts[n]['status']}: {self.alts[n].get('note', '')[:200]}" for n in ended)
+        lines = [
+            f"your bot {self.verdict(n)}{self.tail(n)}"
+            if n == self.cfg.name
+            else f"{n} {self.alts[n]['status']}: {self.alts[n].get('note', '')[:200]}"
+            for n in ended
+        ]
+        return "; ".join(lines + ([stalled] if stalled else []))
 
     def status(self) -> str:
         self.refresh()
@@ -585,6 +707,9 @@ class AltManager:
                 what = f"script ({first[:60]})"
             else:
                 what = f"{a['skill']} {a.get('args', {})}"
+            if name == self.cfg.name:
+                lines.append(f"- {who}: {self.verdict(name)}, {what}{self.tail(name)}")
+                continue
             lines.append(
                 f"- {who}: {a['status']}, {what}, {age} min; {a.get('note', '')}{self.glimpse(name, a)}"
             )
