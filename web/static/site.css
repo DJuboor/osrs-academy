@@ -322,6 +322,7 @@ table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: l
 .lg-pair { align-items: start; }
 .lg-method { padding-left: 1.2em; }
 .lg-method li { margin: 4px 0; }
+.lg-panel p, .lg-panel li, .lg-hero .lead { text-wrap: pretty; }
 .lg-method b { color: var(--yellow); }
 /* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
 .lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
