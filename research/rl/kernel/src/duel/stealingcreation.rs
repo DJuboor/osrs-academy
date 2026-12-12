@@ -1737,9 +1737,13 @@ fn fam_fall(f: &mut Fight, k: usize) {
 /// DeathTask.exec, then Familiar.finalizeDeath: dismissed, its load dropped where it fell.
 fn fam_death_pulse(f: &mut Fight, k: usize) -> bool {
     let s = owner(f, k).unwrap();
+    // dismissed while it died (the game's end): the NPC left the world and its pulses with it, whatever stands there now
+    if !g(f).fams[s].on || g(f).fams[s].dying < 0 {
+        return false;
+    }
     let ticks = fam_data()[g(f).fams[s].class as usize - 1].1;
-    if !g(f).fams[s].on || g(f).fams[s].dying > f.tick - ticks {
-        return g(f).fams[s].on;
+    if g(f).fams[s].dying > f.tick - ticks {
+        return true;
     }
     dismiss(f, s, true);
     false
@@ -3751,5 +3755,46 @@ fn seated(row: &mut [f32], mask: &mut [i8], out: &mut [Out], f: impl FnOnce(&mut
         row[e * ROW..(e + 1) * ROW].copy_from_slice(&r[i * ROW..(i + 1) * ROW]);
         mask[e * MASKS..(e + 1) * MASKS].copy_from_slice(&m[i * MASKS..(i + 1) * MASKS]);
         out[e] = o[i];
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Seat 0's familiar falls, the game's end dismisses it before its death is through (StealingCreationGame.end:
+    /// StealingCreationFamiliars.dismiss, the NPC cleared from the world and its pulses with it), and its owner summons
+    /// another: the first death's pulse ends at the dismissal and leaves the new familiar standing.
+    #[test]
+    fn a_familiar_dismissed_while_it_dies_ends_its_death() {
+        let mut k = Kernel::new(1, 2, 7, &[-1, -1], &[-2, -2], Cfg::default(), 0, 1);
+        let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+        k.reset(&mut rows, &mut masks, &mut outs);
+        let acts = vec![0i32; 2 * HEADS.len()];
+        k.step(&acts, &mut rows, &mut masks, &mut outs); // into the arena
+        let f = &mut k.fights[0];
+        let n = g(f).n;
+        let summon = |f: &mut Fight| {
+            f.p[0].add(KINDS[POUCH].item(1), 1, None);
+            // out on the field: the nearest tile out of its base where a familiar has room beside it
+            let (x0, y0) = f.sc_at(0);
+            let spot = (0..64).flat_map(|d| (-d..=d).flat_map(move |dx| (-d..=d).map(move |dy| (x0 + dx, y0 + dy))))
+                .find(|&l| {
+                    (f.p[0].x, f.p[0].y) = l;
+                    f.summonable(0)
+                });
+            assert!(spot.is_some(), "seat 0 may summon");
+            f.summon(0);
+            assert!(g(f).fams[0].on);
+        };
+        summon(f);
+        f.p[n].hp = 0;
+        fam_fall(f, n);
+        dismiss(f, 0, false);
+        assert!(!death_pulse(f, n), "the dismissed familiar's death ends");
+        summon(f);
+        f.tick += 100;
+        assert!(!death_pulse(f, n), "the old death ends without touching the new familiar");
+        assert!(g(f).fams[0].on && g(f).fams[0].dying < 0);
     }
 }
