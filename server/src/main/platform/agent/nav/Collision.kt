@@ -180,6 +180,17 @@ class Collision internal constructor(internal val planes: Array<ShortArray?>) {
             val slideTo: ((core.game.node.entity.player.Player, Int, Int, Int, Int, Int) -> core.game.world.map.Location)? = null,
             val safe: ((core.game.node.entity.player.Player) -> Set<core.game.world.map.Location>)? = null) {
             fun near(x: Int, y: Int, z: Int, r: Int) = z == this.z && x >= x1 - r && x <= x2 + r && y >= y1 - r && y <= y2 + r
+
+            @Volatile private var last: Pair<Set<core.game.world.map.Location>, Set<Int>>? = null
+
+            /** [safe]'s tiles for [player] as tile keys. The content hands back the same set while its answer holds (a
+             *  quest's fixed line, the Rogues' Den outside a run, a player's solved ice puzzle), and its keys are then the
+             *  last call's: a copy for every route search is about 1 MB of boxed keys, held while the search waits. */
+            fun safeKeys(player: core.game.node.entity.player.Player): Set<Int> {
+                val tiles = safe?.invoke(player)?.takeIf { it.isNotEmpty() } ?: return emptySet()
+                last?.let { (from, keys) -> if (from === tiles) return keys }
+                return tiles.map { it.key() }.toSet().also { last = tiles to it }
+            }
         }
         /** Whether x,y,z is within [by] tiles of a [NEVER_WALKED] place: the engine's own path to a farther waypoint can cut over one. */
         fun nearTrap(x: Int, y: Int, z: Int, by: Int = 3) = NEVER_WALKED.any { z == it.z && x in it.x1 - by..it.x2 + by && y in it.y1 - by..it.y2 + by }

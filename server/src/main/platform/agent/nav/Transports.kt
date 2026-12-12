@@ -31,6 +31,16 @@ fun keyZ(k: Int) = k ushr 28
 fun keyLoc(k: Int) = Location(keyX(k), keyY(k), keyZ(k))
 fun Location.key() = tileKey(x, y, z)
 
+/** Tile keys of several sets read as one, each kept as it is (Collision.NeverWalked.safeKeys shares them between
+ *  players' views) rather than copied together. */
+class Tiles(parts: List<Set<Int>>) : AbstractSet<Int>() {
+    // one set handed for two places (the Land of Snow's) is read once
+    private val parts = parts.filterIndexed { i, s -> s.isNotEmpty() && (0 until i).none { parts[it] === s } }
+    override val size: Int get() = parts.sumOf { it.size }
+    override fun contains(element: Int) = parts.any { element in it }
+    override fun iterator(): Iterator<Int> = parts.asSequence().flatten().iterator()
+}
+
 /** What the requirement checks read, copied from the player so a plan can run off the game thread. */
 class PlayerView(val levels: IntArray, val quests: Map<Quests, Int>, val coins: Int, val carried: Set<Int>, val entrana: Boolean, val everything: Boolean = false, val combat: Int = 126, val varbits: Map<Int, Int> = emptyMap(), val floor: Set<Int> = emptySet(),
     /** The part of [floor] where a step is a slide in its direction (ice), so the answer's diagonal lines are stepped onto diagonally. */
@@ -52,6 +62,13 @@ class PlayerView(val levels: IntArray, val quests: Map<Quests, Int>, val coins: 
         /** Every requirement met: what a blocked route is planned with to name what blocks it. */
         val EVERYTHING = PlayerView(IntArray(Skills.SKILL_NAME.size) { 99 }, emptyMap(), Int.MAX_VALUE, emptySet(), true, true)
 
+        /** All of the ice, not the answer's line alone (a player who slid off it, a verify run, still plans whole slides
+         *  from where they stand): the same tiles for everyone, so made once. */
+        private val ICE: Set<Int> by lazy {
+            Collision.NEVER_WALKED.filter { it.slideTo != null }.flatMap { n -> (n.x1..n.x2).flatMap { x -> (n.y1..n.y2).map { y -> Location(x, y, n.z) } } }
+                .filter { content.quest.myths.LandOfSnow.onIce(it) }.map { it.key() }.toSet()
+        }
+
         fun of(player: Player): PlayerView {
             val carried = HashSet<Int>()
             player.inventory.toArray().forEach { if (it != null) carried.add(it.id) }
@@ -69,12 +86,9 @@ class PlayerView(val levels: IntArray, val quests: Map<Quests, Int>, val coins: 
                 ItemDefinition.canEnterEntrana(player),
                 combat = player.properties.currentCombatLevel,
                 varbits = Req.Varbit.ids.associateWith { core.api.getVarbit(player, it) },
-                floor = Collision.NEVER_WALKED.flatMap { n -> n.safe?.invoke(player).orEmpty() }.map { it.key() }.toSet(),
-                slides = Collision.NEVER_WALKED.filter { it.slide }.flatMap { n -> n.safe?.invoke(player).orEmpty() }.map { it.key() }.toSet(),
-                // all of the ice, not the answer's line alone: a player who slid off it (a verify run) still plans
-                // whole slides from where they stand
-                ice = Collision.NEVER_WALKED.filter { it.slideTo != null }.flatMap { n -> (n.x1..n.x2).flatMap { x -> (n.y1..n.y2).map { y -> Location(x, y, n.z) } } }
-                    .filter { content.quest.myths.LandOfSnow.onIce(it) }.map { it.key() }.toSet(),
+                floor = Tiles(Collision.NEVER_WALKED.map { it.safeKeys(player) }),
+                slides = Tiles(Collision.NEVER_WALKED.filter { it.slide }.map { it.safeKeys(player) }),
+                ice = ICE,
                 slideTo = Collision.NEVER_WALKED.firstNotNullOfOrNull { it.slideTo }?.let { f -> { x, y, z, dx, dy -> f(player, x, y, z, dx, dy).key() } },
                 blade = org.rs09.consts.Items.KNIFE_946 in carried || (listOfNotNull(player.equipment[core.game.container.impl.EquipmentContainer.SLOT_WEAPON]) +
                     player.inventory.toArray().filterNotNull().filter { it.definition.hasAction("wield") || it.definition.hasAction("equip") })

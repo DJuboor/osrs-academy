@@ -18,7 +18,6 @@ import core.net.packet.`in`.Packet
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.Executors
 
 /** One leg of a trip as the result reports it. */
 data class LegReport(val leg: String, val result: String, val reason: String? = null)
@@ -63,7 +62,19 @@ object Nav {
     // players' AIs travelling) took them all, and the tick, which waits on its own work spread over every core, ran
     // two to four times its length
     val PLANNERS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
-    private val pool = Executors.newFixedThreadPool(PLANNERS) { r -> Thread(r, "nav-planner").apply { isDaemon = true } } as java.util.concurrent.ThreadPoolExecutor
+    /** Searches waiting for a planner thread at most: one more is refused at once ([Busy]), never queued. A search that
+     *  runs to its caps takes seconds, and with no bound 400 players' AIs on a 4-core world queue thousands of them, each
+     *  holding its player's view, until the heap is full; a route that far back is hours from starting. */
+    val QUEUED = PLANNERS * 8
+    private val pool = java.util.concurrent.ThreadPoolExecutor(PLANNERS, PLANNERS, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+        java.util.concurrent.ArrayBlockingQueue(QUEUED)) { r -> Thread(r, "nav-planner").apply { isDaemon = true } }
+    /** A search refused because [QUEUED] wait already. */
+    class Busy : IllegalStateException("the route planner is busy with other players' routes; try again in a few seconds")
+    /** [search] on a planner thread (where the world is [stepped], here and now), or failed with [Busy] at once. */
+    private fun <T> search(search: () -> T): CompletableFuture<T> =
+        try { CompletableFuture.supplyAsync(search, thread) } catch (e: java.util.concurrent.RejectedExecutionException) { CompletableFuture.failedFuture(Busy()) }
+    /** Whether a search asked for now would be taken. */
+    private fun room(): Boolean = stepped || pool.queue.remainingCapacity() > 0
     /** A world whose ticks are stepped (lockstep), or that no tick loop runs (a test's advanceTicks): there a search runs
      *  where it is asked for, on the game thread, with no clock of its own, and is finished before the tick goes on, so
      *  how fast the machine is never decides the tick a route is ready on, nor whether it is found. */
@@ -161,14 +172,14 @@ object Nav {
         val p = ready()
         val view = player?.let { PlayerView.of(it) } ?: PlayerView.NOBODY
         val avoid = player?.let { avoided(it) } ?: emptySet()
-        return CompletableFuture.supplyAsync({ timed { p.plan(from.key(), to.key(), reach, view, avoid) } }, thread)
+        return search { timed { p.plan(from.key(), to.key(), reach, view, avoid) } }
     }
 
     /** Planned walk cost from [from] to each goal (-1 when out of reach), for find's ranking. */
     fun walkCosts(from: Location, goals: List<Location>, player: Player? = null): CompletableFuture<IntArray> {
         val p = ready()
         val view = player?.let { PlayerView.of(it) } ?: PlayerView.NOBODY
-        return CompletableFuture.supplyAsync({ p.walkCosts(from.key(), goals.map { it.key() }, view) }, thread)
+        return search { p.walkCosts(from.key(), goals.map { it.key() }, view) }
     }
 
     /**
@@ -349,12 +360,16 @@ object Nav {
             if (p != null) {
                 if (!p.isDone) return
                 pending = null
+                // refused for a full queue after all (another player's search took the last place): asked again next tick
+                if (p.isCompletedExceptionally && runCatching { p.join() }.exceptionOrNull()?.cause is Busy) { replans--; return }
                 val plan = p.get()
                 if (!plan.found) return finish(if (plan.blockers.isEmpty() && plan.avoided.isEmpty()) "no_route" else "blocked", plan.reason)
                 legs = ArrayDeque(plan.legs!!)
                 startLeg()
             }
             if (legs.isEmpty()) {
+                // the planner's queue full: asked again next tick, the trip's budget still running
+                if (!room()) return
                 if (++replans > 6) return finish("stuck", "re-planned $replans times without arriving")
                 // read the player here, on the game thread; only the search runs on the planner thread
                 val from = here().key()
@@ -362,7 +377,7 @@ object Nav {
                 floor = view.floor
                 ice = view.ice
                 val avoid = avoided(player)
-                pending = CompletableFuture.supplyAsync({ timed { ready().plan(from, goal.key(), reach, view, avoid) } }, thread)
+                pending = search { timed { ready().plan(from, goal.key(), reach, view, avoid) } }
                 return
             }
             legTicks++
