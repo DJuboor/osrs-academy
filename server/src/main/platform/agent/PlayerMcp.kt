@@ -257,6 +257,8 @@ object PlayerMcp {
         if (name == "chat") args = args - "channel" // the Bots channel is the residents'
         // an argument the tool does not take is refused, naming the ones it does: a call to bank_withdraw with count for
         // amount took its default (1 coin) every time, and the AI never learned why
+        // `peek` on observe: a harness's own read, which leaves the player's words for the AI's next call
+        if (name == "observe") args = args - "peek"
         val unknown = args.keys.filter { it !in tool.properties && it != "address" }
         if (unknown.isNotEmpty()) throw ToolError("$name takes no ${unknown.joinToString { "\"$it\"" }}; its arguments are ${(tool.properties.keys - "player").joinToString().ifEmpty { "none" }}", "bad_arguments")
         val missing = tool.required.filter { it != "player" && (args[it] == null || args[it].toString().isBlank()) }
@@ -646,7 +648,8 @@ object PlayerMcp {
                     // what their player typed since (/copilot <text>) rides on the result, so the AI hears it mid-turn,
                     // and an AI acting in silence while they watch is asked to tell them what it is doing
                     val reminder = if (!isError && acts(name)) nudge(character) else null
-                    Mcp.reply(ex, 200, Mcp.rpc(id, result(text, isError, code, Copilot.heard(character), reminder, if (name == "fight") null else fightNews(character))))
+                    val heard = if (name == "observe" && given["peek"] == true) emptyList() else Copilot.heard(character)
+                    Mcp.reply(ex, 200, Mcp.rpc(id, result(text, isError, code, heard, reminder, if (name == "fight") null else fightNews(character))))
                 }
                 var parked: Parked? = null
                 try {

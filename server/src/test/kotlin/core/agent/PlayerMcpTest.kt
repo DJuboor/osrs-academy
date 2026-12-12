@@ -300,6 +300,9 @@ class PlayerMcpTest {
             val token = McpTokens.issue("pmargs", "")!!
             val said = call(token, "bank_withdraw", mapOf("item" to "Coins", "count" to 3135))
             assertTrue(said.contains("takes no \"count\"") && said.contains("amount"), said)
+            // a harness's own read passes peek to observe, which leaves the player's words for the AI's next call
+            val looked = call(token, "observe", mapOf("radius" to 0, "peek" to true))
+            assertFalse(looked.contains("takes no"), looked)
         }
     }
 
