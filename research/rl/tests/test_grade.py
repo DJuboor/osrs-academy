@@ -97,7 +97,7 @@ def test_a_bot_in_several_pairings_keeps_a_bot_apiece(tmp_path):
 
 @kernel
 @pytest.mark.parametrize("task", ["duel-kits", "jad", "zuk", "graardor", "zilyana", "corp", "bounty-hunter", "wilderness",
-                                  "fist-of-guthix", "fight-pit", "castle-wars", "stealing-creation"])
+                                  "fist-of-guthix", "fight-pit", "castle-wars", "stealing-creation", "duel-byok"])
 def test_the_baseline_handed_in_is_rated_near_1000_and_none_0(tmp_path, task):
     # Given the task's panel and a few seeds
     seeds = tmp_path / "seeds.json"

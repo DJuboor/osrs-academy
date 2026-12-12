@@ -1,0 +1,56 @@
+"""duel-byok's kits: a kit is sealed in its bracket and checked as the Ladder checks one; a bad kit is no kit."""
+import shutil
+
+import pytest
+
+from rs_rl import byok
+from rs_rl.kernel import CRATE
+
+built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
+kernel = pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path")
+
+TEXT = ("stats=75,1,99,90,1,52,1;sets=4151,1725,6568/1215;items=;food=385x19;combo=3144x4;pots=1,1,2,0,0,0;boosts=14,15;"
+        "eagle=0;mystic=0;smite=1;ammo=0x0;runes=0;book=modern;quests=")
+
+
+def test_a_kit_s_text_reads_back_as_written_and_fights_at_its_bracket_s_stats():
+    k = byok.parse(TEXT)
+    assert byok.text(k) == TEXT
+    assert byok.in_bracket(k, "zerker")["stats"] == [99, 45, 99, 99, 99, 52, 99]
+    assert byok.in_bracket(k, "pure")["quests"].split(",") == list(byok.QUESTS)
+
+
+@kernel
+def test_a_bracket_has_done_every_quest_the_kit_table_names():
+    named = {q for n in byok.TABLE for d in (False, True) for q in byok.parse(byok.kit_text(n, d))["quests"].split(",") if q}
+    assert named == set(byok.QUESTS)
+
+
+def test_text_that_is_no_loadout_is_no_kit():
+    with pytest.raises(byok.KitError):
+        byok.parse("sets=4151")
+    assert byok.seal(None, "1m", "pure") is None
+    assert byok.seal("not a kit", "1m", "pure") is None
+
+
+@kernel
+@pytest.mark.parametrize("budget", list(byok.BUDGETS))
+@pytest.mark.parametrize("build", list(byok.BUILDS))
+def test_every_bracket_has_an_anchor_kit_within_it(budget, build):
+    text, worth = byok.anchor(budget, build)
+    assert byok.seal(text, budget, build) == (text, worth)
+    assert byok.BUDGETS[budget] is None or worth <= byok.BUDGETS[budget]
+
+
+@kernel
+def test_a_kit_over_its_budget_or_its_rules_is_refused():
+    text, worth = byok.anchor("unlimited", "main")
+    assert worth > byok.BUDGETS["1m"]
+    assert byok.seal(text, "1m", "main") is None  # over the budget
+    k = byok.parse(byok.kit_text("pure"))
+    assert byok.seal(byok.text(k), "unlimited", "pure") is not None
+    two = byok.text({**k, "sets": [[4153, 1201]]})  # a granite maul and a rune kiteshield in one set
+    with pytest.raises(byok.KitError, match="two-handed"):
+        byok.check(byok.in_bracket(byok.parse(two), "main"), None)
+    off = byok.text({**k, "items": [995]})  # coins: not on the list
+    assert byok.seal(off, "unlimited", "pure") is None

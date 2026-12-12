@@ -29,6 +29,25 @@ class Bot:
 - `jad`: TzTok-Jad at the Fight Cave's last wave, in the 2009 ranged kit. A fight's score is the share of Jad's
   hitpoints taken, plus 1 and the share of the 1,500-tick budget left for a kill; of two bots on one seed the higher
   score wins.
+- `duel-byok`: duel-kits with your own kit: `Bot.kit(build, budget)` returns a loadout's text (as the kernel's
+  Build::text writes it) for the seed's build bracket (pure, zerker, main) and budget (1m, 10m, unlimited coins at the
+  Grand Exchange's prices), sealed before the fight; one that breaks the rules (`rs_rl.byok`) or none fights in the
+  brackets' anchor kit.
+- `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in a kit the seed
+  draws; a kill wins, then a side that left loses, then the more hitpoints dealt.
+- `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.
+- `fight-pit`: four players in the TzHaar Fight Pit, the others the panel's; of each two, the one that lasted longer
+  wins, and of two standing at the end, the one that dealt more.
+- `castle-wars`, `stealing-creation`: your bot plays every seat of a team of three (one `Bot()` a seat) against a panel
+  bot's team; the more captures (Castle Wars) or points (Stealing Creation) win, then the standards taken or the
+  hitpoints dealt.
+- `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 for a kill.
+- `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
+  taken.
+- `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
+  standing Beast taken.
+
+A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores, the higher winning.
 
 ## Ratings
 

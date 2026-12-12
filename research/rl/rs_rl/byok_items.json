@@ -1,0 +1,814 @@
+{
+ "1033": {
+  "name": "Zamorak robe",
+  "price": 1307,
+  "reqs": {},
+  "slot": 7,
+  "two_handed": false
+ },
+ "1035": {
+  "name": "Zamorak robe",
+  "price": 1174,
+  "reqs": {},
+  "slot": 4,
+  "two_handed": false
+ },
+ "10499": {
+  "name": "Ava's accumulator",
+  "price": 600,
+  "reqs": {},
+  "slot": 1,
+  "two_handed": false
+ },
+ "10551": {
+  "name": "Fighter torso",
+  "price": 12000,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "1059": {
+  "name": "Leather gloves",
+  "price": 8,
+  "reqs": {},
+  "slot": 9,
+  "two_handed": false
+ },
+ "1079": {
+  "name": "Rune platelegs",
+  "price": 52700,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "10828": {
+  "name": "Helm of neitiznot",
+  "price": 52100,
+  "reqs": {
+   "1": 55
+  },
+  "slot": 0,
+  "two_handed": false
+ },
+ "11212": {
+  "name": "Dragon arrow",
+  "price": 3500,
+  "reqs": {
+   "4": 60
+  },
+  "slot": 13,
+  "two_handed": false
+ },
+ "11235": {
+  "name": "Dark bow",
+  "price": 748300,
+  "reqs": {
+   "4": 60
+  },
+  "slot": 3,
+  "two_handed": true
+ },
+ "1127": {
+  "name": "Rune platebody",
+  "price": 58100,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "11283": {
+  "name": "Dragonfire shield",
+  "price": 500000,
+  "reqs": {
+   "1": 75
+  },
+  "slot": 5,
+  "two_handed": false
+ },
+ "1163": {
+  "name": "Rune full helm",
+  "price": 21079,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 0,
+  "two_handed": false
+ },
+ "11664": {
+  "name": "Void ranger helm",
+  "price": 5911,
+  "reqs": {
+   "0": 42,
+   "1": 42,
+   "2": 42,
+   "3": 42,
+   "4": 42,
+   "5": 22,
+   "6": 42
+  },
+  "slot": 0,
+  "two_handed": false
+ },
+ "11694": {
+  "name": "Armadyl godsword",
+  "price": 66400000,
+  "reqs": {
+   "0": 75
+  },
+  "slot": 3,
+  "two_handed": true
+ },
+ "11724": {
+  "name": "Bandos chestplate",
+  "price": 12544811,
+  "reqs": {
+   "1": 65
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "11726": {
+  "name": "Bandos tassets",
+  "price": 10000000,
+  "reqs": {
+   "1": 65
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "11732": {
+  "name": "Dragon boots",
+  "price": 242200,
+  "reqs": {
+   "1": 60
+  },
+  "slot": 10,
+  "two_handed": false
+ },
+ "1201": {
+  "name": "Rune kiteshield",
+  "price": 51700,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 5,
+  "two_handed": false
+ },
+ "1333": {
+  "name": "Rune scimitar",
+  "price": 29500,
+  "reqs": {
+   "0": 40
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "13734": {
+  "name": "Spirit shield",
+  "price": 43700,
+  "reqs": {
+   "1": 40,
+   "5": 55
+  },
+  "slot": 5,
+  "two_handed": false
+ },
+ "139": {
+  "name": "Prayer potion(3)",
+  "price": 5993,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "13923": {
+  "name": "Corrupt vesta's longsword",
+  "price": 1300000,
+  "reqs": {
+   "0": 20
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "141": {
+  "name": "Prayer potion(2)",
+  "price": 4160,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "143": {
+  "name": "Prayer potion(1)",
+  "price": 2027,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "14484": {
+  "name": "Dragon claws",
+  "price": 38263950,
+  "reqs": {
+   "0": 60
+  },
+  "slot": 3,
+  "two_handed": true
+ },
+ "145": {
+  "name": "Super attack(3)",
+  "price": 394,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "147": {
+  "name": "Super attack(2)",
+  "price": 902,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "149": {
+  "name": "Super attack(1)",
+  "price": 357,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "157": {
+  "name": "Super strength(3)",
+  "price": 2299,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "159": {
+  "name": "Super strength(2)",
+  "price": 1470,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "161": {
+  "name": "Super strength(1)",
+  "price": 458,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "169": {
+  "name": "Ranging potion(3)",
+  "price": 1364,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "171": {
+  "name": "Ranging potion(2)",
+  "price": 1085,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "1712": {
+  "name": "Amulet of glory(4)",
+  "price": 11830,
+  "reqs": {},
+  "slot": 2,
+  "two_handed": false
+ },
+ "1725": {
+  "name": "Amulet of strength",
+  "price": 1373,
+  "reqs": {},
+  "slot": 2,
+  "two_handed": false
+ },
+ "1727": {
+  "name": "Amulet of magic",
+  "price": 442,
+  "reqs": {},
+  "slot": 2,
+  "two_handed": false
+ },
+ "173": {
+  "name": "Ranging potion(1)",
+  "price": 556,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "1731": {
+  "name": "Amulet of power",
+  "price": 2888,
+  "reqs": {},
+  "slot": 2,
+  "two_handed": false
+ },
+ "2414": {
+  "name": "Zamorak cape",
+  "price": 60,
+  "reqs": {},
+  "slot": 1,
+  "two_handed": false
+ },
+ "2434": {
+  "name": "Prayer potion(4)",
+  "price": 8185,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "2436": {
+  "name": "Super attack(4)",
+  "price": 1628,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "2440": {
+  "name": "Super strength(4)",
+  "price": 2666,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "2444": {
+  "name": "Ranging potion(4)",
+  "price": 1986,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "2495": {
+  "name": "Red d'hide chaps",
+  "price": 4343,
+  "reqs": {
+   "4": 60
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "2497": {
+  "name": "Black d'hide chaps",
+  "price": 5599,
+  "reqs": {
+   "4": 70
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "2501": {
+  "name": "Red d'hide body",
+  "price": 6787,
+  "reqs": {
+   "1": 40,
+   "4": 60
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "2503": {
+  "name": "Black d'hide body",
+  "price": 7930,
+  "reqs": {
+   "1": 40,
+   "4": 70
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "2550": {
+  "name": "Ring of recoil",
+  "price": 791,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "3024": {
+  "name": "Super restore(4)",
+  "price": 8838,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "3026": {
+  "name": "Super restore(3)",
+  "price": 6436,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "3028": {
+  "name": "Super restore(2)",
+  "price": 4422,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "3030": {
+  "name": "Super restore(1)",
+  "price": 2250,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "3105": {
+  "name": "Climbing boots",
+  "price": 605,
+  "reqs": {},
+  "slot": 10,
+  "two_handed": false
+ },
+ "3140": {
+  "name": "Dragon chainbody",
+  "price": 4700000,
+  "reqs": {
+   "1": 60
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "3144": {
+  "name": "Cooked karambwan",
+  "price": 656,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "333": {
+  "name": "Trout",
+  "price": 31,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "373": {
+  "name": "Swordfish",
+  "price": 376,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "3751": {
+  "name": "Berserker helm",
+  "price": 77600,
+  "reqs": {
+   "1": 45
+  },
+  "slot": 0,
+  "two_handed": false
+ },
+ "379": {
+  "name": "Lobster",
+  "price": 217,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "385": {
+  "name": "Shark",
+  "price": 794,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "4087": {
+  "name": "Dragon platelegs",
+  "price": 619800,
+  "reqs": {
+   "1": 60
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "4091": {
+  "name": "Mystic robe top",
+  "price": 73300,
+  "reqs": {
+   "1": 20,
+   "6": 40
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "4093": {
+  "name": "Mystic robe bottom",
+  "price": 49000,
+  "reqs": {
+   "1": 20,
+   "6": 40
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "4131": {
+  "name": "Rune boots",
+  "price": 6486,
+  "reqs": {
+   "1": 40
+  },
+  "slot": 10,
+  "two_handed": false
+ },
+ "4151": {
+  "name": "Abyssal whip",
+  "price": 1480000,
+  "reqs": {
+   "0": 70
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "4153": {
+  "name": "Granite maul",
+  "price": 132200,
+  "reqs": {
+   "0": 50,
+   "2": 50
+  },
+  "slot": 3,
+  "two_handed": true
+ },
+ "4587": {
+  "name": "Dragon scimitar",
+  "price": 99800,
+  "reqs": {
+   "0": 60
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "4675": {
+  "name": "Ancient staff",
+  "price": 61139,
+  "reqs": {
+   "0": 50,
+   "6": 50
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "542": {
+  "name": "Monk's robe",
+  "price": 500,
+  "reqs": {},
+  "slot": 7,
+  "two_handed": false
+ },
+ "544": {
+  "name": "Monk's robe",
+  "price": 519,
+  "reqs": {},
+  "slot": 4,
+  "two_handed": false
+ },
+ "555": {
+  "name": "Water rune",
+  "price": 16,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "557": {
+  "name": "Earth rune",
+  "price": 16,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "560": {
+  "name": "Death rune",
+  "price": 261,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "565": {
+  "name": "Blood rune",
+  "price": 275,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "566": {
+  "name": "Soul rune",
+  "price": 399,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "5698": {
+  "name": "Dragon dagger(p++)",
+  "price": 17251,
+  "reqs": {
+   "0": 60
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "6568": {
+  "name": "Obsidian cape",
+  "price": 220100,
+  "reqs": {},
+  "slot": 1,
+  "two_handed": false
+ },
+ "6570": {
+  "name": "Fire cape",
+  "price": 36000,
+  "reqs": {},
+  "slot": 1,
+  "two_handed": false
+ },
+ "6585": {
+  "name": "Amulet of fury",
+  "price": 2700000,
+  "reqs": {},
+  "slot": 2,
+  "two_handed": false
+ },
+ "6685": {
+  "name": "Saradomin brew(4)",
+  "price": 5844,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "6687": {
+  "name": "Saradomin brew(3)",
+  "price": 2108,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "6689": {
+  "name": "Saradomin brew(2)",
+  "price": 2846,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "6691": {
+  "name": "Saradomin brew(1)",
+  "price": 1420,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "6737": {
+  "name": "Berserker ring",
+  "price": 1800000,
+  "reqs": {},
+  "slot": 12,
+  "two_handed": false
+ },
+ "6889": {
+  "name": "Mage's book",
+  "price": 2400000,
+  "reqs": {
+   "6": 60
+  },
+  "slot": 5,
+  "two_handed": false
+ },
+ "6916": {
+  "name": "Infinity top",
+  "price": 806600,
+  "reqs": {
+   "1": 25,
+   "6": 50
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "6924": {
+  "name": "Infinity bottoms",
+  "price": 928000,
+  "reqs": {
+   "1": 25,
+   "6": 50
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "7460": {
+  "name": "Gloves",
+  "price": 3000,
+  "reqs": {
+   "1": 13
+  },
+  "slot": 9,
+  "two_handed": false
+ },
+ "7462": {
+  "name": "Gloves",
+  "price": 60000,
+  "reqs": {
+   "1": 41
+  },
+  "slot": 9,
+  "two_handed": false
+ },
+ "853": {
+  "name": "Maple shortbow",
+  "price": 240,
+  "reqs": {
+   "4": 30
+  },
+  "slot": 3,
+  "two_handed": true
+ },
+ "8839": {
+  "name": "Void knight top",
+  "price": 28800,
+  "reqs": {
+   "0": 42,
+   "1": 42,
+   "2": 42,
+   "3": 42,
+   "4": 42,
+   "5": 22,
+   "6": 42
+  },
+  "slot": 4,
+  "two_handed": false
+ },
+ "8840": {
+  "name": "Void knight robe",
+  "price": 27000,
+  "reqs": {
+   "0": 42,
+   "1": 42,
+   "2": 42,
+   "3": 42,
+   "4": 42,
+   "5": 22,
+   "6": 42
+  },
+  "slot": 7,
+  "two_handed": false
+ },
+ "8842": {
+  "name": "Void knight gloves",
+  "price": 3631,
+  "reqs": {
+   "0": 42,
+   "1": 42,
+   "2": 42,
+   "3": 42,
+   "4": 42,
+   "5": 22,
+   "6": 42
+  },
+  "slot": 9,
+  "two_handed": false
+ },
+ "8850": {
+  "name": "Rune defender",
+  "price": 1,
+  "reqs": {
+   "0": 40,
+   "1": 40
+  },
+  "slot": 5,
+  "two_handed": false
+ },
+ "890": {
+  "name": "Adamant arrow",
+  "price": 118,
+  "reqs": {
+   "4": 30
+  },
+  "slot": 13,
+  "two_handed": false
+ },
+ "9075": {
+  "name": "Astral rune",
+  "price": 153,
+  "reqs": {},
+  "slot": -1,
+  "two_handed": false
+ },
+ "9185": {
+  "name": "Rune crossbow",
+  "price": 10300,
+  "reqs": {
+   "4": 61
+  },
+  "slot": 3,
+  "two_handed": false
+ },
+ "9243": {
+  "name": "Diamond bolts (e)",
+  "price": 569,
+  "reqs": {
+   "4": 46
+  },
+  "slot": 13,
+  "two_handed": false
+ }
+}
