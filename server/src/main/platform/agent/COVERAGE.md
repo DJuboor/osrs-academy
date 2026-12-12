@@ -121,3 +121,4 @@ world's code are written here: where a row names none, the id is the one status 
 | A48 | Group Finder: join, invite, loot rule, place, ready, teleport; duel match and fight | tool | `group {action}` | aGroupLeaderInvitesSetsTheLootAndADuelSearchIsLeft |
 | A49 | Boss rooms: public room, a private instance for a fee, a team-mate's instance | tool | `interact` on the door, then `dialogue_choose` (a player's own AI is asked as its player is; residents go in by themselves) | aBossDoorAsksAPlayersOwnAi |
 | A50 | Questing Reward Shop, Diango's holiday reclaim | tool | `interact` Eliza Trade, `questing_shop {buy}`; Diango's window, `reclaim {item}` | theQuestingShopSellsAndDiangoHandsBack |
+| A51 | Beta's test account (Beta only) | tool | `beta_tester` (the kit of platform.beta.Tester; `just beta-tester` runs it) | TesterTest |

@@ -128,6 +128,7 @@ ROLES = {
         "name": "Beta", "list_name": "Beta", "activity": "Beta (recorded)", "preset": "express", "manual_tests": True,
         "group": "express", "saves": "own", "enable_castle_wars": True, "enable_stealing_creation": True,
         "enable_fist_of_guthix": True, "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,
+        "tester": "beta_tester",  # the owner's test account: takes hits but never dies here (platform.beta.Tester; `just beta-tester`)
     },
     # quest speedruns (content.minigame.questing): Express's accounts, its own characters; Express's
     # rules without the quests done at login; no bots, so a run's spawns and shops are the same for every runner
@@ -540,6 +541,8 @@ def render(c: dict, world: str, db_password: str = "", db_user: str = "") -> str
         values["database_username"] = toml(db_user)
     if values.get("fixtures") == "true" and "express" in c["worlds"] and world != "express" and group(c, world) == group(c, "express"):
         raise SystemExit(f"config: {world} shares the Express world's accounts, so it can't have fixtures")
+    if values.get("tester") and values.get("manual_tests") != "true":
+        raise SystemExit(f"config: {world} is not the Beta world (manual_tests), so it can't have a tester that never dies")
     if home(c, world) != world:  # the group's database runs in the home's compose project, reached on its network
         values["database_address"] = toml(f"academy-{home(c, world)}-db-1")
     if world_agents(c, world):  # the group's other worlds' agent layers: an MCP call or a deletion for a character there

@@ -71,6 +71,19 @@ def test_worlds_of_one_group_share_the_homes_database_and_fixtures_never_join_th
         config.render(c, "practice")
 
 
+def test_only_beta_has_a_tester_that_never_dies(tmp_path):
+    # Given every role, as config.yaml names them with nothing of their own
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  dev: {id: 7}\n  normal: {id: 5}\n  quest: {id: 8}\n  beta: {id: 9}\n  other: {id: 10}\n")
+    # Then Beta names its tester, and Express and every world that does not set it has none
+    assert keys(config.render(c, "beta"))["tester"] == '"beta_tester"'
+    assert all("tester" not in keys(config.render(c, w)) for w in ("express", "dev", "normal", "quest", "other"))
+    # And a world that is not Beta is refused one, Express first
+    for w in ("express", "normal", "other"):
+        c = conf(tmp_path, f"worlds:\n  {w}: {{id: 6, tester: someone}}\n")
+        with pytest.raises(SystemExit, match="tester"):
+            config.render(c, w)
+
+
 def test_a_groups_worlds_reach_each_others_agent_layers_and_a_world_alone_none(tmp_path):
     # Given Express with Normal on its accounts, and the dev world in a group of its own
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n  normal: {id: 5}\n  dev: {id: 7}\n")
