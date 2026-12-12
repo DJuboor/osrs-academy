@@ -506,6 +506,7 @@ object TutorialStage {
             71 -> {
                 removeHintIcon(player)
                 player.interfaceManager.restoreTabs()
+                player.interfaceManager.openInfoBars() // Skippy's skip lands here from before the run step: the run orb too
                 registerHintIcon(player, Repository.findNPC(NPCs.MAGIC_INSTRUCTOR_946)!!)
                 sendStageDialog(player, stage)
             }
