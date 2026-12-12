@@ -282,31 +282,61 @@ button.copy:hover { color: #fff; }
 .tools span { color: #ebe4d0; }
 
 /* ---- the Academy League's board: its heading and bot column stay put while it scrolls ---- */
-.lg-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 4px 0; }
-.lg-bar label { display: inline-flex; gap: 6px; align-items: center; margin: 0; color: var(--text); cursor: pointer; }
-.lg-bar input { width: auto; min-height: 0; accent-color: #ff981f; }
-.lg-scroll { overflow: auto; max-height: 70vh; }
-table.league th, table.league td:first-child { position: sticky; background: #2c2a2c; }
+/* ---- the Academy League (/league): the hero's strip, the board, the Ladder, how bots see the game, method and cite ---- */
+.lg-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 16px auto 0; padding: 8px 16px; max-width: 760px;
+    background: rgba(0, 0, 0, 0.55); border: 1px solid #6b6453; }
+.lg-strip div { display: flex; gap: 8px; align-items: baseline; }
+.lg-strip dt { color: var(--orange); }
+.lg-strip dd { margin: 0; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.lg-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
+.lg-title { color: var(--yellow); font-size: 20px; margin-bottom: 4px; }
+.lg-panel h3 { margin: 12px 0 0; color: var(--orange); font-size: 16px; }
+.lg-tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 10px 0 8px; }
+.lg-tools input { width: 190px; min-height: 32px; padding: 4px 8px; }
+.lg-tools .seg button { min-height: 32px; }
+.lg-scroll { max-height: 75vh; }
+table.league { margin-top: 0; }
+table.league th, table.league td:nth-child(2) { position: sticky; background: #2c2a2c; }
 table.league th { top: 0; z-index: 2; }
-table.league td:first-child, table.league th:first-child { left: 0; z-index: 1; text-align: left; width: auto; white-space: nowrap; }
-table.league th:first-child { z-index: 3; }
-table.league th:nth-child(2), table.league td:nth-child(2) { text-align: right; }
+table.league td:nth-child(2), table.league th:nth-child(2) { left: 0; z-index: 1; text-align: left; white-space: nowrap; width: 30%; }
+table.league th:nth-child(2) { z-index: 3; }
+table.league th:first-child, table.league td.rk { width: 36px; text-align: left; color: var(--yellow); }
 table.league th button { font: inherit; color: inherit; text-shadow: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 table.league abbr { text-decoration: none; }
-table.league .rk { display: inline-block; min-width: 28px; color: var(--yellow); }
-table.league tr.ref td, .lg-ref { color: var(--cyan); }
-table.league tr.ref td small { color: var(--cyan); }
+table.league td.hl { color: var(--yellow); }
+table.league tr.ref td, table.league tr.ref td.rk, table.league tr.ref td small, .lg-ref { color: var(--cyan); }
 table.league td.g1 { background: rgba(13, 193, 13, 0.08); }
 table.league td.g2 { background: rgba(13, 193, 13, 0.18); }
 table.league td.g3 { background: rgba(13, 193, 13, 0.3); }
 table.league td.g4 { background: rgba(13, 193, 13, 0.42); }
 table.league td.g5 { background: rgba(13, 193, 13, 0.55); }
+td.lg-empty { text-align: left; }
+table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: left; width: auto; white-space: nowrap; }
+.lg-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
+.lg-key { margin: 6px 0 0; }
+.lg-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 20px; align-items: start; padding: 10px 0; }
+.lg-row + .lg-row { border-top: 1px solid #6b6453; }
+.lg-row h3 { margin-top: 0; }
+.lg-row p { margin: 4px 0; }
+.lg-row pre { margin-top: 0; }
+.lg-pair { align-items: start; }
+.lg-method { padding-left: 1.2em; }
 .lg-method li { margin: 4px 0; }
 .lg-method b { color: var(--yellow); }
+/* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
+.lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
+/* a table wider than its panel scrolls inside it; a grid's item never grows past the page for a wide table */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+main > *, .pair > * { min-width: 0; }
 .hs h3 { margin: 16px 0 0; color: var(--orange); font-size: 16px; }
 
 /* ---- a phone ---- */
 @media (max-width: 720px) {
+    .lg-row { grid-template-columns: minmax(0, 1fr); }
+    .lg-tools input { width: 100%; }
+    .lg-strip { flex-direction: column; align-items: stretch; gap: 2px; }
+    .lg-strip div { justify-content: space-between; }
+    .lg-scroll { max-height: none; }
     .byo { grid-template-columns: auto minmax(0, 1fr); }
     .byo .btn { grid-column: 1 / -1; text-align: center; }
     .byo h2 { font-size: 16px; }

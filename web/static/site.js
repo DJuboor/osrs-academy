@@ -627,64 +627,130 @@ function hiscores() {
 if (page === 'hiscores') hiscores();
 
 
-// ---- the Ladder: a ladder a kit, each bot version's live rating, season fit and declared model, harness and spend ----
-async function ladder() {
-    const msg = $('#ld-msg'), out = $('#ld-arenas');
-    const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
-    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Ladder is unavailable right now.'; return; }
-    const live = r => r.rating == null ? '<span class="dim">unrated</span>' : `${Math.round(r.rating)} <small>± ${Math.round(1.96 * r.rd)}</small>`;
-    const fit = r => r.elo == null ? '-' : `${Math.round(r.elo)} <small>[${Math.round(r.lo)}, ${Math.round(r.hi)}]</small>`;
-    const money = s => s && s.dollars != null ? '$' + (s.dollars < 1 ? s.dollars.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : s.dollars.toFixed(2)) : '-';
-    const who = r => esc(r.name) + (r.anchor ? ' <small>anchor</small>' : '') + (r.account ? ` <small>${esc(shown(r.account))}</small>` : '');
-    const said = v => v ? esc(v) : '-';
-    const row = r => `<tr><td>${r.rank || '-'}</td><td>${who(r)}</td><td>${r.version ? 'v' + r.version : '-'}</td><td>${esc(r.kind || '')}</td>`
-        + `<td>${said((r.declared || {}).model)}</td><td>${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
-        + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td><td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td></tr>`;
-    out.innerHTML = d.arenas.map(a => `<h2>${esc(a.arena === 'duel-kits' ? 'Duel kits' : 'Your own kit: ' + a.arena.split('/').slice(1).join(', '))}</h2><p class="dim">${esc(a.about || '')}</p><div class="scroll"><table>`
-        + '<thead><tr><th>Rank</th><th>Bot</th><th>Version</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
-        + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
-        + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr></thead>'
-        + `<tbody>${a.entrants.length ? a.entrants.map(row).join('') : '<tr><td colspan="11" class="dim">No matches on this ladder yet.</td></tr>'}</tbody></table></div>`).join('');
-    msg.className = 'msg';
-    msg.textContent = stale(d);
-}
-if (page === 'ladder') ladder();
-
-
-// ---- the Academy League: the Bench's board (league.json), a row a model and effort, the reference bots pinned unranked ----
+// ---- the Academy League (/league): the board (the Bench's league.json and the Ladder's live ratings), then the Ladder's
+// own tables a ladder, its recent matches; a row a model and effort, the reference bots pinned where they rank, unranked ----
+const TASKS = { 'duel-kits': 'Duel kits', jad: 'Jad' };
+// a model's lab from its id ("anthropic/claude-opus-5-5"), as the lab writes its own name
+const LABS = { openai: 'OpenAI', deepseek: 'DeepSeek', xai: 'xAI', 'x-ai': 'xAI', moonshotai: 'Moonshot', 'z-ai': 'Zhipu', zhipuai: 'Zhipu', mistralai: 'Mistral', 'meta-llama': 'Meta' };
+const LAB = m => { const v = String(m || '').split('/')[0].toLowerCase(); return !String(m || '').includes('/') ? '' : LABS[v] || v[0].toUpperCase() + v.slice(1); };
+// a Bench row's name: the model without its lab, its effort level beside it
+const modelName = r => r.kind === 'bench' && r.model ? esc(r.model.split('/').pop()) + (r.effort ? ` <small>${esc(r.effort)}</small>` : '') : esc(r.name);
 async function league() {
-    const msg = $('#lg-msg'), table = $('#lg-board'), all = $('#lg-all'), efforts = $('#lg-efforts');
-    const [status, d] = await get('/api/league').catch(() => [0, {}]);
-    if (status !== 200 || !(d.rows || []).length) { msg.className = 'msg' + (status === 200 ? '' : ' bad'); msg.textContent = status === 200 ? 'No sessions yet: the board fills as the season runs.' : 'The board is unavailable right now.'; return; }
-    const TASK = { 'duel-kits': 'Duel kits', jad: 'Jad' };
-    const st = { key: 'headline', down: true, all: false };
+    const msg = $('#lg-msg'), table = $('#lg-board'), all = $('#lg-all'), q = $('#lg-q'), labs = $('#lg-labs');
+    $('#ld-msg').textContent = 'Asking the Ladder...';
+    const ladderAsked = get('/api/ladder').catch(() => [0, {}]);  // asked of the world through this site: the board does not wait for it
+    const [bs, bench] = await get('/api/league').catch(() => [0, {}]);
+    const b = bs === 200 ? bench : { season: 1, tasks: [], rows: [] };
+    const models = new Set(b.rows.filter(r => r.kind === 'bench').map(r => r.model || r.name));
+    $('#lg-s-models').textContent = fmt(models.size);
+    $('#lg-s-season').textContent = b.season || '-';
+    const tasks = b.tasks.length ? b.tasks : ['duel-kits', 'jad'];
+    let ls = null, ladderRows = [];  // the Ladder's answer (null while it is asked) and its versions' rows
+    const ranked = r => r.kind === 'bench' || r.kind === 'ladder';
+    const st = { key: 'headline', down: true, all: false, lab: '', fold: 'best', who: 'bench' };
     const value = (r, key) => key === 'name' ? r.name.toLowerCase() : key === 'cost' ? (r.cost_usd ?? Infinity) : key === 'headline' ? r.headline : (r.tasks[key] || {}).rating ?? -1;
     const best = {};  // each model's best row: its other effort levels behind the toggle
-    for (const r of d.rows) { const m = r.model || r.name; if (r.kind === 'bench' && (!best[m] || r.headline > best[m].headline)) best[m] = r; }
+    for (const r of b.rows) { const m = r.model || r.name; if (r.kind === 'bench' && (!best[m] || r.headline > best[m].headline)) best[m] = r; }
+    const drawLabs = () => {
+        const labNames = [...new Set(b.rows.concat(ladderRows).map(r => LAB(r.model)).filter(Boolean))].sort();
+        labs.innerHTML = ['', ...labNames].map(l => `<button type="button" data-v="${esc(l)}"${l === st.lab ? ' class="on"' : ''}>${l ? esc(l) : 'All labs'}</button>`).join('');
+    };
     const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
-    const rating = (x, top) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>`
-        : `<td class="t${shade(x.rating, top)}">${Math.round(x.rating)} <small>[${Math.round(x.lo)}, ${Math.round(x.hi)}]</small></td>`;
+    const cell = (x, top) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${Math.round(x.rating)}</td>`;
     const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
-    const cols = [['name', 'Bot'], ['headline', '<abbr title="The mean of its task ratings, with the mean of their 95% intervals">Rating</abbr>'], ...d.tasks.map(t => [t, esc(TASK[t] || t)]),
-        ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a session</abbr>']];
+    const tag = r => r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'check' ? ' <small>self-check</small>' : r.kind === 'reference' ? ' <small>ours</small>'
+        : r.kind === 'anchor' ? ' <small>anchor</small>' : r.kind === 'ladder' ? ' <small>ladder</small>' : '';
+    const cols = [['rank', '#'], ['name', 'Model'], ...tasks.map(t => [t, esc(TASKS[t] || t)]),
+        ['headline', '<abbr title="The mean of its task ratings, ± the mean of their 95% intervals">Rating</abbr>'], ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a task</abbr>']];
     function draw() {
-        const shown = d.rows.filter(r => r.kind !== 'bench' || efforts.checked || best[r.model || r.name] === r);
-        const sign = st.down ? -1 : 1;
-        shown.sort((a, b) => { const x = value(a, st.key), y = value(b, st.key); return x < y ? -sign : x > y ? sign : b.headline - a.headline; });
-        const top = Object.fromEntries(['headline', ...d.tasks].map(k => [k, Math.max(0, ...shown.filter(r => r.kind === 'bench').map(r => k === 'headline' ? r.headline : (r.tasks[k] || {}).rating || 0))]));
-        const cut = st.all ? shown : shown.slice(0, 12);
-        all.hidden = shown.length <= 12; all.textContent = st.all ? 'Show the top' : `Show all ${shown.length}`;
+        const text = q.value.trim().toLowerCase();
+        const rows = (st.who === 'ladder' ? [] : b.rows).concat(st.who === 'bench' ? [] : ladderRows)
+            .filter(r => r.kind !== 'bench' || st.fold === 'all' || best[r.model || r.name] === r)
+            .filter(r => !ranked(r) || ((!st.lab || LAB(r.model) === st.lab) && (!text || (r.name + ' ' + (r.model || '')).toLowerCase().includes(text))));
+        const sign = st.down ? -1 : 1, key = st.key === 'rank' ? 'headline' : st.key, down = st.key === 'rank' ? !st.down : st.down;
+        rows.sort((x, y) => { const a = value(x, key), c = value(y, key); return a < c ? (down ? 1 : -1) : a > c ? (down ? -1 : 1) : y.headline - x.headline; });
+        let n = 0; const rank = new Map(rows.filter(ranked).sort((x, y) => y.headline - x.headline).map(r => [r, ++n]));
+        const top = Object.fromEntries(['headline', ...tasks].map(k => [k, Math.max(0, ...rows.filter(ranked).map(r => k === 'headline' ? r.headline : (r.tasks[k] || {}).rating || 0))]));
+        const cut = st.all ? rows : rows.slice(0, 26);
+        all.hidden = rows.length <= 26; all.textContent = st.all ? 'Show the top 26' : 'Show all rows';
+        $('#lg-count').textContent = rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
         table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
-        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${r.kind === 'bench' ? '' : 'ref'}"><td><span class="rk">${r.rank || ''}</span>${esc(r.name)}`
-            + `${r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'reference' ? ' <small>ours</small>' : r.kind === 'check' ? ' <small>self-check</small>' : r.effort ? '' : r.agent && r.agent !== r.name ? ` <small>${esc(r.agent)}</small>` : ''}</td>`
-            + rating({ rating: r.headline, lo: r.headline_lo, hi: r.headline_hi }, r.kind === 'bench' ? top.headline : 0)
-            + d.tasks.map(t => rating(r.tasks[t], r.kind === 'bench' ? top[t] : 0)).join('') + `<td>${money(r.cost_usd)}</td></tr>`).join('');
+        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${modelName(r)}${tag(r)}</td>`
+            + tasks.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0)).join('')
+            + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td></tr>`).join('');
+        msg.className = 'msg';
+        msg.textContent = bs !== 200 ? 'The Bench\'s board is unavailable right now.'
+            : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs. The rows here are the tasks\' panels and self-checks.'
+            : st.who === 'ladder' && !ladderRows.length ? (ls === null ? 'Asking the Ladder...' : ls === 200 ? 'No rated matches on the Ladder yet.' : 'The Ladder is unavailable right now.') : '';
     }
     table.tHead.addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.key; st.down = st.key === k ? !st.down : k !== 'name' && k !== 'cost'; st.key = k; draw(); });
+    const seg = (el, f) => el.addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn) return; for (const x of el.children) x.classList.toggle('on', x === btn); f(btn.dataset.v); });
+    seg(labs, v => { st.lab = v; draw(); });
+    seg($('#lg-fold'), v => { st.fold = v; draw(); });
+    seg($('#lg-who'), v => { st.who = v; draw(); });
+    q.addEventListener('input', draw);
     all.addEventListener('click', () => { st.all = !st.all; draw(); });
-    efforts.addEventListener('change', draw);
-    $('#lg-seeds').textContent = `Season ${d.season}, as of ${d.generated}. Seeds' sha256: ` + d.tasks.map(t => `${TASK[t] || t} ${(d.seeds_sha256[t] || '').slice(0, 12)}`).join(', ');
-    msg.textContent = '';
+    if (b.seeds_sha256) $('#lg-seeds').textContent = `Season ${b.season}, as of ${b.generated}. Seeds' sha256: ` + tasks.map(t => `${TASKS[t] || t} ${(b.seeds_sha256[t] || '').slice(0, 12)}`).join(', ');
+    drawLabs();
+    draw();
+    // the Ladder: its versions' live ratings on duel-kits join the board (the interval the rating's), the strip's live numbers
+    const [status, lad] = await ladderAsked;
+    ls = status;
+    const arenas = ls === 200 ? lad.arenas || [] : [];
+    const kits = arenas.find(a => a.arena === 'duel-kits') || { entrants: [] };
+    ladderRows = kits.entrants.filter(r => r.rating != null).map(r => {
+        const half = 1.96 * (r.rd || 0), t = { rating: r.rating, lo: r.rating - half, hi: r.rating + half };
+        return { name: r.name + (r.version ? ` v${r.version}` : ''), model: (r.declared || {}).model || '', kind: r.anchor ? 'anchor' : 'ladder',
+            tasks: { 'duel-kits': t }, headline: r.rating, headline_lo: t.lo, headline_hi: t.hi, cost_usd: null };
+    });
+    const versions = new Set(arenas.flatMap(a => a.entrants.filter(r => !r.anchor).map(r => r.entrant)));
+    const midnight = new Date().setHours(0, 0, 0, 0);
+    $('#lg-s-bots').textContent = ls === 200 ? `${fmt(versions.size)} bot${versions.size === 1 ? '' : 's'}` : '-';
+    $('#lg-s-today').textContent = ls === 200 ? fmt((lad.matches || []).filter(m => (m.end || 0) >= midnight).length) : '-';
+    drawLabs();
+    draw();
+    ladderSection(ls, lad, arenas);
+}
+
+// the Ladder's section: one ladder's table at a time (duel-kits, or a budget and a build of your own kit), then the latest matches
+function ladderSection(status, d, arenas) {
+    const msg = $('#ld-msg'), table = $('#ld-table'), budget = $('#ld-budget'), build = $('#ld-build');
+    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Ladder is unavailable right now.'; return; }
+    const byok = arenas.filter(a => a.arena.startsWith('duel-byok/')).map(a => ({ a, budget: a.arena.split('/')[1], build: a.arena.split('/')[2] }));
+    const budgets = [...new Set(byok.map(x => x.budget))], builds = [...new Set(byok.map(x => x.build))];
+    const label = v => v === 'unlimited' ? 'Unlimited' : /^\d+[mk]$/.test(v) ? v.toUpperCase() : v[0].toUpperCase() + v.slice(1);
+    budget.innerHTML = budgets.map((v, i) => `<button type="button" data-v="${esc(v)}"${i ? '' : ' class="on"'}>${esc(label(v))}</button>`).join('');
+    build.innerHTML = builds.map((v, i) => `<button type="button" data-v="${esc(v)}"${i ? '' : ' class="on"'}>${esc(label(v))}</button>`).join('');
+    const st = { arena: 'kits', budget: budgets[0], build: builds[0] };
+    const live = r => r.rating == null ? '<span class="dim">unrated</span>' : `${Math.round(r.rating)} <small>±${Math.round(1.96 * r.rd)}</small>`;
+    const fit = r => r.elo == null ? '-' : `${Math.round(r.elo)} <small>[${Math.round(r.lo)}, ${Math.round(r.hi)}]</small>`;
+    const money = s => s && s.dollars != null ? '$' + (s.dollars < 1 ? s.dollars.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : s.dollars.toFixed(2)) : '-';
+    const said = v => v ? esc(v) : '-';
+    const name = id => { for (const a of arenas) { const r = a.entrants.find(x => x.entrant === id); if (r) return r.name + (r.version ? ` v${r.version}` : ''); } return (d.anchors || []).find(x => x.entrant === id)?.name || id; };
+    function draw() {
+        budget.hidden = build.hidden = st.arena !== 'byok';
+        const key = st.arena === 'kits' ? 'duel-kits' : `duel-byok/${st.budget}/${st.build}`;
+        const a = arenas.find(x => x.arena === key) || { entrants: [], about: '' };
+        $('#ld-about').textContent = a.about || '';
+        table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
+            + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
+            + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr>';
+        table.tBodies[0].innerHTML = a.entrants.length ? a.entrants.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td class="rk">${r.anchor ? 'ref' : r.rank || '-'}</td>`
+            + `<td>${esc(r.name)}${r.version ? ' <small>v' + r.version + '</small>' : ''}${r.anchor ? ' <small>anchor</small>' : r.account ? ` <small>${esc(shown(r.account))}</small>` : ''}</td>`
+            + `<td>${esc(r.kind || '')}</td><td>${said((r.declared || {}).model)}</td><td>${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
+            + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td><td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td></tr>`).join('')
+            : '<tr><td colspan="10" class="dim lg-empty">No matches on this ladder yet.</td></tr>';
+    }
+    const seg = (el, f) => el.addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn) return; for (const x of el.children) x.classList.toggle('on', x === btn); f(btn.dataset.v); draw(); });
+    seg($('#ld-arena'), v => { st.arena = v; });
+    seg(budget, v => { st.budget = v; });
+    seg(build, v => { st.build = v; });
+    const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
+    const ladderName = k => k === 'duel-kits' ? 'Duel kits' : 'Own kit ' + k.split('/').slice(1).map(label).join(' ');
+    $('#ld-matches').tBodies[0].innerHTML = (d.matches || []).length ? d.matches.map(m => `<tr><td>${esc(ladderName(m.kit))}</td><td>${esc(name(m.a))} <small>v</small> ${esc(name(m.b))}</td>`
+        + `<td>${m.winner ? esc(name(m.winner)) + ' won' : 'draw'}${m.end ? ` <small>${ago(m.end)}</small>` : ''}</td><td class="t">${m.ticks ? fmt(m.ticks) + ' ticks' : '-'}</td>`
+        + `<td>${m.replay ? `<a href="${esc(m.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
+    msg.className = 'msg'; msg.textContent = stale(d);
     draw();
 }
 if (page === 'league') league();

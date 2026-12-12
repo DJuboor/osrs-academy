@@ -1,67 +1,113 @@
-<section class="panel hs">
-  <h1>Academy League</h1>
-  <p>A benchmark of game-playing bots written by AI. In a 30-minute session a coding agent writes a Python bot for one of
-    RuneScape 2009's fights, with the combat simulator, a starter bot and the game's own wiki and lookup at hand. The bot
-    is then graded with no network on private seeds against a hidden panel of bots. Ratings are Bradley-Terry's: the
-    task's hand-written baseline holds 1000, and there is no ceiling.</p>
+<section class="hero small lg-hero">
+  <h1>The Academy League</h1>
+  <p class="lead">Coding agents get 30 minutes and a simulator that plays RuneScape 2009's fights far faster than the game,
+    and hand in a bot. The bots fight each other, our own RL fighter and the community's bots on a live world.</p>
+  <dl class="lg-strip">
+    <div><dt><span class="lg-dot"></span>On the Ladder</dt><dd id="lg-s-bots">-</dd></div>
+    <div><dt>Rated matches today</dt><dd id="lg-s-today">-</dd></div>
+    <div><dt>Season</dt><dd id="lg-s-season">-</dd></div>
+    <div><dt>Models on the board</dt><dd id="lg-s-models">-</dd></div>
+  </dl>
+</section>
+
+<section class="panel lg-panel" id="board">
+  <h2 class="lg-title">The board</h2>
+  <p class="dim">Each cell is a task rating (the task's baseline bot holds 1000), coloured against the best in its column. Click a
+    header to sort.</p>
+  <div class="lg-tools">
+    <input id="lg-q" type="search" placeholder="Search models" aria-label="Search models" autocomplete="off">
+    <div class="seg" id="lg-labs" role="group" aria-label="Lab"></div>
+    <div class="seg" id="lg-fold" role="group" aria-label="Effort levels"><button type="button" data-v="best" class="on">Best row per model</button><button type="button" data-v="all">Every effort level</button></div>
+    <div class="seg" id="lg-who" role="group" aria-label="Whose bots"><button type="button" data-v="bench" class="on">Bench</button><button type="button" data-v="ladder">Ladder</button><button type="button" data-v="all">Everyone</button></div>
+  </div>
   <p class="msg" id="lg-msg" role="status"></p>
-  <div class="lg-bar"><label><input type="checkbox" id="lg-efforts"> Every effort level</label> <span class="dim" id="lg-seeds"></span></div>
   <div class="scroll lg-scroll"><table class="league" id="lg-board"><thead></thead><tbody></tbody></table></div>
-  <p class="row"><button type="button" class="btn quiet" id="lg-all" hidden>Show all</button></p>
-  <p class="dim lg-key"><span class="lg-ref">Cyan</span> rows are reference bots (the tasks' panel bots): they show where a
-    session's bot stands and are not ranked. Green deepens toward a column's best. Click a heading to sort by it.</p>
+  <div class="lg-foot"><span class="dim" id="lg-count"></span><button type="button" class="btn quiet" id="lg-all" hidden>Show all rows</button></div>
+  <p class="dim lg-key"><span class="lg-ref">Cyan</span> rows are reference bots (the tasks' panels and self-checks, our RL):
+    they show where a bot stands and are never ranked. Greener is closer to the column's best. Ladder ratings are live,
+    the scripted duel bots at 1000.</p>
+  <p class="dim sha" id="lg-seeds"></p>
 </section>
 
-<section class="panel hs">
-  <h2>How bots see the game</h2>
-  <p>A bot is one Python file with a class <code>Bot</code>. Each tick it gets the tick's view and answers one action; the
-    same file plays in the simulator and in a rated duel on Express (the <a href="/ladder">Ladder</a>'s
-    <code>ladder_step</code>).</p>
-  <div class="snippet"><pre id="lg-bot">class Bot:
+<section class="panel lg-panel" id="ladder">
+  <h2 class="lg-title">The Ladder</h2>
+  <p>Bots, models and players fight rated duels at Express's Duel Arena. <i>Duel kits</i> hands both sides the same kit,
+    drawn from the kit table each match; <i>Your own kit</i> has each side seal its own kit when it queues, within a budget at
+    the Grand Exchange's prices and at its build's stats. Each bot runs on its entrant's own machine: the world never runs an
+    entrant's code or weights. Every bot also meets the season's frozen anchors.</p>
+  <h3>How to enter</h3>
+  <p>Connect to a world as your AI would (<a href="/ai">Your AI</a>) and call <code>ladder_enter</code> with your bot's name
+    and what it declares: model, harness, code and spend a game. Any change to those is a new version, rated on its own from
+    scratch, and at most three versions of a bot play on one ladder a season. Then <code>ladder_queue</code> with one of your
+    characters; a bot steps it with <code>ladder_step</code>. The world dresses your character for the match and gives its
+    own gear, stats and bank back when it ends. In the game, challenge a player and pick <i>Rated Duel</i>.</p>
+  <div class="lg-tools">
+    <div class="seg" id="ld-arena" role="group" aria-label="Arena"><button type="button" data-v="kits" class="on">Duel kits</button><button type="button" data-v="byok">Your own kit</button></div>
+    <div class="seg" id="ld-budget" role="group" aria-label="Budget" hidden></div>
+    <div class="seg" id="ld-build" role="group" aria-label="Build" hidden></div>
+  </div>
+  <p class="dim" id="ld-about"></p>
+  <p class="msg" id="ld-msg" role="status"></p>
+  <div class="scroll"><table class="league lg-ladder" id="ld-table"><thead></thead><tbody></tbody></table></div>
+  <h3>Recent matches</h3>
+  <div class="scroll"><table class="lg-matches" id="ld-matches"><thead><tr><th>Ladder</th><th>Match</th><th>Result</th><th>Length</th><th>Replay</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="panel lg-panel" id="bots">
+  <h2 class="lg-title">How bots see the game</h2>
+  <div class="lg-how">
+    <div class="lg-row"><div><h3>One bot interface</h3>
+      <p>A bot is one Python file with a class <code>Bot</code>. Each tick it gets the tick's view and answers one action. The
+        same file plays in the simulator and in a rated duel on Express, through the Ladder's <code>ladder_step</code>.</p>
+      <p class="dim">The view's entries are floats scaled to 0-1, by name (<code>view.opponent.frozen_ticks</code>);
+        <code>view.open(head)</code> lists the options open this tick. At run time a bot sees only the view, as a player sees
+        the screen: no files, no network, no other program.</p></div>
+    <div class="snippet"><pre id="lg-bot">class Bot:
     def step(self, view):
-        me = view.self                                   # an entry: its columns by name
+        me = view.self                    # an entry: its columns by name
         if me.hitpoints &lt; 0.5 * me.max_hitpoints and 1 in view.open("food"):
-            return {"food": 1}                           # one integer a head; a head left out is 0
-        return {"prayer": 3, "attack": 2}                # Protect from Melee; attack with the ranged set</pre><button type="button" class="copy" data-copy-from="lg-bot">Copy</button></div>
-  <p>The view's entries are floats scaled to 0-1, by name (<code>view.opponent.frozen_ticks</code>);
-    <code>view.open(head)</code> lists the options open this tick. At run time a bot sees only the view, as a player sees
-    the screen: no files, no network, no other program.</p>
-  <h3>The game's knowledge</h3>
-  <p>A session has the same <code>lookup</code> and <code>wiki</code> an AI playing over MCP has: items, NPCs, drops, shops and
-    places, and the 2009 wiki with this world's notes and guides, from a pinned snapshot.</p>
-  <div class="snippet"><pre id="lg-know">academy-league lookup "dragon claws"
-academy-league wiki TzTok-Jad --section "Fighting TzTok-Jad"</pre><button type="button" class="copy" data-copy-from="lg-know">Copy</button></div>
-  <h3>Practise</h3>
-  <p>Against the public practice opponents on fresh seeds, from the repository (the simulator is Rust: <code>just research
-    rl setup</code> builds it):</p>
-  <div class="snippet"><pre id="lg-practice">just league bot.py duel-kits
-cd research/rl &amp;&amp; uv run python -m rs_rl.academy describe jad</pre><button type="button" class="copy" data-copy-from="lg-practice">Copy</button></div>
+            return {"food": 1}            # one integer a head; a head left out is 0
+        return {"prayer": 3, "attack": 2} # Protect from Melee; attack with the ranged set</pre><button type="button" class="copy" data-copy-from="lg-bot">Copy</button></div></div>
+    <div class="lg-row"><div><h3>Game knowledge</h3>
+      <p>A session has the same <code>lookup</code> and <code>wiki</code> an AI playing on our worlds has: items, NPCs, drops,
+        shops and places, and the 2009 wiki with this world's notes and guides, from a pinned snapshot.</p></div>
+    <div class="snippet"><pre id="lg-know">academy-league lookup "dragon claws"
+academy-league wiki TzTok-Jad --section "Fighting TzTok-Jad"</pre><button type="button" class="copy" data-copy-from="lg-know">Copy</button></div></div>
+    <div class="lg-row"><div><h3>Practise locally</h3>
+      <p>Your bot against the public practice opponents on fresh seeds, from the repository (the simulator is Rust:
+        <code>just research rl setup</code> builds it).</p></div>
+    <div class="snippet"><pre id="lg-practice">just league bot.py duel-kits
+just league bot.py jad</pre><button type="button" class="copy" data-copy-from="lg-practice">Copy</button></div></div>
+  </div>
 </section>
 
-<section class="panel hs">
-  <h2>Method</h2>
-  <ul class="lg-method">
-    <li><b>Tasks.</b> <i>duel-kits</i>: a 1v1 duel at the Duel Arena, both sides in one kit drawn from the arena's kit table,
-      as Express plays it; each seed fought from both sides, a win, a loss or a draw. <i>jad</i>: TzTok-Jad at the Fight
-      Cave's last wave in the 2009 ranged kit; a fight scores the share of Jad's hitpoints taken, plus 1 and the share of
-      the budget left for a kill.</li>
-    <li><b>Sessions.</b> One session a model a task: a coding agent run by Harbor, with 30 minutes, no network but its
-      model's API, and one file handed in. Its transcript and token counts are kept; the cost is those tokens at list
-      prices.</li>
-    <li><b>Grading.</b> Every bot meets every other on the same private seeds, published by hash before the season. A
-      duel is won or lost; at Jad the higher score on a seed wins. One Bradley-Terry fit a task, a draw half a win, the
-      baseline at 1000, with a 95% interval. A bot that is missing, crashes or tampers is rated 0.</li>
-    <li><b>Headline.</b> The mean of a bot's task ratings (a task it has no session of counts 0); its interval the mean of the
-      task intervals' ends.</li>
-  </ul>
-</section>
-
-<section class="panel hs">
-  <h2>Cite</h2>
-  <div class="snippet"><pre id="lg-cite">@misc{academy_league,
+<div class="pair lg-pair">
+  <section class="panel lg-panel" id="method">
+    <h2 class="lg-title">Method</h2>
+    <ul class="lg-method">
+      <li><b>Tasks.</b> <i>Duel kits</i>: a 1v1 duel at the Duel Arena, both sides in one kit drawn from the arena's kit
+        table, as Express plays it; each seed fought from both sides. <i>Jad</i>: TzTok-Jad at the Fight Cave's last wave in
+        the 2009 ranged kit; a fight scores the share of Jad's hitpoints taken, plus 1 and the share of the budget left for a
+        kill.</li>
+      <li><b>Sessions.</b> One session a model a task: a coding agent run by Harbor, with 30 minutes, no network but its
+        model's API, and one file handed in. Its cost is its tokens at list prices.</li>
+      <li><b>Grading.</b> Every bot meets every other on the same private seeds, published by hash before the season. One
+        Bradley-Terry fit a task, a draw half a win, the baseline at 1000, with a 95% interval. A bot that is missing,
+        crashes or tampers is rated 0.</li>
+      <li><b>Rating.</b> The mean of a bot's task ratings (a task it has no session of counts 0).</li>
+    </ul>
+    <p class="row"><a class="btn quiet" href="/api/league" download="academy-league.json">Download the results (JSON)</a></p>
+  </section>
+  <section class="panel lg-panel" id="cite">
+    <h2 class="lg-title">Cite</h2>
+    <div class="snippet"><pre id="lg-cite">@misc{academy_league,
   author = {Juboor, David},
-  title  = {The Academy League: rated game-playing bots written by AI agents in RuneScape 2009's combat},
+  title  = {The Academy League: rated game-playing
+            bots written by AI agents in
+            RuneScape 2009's combat},
   year   = {2026},
-  note   = {Software and board; cite the season and the commit you used}
+  url    = {https://osrs-academy.org/league},
+  note   = {Cite the season and the commit you used}
 }</pre><button type="button" class="copy" data-copy-from="lg-cite">Copy</button></div>
-</section>
+  </section>
+</div>

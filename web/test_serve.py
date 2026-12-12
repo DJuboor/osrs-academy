@@ -568,6 +568,18 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
+def test_the_ladder_is_a_section_of_the_league_page(base):
+    # Given the one League page; When an old link asks for /ladder; Then it lands on the page's Ladder section
+    req = urllib.request.Request(base + "/ladder")
+    opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
+    try:
+        opener.open(req, timeout=5)
+        raise AssertionError("no redirect")
+    except urllib.error.HTTPError as e:
+        assert e.code == 301 and e.headers["Location"] == "/league#ladder"
+    assert 'id="ladder"' in ask(base + "/league")[2].decode()
+
+
 def test_a_large_file_is_sent_from_disk_in_pieces_never_read_whole(base, monkeypatch):
     # Given the reel, and a server that may not read a large file whole (a whole read per ranged request filled the host)
     film_path = Path(serve.__file__).parent / "static/reel/player.mp4"
