@@ -419,6 +419,11 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     fun sell(player: Player, slot: Int, amount: Int) : TransactionStatus
     {
         if(amount !in 1..Integer.MAX_VALUE) return TransactionStatus.Failure("Invalid amount: $amount")
+        // academy: a duel's kit (platform.rl.Seat) is lent, never sold: the shop's stock would keep it after the kit is taken back
+        if (platform.rl.Seat.seated(player)) {
+            sendMessage(player, "You can't do that in a duel's kit.")
+            return TransactionStatus.Failure("Seated in a duel's kit")
+        }
         val playerInventory = player.inventory[slot]
         if(playerInventory.id in intArrayOf(Items.COINS_995, Items.TOKKUL_6529, Items.ARCHERY_TICKET_1464))
         {

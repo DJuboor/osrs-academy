@@ -58,6 +58,20 @@ class LadderMatchTest {
         @AfterAll @JvmStatic fun restore() { GameWorld.tickListeners.remove(ticker); ReplayTest.restore() }
         private var arenaUp = false
         private const val BYOK = "duel-byok/10m/zerker"
+        /** A place no teleport leaves, as a minigame's, a dungeon's or deep Wilderness's zone is. */
+        private val FENCE = object : core.game.world.map.zone.MapZone("ladder test: no teleports out", true) {
+            override fun configure() { register(core.game.world.map.zone.ZoneBorders(3095, 3295, 3105, 3305)) }
+            override fun teleport(e: core.game.node.entity.Entity, type: Int, node: core.game.node.Node?): Boolean = false
+        }
+        private var fenceUp = false
+        /** A kit that shoots: a magic shortbow and adamant arrows. */
+        private val RANGED = Duel.Build("ranged", mapOf("Attack" to 99, "Strength" to 99, "Defence" to 99, "Hitpoints" to 99, "Ranged" to 99, "Prayer" to 1, "Magic" to 1),
+            listOf(listOf(Items.MAGIC_SHORTBOW_861)), Items.SHARK_385, 1, Items.COOKED_KARAMBWAN_3144, 0, emptyList(), emptyList(), ammo = Items.ADAMANT_ARROW_890 to 100)
+        /** The Grand Exchange's database, a fresh one for this class. */
+        private val exchange by lazy {
+            core.game.ge.GEDB.init(File.createTempFile("ladder-ge", ".db").also { it.delete(); it.deleteOnExit() }.path)
+            core.game.ge.PriceIndex.allowItem(Items.DRAGON_DAGGERP_PLUS_PLUS_5698)
+        }
     }
 
     private val db = File.createTempFile("ladder", ".db").also { it.deleteOnExit() }
@@ -102,7 +116,7 @@ class LadderMatchTest {
             "hitpoints ${q.skills.lifepoints}", "prayer ${q.skills.prayerPoints}", "special ${q.settings.specialEnergy}",
             "style ${q.settings.attackStyleIndex}", "total xp ${q.skills.experienceGained}", "inventory ${c(q.inventory)}", "worn ${c(q.equipment)}",
             "bank ${c(q.bank)}", "book ${q.spellBookManager.spellBook}", "quests ${listOf(Quests.LOST_CITY, Quests.DESERT_TREASURE, Quests.MONKEY_MADNESS).map { q.questRepository.getStage(it) }}",
-            "quest points ${q.questRepository.points}").joinToString(" | ")
+            "quest points ${q.questRepository.points}", "recoil ${q.savedData.globalData.recoilDamage}").joinToString(" | ")
     }
 
     private fun step(n: Int = 1) = platform.rl.Lockstep.step(n)
@@ -261,6 +275,94 @@ class LadderMatchTest {
         assertFalse(a.bank.isOpen); assertTrue(a.interfaceManager.opened?.id !in listOf(11, 762), "neither the bank nor a deposit box opens")
         forfeit(a, b)
         assertEquals(before, own(a), "their own bank, exactly")
+    }
+
+    @Test fun aKitIsNeverSoldAtTheExchange() = world {
+        exchange
+        val a = person("ldgea"); val b = person("ldgeb")
+        val before = own(a)
+        matched(a, b)
+        a.setAttribute("ge-records", core.game.ge.GrandExchangeRecords())
+        // as an agent's ge_offer places it: a side matched by a clerk is seated a tick before the duel takes it away
+        val sale = core.game.ge.GrandExchangeOffer().also { it.itemID = Items.DRAGON_DAGGERP_PLUS_PLUS_5698; it.amount = 1; it.offeredValue = 1000; it.sell = true; it.player = a }
+        assertEquals(content.interfaces.StockMarket.OfferConfirmResult.OfferPlacementError, content.interfaces.StockMarket().confirmOffer(a, sale, 0))
+        assertTrue(a.inventory.containsItem(Item(Items.DRAGON_DAGGERP_PLUS_PLUS_5698)), "kept in the pack")
+        assertNull(core.game.ge.GrandExchangeRecords.getInstance(a).offerRecords[0], "no offer stands")
+        assertEquals("You can't do that in a duel's kit.", platform.market.OsrsExchange.modify(a, 0, 2, 1000))
+        forfeit(a, b)
+        assertEquals(before, own(a))
+    }
+
+    @Test fun aKitIsNeverSoldToAShop() = world {
+        exchange
+        val a = person("ldshopa"); val b = person("ldshopb")
+        val before = own(a)
+        val store = TestUtils.getMockShop("General", true, false, Item(Items.LOBSTER_379, 1))
+        matched(a, b)
+        a.setAttribute("shop-cont", store.getContainer(a)) // a shop's window once opened, its attributes stay: an agent's shop_sell sells to it from anywhere
+        val slot = a.inventory.getSlot(Item(Items.DRAGON_DAGGERP_PLUS_PLUS_5698))
+        assertTrue(store.sell(a, slot, 1) is core.game.shops.Shop.TransactionStatus.Failure)
+        assertTrue(a.inventory.containsItem(Item(Items.DRAGON_DAGGERP_PLUS_PLUS_5698)), "kept in the pack")
+        assertEquals(0, store.getContainer(a).getAmount(Items.DRAGON_DAGGERP_PLUS_PLUS_5698), "none in the shop's stock")
+        forfeit(a, b)
+        assertEquals(before, own(a))
+    }
+
+    @Test fun aKitsSpentAmmoIsNoOneElsesToPickUp() = world {
+        platform.scaling.Preset.apply(com.moandjiezana.toml.Toml().read("[world]\npreset = \"authentic\"")) // 2009's ammo: a shot not used up lands by its target
+        try {
+            Ladder.draw = { RANGED }
+            val a = person("ldammoa"); val b = person("ldammob")
+            matched(a, b)
+            fun spent() = GroundItemManager.getItems().filter { it.isActive && it.droppedBy(a) && it.id == Items.ADAMANT_ARROW_890 }
+            a.attack(b)
+            stepUntil(40) { spent().isNotEmpty() }
+            assertTrue(spent().isNotEmpty(), "shots land in the ring")
+            assertTrue(spent().all { it.isRemainPrivate }, "the shooter's alone: it never turns public for another duel's fighters in the ring")
+            forfeit(a, b)
+            assertTrue(nothingOnTheGround(a, b))
+        } finally { platform.scaling.Preset.apply(ReplayTest.conf!!) }
+    }
+
+    @Test fun aKitsRingOfRecoilLeavesTheirOwnRingsChargesAlone() = world {
+        Ladder.draw = { Duel.MED_BUDGET } // it wears a ring of recoil
+        val a = person("ldrecoila"); val b = person("ldrecoilb")
+        a.savedData.globalData.recoilDamage = 7 // their own ring, nearly spent: its charges are the character's
+        val before = own(a)
+        matched(a, b)
+        assertEquals(40, a.savedData.globalData.recoilDamage, "the kit's ring is new")
+        a.savedData.globalData.recoilDamage = 12 // the kit's ring spends its charges
+        forfeit(a, b)
+        assertEquals(before, own(a), "their own ring's 7 charges, neither the kit's 12 nor a new ring's 40")
+    }
+
+    @Test fun aMatchTakesNoOneFromWhereATeleportCouldNot() = world {
+        if (!fenceUp) { core.game.world.map.zone.ZoneBuilder.configure(FENCE); fenceUp = true }
+        val a = person("ldfencea"); val b = person("ldfenceb")
+        a.teleport(core.game.world.map.Location.create(3100, 3300, 0))
+        step(3)
+        assertTrue(a.zoneMonitor.isInZone(FENCE.name), "in a zone no teleport leaves")
+        val before = own(a)
+        Ladder.join(a.username, entrant("ldfence_a"), Ladder.KITS); Ladder.join(b.username, entrant("ldfence_b"), Ladder.KITS)
+        step(5)
+        assertFalse(Seat.seated(a) || Seat.seated(b), "no match takes them: its items would leave with them, or a death there be saved")
+        assertNull(Ladder.state(a.username)["queued"], "out of the queue, told why"); assertNotNull(Ladder.state(b.username)["queued"], "the other waits on")
+        assertEquals(before, own(a))
+    }
+
+    @Test fun aKitThatCannotBeDressedLeavesBothTheirOwn() = world {
+        Ladder.draw = { Duel.Build("broken", mapOf("No such skill" to 1), Duel.PURE.sets, Items.SHARK_385, 1, Items.COOKED_KARAMBWAN_3144, 0, emptyList(), emptyList()) }
+        val a = person("ldbrokena"); val b = person("ldbrokenb")
+        val (ba, bb) = own(a) to own(b)
+        Ladder.join(a.username, entrant("ldbroken_a"), Ladder.KITS); Ladder.join(b.username, entrant("ldbroken_b"), Ladder.KITS)
+        step(5)
+        assertFalse(Seat.seated(a) || Seat.seated(b), "no one left in a kit outside the ring")
+        assertEquals(ba, own(a)); assertEquals(bb, own(b))
+    }
+
+    @Test fun everyPieceOnTheListIsWorthSomething() {
+        val free = Ladder.LISTED.filter { core.cache.def.impl.ItemDefinition.forId(it).getAlchemyValue(true) <= 0 }.map { "${Duel.def(it).name} ($it)" }
+        assertEquals(emptyList<String>(), free, "worth nothing where the exchange lists no price, a piece is free in every budget")
     }
 
     @Test fun aDeathKeepsNothingOfTheKit() = world {
