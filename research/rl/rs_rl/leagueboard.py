@@ -91,7 +91,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         mine = {s["name"]: s for (_, t), s in found.items() if t == task}
         for name, s in mine.items():
             players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))
-            kind[name] = "bench"
+            kind[name] = "check" if s["agent"] in ("oracle", "nop") else "bench"  # Harbor's self-checks: shown, never ranked
         log.info("%s: %d bots on %s seeds", task, len(players), sha[:12])
         ok = [p for p in players if not p.failed]
         h2h = play(task, ok, seeds, threads)

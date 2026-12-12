@@ -676,7 +676,7 @@ async function league() {
         all.hidden = shown.length <= 12; all.textContent = st.all ? 'Show the top' : `Show all ${shown.length}`;
         table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
         table.tBodies[0].innerHTML = cut.map(r => `<tr class="${r.kind === 'bench' ? '' : 'ref'}"><td><span class="rk">${r.rank || ''}</span>${esc(r.name)}`
-            + `${r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'reference' ? ' <small>ours</small>' : r.effort ? '' : r.agent && r.agent !== r.name ? ` <small>${esc(r.agent)}</small>` : ''}</td>`
+            + `${r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'reference' ? ' <small>ours</small>' : r.kind === 'check' ? ' <small>self-check</small>' : r.effort ? '' : r.agent && r.agent !== r.name ? ` <small>${esc(r.agent)}</small>` : ''}</td>`
             + rating({ rating: r.headline, lo: r.headline_lo, hi: r.headline_hi }, r.kind === 'bench' ? top.headline : 0)
             + d.tasks.map(t => rating(r.tasks[t], r.kind === 'bench' ? top[t] : 0)).join('') + `<td>${money(r.cost_usd)}</td></tr>`).join('');
     }

@@ -39,7 +39,7 @@
   },
   {
    "name": "oracle",
-   "kind": "bench",
+   "kind": "check",
    "tasks": {
     "duel-kits": {
      "rating": 983.1,
@@ -86,8 +86,7 @@
    "headline": 991.5,
    "headline_lo": 965.6,
    "headline_hi": 1017.0,
-   "cost_usd": null,
-   "rank": 1
+   "cost_usd": null
   },
   {
    "name": "lagged",
@@ -195,7 +194,7 @@
   },
   {
    "name": "nop",
-   "kind": "bench",
+   "kind": "check",
    "tasks": {
     "duel-kits": {
      "rating": 0.0,
@@ -238,8 +237,7 @@
    "headline": 0.0,
    "headline_lo": 0.0,
    "headline_hi": 0.0,
-   "cost_usd": null,
-   "rank": 2
+   "cost_usd": null
   }
  ]
 }
