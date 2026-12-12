@@ -1618,6 +1618,29 @@ def test_a_5xx_while_the_world_restarts_is_waited_out_and_the_character_logs_bac
     assert "world_down" in kinds and [n for n, _ in mcp.calls].count("login") == 2 and kinds[-1] == "logout"
 
 
+def test_a_5xx_at_the_first_login_is_waited_out_too(tmp_path: Path, monkeypatch):
+    # Given the world's proxy answering 502 when the character first logs in (the world still starting)
+    import agent.resident.loop as loop_mod
+
+    monkeypatch.setattr(loop_mod, "WORLD_RETRY_S", 0.01)
+    resident, mcp, _llm = make_resident(tmp_path, [])
+    real_call, down = mcp.call, {"left": 1}
+
+    def call(name: str, args: dict[str, Any]) -> str:
+        if name == "login" and down["left"]:
+            down["left"] -= 1
+            raise bad_gateway()
+        if name == "wait_event":
+            resident.stop.set()
+        return real_call(name, args)
+
+    monkeypatch.setattr(mcp, "call", call)
+    # When it runs, Then it waits for the world and logs in, instead of crashing
+    resident.run()
+    kinds = [e["kind"] for e in trajectory(resident)]
+    assert "world_down" in kinds and kinds[-1] == "logout"
+
+
 def test_shutdown_records_a_logout_that_failed_before_it_was_asked(tmp_path: Path, monkeypatch):
     resident, _mcp, _llm = make_resident(tmp_path, [])
 

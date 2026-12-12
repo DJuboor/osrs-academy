@@ -356,7 +356,13 @@ class Resident:
 
     def run(self) -> None:
         """Live until stopped: wait, wake, act, sleep. Exceptions propagate; the daemon restarts with backoff."""
-        self.login()
+        try:
+            self.login()
+        except (httpx.TransportError, httpx.HTTPStatusError) as e:
+            # a world still starting (its proxy's 5xx) is waited out here too, not a crash
+            if not world_down(e):
+                raise
+            self.wait_for_world(e)
         self.state.journal(
             "session", action="start", run_dir=str(self.run_dir), goal=(self.goal or {}).get("text")
         )
