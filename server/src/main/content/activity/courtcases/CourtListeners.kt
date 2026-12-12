@@ -16,7 +16,11 @@ import core.tools.RandomFunction
  * takes over once that quest is complete (its stairs, judge, counsel, gate and guards ask [kr] first).
  */
 class CourtListeners : InteractionListener, LoginListener, LogoutListener {
-    override fun login(player: Player) = CourtPeople.refresh(player)
+    override fun login(player: Player) {
+        // a trial is not kept over a logout: whoever comes back in the courtroom is back at the courthouse, to start it again
+        if (CourtCases.unlocked(player) && CourtTalk.inCourt(player) && CourtTalk.trial(player) == null) player.location = CourtTalk.COURTHOUSE
+        CourtPeople.refresh(player)
+    }
     override fun logout(player: Player) = CourtPeople.clear(player)
 
     override fun defineListeners() {

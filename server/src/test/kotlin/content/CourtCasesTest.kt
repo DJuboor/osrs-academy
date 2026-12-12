@@ -173,6 +173,15 @@ class CourtCasesTest {
         }
     }
 
+    @Test fun loggingInToTheCourtroomWithoutATrialIsBackAtTheCourthouse() {
+        TestUtils.getMockPlayer("court-relog").use { p ->
+            ready(p)
+            p.location = CourtTalk.COURT
+            CourtListeners().login(p)
+            assertEquals(CourtTalk.COURTHOUSE, p.location, "not before a judge with no trial, who calls it over")
+        }
+    }
+
     @Test fun theMuggersCaseFromTheClerkToTheReward() {
         TestUtils.getMockPlayer("court-mugger").use { p ->
             ready(p)
