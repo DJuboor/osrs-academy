@@ -497,6 +497,13 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     assert "wiki.example.org {\n\treverse_proxy 127.0.0.1:7810" in sites
     assert "w6.play.example.org, play.example.org {" in sites and "w5.play.example.org {" in sites
     assert "reverse_proxy @public 127.0.0.1:7795" in sites and sites.count("respond 404") == 3
+    # a world restarting (its port closed) is a 503 that says when to call again, as JSON-RPC, never a bare 502
+    play = sites.split("w5.play.example.org {")[1]
+    assert "\thandle_errors {\n\t\t@down expression `{err.status_code} >= 502 && {err.status_code} <= 504`\n" in play
+    assert f"header @down Retry-After {config.RESTART_RETRY_S}\n" in play and "header @down Content-Type application/json\n" in play
+    down = json.loads(re.search(r"respond @down `(.*)` 503\n", play).group(1))
+    assert down["id"] is None and down["error"]["data"] == {"restarting": True, "retry_after": config.RESTART_RETRY_S}
+    assert "handle_errors" not in web and sites.count("handle_errors") == 2
     # and a world published on loopback only (the dev world: fixtures and dev commands) gets no name from the proxy
     dev = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n  dev: {id: 7, bind: 127.0.0.1}\n")
     assert "w7.play" not in config.caddyfile(dev) and "w6.play.example.org" in config.caddyfile(dev)

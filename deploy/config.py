@@ -373,6 +373,14 @@ UNPLAIN = 'expression `{http.request.orig_uri.path}.matches("(^|/)[.][.]?(/|$)|/
 # leaves there; no folder is listed (file_server without browse); what is not a file there is a 404 (RE2, no backslashes)
 FILES = "^/client/(version[.]json|[0-9a-z-]+/(client[.]jar|osrs-academy-[0-9a-z-]+[.]zip))$|^/research/files/."
 CLIENT_FILES = "/client"  # under https://<domain>: the downloadable client's update_url, the website's download links
+# About how long a world is away over a restart (the world's own answer says the same: platform.agent.Restart.RETRY_S)
+RESTART_RETRY_S = 60
+# The proxy's answer while a world's port is closed (a ship's restart): 503 with when to call again, as a JSON-RPC error
+# whose id is null (the request is not read), in place of a bare 502
+DOWN = ("\thandle_errors {\n\t\t@down expression `{err.status_code} >= 502 && {err.status_code} <= 504`\n"
+        f"\t\theader @down Retry-After {RESTART_RETRY_S}\n\t\theader @down Content-Type application/json\n"
+        "\t\trespond @down `" + json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32000, "data": {"restarting": True, "retry_after": RESTART_RETRY_S},
+            "message": f"the world is restarting for an update: call again in {RESTART_RETRY_S} s; your character and task are kept"}}) + "` 503\n\t}\n")
 
 
 def public_url(c: dict, world: str) -> str:
@@ -417,6 +425,9 @@ def caddyfile(c: dict) -> str:
              "\t@preset {{\n\t\tpath /api/world/preset\n\t\tmethod GET\n\t}}\n\t@public path " + PUBLIC_PATHS + "\n"
              "\troute {{\n\t\trespond @unplain 400\n\t\trespond @operator 403\n\t\trespond @operator_old 403\n\t\trequest_header -Cookie\n\t\treverse_proxy @public 127.0.0.1:{port}\n"
              "\t\treverse_proxy @preset 127.0.0.1:{port}\n\t\trespond 404\n\t}}\n}}\n")
+    # while a world restarts (a ship) its port is closed: the proxy answers that, not a bare 502, with when to call again
+    # as a JSON-RPC error a player's AI reads (/mcp is most of what calls here) and a Retry-After any client honours
+    world = world.replace("\troute {{", DOWN.replace("{", "{{").replace("}", "}}") + "\troute {{", 1)
     # a world its own `bind` keeps on loopback (the dev world on a public host: fixtures and dev commands) gets no name
     here = [w["id"] for n, w in c["worlds"].items() if host(c, n) == c["host"] and not str(w.get("bind", "")).startswith("127.")]
     out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + site.format(names=f"wiki.{d}", port=c["wiki"]["port"])
