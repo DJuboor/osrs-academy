@@ -478,6 +478,7 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     # its updates and the zips come from the proxy's disk, never through a world or the website
     assert client["update_url"] == "https://example.org/client" and config.web_config(c)["downloads"] == "/client/{build}/{file}"
     assert config.downloads_url(c) == "https://example.org/download/" and config.get(c, "releases_repo") == ""
+    assert config.get(c, "mac_sign_id") == ""  # no Developer ID named: the Mac app ships unsigned
     # and with the public repository's releases turned on, the website's zips are that build's release's files
     r = conf(tmp_path, "host: rs\naddress: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6}\n"
              "web: {repo: 'https://github.com/someone/osrs-academy', releases: true}\n")
