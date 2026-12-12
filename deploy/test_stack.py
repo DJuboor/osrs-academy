@@ -1,6 +1,7 @@
 """deploy/stack.sh's builds: run for real from a made-up checkout, with `ssh`, `rsync`, `git` and `uv` stood in for, so
 every command a host would be given is in a log."""
 
+import concurrent.futures
 import json
 import os
 import subprocess
@@ -28,7 +29,7 @@ case "$2" in
   "uname -m"*) case "$1" in box2) echo aarch64 1000 1000 ;; *) echo x86_64 1000 1000 ;; esac ;;
   *"config --format json") echo '{"services": {}}' ;;
   "cat > "*) cat > /dev/null ;;
-  "cat "*/worlds.json*) cat "$STUB/worlds.json" 2>/dev/null ;;   # the worlds the staff portal added there
+  "cat "*/worlds.json*) [ -f "$STUB/slow" ] && sleep 0.3; cat "$STUB/worlds.json" 2>/dev/null ;;   # the worlds the staff portal added there
 esac
 """
 STUBS = {
@@ -290,6 +291,17 @@ def test_the_worlds_the_portal_added_on_the_host_are_copied_beside_the_config_an
     # Then the copy is beside the config, and the ship brings the running one up on this build and leaves the stopped one
     assert json.loads((tmp_path / "config.worlds.json").read_text())["express10"]["id"] == 10
     assert "up: express10 on academy:" + SHA in told["out"] and "normal11" not in told["out"]
+
+
+def test_worlds_restarted_at_once_each_copy_the_added_worlds_without_tripping_on_the_others(stack, tmp_path):
+    # Given a ship restarting three worlds in parallel, each copying the host's worlds.json while the others do
+    (tmp_path / "stub/worlds.json").write_text(json.dumps({"express10": {"id": 10, "role": "express"}}))
+    (tmp_path / "stub/slow").touch()
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        runs = [pool.submit(stack, HOME, "up", w, built=("box",)) for w in ("express", "express", "express")]
+        # Then every one of them goes on to bring its world up
+        assert all("up: express on academy:" + SHA in r.result()["out"] for r in runs)
+    assert json.loads((tmp_path / "config.worlds.json").read_text())["express10"]["id"] == 10
 
 
 def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):

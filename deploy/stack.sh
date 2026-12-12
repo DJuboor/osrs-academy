@@ -32,7 +32,9 @@ unknown() { local asked=$1 usage=$2; shift 2; echo "$cmd: no '$asked' here$(pyth
 # the worlds the staff portal's Capacity page added on the host (<data_dir>/worlds.json, deploy/host/hostagent.py), copied
 # beside the config, where config.py merges them: every command here, and the recipes after it, see them
 wf=$(cfg worlds-file)
-if on "cat $data/worlds.json 2>/dev/null || true" > "$wf.part" < /dev/null; then mv "$wf.part" "$wf"; else rm -f "$wf.part"; fi
+# (a ship restarts several worlds at once, each its own copy: a shared .part file was moved away under the others)
+part=$(mktemp "$wf.XXXXXX")
+if on "cat $data/worlds.json 2>/dev/null || true" > "$part" < /dev/null; then mv "$part" "$wf"; else rm -f "$part"; fi
 worlds=$(cfg get worlds)
 
 case "$cmd" in
