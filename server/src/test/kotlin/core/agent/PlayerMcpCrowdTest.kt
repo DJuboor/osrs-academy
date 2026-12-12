@@ -160,6 +160,34 @@ class PlayerMcpCrowdTest {
         } finally { core.game.world.repository.Repository.removePlayer(client) }
     }
 
+    /** While the login lock is held (a client's login, a slow database), a few AI logins wait for it; one more is told
+     *  the world is busy at once, holding no HTTP thread or in-flight slot, and the waiting ones get in once it is free. */
+    @Test fun aFewAiLoginsWaitForTheLoginLockAndTheRestAreToldBusy() {
+        world()
+        val n = platform.agent.PlayerMcp.LOGINS_WAITING
+        val tokens = (0..n).map { account("crowdq$it") }
+        val held = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        Thread { synchronized(platform.accounts.LoginGuard) { held.countDown(); release.await(60, java.util.concurrent.TimeUnit.SECONDS) } }.apply { isDaemon = true; start() }
+        held.await()
+        val answers = ConcurrentHashMap<Int, Pair<String, String>>()
+        val waiting = (0 until n).map { i -> Thread { answers[i] = call(tokens[i], "login") }.apply { isDaemon = true; start() } }
+        try {
+            val until = System.currentTimeMillis() + 20_000
+            while (platform.agent.PlayerMcp.waitingToLogIn.get() < n && System.currentTimeMillis() < until) Thread.sleep(20)
+            assertEquals(n, platform.agent.PlayerMcp.waitingToLogIn.get(), "$n waiting for the lock")
+            val t0 = System.currentTimeMillis()
+            assertEquals("busy", call(tokens[n], "login").first)
+            assertTrue(System.currentTimeMillis() - t0 < 5000, "answered in ${System.currentTimeMillis() - t0} ms")
+        } finally { release.countDown() }
+        waiting.forEach { it.join(60_000) }
+        assertEquals((0 until n).associateWith { "" }, answers.mapValues { it.value.first }, "the waiting ones are in")
+        assertEquals("", call(tokens[n], "login").first, "and the one told busy, asked again")
+        tokens.forEach { call(it, "logout") }
+        val gone = System.currentTimeMillis() + 10_000
+        while ((0..n).any { core.game.world.repository.Repository.getPlayerByName("crowdq$it") != null } && System.currentTimeMillis() < gone) Thread.sleep(100)
+    }
+
     /** A login the engine turns away (here a full world) says why at once, and leaves nothing behind. */
     @Test fun aRefusedLoginSaysWhyAtOnce() {
         world("player_cap = 0\n")
