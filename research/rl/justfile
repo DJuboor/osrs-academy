@@ -38,6 +38,12 @@ train task="jad" *args: _built
 test:
     uv run -q pytest -q tests
 
+# (a snapshot folder: knowledge.json and wiki.db, `python -m rs_rl.knowledge snapshot`; --mcp <agent layer> with
+# ACADEMY_TOKEN asks a world's own tools instead of the live wiki)
+# the Bench's offline lookup and wiki against the live ones, on a sample of items, NPCs, bosses and minigames
+knowledge-check snapshot *args:
+    uv run -q python -m rs_rl.knowledge check --snapshot "$@"
+
 # (the pool, the trainers and the GPU seat and fight servers run from <data_dir>/compile/<checkout name>/rl, the host's
 # layout: rl/ beside the tree's server/ and deploy/; the copy carries its commit in rl/COMMIT ("dirty" with uncommitted
 # changes) and the kernel's golden files themselves, not the link to server/src/test/kernel-golden)

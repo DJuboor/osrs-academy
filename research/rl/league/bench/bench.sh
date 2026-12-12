@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+# `just bench <model>[@effort] [task...]`: a model's Bench sessions (Harbor, on config.yaml's host), every task by default
+# and each in its own containers at once, then the board refitted (web/league.json). `oracle` and `nop` are Harbor's
+# agents (the baseline handed in; nothing handed in); any other model is a claude-code session (BENCH_AGENT names another
+# Harbor agent), its keys from <data_dir>/league/agent.env on the host. The host keeps the season's private seeds
+# (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
+# <data_dir>/league/jobs.
+set -euo pipefail
+cd "$(dirname "$0")"
+tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
+if [ $# -eq 0 ]; then
+  echo "usage: just bench <model>[@effort] [task...]   a model's Bench sessions, then the board (web/league.json)"
+  echo "       just bench oracle                        the self-check: the baseline handed in, rated about 1000"
+  echo "tasks: $tasks"
+  exit 2
+fi
+model=$1; shift
+want=${*:-$tasks}
+for t in $want; do [ -f "$t/task.toml" ] || { echo "just bench: no task $t ($tasks)"; exit 2; }; done
+root=$(git rev-parse --show-toplevel)
+host=${ACADEMY_HOST:?} R=${ACADEMY_REMOTE:?} name=$(basename "$root")
+[ "$host" != local ] || { echo "just bench: config.yaml's host is local (the Bench runs Harbor on an ssh host with Docker)"; exit 2; }
+(cd "$root" && just research rl push)
+ssh "$host" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:-claude-code}" $want <<'EOF'
+set -euo pipefail
+R=$1 name=$2 model=$3 agent=$4; shift 4
+R=${R/#\~/$HOME}
+L=$R/league
+export PATH=$HOME/.local/bin:$PATH
+cd "$R/compile/$name/rl"
+docker build -q -f league/bench/Dockerfile -t academy-league:bench . >/dev/null
+[ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
+case $model in
+  oracle|nop) run=(-a "$model") row=$model ;;
+  *@*) run=(-a "$agent" -m "${model%@*}" --effort "${model#*@}") row=$model ;;
+  *) run=(-a "$agent" -m "$model") row=$model ;;
+esac
+[ ! -f "$L/agent.env" ] || run+=(--env-file "$L/agent.env")
+stamp=$(date +%Y%m%d-%H%M%S) pids=()
+for t in "$@"; do
+  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy-league seeds $t --out it (its sha256 goes in league/bench/$t/tests/seeds.sha256)"; exit 1; }
+  [ "$(sha256sum < "$L/seeds/$t.json" | cut -d' ' -f1)" = "$(cat "league/bench/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
+  mkdir -p "league/bench/$t/tests/private" "league/bench/$t/environment/snapshot"
+  cp "$L/seeds/$t.json" "league/bench/$t/tests/private/seeds.json"
+  cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "league/bench/$t/environment/snapshot/"
+  find "league/bench/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
+  harbor run -p "league/bench/$t" "${run[@]}" -o "$L/jobs" --job-name "${row//[^A-Za-z0-9._-]/_}-$t-$stamp" -y -q > "$L/jobs/.$t-$stamp.log" 2>&1 &
+  pids+=($!)
+done
+failed=0
+for p in "${pids[@]}"; do wait "$p" || failed=1; done
+for t in "$@"; do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
+mkdir -p "$L/seeds"
+docker run --rm --network none -v "$L/jobs:/jobs:ro" -v "$PWD/league/bench:/bench:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" \
+  academy-league:bench academy-league board --jobs /jobs --tasks /bench --seeds /seeds --reference /bench/reference.json --out /out/board.json
+exit $failed
+EOF
+scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"
+echo "web/league.json: the board ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['rows']), 'rows,', ', '.join(d['tasks']))" "$root/web/league.json"))"

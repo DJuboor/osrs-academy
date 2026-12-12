@@ -651,6 +651,44 @@ async function ladder() {
 if (page === 'ladder') ladder();
 
 
+// ---- the Academy League: the Bench's board (league.json), a row a model and effort, the reference bots pinned unranked ----
+async function league() {
+    const msg = $('#lg-msg'), table = $('#lg-board'), all = $('#lg-all'), efforts = $('#lg-efforts');
+    const [status, d] = await get('/api/league').catch(() => [0, {}]);
+    if (status !== 200 || !(d.rows || []).length) { msg.className = 'msg' + (status === 200 ? '' : ' bad'); msg.textContent = status === 200 ? 'No sessions yet: the board fills as the season runs.' : 'The board is unavailable right now.'; return; }
+    const TASK = { 'duel-kits': 'Duel kits', jad: 'Jad' };
+    const st = { key: 'headline', down: true, all: false };
+    const value = (r, key) => key === 'name' ? r.name.toLowerCase() : key === 'cost' ? (r.cost_usd ?? Infinity) : key === 'headline' ? r.headline : (r.tasks[key] || {}).rating ?? -1;
+    const best = {};  // each model's best row: its other effort levels behind the toggle
+    for (const r of d.rows) { const m = r.model || r.name; if (r.kind === 'bench' && (!best[m] || r.headline > best[m].headline)) best[m] = r; }
+    const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
+    const rating = (x, top) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>`
+        : `<td class="t${shade(x.rating, top)}">${Math.round(x.rating)} <small>[${Math.round(x.lo)}, ${Math.round(x.hi)}]</small></td>`;
+    const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
+    const cols = [['name', 'Bot'], ['headline', '<abbr title="The mean of its task ratings, with the mean of their 95% intervals">Rating</abbr>'], ...d.tasks.map(t => [t, esc(TASK[t] || t)]),
+        ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a session</abbr>']];
+    function draw() {
+        const shown = d.rows.filter(r => r.kind !== 'bench' || efforts.checked || best[r.model || r.name] === r);
+        const sign = st.down ? -1 : 1;
+        shown.sort((a, b) => { const x = value(a, st.key), y = value(b, st.key); return x < y ? -sign : x > y ? sign : b.headline - a.headline; });
+        const top = Object.fromEntries(['headline', ...d.tasks].map(k => [k, Math.max(0, ...shown.filter(r => r.kind === 'bench').map(r => k === 'headline' ? r.headline : (r.tasks[k] || {}).rating || 0))]));
+        const cut = st.all ? shown : shown.slice(0, 12);
+        all.hidden = shown.length <= 12; all.textContent = st.all ? 'Show the top' : `Show all ${shown.length}`;
+        table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
+        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${r.kind === 'bench' ? '' : 'ref'}"><td><span class="rk">${r.rank || ''}</span>${esc(r.name)}`
+            + `${r.kind === 'panel' ? ' <small>panel</small>' : r.kind === 'reference' ? ' <small>ours</small>' : r.effort ? '' : r.agent && r.agent !== r.name ? ` <small>${esc(r.agent)}</small>` : ''}</td>`
+            + rating({ rating: r.headline, lo: r.headline_lo, hi: r.headline_hi }, r.kind === 'bench' ? top.headline : 0)
+            + d.tasks.map(t => rating(r.tasks[t], r.kind === 'bench' ? top[t] : 0)).join('') + `<td>${money(r.cost_usd)}</td></tr>`).join('');
+    }
+    table.tHead.addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.key; st.down = st.key === k ? !st.down : k !== 'name' && k !== 'cost'; st.key = k; draw(); });
+    all.addEventListener('click', () => { st.all = !st.all; draw(); });
+    efforts.addEventListener('change', draw);
+    $('#lg-seeds').textContent = `Season ${d.season}, as of ${d.generated}. Seeds' sha256: ` + d.tasks.map(t => `${TASK[t] || t} ${(d.seeds_sha256[t] || '').slice(0, 12)}`).join(', ');
+    msg.textContent = '';
+    draw();
+}
+if (page === 'league') league();
+
 // ---- a player's page: every skill with its rank, account value and its top slots, kill counts, collection log, speedruns ----
 async function player() {
     const q = new URLSearchParams(location.search), msg = $('#pl-msg');

@@ -256,6 +256,31 @@ tests *args:
 research *args:
     @deploy/folder.sh research research "$@"
 
+# (research/rl/league/bench: the tasks, the bot writer's guide and the images; Harbor on config.yaml's host, the board
+# refitted into web/league.json, the /league page's)
+# a model's Bench sessions on the League's tasks (all by default), then the board: `just bench oracle` checks the tasks
+[group('league')]
+bench *args:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    [ $# -eq 0 ] || {{need_config}}
+    exec research/rl/league/bench/bench.sh "$@"
+
+# (the kernel runs here: `just research rl setup` builds it; outside this repository, `uvx academy-league practice`)
+# your bot against the League's public practice opponents: `just league bot.py jad`
+[group('league')]
+league *args:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    if [ $# -eq 0 ]; then
+      echo "usage: just league <bot.py> [duel-kits|jad]   your bot against the public practice opponents, on fresh seeds"
+      echo "       (the bot interface: research/rl/league/bench/guide.md; a starter: research/rl/league/bench/<task>/environment/starter.py)"
+      exit 2
+    fi
+    bot=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); shift
+    ls research/rl/kernel/target/release/librs_kernel.* >/dev/null 2>&1 || { echo "just league: the kernel is not built here: just research rl setup (uv and Rust)"; exit 1; }
+    cd research/rl && exec uv run -q python -m rs_rl.academy practice "$bot" "$@"
+
 # (bare, each folder lists its recipes; deploy/folder.sh)
 # the wiki's: `just wiki check`, `just wiki knowledge`
 [group('folders')]

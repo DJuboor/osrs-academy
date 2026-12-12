@@ -146,7 +146,7 @@ COPY --from=mapbuild /orb/renderer/build-map /orb/renderer/build-map
 COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
-COPY web/credits.json ./
+COPY web/credits.json web/league.json ./
 EXPOSE 7850
 USER nobody
 CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--orb", "/orb", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]

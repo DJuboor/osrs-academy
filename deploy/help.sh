@@ -18,6 +18,7 @@ The rest
   Operate a host     just ship, aws, dev, prune, mod, residents
   Content and wiki   just verify, bugs, tests; just wiki, just viewer
   Research           just research: rl, agents, orb, publish, enable
+  League             just bench <model>, just league <bot.py>: the Academy League's Bench and practice
   Folders            just <folder> lists its recipes: server, client, ios, wiki, web, viewer, research
 
 EOF

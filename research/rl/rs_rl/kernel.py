@@ -87,6 +87,8 @@ def load() -> ctypes.CDLL:
     """The kernel's library, built first when it is missing and cargo is at hand."""
     name = "librs_kernel.dylib" if sys.platform == "darwin" else "librs_kernel.so"
     lib = CRATE / "target" / "release" / name
+    if not lib.exists() and (pathlib.Path(__file__).resolve().parent / name).exists():
+        lib = pathlib.Path(__file__).resolve().parent / name  # the academy-league wheel's, built with it
     if not lib.exists():
         if shutil.which("cargo") is None:
             raise FileNotFoundError(f"{lib} is not built: cargo build --release in {CRATE}")

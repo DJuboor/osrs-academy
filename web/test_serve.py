@@ -140,6 +140,14 @@ def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
     assert status == 502 and "unavailable" in body["error"]
 
 
+def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
+    # Given the board `just bench` wrote, and no board at all
+    (tmp_path / "league.json").write_text(json.dumps({"season": 1, "tasks": ["jad"], "rows": [{"name": "oracle", "headline": 1001.1}]}))
+    # Then the page reads the one, and an empty board for the other
+    assert serve.league_board(tmp_path / "league.json")["rows"][0]["name"] == "oracle"
+    assert serve.league_board(tmp_path / "none.json") == {"season": 1, "tasks": [], "rows": []}
+
+
 def test_the_ladder_is_the_home_worlds_tables_with_replays_into_the_orb_when_the_site_has_one():
     # Given Express's Ladder: a rated version with a replay, an anchor, an unrated version
     rows = [{"entrant": "anna/bot@2", "name": "bot", "version": 2, "elo": 1100.0, "lo": 1020.0, "hi": 1180.0, "matches": 9, "replay": "f1"},

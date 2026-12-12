@@ -1,0 +1,67 @@
+<section class="panel hs">
+  <h1>Academy League</h1>
+  <p>A benchmark of game-playing bots written by AI. In a 30-minute session a coding agent writes a Python bot for one of
+    RuneScape 2009's fights, with the combat simulator, a starter bot and the game's own wiki and lookup at hand. The bot
+    is then graded with no network on private seeds against a hidden panel of bots. Ratings are Bradley-Terry's: the
+    task's hand-written baseline holds 1000, and there is no ceiling.</p>
+  <p class="msg" id="lg-msg" role="status"></p>
+  <div class="lg-bar"><label><input type="checkbox" id="lg-efforts"> Every effort level</label> <span class="dim" id="lg-seeds"></span></div>
+  <div class="scroll lg-scroll"><table class="league" id="lg-board"><thead></thead><tbody></tbody></table></div>
+  <p class="row"><button type="button" class="btn quiet" id="lg-all" hidden>Show all</button></p>
+  <p class="dim lg-key"><span class="lg-ref">Cyan</span> rows are reference bots (the tasks' panel bots): they show where a
+    session's bot stands and are not ranked. Green deepens toward a column's best. Click a heading to sort by it.</p>
+</section>
+
+<section class="panel hs">
+  <h2>How bots see the game</h2>
+  <p>A bot is one Python file with a class <code>Bot</code>. Each tick it gets the tick's view and answers one action; the
+    same file plays in the simulator and in a rated duel on Express (the <a href="/ladder">Ladder</a>'s
+    <code>ladder_step</code>).</p>
+  <div class="snippet"><pre id="lg-bot">class Bot:
+    def step(self, view):
+        me = view.self                                   # an entry: its columns by name
+        if me.hitpoints &lt; 0.5 * me.max_hitpoints and 1 in view.open("food"):
+            return {"food": 1}                           # one integer a head; a head left out is 0
+        return {"prayer": 3, "attack": 2}                # Protect from Melee; attack with the ranged set</pre><button type="button" class="copy" data-copy-from="lg-bot">Copy</button></div>
+  <p>The view's entries are floats scaled to 0-1, by name (<code>view.opponent.frozen_ticks</code>);
+    <code>view.open(head)</code> lists the options open this tick. At run time a bot sees only the view, as a player sees
+    the screen: no files, no network, no other program.</p>
+  <h3>The game's knowledge</h3>
+  <p>A session has the same <code>lookup</code> and <code>wiki</code> an AI playing over MCP has: items, NPCs, drops, shops and
+    places, and the 2009 wiki with this world's notes and guides, from a pinned snapshot.</p>
+  <div class="snippet"><pre id="lg-know">academy-league lookup "dragon claws"
+academy-league wiki TzTok-Jad --section "Fighting TzTok-Jad"</pre><button type="button" class="copy" data-copy-from="lg-know">Copy</button></div>
+  <h3>Practise</h3>
+  <p>Against the public practice opponents on fresh seeds, from the repository (the simulator is Rust: <code>just research
+    rl setup</code> builds it):</p>
+  <div class="snippet"><pre id="lg-practice">just league bot.py duel-kits
+cd research/rl &amp;&amp; uv run python -m rs_rl.academy describe jad</pre><button type="button" class="copy" data-copy-from="lg-practice">Copy</button></div>
+</section>
+
+<section class="panel hs">
+  <h2>Method</h2>
+  <ul class="lg-method">
+    <li><b>Tasks.</b> <i>duel-kits</i>: a 1v1 duel at the Duel Arena, both sides in one kit drawn from the arena's kit table,
+      as Express plays it; each seed fought from both sides, a win, a loss or a draw. <i>jad</i>: TzTok-Jad at the Fight
+      Cave's last wave in the 2009 ranged kit; a fight scores the share of Jad's hitpoints taken, plus 1 and the share of
+      the budget left for a kill.</li>
+    <li><b>Sessions.</b> One session a model a task: a coding agent run by Harbor, with 30 minutes, no network but its
+      model's API, and one file handed in. Its transcript and token counts are kept; the cost is those tokens at list
+      prices.</li>
+    <li><b>Grading.</b> Every bot meets every other on the same private seeds, published by hash before the season. A
+      duel is won or lost; at Jad the higher score on a seed wins. One Bradley-Terry fit a task, a draw half a win, the
+      baseline at 1000, with a 95% interval. A bot that is missing, crashes or tampers is rated 0.</li>
+    <li><b>Headline.</b> The mean of a bot's task ratings (a task it has no session of counts 0); its interval the mean of the
+      task intervals' ends.</li>
+  </ul>
+</section>
+
+<section class="panel hs">
+  <h2>Cite</h2>
+  <div class="snippet"><pre id="lg-cite">@misc{academy_league,
+  author = {Juboor, David},
+  title  = {The Academy League: rated game-playing bots written by AI agents in RuneScape 2009's combat},
+  year   = {2026},
+  note   = {Software and board; cite the season and the commit you used}
+}</pre><button type="button" class="copy" data-copy-from="lg-cite">Copy</button></div>
+</section>

@@ -20,6 +20,8 @@ from .client import World
 from .latency import Latency
 
 CONTRACT = pathlib.Path(__file__).resolve().parents[1] / "contract.json"
+if not CONTRACT.exists():  # the academy-league wheel carries it in the package
+    CONTRACT = pathlib.Path(__file__).resolve().parent / "contract.json"
 
 
 def load_contract(world: World | None = None) -> dict:

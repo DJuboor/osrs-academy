@@ -13,6 +13,7 @@ people must offer them that source (AGPL section 13).
 | Client plugin layer and plugins (`client/src/main/java/net/runelite/`, `client/src/main/resources/net/runelite/`) | RuneLite, https://github.com/runelite/runelite | BSD 2-Clause (text below; each ported file keeps its own header) | |
 | Map renderer (`research/orb/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`research/orb/renderer/LICENSE`) | |
 | Agents (`research/agents/`) | original work | AGPL-3.0 (`research/agents/LICENSE`) | |
+| The Academy League's Bench (`research/rl/league/bench/`; `botview`, `botrun`, `grade`, `knowledge`, `academy` and `leagueboard` in `research/rl/rs_rl/`) | original work | MIT (`research/rl/league/bench/LICENSE`) | |
 
 ## What was changed
 

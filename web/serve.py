@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /ladder /research /ai. Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /ladder /league /research /ai. Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -12,6 +12,7 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
     GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each bot
                                                       version's live rating and season fit, its declared model, harness and spend
+    GET  /api/league                                  the Academy League's board (league.json beside this file, `just bench` refits it)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
     GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
     GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
@@ -78,10 +79,10 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/ai": "ai", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin", "/map": "map", "/ladder": "ladder"}
+         "/admin": "admin", "/map": "map", "/ladder": "ladder", "/league": "league"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "Research", "ai": "Bring your own AI", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
-          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "ladder": "Ladder"}
+          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "ladder": "Ladder", "league": "Academy League"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -1029,6 +1030,14 @@ def tool_list(tools: list[dict]) -> str:
             + group("Play", "While you are away, or on a goal you hand it from the game.", [t for t in tools if not t.get("looks")]))
 
 
+def league_board(path: Path) -> dict:
+    """The Academy League's board as `just bench` wrote it; none yet, an empty one."""
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {"season": 1, "tasks": [], "rows": []}
+
+
 def credit_list(path: Path) -> str:
     """The credits page's list: each fixed report's player and its one line, newest first; an exploit by its kind only,
     never what it was. credits.json: [{name, title, exploit?}], appended as reports are fixed (deploy/issues/bugs.py credit)."""
@@ -1174,6 +1183,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(*self.site.speedruns(q), "max-age=15")
             if path == "/api/ladder":
                 return self.json(*self.site.ladder(q), "max-age=15")
+            if path == "/api/league":
+                return self.json(200, league_board(HERE / "league.json"), "max-age=60")
             if path == "/api/downloads":
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":

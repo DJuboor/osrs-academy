@@ -1,0 +1,245 @@
+{
+ "benchmark": "academy-league",
+ "season": 1,
+ "generated": "2026-12-12",
+ "tasks": [
+  "duel-kits",
+  "jad"
+ ],
+ "seeds_sha256": {
+  "duel-kits": "d9aee31769a94e2ab81970f7f745fb1b06c1f3689e733e8c27ccb49a31c3d1b3",
+  "jad": "3786fd0c7d70b7f2bfcf4225d42d83678ccf7598d3ddddf53fbd72c287525e66"
+ },
+ "rows": [
+  {
+   "name": "baseline",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1000.0,
+     "lo": 1000.0,
+     "hi": 1000.0,
+     "games": 640,
+     "win_share": 0.6953,
+     "score_share": 0.7414
+    },
+    "jad": {
+     "rating": 1000.0,
+     "lo": 1000.0,
+     "hi": 1000.0,
+     "games": 640,
+     "win_share": 0.6016,
+     "score_share": 0.7883
+    }
+   },
+   "headline": 1000.0,
+   "headline_lo": 1000.0,
+   "headline_hi": 1000.0,
+   "cost_usd": null
+  },
+  {
+   "name": "oracle",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 983.1,
+     "lo": 947.3,
+     "hi": 1017.7,
+     "games": 640,
+     "win_share": 0.6734,
+     "score_share": 0.7203
+    },
+    "jad": {
+     "rating": 1000.0,
+     "lo": 984.0,
+     "hi": 1016.4,
+     "games": 640,
+     "win_share": 0.6016,
+     "score_share": 0.7883
+    }
+   },
+   "model": "",
+   "effort": "",
+   "agent": "oracle",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "oracle-duel-kits-20261212-092833",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    },
+    {
+     "task": "jad",
+     "job": "oracle-jad-20261212-092833",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    }
+   ],
+   "headline": 991.5,
+   "headline_lo": 965.6,
+   "headline_hi": 1017.0,
+   "cost_usd": null,
+   "rank": 1
+  },
+  {
+   "name": "lagged",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 958.0,
+     "lo": 915.3,
+     "hi": 998.8,
+     "games": 640,
+     "win_share": 0.6438,
+     "score_share": 0.6883
+    },
+    "jad": {
+     "rating": 992.6,
+     "lo": 976.9,
+     "hi": 1013.7,
+     "games": 640,
+     "win_share": 0.6078,
+     "score_share": 0.7812
+    }
+   },
+   "headline": 975.3,
+   "headline_lo": 946.1,
+   "headline_hi": 1006.2,
+   "cost_usd": null
+  },
+  {
+   "name": "starter",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 765.0,
+     "lo": 729.4,
+     "hi": 799.8,
+     "games": 640,
+     "win_share": 0.425,
+     "score_share": 0.4273
+    },
+    "jad": {
+     "rating": 334.5,
+     "lo": 273.0,
+     "hi": 406.7,
+     "games": 640,
+     "win_share": 0.1922,
+     "score_share": 0.1984
+    }
+   },
+   "headline": 549.8,
+   "headline_lo": 501.2,
+   "headline_hi": 603.2,
+   "cost_usd": null
+  },
+  {
+   "name": "sparring",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 605.5,
+     "lo": 562.0,
+     "hi": 643.7,
+     "games": 640,
+     "win_share": 0.1969,
+     "score_share": 0.2273
+    },
+    "jad": {
+     "rating": 412.2,
+     "lo": 348.8,
+     "hi": 486.8,
+     "games": 640,
+     "win_share": 0.2687,
+     "score_share": 0.2711
+    }
+   },
+   "headline": 508.9,
+   "headline_lo": 455.4,
+   "headline_hi": 565.2,
+   "cost_usd": null
+  },
+  {
+   "name": "random",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 576.4,
+     "lo": 534.6,
+     "hi": 614.2,
+     "games": 640,
+     "win_share": 0.1922,
+     "score_share": 0.1953
+    },
+    "jad": {
+     "rating": 306.2,
+     "lo": 236.2,
+     "hi": 386.9,
+     "games": 640,
+     "win_share": 0.1656,
+     "score_share": 0.1727
+    }
+   },
+   "headline": 441.3,
+   "headline_lo": 385.4,
+   "headline_hi": 500.6,
+   "cost_usd": null
+  },
+  {
+   "name": "nop",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "status": "no bot handed in"
+    },
+    "jad": {
+     "rating": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "status": "no bot handed in"
+    }
+   },
+   "model": "",
+   "effort": "",
+   "agent": "nop",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "nop-duel-kits",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    },
+    {
+     "task": "jad",
+     "job": "nop-jad",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    }
+   ],
+   "headline": 0.0,
+   "headline_lo": 0.0,
+   "headline_hi": 0.0,
+   "cost_usd": null,
+   "rank": 2
+  }
+ ]
+}
