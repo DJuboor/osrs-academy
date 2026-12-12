@@ -30,6 +30,7 @@ pub mod rng;
 pub mod roles;
 pub mod scripted;
 pub mod six;
+pub mod stage;
 pub mod team;
 pub mod seat;
 pub mod titan;
@@ -1013,8 +1014,8 @@ pub unsafe extern "C" fn rss_tiles(k: *mut seat::Kernel, on: i32) {
 /// Each boss's weight in an episode's draw (ten float64, seat::BOSSES' order), before the reset.
 #[no_mangle]
 pub unsafe extern "C" fn rss_weights(k: *mut seat::Kernel, w: *const f64) {
-    let mut v = [0f64; 10];
-    v.copy_from_slice(std::slice::from_raw_parts(w, 10));
+    let mut v = [1f64; seat::ALL_BOSSES];
+    v[..10].copy_from_slice(std::slice::from_raw_parts(w, 10));
     for e in (*k).eps.iter_mut() {
         e.cfg.weights = v;
     }
@@ -1043,7 +1044,7 @@ pub unsafe extern "C" fn rss_free(k: *mut seat::Kernel) {
 /// The row (its mode's observation and the privileged block), mask and info widths, into three size_t.
 #[no_mangle]
 pub unsafe extern "C" fn rss_sizes(k: *const seat::Kernel, out: *mut usize) {
-    std::ptr::copy_nonoverlapping([(*k).row(), seat::MASKS, seat::INFO].as_ptr(), out, 3);
+    std::ptr::copy_nonoverlapping([(*k).row(), (*k).masks(), seat::INFO].as_ptr(), out, 3);
 }
 
 /// Each player's generators (the fight's two from `seeds`, as KernelGoldenTest's R lines install them) and restore
@@ -1077,7 +1078,7 @@ pub unsafe extern "C" fn rss_reset(k: *mut seat::Kernel, rows: *mut f32, masks: 
     let k = &mut *k;
     let (n, row) = (k.eps.len(), k.row());
     let to = SeatSink(rewards, terminated, truncated, info);
-    k.reset_to(std::slice::from_raw_parts_mut(rows, n * row), std::slice::from_raw_parts_mut(masks, n * seat::MASKS), |c, o| to.put(c, o));
+    k.reset_to(std::slice::from_raw_parts_mut(rows, n * row), std::slice::from_raw_parts_mut(masks, n * k.masks()), |c, o| to.put(c, o));
 }
 
 /// `acts`: n x seat::HEADS int32; a player whose first value is negative starts over in place.
@@ -1086,7 +1087,7 @@ pub unsafe extern "C" fn rss_step(k: *mut seat::Kernel, acts: *const i32, acts_l
     let k = &mut *k;
     let (n, row) = (k.eps.len(), k.row());
     let to = SeatSink(rewards, terminated, truncated, info);
-    k.step_to(acts_in(acts, acts_len, n * seat::HEADS), std::slice::from_raw_parts_mut(rows, n * row), std::slice::from_raw_parts_mut(masks, n * seat::MASKS), |c, o| to.put(c, o));
+    k.step_to(acts_in(acts, acts_len, n * seat::HEADS), std::slice::from_raw_parts_mut(rows, n * row), std::slice::from_raw_parts_mut(masks, n * k.masks()), |c, o| to.put(c, o));
 }
 
 // ---- the boss_pvm lairs (pvm::Kernel, a boss_pvm task's `boss_pvm` space): a lair a row ----

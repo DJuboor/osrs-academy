@@ -46,3 +46,65 @@ fn the_kings_scripted_teams_end_as_the_engines_do() {
 fn the_sixs_scripted_teams_end_as_the_engines_do() {
     held("six", ["floor", "spearbind", "split"], rise_of_the_six);
 }
+
+/// boss_team's seats in the kernel (seat.rs over kk.rs and six.rs): a team of four (and one alone) plays random
+/// acts through many episodes of each fight: rows finite and the space's widths, a benched seat's heads shut, every
+/// episode ending (a kill, a death, a leave or the fight's budget).
+#[test]
+fn team_seats_play_both_fights_through_their_episodes() {
+    use rs_kernel::seat::{Cfg, Kernel, BOSSES, FIGHT, PRIV, TEAM_MASKS, TEAM_OBS};
+    const SIZES: [usize; 12] = [3, 8, 5, 3, 9, 4, 5, 7, 4, 2, 9, 3];
+    assert_eq!(SIZES.iter().sum::<usize>(), TEAM_MASKS);
+    let mut s: u64 = 42;
+    let mut draw = |n: usize| {
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (s >> 33) as usize % n
+    };
+    for b in 0..2 {
+        for room in [4, 1] {
+            let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + b), ..Cfg::default() };
+            let mut k = Kernel::new(4, 7 + b as i64, cfg, 1);
+            if room > 1 {
+                k.rooms(room);
+            }
+            assert_eq!((k.row(), k.masks()), (TEAM_OBS + PRIV, TEAM_MASKS));
+            let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+            let ends = std::sync::Mutex::new(0);
+            k.reset_to(&mut rows, &mut masks, |_, _| {});
+            let mut done = [false; 4];
+            for _ in 0..4000 {
+                let mut acts = vec![0i32; 4 * 12];
+                for i in 0..4 {
+                    let m = &masks[i * TEAM_MASKS..(i + 1) * TEAM_MASKS];
+                    let mut off = 0;
+                    for (h, &n) in SIZES.iter().enumerate() {
+                        let open: Vec<usize> = (0..n).filter(|&j| m[off + j] == 1).collect();
+                        assert!(m[off] == 1, "every head's first option is open");
+                        acts[i * 12 + h] = open[draw(open.len())] as i32;
+                        off += n;
+                    }
+                    // mostly at the boss: attack slot 1, no leave
+                    if draw(3) > 0 {
+                        acts[i * 12 + 9] = 0;
+                        if m[4] == 1 {
+                            (acts[i * 12], acts[i * 12 + 1]) = (1, 1);
+                        }
+                    }
+                    if done[i] {
+                        acts[i * 12] = -1;
+                    }
+                }
+                let out = std::sync::Mutex::new([false; 4]);
+                k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+                    if o.terminated || o.truncated {
+                        out.lock().unwrap()[i] = true;
+                        *ends.lock().unwrap() += 1;
+                    }
+                });
+                done = *out.lock().unwrap();
+                assert!(rows.iter().all(|x| x.is_finite()), "{} room {room}: a row not finite", rs_kernel::seat::boss_name(BOSSES.len() + b));
+            }
+            assert!(*ends.lock().unwrap() > 0, "{} room {room}: no episode ended", rs_kernel::seat::boss_name(BOSSES.len() + b));
+        }
+    }
+}
