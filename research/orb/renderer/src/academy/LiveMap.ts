@@ -898,10 +898,14 @@ export class LiveMap {
 
     /** The planes drawn. Following, the client's rule for roofs: the planes above the player go while the tile they
      *  stand on is under a roof, and always with roofs off. A free camera draws them all, or with roofs off the ground
-     *  plane alone. */
+     *  where it looks and none above it (a bridge's plane where one is, as the Duel Arena's rings are). */
     private roofPlane(): number {
         const w = this.followName ? this.where(this.followName) : undefined;
-        if (!w) return this.roofs ? 3 : 0;
+        if (!w) {
+            if (this.roofs) return 3;
+            const [x, z] = this.lookAt().map(Math.floor);
+            return this.drawLevel(x, z, 0);
+        }
         const x = Math.floor(w.x),
             z = Math.floor(w.z);
         if (!this.roofs) return this.drawLevel(x, z, w.level);

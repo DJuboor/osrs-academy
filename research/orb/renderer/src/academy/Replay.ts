@@ -1001,8 +1001,9 @@ export class Replay {
         // the point the view is of: a place the camera went to, else the held subject (the first seat)
         const t = this.subjects()[0] ?? this.tracks.get(this.sides[0]);
         const p = !this.held && this.place ? { x1: Math.floor(this.place.x), z1: Math.floor(this.place.z), level: this.place.level } : t;
-        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away
-        if (!p) return this.roofWas ?? (this.roofs ? 3 : 0);
+        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away; none yet,
+        // with roofs off the ground where the camera aims (a bridge's plane where one is: the Duel Arena's rings)
+        if (!p) return this.roofWas ?? (this.roofs ? 3 : this.aim ? this.drawLevel(Math.floor(this.aim[0]), Math.floor(this.aim[1]), this.aim[2]) : 0);
         if (!this.roofs) return (this.roofWas = this.drawLevel(p.x1, p.z1, p.level));
         const sq: any = this.renderer.mapManager.getMap(
             Math.floor(p.x1 / 64),
