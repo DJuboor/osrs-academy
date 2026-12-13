@@ -1580,12 +1580,6 @@ impl Fight {
                     self.p[o].prayer_points = (self.p[o].prayer_points - est[k] as f64 * 0.25).max(0.0);
                 }
             }
-            if !two {
-                self.cursed(i, o, est[k].max(0)); // each battle state's own (the claws' four)
-            }
-        }
-        if n == 4 {
-            self.cursed(i, o, 0); // the claws' own state after its four, its hit none
         }
         for (t, e) in aoe[..naoe].iter_mut() {
             if *e > 0 && *t as usize >= crate::castlewars::BAR {
@@ -1600,11 +1594,23 @@ impl Fight {
                     v.prayer_points = (v.prayer_points - *e as f64 * 0.25).max(0.0);
                 }
             }
-            if (*t as usize) < crate::castlewars::BAR {
-                self.cursed(i, *t as usize, (*e).max(0)); // MagicSwingHandler: each target's own state, on that target
-            }
         }
         self.wear_weapon(i);
+        // AncientCurses.onHit, after each state's weapon wear (checkWeaponDegrades draws first)
+        if !two {
+            for k in 0..n {
+                self.cursed(i, o, est[k].max(0)); // each battle state's own (the claws' four)
+            }
+            if n == 4 {
+                self.cursed(i, o, 0); // the claws' own state after its four, its hit none
+            }
+        }
+        for k in 0..naoe {
+            let (t, e) = aoe[k];
+            if (t as usize) < crate::castlewars::BAR {
+                self.cursed(i, t as usize, e.max(0)); // MagicSwingHandler: each target's own state, on that target
+            }
+        }
         if smite && two && total > 0 && self.p[o].prayer_points > 0.0 {
             self.p[o].prayer_points = (self.p[o].prayer_points - total as f64 * 0.25).max(0.0);
         }
