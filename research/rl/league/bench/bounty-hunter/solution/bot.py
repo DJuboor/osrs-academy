@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The bounty-hunter baseline, held at 1000: duel-kits' scripted fighter that walks to its target.
 
-Protect Item and run on; walks at the opponent while it is over 7 tiles off; prays against the opponent's weapon
-style; attacks with a style the opponent is not protecting (ice barrage on one not frozen, then range, melee with the
-set's weapon, blood barrage; with every open style prayed against, the first open one anyway); a special (godsword,
-claws, maul, dragon dagger, as carried) once the opponent is under 55%; eats below half and a karambwan below a third;
-a brew below 40%, a restore or prayer potion at low prayer, its boosts while they raise something. Never leaves."""
+Protect Item and run on; walks at the opponent while it is over 7 tiles off; prays against the swing it expects (guard);
+attacks with a style the opponent is not protecting (ice barrage on one not frozen, then range, melee with the set's
+weapon, blood barrage; with every open style prayed against, the first open one anyway); a special (godsword, claws,
+maul, dragon dagger, as carried) once the opponent is under 55%; eats below half and a karambwan below a third; a brew
+below 40%, a restore or prayer potion at low prayer, its boosts while they raise something. Never leaves."""
 
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
@@ -13,6 +13,24 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # wh
 
 
 class Bot:
+    def __init__(self):
+        self.shown = set()  # the styles the opponent has worn or swung: 0 melee, 1 ranged, 2 magic
+
+    def guard(self, view):
+        """The protect prayer for the opponent's next swing. It swings a style this player's prayer leaves open, so the
+        prayer holds until that swing is due and then turns to the first style (magic, ranged, melee) the opponent has
+        shown that the prayer on leaves open."""
+        s, o, f = view.self, view.opponent, view.fight
+        style = max(range(3), key=lambda i: o[("weapon_melee", "weapon_ranged", "weapon_magic")[i]])
+        hits = (f.opp_melee_max_hit, f.opp_ranged_max_hit, f.opp_magic_max_hit)
+        self.shown |= {style} | {i for i, h in enumerate(hits) if h > 0}
+        on = next((i for i, c in enumerate(("protect_melee", "protect_missiles", "protect_magic")) if s[c]), None)
+        if o.ticks_to_next_attack * 8 <= 1:
+            style = next((i for i in (2, 1, 0) if i in self.shown and i != on), style)
+        elif on is not None:
+            style = on
+        return (3, 2, 1)[style]
+
     def step(self, view):
         s, o, mask = view.self, view.opponent, view.mask
         a = {}
@@ -20,8 +38,7 @@ class Bot:
             a["bounty"] = 2
         elif mask["bounty"][3]:
             a["bounty"] = 3
-        weapon = max(range(3), key=lambda i: o[("weapon_melee", "weapon_ranged", "weapon_magic")[i]])
-        a["prayer"] = next((k for k in ((3, 2, 1)[weapon], 1, 2, 3, 4) if mask["prayer"][k]), 0)
+        a["prayer"] = next((k for k in (self.guard(view), 1, 2, 3, 4) if mask["prayer"][k]), 0)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
         if hp < 0.5 and mask["food"][1]:
             a["food"] = 1
