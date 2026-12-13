@@ -262,6 +262,14 @@ export function rowTitle(r: { id?: string | null; title: string; arena?: string;
     return `${w} beat ${w === a ? b : a}`;
 }
 
+/** A name as the game shows it: the text without its <col=rrggbb> markup, and the colour it opens with (an Ancestral
+ *  Glyph's cyan). */
+export function colName(raw?: string | null): { text: string; colour?: string } {
+    const s = String(raw ?? "");
+    const m = /<col=([0-9a-f]{6})>/i.exec(s);
+    return { text: s.replace(/<\/?col(=[0-9a-f]*)?>/gi, ""), colour: m ? `#${m[1]}` : undefined };
+}
+
 /** A list's row of a Bench run, whose task its list's chip already says: the bot and the seed, "Haiku 5.5 · seed 0"; any
  *  other row its rowTitle. */
 export function listTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null; seed?: number | null }): string {
@@ -677,7 +685,7 @@ export class Replay {
                     ) ??
                     (all.length === 2 ? all.find((o) => o !== e) : undefined);
                 if (!by) continue;
-                const k = by.id != null ? `#${by.name}` : by.n;
+                const k = by.id != null ? `#${colName(by.name).text}` : by.n;
                 dealt.set(k, [...(dealt.get(k) ?? []), ...e.hits.map((h) => h.damage)]);
             }
             for (const [k, hits] of dealt) {
@@ -1455,7 +1463,7 @@ export class Replay {
 
     /** A side's or NPC's shown name, short: a model and its seat's number ("Sonnet 5.5", then the seat). */
     nameOf(k: string): string {
-        return k.startsWith("#") ? k.slice(1) : shortName(this.body?.labels?.[k] ?? title(k));
+        return k.startsWith("#") ? colName(k.slice(1)).text : shortName(this.body?.labels?.[k] ?? title(k));
     }
 
     /** What is being watched, said short ("Castle Wars · Opus 5.5 v Baseline"). */

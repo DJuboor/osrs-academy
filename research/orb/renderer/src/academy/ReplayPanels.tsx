@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
 import { PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
@@ -520,21 +520,24 @@ export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
             {groups.map(([label, g]) => (
                 <div key={label}>
                     <div className="rp-section live-dim">{label}</div>
-                    {g.slice(0, 24).map((e) => (
-                        <div key={e.n} className="rp-fighter rp-npc">
-                            <div className="rp-meter" title={`${e.name}: ${e.hp}/${e.maxHp}`}>
-                                <span className="rp-name" style={{ color: NPC_COLOUR }}>
-                                    {e.name}
-                                </span>
-                                <div className="rp-track hp">
-                                    <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
+                    {g.slice(0, 24).map((e) => {
+                        const name = colName(e.name);
+                        return (
+                            <div key={e.n} className="rp-fighter rp-npc">
+                                <div className="rp-meter" title={`${name.text}: ${e.hp}/${e.maxHp}`}>
+                                    <span className="rp-name" style={{ color: name.colour ?? NPC_COLOUR }}>
+                                        {name.text}
+                                    </span>
+                                    <div className="rp-track hp">
+                                        <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
+                                    </div>
+                                    <span className="live-value">
+                                        {e.hp}/{e.maxHp}
+                                    </span>
                                 </div>
-                                <span className="live-value">
-                                    {e.hp}/{e.maxHp}
-                                </span>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                     {g.length > 24 && <div className="live-dim rp-pad">and {g.length - 24} more</div>}
                 </div>
             ))}
