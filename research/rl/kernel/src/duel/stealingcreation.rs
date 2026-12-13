@@ -3549,13 +3549,16 @@ impl Fight {
             end(self);
         }
         // a crossing's or a prayer's lock from the last game's end holds on into this one (delayEntity's lock outlives the
-        // game's leave, which drops only the move still to land)
-        let locked = self.sc.as_deref().map(|g| g.locked);
+        // game's leave, which drops only the move still to land); so does each player's impact log, cleared only by a
+        // death, which StealingCreationGame.enter marks as seen: a death in this game clears the log but not what was
+        // seen, so the damage after it scores only past the old total
+        let kept = self.sc.as_deref().map(|g| (g.locked, g.log));
         let levels = self.sc_setup(base);
         self.begin();
         self.sc_start(base, levels, ticks, tick_ms);
-        if let Some(l) = locked {
-            gm(self).locked = l;
+        if let Some((locked, log)) = kept {
+            let gm = gm(self);
+            (gm.locked, gm.log, gm.seen) = (locked, log, log);
         }
         self.world_tick();
         self.sc_first(1, rows, masks, outs);
