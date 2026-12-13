@@ -357,6 +357,14 @@ object LeagueReplays {
         n.direction?.let { "dir" to it.name.lowercase() },
         n.properties.combatPulse.getVictim()?.let { "target" to if (it is Player) Live.key(it) else "#${it.index}" })
 
+    /** [id]'s run told it is over: its scene keeps [FALL] ticks more at most (the hit that ended it lands, the death
+     *  plays), then [finish]. The ticks it still has to keep, or null for no such recording. On the game thread. */
+    internal fun closing(id: String): Int? {
+        val s = scenes[id] ?: return null
+        if (s.stopAt == Int.MAX_VALUE) s.stopAt = s.frames.size + FALL
+        return (minOf(s.stopAt, MAX_SCENE_FRAMES) - s.frames.size).coerceAtLeast(0)
+    }
+
     /** [id]'s scene over: its replay kept and its result put on the record, a Bench run's ([winner] of its sides, a
      *  [score] and what the engine said of each seat's end, [info]). */
     fun finish(id: String, winner: String?, score: Double?, info: Any?): Map<String, Any?> {
@@ -522,7 +530,7 @@ object LeagueReplays {
             "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
             "`seed` (the seed's index in its seeds), `which` (median or best of the private seeds, or practice: a public practice seed), `model` (who wrote the bot, as declared), `scripted` (true for a " +
             "hand-written bot), `names` (each seat's name in the replay: its side's bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
-            "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info) -> its result, which " +
+            "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info): the scene keeps $FALL ticks more, then -> its result, which " +
             "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
             mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
@@ -531,6 +539,9 @@ object LeagueReplays {
                 "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
             platform.agent.Fixtures.check()
             args["finish"]?.toString()?.let { id ->
+                // a run ends on the tick it sees its end (a death decided by the swing that rolls it): the fall after is kept
+                val left = Agents.onGame { closing(id) }.get(10, TimeUnit.SECONDS) ?: 0
+                if (platform.rl.Lockstep.on) platform.rl.Lockstep.step(left) else Thread.sleep((left + 1) * core.ServerConstants.TICK_MS)
                 val out = Agents.onGame { finish(id, args["winner"]?.toString()?.takeIf { it.isNotBlank() }, (args["score"] as? Number)?.toDouble(), args["info"]) }.get(10, TimeUnit.SECONDS)
                 flush()
                 return@Tool out

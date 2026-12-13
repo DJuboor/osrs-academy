@@ -229,4 +229,22 @@ class LeagueReplaysTest {
             seat.close()
         }
     }
+
+    @Test
+    fun aRunToldItIsOverKeepsTheFallBeforeItCloses() {
+        root()
+        val seat = TestUtils.getMockPlayer("closeseat")
+        try {
+            seat.location = Location.create(3440, 3140, 0)
+            val s = LeagueReplays.record(listOf("closeseat"), mapOf("task" to "duel-kits", "bot" to "tick", "opponent" to "baseline"))
+            repeat(3) { LeagueReplays.tick(listOf(seat)) }
+            // When the run says it is over (its last swing rolled, the hit not landed yet)
+            assertEquals(LeagueReplays.FALL, LeagueReplays.closing(s.id))
+            repeat(20) { LeagueReplays.tick(listOf(seat)) }
+            // Then the replay keeps the fall after it, and no more
+            assertEquals(3 + LeagueReplays.FALL, LeagueReplays.finish(s.id, null, 0.0, null)["ticks"])
+        } finally {
+            seat.close()
+        }
+    }
 }
