@@ -1,0 +1,23 @@
+{{Academy note|Rigour is later content brought into this world from Old School RuneScape, where it is learned from a dexterous prayer scroll. Here it is learned from a scroll too, and its numbers are Old School's. The game's own messages spell it Rigor. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Rigour''' is a Ranged [[Prayer]] above [[Eagle Eye]]. It needs 74 Prayer and 70 Defence, and must be learned before it can be used. It sits in the prayer book after [[Piety]].
+
+== Learning it ==
+Read either scroll; the scroll crumbles and the prayer is yours for good ("You study the scroll and learn a new prayer: Rigor."):
+* a '''dexterous prayer scroll''', which [[Reggie]] sells at the [[Fist of Guthix]] for 400 Fist of Guthix tokens;
+* a '''[[Scroll of rigour]]''' from the [[Dungeoneering]] rewards trader.
+Until then switching it on says: "You haven't learned Rigor: read its prayer scroll first (Reggie sells them at the Fist of Guthix)."
+
+== What it does ==
+* Raises your Ranged by 20% of your level for accuracy and by 23% for damage, and your Defence by 25%, for combat. The boosts count in the tick you shoot or are attacked; they do not show on your skill levels.
+* Against Eagle Eye's 15% to both, it is the better ranged prayer once learned.
+
+== Drain ==
+Its drain number is 2, as [[Piety]]'s: with no prayer bonus it drains 0.3 points every 2 ticks, a point every 6⅔ ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]].
+
+== With other prayers ==
+Switching Rigour on switches off every other Ranged or Magic prayer ([[Eagle Eye]], [[Mystic Might]], Augury and the lower ones), every Defence prayer, and every Attack or Strength prayer ([[Piety]] and [[Chivalry]] among them). The protection prayers, [[Smite]], [[Redemption]], [[Retribution]] and [[Protect Item]] can be on beside it.
+
+== Augury ==
+Its Magic twin, '''Augury''', needs 77 Prayer and 70 Defence and is learned the same way, from an arcane prayer scroll (400 tokens from Reggie) or a scroll of augury. It raises Magic by 25% for magic accuracy and magic defence, and Defence by 25%, and drains as Rigour does.
+
+[[Category:Academy pages]] [[Category:Prayer]]

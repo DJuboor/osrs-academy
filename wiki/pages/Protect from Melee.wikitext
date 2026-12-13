@@ -1,0 +1,19 @@
+{{Academy note|Protect from Melee as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Protect from Melee''' is a [[Prayer]] at level 43. While it is on, its icon shows over your head for everyone to see.
+
+== What it does ==
+* '''Against monsters''': a melee hit you are praying against does 0 damage. A few bosses' attacks go through it in part or whole: the [[Kalphite King]] and the [[Rise of the Six]] brothers' hits are only halved, and some specials ignore prayer (each boss's page says which).
+* '''Against players''': a melee hit you are praying against does 40% less (60% of the roll, rounded down). A [[Granite maul]] special is cut like any melee hit.
+* '''Verac's set''': a player or monster wearing all four pieces of Verac's equipment hits through it now and then.
+* The hit is rolled, and the prayer read, in the tick the attack goes out: the prayer must be on then, not when the hit lands. See [[Prayer flicking]].
+* A [[Dragon scimitar]] special that lands on a player switches their protection prayers off; they can switch them back on at once.
+
+== Drain ==
+Its drain number is 4: with no prayer bonus it drains 0.15 points every 2 ticks, a point every 13⅓ ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Only one of Protect from Melee, [[Protect from Missiles]], [[Protect from Magic]], [[Retribution]], [[Redemption]] and [[Smite]] can be on at a time: switching one on switches the others off. Protect from Summoning can be on beside a protection prayer. Every other prayer can be on with it.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

@@ -1,0 +1,16 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Piety''' is the strongest melee [[Prayer]] of 2009: it needs 70 Prayer and 70 Defence, and the [[Knight Waves training ground|Knight Waves]] completed ("You need to complete the Knight Waves Training Grounds to use this prayer.").
+
+== What it does ==
+* Raises your Attack by 20%, Strength by 23% and Defence by 25% of your levels, for combat. The boosts count in the tick you swing or are swung at; they do not show on your skill levels.
+* It works in player-versus-player fights as against monsters.
+
+== Drain ==
+Its drain number is 2: with no prayer bonus it drains 0.3 points every 2 ticks, a point every 6⅔ ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Switching Piety on switches off every other prayer that boosts Attack, Strength or Defence ([[Incredible Reflexes]], [[Ultimate Strength]], Steel Skin, [[Chivalry]] and the lower ones), and every Ranged or Magic prayer ([[Eagle Eye]], [[Mystic Might]], [[Rigour]], Augury and the lower ones). The protection prayers, [[Smite]], [[Redemption]], [[Retribution]], [[Protect Item]], Rapid Heal and Rapid Restore can be on beside it.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

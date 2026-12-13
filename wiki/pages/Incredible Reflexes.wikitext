@@ -1,0 +1,15 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Incredible Reflexes''' is a [[Prayer]] at level 34.
+
+== What it does ==
+* Raises your Attack by 15% of your level, for combat: melee hits land more often.
+
+== Drain ==
+Its drain number is 3: with no prayer bonus it drains 0.2 points every 2 ticks, a point every 10 ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Switching it on switches off the other Attack prayers (Clarity of Thought, Improved Reflexes), [[Chivalry]] and [[Piety]], and every Ranged or Magic prayer. It can be on beside [[Ultimate Strength]] and Steel Skin, and beside the protection prayers.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

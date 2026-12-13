@@ -1,0 +1,15 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Mystic Might''' is a [[Prayer]] at level 45, the strongest Magic prayer of 2009.
+
+== What it does ==
+* Raises your Magic by 15% of your level, for combat: your spells land more often.
+
+== Drain ==
+Its drain number is 3: with no prayer bonus it drains 0.2 points every 2 ticks, a point every 10 ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Switching it on switches off the other Magic and Ranged prayers (Mystic Will, Mystic Lore, Sharp Eye, Hawk Eye, [[Eagle Eye]], [[Rigour]], Augury) and every Attack or Strength prayer, [[Chivalry]] and [[Piety]] among them. It can be on beside a Defence prayer such as Steel Skin, and beside the protection prayers.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]
