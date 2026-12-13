@@ -57,7 +57,7 @@ import torch
 import torch.multiprocessing as mp
 
 from .ego import EgoNet
-from .entity import SIZES, Entity
+from .entity import SIZES, WALKS, Entity
 from .env import for_task, load_contract
 from .fast import Fast, FastCaves, FastJad, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
 from .fast import parser as fast_parser
@@ -208,10 +208,10 @@ def task_args(a, task: str, share: float):
 def fused(net: EgoNet, x: torch.Tensor, m: torch.Tensor, priv: torch.Tensor, acts: torch.Tensor, logp_old: torch.Tensor, adv: torch.Tensor,
           ret: torch.Tensor, seg: torch.Tensor, coef: torch.Tensor, clip: torch.Tensor, vf: torch.Tensor, floors: torch.Tensor, floor_coef: torch.Tensor,
           krow: torch.Tensor | None = None, drawn: torch.Tensor | None = None, kseg: torch.Tensor | None = None,
-          w: torch.Tensor | None = None, kmask: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+          w: torch.Tensor | None = None, kmask: torch.Tensor | None = None, kinds: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Every task's loss on one minibatch in one pass of the net (rs_rl.fast.Fast.losses a task, each over its own rows
     [seg], with its entropy weight [coef], clip, value weight, head floors and their weight; the kickstart's draws [drawn]
-    at rows [krow] of tasks [kseg] read by the heads off the same pass at weight [w], under masks [kmask]), summed by each task's share of the
+    at rows [krow] of tasks [kseg] read by the heads off the same pass at weight [w], under masks [kmask]; each row's [kinds], moe.Heads'), summed by each task's share of the
     rows: the loss, each task's (pi, v, ent, kl, aux), its heads' entropy where they have a choice, and its draws' negative
     log likelihood. Every actor slot is run: a slot a task's source lacks has no entity in its rows and a target its masks
     never open, so it adds nothing to the attention or the heads (Wire's check), and the rows come out as its wire's own."""
@@ -219,13 +219,16 @@ def fused(net: EgoNet, x: torch.Tensor, m: torch.Tensor, priv: torch.Tensor, act
     parts = net.inputs(x)
     s, keys = net.torso(parts)
     out = net.critic_out(s, parts, priv)
-    _, lp, ents = net.heads(s, keys, m, acts)
+    _, lp, ents = net.heads(s, keys, m, acts, kinds=kinds)
     v = -(hl_gauss(ret * (VMAX / net.span), net.centers) * out.float().log_softmax(-1)).sum(-1) if net.hl else 0.5 * (out.squeeze(-1).float() - ret).pow(2)
     ratio = (lp - logp_old).exp()
     c = clip[seg]
     pi = -torch.min(ratio * adv, torch.minimum(torch.maximum(ratio, 1 - c), 1 + c) * adv)
     ents = ents.float()
-    opens = torch.stack([o.sum(-1) >= 2 for o in m.split(SIZES, -1)], -1).float()
+    opens = torch.stack([o.sum(-1) >= 2 for o in m.split(SIZES, -1)], -1)
+    if kinds is not None:  # a staying act's walk has no choice
+        opens[:, list(WALKS)] &= ~net.heads.stays[kinds, acts[:, NAMES.index("errand")], acts[:, NAMES.index("make")]][:, None]
+    opens = opens.float()
 
     def by(r: torch.Tensor, at: torch.Tensor = seg) -> torch.Tensor:  # a sum a task, by a one-hot mask: Inductor's index_add_ into
         # a task dimension of 1 emits an atomic add Triton refuses ("Expected pointer argument to have shape [8, 1]")
@@ -237,7 +240,8 @@ def fused(net: EgoNet, x: torch.Tensor, m: torch.Tensor, priv: torch.Tensor, act
     part = mean[:, 0] + vf * mean[:, 1] - coef * mean[:, 2] + floor_coef * torch.relu(floors - open_ent).sum(-1)
     nll = torch.zeros_like(coef)
     if krow is not None:
-        _, lpd, _ = net.heads(s.index_select(0, krow), keys.index_select(0, krow), m.index_select(0, krow) if kmask is None else kmask, drawn)
+        _, lpd, _ = net.heads(s.index_select(0, krow), keys.index_select(0, krow), m.index_select(0, krow) if kmask is None else kmask, drawn,
+                              kinds=None if kinds is None else kinds.index_select(0, krow))
         nll = by(-lpd, kseg) / by(torch.ones_like(lpd), kseg).clamp(min=1)
         part = part + w * nll
     stats = torch.cat([mean, torch.zeros_like(n)[:, None]], 1)  # (pi, v, ent, kl) and the token network's aux: none here
@@ -405,7 +409,7 @@ class Player:
             return row
         ticks = [s for _, _, s in g.results[-a.window:]]
         row = {"samples_total": sub.samples[g.name], g.name: g.stats(a.window), "fight_ticks": round(float(np.mean(ticks)), 1) if ticks else None,
-               "opponents": sub.opponents()}
+               "opponents": sub.opponents(), "behaviour": sub.behaviour()}
         if sub.surv.any():
             row["survival"] = survival_row(sub.surv)
             sub.surv_log = [*sub.surv_log[-99:], sub.surv.cpu().numpy().copy()]  # a survival lesson's pass reads them (Fast.next_lesson)
@@ -695,7 +699,8 @@ class Mix:
                         if not len(idx):
                             continue
                         x, m, priv, acts = p.batch(p.tt[idx], p.rr[idx])
-                        ins.append([x, m, priv, acts, p.logp[idx], p.adv[idx], p.ret[idx], torch.full((len(idx),), i, device=dev)])
+                        ins.append([x, m, priv, acts, p.logp[idx], p.adv[idx], p.ret[idx], torch.full((len(idx),), i, device=dev),
+                                    torch.full((len(idx),), p.wire.stay_kind, device=dev)])
                         here[i] = 1.0
                         if w[t] > 0 and self.kick[t] == PLAN:  # the plan's draws on the runner rows it teaches
                             rows, d, km = cw_plan(p.roll["raw"][p.tt[idx], p.rr[idx]], m)
@@ -714,10 +719,10 @@ class Mix:
                         at += len(idx)
                     if not ins:
                         continue
-                    x, m, priv, acts, logp, adv, ret, seg = (torch.cat(c) for c in zip(*ins))
+                    x, m, priv, acts, logp, adv, ret, seg, kinds = (torch.cat(c) for c in zip(*ins))
                     self.opt.zero_grad()
                     kick = (torch.cat(krow), torch.cat(drawn), torch.cat(kseg), kw, torch.cat(kmask)) if krow else ()
-                    loss, st, op, kl = self.losses(self.net, x, m, priv, acts, logp, adv, ret, seg, coef, clip, vf, floors, fcoef, *kick)
+                    loss, st, op, kl = self.losses(self.net, x, m, priv, acts, logp, adv, ret, seg, coef, clip, vf, floors, fcoef, *kick, kinds=kinds)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(self.params, a.max_grad_norm)
                 self.opt.step()

@@ -92,6 +92,17 @@ assert [len(OPTIONS[h]) for h in NAMES] == SIZES
 # Dependencies (nets.dependencies' rows: head, option, all (1) or none (0), on head, on option): a target exactly when
 # there is an attack; a farcast distance exactly when the move is farcast.
 DEPS = sorted([[1, 0, 1, 0, 0]] + [[1, k, 0, 0, 0] for k in range(1, 1 + ACTORS)] + [[7, 0, 0, 6, 3]] + [[7, k, 1, 6, 3] for k in range(1, 7)])
+# The acts a walk on the same tick undoes: the kernel acts first and walks after, and a walk stops what the seat was doing
+# (Stealing Creation's gather, its barrier bash and a familiar's attack; Castle Wars' door break, its dig or collapse and its
+# barricade hack). STAYS[k][errand, make] is whether the act the two heads resolve to in kind k (STAY_KIND; 0 every other)
+# is one of them: on such a tick the walk heads (WALKS) resolve to none and drop out of the policy's log probability and
+# entropy (moe.Heads), so the walk that would cancel it is neither sent nor trained.
+WALKS = (NAMES.index("step"), NAMES.index("goto"))
+STAY_KIND = {"pvp_xsteal": 1, "pvp_xcastle": 2}
+STAYS = np.zeros((3, len(ERRAND), len(MAKE)), bool)
+STAYS[1, [ERRAND.index(e) for e in ("gather", "attack_barrier", "attack_familiar")]] = True
+STAYS[2, 4] = True  # Castle Wars' act 4 (CW_ERRAND), the enemy's large door, whatever the make head says
+STAYS[2, 0, [3, 11]] = True  # its acts 11 and 19 (CW_MAKE), a pickaxe's dig and the enemy barricade's hack, the errand head none
 TOKENS = ["self"] + ["actor"] * ACTORS + ["item"] * len(ITEM_KINDS) + ["area", "pending"]
 PENDING = CAP + 1 + CAP * sum(SIZES)
 
@@ -629,8 +640,18 @@ class Source:
             u["set"] = m["weapon"]
         return np.concatenate([u[h] for h in NAMES], 1)
 
-    def to_source(self, a: np.ndarray, obs: dict[str, np.ndarray]) -> np.ndarray:
-        """Union actions (N, len(HEADS)) as the source's heads (N, its heads), in its head order."""
+    def settle(self, a: np.ndarray) -> np.ndarray:
+        """Union actions as they are sent: the walk heads none where the act stays (STAYS)."""
+        stay = STAYS[STAY_KIND.get(self.kind, 0), a[:, NAMES.index("errand")], a[:, NAMES.index("make")]]
+        out = a.copy()
+        out[np.ix_(stay, WALKS)] = 0
+        return out
+
+    def to_source(self, a: np.ndarray, obs: dict[str, np.ndarray], settle: bool = True) -> np.ndarray:
+        """Union actions (N, len(HEADS)) as the source's heads (N, its heads), in its head order; settled first unless
+        [settle] is False (a caller that settles them itself: fast.Table reads a head off two at most)."""
+        if settle:
+            a = self.settle(a)
         n = len(a)
         out = np.zeros((n, len(self.heads)), np.int64)
         col = {h: i for i, h in enumerate(self.heads)}

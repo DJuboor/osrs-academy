@@ -175,7 +175,7 @@ class Kernel:
         names = (protocol["task"], "boss_pvm1", "jad")  # the trainer's space, widened by the protocol's union
         self.ent = Entity(spaces(self.full, *names, *[u for u in protocol.get("union", ()) if u not in names]))
         src = self.ent.sources[contract["task"]["space"]]
-        self.wire, self.to_source = Wire(src, self.dev), Table(lambda u: src.to_source(u, {}), SIZES, self.dev)
+        self.wire, self.to_source = Wire(src, self.dev), Table(lambda u: src.to_source(u, {}, settle=False), SIZES, self.dev)
         self.heads = len(contract["actions"]["heads"])
         self.cache: dict = {}
 
@@ -250,7 +250,7 @@ class Kernel:
                     x, mk = self.wire.flat(raw[r], dt[r], held[r], react.uni[r]), self.wire.mask(mask[r])
                     with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
                         union[r], ents[s] = self.act(nets[s], x, mk)
-                sent_src = self.to_source(union)
+                sent_src = self.to_source(self.wire.settle(union))
                 fighting = torch.from_numpy(np.repeat(live, 2) & ~prev_done).to(dev)
                 for s in "ab":  # the side's own decisions, in fights still counted (h2h.py's columns of duel_macro)
                     r = rows[s]

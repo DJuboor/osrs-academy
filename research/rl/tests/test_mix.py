@@ -27,7 +27,7 @@ def test_every_kernel_task_maps_into_one_union_within_the_fast_loops_tables():
         src = ent.sources[for_task(load_contract(), task)["task"]["space"]]
         # When its source is wired as the fast loop wires it (every source head off two union heads at most)
         wire = Wire(src, dev)
-        Table(lambda u: src.to_source(u, {}), SIZES, dev)
+        Table(lambda u: src.to_source(u, {}, settle=False), SIZES, dev)
         # Then every union head has an option its masks open, the heads it lacks only their no-op
         m = torch.ones((4, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8)
         u = wire.mask(m, torch.zeros((4, wire.obs + src.space["privileged"][0]["shape"][0])))
@@ -98,10 +98,12 @@ def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kick
     a = parser().parse_args(["--net", "ego", "--ego-width", "32", "--teacher-samples", "2"])
     ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
     net = build(net_config(a, ent))
-    # Given a minibatch of two tasks' rows (the duel's one actor slot, the cave's eight), each with its own entropy
-    # weight, the cave with head floors, the duel kickstarted on two draws a row
+    # Given a minibatch of three tasks' rows (the duel's one actor slot, the cave's eight, Stealing Creation's with a
+    # gather on half its rows), each with its own entropy weight, the cave and Stealing Creation with head floors, the
+    # duel kickstarted on two draws a row
     rows, k = [], a.teacher_samples
-    for task, n, coef, floor in (("duel_macro_mixed", 24, 0.003, None), ("caves", 40, 0.01, {"overhead": 0.3, "move": 2.0})):
+    for task, n, coef, floor in (("duel_macro_mixed", 24, 0.003, None), ("caves", 40, 0.01, {"overhead": 0.3, "move": 2.0}),
+                                 ("stealingcreation", 16, 0.003, {"goto": 0.2, "errand": 0.05})):
         src = ent.sources[for_task(load_contract(), task)["task"]["space"]]
         wire = Wire(src, torch.device("cpu"))
         raw = torch.rand(n, wire.obs + src.space["privileged"][0]["shape"][0])
@@ -109,6 +111,7 @@ def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kick
         m = wire.mask(torch.ones((n, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8), raw)
         with torch.no_grad():
             acts, drawn = policy(net, wire, x, m)[0], policy(net, wire, x.repeat(k, 1), m.repeat(k, 1))[0]
+        acts[::2, NAMES.index("errand")] = 1 if task == "stealingcreation" else acts[::2, NAMES.index("errand")]
         floors = torch.tensor([floor.get(h, 0.0) for h in NAMES]) if floor else None
         rows.append((wire, x, m, wire.privileged(raw), acts, -torch.rand(n), torch.randn(n), torch.randn(n), torch.tensor(coef), floors, drawn))
     w = 0.7
@@ -120,17 +123,19 @@ def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kick
     # and when it is one pass over both tasks' rows
     cat = lambda j: torch.cat([r[j] for r in rows])  # noqa: E731
     seg = torch.cat([torch.full((len(r[1]),), i) for i, r in enumerate(rows)])
-    one = torch.tensor([a.clip] * 2), torch.tensor([a.vf] * 2)
+    one = torch.tensor([a.clip] * 3), torch.tensor([a.vf] * 3)
+    kinds = torch.cat([torch.full((len(r[1]),), r[0].stay_kind) for r in rows])
     floors = torch.stack([r[9] if r[9] is not None else torch.zeros(len(NAMES)) for r in rows])
-    loss, stats, _, nll = fused(net, *(cat(j) for j in range(1, 8)), seg, torch.stack([r[8] for r in rows]), *one, floors, torch.tensor([a.head_floor_coef] * 2),
-                                torch.arange(24).repeat(k), rows[0][10], torch.zeros(24 * k, dtype=torch.long), torch.tensor([w, 0.0]))
+    loss, stats, _, nll = fused(net, *(cat(j) for j in range(1, 8)), seg, torch.stack([r[8] for r in rows]), *one, floors, torch.tensor([a.head_floor_coef] * 3),
+                                torch.arange(24).repeat(k), rows[0][10], torch.zeros(24 * k, dtype=torch.long), torch.tensor([w, 0.0, 0.0]), kinds=kinds)
     # Then the two are the same loss with the same gradient, and each task's statistics are its own
     params = [q for q in net.parameters() if q.requires_grad]
     for g1, g2 in zip(torch.autograd.grad(own, params, allow_unused=True), torch.autograd.grad(loss, params, allow_unused=True)):
         assert (g1 is None and g2 is None) or torch.allclose(g1, g2, rtol=1e-4, atol=1e-7)
     assert torch.allclose(own, loss, rtol=1e-5)
-    wire, x, m, p, acts, lo, ad, re, c, f, dr = rows[1]
-    assert torch.allclose(stats[1], Fast.losses(SimpleNamespace(args=a, net=net, wire=wire), x, m, p, acts, lo, ad, re, c, f)[1], rtol=1e-5, atol=1e-7)
+    for i in (1, 2):
+        wire, x, m, p, acts, lo, ad, re, c, f, dr = rows[i]
+        assert torch.allclose(stats[i], Fast.losses(SimpleNamespace(args=a, net=net, wire=wire), x, m, p, acts, lo, ad, re, c, f)[1], rtol=1e-5, atol=1e-7)
     assert float(nll[1]) == 0.0 and torch.isclose(nll[0], -policy(net, rows[0][0], rows[0][1].repeat(k, 1), rows[0][2].repeat(k, 1), rows[0][10])[1].mean())
 
 
@@ -166,6 +171,9 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     assert [r["tasks"]["castlewars"]["distill"] for r in rows] == [1.0, 1.0] and all(np.isfinite(r["tasks"]["castlewars"]["distill_nll"]) for r in rows)
     assert [r["tasks"]["pvm"]["lesson"] for r in rows] == ["hour"] * 2 and [r["tasks"]["caves"]["lesson"] for r in rows] == ["whole"] * 2
     assert all("distill_nll" not in r["tasks"]["duel"] for r in rows) and "boss" in rows[0]["tasks"]["pvm"] and "duel" in rows[0]["tasks"]["pit"]
+    # And each kernel minigame logs what its learner did on every update, the bosses their kills an hour
+    assert all(r["tasks"][t]["behaviour"]["ticks"] > 0 for r in rows for t in ("duel", "pit", "castlewars", "stealingcreation"))
+    assert {"at_deposit", "gathering", "clay"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
     # And its checkpoint, loaded as the leagues load the combat network, plays the cave's and the pit's rows within their masks
     ck = str(tmp_path / "b" / "checkpoints" / "u00002.pt")
     for env, task in ((KernelCavesEnv(4, "caves", reset_args={"wave": [1, 1]}), "caves"), (KernelPitEnv(8, seats=4), "pit")):

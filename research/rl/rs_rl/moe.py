@@ -25,7 +25,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .entity import ACTORS, DEPS, ITEM_KINDS, SIZES, TOKENS
+from .entity import ACTORS, DEPS, ITEM_KINDS, NAMES, SIZES, STAYS, TOKENS, WALKS
 from .nets import RunningNorm, mlp
 
 T = len(TOKENS) + 1  # the tokens and the summary
@@ -239,6 +239,7 @@ class Heads(nn.Module):
 
         self.offsets = [sum(SIZES[:i]) for i in range(len(SIZES))]
         self.by_head = {i: [(opt, all_, on, on_opt) for head, opt, all_, on, on_opt in DEPS if head == i] for i in range(len(SIZES))}
+        self.register_buffer("stays", torch.from_numpy(STAYS), persistent=False)  # no checkpoint holds it
 
     def allowed(self, i: int, chosen: list[torch.Tensor], n: int, device: torch.device) -> torch.Tensor:
         ok = [torch.ones(n, dtype=torch.bool, device=device)] * self.sizes[i]  # a column an option, none written in place (torch.func.vmap)
@@ -248,9 +249,10 @@ class Heads(nn.Module):
         return torch.stack(ok, -1)
 
     def forward(self, summary: torch.Tensor, actors: torch.Tensor, mask: torch.Tensor, actions: torch.Tensor | None = None,
-                sample: bool = True) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                sample: bool = True, kinds: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Each head sampled in order (or [actions]' option taken; with sample False the most likely): the actions,
-        their summed log probability and each head's entropy. A head's first layer is split, as the same weights: its
+        their summed log probability and each head's entropy. With [kinds] (each row's STAY_KIND) a row whose act stays
+        (entity.STAYS) leaves its walk heads out of both: they are sent as none (Source.settle), so they chose nothing. A head's first layer is split, as the same weights: its
         summary part for every head in one matmul, its earlier choices' one-hot part a sum of gathered weight columns
         (the kernels a step launches, not the arithmetic, were the acting's cost)."""
         n, dev, d = len(summary), summary.device, summary.shape[1]
@@ -263,7 +265,7 @@ class Heads(nn.Module):
         chosen: list[torch.Tensor] = []
         cols: list[torch.Tensor] = []  # each choice's column in the one-hot block
         ents: list[torch.Tensor] = []
-        logp = torch.zeros(n, device=dev)
+        lps: list[torch.Tensor] = []
         for i in range(len(self.sizes)):
             ok = masks[i] != 0
             if self.by_head[i]:
@@ -288,9 +290,13 @@ class Heads(nn.Module):
                 a = lp.argmax(-1)
             chosen.append(a)
             cols.append(a + self.offsets[i])
-            logp = logp + lp.gather(-1, a[:, None]).squeeze(-1)
+            lps.append(lp.gather(-1, a[:, None]).squeeze(-1))
             ents.append(-(lp.exp() * lp).sum(-1))
-        return torch.stack(chosen, -1), logp, torch.stack(ents, -1)
+        if kinds is not None:
+            stay = self.stays[kinds, chosen[NAMES.index("errand")], chosen[NAMES.index("make")]]
+            for i in WALKS:
+                lps[i], ents[i] = lps[i].masked_fill(stay, 0.0), ents[i].masked_fill(stay, 0.0)
+        return torch.stack(chosen, -1), torch.stack(lps, -1).sum(-1), torch.stack(ents, -1)
 
 
 class EntityNet(nn.Module):

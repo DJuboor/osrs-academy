@@ -331,6 +331,8 @@ class BossGroup(Group):
             mean = lambda f: round(float(np.mean([f(r) for r in rs])), 3)  # noqa: E731
             out = {"episodes": len(rs), "kills": mean(lambda r: r.get("kills", int(r.get("killed", 0)))), "death": mean(lambda r: float(r.get("died", 0))),
                    "timeout": mean(lambda r: float(r.get("timeout", 0))), "return": mean(lambda r: r.get("return", 0.0))}
+            if all("ticks" in r for r in rs):  # kills an hour of play (6000 ticks), every episode's ticks together
+                out["kills_h"] = round(float(sum(r.get("kills", int(r.get("killed", 0))) for r in rs) * 6000 / max(sum(r["ticks"] for r in rs), 1)), 3)
             if all("deaths" in r for r in rs):  # the hour's deaths (died is only whether it ended in one)
                 out["deaths"] = mean(lambda r: r["deaths"])
             if all("goal_left" in r for r in rs):  # pvm_survival: the share of the goal's (Jad's) hitpoints dealt
@@ -708,7 +710,7 @@ class EntityPolicy:
         x, m = to_flat(self.src.tokens(obs, pend)), self.src.masks(mask, obs)
         if self.known is not None:
             m = m & self.known
-        u = self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy()
+        u = self.src.settle(self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy())
         if react is None and self.delay:
             for r in range(n):
                 queues[r][:] = (queues[r] + [u[r]])[-self.delay:]

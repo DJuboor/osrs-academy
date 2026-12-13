@@ -322,7 +322,7 @@ def trace_kernel(args: argparse.Namespace) -> None:
         from .entity import SIZES
         from .fast import Table, Wire
         src = K.ent.sources[contract["task"]["space"]]
-        K.wire, K.to_source, K.heads = Wire(src, K.dev), Table(lambda u: src.to_source(u, {}), SIZES, K.dev), len(contract["actions"]["heads"])
+        K.wire, K.to_source, K.heads = Wire(src, K.dev), Table(lambda u: src.to_source(u, {}, settle=False), SIZES, K.dev), len(contract["actions"]["heads"])
     net = K.net(args.ckpt)
     heads = [h["name"] for h in contract["actions"]["heads"]]
     out = pathlib.Path(args.out)
@@ -357,7 +357,7 @@ def trace_kernel(args: argparse.Namespace) -> None:
                 dt = torch.from_numpy(d)
                 held = react.held(dt)
                 union, _ = K.act(net, K.wire.flat(raw, dt, held, react.uni), K.wire.mask(mk, raw))
-                src = K.to_source(union)
+                src = K.to_source(K.wire.settle(union))
                 sent = react.land(src, union, dt)
                 react.made.masked_fill_(torch.from_numpy(prev), 0)
                 for r in np.flatnonzero(prev):

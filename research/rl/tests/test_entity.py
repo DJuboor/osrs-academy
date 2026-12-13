@@ -305,7 +305,10 @@ def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     s[:, src.heads.index("fight")] = [0, 0, 2, 1, 0, 0, 0]
     s[:, src.heads.index("target")] = [0, 0, 3, 1, 0, 0, 0]
     s[:, src.heads.index("prayer")] = [3, 0, 4, 0, 0, 0, 0]
-    assert (src.to_source(src.from_source(s, obs), obs) == s).all()
+    assert (src.to_source(src.from_source(s, obs), obs, settle=False) == s).all()
+    # And as sent, the gather's step is none (a walk would cancel it), the rest as they were
+    sent = src.to_source(src.from_source(s, obs), obs)
+    assert sent[1, src.heads.index("go")] == 0 and (np.delete(sent, 1, 0) == np.delete(s, 1, 0)).all()
     # And the masks open the union's options one to one: the goto head the go head's walks, make the kiln's kinds
     m = {k["name"]: np.zeros((1, *k["shape"]), np.int8) for k in src.space["masks"]}
     for h in m:

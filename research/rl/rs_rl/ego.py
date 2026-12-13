@@ -127,17 +127,17 @@ class EgoNet(nn.Module):
         return 0.5 * (out.squeeze(-1).float() - ret).pow(2).mean()
 
     def both(self, x: torch.Tensor, mask: torch.Tensor, priv: torch.Tensor, actions: torch.Tensor | None = None, slots: torch.Tensor | None = None,
-             ret: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+             ret: torch.Tensor | None = None, kinds: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """One pass for the policy and the critic: the heads' draw (or [actions]), its log probability, each head's
-        entropy, and the value (with [ret]: the value loss against it)."""
+        entropy (a staying act's walk out of both, moe.Heads' [kinds]), and the value (with [ret]: the value loss against it)."""
         parts = self.inputs(x, slots)
         s, keys = self.torso(parts, slots)
         out = self.critic_out(s, parts, priv)
-        return *self.heads(s, keys, mask, actions), self.scalar(out) if ret is None else self.loss_of(out, ret)
+        return *self.heads(s, keys, mask, actions, kinds=kinds), self.scalar(out) if ret is None else self.loss_of(out, ret)
 
     def policy(self, x: torch.Tensor, mask: torch.Tensor, actions: torch.Tensor | None = None, slots: torch.Tensor | None = None,
-               sample: bool = True) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        return self.heads(*self.torso(self.inputs(x, slots), slots), mask, actions, sample)
+               sample: bool = True, kinds: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        return self.heads(*self.torso(self.inputs(x, slots), slots), mask, actions, sample, kinds)
 
     @torch.no_grad()
     def act(self, x: torch.Tensor, mask: torch.Tensor, sample: bool = True) -> tuple[torch.Tensor, torch.Tensor]:
