@@ -1,5 +1,6 @@
 package core.rl
 
+import content.minigame.castlewars.CastleWarsGame
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import platform.agent.Agents
 import platform.agent.Tools
+import platform.rl.Castle
 import platform.rl.Duel
 import platform.rl.DuelMacro
 import platform.rl.Env
@@ -116,5 +118,27 @@ class DuelLiveTest {
         for (r in second) assertEquals(1.0, ((r["obs"] as Map<String, List<Double>>)["self"]!!)[10], "the next step sees them")
         val t1 = (first[0]["info"] as Map<String, Any?>)["ticks"] as Int; val t2 = (second[0]["info"] as Map<String, Any?>)["ticks"] as Int
         assertEquals(1, t2 - t1, "a tick between two paced steps is one step's ticks")
+    }
+
+    /** A Bench confirmation's Castle Wars game steps paced as the kernel steps it, the click in the observation it returns,
+     *  on its set's clock in ticks (the kernel's game_ticks) whatever the world's tick; the world's own clocks come back at
+     *  the game's end. */
+    @Test fun aCastleWarsSetStepsPacedOnItsOwnClock() = duel {
+        Castle.ready()
+        val names = listOf("rlcwa", "rlcwb")
+        tool("env_reset", "players" to names, "task" to "castlewars", "seed" to 11L, "cw_ticks" to 300)
+        assertTrue(CastleWarsGame.ticksLeft in 295..300, "the set's clock: ${CastleWarsGame.ticksLeft}")
+        assertEquals(30, CastleWarsGame.droppedFlagTicks, "a dropped standard lies the game's two minutes")
+        val ag = names.map { Agents.get(it)!! }; val eps = names.map { Env.episode(it)!! }
+        val pray = Castle.HEADS.keys.map { if (it == "prayer") 3 else 0 }; val none = Castle.HEADS.keys.map { 0 }
+        val first = Lockstep.exclusive { Env.pacedFights(names, ag, eps, listOf(pray, pray)) }
+        assertEquals(1.0, ((first[0]["obs"] as Map<String, List<Double>>)["self"]!!)[10], "the click is in the observation the step returns")
+        assertEquals(true, (first[0]["info"] as Map<String, Any?>)["paced"])
+        val second = Lockstep.exclusive { Env.pacedFights(names, ag, eps, listOf(none, none)) }
+        assertEquals(1, ((second[0]["info"] as Map<String, Any?>)["ticks"] as Int) - ((first[0]["info"] as Map<String, Any?>)["ticks"] as Int), "a tick a step")
+        tool("env_step", "ticks" to 300)
+        val end = Lockstep.exclusive { Env.pacedFights(names, ag, eps, listOf(none, none)) }
+        assertEquals(true, end[0]["terminated"], "the game ended on its clock")
+        assertEquals(2 * core.tools.ticksPerMinute, CastleWarsGame.droppedFlagTicks, "the world's own clocks back")
     }
 }
