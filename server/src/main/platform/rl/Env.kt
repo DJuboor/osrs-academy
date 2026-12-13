@@ -583,11 +583,24 @@ object Env {
         episodes[champ.username.lowercase().replace(' ', '_')]?.takeIf { it.champion }?.build?.let { b -> b.tierOf?.let { Duel.kit(it) } ?: b }
 
     /** A tournament's match of [champ] against [foe] (platform.live.Ladder's bracket match): the kit duel starts at once,
-     *  as a challenge answered "Its kit" does; false when the champion is not [idle]. On the game thread. */
-    fun house(champ: core.game.node.entity.player.Player, foe: core.game.node.entity.player.Player): Boolean {
+     *  as a challenge answered "Its kit" does; [record] false keeps [foe]'s side out of [People] (the scripted anchor's
+     *  is no person's play); false when the champion is not [idle]. On the game thread. */
+    fun house(champ: core.game.node.entity.player.Player, foe: core.game.node.entity.player.Player, record: Boolean = true): Boolean {
         if (!idle(champ)) return false
         val e = episodes[champ.username.lowercase().replace(' ', '_')]!!
-        fight(champ, foe, e, kit = true)
+        fight(champ, foe, e, kit = true, record = record)
+        return true
+    }
+
+    /** A tournament's match of two champions (platform.live.Ladder's bracket match): the duel starts at once, each in its
+     *  own kit and played by its own policy, as two challenges at once; false when either is not [idle]. On the game thread. */
+    fun houses(a: core.game.node.entity.player.Player, b: core.game.node.entity.player.Player): Boolean {
+        if (!idle(a) || !idle(b)) return false
+        val ea = episodes[a.username.lowercase().replace(' ', '_')]!!; val eb = episodes[b.username.lowercase().replace(' ', '_')]!!
+        val ka = ea.build!!; val kb = eb.build!!
+        content.minigame.duel.DuelSession.academyStart(b, a, *ka.arenaRules)
+        ea.side = Duel.begin(a, b, ka, kb).also { it.clicks = budget(a, ea) }
+        eb.side = Duel.begin(b, a, kb, ka).also { it.clicks = budget(b, eb) }
         return true
     }
 
@@ -607,7 +620,7 @@ object Env {
     }
 
     /** The champion's duel with [challenger] starts at once, under its build's arenaRules; [kit]: the challenger fights in that build ([Seat]). */
-    private fun fight(champ: core.game.node.entity.player.Player, challenger: core.game.node.entity.player.Player, e: Episodes.Episode, kit: Boolean) {
+    private fun fight(champ: core.game.node.entity.player.Player, challenger: core.game.node.entity.player.Player, e: Episodes.Episode, kit: Boolean, record: Boolean = true) {
         val b = e.build!!
         val theirs = b.tierOf?.let { Duel.kit(it) } ?: b // a wall tier's challenger takes the kit itself, not the tier's
         if (kit) { Seat.take(challenger, theirs); challenger.lock(2) } // locked as the game's own accept does, until the duel takes them in
@@ -616,7 +629,7 @@ object Env {
         e.side = Duel.begin(champ, challenger, b, if (kit) theirs else Duel.own(b)).also { it.clicks = budget(champ, e) } // in its own gear the challenger is none of the builds
         Duel.challenger(challenger, champ)
         // a person in its kit has their own side recorded every tick in the macro space, for RL (People)
-        if (kit) People.start(challenger, champ, b, e.task, mapOf("plays" to champ.getAttribute<String?>(platform.live.Fights.PLAYS, null),
+        if (kit && record) People.start(challenger, champ, b, e.task, mapOf("plays" to champ.getAttribute<String?>(platform.live.Fights.PLAYS, null),
             "ladder" to champ.getAttribute<String?>(LADDER, null)))
         challenger.sendMessage("${champ.username} accepts: a friendly duel, ${styles(b)}, no stakes" + if (kit) ", in its kit: yours comes back when the duel ends." else ".")
     }
@@ -1006,7 +1019,8 @@ object Env {
         e.fighter?.let { info["scripted"] = it.info() }
         if (e.done && e.task.mixed) info["build"] = e.build!!.info() // which builds met, for a draw's results by build
         if (e.done) { info["left"] = Duel.left(p, s); info["food_left"] = Duel.foodLeft(p, s); info["died"] = Duel.dead(p) }
-        if (e.done && e.champion) Duel.release(Duel.partner(p)) // the challenger is nobody's partner after
+        // the challenger is nobody's partner after; a champion that fought another ([houses]) keeps its partner until its own end
+        if (e.done && e.champion) Duel.partner(p)?.takeIf { o -> episodes[o.username.lowercase().replace(' ', '_')]?.let { it.champion && it.side != null && !it.done } != true }?.let { Duel.release(it) }
         if (e.task.macro) info["shape"] = DuelMacro.shape(p, s) // the signals of Naton1's reward terms, for a trainer's own weights
         val arrays = duelArrays(e, p, s, stepTicks)
         if (e.done && e.seat) { info["fight"] = summary(e, p); unseat(e, p) }

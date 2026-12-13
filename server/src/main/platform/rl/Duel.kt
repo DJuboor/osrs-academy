@@ -637,6 +637,7 @@ object Duel {
         val s = p.getExtension<content.minigame.duel.DuelSession>(content.minigame.duel.DuelSession::class.java) ?: return false
         val o = s.getOpposite(p) ?: return false
         if (!arenaCharacter(p) || !arenaCharacter(o)) return false
+        if (platform.live.Ladder.matchOf(p.username) != null) return false // a Ladder match between two champions (a tournament's) ends as any duel does
         if (!dead(p)) p.setAttribute(DEAD, GameWorld.ticks)
         for (x in listOf(p, o)) { x.properties.combatPulse.stop(); x.impactHandler.impactQueue.clear(); x.timers.removeTimer("poison") }
         p.animate(core.game.world.update.flag.context.Animation(836))

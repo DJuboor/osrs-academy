@@ -17,6 +17,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   500k at 64 seats (a bracket charges its size/64 of that). The registrars' dialogue and their tiles are written
   without a source. 2009's brackets went up to 64 players; how one grew is not recorded: here a bracket that fills
   before its start doubles (8, 16, 32, 64), each entrant paying the fee of the size it registered at.
+- Where 2009 set a round's two sides down after their duel is not recorded: here at the lobby's ladder landing (3232,5090), one tile for all, winner and loser.
 
 ## item: Korasi's sword and Disrupt
 
