@@ -20,7 +20,7 @@ import org.rs09.consts.Items
 
 /** Rise of the Six (content.minigame.riseofthesix): its places and the brothers' rules. */
 class RiseOfTheSixTest {
-    companion object { init { TestUtils.preTestSetup(); RiseOfTheSix.configure() } }
+    companion object { init { TestUtils.preTestSetup(); RiseOfTheSix.Listeners().defineListeners() } } // configure() and the well, portal and chest
 
     private fun walkable(l: Location) = RegionManager.isTeleportPermitted(l)
 
@@ -150,6 +150,19 @@ class RiseOfTheSixTest {
                     Assertions.assertTrue(f.reachable(karil, west), "no one on his side: anyone may")
                 } finally { f.end() }
             }
+        }
+    }
+
+    @Test fun thePortalTakesOneAcrossFromEitherSide() = withFight("six-portal") { p, f ->
+        val portal = RegionManager.getObject(f.local(41, 30))!!
+        Assertions.assertEquals(RiseOfTheSix.PORTAL, portal.id)
+        TestUtils.advanceTicks(2, false) // the join's own move to its arrival first
+        for ((from, west) in listOf(f.local(48, 30) to false, f.local(36, 30) to true)) {
+            p.skills.lifepoints = 10_000 // the brothers' swings meanwhile
+            p.location = from
+            Assertions.assertTrue(core.game.interaction.InteractionListeners.run(portal.id, core.game.interaction.IntType.SCENERY, "enter", p, portal))
+            TestUtils.advanceTicks(10, false)
+            Assertions.assertEquals(!west, f.westOf(p.location), "from ${if (west) "west" else "east"} of the rift, through to the other side (${p.location})")
         }
     }
 

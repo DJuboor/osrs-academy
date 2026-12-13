@@ -906,6 +906,11 @@ object RiseOfTheSix {
                 sendMessage(player, if (f.players.size + f.below.size == 1) "You jump down into the dark below the Barrows." else "You jump down after your team.")
                 return@on true
             }
+            // the portal's east face is the chasm's edge, no tile to stand on: one walks to his own side's landing and goes through from there
+            setDest(IntType.SCENERY, intArrayOf(PORTAL), "enter") { e, node ->
+                val f = (e as? Player)?.let { fight(it) } ?: return@setDest node.location
+                f.local(if (f.westOf(e.location)) WEST_LANDING else EAST_LANDING, PORTAL_Y)
+            }
             on(PORTAL, IntType.SCENERY, "enter") { player, _ ->
                 val f = fight(player) ?: return@on true
                 val west = f.westOf(player.location)
