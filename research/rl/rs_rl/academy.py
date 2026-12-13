@@ -99,10 +99,13 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--jobs", type=pathlib.Path, required=True, help="Harbor's jobs folder")
     s.add_argument("--tasks", type=pathlib.Path, required=True, help="the Bench's folder (its tasks' tests/panel)")
     s.add_argument("--seeds", type=pathlib.Path, required=True, help="a folder of <task>.json private seeds")
-    s.add_argument("--reference", type=pathlib.Path, help="reference.json: unranked rows (name -> {task: bot.py})")
+    s.add_argument("--reference", type=pathlib.Path,
+                   help="reference.json: unranked rows (name -> {task: bot.py}, or {policy: checkpoint} for every task)")
     s.add_argument("--out", type=pathlib.Path, required=True)
     s.add_argument("--threads", type=int, default=4)
     s.add_argument("--user", default="nobody")
+    s.add_argument("--device", default="cuda", help="where a reference checkpoint runs")
+    s.add_argument("--cuda-fraction", type=float, default=0.1, help="the share of the GPU's memory a checkpoint may take")
     s = sub.add_parser("seeds", help="draw a season's private seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--n", type=int, default=32)
@@ -126,7 +129,7 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(grade(a.task, a.bot, a.panel, a.seeds, a.out, a.published, a.threads, a.user or None)))
     elif a.cmd == "board":
         from .leagueboard import board
-        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None)
+        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction)
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
         log.info("%s: %d rows", a.out, len(doc["rows"]))
     elif a.cmd == "seeds":

@@ -52,8 +52,12 @@ failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 for t in "$@"; do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
 mkdir -p "$L/seeds"
-docker run --rm --network none -v "$L/jobs:/jobs:ro" -v "$PWD/league/bench:/bench:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" \
-  academy-league:bench academy board --jobs /jobs --tasks /bench --seeds /seeds --reference /bench/reference.json --out /out/board.json
+# the board in the trainers' image, on the GPU: reference.json's checkpoints (rl-runs, read-only at /runs) play there
+(cd kernel && nice cargo build --release --quiet)
+docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q
+docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl \
+  -v "$L/jobs:/jobs:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" rlpool-train uv run -q --no-sync \
+  python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json
 exit $failed
 EOF
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"

@@ -135,6 +135,41 @@ class Local(Player):
         return got if isinstance(got, str) else None
 
 
+class Policy(Player):
+    """One of our RL checkpoints (rs_rl.unified's entity policy), trusted and played in this process on [device], every
+    row of a step in one batch: a reference row on the board, not a competitor. [cap] is the share of the GPU's memory it
+    may take. A task the checkpoint does not load on marks it failed, the reason its status."""
+
+    def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1):
+        self.name, self.heads = name, len(Schema(task).heads)
+        try:
+            import torch
+
+            from .env import for_task, load_contract
+            from .unified import entity_policy
+            contract = for_task(load_contract(), TASKS[task])
+            if device.startswith("cuda"):
+                torch.cuda.set_per_process_memory_fraction(cap)
+            self.policy = entity_policy(str(checkpoint), contract, device=device)
+        except Exception as e:  # noqa: BLE001 (a space the checkpoint has no mapping for, a missing file: its status)
+            self.failed = f"does not play {task}: {type(e).__name__}: {e}"
+            return
+        self.obs = [(e["name"], tuple(e["shape"])) for e in contract["observation"]]
+        self.masks = [(h["name"], int(h["n"])) for h in contract["actions"]["heads"]]
+
+    def act(self, rows, new, obs, masks, tick):
+        if self.failed:
+            return np.zeros((len(rows), self.heads), np.int32)
+        n, o, m, at = len(rows), {}, {}, 0
+        for name, shape in self.obs:
+            size = int(np.prod(shape))
+            o[name], at = obs[:, at:at + size].reshape(n, *shape), at + size
+        at = 0
+        for name, k in self.masks:
+            m[name], at = masks[:, at:at + k].astype(np.int8), at + k
+        return np.asarray(self.policy(o, m), np.int32).reshape(n, self.heads)
+
+
 class Absent(Player):
     def __init__(self, name: str, why: str):
         self.name, self.failed = name, why
