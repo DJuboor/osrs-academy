@@ -1,7 +1,9 @@
 """The Bench's grader: a bot rated against a panel on seeds, each pairing's fights its own, a missing bot rated 0."""
 import json
+import os
 import pathlib
 import shutil
+import sys
 
 import numpy as np
 import pytest
@@ -150,3 +152,21 @@ def test_play_sharded_over_processes_is_play_in_one():
     three, _ = g.play(task, players, seeds, 2, procs=3)
     # Then the head-to-head records are the same
     assert one == three
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="sharded forks on Linux alone")
+def test_a_gpu_players_items_play_in_shards_of_their_own_and_every_item_once():
+    # Given a GPU checkpoint paired with each of ten bots, and the bots' own pairings
+    class Bot(g.Player):
+        def __init__(self, name, gpu=False):
+            self.name, self.gpu = name, gpu
+    ckpt, bots = Bot("ckpt", gpu=True), [Bot(f"b{i}") for i in range(10)]
+    work = [(ckpt, b) for b in bots] + g.pairs(bots)
+    # When they are sharded over eight processes
+    parts = g.sharded(lambda items, th: [(os.getpid(), [p.name for p in w]) for w in items], work, list, 1, procs=8)
+    played = [x for part in parts for x in part]
+    # Then the checkpoint's items play in GPU_SHARDS processes and the bots' alone in the others, each item once
+    on_gpu = {pid for pid, names in played if "ckpt" in names}
+    rest = {pid for pid, names in played if "ckpt" not in names}
+    assert len(on_gpu) == g.GPU_SHARDS and not on_gpu & rest
+    assert sorted(names for _, names in played) == sorted([p.name for p in w] for w in work)
