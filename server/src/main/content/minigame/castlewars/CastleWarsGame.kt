@@ -1,6 +1,7 @@
 package content.minigame.castlewars
 
 import content.skill.summoning.BurdenBeast
+import content.minigame.TeamSeats
 import core.api.*
 import core.game.component.Component
 import core.game.container.impl.EquipmentContainer
@@ -71,9 +72,28 @@ object CastleWarsGame {
     /** academy: the people (not bots) on a side, waiting or playing; the sides are balanced on these. */
     fun people(team: CastleWarsTeam) = (waiting.getValue(team) + playing.getValue(team)).count { !it.isArtificial }
 
-    /** academy: a person may take a side's own portal unless that side already has more people than the other (2009's balance rule; bots never count; mid-game [joinRunning] balances instead). */
+    /** academy: a person may take a side's own portal unless that side already has more people than the other (2009's balance rule; bots never count; mid-game [joinRunning] balances instead). An AI character following its account's others there is held by [seatRefusal]'s rule instead. */
     fun mayJoin(player: Player, team: CastleWarsTeam): Boolean =
-        player.isArtificial || running || people(team) <= CastleWarsTeam.values().filter { it != team }.minOf { people(it) }
+        player.isArtificial || running || people(team) <= CastleWarsTeam.values().filter { it != team }.minOf { people(it) } ||
+            TeamSeats.sideOf(player, sides()) == team
+
+    /** academy: one account's characters in a game, at most (TeamSeats; a cap chosen for this world, no 2009 source) */
+    const val ACCOUNT_CAP = 10
+
+    /** Each side's players, waiting and playing. */
+    fun sides(): Map<CastleWarsTeam, Collection<Player>> = CastleWarsTeam.values().associateWith { waiting.getValue(it) + playing.getValue(it) }
+
+    /** academy: why [player], a player's AI character, may not join [team] (TeamSeats: its account's side, at most [ACCOUNT_CAP] a game), or null. */
+    fun seatRefusal(player: Player, team: CastleWarsTeam): String? =
+        TeamSeats.refusal(player, team, sides(), ACCOUNT_CAP, "Castle Wars", { it.teamName }, ::people)
+
+    /** academy: the AI character waiting for [team] that gives its place to [person] (TeamSeats), sent back to the lobby; whether one did. */
+    fun giveWay(person: Player, team: CastleWarsTeam): Boolean {
+        val ai = TeamSeats.yielder(person, waiting.getValue(team)) ?: return false
+        leave(ai)
+        sendMessage(ai, TeamSeats.GIVE_WAY)
+        return true
+    }
 
     // ---- lobby and clock ----------------------------------------------------------------------------------------
 
@@ -90,8 +110,8 @@ object CastleWarsGame {
     fun tick() {
         if (running) {
             ticksLeft--
-            // academy: a person who reaches a waiting room mid-game goes straight into it
-            waiting.values.flatten().filter { !it.isArtificial }.forEach { joinRunning(it) }
+            // academy: a person who reaches a waiting room mid-game goes straight into it (people before AI characters)
+            waiting.values.flatten().filter { !it.isArtificial }.sortedBy(TeamSeats::rank).forEach { joinRunning(it) }
             // academy: and a bot waiting for the side that is a player short goes in to make it up (platform.bots sends
             // one to the room when a person's coming or going leaves the sides uneven)
             for (team in CastleWarsTeam.values()) if (playing.getValue(team).size < playing.getValue(team.other).size)
@@ -154,12 +174,12 @@ object CastleWarsGame {
 
     /**
      * academy: a person in a waiting room while a game runs joins it on the side with fewer people (then fewer players,
-     * then the room they chose), in that side's colours.
+     * then the room they chose), in that side's colours; an AI character on its account's side (TeamSeats).
      */
     private fun joinRunning(player: Player, side: CastleWarsTeam? = null) {
         val chosen = waitingTeamOf(player) ?: return
         val people = { t: CastleWarsTeam -> playing.getValue(t).count { !it.isArtificial } }
-        val team = side ?: CastleWarsTeam.values().minWithOrNull(compareBy<CastleWarsTeam>({ people(it) }, { playing.getValue(it).size }, { if (it == chosen) 0 else 1 }))!!
+        val team = side ?: TeamSeats.sideOf(player, sides()) ?: CastleWarsTeam.values().minWithOrNull(compareBy<CastleWarsTeam>({ people(it) }, { playing.getValue(it).size }, { if (it == chosen) 0 else 1 }))!!
         waiting.getValue(chosen).remove(player)
         playing.getValue(team).add(player)
         if (team != chosen) {

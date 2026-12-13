@@ -1,5 +1,6 @@
 package content.minigame.soulwars
 
+import content.minigame.TeamSeats
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.Option
@@ -98,8 +99,27 @@ object SoulWarsGame {
         return SoulWarsTeam.values().toList().shuffled().minWithOrNull(compareBy<SoulWarsTeam>({ people(it) }, { all(it) }))!!
     }
 
-    /** academy: a person may pick a side unless it already has more people than the other (bots never count). */
-    fun mayJoin(player: Player, team: SoulWarsTeam) = player.isArtificial || people(team) <= people(team.other)
+    /** academy: a person may pick a side unless it already has more people than the other (bots never count). An AI
+     *  character following its account's others there is held by [seatRefusal]'s rule instead. */
+    fun mayJoin(player: Player, team: SoulWarsTeam) = player.isArtificial || people(team) <= people(team.other) || TeamSeats.sideOf(player, sides()) == team
+
+    /** academy: one account's characters in a game, at most (TeamSeats; a cap chosen for this world, no source) */
+    const val ACCOUNT_CAP = 10
+
+    /** Each side's players, waiting and playing. */
+    fun sides(): Map<SoulWarsTeam, Collection<Player>> = SoulWarsTeam.values().associateWith { waiting.getValue(it) + playing.getValue(it) }
+
+    /** academy: why [player], a player's AI character, may not join [team] (TeamSeats: its account's side, at most [ACCOUNT_CAP] a game), or null. */
+    fun seatRefusal(player: Player, team: SoulWarsTeam): String? =
+        TeamSeats.refusal(player, team, sides(), ACCOUNT_CAP, "Soul Wars", { "the ${it.teamName} team" }, ::people)
+
+    /** academy: the AI character waiting for [team] that gives its place to [person] (TeamSeats), sent back to the camp; whether one did. */
+    fun giveWay(person: Player, team: SoulWarsTeam): Boolean {
+        val ai = TeamSeats.yielder(person, waiting.getValue(team)) ?: return false
+        leave(ai)
+        sendMessage(ai, TeamSeats.GIVE_WAY)
+        return true
+    }
 
     /** Why [player] may not cross into a waiting room, or null. The wiki: no capes, no food; deserters and the kicked wait. */
     fun joinError(player: Player): String? {
@@ -122,7 +142,7 @@ object SoulWarsGame {
     fun tick() {
         if (running) {
             ticksLeft--
-            if (ticksLeft > LATE_TICKS) waiting.values.flatten().filter { !it.isArtificial }.forEach { joinRunning(it) }
+            if (ticksLeft > LATE_TICKS) waiting.values.flatten().filter { !it.isArtificial }.sortedBy(TeamSeats::rank).forEach { joinRunning(it) }
             for (team in SoulWarsTeam.values()) if (ticksLeft > LATE_TICKS && playing.getValue(team).size < playing.getValue(team.other).size)
                 waiting.getValue(team).firstOrNull { it.isArtificial }?.let { joinRunning(it, team) }
             unattended = if (playing.values.any { side -> side.any { !it.isArtificial } }) 0 else unattended + 1
@@ -138,11 +158,11 @@ object SoulWarsGame {
         refreshAll()
     }
 
-    /** academy: a person in a waiting room while a game runs goes in on the side with fewer people (then fewer players, then their room's). */
+    /** academy: a person in a waiting room while a game runs goes in on the side with fewer people (then fewer players, then their room's); an AI character on its account's side (TeamSeats). */
     private fun joinRunning(player: Player, side: SoulWarsTeam? = null) {
         val chosen = waitingTeamOf(player) ?: return
         val people = { t: SoulWarsTeam -> playing.getValue(t).count { !it.isArtificial } }
-        val team = side ?: SoulWarsTeam.values().minWithOrNull(compareBy<SoulWarsTeam>({ people(it) }, { playing.getValue(it).size }, { if (it == chosen) 0 else 1 }))!!
+        val team = side ?: TeamSeats.sideOf(player, sides()) ?: SoulWarsTeam.values().minWithOrNull(compareBy<SoulWarsTeam>({ people(it) }, { playing.getValue(it).size }, { if (it == chosen) 0 else 1 }))!!
         waiting.getValue(chosen).remove(player)
         if (team != chosen) {
             wearCape(player, team)

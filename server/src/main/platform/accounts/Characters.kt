@@ -139,6 +139,16 @@ object Characters {
     /** The names [account] owns: its own, then those linked to it. */
     fun names(account: String): List<String> = listOf(key(account)) + McpTokens.linked(account)
 
+    private const val ACCOUNT_OF = "characters:account"
+    /** The account [player] is a character of ([owner]), read once a login. */
+    fun accountOf(player: core.game.node.entity.player.Player): String =
+        player.getAttribute<String?>(ACCOUNT_OF, null) ?: owner(player.username).also { player.setAttribute(ACCOUNT_OF, it) }
+
+    /** Whether [player] is played now by its account's own AI with no client (the agent layer's `login`): an AI
+     *  character, not a person at a client (a person's co-pilot plays at their client, so it is still them) and not a
+     *  server bot. */
+    fun aiDriven(player: core.game.node.entity.player.Player): Boolean = !player.isArtificial && platform.agent.PlayerMcp.headless(player.username)
+
     /** [account]'s characters on every world, oldest first. */
     fun of(account: String): List<Char> {
         val names = names(account)

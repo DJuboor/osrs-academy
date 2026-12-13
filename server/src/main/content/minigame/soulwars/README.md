@@ -47,6 +47,13 @@ Nomad's team minigame on the island west of Edgeville's portal (map squares 7218
     the short side (DESIGN M4).
   - A person waiting while a game runs goes in on the side with fewer people.
   - A game ends 30 seconds after its last person leaves.
+  - A player's own AI characters (played by their account's AI with no client) join under three more rules
+    (`content/minigame/TeamSeats.kt`): a person turned away by the balance rule takes the waiting place of that side's
+    last AI character to arrive (one already playing plays on, and people join a running game before AI characters);
+    all of one account's characters play for one side, the first picking or given it and the rest following, and one
+    that would put that side ahead by more than the account's characters on it is refused with a message; and a game
+    takes at most 10 of one account's characters. Server bots are not AI characters, and a person at the client is
+    never refused by these rules.
 - **Bots**: while a person is near the camp, bots wait in both rooms (two fifths of the population to each), so the
   rooms are full before anyone joins; a game starts only with a person waiting. Defenders stay home and fight the
   enemy who comes into the base for their avatar, which never leaves its pen.
